@@ -60,8 +60,8 @@ def validate_chapter(
     if not any(n.type == "heading" for n in nodes) or not any(n.type == "text" and n.text for n in nodes):
         add("error", None, "chapter has no heading or no text")
 
-    claims = _load_claims(chapter_dir, add)
-    glossary = _load_glossary(chapter_dir.parent)
+    claims = load_claims(chapter_dir, add)
+    glossary = load_glossary(chapter_dir.parent)
     seen_ids: dict[str, int | None] = {}
     used_claims: set[str] = set()
     glossary_warned = False
@@ -86,10 +86,40 @@ def validate_chapter(
                 add("error", line, f"unknown glossary term [[{term}]]")
         elif n.type in ("image", "link"):
             _check_local_target(n, chapter_dir, line, add)
+    _check_outputs(nodes, add)
     for unused in sorted(set(claims or {}) - used_claims):
         add("warning", None, f"claims.yaml entry {unused!r} is not used in the chapter")
     _check_standard(parsed, chapter, chapter_dir, ctx, glossary, claims, add)
     return problems
+
+
+def example_ids(nodes: list[Node]) -> set[str]:
+    return {
+        n.attrs["params"]["id"]
+        for n in nodes
+        if n.type == "code" and n.attrs["lang"] == "python" and n.attrs["params"].get("id")
+    }
+
+
+def _check_outputs(nodes: list[Node], add: Any) -> None:
+    """```output for=ID``` holds the expected output of example ID (checked by `tanoda qa run`)."""
+    ids = example_ids(nodes)
+    seen: set[str] = set()
+    for n in nodes:
+        if n.type == "code" and n.attrs["lang"] == "output":
+            target = n.attrs["params"].get("for")
+            if not target:
+                add("error", n.line, "output block needs for=<example id>")
+            elif target not in ids:
+                add("error", n.line, f"output for={target}: no python example with that id")
+            elif target in seen:
+                add("error", n.line, f"output for={target}: more than one output block")
+            else:
+                seen.add(target)
+        if n.type == "code" and n.attrs["lang"] == "python":
+            expect = n.attrs["params"].get("expect")
+            if expect not in (None, "ok", "error"):
+                add("error", n.line, "expect= must be ok or error")
 
 
 def _check_standard(
@@ -230,7 +260,7 @@ def _check_local_target(n: Node, chapter_dir: Path, line: int | None, add: Any) 
         add("error", line, f"{n.type} target not found: {path}")
 
 
-def _load_claims(chapter_dir: Path, add: Any) -> dict[str, Any] | None:
+def load_claims(chapter_dir: Path, add: Any) -> dict[str, Any] | None:
     f = chapter_dir / "claims.yaml"
     if not f.is_file():
         return None
@@ -248,7 +278,7 @@ def _load_claims(chapter_dir: Path, add: Any) -> dict[str, Any] | None:
     return out
 
 
-def _load_glossary(pack_dir: Path) -> dict[str, Any] | None:
+def load_glossary(pack_dir: Path) -> dict[str, Any] | None:
     f = pack_dir / "glossary.yaml"
     if not f.is_file():
         return None

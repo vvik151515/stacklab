@@ -1,0 +1,129 @@
+"""Command-line entry point: ``tanoda <command>``."""
+
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+from tanoda import FEATURE_LEVEL, __version__, registry
+from tanoda.config import load_config
+
+
+def _repo_root() -> Path:
+    proc = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=False)
+    return Path(proc.stdout.strip()) if proc.returncode == 0 else Path.cwd()
+
+
+def cmd_registry(args: argparse.Namespace) -> int:
+    root = _repo_root()
+    reg = registry.load(root / "content")
+    problems = registry.validate(reg)
+    for p in problems:
+        print(f"{p.severity}: {p.message}")
+    if any(p.severity == "error" for p in problems):
+        print(f"registry: INVALID ({len(problems)} problem(s))")
+        return 1
+
+    cfg = load_config(root)
+    statuses = registry.compute(reg, cfg.pack_roots)
+
+    if args.action == "check":
+        print(f"registry: OK - {len(reg.chapters)} chapters, {len(reg.dimensions)} dimensions")
+        print(f"feature level {FEATURE_LEVEL}")
+        return 0
+    if args.action == "report":
+        out = root / "docs" / "curriculum" / "STATUS.md"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        text = registry.render_markdown(reg, statuses)
+        if args.check:
+            current = out.read_text(encoding="utf-8") if out.is_file() else ""
+            if current != text:
+                print(f"registry: {out.relative_to(root)} is out of date - run `tanoda registry report`")
+                return 1
+            print("registry: report is up to date")
+            return 0
+        out.write_text(text, encoding="utf-8", newline="\n")
+        print(f"registry: wrote {out.relative_to(root)}")
+        return 0
+    if args.action == "gate":
+        result = registry.gate(reg, statuses, args.milestone)
+        if result.ok:
+            print(f"gate {result.milestone}: PASS")
+            return 0
+        print(f"gate {result.milestone}: FAIL ({len(result.missing)} missing)")
+        for m in result.missing[: args.limit]:
+            print("  -", m)
+        if len(result.missing) > args.limit:
+            print(f"  … and {len(result.missing) - args.limit} more")
+        return 1
+    return 2
+
+
+def cmd_status(_: argparse.Namespace) -> int:
+    root = _repo_root()
+
+    def git(*a: str) -> str:
+        p = subprocess.run(["git", *a], cwd=root, capture_output=True, text=True, check=False)
+        return p.stdout.strip() if p.returncode == 0 else "(unavailable)"
+
+    print(f"tanoda {__version__} · feature level {FEATURE_LEVEL}")
+    print(f"branch: {git('rev-parse', '--abbrev-ref', 'HEAD')}")
+    print(f"last commit: {git('log', '-1', '--format=%h %s')}")
+    dirty = git("status", "--porcelain")
+    print(f"working tree: {'clean' if not dirty else str(len(dirty.splitlines())) + ' change(s)'}")
+
+    status_md = root / "docs" / "dev" / "STATUS.md"
+    if status_md.is_file():
+        text = status_md.read_text(encoding="utf-8")
+        marker = "## Következő lépés"
+        if marker in text:
+            section = text.split(marker, 1)[1].split("\n## ", 1)[0].strip()
+            print("\nKövetkező lépés (docs/dev/STATUS.md):")
+            print(section)
+
+    reg = registry.load(root / "content")
+    statuses = registry.compute(reg, load_config(root).pack_roots)
+    done = sum(1 for s in statuses for v in s.states.values() if v is registry.State.DONE)
+    avail = sum(1 for s in statuses for v in s.states.values() if v is not registry.State.NOT_AVAILABLE)
+    print(f"\ncurriculum: {len(statuses)} chapters; {done}/{avail} available chapter-dimensions done")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="tanoda")
+    parser.add_argument("--version", action="version", version=f"tanoda {__version__}")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_reg = sub.add_parser("registry", help="curriculum registry: check, report, gate")
+    p_reg.add_argument("action", choices=["check", "report", "gate"])
+    p_reg.add_argument("--milestone", default="v1.0")
+    p_reg.add_argument("--check", action="store_true", help="with report: fail if the generated file is out of date")
+    p_reg.add_argument("--limit", type=int, default=30)
+    p_reg.set_defaults(func=cmd_registry)
+
+    p_status = sub.add_parser("status", help="where are we: git state, next step, curriculum summary")
+    p_status.set_defaults(func=cmd_status)
+
+    p_rc = sub.add_parser("repo-check", help="verify the GitHub repository is private (authenticated)")
+    p_rc.add_argument("--record-id", action="store_true")
+
+    p_ps = sub.add_parser("privacy-scan", help="scan for private material")
+    p_ps.add_argument("rest", nargs=argparse.REMAINDER)
+
+    args = parser.parse_args(argv)
+    if args.command == "repo-check":
+        from tanoda.gh import repo_check
+
+        return repo_check.main(["--repo-root", str(_repo_root())] + (["--record-id"] if args.record_id else []))
+    if args.command == "privacy-scan":
+        from tanoda.privacy import scan
+
+        return scan.main(["--repo-root", str(_repo_root()), *args.rest])
+    result: int = args.func(args)
+    return result
+
+
+if __name__ == "__main__":
+    sys.exit(main())

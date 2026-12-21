@@ -1,0 +1,248 @@
+"""Curriculum registry: validation, computed completion and milestone gates."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+import yaml
+
+from tanoda import registry
+from tanoda.config import load_config
+from tanoda.registry import State
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def write_registry(root: Path, chapters: list[dict[str, object]], dims: list[dict[str, str]] | None = None) -> Path:
+    content = root / "content"
+    content.mkdir(parents=True, exist_ok=True)
+    (content / "competencies.yaml").write_text(
+        yaml.safe_dump({"schema": 1, "competencies": {"python": {"hu": "x", "en": "x"}}}), encoding="utf-8"
+    )
+    data = {
+        "schema": 1,
+        "dimensions": dims
+        or [
+            {"id": "theory", "hu": "Elmélet", "en": "Theory", "required_from": "v0.2"},
+            {"id": "ladder", "hu": "Gy", "en": "Ladder", "required_from": "v0.3"},
+            {"id": "slides", "hu": "Dia", "en": "Slides", "required_from": "v0.4"},
+        ],
+        "packs": {"P": {"hu": "P", "en": "P", "visibility": "public"}},
+        "chapters": chapters,
+    }
+    (content / "registry.yaml").write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+    return content
+
+
+def ch(cid: str, target: str = "v0.3", prereq: list[str] | None = None) -> dict[str, object]:
+    return {
+        "id": cid,
+        "pack": "P",
+        "target": target,
+        "hu": "cím",
+        "en": "title",
+        "prerequisites": prereq or [],
+        "competencies": ["python"],
+    }
+
+
+# --- the real registry ----------------------------------------------------------
+
+
+def test_real_registry_is_valid() -> None:
+    reg = registry.load(REPO / "content")
+    assert [p.message for p in registry.validate(reg)] == []
+
+
+def test_real_registry_contains_every_planned_chapter() -> None:
+    reg = registry.load(REPO / "content")
+    ids = {c.id for c in reg.chapters}
+    expected = (
+        {f"P{i}" for i in range(1, 16)}
+        | {f"A{i}" for i in range(1, 14)}
+        | {f"O{i}" for i in range(1, 16)}
+        | {f"E{i}" for i in range(1, 7)}
+        | {f"U{i}" for i in range(1, 10)}
+        | {f"T{i}" for i in range(1, 11)}
+        | {f"I{i}" for i in range(1, 6)}
+    )
+    assert ids == expected
+
+
+def test_first_learning_release_scope() -> None:
+    reg = registry.load(REPO / "content")
+    assert {c.id for c in reg.chapters if c.target == "v0.3"} == {"P1", "P2", "U1"}
+
+
+def test_generated_report_is_up_to_date() -> None:
+    reg = registry.load(REPO / "content")
+    statuses = registry.compute(reg, load_config(REPO).pack_roots)
+    current = (REPO / "docs" / "curriculum" / "STATUS.md").read_text(encoding="utf-8")
+    assert current == registry.render_markdown(reg, statuses), "run `tanoda registry report`"
+
+
+# --- validation -----------------------------------------------------------------
+
+
+def problems(tmp_path: Path, chapters: list[dict[str, object]]) -> list[str]:
+    return [p.message for p in registry.validate(registry.load(write_registry(tmp_path, chapters)))]
+
+
+def test_cycle_detected(tmp_path: Path) -> None:
+    msgs = problems(tmp_path, [ch("P1", prereq=["P2"]), ch("P2", prereq=["P1"])])
+    assert any("cycle" in m for m in msgs)
+
+
+def test_unknown_prerequisite_detected(tmp_path: Path) -> None:
+    assert any("unknown prerequisite" in m for m in problems(tmp_path, [ch("P1", prereq=["P9"])]))
+
+
+def test_prerequisite_planned_later_detected(tmp_path: Path) -> None:
+    msgs = problems(tmp_path, [ch("P1", "v0.5"), ch("P2", "v0.3", ["P1"])])
+    assert any("planned later" in m for m in msgs)
+
+
+def test_duplicate_id_detected(tmp_path: Path) -> None:
+    assert any("duplicate chapter" in m for m in problems(tmp_path, [ch("P1"), ch("P1")]))
+
+
+def test_unknown_competency_detected(tmp_path: Path) -> None:
+    bad = ch("P1")
+    bad["competencies"] = ["telepathy"]
+    assert any("unknown competency" in m for m in problems(tmp_path, [bad]))
+
+
+def test_bad_milestone_detected(tmp_path: Path) -> None:
+    assert any("invalid milestone" in m for m in problems(tmp_path, [ch("P1", "soon")]))
+
+
+def test_milestone_ordering_is_numeric() -> None:
+    assert registry.milestone_key("v0.10") > registry.milestone_key("v0.9")
+    assert registry.milestone_key("v1.0") > registry.milestone_key("v0.11")
+
+
+# --- computed completion --------------------------------------------------------
+
+
+def setup_chapter(tmp_path: Path) -> tuple[registry.Registry, dict[str, Path], Path]:
+    reg = registry.load(write_registry(tmp_path, [ch("P1", "v0.3"), ch("P2", "v0.4", ["P1"])]))
+    packs = tmp_path / "packs" / "P"
+    chapter = packs / "P1"
+    chapter.mkdir(parents=True)
+    (chapter / "chapter.md").write_text("# P1\n", encoding="utf-8")
+    return reg, {"P": packs}, chapter
+
+
+def record(chapter: Path, states: dict[str, str], content_hash: str | None = None) -> None:
+    h = content_hash or registry.content_hash(chapter)
+    (chapter / "qa").mkdir(exist_ok=True)
+    payload = {"dimensions": {d: {"state": s, "content_hash": h} for d, s in states.items()}}
+    (chapter / "qa" / "status.json").write_text(json.dumps(payload), encoding="utf-8")
+
+
+def states_of(reg: registry.Registry, roots: dict[str, Path], cid: str, level: str) -> dict[str, State]:
+    return next(s for s in registry.compute(reg, roots, level) if s.chapter.id == cid).states
+
+
+def test_future_dimensions_are_not_available(tmp_path: Path) -> None:
+    reg, roots, _ = setup_chapter(tmp_path)
+    s = states_of(reg, roots, "P1", "v0.3")
+    assert s["slides"] is State.NOT_AVAILABLE
+    assert s["theory"] is State.IN_PROGRESS
+
+
+def test_chapter_without_directory_is_planned(tmp_path: Path) -> None:
+    reg, roots, _ = setup_chapter(tmp_path)
+    assert states_of(reg, roots, "P2", "v0.3")["theory"] is State.PLANNED
+
+
+def test_recorded_done_is_trusted_only_for_unchanged_content(tmp_path: Path) -> None:
+    reg, roots, chapter = setup_chapter(tmp_path)
+    record(chapter, {"theory": "done", "ladder": "done"})
+    assert states_of(reg, roots, "P1", "v0.3")["theory"] is State.DONE
+    (chapter / "chapter.md").write_text("# P1 changed\n", encoding="utf-8")
+    assert states_of(reg, roots, "P1", "v0.3")["theory"] is State.STALE
+
+
+def test_qa_output_does_not_affect_content_hash(tmp_path: Path) -> None:
+    _, _, chapter = setup_chapter(tmp_path)
+    before = registry.content_hash(chapter)
+    record(chapter, {"theory": "done"})
+    assert registry.content_hash(chapter) == before
+
+
+def test_hand_written_state_cannot_claim_unknown_value(tmp_path: Path) -> None:
+    reg, roots, chapter = setup_chapter(tmp_path)
+    record(chapter, {"theory": "verified-by-me"})
+    assert states_of(reg, roots, "P1", "v0.3")["theory"] is State.IN_PROGRESS
+
+
+# --- gates ----------------------------------------------------------------------
+
+
+def test_gate_ignores_dimensions_that_arrive_later(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(registry, "FEATURE_LEVEL", "v0.3")
+    reg, roots, chapter = setup_chapter(tmp_path)
+    record(chapter, {"theory": "done", "ladder": "done"})
+    result = registry.gate(reg, registry.compute(reg, roots, "v0.3"), "v0.3")
+    assert result.ok, result.missing  # slides (v0.4) and P2 (target v0.4) are not required yet
+
+
+def test_gate_fails_when_required_dimension_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(registry, "FEATURE_LEVEL", "v0.3")
+    reg, roots, chapter = setup_chapter(tmp_path)
+    record(chapter, {"theory": "done"})
+    result = registry.gate(reg, registry.compute(reg, roots, "v0.3"), "v0.3")
+    assert not result.ok
+    assert any("P1/ladder" in m for m in result.missing)
+
+
+def test_later_gate_requires_backfill_of_new_dimension(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(registry, "FEATURE_LEVEL", "v0.4")
+    reg, roots, chapter = setup_chapter(tmp_path)
+    record(chapter, {"theory": "done", "ladder": "done"})
+    result = registry.gate(reg, registry.compute(reg, roots, "v0.4"), "v0.4")
+    assert any("P1/slides" in m for m in result.missing)
+
+
+def test_v1_gate_requires_everything(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(registry, "FEATURE_LEVEL", "v1.0")
+    reg, roots, chapter = setup_chapter(tmp_path)
+    record(chapter, {"theory": "done", "ladder": "done", "slides": "done"})
+    result = registry.gate(reg, registry.compute(reg, roots, "v1.0"), "v1.0")
+    assert not result.ok
+    assert all(m.startswith("P2/") for m in result.missing)
+
+
+def test_gate_reports_unimplemented_features_as_missing(tmp_path: Path) -> None:
+    # At feature level v0.1, a v0.3 gate cannot pass: its features do not exist yet.
+    reg, roots, _ = setup_chapter(tmp_path)
+    result = registry.gate(reg, registry.compute(reg, roots, "v0.1"), "v0.3")
+    assert not result.ok
+    assert any("not implemented yet" in m for m in result.missing)
+
+
+# --- config privacy ---------------------------------------------------------------
+
+
+def test_private_pack_inside_repo_is_rejected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    repo = tmp_path / "repo"
+    (repo / "content").mkdir(parents=True)
+    cfg = tmp_path / "config.local.toml"
+    cfg.write_text('[packs]\nU = "repo/content/private"\n', encoding="utf-8")
+    monkeypatch.setenv("TANODA_CONFIG", str(cfg))
+    with pytest.raises(ValueError, match="inside the repository"):
+        load_config(repo)
+
+
+def test_private_pack_outside_repo_is_used(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    repo = tmp_path / "repo"
+    (repo / "content").mkdir(parents=True)
+    cfg = tmp_path / "config.local.toml"
+    cfg.write_text('[packs]\nU = "private/U"\n[paths]\nuserdata = "userdata"\n', encoding="utf-8")
+    monkeypatch.setenv("TANODA_CONFIG", str(cfg))
+    loaded = load_config(repo)
+    assert loaded.pack_roots["U"] == (tmp_path / "private" / "U").resolve()
+    assert loaded.userdata == (tmp_path / "userdata").resolve()

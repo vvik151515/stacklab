@@ -79,6 +79,7 @@ class Chapter:
     en: str
     prerequisites: tuple[str, ...]
     competencies: tuple[str, ...]
+    cases: tuple[str, ...] = ()  # case-study chapters that illustrate this one (ADR 0007)
 
 
 @dataclass
@@ -116,6 +117,7 @@ def load(content_root: Path) -> Registry:
             en=c["en"],
             prerequisites=tuple(c.get("prerequisites", [])),
             competencies=tuple(c.get("competencies", [])),
+            cases=tuple(c.get("cases", [])),
         )
         for c in data["chapters"]
     ]
@@ -167,6 +169,14 @@ def validate(reg: Registry) -> list[Problem]:
                 pt = reg.chapter(p).target
                 if MILESTONE_RE.match(pt) and milestone_key(pt) > milestone_key(c.target):
                     err(f"{c.id} (target {c.target}) depends on {p}, which is planned later ({pt})")
+
+        for case in c.cases:
+            if case not in known:
+                err(f"{c.id}: unknown case chapter {case}")
+            elif case == c.id:
+                err(f"{c.id}: lists itself as a case")
+            elif not reg.packs.get(reg.chapter(case).pack, {}).get("case_study"):
+                err(f"{c.id}: case {case} is not in a case-study pack")
 
     cycle = _find_cycle(reg)
     if cycle:
@@ -312,4 +322,9 @@ def render_markdown(reg: Registry, statuses: list[ChapterStatus], level: str = F
     lines.append("")
     lines.append("Dimensions: " + "; ".join(f"`{d.id}` = {d.hu} (from {d.required_from})" for d in reg.dimensions))
     lines.append("")
+    with_cases = [st.chapter for st in statuses if st.chapter.cases]
+    if with_cases:
+        lines += ["## Case-study examples", "", "| Chapter | Examples |", "|---|---|"]
+        lines += [f"| {c.id} {c.hu} | {', '.join(c.cases)} |" for c in with_cases]
+        lines.append("")
     return "\n".join(lines)

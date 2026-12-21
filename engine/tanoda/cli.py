@@ -76,12 +76,33 @@ def cmd_qa(args: argparse.Namespace) -> int:
         print(f"qa: chapter {args.chapter} has no folder yet")
         return 2
     src = found[0]
-    result = runner.verify(src.chapter, src.dir, reg, root, args.timeout)
+    result = runner.verify(src.chapter, src.dir, reg, root, args.timeout, load_config(root).repos)
     for line in runner.format_report(result):
         print(line)
     if not args.no_write:
         print(f"qa: wrote {runner.write(result, src.dir)}")
     return 0 if result.ok else 1
+
+
+def cmd_serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    from tanoda.server.app import create_app
+
+    root = _repo_root()
+    dist = root / "web" / "dist"
+    if not (dist / "index.html").is_file():
+        print("serve: the web reader is not built yet; run: npm --prefix web ci; npm --prefix web run build")
+        return 2
+    app = create_app(root, load_config(root), dist, args.port)
+    url = f"http://127.0.0.1:{args.port}/"
+    print(f"Tanoda: {url}  (stop with Ctrl+C)")
+    if args.open:
+        import webbrowser
+
+        webbrowser.open(url)
+    uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
+    return 0
 
 
 def cmd_content(args: argparse.Namespace) -> int:
@@ -114,7 +135,12 @@ def cmd_content(args: argparse.Namespace) -> int:
         print(json.dumps(parsed.to_dict(), ensure_ascii=False, indent=2))
         return 0
 
-    ctx = validate.Context(repo_root=root, casebook=root / "content" / "packs" / "T" / "cases", registry=reg)
+    ctx = validate.Context(
+        repo_root=root,
+        casebook=root / "content" / "packs" / "T" / "cases",
+        registry=reg,
+        repos=load_config(root).repos,
+    )
     problems: list[validate.ContentProblem] = []
     for d in loader.unregistered_folders(reg, load_config(root).pack_roots):
         problems.append(validate.ContentProblem("error", d.name, None, "chapter folder is not in the registry"))
@@ -197,6 +223,11 @@ def main(argv: list[str] | None = None) -> int:
     p_qa_run.add_argument("--timeout", type=float, default=10.0, help="seconds per example")
     p_qa_run.add_argument("--no-write", action="store_true", help="report only; do not write qa/status.json")
     p_qa.set_defaults(func=cmd_qa)
+
+    p_srv = sub.add_parser("serve", help="start the local web reader on 127.0.0.1")
+    p_srv.add_argument("--port", type=int, default=8765)
+    p_srv.add_argument("--open", action="store_true", help="open the browser")
+    p_srv.set_defaults(func=cmd_serve)
 
     sub.add_parser("no-stub", help="fail if engine code contains placeholders")
 

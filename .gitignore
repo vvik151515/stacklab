@@ -49,3 +49,4 @@ CLAUDE.local.md
 # --- Local runtime ---
 /.tanoda/local/
 /tmp/
+*.tsbuildinfo

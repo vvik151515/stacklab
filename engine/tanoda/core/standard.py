@@ -183,6 +183,8 @@ def _examples(rep: StandardReport, nodes: list[Node]) -> dict[str, Node]:
         if n.type != "code" or n.attrs["lang"] != "python" or n.attrs["params"].get("runnable") == "false":
             continue
         p = n.attrs["params"]
+        if p.get("starter") or p.get("solves"):
+            continue  # exercise code, not an example
         if not p.get("id") or not str(p.get("level", "")).isdigit():
             rep.need("code_examples", f"line {n.line}: runnable example needs id= and level=")
             continue

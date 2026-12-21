@@ -1,0 +1,177 @@
+"""Local server: guards, chapter payload, code lab endpoints and learner data."""
+
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from tanoda.config import Config
+from tanoda.server.app import TOKEN_HEADER, create_app
+
+REPO = Path(__file__).resolve().parents[1]
+FIXTURE = Path(__file__).parent / "fixtures" / "standard" / "P"
+PORT = 8765
+TOKEN = "test-token"  # noqa: S105 - a fixed token for the test server
+
+
+@pytest.fixture
+def client(tmp_path: Path) -> TestClient:
+    shutil.copytree(FIXTURE, tmp_path / "P")
+    checks = tmp_path / "P" / "P1" / "checks"
+    checks.mkdir()
+    (checks / "power_check.py").write_text(  # named unlike the exercise: the API takes the exercise id
+        'def check_prints(solution, stdout):\n    """kiírja 2**64-et"""\n'
+        '    assert stdout.strip() == "18446744073709551616", "a kimenet 2**64 értéke legyen"\n',
+        encoding="utf-8",
+    )
+    md = tmp_path / "P" / "P1" / "chapter.md"
+    md.write_text(
+        md.read_text(encoding="utf-8").replace(
+            ":::exercise id=gy1 kind=program", ":::exercise id=gy1 kind=program check=power_check"
+        ),
+        encoding="utf-8",
+    )
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text('<meta name="tanoda-token" content="__TANODA_TOKEN__">', encoding="utf-8")
+    cfg = Config(repo_root=REPO, config_file=None, pack_roots={"P": tmp_path / "P"}, userdata=tmp_path / "userdata")
+    app = create_app(REPO, cfg, dist, PORT, token=TOKEN)
+    c = TestClient(app, base_url=f"http://127.0.0.1:{PORT}")
+    c.headers[TOKEN_HEADER] = TOKEN
+    return c
+
+
+def test_page_carries_the_session_token(client: TestClient) -> None:
+    page = client.get("/olvaso/P1")
+    assert page.status_code == 200
+    assert f'content="{TOKEN}"' in page.text
+
+
+def test_page_follows_a_rebuild(client: TestClient, tmp_path: Path) -> None:
+    # a rebuild renames the hashed assets; a running server must not serve the old page
+    (tmp_path / "dist" / "index.html").write_text('<script src="/assets/new.js"></script>', encoding="utf-8")
+    assert "/assets/new.js" in client.get("/").text
+
+
+def test_api_needs_the_token(client: TestClient) -> None:
+    r = client.get("/api/library", headers={TOKEN_HEADER: "wrong"})
+    assert r.status_code == 403
+
+
+def test_linkable_gets_accept_the_token_as_query(client: TestClient) -> None:
+    bare = TestClient(client.app, base_url=f"http://127.0.0.1:{PORT}")
+    assert bare.get(f"/api/assets/P1/nev-ertek.svg?t={TOKEN}").status_code == 200
+    assert bare.get("/api/assets/P1/nev-ertek.svg?t=wrong").status_code == 403
+    assert bare.get(f"/api/library?t={TOKEN}").status_code == 403  # data calls need the header
+
+
+def test_foreign_host_is_refused(client: TestClient) -> None:
+    r = client.get("/api/library", headers={"host": "evil.example:8765"})
+    assert r.status_code == 403
+
+
+def test_library_lists_every_registered_chapter(client: TestClient) -> None:
+    data = client.get("/api/library").json()
+    ids = [c["id"] for p in data["packs"] for c in p["chapters"]]
+    assert len(ids) == 99
+    p1 = next(c for p in data["packs"] for c in p["chapters"] if c["id"] == "P1")
+    assert p1["available"] is True
+
+
+def test_chapter_payload(client: TestClient) -> None:
+    data = client.get("/api/chapters/P1").json()
+    assert data["meta"]["title"] == "Értékek és változók"
+    assert data["body"]["type"] == "document"
+    assert set(data["glossary"]) == {"változó", "típus"}
+    assert data["claims"]["c-int"]["evidence"][0]["type"] == "external-doc"
+    assert data["checks"] == ["power_check"]
+    assert client.get("/api/chapters/X9").status_code == 404
+
+
+def test_assets_stay_inside_the_chapter(client: TestClient) -> None:
+    assert client.get("/api/assets/P1/nev-ertek.svg").status_code == 200
+    assert client.get("/api/assets/P1/../glossary.yaml").status_code == 404
+    assert client.get("/api/assets/P1/checks/gy1.py").status_code == 404
+    assert client.get("/api/assets/P1/chapter.md").status_code == 404
+
+
+def test_run_and_explain(client: TestClient) -> None:
+    ok = client.post("/api/run", json={"code": "print(2**10)"}).json()
+    assert ok["stdout"] == "1024\n"
+    assert ok["exit_code"] == 0
+    bad = client.post("/api/run", json={"code": "print(Type(5))"}).json()
+    assert bad["exit_code"] == 1
+    assert bad["explanation"]["type"] == "NameError"
+
+
+def test_trace_endpoint(client: TestClient) -> None:
+    t = client.post("/api/trace", json={"code": "a = 1\nb = a + 1\n"}).json()
+    assert [s["line"] for s in t["steps"] if s["event"] == "line"] == [1, 2]
+
+
+def test_exercise_check_is_recorded(client: TestClient) -> None:
+    wrong = client.post("/api/check/P1/gy1", json={"code": "print(2*64)"}).json()
+    assert wrong["passed"] is False
+    assert wrong["checks"][0]["message"] == "a kimenet 2**64 értéke legyen"
+    right = client.post("/api/check/P1/gy1", json={"code": "print(2**64)"}).json()
+    assert right["passed"] is True
+    progress = client.get("/api/chapters/P1").json()["progress"]
+    assert progress["items"]["gy1"] == {"attempts": 2, "last": progress["items"]["gy1"]["last"], "solved": True}
+    assert client.post("/api/check/P1/gy2", json={"code": ""}).status_code == 404
+
+
+def test_learner_data_round_trip(client: TestClient) -> None:
+    assert (
+        client.post(
+            "/api/events",
+            json={"chapter": "P1", "item": "k1", "kind": "answer", "payload": {"choice": 1, "correct": False}},
+        ).status_code
+        == 200
+    )
+    assert client.post("/api/events", json={"chapter": "P1", "item": "s-valtozok", "kind": "flag"}).status_code == 200
+    assert client.post("/api/events", json={"chapter": "P1", "item": "x", "kind": "delete-all"}).status_code == 422
+    assert client.put("/api/code", json={"chapter": "P1", "item": "ex1", "source": "x = 6"}).status_code == 200
+    assert client.put("/api/position", json={"chapter": "P1", "anchor": "valtozok"}).status_code == 200
+    prog = client.get("/api/chapters/P1").json()["progress"]
+    assert prog["items"]["k1"]["attempts"] == 1
+    assert prog["flags"] == ["s-valtozok"]
+    assert prog["code"] == {"ex1": "x = 6"}
+    assert prog["position"] == "valtozok"
+
+
+def test_visualisation_endpoints(client: TestClient) -> None:
+    s = client.post("/api/viz/sampling", json={"tokens": ["a", "b"], "logits": [1.0, 0.0], "temperature": 0}).json()
+    assert s["probs"] == [1.0, 0.0]
+    assert client.post("/api/viz/sampling", json={"tokens": ["a"], "logits": [1.0, 2.0]}).status_code == 422
+    t = client.post("/api/viz/tokenizer", json={"corpus": "low lower lowest", "merges": 2, "word": "lowly"}).json()
+    assert t["encoded"][0] == "low"
+
+
+def test_sampling_treats_null_top_k_as_off(client: TestClient) -> None:
+    # the widget sent top_k: null for "no filter", and the endpoint answered 422
+    body = {"tokens": ["a", "b"], "logits": [1.0, 0.0], "top_k": None}
+    r = client.post("/api/viz/sampling", json=body)
+    assert r.status_code == 200
+    assert r.json()["params"]["top_k"] == 0
+
+
+def test_word_export(client: TestClient) -> None:
+    r = client.get("/api/export/P1.docx")
+    assert r.status_code == 200
+    assert r.content[:2] == b"PK"
+
+
+def test_examples_read_chapter_data(client: TestClient, tmp_path: Path) -> None:
+    data = tmp_path / "P" / "P1" / "data"
+    data.mkdir()
+    (data / "calls.jsonl").write_text('{"n": 1}\n{"n": 2}\n', encoding="utf-8")
+    code = "import json\nprint(sum(json.loads(l)['n'] for l in open('data/calls.jsonl', encoding='utf-8')))"
+    r = client.post("/api/run", json={"code": code, "chapter": "P1", "data": "data/calls.jsonl"}).json()
+    assert r["stdout"] == "3\n"
+    bad = client.post("/api/run", json={"code": "", "chapter": "P1", "data": "../glossary.yaml"})
+    assert bad.status_code == 422
+    outside = client.post("/api/run", json={"code": "", "chapter": "P1", "data": "chapter.md"})
+    assert outside.status_code == 422

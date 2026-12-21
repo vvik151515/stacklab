@@ -1,0 +1,236 @@
+"""FastAPI application. Bound to 127.0.0.1 only (requirements, ADR 0004).
+
+Two guards stop other web pages from using the code runner through the
+learner's browser:
+
+- the Host header must be the loopback address the server listens on
+  (protects against DNS rebinding);
+- every API call must carry the token that the server generated at start
+  and wrote into the page it served (a cross-site page cannot read it).
+"""
+
+from __future__ import annotations
+
+import secrets
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from pydantic import BaseModel, Field
+
+from tanoda.config import Config
+from tanoda.lab import checks, errors, sandbox, trace
+from tanoda.server.content import Library
+from tanoda.store import KINDS, Store
+from tanoda.viz import jsonscan, sampling, tokenizer
+
+TOKEN_HEADER = "x-tanoda-token"  # noqa: S105 - a header name, not a secret
+TOKEN_PLACEHOLDER = "__TANODA_TOKEN__"  # noqa: S105 - replaced by the per-start token
+MAX_CODE = 50_000
+LINKABLE = ("/api/assets/", "/api/export/")
+
+
+class RunIn(BaseModel):
+    code: str = Field(max_length=MAX_CODE)
+    stdin: str = Field(default="", max_length=10_000)
+    chapter: str | None = None
+    data: str | None = Field(default=None, max_length=500)  # the example's data= parameter
+
+
+class CodeIn(BaseModel):
+    code: str = Field(max_length=MAX_CODE)
+    data: str | None = Field(default=None, max_length=500)
+
+
+class EventIn(BaseModel):
+    chapter: str = Field(max_length=20)
+    item: str = Field(max_length=80)
+    kind: str
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+
+class SaveCodeIn(BaseModel):
+    chapter: str = Field(max_length=20)
+    item: str = Field(max_length=80)
+    source: str = Field(max_length=MAX_CODE)
+
+
+class PositionIn(BaseModel):
+    chapter: str = Field(max_length=20)
+    anchor: str = Field(max_length=200)
+
+
+class SamplingIn(BaseModel):
+    tokens: list[str] = Field(min_length=1, max_length=20)
+    logits: list[float] = Field(min_length=1, max_length=20)
+    temperature: float = Field(default=1.0, ge=0, le=5)
+    top_k: int | None = Field(default=0, ge=0, le=20)  # 0 or null: no top-k filter
+    top_p: float = Field(default=1.0, gt=0, le=1)
+    seed: int = Field(default=0, ge=0, le=10**9)
+    draws: int = Field(default=20, ge=1, le=200)
+
+
+class JsonScanIn(BaseModel):
+    text: str = Field(max_length=4000)
+
+
+class TokenizerIn(BaseModel):
+    corpus: str = Field(min_length=1, max_length=2000)
+    merges: int = Field(default=10, ge=0, le=60)
+    word: str = Field(default="", max_length=60)
+
+
+def create_app(root: Path, config: Config, web_dist: Path | None, port: int, token: str | None = None) -> FastAPI:
+    token = token or secrets.token_urlsafe(24)
+    library = Library.load(root, config)
+    userdata = config.userdata or (root.parent / "userdata")
+    store = Store(userdata / "tanoda.sqlite")
+    allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+    app = FastAPI(title="Tanoda", docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.token = token
+
+    @app.middleware("http")
+    async def guard(request: Request, call_next: Any) -> Response:
+        if request.headers.get("host") not in allowed_hosts:
+            return JSONResponse({"detail": "unexpected Host header"}, status_code=403)
+        if request.url.path.startswith("/api/"):
+            given = request.headers.get(TOKEN_HEADER, "")
+            # <img> and download links cannot send headers: those GETs may carry the token as ?t=.
+            if not given and request.method == "GET" and request.url.path.startswith(LINKABLE):
+                given = request.query_params.get("t", "")
+            if not secrets.compare_digest(given, token):
+                return JSONResponse({"detail": "missing or wrong session token"}, status_code=403)
+        response: Response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+
+    @app.get("/api/library")
+    def library_overview() -> dict[str, Any]:
+        library.reg = Library.load(root, config).reg  # pick up registry edits without a restart
+        return {**library.overview(), "summary": store.summary()}
+
+    @app.get("/api/chapters/{cid}")
+    def chapter(cid: str) -> dict[str, Any]:
+        data = library.chapter(cid)
+        if data is None:
+            raise HTTPException(404, f"no chapter {cid}")
+        data["progress"] = store.progress(cid)
+        return data
+
+    @app.get("/api/assets/{cid}/{rel:path}")
+    def asset(cid: str, rel: str) -> FileResponse:
+        path = library.asset(cid, rel)
+        if path is None:
+            raise HTTPException(404, "no such asset")
+        return FileResponse(path)
+
+    def data_files(cid: str | None, spec: str | None) -> dict[str, str]:
+        if not spec:
+            return {}
+        src = library.sources().get(cid or "")
+        if src is None:
+            raise HTTPException(404, f"no chapter {cid}")
+        try:
+            return sandbox.chapter_data(src.dir, spec)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.post("/api/run")
+    def run(body: RunIn) -> dict[str, Any]:
+        r = sandbox.run_code(body.code, timeout=5.0, stdin=body.stdin, data=data_files(body.chapter, body.data))
+        explanation = errors.explain_type("Timeout") if r.timed_out else errors.explain_stderr(r.stderr)
+        return {
+            "exit_code": r.exit_code,
+            "timed_out": r.timed_out,
+            "stdout": r.stdout,
+            "stderr": r.stderr.replace(str(Path.cwd()), "."),
+            "seconds": round(r.seconds, 3),
+            "explanation": explanation,
+        }
+
+    @app.post("/api/trace")
+    def trace_code(body: CodeIn) -> dict[str, Any]:
+        return trace.trace(body.code)
+
+    @app.post("/api/check/{cid}/{exercise}")
+    def check(cid: str, exercise: str, body: CodeIn) -> dict[str, Any]:
+        source = library.check_source(cid, exercise)
+        if source is None:
+            raise HTTPException(404, f"no automatic check for {cid}/{exercise}")
+        result = checks.run_checks(source, body.code, data=data_files(cid, body.data))
+        store.add_event(cid, exercise, "check", {"passed": result["passed"]})
+        return result
+
+    @app.post("/api/viz/sampling")
+    def viz_sampling(body: SamplingIn) -> dict[str, Any]:
+        if len(body.tokens) != len(body.logits):
+            raise HTTPException(422, "tokens and logits differ in length")
+        return sampling.sample(
+            body.tokens,
+            body.logits,
+            temperature=body.temperature,
+            top_k=body.top_k or 0,
+            top_p=body.top_p,
+            seed=body.seed,
+            draws=body.draws,
+        )
+
+    @app.post("/api/viz/tokenizer")
+    def viz_tokenizer(body: TokenizerIn) -> dict[str, Any]:
+        result = tokenizer.train(body.corpus, body.merges)
+        if body.word:
+            result["encoded"] = tokenizer.encode(body.word, result["merges"])
+        return result
+
+    @app.post("/api/viz/jsonscan")
+    def viz_jsonscan(body: JsonScanIn) -> dict[str, Any]:
+        return jsonscan.scan(body.text)
+
+    @app.post("/api/events")
+    def event(body: EventIn) -> dict[str, str]:
+        if body.kind not in KINDS:
+            raise HTTPException(422, f"unknown event kind {body.kind}")
+        store.add_event(body.chapter, body.item, body.kind, body.payload)
+        return {"status": "ok"}
+
+    @app.put("/api/code")
+    def save_code(body: SaveCodeIn) -> dict[str, str]:
+        store.save_code(body.chapter, body.item, body.source)
+        return {"status": "ok"}
+
+    @app.put("/api/position")
+    def save_position(body: PositionIn) -> dict[str, str]:
+        store.save_position(body.chapter, body.anchor)
+        return {"status": "ok"}
+
+    @app.get("/api/export/{cid}.docx")
+    def export_docx(cid: str) -> Response:
+        from tanoda.export.docx import export_chapter
+
+        data = library.chapter(cid)
+        if data is None:
+            raise HTTPException(404, f"no chapter {cid}")
+        src = library.sources()[cid]
+        blob = export_chapter(data, src.dir)
+        return Response(
+            blob,
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={"Content-Disposition": f'attachment; filename="{cid}.docx"'},
+        )
+
+    if web_dist is not None and (web_dist / "index.html").is_file():
+
+        @app.get("/{rel:path}", response_model=None)
+        def web(rel: str) -> Response:
+            if rel.startswith("api/"):
+                raise HTTPException(404, "no such API route")
+            target = (web_dist / rel).resolve()
+            if rel and target.is_relative_to(web_dist.resolve()) and target.is_file():
+                return FileResponse(target)
+            # read on every request: a rebuild renames the hashed assets the page links to
+            index = (web_dist / "index.html").read_text(encoding="utf-8").replace(TOKEN_PLACEHOLDER, token)
+            return HTMLResponse(index)  # client-side routes
+
+    return app

@@ -30,12 +30,16 @@ What works today:
 - `tanoda qa run <chapter>`: runs a chapter's examples in isolation, checks
   their expected output and the evidence for each claim, and records the
   result per completion dimension.
+- `tanoda serve`: the local learning app on `127.0.0.1` — a reader with
+  editable, runnable examples, step-by-step tracing, interactive figures,
+  exercises with automatic checks and explained feedback, a workspace, a
+  step player and Word export. It runs offline and needs no AI model.
 - `tanoda no-stub`: fails if engine code contains placeholders.
 - Git hooks and a local quality gate. GitHub Actions is disabled
   ([ADR 0008](docs/adr/0008-local-gate-only.md)), so every check runs locally.
 
-The web app, code lab and course content are planned for v0.2 and v0.3. The
-generated [curriculum status](docs/curriculum/STATUS.md) shows completion per
+The first full chapter lives in a private pack; the public packs are written
+in later milestones. The generated [curriculum status](docs/curriculum/STATUS.md) shows completion per
 chapter.
 
 ## Requirements
@@ -44,6 +48,7 @@ chapter.
 - Python 3.12
 - [uv](https://docs.astral.sh/uv/)
 - Git
+- Node.js 24 and npm, to build the web app once (not needed at run time)
 
 ## Installation
 
@@ -55,6 +60,13 @@ scripts\install-hooks.ps1
 ```
 
 `install-hooks.ps1` sets `core.hooksPath` for this repository only.
+
+Build the web app once (and again after pulling changes to `web/`):
+
+```powershell
+npm --prefix web ci
+npm --prefix web run build
+```
 
 ## Usage
 
@@ -112,6 +124,14 @@ content: 0 chapter(s) checked, 0 error(s), 0 warning(s)
 path=engine/tanoda/registry.py lines=187-213 sha256=f9715237…
 ```
 
+Start the learning app and open it in the browser. It listens on
+`127.0.0.1` only; every API call carries a token that is new on each start:
+
+```console
+> uv run tanoda serve --open
+Tanoda: http://127.0.0.1:8765/  (stop with Ctrl+C)
+```
+
 `uv run tanoda status` prints the branch, the last commit, the next planned
 step and a curriculum summary.
 
@@ -137,7 +157,7 @@ scripts\check.ps1
 ```
 
 This runs ruff, mypy (strict), pytest, the privacy scan, the registry and
-content checks and the no-stub gate. The pre-push hook runs it before every
+content checks, the no-stub gate and the web type check. The pre-push hook runs it before every
 push, and it also scans the history and verifies that the repository is
 private. See
 [docs/development.md](docs/development.md) for the workflow, the commit
@@ -147,6 +167,8 @@ conventions and the definition of done.
 
 - [Requirements](docs/requirements.md)
 - [Architecture](docs/architecture.md)
+- [Content format](docs/content-format.md) and [chapter standard](docs/chapter-standard.md)
+- [Design system](docs/design-system.md)
 - [Roadmap](docs/roadmap.md)
 - [Architecture decision records](docs/adr/)
 - [Changelog](CHANGELOG.md)

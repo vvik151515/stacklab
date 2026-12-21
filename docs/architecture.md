@@ -91,6 +91,48 @@ dimension, with the content hash) and `qa/runs.json` (exit code, time and
 output hash per example). Reviews, Word output and the practice ladder are
 recorded by their own steps.
 
+## Local server and code lab
+
+`tanoda serve` starts the web reader at `http://127.0.0.1:8765/`. The server
+(`engine/tanoda/server/`) is FastAPI, bound to the loopback address only.
+
+**Guards.** Other web pages must not reach the code runner through the
+learner's browser:
+
+- the `Host` header must be the loopback address and port (against DNS
+  rebinding);
+- every `/api/` call carries a token that the server creates at start and
+  writes into the page it serves. A page from another site cannot read it.
+
+**Code lab** (`engine/tanoda/lab/`):
+
+- `sandbox`: one fresh `python -I` process per run, in an empty temporary
+  folder, with a minimal environment, a timeout and capped output. This
+  isolates runs from each other and from the repository. It is not a
+  boundary against hostile code, which would run with the learner's
+  permissions.
+- `trace`: runs the code once under `sys.settrace` and records every line,
+  call, return and exception, with the local variables and the call stack.
+  Stepping back replays the recording.
+- `checks`: runs the learner's code against a chapter's `checks/<id>.py`.
+  Each `check_*` function gives a title and, when it fails, an explanation.
+  QA requires that the reference solution passes and every known-wrong
+  solution fails at least one check.
+- `errors`: Hungarian explanations of common exceptions.
+
+**Visualisations** (`engine/tanoda/viz/`). The generators run on the server
+and return data, and the web reader draws it. Each result states whether it
+is a real run, recorded data or a simulation.
+
+**Learner data** (`engine/tanoda/store.py`) is a SQLite file in the
+user-data folder, outside the repository. It holds the event log (answers,
+checks, hints, "I don't understand" flags), saved code and reading
+positions, written in plain SQL.
+
+**Word export** (`engine/tanoda/export/docx.py`) is built from the same AST
+as the web reader. A test checks that every piece of text appears in the
+document, in order.
+
 ## Tanoda as a case study (M14)
 
 See [ADR 0007](adr/0007-tanoda-as-case-study.md).

@@ -1,0 +1,176 @@
+import { useEffect, useRef, useState } from "react";
+import { api } from "../api";
+import { params, useChapter } from "../chapter";
+import { IconCheck, IconPlay, IconReset } from "../icons";
+import type { AstNode, CheckResult, RunResult } from "../types";
+import { CodeLines } from "../highlight";
+import { Blocks } from "./Blocks";
+import { Level } from "./CodeCell";
+import { Editor } from "./Editor";
+import { ErrorExplanation, RunOutput } from "./Output";
+
+const KIND: Record<string, string> = { program: "program", fix: "javítás", read: "kódolvasás", design: "tervezés", debug: "hibakeresés" };
+
+/** An exercise: task, editor, automatic checks, a hint ladder and the worked solution. */
+export function Exercise({ n }: { n: AstNode }) {
+  const { chapter, index, record, item, updateItem } = useChapter();
+  const p = params(n);
+  const id = p.id ?? "";
+  const name = String(n.attrs?.name);
+  const starter = index.starters[id];
+  const hints = index.hints[id] ?? [];
+  const solution = index.solutions[id];
+  const reference = index.references[id];
+  const checkable = Boolean(p.check) && chapter.checks.includes(p.check);
+  const hasCode = starter !== undefined || checkable;
+  const progress = item(id);
+  const [code, setCode] = useState(chapter.progress.code[id] ?? starter ?? "");
+  const [result, setResult] = useState<CheckResult | null>(null);
+  const [run, setRun] = useState<RunResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState(progress?.hints ?? 0);
+  const [revealed, setRevealed] = useState(Boolean(progress?.revealed));
+  const timer = useRef<number>(0);
+
+  useEffect(() => {
+    window.clearTimeout(timer.current);
+    if (!hasCode || code === (chapter.progress.code[id] ?? starter ?? "")) return;
+    timer.current = window.setTimeout(() => api.saveCode(chapter.id, id, code), 600);
+  }, [code, hasCode, chapter, id, starter]);
+
+  const check = async () => {
+    setBusy(true);
+    setRun(null);
+    try {
+      const r = await api.check(chapter.id, id, code, p.data);
+      setResult(r);
+      updateItem(id, { attempts: (progress?.attempts ?? 0) + 1, solved: progress?.solved || r.passed });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const tryRun = async () => {
+    setBusy(true);
+    setResult(null);
+    try {
+      const r = await api.run(code, { chapter: chapter.id, data: p.data });
+      setRun(r);
+      record(id, "run", { exit_code: r.exit_code });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const nextHint = () => {
+    const level = shown + 1;
+    setShown(level);
+    record(id, "hint", { level });
+    updateItem(id, { hints: level });
+  };
+  const reveal = () => {
+    setRevealed(true);
+    record(id, "reveal");
+    updateItem(id, { revealed: true });
+  };
+
+  const attempts = progress?.attempts ?? 0;
+  const status = progress?.solved ? "Megoldva" : attempts ? `${attempts} próbálkozás` : "";
+  const title = name === "exam" ? "Vizsgafeladat" : name === "project" ? "Projekt" : "Feladat";
+  return (
+    <section className="task" id={`feladat-${id}`} aria-label={`${title} ${id}`}>
+      <div className="task-head">
+        <h4>
+          {title} <span className="muted" style={{ fontWeight: 400 }}>{id}</span>
+        </h4>
+        <span className="btn-row">
+          {p.kind && <span className="tag">{KIND[p.kind] ?? p.kind}</span>}
+          {p.level && <Level n={Number(p.level)} />}
+          {status && <span className={`status ${progress?.solved ? "solved" : ""}`}>{status}</span>}
+        </span>
+      </div>
+      <div className="task-body"><Blocks nodes={n.children ?? []} /></div>
+      {hasCode && (
+        <div className="cell">
+          <Editor value={code} onChange={setCode} onRun={checkable ? check : tryRun} label={`${id} megoldása`} minLines={6} />
+          <div className="cell-foot">
+            {checkable && (
+              <button className="btn primary" onClick={check} disabled={busy}><IconCheck /> {busy ? "Ellenőrzés…" : "Ellenőrzés"}</button>
+            )}
+            <button className={checkable ? "btn" : "btn primary"} onClick={tryRun} disabled={busy}><IconPlay /> Futtatás</button>
+            {starter !== undefined && code !== starter && (
+              <button className="btn quiet" onClick={() => setCode(starter)}><IconReset /> Kiinduló kód</button>
+            )}
+          </div>
+          {run && <RunOutput result={run} />}
+          {result && <CheckList r={result} />}
+        </div>
+      )}
+      {(hints.length > 0 || solution) && (
+        <div className="hints">
+          {hints.slice(0, shown).map((h, k) => (
+            <div className="hint" key={k}>
+              <span className="hint-level">{k + 1}. segítség</span>
+              <Blocks nodes={h.children ?? []} />
+            </div>
+          ))}
+          <div className="btn-row" style={{ margin: "0.5rem 0" }}>
+            {shown < hints.length && (
+              <button className="btn quiet" onClick={nextHint}>
+                {shown === 0 ? "Kérek egy kis segítséget" : "Kérek még segítséget"} ({shown + 1}/{hints.length})
+              </button>
+            )}
+            {solution && !revealed && (
+              <button className="btn quiet" onClick={reveal} disabled={hasCode && attempts === 0 && shown < hints.length} title={hasCode && attempts === 0 ? "Előbb próbáld meg, vagy nézd meg a segítségeket" : undefined}>
+                Megoldás megnézése
+              </button>
+            )}
+          </div>
+          {solution && revealed && (
+            <aside className="box solution">
+              <div className="box-head">Megoldás, magyarázattal</div>
+              <Blocks nodes={solution.children ?? []} />
+              {reference !== undefined && (
+                <>
+                  <p className="small muted" style={{ margin: "0.8rem 0 0.3rem" }}>A mintamegoldás, amelyen az ellenőrzések átmennek:</p>
+                  <div className="cell" style={{ margin: 0 }}><CodeLines code={reference} /></div>
+                  {hasCode && <button className="btn quiet" style={{ marginTop: "0.5rem" }} onClick={() => setCode(reference)}>Betöltés a szerkesztőbe</button>}
+                </>
+              )}
+            </aside>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function CheckList({ r }: { r: CheckResult }) {
+  if (!r.loaded)
+    return (
+      <div className="output">
+        <div className="verdict bad">✗ A kód nem töltődött be: {r.load_error?.type}{r.load_error?.line ? `, ${r.load_error.line}. sor` : ""}</div>
+        <pre>{r.load_error?.message}</pre>
+        {r.explanation && <ErrorExplanation e={r.explanation} />}
+      </div>
+    );
+  const passed = r.checks.filter((c) => c.passed).length;
+  return (
+    <div aria-live="polite">
+      <div className="output">
+        <span className={`verdict ${r.passed ? "ok" : "bad"}`}>
+          {r.passed ? "✓ Minden ellenőrzés sikeres" : `${passed} / ${r.checks.length} ellenőrzés sikeres`}
+        </span>
+      </div>
+      <ul className="results">
+        {r.checks.map((c) => (
+          <li key={c.name} className={c.passed ? "pass" : "fail"}>
+            <span className="mark">{c.passed ? "✓" : "✗"}</span>
+            <span>
+              {c.title}
+              {!c.passed && c.message && <div className="msg">{c.message}</div>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

@@ -21,12 +21,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import platform
-import subprocess
 import sys
-import tempfile
-import time
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -36,6 +32,7 @@ from tanoda import registry
 from tanoda.core import coderef, standard
 from tanoda.core.parse import Node, parse_chapter
 from tanoda.core.validate import Context, load_claims, load_glossary, validate_chapter
+from tanoda.lab import sandbox
 
 SCHEMA = 1
 DEFAULT_TIMEOUT = 10.0
@@ -74,38 +71,16 @@ def _normalise(text: str) -> str:
     return "\n".join(line.rstrip() for line in text.replace("\r\n", "\n").strip("\n").split("\n"))
 
 
-def _child_env() -> dict[str, str]:
-    keep = ("PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "COMSPEC")
-    env = {k: os.environ[k] for k in keep if k in os.environ}
-    env.update({"PYTHONIOENCODING": "utf-8", "PYTHONHASHSEED": "0", "PYTHONUTF8": "1"})
-    return env
+def run_example(
+    code: str, timeout: float = DEFAULT_TIMEOUT, data: dict[str, str] | None = None
+) -> tuple[int | None, str, str, float]:
+    run = sandbox.run_code(code, timeout, data=data)
+    return run.exit_code, run.stdout, run.stderr, run.seconds
 
 
-def run_example(code: str, timeout: float = DEFAULT_TIMEOUT) -> tuple[int | None, str, str, float]:
-    """Run one example in an isolated interpreter (``-I``) inside an empty folder."""
-    with tempfile.TemporaryDirectory(prefix="tanoda-qa-") as tmp:
-        script = Path(tmp) / "example.py"
-        script.write_text(code, encoding="utf-8")
-        start = time.perf_counter()
-        try:
-            # The script is chapter content from a registered pack: trusted, but run isolated.
-            proc = subprocess.run(  # noqa: S603
-                [sys.executable, "-I", "-X", "utf8", str(script)],
-                cwd=tmp,
-                env=_child_env(),
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=timeout,
-                check=False,
-            )
-        except subprocess.TimeoutExpired:
-            return None, "", "", time.perf_counter() - start
-        return proc.returncode, proc.stdout, proc.stderr, time.perf_counter() - start
-
-
-def run_examples(nodes: list[Node], timeout: float = DEFAULT_TIMEOUT) -> list[ExampleRun]:
+def run_examples(
+    nodes: list[Node], timeout: float = DEFAULT_TIMEOUT, chapter_dir: Path | None = None
+) -> list[ExampleRun]:
     expected = {
         n.attrs["params"]["for"]: n.text or ""
         for n in nodes
@@ -116,8 +91,17 @@ def run_examples(nodes: list[Node], timeout: float = DEFAULT_TIMEOUT) -> list[Ex
         params = n.attrs.get("params", {}) if n.type == "code" else {}
         if n.type != "code" or n.attrs["lang"] != "python" or params.get("runnable") == "false":
             continue
+        if params.get("starter") or params.get("solves"):
+            continue  # exercise code: checked against its check file, not run as an example
         eid, expect = params.get("id"), params.get("expect", "ok")
-        code, out, err, secs = run_example(n.text or "", timeout)
+        try:
+            data = sandbox.chapter_data(chapter_dir, params.get("data")) if chapter_dir else None
+        except ValueError as exc:
+            run = ExampleRun(eid, n.line, expect, None, 0.0, "", True)
+            run.passed, run.problem = False, str(exc)
+            runs.append(run)
+            continue
+        code, out, err, secs = run_example(n.text or "", timeout, data)
         run = ExampleRun(eid, n.line, expect, code, round(secs, 3), hashlib.sha256(out.encode()).hexdigest(), True)
         run.stdout = out
         if code is None:
@@ -136,11 +120,57 @@ def run_examples(nodes: list[Node], timeout: float = DEFAULT_TIMEOUT) -> list[Ex
     return runs
 
 
+def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> list[str]:
+    """Every exercise with ``check=`` must accept its reference solution
+    (the ``solves=<id>`` block) and reject each ``checks/<check>_wrong_*.py``."""
+    from tanoda.lab.checks import run_checks
+
+    solutions = {
+        n.attrs["params"]["solves"]: n.text or ""
+        for n in nodes
+        if n.type == "code" and n.attrs["lang"] == "python" and n.attrs["params"].get("solves")
+    }
+    problems: list[str] = []
+    for n in nodes:
+        if n.type != "directive" or n.attrs["name"] != "exercise" or not n.attrs["params"].get("check"):
+            continue
+        eid, name = n.attrs["params"].get("id"), n.attrs["params"]["check"]
+        check_file = chapter_dir / "checks" / f"{name}.py"
+        if not check_file.is_file():
+            problems.append(f"exercise {eid}: checks/{name}.py not found")
+            continue
+        source = check_file.read_text(encoding="utf-8")
+        try:
+            data = sandbox.chapter_data(chapter_dir, n.attrs["params"].get("data"))
+        except ValueError as exc:
+            problems.append(f"exercise {eid}: {exc}")
+            continue
+        if eid not in solutions:
+            problems.append(f"exercise {eid}: no reference solution (python solves={eid})")
+        else:
+            res = run_checks(source, solutions[eid], timeout, data)
+            if not res["passed"]:
+                failed = [c["title"] for c in res["checks"] if not c["passed"]] or [str(res.get("load_error"))]
+                problems.append(f"exercise {eid}: the reference solution fails: {'; '.join(failed)}")
+        wrong = sorted((chapter_dir / "checks").glob(f"{name}_wrong_*.py"))
+        if not wrong:
+            problems.append(f"exercise {eid}: no known-wrong solution (checks/{name}_wrong_*.py)")
+        for w in wrong:
+            if run_checks(source, w.read_text(encoding="utf-8"), timeout, data)["passed"]:
+                problems.append(f"exercise {eid}: the known-wrong solution {w.name} passes every check")
+    return problems
+
+
 def check_evidence(
-    claims: dict[str, Any], runs: list[ExampleRun], chapter_dir: Path, repo_root: Path
+    claims: dict[str, Any],
+    runs: list[ExampleRun],
+    chapter_dir: Path,
+    repo_root: Path,
+    repos: dict[str, Path] | None = None,
 ) -> dict[str, list[str]]:
     """Problems per claim id. A claim passes when it has no problems and at least
     one AI-independent piece of evidence that was confirmed here."""
+    repos = repos or {}
     by_id = {r.id: r for r in runs if r.id}
     out: dict[str, list[str]] = {}
     for cid, claim in claims.items():
@@ -159,8 +189,12 @@ def check_evidence(
                 else:
                     confirmed += 1
             elif kind == "code":
+                root = repos.get(str(ev["repo"])) if ev.get("repo") else repo_root
+                if root is None:
+                    problems.append(f"code evidence: repo {ev.get('repo')!r} is not in the local config [repos]")
+                    continue
                 try:
-                    snip = coderef.resolve(repo_root, str(ev.get("path")), ev.get("symbol"), ev.get("lines"))
+                    snip = coderef.resolve(root, str(ev.get("path")), ev.get("symbol"), ev.get("lines"))
                 except coderef.CodeRefError as exc:
                     problems.append(f"code evidence: {exc}")
                 else:
@@ -192,19 +226,29 @@ def check_evidence(
 
 
 def verify(
-    chapter: registry.Chapter, chapter_dir: Path, reg: registry.Registry, repo_root: Path, timeout: float
+    chapter: registry.Chapter,
+    chapter_dir: Path,
+    reg: registry.Registry,
+    repo_root: Path,
+    timeout: float,
+    repos: dict[str, Path] | None = None,
 ) -> QAResult:
     text = (chapter_dir / "chapter.md").read_text(encoding="utf-8")
     parsed = parse_chapter(text)
-    ctx = Context(repo_root=repo_root, casebook=repo_root / "content" / "packs" / "T" / "cases", registry=reg)
+    ctx = Context(
+        repo_root=repo_root,
+        casebook=repo_root / "content" / "packs" / "T" / "cases",
+        registry=reg,
+        repos=dict(repos or {}),
+    )
     problems = validate_chapter(parsed, chapter.id, chapter_dir, ctx, chapter)
     errors = [str(p) for p in problems if p.severity == "error" and "standard [" not in p.message]
 
     nodes = parsed.body.walk()
-    runs = run_examples(nodes, timeout)
+    runs = run_examples(nodes, timeout, chapter_dir)
     claim_errors: list[str] = []
     claims = load_claims(chapter_dir, lambda *a: claim_errors.append(str(a[-1])))
-    evidence = check_evidence(claims or {}, runs, chapter_dir, repo_root)
+    evidence = check_evidence(claims or {}, runs, chapter_dir, repo_root, repos)
     rep = standard.check(parsed, chapter, reg, chapter_dir, load_glossary(chapter_dir.parent), claims)
 
     reasons: dict[str, list[str]] = {d: [] for d in sorted(DECIDES)}
@@ -216,6 +260,7 @@ def verify(
     for r in runs:
         if not r.passed:
             reasons["code_examples"].append(f"example {r.id or '(no id)'} at line {r.line}: {r.problem}")
+    reasons["exercises"].extend(check_exercises(nodes, chapter_dir, timeout))
     for cid, ps in evidence.items():
         reasons["source_verification"].extend(f"claim {cid}: {p}" for p in ps)
     reasons["source_verification"].extend(claim_errors)

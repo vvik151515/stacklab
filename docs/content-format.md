@@ -144,6 +144,66 @@ for item in ...:
   interpreter (`python -I`), in an empty temporary folder, with a minimal
   environment and a timeout.
 
+### Data files
+
+A chapter may ship small data files under `data/` (`.json`, `.jsonl`,
+`.csv`, `.txt`, `.log`). An example or exercise that reads one names it:
+
+````
+```python id=ex-d52 level=3 data=data/d52_answers.jsonl
+with open("data/d52_answers.jsonl", encoding="utf-8") as f: ...
+```
+````
+
+The runner copies the named files, at the same relative path, into the
+empty folder the code runs in. Several files are comma-separated. A path
+outside `data/` is an error. Copied measurement data carries its source
+and SHA-256 in `data/README.txt`, and an `external-data` claim pins the hash.
+
+### Exercises with automatic checks
+
+````
+:::exercise id=gy-parse kind=program check=gy_parse data=data/x.jsonl
+The task.
+:::
+
+```python starter=gy-parse
+# what the editor starts with
+```
+
+```python solves=gy-parse
+# the reference solution; shown after "Megoldás megnézése"
+```
+````
+
+- `checks/<check>.py` holds `check_*(solution, stdout)` functions. The
+  docstring is the title the learner sees; the assertion message is the
+  feedback, so it says what was expected and why. `solution` is the
+  learner's code loaded as a module; `stdout` is what loading it printed.
+- `checks/<check>_wrong_*.py` are known-wrong solutions, one per typical
+  mistake. `tanoda qa run` requires that the reference passes every check
+  and that each wrong solution fails at least one.
+- The API takes the exercise id (`/api/check/U1/gy-parse`); the server
+  finds the check file from `check=`.
+- `starter` and `solves` blocks are exercise code: they are not run as
+  examples and need no `id`/`level`.
+
+### Checks, predictions, visualisations and walkthroughs
+
+- `check`: the options are a list; `[x]` marks a right option, `[ ]` a
+  wrong one. The first line of an item is the option, the rest explains
+  it. More than one `[x]` makes it a multiple-choice question. A
+  `solution for=` block gives the detailed reasoning.
+- `prediction id= for=<example>`: the learner writes what the example
+  prints, then runs it. `lines=N` compares only the first N lines.
+- `viz id= kind=sampling|tokenizer|jsonscan`: the parameters are a
+  ```` ```json ```` block inside the directive; the rest of the body is
+  the caption. The data is computed by `tanoda.viz` on the server, so the
+  same code is unit-tested.
+- `walkthrough id= kind=request title=`: the steps are an ordered list;
+  each item starts with a bold title, and a `✗` in the title marks a
+  failure path. `kind=trace for=<example>` records a real run instead.
+
 ### Placeholders
 
 `TODO`, `TBD`, `FIXME` and "lorem ipsum" in prose are errors. A chapter

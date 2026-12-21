@@ -93,7 +93,7 @@ def test_example_runs_isolated(monkeypatch: pytest.MonkeyPatch) -> None:
     code = "import os, sys\nprint(sorted(os.listdir('.')), 'TANODA_TEST_SECRET' in os.environ, sys.flags.isolated)"
     [run] = _runs(f"# t\n\ntext\n\n```python id=e1\n{code}\n```\n")
     assert run.passed, run.problem
-    assert run.stdout.strip() == "['example.py'] False 1"
+    assert run.stdout.strip() == "['main.py'] False 1"
 
 
 def test_not_runnable_blocks_are_skipped() -> None:

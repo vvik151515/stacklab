@@ -7,6 +7,10 @@ Default location: ``<repo>/../config.local.toml`` (override with
     # pack id -> directory containing that pack's chapter folders
     U = "private/agent-case/chapters"
 
+    [repos]
+    # name -> source tree that code-ref repo=<name> reads (read-only)
+    ua = "../AI"
+
     [paths]
     userdata = "userdata"
     devnotes = "private/dev"   # optional: HANDOVER.md for `tanoda status`
@@ -32,6 +36,7 @@ class Config:
     pack_roots: dict[str, Path] = field(default_factory=dict)
     userdata: Path | None = None
     devnotes: Path | None = None
+    repos: dict[str, Path] = field(default_factory=dict)  # read-only source trees for code-ref repo=
 
 
 def find_config_file(repo_root: Path) -> Path | None:
@@ -60,6 +65,10 @@ def load_config(repo_root: Path) -> Config:
                     f"pack {pack!r} from local config points inside the repository: private packs must live outside it"
                 )
             cfg.pack_roots[pack] = path
+        for name, rel in data.get("repos", {}).items():
+            if name == "tanoda":
+                raise ValueError("repo name 'tanoda' is reserved for this repository")
+            cfg.repos[name] = (base / rel).resolve()
         userdata = data.get("paths", {}).get("userdata")
         if userdata:
             ud = (base / userdata).resolve()

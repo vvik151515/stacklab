@@ -1,5 +1,5 @@
-# Local quality gate: the same checks as CI. The pre-push hook runs it, so it
-# gates every push even when GitHub Actions is unavailable (docs/adr/0005).
+# Local quality gate, the only gate (docs/adr/0008). The pre-push hook runs it
+# before every push. Keep .github/workflows/ci.yml in step with these steps.
 $ErrorActionPreference = 'Stop'
 $root = git rev-parse --show-toplevel
 Push-Location $root
@@ -16,6 +16,8 @@ try {
     Invoke-Step 'pytest'         { uv run --frozen pytest }
     Invoke-Step 'privacy-scan'   { uv run --frozen python -I -m tanoda.privacy.scan --repo-root . }
     Invoke-Step 'registry'       { uv run --frozen tanoda registry check }
+    Invoke-Step 'content'        { uv run --frozen tanoda content check }
+    Invoke-Step 'no-stub'        { uv run --frozen tanoda no-stub }
 }
 finally {
     Pop-Location

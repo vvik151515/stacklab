@@ -14,7 +14,9 @@ Ami ma működik:
 
 - `tanoda registry`: ellenőrzi a tananyag-nyilvántartást (73 tervezett fejezet), kiszámolja a fejezetenkénti készültséget, és vizsgálja a mérföldkő-kapukat.
 - `tanoda privacy-scan` és `tanoda repo-check`: ezek az őrök tartják távol a privát anyagot a repótól, és csak akkor engedik a pusht, ha a GitHub-repó bizonyíthatóan privát.
-- Git hookok és egy helyi minőségi kapu, amely ugyanazt futtatja, mint a CI.
+- `tanoda content`: a fejezeteket JSON AST-vé alakítja, és a [tartalomformátum](docs/content-format.md) szerint ellenőrzi. A kódhivatkozások elavultnak jelölődnek, ha a hivatkozott kód megváltozik.
+- `tanoda no-stub`: hibát jelez, ha a motor kódjában helyőrző maradt.
+- Git hookok és egy helyi minőségi kapu. A GitHub Actions ki van kapcsolva ([ADR 0008](docs/adr/0008-local-gate-only.md)), ezért minden ellenőrzés helyben fut.
 
 A webes felület, a kódlabor és a tananyag a v0.2–v0.3-ban jön. A generált [tananyag-állapot](docs/curriculum/STATUS.md) fejezetenként mutatja a készültséget.
 
@@ -63,11 +65,9 @@ privacy-scan (tracked files; 14 rules, 5 local): 0 finding(s), 0 suppressed
 scripts\check.ps1
 ```
 
-**Mit futtat:** ruff, mypy (strict), pytest, a privacy-scan és a nyilvántartás ellenőrzése.
+**Mit futtat:** ruff, mypy (strict), pytest, a privacy-scan, a nyilvántartás és a tartalom ellenőrzése, valamint a no-stub kapu.
 
-**Hol fut még:**
-- a CI ugyanezeket futtatja;
-- a pre-push hook is futtatja, és emellett ellenőrzi a repó láthatóságát.
+**Hol fut még:** a pre-push hook minden push előtt lefuttatja, és emellett átvizsgálja az előzményt, valamint ellenőrzi a repó láthatóságát.
 
 **Részletek** (munkafolyamat, commit-konvenció, definition of done): [docs/development.md](docs/development.md).
 
@@ -85,7 +85,7 @@ scripts\check.ps1
 - **Az AI szerepe:** a megvalósítás nagy részét egy AI kódolóasszisztens írja, az én irányításommal.
 - **Ezért semmi sem számít ellenőrzöttnek attól, hogy jól néz ki, vagy hogy az asszisztens egyetért önmagával:**
   - a tananyag állításaihoz független bizonyíték kell ([ADR 0006](docs/adr/0006-evidence-model.md));
-  - a kódra ugyanazok a tesztek és ugyanaz a CI vonatkozik, mint bármely más változásra.
+  - a kódra ugyanazok a tesztek és ugyanaz a minőségi kapu vonatkozik, mint bármely más változásra.
 - **Ennek a szabálynak az oka:** az első fejezet több hibáját a saját átnézésem találta meg.
 - **A kézzel írt munkám:** a saját PR-jeim `hand-written` címkét kapnak.
 

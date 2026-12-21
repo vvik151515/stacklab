@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -61,6 +62,49 @@ def cmd_registry(args: argparse.Namespace) -> int:
     return 2
 
 
+def cmd_content(args: argparse.Namespace) -> int:
+    from tanoda.core import coderef, loader, parse, validate
+
+    root = _repo_root()
+    if args.action == "ref":
+        try:
+            snip = coderef.resolve(root, args.path, args.symbol, args.lines)
+        except coderef.CodeRefError as exc:
+            print(f"content ref: {exc}")
+            return 1
+        print(f"path={snip.path} lines={snip.start}-{snip.end} sha256={snip.sha256}")
+        return 0
+
+    reg = registry.load(root / "content")
+    sources = loader.find_chapters(reg, load_config(root).pack_roots)
+    if args.chapters:
+        wanted = set(args.chapters)
+        unknown = wanted - {c.id for c in reg.chapters}
+        if unknown:
+            print(f"content: unknown chapter(s): {', '.join(sorted(unknown))}")
+            return 2
+        sources = [s for s in sources if s.chapter.id in wanted]
+    if args.action == "ast":
+        if len(sources) != 1:
+            print("content ast: give exactly one chapter that has a folder")
+            return 2
+        parsed = parse.parse_chapter(sources[0].file.read_text(encoding="utf-8"))
+        print(json.dumps(parsed.to_dict(), ensure_ascii=False, indent=2))
+        return 0
+
+    ctx = validate.Context(repo_root=root, casebook=root / "content" / "packs" / "T" / "cases")
+    problems: list[validate.ContentProblem] = []
+    for d in loader.unregistered_folders(reg, load_config(root).pack_roots):
+        problems.append(validate.ContentProblem("error", d.name, None, "chapter folder is not in the registry"))
+    for src in sources:
+        problems.extend(validate.validate_source(src, ctx))
+    for p in problems:
+        print(p)
+    errors = sum(p.severity == "error" for p in problems)
+    print(f"content: {len(sources)} chapter(s) checked, {errors} error(s), {len(problems) - errors} warning(s)")
+    return 1 if errors else 0
+
+
 NEXT_STEP_MARKER = "## Következő lépés"
 
 
@@ -116,6 +160,16 @@ def main(argv: list[str] | None = None) -> int:
     p_status = sub.add_parser("status", help="show git state, the next step and a curriculum summary")
     p_status.set_defaults(func=cmd_status)
 
+    p_ct = sub.add_parser("content", help="chapters: check against the content format, print the AST, hash a code-ref")
+    p_ct.add_argument("action", choices=["check", "ast", "ref"])
+    p_ct.add_argument("chapters", nargs="*", help="chapter ids (check, ast)")
+    p_ct.add_argument("--path", help="ref: repository-relative file")
+    p_ct.add_argument("--symbol", help="ref: Python symbol, dotted for methods")
+    p_ct.add_argument("--lines", help="ref: line range such as 10-24")
+    p_ct.set_defaults(func=cmd_content)
+
+    sub.add_parser("no-stub", help="fail if engine code contains placeholders")
+
     p_rc = sub.add_parser("repo-check", help="verify the GitHub repository is private (authenticated)")
     p_rc.add_argument("--record-id", action="store_true")
 
@@ -127,6 +181,10 @@ def main(argv: list[str] | None = None) -> int:
         from tanoda.gh import repo_check
 
         return repo_check.main(["--repo-root", str(_repo_root())] + (["--record-id"] if args.record_id else []))
+    if args.command == "no-stub":
+        from tanoda.quality import no_stub
+
+        return no_stub.main([str(_repo_root() / "engine" / "tanoda")])
     if args.command == "privacy-scan":
         from tanoda.privacy import scan
 

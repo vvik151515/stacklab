@@ -22,7 +22,12 @@ What works today:
 - `tanoda privacy-scan` and `tanoda repo-check`: the guards that keep private
   material out of the repository and refuse to push unless the GitHub
   repository is verifiably private.
-- Git hooks and a local quality gate that mirrors CI.
+- `tanoda content`: parses chapters into a JSON AST and checks them against
+  the [content format](docs/content-format.md), including code references
+  that go stale when the referenced code changes.
+- `tanoda no-stub`: fails if engine code contains placeholders.
+- Git hooks and a local quality gate. GitHub Actions is disabled
+  ([ADR 0008](docs/adr/0008-local-gate-only.md)), so every check runs locally.
 
 The web app, code lab and course content are planned for v0.2 and v0.3. The
 generated [curriculum status](docs/curriculum/STATUS.md) shows completion per
@@ -91,6 +96,17 @@ repo-check facts: {"http_status": 200, "full_name": "vvik151515/python_training"
 repo-check: OK - repository verified private
 ```
 
+Check chapters against the content format, and print the hash that pins a
+code reference:
+
+```console
+> uv run tanoda content check
+content: 0 chapter(s) checked, 0 error(s), 0 warning(s)
+
+> uv run tanoda content ref --path engine/tanoda/registry.py --symbol _find_cycle
+path=engine/tanoda/registry.py lines=187-213 sha256=f9715237…
+```
+
 `uv run tanoda status` prints the branch, the last commit, the next planned
 step and a curriculum summary.
 
@@ -102,7 +118,7 @@ content/            curriculum registry, competencies, public content packs
 tests/              pytest suite
 scripts/            local quality gate, git hooks
 docs/               requirements, architecture, roadmap, ADRs
-.github/            CI workflow, templates
+.github/            reference CI workflow (disabled), templates, Dependabot
 ```
 
 Private content packs and learner data are kept outside the repository and
@@ -115,9 +131,10 @@ referenced from a local `config.local.toml`
 scripts\check.ps1
 ```
 
-This runs ruff, mypy (strict), pytest, the privacy scan and the registry
-check. CI runs the same steps. The pre-push hook runs them as well, and it
-also verifies that the repository is private. See
+This runs ruff, mypy (strict), pytest, the privacy scan, the registry and
+content checks and the no-stub gate. The pre-push hook runs it before every
+push, and it also scans the history and verifies that the repository is
+private. See
 [docs/development.md](docs/development.md) for the workflow, the commit
 conventions and the definition of done.
 
@@ -139,7 +156,7 @@ Most of the implementation is written with an AI coding assistant under my
 direction. Because of that, nothing counts as verified just because it looks
 right or because the assistant agrees with itself. Content claims need
 independent evidence ([ADR 0006](docs/adr/0006-evidence-model.md)), and the
-code is held to the same tests and CI as any other change. Several defects in
+code is held to the same tests and quality gate as any other change. Several defects in
 the first chapter were found in my own review, and they shaped this evidence
 model. Pull requests I wrote by hand are labelled `hand-written`.
 

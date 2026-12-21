@@ -55,7 +55,9 @@ Raw records are kept in the private zone. Curated records go in pack T.
   hook blocks direct pushes to `main` locally.
 - Branch names: `feat/<module>-<topic>`, `fix/<topic>`, `docs/<topic>`,
   `content/<chapter>`, `chore/<topic>`.
-- Merge after CI is green. If Actions is unavailable, record the result of
+- GitHub Actions is disabled ([ADR 0008](adr/0008-local-gate-only.md)).
+  Merge after the local gate passes on the PR's head commit, and record the
+  result of
   `scripts\check.ps1` in the PR.
 - Pull requests written by hand by the owner get the `hand-written` label.
 
@@ -92,7 +94,7 @@ Raw records are kept in the private zone. Curated records go in pack T.
 
 1. Every planned function works end to end. A UI shell or a placeholder does
    not count.
-2. Unit, integration and E2E tests pass locally and in CI.
+2. Unit, integration and E2E tests pass in the local gate.
 3. `docs/modules/Mxx.md` describes the module's features, dependencies, API,
    data model and limits.
 4. The QA reports for the related content are clean, or each exception is

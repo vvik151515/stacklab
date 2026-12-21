@@ -1,6 +1,7 @@
 # ADR 0005: GitHub plan capabilities and a workflow that needs no paid features
 
-- Status: Accepted
+- Status: Accepted; decisions 2–5 and 7 and the open item are superseded by
+  [ADR 0008](0008-local-gate-only.md) (Actions disabled, local gate only)
 - Date: 2026-12-21
 
 ## Context

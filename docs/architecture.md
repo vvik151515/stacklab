@@ -76,6 +76,21 @@ It then computes each chapter's state per dimension:
 A QA result counts only while its `content_hash` matches the chapter's
 current content.
 
+`tanoda qa run <chapter>` (`engine/tanoda/qa/runner.py`) is the first part of
+the verification pipeline (M11). It runs the examples and compares their
+outputs, and it confirms the claims' evidence (ADR 0006):
+
+- `run`: a passing example, optionally with its output hash;
+- `code`: the referenced source still matches its hash;
+- `external-data`: the copied file matches its hash;
+- `external-doc`: the stored excerpt matches its hash;
+- `hand`: who checked and when.
+
+It checks chapter standard 1 and writes `qa/status.json` (one state per
+dimension, with the content hash) and `qa/runs.json` (exit code, time and
+output hash per example). Reviews, Word output and the practice ladder are
+recorded by their own steps.
+
 ## Tanoda as a case study (M14)
 
 See [ADR 0007](adr/0007-tanoda-as-case-study.md).

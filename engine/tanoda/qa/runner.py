@@ -1,0 +1,269 @@
+"""`tanoda qa run`: verify one chapter and record the result in ``qa/status.json``.
+
+What is checked:
+
+- **Examples.** Every runnable Python block runs in a fresh interpreter, in
+  an empty temporary folder, with a timeout. ``expect=error`` blocks must
+  fail. An ``output for=ID`` block must match the output: stdout for normal
+  examples, the last line of stderr (the exception) for ``expect=error``.
+- **Evidence** in ``claims.yaml`` (ADR 0006). ``run`` must name a passing
+  example, ``code`` must match the referenced source, ``external-data``
+  must match its file hash, ``hand`` must say who checked it and when.
+- **Chapter standard 1**, per dimension.
+
+The result per dimension is ``done`` or ``failed``, stamped with the
+chapter's ``content_hash``. Any later edit makes it ``stale``
+(``tanoda registry report``). Reviews, Word output and the practice ladder
+are recorded by their own steps, not here.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import platform
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from tanoda import registry
+from tanoda.core import coderef, standard
+from tanoda.core.parse import Node, parse_chapter
+from tanoda.core.validate import Context, load_claims, load_glossary, validate_chapter
+
+SCHEMA = 1
+DEFAULT_TIMEOUT = 10.0
+INDEPENDENT = standard.INDEPENDENT_EVIDENCE
+# Dimensions this step decides. The others need their own evidence.
+DECIDES = frozenset(standard.DIMENSIONS) | {"qa_report"}
+
+
+@dataclass
+class ExampleRun:
+    id: str | None
+    line: int | None
+    expect: str
+    exit_code: int | None
+    seconds: float
+    stdout_sha256: str
+    passed: bool
+    problem: str = ""
+    stdout: str = field(default="", repr=False)
+
+
+@dataclass
+class QAResult:
+    chapter: str
+    content_hash: str
+    examples: list[ExampleRun]
+    dimensions: dict[str, dict[str, Any]]
+    content_errors: list[str]
+
+    @property
+    def ok(self) -> bool:
+        return not self.content_errors and all(d["state"] == "done" for d in self.dimensions.values())
+
+
+def _normalise(text: str) -> str:
+    return "\n".join(line.rstrip() for line in text.replace("\r\n", "\n").strip("\n").split("\n"))
+
+
+def _child_env() -> dict[str, str]:
+    keep = ("PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "COMSPEC")
+    env = {k: os.environ[k] for k in keep if k in os.environ}
+    env.update({"PYTHONIOENCODING": "utf-8", "PYTHONHASHSEED": "0", "PYTHONUTF8": "1"})
+    return env
+
+
+def run_example(code: str, timeout: float = DEFAULT_TIMEOUT) -> tuple[int | None, str, str, float]:
+    """Run one example in an isolated interpreter (``-I``) inside an empty folder."""
+    with tempfile.TemporaryDirectory(prefix="tanoda-qa-") as tmp:
+        script = Path(tmp) / "example.py"
+        script.write_text(code, encoding="utf-8")
+        start = time.perf_counter()
+        try:
+            # The script is chapter content from a registered pack: trusted, but run isolated.
+            proc = subprocess.run(  # noqa: S603
+                [sys.executable, "-I", "-X", "utf8", str(script)],
+                cwd=tmp,
+                env=_child_env(),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=timeout,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            return None, "", "", time.perf_counter() - start
+        return proc.returncode, proc.stdout, proc.stderr, time.perf_counter() - start
+
+
+def run_examples(nodes: list[Node], timeout: float = DEFAULT_TIMEOUT) -> list[ExampleRun]:
+    expected = {
+        n.attrs["params"]["for"]: n.text or ""
+        for n in nodes
+        if n.type == "code" and n.attrs["lang"] == "output" and n.attrs["params"].get("for")
+    }
+    runs = []
+    for n in nodes:
+        params = n.attrs.get("params", {}) if n.type == "code" else {}
+        if n.type != "code" or n.attrs["lang"] != "python" or params.get("runnable") == "false":
+            continue
+        eid, expect = params.get("id"), params.get("expect", "ok")
+        code, out, err, secs = run_example(n.text or "", timeout)
+        run = ExampleRun(eid, n.line, expect, code, round(secs, 3), hashlib.sha256(out.encode()).hexdigest(), True)
+        run.stdout = out
+        if code is None:
+            run.passed, run.problem = False, f"timed out after {timeout:g} s"
+        elif expect == "error" and code == 0:
+            run.passed, run.problem = False, "expected an error, but the example ran without one"
+        elif expect != "error" and code != 0:
+            last = err.strip().splitlines()[-1] if err.strip() else f"exit code {code}"
+            run.passed, run.problem = False, f"failed: {last}"
+        elif eid in expected:
+            actual = (err.strip().splitlines() or [""])[-1] if expect == "error" else out
+            if _normalise(actual) != _normalise(expected[eid]):
+                run.passed = False
+                run.problem = f"output differs: expected {_normalise(expected[eid])!r}, got {_normalise(actual)!r}"
+        runs.append(run)
+    return runs
+
+
+def check_evidence(
+    claims: dict[str, Any], runs: list[ExampleRun], chapter_dir: Path, repo_root: Path
+) -> dict[str, list[str]]:
+    """Problems per claim id. A claim passes when it has no problems and at least
+    one AI-independent piece of evidence that was confirmed here."""
+    by_id = {r.id: r for r in runs if r.id}
+    out: dict[str, list[str]] = {}
+    for cid, claim in claims.items():
+        problems: list[str] = []
+        confirmed = 0
+        for ev in claim.get("evidence") or []:
+            kind = ev.get("type") if isinstance(ev, dict) else None
+            if kind == "run":
+                r = by_id.get(str(ev.get("example")))
+                if r is None:
+                    problems.append(f"run evidence names unknown example {ev.get('example')!r}")
+                elif not r.passed:
+                    problems.append(f"run evidence: example {r.id} did not pass")
+                elif ev.get("output_sha256") and ev["output_sha256"] != r.stdout_sha256:
+                    problems.append(f"run evidence: example {r.id} output hash changed")
+                else:
+                    confirmed += 1
+            elif kind == "code":
+                try:
+                    snip = coderef.resolve(repo_root, str(ev.get("path")), ev.get("symbol"), ev.get("lines"))
+                except coderef.CodeRefError as exc:
+                    problems.append(f"code evidence: {exc}")
+                else:
+                    if snip.sha256 != ev.get("sha256"):
+                        problems.append(f"code evidence: {snip.path} changed (sha256 {snip.sha256})")
+                    else:
+                        confirmed += 1
+            elif kind == "external-data":
+                path = chapter_dir / str(ev.get("path", ""))
+                if not ev.get("path") or not path.is_file():
+                    problems.append(f"external-data: file not found: {ev.get('path')}")
+                elif hashlib.sha256(path.read_bytes()).hexdigest() != ev.get("sha256"):
+                    problems.append(f"external-data: {ev.get('path')} does not match its sha256")
+                else:
+                    confirmed += 1
+            elif kind == "hand":
+                if ev.get("by") and ev.get("checked"):
+                    confirmed += 1
+                else:
+                    problems.append("hand evidence needs by= and checked=")
+            elif kind == "external-doc":
+                excerpt = str(ev.get("excerpt") or "")
+                if excerpt and hashlib.sha256(excerpt.encode("utf-8")).hexdigest() == ev.get("excerpt_sha256"):
+                    confirmed += 1  # the standard check reports the details otherwise
+        if not confirmed:
+            problems.append("no AI-independent evidence confirmed by this run")
+        out[cid] = problems
+    return out
+
+
+def verify(
+    chapter: registry.Chapter, chapter_dir: Path, reg: registry.Registry, repo_root: Path, timeout: float
+) -> QAResult:
+    text = (chapter_dir / "chapter.md").read_text(encoding="utf-8")
+    parsed = parse_chapter(text)
+    ctx = Context(repo_root=repo_root, casebook=repo_root / "content" / "packs" / "T" / "cases", registry=reg)
+    problems = validate_chapter(parsed, chapter.id, chapter_dir, ctx, chapter)
+    errors = [str(p) for p in problems if p.severity == "error" and "standard [" not in p.message]
+
+    nodes = parsed.body.walk()
+    runs = run_examples(nodes, timeout)
+    claim_errors: list[str] = []
+    claims = load_claims(chapter_dir, lambda *a: claim_errors.append(str(a[-1])))
+    evidence = check_evidence(claims or {}, runs, chapter_dir, repo_root)
+    rep = standard.check(parsed, chapter, reg, chapter_dir, load_glossary(chapter_dir.parent), claims)
+
+    reasons: dict[str, list[str]] = {d: [] for d in sorted(DECIDES)}
+    if parsed.meta.get("standard") != 1:
+        for d in standard.DIMENSIONS:
+            reasons[d].append("chapter does not declare standard: 1")
+    for d, rs in rep.unmet().items():
+        reasons[d].extend(rs)
+    for r in runs:
+        if not r.passed:
+            reasons["code_examples"].append(f"example {r.id or '(no id)'} at line {r.line}: {r.problem}")
+    for cid, ps in evidence.items():
+        reasons["source_verification"].extend(f"claim {cid}: {p}" for p in ps)
+    reasons["source_verification"].extend(claim_errors)
+    if errors:
+        reasons["qa_report"].append(f"{len(errors)} content error(s)")
+
+    chash = registry.content_hash(chapter_dir)
+    known = {d.id for d in reg.dimensions}
+    dims = {
+        d: {
+            "state": "failed" if rs else "done",
+            "content_hash": chash,
+            **({"reasons": rs} if rs else {}),
+            **({"exempt": rep.exempt[d]} if d in rep.exempt else {}),
+        }
+        for d, rs in reasons.items()
+        if d in known
+    }
+    return QAResult(chapter.id, chash, runs, dims, errors)
+
+
+def write(result: QAResult, chapter_dir: Path) -> Path:
+    qa = chapter_dir / "qa"
+    qa.mkdir(exist_ok=True)
+    env = {"python": platform.python_version(), "implementation": platform.python_implementation(), "os": sys.platform}
+    status = {
+        "schema": SCHEMA,
+        "chapter": result.chapter,
+        "content_hash": result.content_hash,
+        "checked": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "environment": env,
+        "dimensions": result.dimensions,
+    }
+    (qa / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    runs = [{k: v for k, v in asdict(r).items() if k != "stdout"} for r in result.examples]
+    (qa / "runs.json").write_text(json.dumps({"schema": SCHEMA, "runs": runs}, indent=2) + "\n", encoding="utf-8")
+    return qa / "status.json"
+
+
+def format_report(result: QAResult) -> list[str]:
+    lines = [f"qa {result.chapter}: content_hash {result.content_hash[:12]}"]
+    passed = sum(r.passed for r in result.examples)
+    lines.append(f"  examples: {passed}/{len(result.examples)} passed")
+    for e in result.content_errors:
+        lines.append(f"  content error: {e}")
+    for d, entry in sorted(result.dimensions.items()):
+        mark = "done" if entry["state"] == "done" else "FAILED"
+        lines.append(f"  {d}: {mark}" + (f" (exempt: {entry['exempt']})" if "exempt" in entry else ""))
+        lines.extend(f"    - {r}" for r in entry.get("reasons", []))
+    lines.append(f"qa {result.chapter}: {'OK' if result.ok else 'FAILED'}")
+    return lines

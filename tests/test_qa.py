@@ -1,0 +1,136 @@
+"""M11 QA runner: examples run in isolation, outputs and evidence are checked, results go stale."""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from tanoda import registry
+from tanoda.cli import main
+from tanoda.core.parse import parse_chapter
+from tanoda.core.validate import Context, validate_chapter
+from tanoda.qa import runner
+
+REPO = Path(__file__).resolve().parents[1]
+FIXTURE = Path(__file__).parent / "fixtures" / "standard" / "P"
+REG = registry.load(REPO / "content")
+
+
+@pytest.fixture
+def pack(tmp_path: Path) -> Path:
+    shutil.copytree(FIXTURE, tmp_path / "P")
+    return tmp_path / "P"
+
+
+def _edit(path: Path, old: str, new: str) -> None:
+    text = path.read_text(encoding="utf-8")
+    assert old in text, old
+    path.write_text(text.replace(old, new), encoding="utf-8")
+
+
+def _verify(pack: Path) -> runner.QAResult:
+    return runner.verify(REG.chapter("P1"), pack / "P1", REG, REPO, timeout=20)
+
+
+def _runs(md: str, timeout: float = 20) -> list[runner.ExampleRun]:
+    return runner.run_examples(parse_chapter(md).body.walk(), timeout)
+
+
+def test_complete_chapter_passes_every_dimension_it_decides(pack: Path) -> None:
+    result = _verify(pack)
+    assert result.ok, runner.format_report(result)
+    assert [r.passed for r in result.examples] == [True, True, True]
+    assert {"code_examples", "source_verification", "theory", "qa_report"} <= set(result.dimensions)
+    assert "human_review" not in result.dimensions  # recorded by its own step
+
+
+def test_wrong_expected_output_fails_code_examples(pack: Path) -> None:
+    _edit(pack / "P1" / "chapter.md", "```output for=ex3\n10\n```", "```output for=ex3\n20\n```")
+    result = _verify(pack)
+    entry = result.dimensions["code_examples"]
+    assert entry["state"] == "failed"
+    assert "output differs: expected '20', got '10'" in entry["reasons"][0]
+
+
+def test_run_evidence_follows_the_example(pack: Path) -> None:
+    _edit(pack / "P1" / "chapter.md", "print(2**100)", "print(2**100 + 1)")
+    _edit(pack / "P1" / "claims.yaml", "excerpt_sha256: c9", "excerpt_sha256: 00")  # leave only run evidence
+    result = _verify(pack)
+    reasons = result.dimensions["source_verification"]["reasons"]
+    assert "claim c-int: run evidence: example ex2 did not pass" in reasons
+    assert "claim c-int: no AI-independent evidence confirmed by this run" in reasons
+
+
+def test_expect_error_compares_the_exception_line() -> None:
+    md = (
+        "# t\n\ntext\n\n```python id=e1 expect=error\nprint(Type(5))\n```\n\n"
+        "```output for=e1\nNameError: name 'Type' is not defined. Did you mean: 'type'?\n```\n"
+    )
+    [run] = _runs(md)
+    assert run.passed, run.problem
+    [run] = _runs(md.replace("print(Type(5))", "print(type(5))"))
+    assert not run.passed
+    assert "expected an error" in run.problem
+
+
+def test_failing_example_reports_the_exception() -> None:
+    [run] = _runs("# t\n\ntext\n\n```python id=e1\n1 / 0\n```\n")
+    assert not run.passed
+    assert run.problem == "failed: ZeroDivisionError: division by zero"
+
+
+def test_timeout_stops_the_example() -> None:
+    [run] = _runs("# t\n\ntext\n\n```python id=e1\nwhile True:\n    pass\n```\n", timeout=1)
+    assert not run.passed
+    assert run.problem == "timed out after 1 s"
+
+
+def test_example_runs_isolated(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TANODA_TEST_SECRET", "x")
+    code = "import os, sys\nprint(sorted(os.listdir('.')), 'TANODA_TEST_SECRET' in os.environ, sys.flags.isolated)"
+    [run] = _runs(f"# t\n\ntext\n\n```python id=e1\n{code}\n```\n")
+    assert run.passed, run.problem
+    assert run.stdout.strip() == "['example.py'] False 1"
+
+
+def test_not_runnable_blocks_are_skipped() -> None:
+    assert _runs("# t\n\ntext\n\n```python runnable=false\nfor x in ...:\n```\n") == []
+
+
+def test_output_block_must_name_an_example(tmp_path: Path) -> None:
+    md = (
+        "---\nid: P1\ntitle: a\ntitle_en: a\n---\n# t\n\ntext\n\n"
+        "```output for=nope\n1\n```\n\n```python expect=maybe\nx = 1\n```\n"
+    )
+    found = [str(p) for p in validate_chapter(parse_chapter(md), "P1", tmp_path / "P1", Context(repo_root=REPO))]
+    assert any("output for=nope: no python example with that id" in f for f in found)
+    assert any("expect= must be ok or error" in f for f in found)
+
+
+def test_recorded_result_counts_until_the_content_changes(pack: Path) -> None:
+    runner.write(_verify(pack), pack / "P1")
+    status = json.loads((pack / "P1" / "qa" / "status.json").read_text(encoding="utf-8"))
+    assert status["dimensions"]["code_examples"]["state"] == "done"
+    assert (pack / "P1" / "qa" / "runs.json").is_file()
+
+    def state() -> registry.State:
+        [st] = [s for s in registry.compute(REG, {"P": pack}, level="v0.2") if s.chapter.id == "P1"]
+        return st.states["code_examples"]
+
+    assert state() == registry.State.DONE
+    _edit(pack / "P1" / "chapter.md", "A név és az érték kapcsolata.", "A név és az érték viszonya.")
+    assert state() == registry.State.STALE
+
+
+def test_cli_qa_run(pack: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    cfg = pack.parent / "config.toml"
+    cfg.write_text('[packs]\nP = "P"\n', encoding="utf-8")
+    monkeypatch.setenv("TANODA_CONFIG", str(cfg))
+    assert main(["qa", "run", "P1", "--no-write"]) == 0
+    out = capsys.readouterr().out
+    assert "examples: 3/3 passed" in out
+    assert out.strip().endswith("qa P1: OK")
+    assert not (pack / "P1" / "qa").exists()

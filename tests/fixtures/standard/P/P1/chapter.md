@@ -33,6 +33,10 @@ x = 5
 print(type(x))
 ```
 
+```output for=ex1
+<class 'int'>
+```
+
 :::explain for=ex1
 - L1: az `x` név az 5 értékre mutat.
 - L2: kiírja az érték típusát.
@@ -40,6 +44,10 @@ print(type(x))
 
 ```python id=ex2 level=1
 print(2**100)
+```
+
+```output for=ex2
+1267650600228229401496703205376
 ```
 
 :::explain for=ex2
@@ -51,6 +59,10 @@ a = 10
 b = a
 a = 20
 print(b)
+```
+
+```output for=ex3
+10
 ```
 
 :::explain for=ex3

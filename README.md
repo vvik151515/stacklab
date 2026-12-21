@@ -27,6 +27,9 @@ What works today:
 - `tanoda content`: parses chapters into a JSON AST and checks them against
   the [content format](docs/content-format.md), including code references
   that go stale when the referenced code changes.
+- `tanoda qa run <chapter>`: runs a chapter's examples in isolation, checks
+  their expected output and the evidence for each claim, and records the
+  result per completion dimension.
 - `tanoda no-stub`: fails if engine code contains placeholders.
 - Git hooks and a local quality gate. GitHub Actions is disabled
   ([ADR 0008](docs/adr/0008-local-gate-only.md)), so every check runs locally.

@@ -11,6 +11,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - New packs: computing foundations (F1–F7), web frontend (W1–W4), security and reliability (S1–S5) and capstone projects (X1–X5). The registry now has 99 chapters.
 - Local privacy rules can be scoped to the current tree.
 
+- `tanoda qa run <chapter>`: the first part of the verification pipeline (M11). It runs examples in isolation, compares them with `output` blocks, confirms claim evidence and the chapter standard, and writes `qa/status.json` and `qa/runs.json`.
+- Content format: `output for=` blocks and `expect=error` examples.
+
 ### Changed
 - Personal and identifying details were removed from the READMEs, the requirements, the competency map and the registry.
 - The repository identity used by `repo-check` moved to the untracked file `.tanoda/local/repo.json`.

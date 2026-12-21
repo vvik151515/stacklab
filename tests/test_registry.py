@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from pathlib import Path
 
@@ -65,7 +66,7 @@ def test_real_registry_contains_every_planned_chapter() -> None:
         | {f"O{i}" for i in range(1, 16)}
         | {f"E{i}" for i in range(1, 7)}
         | {f"U{i}" for i in range(1, 10)}
-        | {f"T{i}" for i in range(1, 11)}
+        | {f"T{i}" for i in range(1, 16)}  # T11-T15 added by ADR 0007
         | {f"I{i}" for i in range(1, 6)}
     )
     assert ids == expected
@@ -256,3 +257,31 @@ def test_devnotes_inside_repo_is_rejected(tmp_path: Path, monkeypatch: pytest.Mo
     monkeypatch.setenv("TANODA_CONFIG", str(cfg))
     with pytest.raises(ValueError, match="devnotes"):
         load_config(repo)
+
+
+def _reg_with(**changes: object) -> registry.Registry:
+    reg = registry.load(REPO / "content")
+    p13 = reg.chapter("P13")
+    reg.chapters[reg.chapters.index(p13)] = dataclasses.replace(p13, **changes)  # type: ignore[arg-type]
+    return reg
+
+
+def test_real_registry_has_case_links() -> None:
+    reg = registry.load(REPO / "content")
+    assert reg.chapter("P13").cases == ("T5", "U4")
+    assert len(reg.chapters) == 78
+
+
+def test_unknown_case_is_rejected() -> None:
+    msgs = [p.message for p in registry.validate(_reg_with(cases=("T99",)))]
+    assert "P13: unknown case chapter T99" in msgs
+
+
+def test_case_outside_case_study_pack_is_rejected() -> None:
+    msgs = [p.message for p in registry.validate(_reg_with(cases=("P6",)))]
+    assert "P13: case P6 is not in a case-study pack" in msgs
+
+
+def test_case_listing_itself_is_rejected() -> None:
+    msgs = [p.message for p in registry.validate(_reg_with(cases=("P13",)))]
+    assert "P13: lists itself as a case" in msgs

@@ -62,6 +62,17 @@ read 2026-12-21):
    local tools instead: ruff security rules, pip-audit, npm audit, the
    privacy scanner and full-history scans.
 
+7. **Dependabot.**
+   - Version updates run monthly, grouped into one pull request per
+     ecosystem.
+   - Vulnerability alerts are on (enabled 2026-12-21).
+   - Automatic security-update pull requests stay off until the billing check.
+   - Update jobs on standard GitHub-hosted runners are free. The billing page
+     lists "For Dependabot" among the free uses
+     (docs.github.com/en/billing/concepts/product-billing/github-actions).
+   - The CI that a Dependabot pull request triggers runs as a normal workflow
+     in a private repository. It uses the included minutes.
+
 ## Open item
 
 The owner checks the billing page (payment method, budget) before the first

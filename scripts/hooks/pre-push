@@ -1,5 +1,5 @@
 #!/bin/sh
-# Pre-push guard (see docs/dev/WORKFLOW.md):
+# Pre-push guard (see docs/development.md):
 #   1. no direct push to main, except the one-time bootstrap of an empty remote;
 #   2. authenticated proof that the GitHub repository is private;
 #   3. privacy scan over every blob and commit message in the history;

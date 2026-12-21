@@ -1,0 +1,82 @@
+import { createContext, useContext } from "react";
+import type { AstNode, Chapter, ItemProgress } from "./types";
+
+export interface ChapterIndex {
+  examples: Record<string, AstNode>;
+  outputs: Record<string, string>;
+  explains: Record<string, AstNode>;
+  hints: Record<string, AstNode[]>;
+  solutions: Record<string, AstNode>;
+  starters: Record<string, string>;
+  references: Record<string, string>;
+}
+
+export interface ChapterCtx {
+  chapter: Chapter;
+  index: ChapterIndex;
+  record: (item: string, kind: string, payload?: Record<string, unknown>) => void;
+  item: (id: string) => ItemProgress | undefined;
+  updateItem: (id: string, patch: Partial<ItemProgress>) => void;
+  flags: Set<string>;
+  toggleFlag: (section: string) => void;
+}
+
+export const ChapterContext = createContext<ChapterCtx | null>(null);
+
+export function useChapter(): ChapterCtx {
+  const ctx = useContext(ChapterContext);
+  if (!ctx) throw new Error("useChapter outside a chapter");
+  return ctx;
+}
+
+export const params = (n: AstNode): Record<string, string> => (n.attrs?.params as Record<string, string>) ?? {};
+
+export function textOf(n: AstNode): string {
+  if (n.type === "text" || n.type === "inline_code" || n.type === "term") return n.text ?? "";
+  if (n.type === "softbreak") return " ";
+  return (n.children ?? []).map(textOf).join("");
+}
+
+export function slug(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 60);
+}
+
+export function buildIndex(body: AstNode): ChapterIndex {
+  const ix: ChapterIndex = { examples: {}, outputs: {}, explains: {}, hints: {}, solutions: {}, starters: {}, references: {} };
+  const walk = (n: AstNode) => {
+    const p = params(n);
+    if (n.type === "code") {
+      const lang = n.attrs?.lang;
+      if (lang === "python" && p.starter) ix.starters[p.starter] = n.text ?? "";
+      else if (lang === "python" && p.solves) ix.references[p.solves] = n.text ?? "";
+      else if (lang === "python" && p.id) ix.examples[p.id] = n;
+      else if (lang === "output" && p.for) ix.outputs[p.for] = n.text ?? "";
+    }
+    if (n.type === "directive") {
+      const name = n.attrs?.name;
+      if (name === "explain" && p.for) ix.explains[p.for] = n;
+      if (name === "hint" && p.for) (ix.hints[p.for] ??= []).push(n);
+      if (name === "solution" && p.for) ix.solutions[p.for] = n;
+    }
+    (n.children ?? []).forEach(walk);
+  };
+  walk(body);
+  for (const list of Object.values(ix.hints)) list.sort((a, b) => Number(params(a).level ?? 1) - Number(params(b).level ?? 1));
+  return ix;
+}
+
+/** Nodes shown inside their target (an example, exercise or check), not in the text flow. */
+export function isAttached(n: AstNode): boolean {
+  if (n.type === "directive") return ["explain", "hint", "solution"].includes(String(n.attrs?.name));
+  if (n.type === "code") {
+    const p = params(n);
+    return n.attrs?.lang === "output" || Boolean(p.starter) || Boolean(p.solves);
+  }
+  return false;
+}

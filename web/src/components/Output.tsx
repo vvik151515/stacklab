@@ -1,0 +1,52 @@
+import type { Explanation, RunResult } from "../types";
+
+export function ErrorExplanation({ e }: { e: Explanation }) {
+  return (
+    <div className="explain-err" role="note">
+      <b>{e.title}</b> <span className="muted small">({e.type})</span>
+      <div>{e.meaning}</div>
+      {e.causes.length > 0 && (
+        <>
+          <div className="small muted" style={{ marginTop: "0.4rem" }}>Gyakori okok</div>
+          <ul>{e.causes.map((c) => <li key={c}>{c}</li>)}</ul>
+        </>
+      )}
+      <div><span className="small muted">Mit nézz meg: </span>{e.check}</div>
+    </div>
+  );
+}
+
+const norm = (s: string) => s.replace(/\r\n/g, "\n").replace(/\s+$/, "");
+
+export function RunOutput({ result, expected, expectError }: { result: RunResult; expected?: string; expectError?: boolean }) {
+  const failed = result.timed_out || result.exit_code !== 0;
+  const matches = expected !== undefined && !failed && norm(result.stdout) === norm(expected);
+  return (
+    <div className="output" aria-live="polite">
+      <div className="meta">
+        {expected !== undefined && !expectError && (
+          <span className={`verdict ${matches ? "ok" : "bad"}`}>{matches ? "✓ Egyezik a várt kimenettel" : "✗ Eltér a várt kimenettől"}</span>
+        )}
+        {expectError && <span className={`verdict ${failed ? "ok" : "bad"}`}>{failed ? "✓ A várt hiba jelentkezett" : "✗ Hibát vártunk, de lefutott"}</span>}
+        <span>{result.timed_out ? "időtúllépés" : `kilépési kód ${result.exit_code}`}</span>
+        <span>{result.seconds.toFixed(2)} s</span>
+      </div>
+      {expected !== undefined && !matches && !expectError ? (
+        <div className="compare">
+          <div>
+            <div className="small muted">Kimenet</div>
+            <pre>{result.stdout || "(üres)"}</pre>
+          </div>
+          <div>
+            <div className="small muted">Várt kimenet</div>
+            <pre>{expected}</pre>
+          </div>
+        </div>
+      ) : (
+        result.stdout && <pre>{result.stdout}</pre>
+      )}
+      {result.stderr && <pre style={{ color: "var(--red)" }}>{result.stderr}</pre>}
+      {result.explanation && <ErrorExplanation e={result.explanation} />}
+    </div>
+  );
+}

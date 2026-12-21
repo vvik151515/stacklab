@@ -1,0 +1,35 @@
+import type { Chapter, CheckResult, Library, RunResult, TraceResult } from "./types";
+
+const token = document.querySelector<HTMLMetaElement>('meta[name="tanoda-token"]')?.content ?? "";
+
+async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(`/api/${path}`, {
+    ...init,
+    headers: { "Content-Type": "application/json", "X-Tanoda-Token": token, ...(init.headers ?? {}) },
+  });
+  if (!res.ok) {
+    const detail = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(typeof detail.detail === "string" ? detail.detail : `HTTP ${res.status}`);
+  }
+  return (await res.json()) as T;
+}
+
+const post = <T>(path: string, body: unknown) => call<T>(path, { method: "POST", body: JSON.stringify(body) });
+const put = <T>(path: string, body: unknown) => call<T>(path, { method: "PUT", body: JSON.stringify(body) });
+
+export const api = {
+  library: () => call<Library>("library"),
+  chapter: (id: string) => call<Chapter>(`chapters/${encodeURIComponent(id)}`),
+  run: (code: string, opts: { chapter?: string; data?: string; stdin?: string } = {}) => post<RunResult>("run", { code, ...opts }),
+  trace: (code: string) => post<TraceResult>("trace", { code }),
+  check: (chapter: string, exercise: string, code: string, data?: string) =>
+    post<CheckResult>(`check/${encodeURIComponent(chapter)}/${encodeURIComponent(exercise)}`, { code, data }),
+  event: (chapter: string, item: string, kind: string, payload: Record<string, unknown> = {}) =>
+    post<{ status: string }>("events", { chapter, item, kind, payload }),
+  saveCode: (chapter: string, item: string, source: string) => put("code", { chapter, item, source }),
+  savePosition: (chapter: string, anchor: string) => put("position", { chapter, anchor }),
+  viz: <T>(kind: string, body: unknown) => post<T>(`viz/${kind}`, body),
+  asset: (chapter: string, rel: string) => `/api/assets/${encodeURIComponent(chapter)}/${rel}?t=${token}`,
+  exportUrl: (chapter: string) => `/api/export/${encodeURIComponent(chapter)}.docx?t=${token}`,
+  token,
+};

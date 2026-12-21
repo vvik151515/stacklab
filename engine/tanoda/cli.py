@@ -30,8 +30,8 @@ def cmd_registry(args: argparse.Namespace) -> int:
     statuses = registry.compute(reg, cfg.pack_roots)
 
     if args.action == "check":
-        print(f"registry: OK - {len(reg.chapters)} chapters, {len(reg.dimensions)} dimensions")
-        print(f"feature level {FEATURE_LEVEL}")
+        counts = f"{len(reg.chapters)} chapters, {len(reg.dimensions)} dimensions"
+        print(f"registry: OK - {counts} (feature level {FEATURE_LEVEL})")
         return 0
     if args.action == "report":
         out = root / "docs" / "curriculum" / "STATUS.md"
@@ -113,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     p_reg.add_argument("--limit", type=int, default=30)
     p_reg.set_defaults(func=cmd_registry)
 
-    p_status = sub.add_parser("status", help="where are we: git state, next step, curriculum summary")
+    p_status = sub.add_parser("status", help="show git state, the next step and a curriculum summary")
     p_status.set_defaults(func=cmd_status)
 
     p_rc = sub.add_parser("repo-check", help="verify the GitHub repository is private (authenticated)")

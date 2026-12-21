@@ -1,49 +1,94 @@
 # Tanoda
 
-*[English version](README.md)*
+[English version](README.md)
 
-A Tanoda helyi, moduláris oktatási keretrendszer, szakmai referenciaprojektként építve. Három fő vonása:
+A Tanoda helyi tanulási környezet programozáshoz, AI-hoz és platformmérnöki munkához. A leckék Markdown és YAML formátumú tartalomcsomagok, futtatható feladatokkal. A leckék minden szakmai állításához bizonyíték tartozik: hivatalos forrás, tesztfuttatás vagy mérés.
 
-- **Hitelesített tananyag.** Minden szakmai állítás mellett ellenőrizhető forrás, futtatás vagy mérés áll. Ami bizonyíték nélküli, azt a felület jelöli, és soha nem számonkérhető.
-- **Valódi gyakorlás.** Az interaktív kódlaborban valódi Python fut, lépcsőzetes gyakorlósorokkal, lépésenkénti végrehajtással és vizualizációkkal.
-- **Mérnöki munkamódszer.** A fejlesztés kis commitokban, tesztekkel, CI-vel és dokumentált döntésekkel halad.
+Az első kurzus egy valódi AI-agent projektet használ esettanulmánynak. A motor nem függ a kurzustól: egy új kurzus egy új tartalomcsomag.
 
-Az első kurzus egy valódi AI-agent projekten keresztül tanítja a programozási, AI- és platformmérnöki alapokat. A motor kurzusfüggetlen: egy új kurzus új tartalomcsomag, nem motormódosítás.
+## Állapot
 
-> **Állapot: korai fejlesztés (a v0.1 folyamatban).** Ami lent „tervezett”, az még nem létezik.
-> - Az élő állapot: [`docs/dev/STATUS.md`](docs/dev/STATUS.md).
-> - A tananyag állapota: [`docs/curriculum/STATUS.md`](docs/curriculum/STATUS.md).
+Korai fejlesztés, a cél a **v0.1** (alapok). A mérföldkövek a [roadmapben](docs/roadmap.md) vannak.
 
-## Elvek
+Ami ma működik:
 
-- **Helyi működés.** A szerver csak a `127.0.0.1`-en figyel. Egyszeri telepítés után a tanuláshoz nem kell internet.
-- **A tartalom adat.** A fejezetek kiterjesztett Markdown + YAML formátumúak. Ugyanabból a forrásból készül a webes olvasó, a Word, a PDF és a diasor.
-- **A hitelesítés önálló modul.** A várt kimeneteket, a mintamegoldásokat és a teszteket is AI-tól független bizonyítékkal ellenőrizzük ([ADR 0006](docs/adr/0006-evidence-model.md)).
-- **Adatvédelmi zónák.** A repóban csak megosztható anyag van. A privát tartalomcsomagok és a tanulási adatok a repón kívül vannak, ezt automatikus őrök biztosítják ([ADR 0004](docs/adr/0004-privacy-zones.md)).
-- **Őszinte állapot.** Egy modul akkor kész, ha végponttól végpontig működik, tesztelt, és az ellenőrzése dokumentált. Egy felület vagy egy helyőrző nem számít késznek.
+- `tanoda registry`: ellenőrzi a tananyag-nyilvántartást (73 tervezett fejezet), kiszámolja a fejezetenkénti készültséget, és vizsgálja a mérföldkő-kapukat.
+- `tanoda privacy-scan` és `tanoda repo-check`: ezek az őrök tartják távol a privát anyagot a repótól, és csak akkor engedik a pusht, ha a GitHub-repó bizonyíthatóan privát.
+- Git hookok és egy helyi minőségi kapu, amely ugyanazt futtatja, mint a CI.
 
-## Dokumentáció
+A webes felület, a kódlabor és a tananyag a v0.2–v0.3-ban jön. A generált [tananyag-állapot](docs/curriculum/STATUS.md) fejezetenként mutatja a készültséget.
 
-| Téma | Hol |
-| --- | --- |
-| Vízió | [docs/vision.md](docs/vision.md) |
-| Eredeti koncepció és teljes megvalósítási terv | [docs/concept/](docs/concept/) |
-| Architekturális döntések | [docs/adr/](docs/adr/) |
-| Fejlesztési folyamat, Definition of Done | [docs/dev/WORKFLOW.md](docs/dev/WORKFLOW.md) |
-| Aktuális állapot és következő lépés | [docs/dev/STATUS.md](docs/dev/STATUS.md) |
-| AI-támogatott fejlesztés | [docs/ai-assisted-development.md](docs/ai-assisted-development.md) |
-| Változásnapló | [CHANGELOG.md](CHANGELOG.md) |
+## Követelmények
 
-## Fejlesztői gyorsindítás (Windows, PowerShell)
+- Windows 10/11 PowerShell-lel (a CLI és a tesztek Linuxon és macOS-en is futnak)
+- Python 3.12
+- [uv](https://docs.astral.sh/uv/)
+- Git
 
-Szükséges hozzá: Python 3.12, [uv](https://docs.astral.sh/uv/) és Git.
+## Telepítés
 
 ```powershell
+git clone https://github.com/vvik151515/python_training.git
+cd python_training
 uv sync
 scripts\install-hooks.ps1
+```
+
+Az `install-hooks.ps1` csak ebben a repóban állítja be a `core.hooksPath`-t.
+
+## Használat
+
+```console
+> uv run tanoda registry check
+registry: OK - 73 chapters, 12 dimensions (feature level v0.1)
+
+> uv run tanoda registry gate --milestone v0.3 --limit 3
+gate v0.3: FAIL (30 missing)
+  - P1/theory: feature not implemented yet (needs v0.2)
+  …
+
+> uv run tanoda privacy-scan
+privacy-scan (tracked files; 14 rules, 5 local): 0 finding(s), 0 suppressed
+```
+
+- **Kapu:** egy mérföldkő csak azokat a dimenziókat követeli meg, amelyek funkciója addigra elkészül.
+- **`tanoda registry report`:** újragenerálja az állapotoldalt.
+- **`tanoda privacy-scan`:** a `--staged` és a `--history` kapcsolóval a stage-elt változásokat, illetve a teljes előzményt vizsgálja.
+- **`tanoda repo-check`:** a saját Git-hitelesítéssel ellenőrzi, hogy a repó privát.
+- **`tanoda status`:** kiírja az ágat, az utolsó commitot, a következő lépést és a tananyag összesítését.
+
+## Fejlesztés
+
+```powershell
 scripts\check.ps1
 ```
 
+**Mit futtat:** ruff, mypy (strict), pytest, a privacy-scan és a nyilvántartás ellenőrzése.
+
+**Hol fut még:**
+- a CI ugyanezeket futtatja;
+- a pre-push hook is futtatja, és emellett ellenőrzi a repó láthatóságát.
+
+**Részletek** (munkafolyamat, commit-konvenció, definition of done): [docs/development.md](docs/development.md).
+
+## Dokumentáció
+
+- [Követelmények](docs/requirements.md)
+- [Architektúra](docs/architecture.md)
+- [Roadmap](docs/roadmap.md)
+- [Döntési jegyzőkönyvek (ADR)](docs/adr/)
+- [Változásnapló](CHANGELOG.md)
+
+## Hogyan készül a projekt
+
+- **Az én dolgom:** én határozom meg a követelményeket és a terjedelmet, én hagyom jóvá az architektúrát és minden rögzített döntést, és én nézem át és tesztelem az eredményt.
+- **Az AI szerepe:** a megvalósítás nagy részét egy AI kódolóasszisztens írja, az én irányításommal.
+- **Ezért semmi sem számít ellenőrzöttnek attól, hogy jól néz ki, vagy hogy az asszisztens egyetért önmagával:**
+  - a tananyag állításaihoz független bizonyíték kell ([ADR 0006](docs/adr/0006-evidence-model.md));
+  - a kódra ugyanazok a tesztek és ugyanaz a CI vonatkozik, mint bármely más változásra.
+- **Ennek a szabálynak az oka:** az első fejezet több hibáját a saját átnézésem találta meg.
+- **A kézzel írt munkám:** a saját PR-jeim `hand-written` címkét kapnak.
+
 ## Licenc
 
-Licencet még nem választottunk. Amíg nincs, minden jog fenntartva.
+Licencet még nem választottunk. Minden jog fenntartva.

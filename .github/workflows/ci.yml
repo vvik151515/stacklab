@@ -1,8 +1,7 @@
 name: CI
 
-# Mirrors scripts/check.ps1 (the primary, local gate). Kept economical on purpose:
-# Ubuntu runners only, cancel superseded runs, skip runs for docs-only changes
-# where the checks cannot be affected. See docs/adr/0005-github-plan-and-free-workflow.md.
+# Same checks as scripts/check.ps1. Ubuntu only and superseded runs are
+# cancelled to stay within the free allowance (docs/adr/0005).
 
 on:
   pull_request:

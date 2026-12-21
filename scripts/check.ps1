@@ -1,6 +1,5 @@
-# Local quality gate. Runs the same checks as CI (.github/workflows/ci.yml).
-# This is the primary gate (see docs/adr/0005-github-plan-and-free-workflow.md):
-# it must pass before every push, whether or not GitHub Actions is available.
+# Local quality gate: the same checks as CI. The pre-push hook runs it, so it
+# gates every push even when GitHub Actions is unavailable (docs/adr/0005).
 $ErrorActionPreference = 'Stop'
 $root = git rev-parse --show-toplevel
 Push-Location $root

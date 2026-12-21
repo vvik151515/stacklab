@@ -1,22 +1,16 @@
 """Publish guard: keep private material out of the repository.
 
-The scanner runs as a pre-commit hook (staged content), as a pre-push hook
-(every blob and commit message in the history being published) and in CI.
-It is deliberately standard-library only, so hooks work without the
-virtual environment.
+Runs on staged content (pre-commit), commit messages (commit-msg), the whole
+history (pre-push, CI) and tracked files. Standard library only, so hooks
+work without the virtual environment.
 
-Rules come from two places:
+Generic rules live here and run everywhere. Patterns that are themselves
+private live in an optional JSON file outside the repository
+(``<repo>/../private/privacy.local.json`` or ``$TANODA_PRIVACY_LOCAL``) and
+run locally only.
 
-* generic rules in this module, which are safe to publish and run everywhere,
-  including CI;
-* optional local rules from a JSON file *outside* the repository (default
-  ``<repo>/../private/privacy.local.json`` or ``$TANODA_PRIVACY_LOCAL``). That
-  file holds patterns that are themselves private, such as distinctive
-  identifiers of a private code base. It only runs locally.
-
-A finding can be suppressed for a single line with an inline marker
-``privacy-scan: allow <rule-id> -- <reason>``. Every suppression is reported,
-so reviewers can see it.
+A single line can be exempted with ``privacy-scan: allow <rule-id> -- <reason>``;
+exemptions are always reported.
 """
 
 from __future__ import annotations

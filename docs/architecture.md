@@ -1,0 +1,107 @@
+# Architecture
+
+Status markers: **built** means implemented and tested. **planned** means
+designed, with its milestone in the [roadmap](roadmap.md).
+
+## Overview
+
+```
+<TANULAS_ROOT>/
+├── python_training/        repository: engine, public packs, docs, tests
+├── private/                private content packs, dev notes (not in git)
+├── userdata/               learner data: progress DB, notes, saved code (not in git)
+└── config.local.toml       paths to the two folders above (not in git)
+```
+
+| Component | Location | Status |
+| --- | --- | --- |
+| CLI (`tanoda`) | `engine/tanoda/cli.py` | built |
+| Curriculum registry | `content/registry.yaml`, `engine/tanoda/registry.py` | built |
+| Local config loader | `engine/tanoda/config.py` | built |
+| Publish guard | `engine/tanoda/privacy/scan.py` | built |
+| Visibility guard | `engine/tanoda/gh/repo_check.py` | built |
+| Content parser (Markdown directives → JSON AST) | `engine/tanoda/core/` | planned (v0.1) |
+| REST API (FastAPI, `127.0.0.1` only) | `engine/tanoda/api/` | planned (v0.2) |
+| Storage (SQLite, FTS5, plain SQL migrations) | `engine/tanoda/store/` | planned (v0.2) |
+| Verification pipeline (claims, evidence, QA reports) | `engine/tanoda/verify/` | planned (v0.2) |
+| Exporters (Word, PDF, slides) | `engine/tanoda/export/` | planned (v0.2, v0.4) |
+| Code runner and tracer | `engine/tanoda/runner/` | planned (v0.3) |
+| Assessment, spaced repetition | `engine/tanoda/assess/` | planned (v0.3) |
+| Web UI (React, TypeScript, Vite, CodeMirror) | `web/` | planned (v0.2) |
+
+## Principles
+
+1. **Content is data.** A course pack holds chapters (`chapter.md`), exercises,
+   quizzes, claims (`claims.yaml`), a glossary and data files. The engine has
+   no topic-specific code ([ADR 0003](adr/0003-content-as-data.md)).
+2. **One source, several outputs.** The backend parses chapters into an AST.
+   The web reader, the Word, PDF and slide exporters and the search index all
+   use that AST.
+3. **Module boundary = API boundary.** Each module has its own router, its
+   own table prefix, a frontend module, docs and tests. Modules talk only
+   through shared contracts: the content AST, skill ids and events.
+4. **Privacy by location.** Private packs and learner data live next to the
+   repository, not inside it. The loader rejects any configured path inside
+   the repository ([ADR 0004](adr/0004-privacy-zones.md)).
+5. **Evidence model.** Claims and expected results record what kind of
+   evidence supports them. "Verified" needs AI-independent evidence
+   ([ADR 0006](adr/0006-evidence-model.md)).
+
+## Curriculum registry
+
+`content/registry.yaml` lists every planned chapter, with its pack, target
+milestone, prerequisites and competencies. It also defines 12 completion
+dimensions, each with a `required_from` milestone.
+
+`tanoda registry` validates the registry:
+
+- unique ids and a known pack;
+- valid milestones;
+- no prerequisite cycles;
+- no prerequisite planned later than the chapter that needs it;
+- known competencies.
+
+It then computes each chapter's state per dimension:
+
+| State | Meaning |
+| --- | --- |
+| `not_available` | the feature arrives in a later milestone |
+| `planned` | no chapter folder yet |
+| `in_progress` | the folder exists, with no QA result for this dimension |
+| `done` / `failed` | a QA result recorded for the current content |
+| `stale` | a QA result recorded for older content |
+
+A QA result counts only while its `content_hash` matches the chapter's
+current content.
+
+## Code runner (planned, v0.3 and v0.5)
+
+Exercises run real CPython in one of two modes. The tracer and the checker
+are the same in both.
+
+| | Local mode (default, no Docker) | Container mode (Docker Desktop) |
+| --- | --- | --- |
+| Process | separate `python -I` subprocess | `docker run --rm` on a local runner image |
+| Limits | Windows Job Object (memory, CPU time, kill on close), wall-clock timeout, output and step caps | `--memory`, `--cpus`, `--pids-limit`, timeout |
+| Files | temporary work dir; an audit hook blocks writes outside it | read-only root, tmpfs work dir, non-root user |
+| Network | audit hook blocks `socket.connect` | `--network none` |
+| Protects against | infinite loops, memory blow-ups, accidental file writes, accidental network calls | the same, plus reading host files and deliberate bypasses |
+| Does not protect against | deliberate bypass: an audit hook is not a security boundary | kernel-level container escapes |
+
+The UI always shows which mode ran.
+
+## Guards
+
+- **Visibility guard** (`repo_check`). Before every push, it asks the GitHub
+  API, with the user's own Git Credential Manager token, for proof that the
+  repository is private. The push goes ahead only if all of these hold: HTTP
+  200, the expected `full_name` and owner, `private: true`,
+  `visibility: "private"`, and the repository id recorded in
+  `.tanoda/repo.json`. Any other result blocks the push.
+- **Publish guard** (`privacy.scan`).
+  - Generic rules: local paths, secrets, e-mail addresses, raw model-call
+    records, AI attribution trailers, databases, files outside the
+    top-level allow-list.
+  - Optional local rules, loaded from the private zone.
+  - It runs in four modes: staged changes (pre-commit), the commit message
+    (commit-msg), the full history (pre-push, CI) and tracked files.

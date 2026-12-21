@@ -1,0 +1,82 @@
+# Requirements
+
+Recorded at project start (2026-12-21). Later changes are made through ADRs
+and recorded in the changelog.
+
+## Goal
+
+A local learning environment that teaches programming, AI and platform
+engineering from the basics. The
+learner should be able to understand, verify, change, test and extend
+systems that were built with AI help.
+
+The engine must be course-agnostic: other languages, university subjects or
+company training are new content packs.
+
+## Why
+
+- Chapter 1 of the first course started as a Word document. Review found
+  four technical errors in it:
+  - a length limit counted characters instead of units;
+  - two code paths mixed temperature and seed;
+  - a branch described as reachable could never run;
+  - an exercise solution did not reproduce the table it referenced.
+
+  Content therefore has to be verified by running it and by checking it
+  against sources.
+- The step from basics to the first real exercises was too large. Exercises
+  therefore come in graded ladders.
+
+## Functional areas
+
+| Module | Scope |
+| --- | --- |
+| M01 | Content manager and interactive textbook: courses, chapters, prerequisites, glossary (HU/EN), notes, highlights, search, versions, Word/PDF/slides export |
+| M02 | Programming foundations and code lab: real Python execution, step forward and back, variable and call-stack views, Hungarian error explanations, auto-checked exercises, graded hints, Parsons problems |
+| M03 | Visualizations: execution, memory, HTTP, databases, networking, tokenization, agent decisions |
+| M04 | Agent lab: real code excerpts, the full path of one request, decision history, prediction stops, "what if" comparisons |
+| M05 | AI lab: sampling, context, KV cache, quantization, hardware, RAG. Measurement and simulation are kept apart. |
+| M06 | Operations and platform lab: Linux, networking, Docker, CI/CD, Kubernetes, IaC, cloud, AI gateway, FinOps |
+| M07 | Troubleshooting scenarios with hypothesis tracking and graded reasoning |
+| M08 | Reviewing AI-generated code |
+| M09 | Assessment and progress. "Read", "understood" and "proven" are tracked separately, and so is the level of help used. |
+| M10 | Interview preparation (HU/EN), STAR stories, system design, portfolio export |
+| M11 | Content verification and QA |
+| M12 | UI and UX |
+| M13 | Version control, CI/CD and project documentation |
+| M14 | The application itself as course material, with optional extension tasks |
+| M15 | Interface for a future AI tutor (not activated) |
+
+## Constraints
+
+- **Sources.** The case-study project's source code and evaluation data are
+  read-only, and its user data is never accessed. No AI model is started.
+  Measurement data is used from copies only.
+- **Network.** The server binds to `127.0.0.1`. After a one-time install,
+  normal learning works offline.
+- **Owner's decisions.** Paid services or cloud resources, repository
+  visibility and the license are decided separately by the owner.
+- **Repository contents.** Only shareable material goes into the repository.
+  These stay out of it:
+  - personal data, credentials and local configuration;
+  - notes, practice history and personal databases;
+  - raw model calls;
+  - private source code.
+- **History.** Git history reflects the real course of the work.
+- **Definition of done.** A module is done only when it works end to end, is
+  tested, and its verification is documented.
+- **Docker.** Docker may be used, but every core learning function also works
+  without it.
+
+## Added during review
+
+- Repository visibility is checked with an authenticated API request. A 404
+  is not accepted as proof, and when the result is uncertain, the push is
+  refused.
+- The development workflow must work without paid GitHub features.
+- "Verified" needs at least one AI-independent piece of evidence. Two AI
+  answers that agree are not enough.
+- A curriculum registry lists every planned chapter from day one. v1.0
+  requires the complete curriculum to be finished and verified.
+- Learning starts with v0.3, while development continues.
+- Milestone gates require only the features that exist by that milestone.

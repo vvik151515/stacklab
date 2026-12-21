@@ -10,7 +10,15 @@ schema: 1
 
 dimensions:
   - {id: theory, hu: "Elmélet", en: "Theory", required_from: v0.2}
+  - {id: prerequisites, hu: "Előismeretek tanítása", en: "Prerequisites taught", required_from: v0.2}
+  - {id: glossary, hu: "Kétnyelvű fogalomtár", en: "Bilingual glossary", required_from: v0.2}
+  - {id: figures, hu: "Ábrák", en: "Figures", required_from: v0.2}
   - {id: code_examples, hu: "Kódpéldák", en: "Code examples", required_from: v0.2}
+  - {id: line_explanations, hu: "Soronkénti magyarázat", en: "Line-by-line explanation", required_from: v0.2}
+  - {id: practice_examples, hu: "Rendszergazdai és vállalati példák", en: "Sysadmin and enterprise examples", required_from: v0.2}
+  - {id: case_analysis, hu: "Esettanulmány-elemzés", en: "Case-study analysis", required_from: v0.2}
+  - {id: alternatives, hu: "Alternatívák", en: "Alternatives and trade-offs", required_from: v0.2}
+  - {id: misconceptions, hu: "Tipikus hibák és tévhitek", en: "Typical errors and misconceptions", required_from: v0.2}
   - {id: source_verification, hu: "Forrásellenőrzés", en: "Source verification", required_from: v0.2}
   - {id: independent_review, hu: "Független felülvizsgálat", en: "Independent review", required_from: v0.2}
   - {id: human_review, hu: "Emberi átnézés", en: "Human review", required_from: v0.2}
@@ -19,8 +27,11 @@ dimensions:
   - {id: ladder, hu: "Gyakorlósor", en: "Practice ladder", required_from: v0.3}
   - {id: exercises, hu: "Feladatok", en: "Exercises", required_from: v0.3}
   - {id: quiz_exam, hu: "Kvíz és vizsga", en: "Quiz and exam", required_from: v0.3}
+  - {id: solutions, hu: "Részletes megoldások", en: "Detailed solutions", required_from: v0.2}
+  - {id: self_study, hu: "AI nélkül is tanulható", en: "Learnable without an AI assistant", required_from: v0.2}
   - {id: output_pdf_slides, hu: "PDF és diasor", en: "PDF and slides", required_from: v0.4}
   - {id: visualizations, hu: "Vizualizációk", en: "Visualizations", required_from: v0.5}
+  - {id: projects, hu: "Összetett projektek", en: "Projects building on earlier chapters", required_from: v0.10}
 
 packs:
   P: {hu: "Programozási alapok", en: "Programming foundations", visibility: public}

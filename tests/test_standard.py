@@ -1,0 +1,143 @@
+"""Chapter standard 1: a complete fixture passes, and each missing element is reported."""
+
+from __future__ import annotations
+
+import dataclasses
+import shutil
+from pathlib import Path
+
+import pytest
+
+from tanoda import registry
+from tanoda.core.parse import parse_chapter
+from tanoda.core.validate import Context, validate_chapter
+
+REPO = Path(__file__).resolve().parents[1]
+FIXTURE = Path(__file__).parent / "fixtures" / "standard" / "P"
+REG = registry.load(REPO / "content")
+
+
+def _run(tmp_path: Path, edit: tuple[str, str] | None = None, chapter: registry.Chapter | None = None) -> list[str]:
+    pack = tmp_path / "P"
+    shutil.copytree(FIXTURE, pack)
+    md = pack / "P1" / "chapter.md"
+    text = md.read_text(encoding="utf-8")
+    if edit:
+        assert edit[0] in text, edit[0]
+        text = text.replace(*edit)
+    md.write_text(text, encoding="utf-8")
+    ch = chapter or REG.chapter("P1")
+    ctx = Context(repo_root=REPO, registry=REG)
+    return [str(p) for p in validate_chapter(parse_chapter(text), "P1", pack / "P1", ctx, ch)]
+
+
+def test_complete_fixture_meets_the_standard(tmp_path: Path) -> None:
+    assert _run(tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    ("edit", "expected"),
+    [
+        (
+            (
+                '  - {id: o2, text: "Megmagyarázod, miért nem csordul túl egy nagy egész szám.", competency: python}\n',
+                "",
+            ),
+            "[theory]: front matter needs at least 2 objectives",
+        ),
+        (
+            ("competency: python}\nterms", "competency: docker}\nterms"),
+            "[theory]: objective o2: competency must be one of python",
+        ),
+        ((":::summary\n", ":::exam id=v9\n"), "[theory]: no :::summary"),
+        (
+            ("terms: [változó, típus]", "terms: [változó, típus, kulcs]"),
+            "[glossary]: term 'kulcs' is not in the pack glossary",
+        ),
+        (("[[típus|típusa]]", "típusa"), "[glossary]: term 'típus' is listed but never linked"),
+        (('alt="A név egy nyíllal mutat az értékre"', ""), "[figures]: figure f1: alt text is required"),
+        (("src=nev-ertek.svg", "src=nincs.svg"), "[figures]: figure f1: src file not found: nincs.svg"),
+        (
+            ("python id=ex3 level=2", "python id=ex3 level=1"),
+            "[code_examples]: examples need at least 2 difficulty levels",
+        ),
+        (("python id=ex2 level=1", "python id=ex2 level=3"), "[code_examples]: example levels must not decrease"),
+        (
+            ("- L3: az `a` új értékre mutat, a `b` nem változik.\n", ""),
+            "[line_explanations]: example ex3: lines without explanation: 3",
+        ),
+        (("kind=debug", "kind=program"), "[exercises]: no debug exercise"),
+        ((":::hint for=gy1 level=1", ":::hint for=gy9 level=1"), "[exercises]: exercise gy1: no :::hint"),
+        (("kind=sysadmin", "kind=hobby"), "[practice_examples]: practice pr1: kind must be sysadmin or enterprise"),
+        (("| `float` | gyors | kerekít |\n", ""), ""),  # still a table: no finding expected for alternatives
+        ((":::misconception id=m2", ":::check id=k9"), "[misconceptions]: fewer than 2 :::misconception"),
+        ((":::check id=k5", ":::exam id=v2"), "[quiz_exam]: 4 :::check; at least 5 are required"),
+        (
+            ("`<class 'int'>`.\n\nAz 5 egész szám, ezért a típusa `int`.", "`<class 'int'>`."),
+            "[solutions]: check k1: the solution needs an explanation",
+        ),
+        (('builds_on="P1"', 'builds_on="P14"'), "[projects]: project builds on P14, which is planned later (v0.8)"),
+        (("Egységátváltó", "Kérdezd meg a Claude-ot, és egységátváltó"), "[self_study]: line"),
+    ],
+)
+def test_missing_elements_are_reported(tmp_path: Path, edit: tuple[str, str], expected: str) -> None:
+    found = _run(tmp_path, edit)
+    if expected == "":
+        assert not any("[alternatives]" in f for f in found)
+    else:
+        assert any(expected in f for f in found), found
+        assert all(f.startswith("error:") for f in found if "standard [" in f)
+
+
+def test_draft_reports_warnings_not_errors(tmp_path: Path) -> None:
+    found = _run(tmp_path, ("status: complete", "status: draft\nexempt: {figures: ''}"))
+    assert any(f.startswith("warning:") and "exempt: a reason is required" in f for f in found)
+    assert not any(f.startswith("error:") for f in found)
+
+
+def test_exemption_with_reason_is_reported(tmp_path: Path) -> None:
+    found = _run(tmp_path, ("terms:", "exempt: {figures: 'Csak szöveg.'}\nterms:"))
+    assert "warning: P1: standard: figures exempt: Csak szöveg." in found
+
+
+def test_prerequisite_recap_is_required(tmp_path: Path) -> None:
+    with_pre = dataclasses.replace(REG.chapter("P1"), prerequisites=("P2",))
+    found = _run(tmp_path, chapter=with_pre)
+    assert "error: P1: standard [prerequisites]: no :::prereq chapter=P2 recap" in found
+
+
+def test_case_study_chapter_needs_code_ref(tmp_path: Path) -> None:
+    as_case = dataclasses.replace(REG.chapter("P1"), cases=("T5",))
+    found = _run(tmp_path, chapter=as_case)
+    assert any("[case_analysis]: registry lists cases (T5)" in f for f in found)
+
+
+def test_bad_excerpt_hash_is_reported(tmp_path: Path) -> None:
+    claims = FIXTURE / "P1" / "claims.yaml"
+    pack = tmp_path / "x"
+    shutil.copytree(FIXTURE, pack / "P")
+    (pack / "P" / "P1" / "claims.yaml").write_text(
+        claims.read_text(encoding="utf-8").replace("memory only.", "memory."), encoding="utf-8"
+    )
+    text = (pack / "P" / "P1" / "chapter.md").read_text(encoding="utf-8")
+    ctx = Context(repo_root=REPO, registry=REG)
+    found = [str(p) for p in validate_chapter(parse_chapter(text), "P1", pack / "P" / "P1", ctx, REG.chapter("P1"))]
+    assert "error: P1: standard [source_verification]: claim c-int: excerpt_sha256 does not match the excerpt" in found
+
+
+def test_unknown_standard_version(tmp_path: Path) -> None:
+    assert any("unknown chapter standard 2" in f for f in _run(tmp_path, ("standard: 1", "standard: 2")))
+
+
+def test_template_lists_every_standard_directive() -> None:
+    from tanoda.core.parse import DIRECTIVES
+
+    template = (REPO / "content" / "templates" / "chapter.md").read_text(encoding="utf-8")
+    used = {d for d in DIRECTIVES if f":::{d} " in template or f":::{d}\n" in template}
+    assert DIRECTIVES - used <= {"prediction", "viz", "walkthrough", "scenario", "code-ref"}
+
+
+def test_readme_shows_the_real_registry_output() -> None:
+    line = f"registry: OK - {len(REG.chapters)} chapters, {len(REG.dimensions)} dimensions"
+    for name in ("README.md", "README.hu.md"):
+        assert line in (REPO / name).read_text(encoding="utf-8"), name

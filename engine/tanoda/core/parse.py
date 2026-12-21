@@ -18,7 +18,17 @@ from markdown_it.token import Token
 from mdit_py_plugins.container import container_plugin
 from mdit_py_plugins.front_matter import front_matter_plugin
 
-DIRECTIVES = frozenset({"exercise", "prediction", "claim", "viz", "walkthrough", "scenario", "code-ref", "case"})
+DIRECTIVES = frozenset(
+    {
+        # content format (docs/content-format.md)
+        "exercise", "prediction", "claim", "viz", "walkthrough", "scenario", "code-ref", "case",
+        # chapter standard 1 (docs/chapter-standard.md)
+        "prereq", "figure", "explain", "hint", "solution", "practice", "alternatives",
+        "misconception", "check", "exam", "project", "summary",
+    }
+)  # fmt: skip
+NEEDS_FOR = frozenset({"explain", "hint", "solution"})
+NO_ID = frozenset({"code-ref", "prereq", "summary"}) | NEEDS_FOR
 
 
 @dataclass

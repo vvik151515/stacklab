@@ -92,7 +92,7 @@ def cmd_content(args: argparse.Namespace) -> int:
         print(json.dumps(parsed.to_dict(), ensure_ascii=False, indent=2))
         return 0
 
-    ctx = validate.Context(repo_root=root, casebook=root / "content" / "packs" / "T" / "cases")
+    ctx = validate.Context(repo_root=root, casebook=root / "content" / "packs" / "T" / "cases", registry=reg)
     problems: list[validate.ContentProblem] = []
     for d in loader.unregistered_folders(reg, load_config(root).pack_roots):
         problems.append(validate.ContentProblem("error", d.name, None, "chapter folder is not in the registry"))

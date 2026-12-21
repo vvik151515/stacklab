@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+### Added
+- Chapter standard 1 ([docs/chapter-standard.md](docs/chapter-standard.md), ADR 0009). It defines 18 elements per chapter and the validator checks each one. A chapter template is included, and the registry has eleven new completion dimensions (23 in all).
+
 ## [0.1.0] - 2026-12-21
 
 v0.1 Foundations.

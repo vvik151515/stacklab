@@ -1,0 +1,13 @@
+claims:
+  - id: c-int
+    text: Python integers have arbitrary precision.
+    evidence:
+      - type: external-doc
+        source: The Python Language Reference, 3.2 The standard type hierarchy (Integral)
+        url: https://docs.python.org/3.12/reference/datamodel.html
+        excerpt: "These represent numbers in an unlimited range, subject to available (virtual) memory only."
+        excerpt_sha256: c9461f630e6a04c1bb4d526e91df74a828af57e2014798a23704c6277ad3d4a7
+        checked: 2026-12-21
+        version: "3.12"
+      - type: run
+        example: ex2

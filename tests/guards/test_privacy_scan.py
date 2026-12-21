@@ -109,6 +109,30 @@ def test_local_rules_loaded_from_outside_repo(tmp_path: Path, monkeypatch: pytes
     assert found == {"local:codename"}
 
 
+def test_tree_scoped_local_rule_is_skipped_in_history(
+    repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    local = tmp_path / "privacy.local.json"
+    rule = {"id": "acct", "pattern": "zebra42", "scope": "tree"}
+    local.write_text(json.dumps({"rules": [rule]}), encoding="utf-8")
+    monkeypatch.setenv("TANODA_PRIVACY_LOCAL", str(local))
+    (repo / "docs").mkdir()
+    (repo / "docs" / "a.md").write_text("old text by zebra42\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "docs: a")
+    assert scan.main(["--history", "--repo-root", str(repo)]) == 0
+    assert scan.main(["--repo-root", str(repo)]) == 1  # the current tree still has it
+    assert "local:acct" in capsys.readouterr().out
+
+
+def test_unknown_rule_scope_is_rejected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    local = tmp_path / "privacy.local.json"
+    local.write_text(json.dumps({"rules": [{"id": "x", "pattern": "x", "scope": "past"}]}), encoding="utf-8")
+    monkeypatch.setenv("TANODA_PRIVACY_LOCAL", str(local))
+    with pytest.raises(ValueError, match="scope"):
+        scan.load_local_rules(tmp_path)
+
+
 def _git(repo: Path, *args: str) -> None:
     subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
 

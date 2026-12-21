@@ -2,7 +2,7 @@
 
 Each blocked case stops before the visibility check, so no network is used.
 The allowed rewrite case continues to the visibility check, which fails here
-because the test repository has no `.tanoda/repo.json`.
+because the test repository has no `.tanoda/local/repo.json`.
 """
 
 from __future__ import annotations

@@ -122,7 +122,8 @@ The UI always shows which mode ran.
   repository is private. The push goes ahead only if all of these hold: HTTP
   200, the expected `full_name` and owner, `private: true`,
   `visibility: "private"`, and the repository id recorded in
-  `.tanoda/repo.json`. Any other result blocks the push.
+  the local, untracked `.tanoda/local/repo.json` (format:
+  `.tanoda/repo.example.json`). Any other result blocks the push.
 - **Publish guard** (`privacy.scan`).
   - Generic rules: local paths, secrets, e-mail addresses, raw model-call
     records, AI attribution trailers, databases, files outside the

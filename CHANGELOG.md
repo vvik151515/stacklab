@@ -21,6 +21,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
   `app-security` competency, and `cases` links from topic chapters to
   case-study chapters, which the registry validates.
 - Tests for the pre-push rules on `main`.
+- Content format ([docs/content-format.md](docs/content-format.md)): chapter
+  parser to a JSON AST (markdown-it-py), validator, chapter loader,
+  `code-ref` with stale detection, `case` and glossary links, and the
+  `tanoda content check|ast|ref` commands.
+- `tanoda no-stub`, run in the local gate and in CI.
 
 ### Changed
 - Bump `actions/checkout` and `actions/setup-python` to v7.

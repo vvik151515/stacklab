@@ -22,6 +22,10 @@ What works today:
 - `tanoda privacy-scan` and `tanoda repo-check`: the guards that keep private
   material out of the repository and refuse to push unless the GitHub
   repository is verifiably private.
+- `tanoda content`: parses chapters into a JSON AST and checks them against
+  the [content format](docs/content-format.md), including code references
+  that go stale when the referenced code changes.
+- `tanoda no-stub`: fails if engine code contains placeholders.
 - Git hooks and a local quality gate that mirrors CI.
 
 The web app, code lab and course content are planned for v0.2 and v0.3. The
@@ -91,6 +95,17 @@ repo-check facts: {"http_status": 200, "full_name": "vvik151515/python_training"
 repo-check: OK - repository verified private
 ```
 
+Check chapters against the content format, and print the hash that pins a
+code reference:
+
+```console
+> uv run tanoda content check
+content: 0 chapter(s) checked, 0 error(s), 0 warning(s)
+
+> uv run tanoda content ref --path engine/tanoda/registry.py --symbol _find_cycle
+path=engine/tanoda/registry.py lines=187-213 sha256=f9715237…
+```
+
 `uv run tanoda status` prints the branch, the last commit, the next planned
 step and a curriculum summary.
 
@@ -115,8 +130,8 @@ referenced from a local `config.local.toml`
 scripts\check.ps1
 ```
 
-This runs ruff, mypy (strict), pytest, the privacy scan and the registry
-check. CI runs the same steps. The pre-push hook runs them as well, and it
+This runs ruff, mypy (strict), pytest, the privacy scan, the registry and
+content checks and the no-stub gate. CI runs the same steps. The pre-push hook runs them as well, and it
 also verifies that the repository is private. See
 [docs/development.md](docs/development.md) for the workflow, the commit
 conventions and the definition of done.

@@ -15,7 +15,7 @@ the start.
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
-| **v0.1 Foundations** | repository, guards and hooks, local gate and CI, curriculum registry, CLI; content format, AST and validator; pack loader | in progress |
+| **v0.1 Foundations** | repository, guards and hooks, local gate and CI, curriculum registry, CLI; content format, AST and validator; pack loader; no-stub gate | complete on branch; tagged after merge |
 | **v0.2 Vertical slice I** | reader basics (M01), verification core (M11), design system and four key screens (M12), Word export; chapter U1 migrated and verified | planned |
 | **v0.3 First learning release** | code lab core (M02): editor, local runner, checker, graded hints, step forward and back; assessment core (M09); chapters U1, P1, P2 complete; a stable learning channel that updates only from release tags; backup and restore of learner data; `tanoda lab` practice copies | planned |
 | v0.4 | M01 and M12 complete: notes, search, changelog, PDF, slides, content map, focus mode, accessibility | planned |

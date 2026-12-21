@@ -20,7 +20,8 @@ designed, with its milestone in the [roadmap](roadmap.md).
 | Local config loader | `engine/tanoda/config.py` | built |
 | Publish guard | `engine/tanoda/privacy/scan.py` | built |
 | Visibility guard | `engine/tanoda/gh/repo_check.py` | built |
-| Content parser (Markdown directives → JSON AST) | `engine/tanoda/core/` | planned (v0.1) |
+| Content parser, validator, chapter loader ([format](content-format.md)) | `engine/tanoda/core/` | built |
+| no-stub gate | `engine/tanoda/quality/no_stub.py` | built |
 | REST API (FastAPI, `127.0.0.1` only) | `engine/tanoda/api/` | planned (v0.2) |
 | Storage (SQLite, FTS5, plain SQL migrations) | `engine/tanoda/store/` | planned (v0.2) |
 | Verification pipeline (claims, evidence, QA reports) | `engine/tanoda/verify/` | planned (v0.2) |

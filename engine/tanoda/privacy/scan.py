@@ -64,8 +64,7 @@ FORBIDDEN_NAMES = frozenset({"calls.jsonl", ".env", "config.local.toml", "id_rsa
 
 ALLOWED_EMAIL_PATTERNS = (
     re.compile(r"^[0-9]+\+[A-Za-z0-9-]+(?:\[bot\])?@users\.noreply\.github\.com$", re.I),
-    re.compile(r"^noreply@github\.com$", re.I),  # web merges, GitHub-made commits
-    re.compile(r"^git@github\.com$", re.I),  # SSH remote URL, not a mailbox
+    re.compile(r"^[^@]+@github\.com$", re.I),  # GitHub's own addresses (merges, bot release notes, SSH URL)
     re.compile(r"^noreply@anthropic\.com$", re.I),
     re.compile(r"^[^@]+@example\.(com|org|net)$", re.I),
     re.compile(r"^[^@]+@[^@]+\.example$", re.I),

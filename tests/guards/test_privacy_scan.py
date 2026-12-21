@@ -53,6 +53,7 @@ def test_planted_material_is_detected(text: str, rule: str) -> None:
         "Commit as 123+someone" + AT + "users.noreply.github.com",
         "Co-Authored-By: Claude <noreply" + AT + "anthropic.com>",
         "GitHub <noreply" + AT + "github.com> merged the pull request",
+        "release notes: contact support" + AT + "github.com",
         "dependabot <49699333+dependabot[bot]" + AT + "users.noreply.github.com>",
         "user" + AT + "example.com is a documentation address",
         "Relative path content/registry.yaml and engine/tanoda/cli.py",

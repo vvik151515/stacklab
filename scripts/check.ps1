@@ -16,6 +16,8 @@ try {
     Invoke-Step 'pytest'         { uv run --frozen pytest }
     Invoke-Step 'privacy-scan'   { uv run --frozen python -I -m tanoda.privacy.scan --repo-root . }
     Invoke-Step 'registry'       { uv run --frozen tanoda registry check }
+    Invoke-Step 'content'        { uv run --frozen tanoda content check }
+    Invoke-Step 'no-stub'        { uv run --frozen tanoda no-stub }
 }
 finally {
     Pop-Location

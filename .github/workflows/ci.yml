@@ -60,3 +60,8 @@ jobs:
         run: |
           uv run --frozen tanoda registry check
           uv run --frozen tanoda registry report --check
+
+      - name: Content format and no-stub
+        run: |
+          uv run --frozen tanoda content check
+          uv run --frozen tanoda no-stub

@@ -1,0 +1,47 @@
+# --- Privacy: these must never be committed (see docs/adr/0004-privacy-zones.md) ---
+# Private content packs and learner data live OUTSIDE this repository.
+# The entries below are a second safety net in case something is copied in by mistake.
+/private/
+/userdata/
+config.local.toml
+*.local.toml
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+calls.jsonl
+*.env
+.env*
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# --- Node / web ---
+node_modules/
+web/dist/
+web/.vite/
+playwright-report/
+test-results/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Local runtime ---
+/.tanoda/local/
+/tmp/

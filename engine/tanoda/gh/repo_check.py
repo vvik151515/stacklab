@@ -3,7 +3,7 @@
 An unauthenticated 404 is not proof: a wrong name, a deleted repository or
 missing access look the same. So we query the API with the user's own token
 and require HTTP 200, the expected ``full_name`` and owner, ``private`` and
-``visibility == "private"``, the id recorded in ``.tanoda/repo.json`` and a
+``visibility == "private"``, the id recorded in ``.tanoda/local/repo.json`` and a
 matching ``origin`` push URL. Anything else blocks.
 
 Standard library only, so the git hook runs without the virtual environment.
@@ -24,7 +24,13 @@ from pathlib import Path
 from typing import Any
 
 API_ROOT = "https://api.github.com"
-CONFIG_RELPATH = Path(".tanoda") / "repo.json"
+# The repository's identity is local data: it names an account, so it is not
+# committed (ADR 0010). `.tanoda/repo.example.json` shows the format.
+CONFIG_RELPATH = Path(".tanoda") / "local" / "repo.json"
+
+
+class ConfigMissing(Exception):
+    pass
 
 
 @dataclass
@@ -166,20 +172,31 @@ def git_push_url(repo_root: Path) -> str | None:
     return proc.stdout.strip() if proc.returncode == 0 else None
 
 
+def config_path(repo_root: Path) -> Path:
+    env = os.environ.get("TANODA_REPO_CONFIG")
+    return Path(env) if env else repo_root / CONFIG_RELPATH
+
+
 def load_expected(repo_root: Path) -> Expected:
-    data = json.loads((repo_root / CONFIG_RELPATH).read_text(encoding="utf-8"))
+    path = config_path(repo_root)
+    if not path.is_file():
+        raise ConfigMissing(f"{path} not found; copy .tanoda/repo.example.json there and set full_name")
+    data = json.loads(path.read_text(encoding="utf-8"))
     return Expected(full_name=data["full_name"], repo_id=data.get("id"))
 
 
 def record_id(repo_root: Path, repo_id: int) -> None:
-    path = repo_root / CONFIG_RELPATH
+    path = config_path(repo_root)
     data = json.loads(path.read_text(encoding="utf-8"))
     data["id"] = repo_id
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
 def run(repo_root: Path, record: bool = False) -> CheckResult:
-    expected = load_expected(repo_root)
+    try:
+        expected = load_expected(repo_root)
+    except ConfigMissing as e:
+        return CheckResult(False, [str(e)], {})
     # In CI the workflow passes its own short-lived token; locally we ask GCM.
     token = os.environ.get("TANODA_GITHUB_TOKEN") or get_token()
     if token is None:

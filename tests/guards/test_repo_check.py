@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -108,3 +109,20 @@ def test_url_matching_accepts_equivalent_forms(url: str) -> None:
 def test_url_matching_rejects_lookalikes() -> None:
     assert not _url_points_to("https://github.com/owner1/repo1-fork.git", "owner1/repo1")
     assert not _url_points_to("https://evil.example/owner1/repo1.git", "owner1/repo1")
+
+
+def test_missing_identity_file_blocks_cleanly(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from tanoda.gh.repo_check import run
+
+    monkeypatch.delenv("TANODA_REPO_CONFIG", raising=False)
+    result = run(tmp_path)
+    assert not result.ok
+    assert "repo.example.json" in result.reasons[0]
+
+
+def test_identity_file_is_not_tracked() -> None:
+    import subprocess
+
+    root = Path(__file__).resolve().parents[2]
+    tracked = subprocess.run(["git", "ls-files", ".tanoda"], cwd=root, capture_output=True, text=True, check=True)
+    assert tracked.stdout.split() == [".tanoda/repo.example.json"]

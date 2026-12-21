@@ -1,7 +1,13 @@
-# Competency map of the curriculum: general industry skills.
+# Competency map of the curriculum: general industry skills, not one job profile.
 # Chapters map to these ids. M09/M10 collect verified evidence per competency.
 schema: 1
 competencies:
+  computing-fundamentals: {hu: "Számítástechnikai alapok", en: "Computing fundamentals"}
+  math-for-ai: {hu: "Matematika az AI-hoz", en: "Mathematics for AI"}
+  algorithms: {hu: "Algoritmusok és adatszerkezetek", en: "Algorithms and data structures"}
+  self-directed-learning: {hu: "Önálló tanulás forrásokból", en: "Self-directed learning from sources"}
+  web-frontend: {hu: "Webes frontend", en: "Web frontend"}
+  sre: {hu: "Megbízhatóság (SRE) és incidenskezelés", en: "Site reliability and incident response"}
   linux-cli: {hu: "Linux és parancssor", en: "Linux and the command line"}
   bash: {hu: "Bash-szkriptek", en: "Bash scripting"}
   python: {hu: "Python-programozás", en: "Python programming"}

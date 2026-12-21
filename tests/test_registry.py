@@ -68,6 +68,10 @@ def test_real_registry_contains_every_planned_chapter() -> None:
         | {f"U{i}" for i in range(1, 10)}
         | {f"T{i}" for i in range(1, 16)}  # T11-T15 added by ADR 0007
         | {f"I{i}" for i in range(1, 6)}
+        | {f"F{i}" for i in range(1, 8)}  # F, W, S, X added by ADR 0010 review
+        | {f"W{i}" for i in range(1, 5)}
+        | {f"S{i}" for i in range(1, 6)}
+        | {f"X{i}" for i in range(1, 6)}
     )
     assert ids == expected
 
@@ -269,7 +273,7 @@ def _reg_with(**changes: object) -> registry.Registry:
 def test_real_registry_has_case_links() -> None:
     reg = registry.load(REPO / "content")
     assert reg.chapter("P13").cases == ("T5", "U4")
-    assert len(reg.chapters) == 78
+    assert len(reg.chapters) == 99
 
 
 def test_unknown_case_is_rejected() -> None:

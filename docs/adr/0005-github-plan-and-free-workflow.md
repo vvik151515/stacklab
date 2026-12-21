@@ -15,7 +15,7 @@ assuming.
 
 | Request | Result |
 | --- | --- |
-| `GET /repos/vvik151515/python_training` | 200; `private: true`, `visibility: "private"`, `id: 1506133823` |
+| `GET /repos/{owner}/{repo}` | 200; `private: true`, `visibility: "private"`, the recorded `id` |
 | `GET /repos/…/branches/main/protection` | 403: "Upgrade to GitHub Pro or make this repository public to enable this feature." |
 | `GET /repos/…/rulesets` | 403: same message |
 | `GET /repos/…/actions/permissions` | 200; `enabled: true`, `allowed_actions: all` |

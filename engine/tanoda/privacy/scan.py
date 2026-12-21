@@ -71,6 +71,7 @@ class Rule:
     rule_id: str
     pattern: re.Pattern[str]
     description: str
+    in_history: bool = True  # False: current tree, staged content and new messages only
 
 
 GENERIC_RULES: tuple[Rule, ...] = (
@@ -129,7 +130,17 @@ def load_local_rules(repo_root: Path) -> list[Rule]:
     data = json.loads(path.read_text(encoding="utf-8"))
     rules = []
     for item in data.get("rules", []):
-        rules.append(Rule(f"local:{item['id']}", re.compile(item["pattern"]), item.get("description", "local rule")))
+        scope = item.get("scope", "all")
+        if scope not in ("all", "tree"):
+            raise ValueError(f"local rule {item['id']}: scope must be 'all' or 'tree'")
+        rules.append(
+            Rule(
+                f"local:{item['id']}",
+                re.compile(item["pattern"]),
+                item.get("description", "local rule"),
+                in_history=scope == "all",
+            )
+        )
     return rules
 
 
@@ -269,6 +280,9 @@ def main(argv: list[str] | None = None) -> int:
     elif args.history:
         entries = history_entries(root, args.range)
         label = f"history {args.range}"
+        # Tree-scoped rules guard what is published from now on; older commits
+        # (and their author lines) are an audit question, not a push blocker.
+        rules = [r for r in rules if r.in_history]
     else:
         entries = tracked_entries(root)
         label = "tracked files"

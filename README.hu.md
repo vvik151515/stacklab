@@ -4,15 +4,15 @@
 
 A Tanoda helyi tanulási környezet programozáshoz, AI-hoz és platformmérnöki munkához. A leckék Markdown és YAML formátumú tartalomcsomagok, futtatható feladatokkal. A leckék minden szakmai állításához bizonyíték tartozik: hivatalos forrás, tesztfuttatás vagy mérés.
 
-Az első kurzus egy valódi AI-agent projektet használ esettanulmánynak. A motor nem függ a kurzustól: egy új kurzus egy új tartalomcsomag.
+A Tanoda általános célú oktatórendszer: offline, átlagos számítógépen fut, és nem kell hozzá AI-modell. Az első kurzus egy valódi AI-agent projektet használ esettanulmánynak. A motor nem függ a kurzustól: egy új kurzus egy új tartalomcsomag.
 
 ## Állapot
 
-Korai fejlesztés, a cél a **v0.1** (alapok). A mérföldkövek a [roadmapben](docs/roadmap.md) vannak.
+Korai fejlesztés. A **v0.1** (alapok) kiadva, a munka a **v0.2**-n folyik. A mérföldkövek a [roadmapben](docs/roadmap.md) vannak.
 
 Ami ma működik:
 
-- `tanoda registry`: ellenőrzi a tananyag-nyilvántartást (78 tervezett fejezet), kiszámolja a fejezetenkénti készültséget, és vizsgálja a mérföldkő-kapukat.
+- `tanoda registry`: ellenőrzi a tananyag-nyilvántartást (99 tervezett fejezet), kiszámolja a fejezetenkénti készültséget, és vizsgálja a mérföldkő-kapukat.
 - `tanoda privacy-scan` és `tanoda repo-check`: ezek az őrök tartják távol a privát anyagot a repótól, és csak akkor engedik a pusht, ha a GitHub-repó bizonyíthatóan privát.
 - `tanoda content`: a fejezeteket JSON AST-vé alakítja, és a [tartalomformátum](docs/content-format.md) szerint ellenőrzi. A kódhivatkozások elavultnak jelölődnek, ha a hivatkozott kód megváltozik.
 - `tanoda no-stub`: hibát jelez, ha a motor kódjában helyőrző maradt.
@@ -30,7 +30,7 @@ A webes felület, a kódlabor és a tananyag a v0.2–v0.3-ban jön. A generált
 ## Telepítés
 
 ```powershell
-git clone https://github.com/vvik151515/python_training.git
+git clone <repository-url> tanoda
 cd python_training
 uv sync
 scripts\install-hooks.ps1
@@ -42,7 +42,7 @@ Az `install-hooks.ps1` csak ebben a repóban állítja be a `core.hooksPath`-t.
 
 ```console
 > uv run tanoda registry check
-registry: OK - 78 chapters, 23 dimensions (feature level v0.1)
+registry: OK - 99 chapters, 23 dimensions (feature level v0.1)
 
 > uv run tanoda registry gate --milestone v0.3 --limit 3
 gate v0.3: FAIL (60 missing)
@@ -81,13 +81,12 @@ scripts\check.ps1
 
 ## Hogyan készül a projekt
 
-- **Az én dolgom:** én határozom meg a követelményeket és a terjedelmet, én hagyom jóvá az architektúrát és minden rögzített döntést, és én nézem át és tesztelem az eredményt.
-- **Az AI szerepe:** a megvalósítás nagy részét egy AI kódolóasszisztens írja, az én irányításommal.
+- **A karbantartó dolga:** meghatározza a követelményeket és a terjedelmet, jóváhagyja az architektúrát és minden rögzített döntést, átnézi és teszteli az eredményt.
+- **Az AI szerepe:** a megvalósítás nagy részét és a tananyag első változatát egy AI kódolóasszisztens írja. A Tanoda futásához viszont soha nem kell AI-modell ([ADR 0010](docs/adr/0010-general-purpose-and-ai-free.md)).
 - **Ezért semmi sem számít ellenőrzöttnek attól, hogy jól néz ki, vagy hogy az asszisztens egyetért önmagával:**
   - a tananyag állításaihoz független bizonyíték kell ([ADR 0006](docs/adr/0006-evidence-model.md));
   - a kódra ugyanazok a tesztek és ugyanaz a minőségi kapu vonatkozik, mint bármely más változásra.
-- **Ennek a szabálynak az oka:** az első fejezet több hibáját a saját átnézésem találta meg.
-- **A kézzel írt munkám:** a saját PR-jeim `hand-written` címkét kapnak.
+- **Kézzel írt munka:** a kézzel írt PR-ek `hand-written` címkét kapnak.
 
 ## Licenc
 

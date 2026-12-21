@@ -22,7 +22,7 @@ def client(tmp_path: Path) -> TestClient:
     shutil.copytree(FIXTURE, tmp_path / "P")
     checks = tmp_path / "P" / "P1" / "checks"
     checks.mkdir()
-    (checks / "gy1.py").write_text(
+    (checks / "power_check.py").write_text(  # named unlike the exercise: the API takes the exercise id
         'def check_prints(solution, stdout):\n    """kiírja 2**64-et"""\n'
         '    assert stdout.strip() == "18446744073709551616", "a kimenet 2**64 értéke legyen"\n',
         encoding="utf-8",
@@ -30,7 +30,7 @@ def client(tmp_path: Path) -> TestClient:
     md = tmp_path / "P" / "P1" / "chapter.md"
     md.write_text(
         md.read_text(encoding="utf-8").replace(
-            ":::exercise id=gy1 kind=program", ":::exercise id=gy1 kind=program check=gy1"
+            ":::exercise id=gy1 kind=program", ":::exercise id=gy1 kind=program check=power_check"
         ),
         encoding="utf-8",
     )
@@ -50,9 +50,22 @@ def test_page_carries_the_session_token(client: TestClient) -> None:
     assert f'content="{TOKEN}"' in page.text
 
 
+def test_page_follows_a_rebuild(client: TestClient, tmp_path: Path) -> None:
+    # a rebuild renames the hashed assets; a running server must not serve the old page
+    (tmp_path / "dist" / "index.html").write_text('<script src="/assets/new.js"></script>', encoding="utf-8")
+    assert "/assets/new.js" in client.get("/").text
+
+
 def test_api_needs_the_token(client: TestClient) -> None:
     r = client.get("/api/library", headers={TOKEN_HEADER: "wrong"})
     assert r.status_code == 403
+
+
+def test_linkable_gets_accept_the_token_as_query(client: TestClient) -> None:
+    bare = TestClient(client.app, base_url=f"http://127.0.0.1:{PORT}")
+    assert bare.get(f"/api/assets/P1/nev-ertek.svg?t={TOKEN}").status_code == 200
+    assert bare.get("/api/assets/P1/nev-ertek.svg?t=wrong").status_code == 403
+    assert bare.get(f"/api/library?t={TOKEN}").status_code == 403  # data calls need the header
 
 
 def test_foreign_host_is_refused(client: TestClient) -> None:
@@ -74,7 +87,7 @@ def test_chapter_payload(client: TestClient) -> None:
     assert data["body"]["type"] == "document"
     assert set(data["glossary"]) == {"változó", "típus"}
     assert data["claims"]["c-int"]["evidence"][0]["type"] == "external-doc"
-    assert data["checks"] == ["gy1"]
+    assert data["checks"] == ["power_check"]
     assert client.get("/api/chapters/X9").status_code == 404
 
 
@@ -137,7 +150,28 @@ def test_visualisation_endpoints(client: TestClient) -> None:
     assert t["encoded"][0] == "low"
 
 
+def test_sampling_treats_null_top_k_as_off(client: TestClient) -> None:
+    # the widget sent top_k: null for "no filter", and the endpoint answered 422
+    body = {"tokens": ["a", "b"], "logits": [1.0, 0.0], "top_k": None}
+    r = client.post("/api/viz/sampling", json=body)
+    assert r.status_code == 200
+    assert r.json()["params"]["top_k"] == 0
+
+
 def test_word_export(client: TestClient) -> None:
     r = client.get("/api/export/P1.docx")
     assert r.status_code == 200
     assert r.content[:2] == b"PK"
+
+
+def test_examples_read_chapter_data(client: TestClient, tmp_path: Path) -> None:
+    data = tmp_path / "P" / "P1" / "data"
+    data.mkdir()
+    (data / "calls.jsonl").write_text('{"n": 1}\n{"n": 2}\n', encoding="utf-8")
+    code = "import json\nprint(sum(json.loads(l)['n'] for l in open('data/calls.jsonl', encoding='utf-8')))"
+    r = client.post("/api/run", json={"code": code, "chapter": "P1", "data": "data/calls.jsonl"}).json()
+    assert r["stdout"] == "3\n"
+    bad = client.post("/api/run", json={"code": "", "chapter": "P1", "data": "../glossary.yaml"})
+    assert bad.status_code == 422
+    outside = client.post("/api/run", json={"code": "", "chapter": "P1", "data": "chapter.md"})
+    assert outside.status_code == 422

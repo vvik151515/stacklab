@@ -48,8 +48,13 @@ def _clip(text: str) -> str:
 def run_files(files: dict[str, str], entry: str, timeout: float, stdin: str = "") -> RunResult:
     """Write ``files`` into an empty folder and run ``entry`` there."""
     with tempfile.TemporaryDirectory(prefix="tanoda-run-") as tmp:
+        root = Path(tmp).resolve()
         for name, text in files.items():
-            (Path(tmp) / name).write_text(text, encoding="utf-8")
+            target = (root / name).resolve()
+            if not target.is_relative_to(root):
+                raise ValueError(f"file outside the run folder: {name}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
         start = time.perf_counter()
         try:
             # The code is chapter content or the learner's own code: run it isolated.
@@ -70,5 +75,21 @@ def run_files(files: dict[str, str], entry: str, timeout: float, stdin: str = ""
         return RunResult(proc.returncode, _clip(proc.stdout), _clip(proc.stderr), time.perf_counter() - start)
 
 
-def run_code(code: str, timeout: float, stdin: str = "") -> RunResult:
-    return run_files({"main.py": code}, "main.py", timeout, stdin)
+def run_code(code: str, timeout: float, stdin: str = "", data: dict[str, str] | None = None) -> RunResult:
+    """Run ``code`` as main.py; ``data`` files (relative path -> text) are placed next to it."""
+    return run_files({**(data or {}), "main.py": code}, "main.py", timeout, stdin)
+
+
+DATA_SUFFIXES = {".json", ".jsonl", ".csv", ".txt", ".log"}
+
+
+def chapter_data(chapter_dir: Path, spec: str | None) -> dict[str, str]:
+    """Read the files an example names in ``data=`` (comma-separated, under the chapter's data/ folder)."""
+    out: dict[str, str] = {}
+    base = (chapter_dir / "data").resolve()
+    for rel in filter(None, (s.strip() for s in (spec or "").split(","))):
+        path = (chapter_dir / rel).resolve()
+        if not path.is_relative_to(base) or path.suffix.lower() not in DATA_SUFFIXES or not path.is_file():
+            raise ValueError(f"data file not allowed or missing: {rel}")
+        out[rel] = path.read_text(encoding="utf-8")
+    return out

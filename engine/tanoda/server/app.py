@@ -23,20 +23,24 @@ from tanoda.config import Config
 from tanoda.lab import checks, errors, sandbox, trace
 from tanoda.server.content import Library
 from tanoda.store import KINDS, Store
-from tanoda.viz import sampling, tokenizer
+from tanoda.viz import jsonscan, sampling, tokenizer
 
 TOKEN_HEADER = "x-tanoda-token"  # noqa: S105 - a header name, not a secret
 TOKEN_PLACEHOLDER = "__TANODA_TOKEN__"  # noqa: S105 - replaced by the per-start token
 MAX_CODE = 50_000
+LINKABLE = ("/api/assets/", "/api/export/")
 
 
 class RunIn(BaseModel):
     code: str = Field(max_length=MAX_CODE)
     stdin: str = Field(default="", max_length=10_000)
+    chapter: str | None = None
+    data: str | None = Field(default=None, max_length=500)  # the example's data= parameter
 
 
 class CodeIn(BaseModel):
     code: str = Field(max_length=MAX_CODE)
+    data: str | None = Field(default=None, max_length=500)
 
 
 class EventIn(BaseModel):
@@ -61,10 +65,14 @@ class SamplingIn(BaseModel):
     tokens: list[str] = Field(min_length=1, max_length=20)
     logits: list[float] = Field(min_length=1, max_length=20)
     temperature: float = Field(default=1.0, ge=0, le=5)
-    top_k: int = Field(default=0, ge=0, le=20)
+    top_k: int | None = Field(default=0, ge=0, le=20)  # 0 or null: no top-k filter
     top_p: float = Field(default=1.0, gt=0, le=1)
     seed: int = Field(default=0, ge=0, le=10**9)
     draws: int = Field(default=20, ge=1, le=200)
+
+
+class JsonScanIn(BaseModel):
+    text: str = Field(max_length=4000)
 
 
 class TokenizerIn(BaseModel):
@@ -86,10 +94,13 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     async def guard(request: Request, call_next: Any) -> Response:
         if request.headers.get("host") not in allowed_hosts:
             return JSONResponse({"detail": "unexpected Host header"}, status_code=403)
-        if request.url.path.startswith("/api/") and not secrets.compare_digest(
-            request.headers.get(TOKEN_HEADER, ""), token
-        ):
-            return JSONResponse({"detail": "missing or wrong session token"}, status_code=403)
+        if request.url.path.startswith("/api/"):
+            given = request.headers.get(TOKEN_HEADER, "")
+            # <img> and download links cannot send headers: those GETs may carry the token as ?t=.
+            if not given and request.method == "GET" and request.url.path.startswith(LINKABLE):
+                given = request.query_params.get("t", "")
+            if not secrets.compare_digest(given, token):
+                return JSONResponse({"detail": "missing or wrong session token"}, status_code=403)
         response: Response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
@@ -115,9 +126,20 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
             raise HTTPException(404, "no such asset")
         return FileResponse(path)
 
+    def data_files(cid: str | None, spec: str | None) -> dict[str, str]:
+        if not spec:
+            return {}
+        src = library.sources().get(cid or "")
+        if src is None:
+            raise HTTPException(404, f"no chapter {cid}")
+        try:
+            return sandbox.chapter_data(src.dir, spec)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
     @app.post("/api/run")
     def run(body: RunIn) -> dict[str, Any]:
-        r = sandbox.run_code(body.code, timeout=5.0, stdin=body.stdin)
+        r = sandbox.run_code(body.code, timeout=5.0, stdin=body.stdin, data=data_files(body.chapter, body.data))
         explanation = errors.explain_type("Timeout") if r.timed_out else errors.explain_stderr(r.stderr)
         return {
             "exit_code": r.exit_code,
@@ -137,7 +159,7 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         source = library.check_source(cid, exercise)
         if source is None:
             raise HTTPException(404, f"no automatic check for {cid}/{exercise}")
-        result = checks.run_checks(source, body.code)
+        result = checks.run_checks(source, body.code, data=data_files(cid, body.data))
         store.add_event(cid, exercise, "check", {"passed": result["passed"]})
         return result
 
@@ -145,7 +167,15 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     def viz_sampling(body: SamplingIn) -> dict[str, Any]:
         if len(body.tokens) != len(body.logits):
             raise HTTPException(422, "tokens and logits differ in length")
-        return sampling.sample(**body.model_dump())
+        return sampling.sample(
+            body.tokens,
+            body.logits,
+            temperature=body.temperature,
+            top_k=body.top_k or 0,
+            top_p=body.top_p,
+            seed=body.seed,
+            draws=body.draws,
+        )
 
     @app.post("/api/viz/tokenizer")
     def viz_tokenizer(body: TokenizerIn) -> dict[str, Any]:
@@ -153,6 +183,10 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         if body.word:
             result["encoded"] = tokenizer.encode(body.word, result["merges"])
         return result
+
+    @app.post("/api/viz/jsonscan")
+    def viz_jsonscan(body: JsonScanIn) -> dict[str, Any]:
+        return jsonscan.scan(body.text)
 
     @app.post("/api/events")
     def event(body: EventIn) -> dict[str, str]:
@@ -187,7 +221,6 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         )
 
     if web_dist is not None and (web_dist / "index.html").is_file():
-        index = (web_dist / "index.html").read_text(encoding="utf-8").replace(TOKEN_PLACEHOLDER, token)
 
         @app.get("/{rel:path}", response_model=None)
         def web(rel: str) -> Response:
@@ -196,6 +229,8 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
             target = (web_dist / rel).resolve()
             if rel and target.is_relative_to(web_dist.resolve()) and target.is_file():
                 return FileResponse(target)
+            # read on every request: a rebuild renames the hashed assets the page links to
+            index = (web_dist / "index.html").read_text(encoding="utf-8").replace(TOKEN_PLACEHOLDER, token)
             return HTMLResponse(index)  # client-side routes
 
     return app

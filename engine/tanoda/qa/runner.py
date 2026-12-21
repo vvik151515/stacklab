@@ -71,12 +71,16 @@ def _normalise(text: str) -> str:
     return "\n".join(line.rstrip() for line in text.replace("\r\n", "\n").strip("\n").split("\n"))
 
 
-def run_example(code: str, timeout: float = DEFAULT_TIMEOUT) -> tuple[int | None, str, str, float]:
-    run = sandbox.run_code(code, timeout)
+def run_example(
+    code: str, timeout: float = DEFAULT_TIMEOUT, data: dict[str, str] | None = None
+) -> tuple[int | None, str, str, float]:
+    run = sandbox.run_code(code, timeout, data=data)
     return run.exit_code, run.stdout, run.stderr, run.seconds
 
 
-def run_examples(nodes: list[Node], timeout: float = DEFAULT_TIMEOUT) -> list[ExampleRun]:
+def run_examples(
+    nodes: list[Node], timeout: float = DEFAULT_TIMEOUT, chapter_dir: Path | None = None
+) -> list[ExampleRun]:
     expected = {
         n.attrs["params"]["for"]: n.text or ""
         for n in nodes
@@ -90,7 +94,14 @@ def run_examples(nodes: list[Node], timeout: float = DEFAULT_TIMEOUT) -> list[Ex
         if params.get("starter") or params.get("solves"):
             continue  # exercise code: checked against its check file, not run as an example
         eid, expect = params.get("id"), params.get("expect", "ok")
-        code, out, err, secs = run_example(n.text or "", timeout)
+        try:
+            data = sandbox.chapter_data(chapter_dir, params.get("data")) if chapter_dir else None
+        except ValueError as exc:
+            run = ExampleRun(eid, n.line, expect, None, 0.0, "", True)
+            run.passed, run.problem = False, str(exc)
+            runs.append(run)
+            continue
+        code, out, err, secs = run_example(n.text or "", timeout, data)
         run = ExampleRun(eid, n.line, expect, code, round(secs, 3), hashlib.sha256(out.encode()).hexdigest(), True)
         run.stdout = out
         if code is None:
@@ -129,10 +140,15 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
             problems.append(f"exercise {eid}: checks/{name}.py not found")
             continue
         source = check_file.read_text(encoding="utf-8")
+        try:
+            data = sandbox.chapter_data(chapter_dir, n.attrs["params"].get("data"))
+        except ValueError as exc:
+            problems.append(f"exercise {eid}: {exc}")
+            continue
         if eid not in solutions:
             problems.append(f"exercise {eid}: no reference solution (python solves={eid})")
         else:
-            res = run_checks(source, solutions[eid], timeout)
+            res = run_checks(source, solutions[eid], timeout, data)
             if not res["passed"]:
                 failed = [c["title"] for c in res["checks"] if not c["passed"]] or [str(res.get("load_error"))]
                 problems.append(f"exercise {eid}: the reference solution fails: {'; '.join(failed)}")
@@ -140,7 +156,7 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
         if not wrong:
             problems.append(f"exercise {eid}: no known-wrong solution (checks/{name}_wrong_*.py)")
         for w in wrong:
-            if run_checks(source, w.read_text(encoding="utf-8"), timeout)["passed"]:
+            if run_checks(source, w.read_text(encoding="utf-8"), timeout, data)["passed"]:
                 problems.append(f"exercise {eid}: the known-wrong solution {w.name} passes every check")
     return problems
 
@@ -229,7 +245,7 @@ def verify(
     errors = [str(p) for p in problems if p.severity == "error" and "standard [" not in p.message]
 
     nodes = parsed.body.walk()
-    runs = run_examples(nodes, timeout)
+    runs = run_examples(nodes, timeout, chapter_dir)
     claim_errors: list[str] = []
     claims = load_claims(chapter_dir, lambda *a: claim_errors.append(str(a[-1])))
     evidence = check_evidence(claims or {}, runs, chapter_dir, repo_root, repos)

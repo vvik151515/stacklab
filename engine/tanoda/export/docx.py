@@ -74,6 +74,7 @@ class Writer:
         self.doc = Document()
         self._styles()
         self.box: str | None = None
+        self.section = 0
 
     def _styles(self) -> None:
         styles = self.doc.styles
@@ -150,7 +151,11 @@ class Writer:
         kids = n.get("children", [])
         if t == "heading":
             level = min(int(n["attrs"]["level"]), 3)
-            self.inline(self.doc.add_heading(level=level), kids)
+            h = self.doc.add_heading(level=level)
+            if level == 2:  # numbered like the reader, so "see part 8" works on paper too
+                self.section += 1
+                h.add_run(f"{self.section}. ")
+            self.inline(h, kids)
         elif t == "paragraph":
             p = self.para(list_style)
             self.inline(p, kids)

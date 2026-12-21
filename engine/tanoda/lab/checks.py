@@ -17,8 +17,10 @@ from tanoda.lab import errors, sandbox
 HARNESS = (Path(__file__).parent / "_harness.py").read_text(encoding="utf-8")
 
 
-def run_checks(check_source: str, solution: str, timeout: float = 10.0) -> dict[str, Any]:
-    files = {"harness.py": HARNESS, "checks.py": check_source, "solution.py": solution}
+def run_checks(
+    check_source: str, solution: str, timeout: float = 10.0, data: dict[str, str] | None = None
+) -> dict[str, Any]:
+    files = {**(data or {}), "harness.py": HARNESS, "checks.py": check_source, "solution.py": solution}
     run = sandbox.run_files(files, "harness.py", timeout)
     if run.timed_out:
         return {
@@ -30,11 +32,11 @@ def run_checks(check_source: str, solution: str, timeout: float = 10.0) -> dict[
             "explanation": errors.explain_type("Timeout"),
         }
     try:
-        data: dict[str, Any] = json.loads(run.stdout.strip().splitlines()[-1])
+        result: dict[str, Any] = json.loads(run.stdout.strip().splitlines()[-1])
     except (json.JSONDecodeError, IndexError):
         last = run.stderr.strip().splitlines()[-1] if run.stderr.strip() else "no result"
         return {"loaded": False, "load_error": {"type": "HarnessError", "message": last}, "checks": [], "passed": False}
-    data["passed"] = bool(data["loaded"] and data["checks"] and all(c["passed"] for c in data["checks"]))
-    if data.get("load_error"):
-        data["explanation"] = errors.explain_type(str(data["load_error"].get("type")))
-    return data
+    result["passed"] = bool(result["loaded"] and result["checks"] and all(c["passed"] for c in result["checks"]))
+    if result.get("load_error"):
+        result["explanation"] = errors.explain_type(str(result["load_error"].get("type")))
+    return result

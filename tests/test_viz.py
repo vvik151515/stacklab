@@ -51,3 +51,20 @@ def test_bpe_merges_the_most_frequent_pair_first() -> None:
 def test_bpe_stops_when_no_pair_repeats() -> None:
     t = tokenizer.train("abc", merges=5)
     assert t["merges"] == []
+
+
+def test_jsonscan_follows_the_ascii_quote_rule() -> None:
+    from tanoda.viz import jsonscan
+
+    good = jsonscan.scan('{"t": "a „b” c"}')
+    assert good["verdict"] == {"ok": True, "value": {"t": "a „b” c"}}
+    roles = {c["ch"]: c["role"] for c in good["chars"] if c["ch"] in "„”"}
+    assert roles == {"„": "string", "”": "string"}
+    # The typographic quote closed with an ASCII quote ends the JSON string early.
+    bad = jsonscan.scan('{"t": "a „b" c"}')
+    assert bad["verdict"]["ok"] is False
+    assert bad["verdict"]["pos"] == 13  # json.loads stops at the space after the early close
+    assert [c["role"] for c in bad["chars"]][11] == "close"
+    esc = jsonscan.scan('{"t": "a \\"b\\" c"}')
+    assert esc["verdict"]["ok"] is True
+    assert esc["unclosed"] is False

@@ -1,65 +1,148 @@
 # Tanoda
 
-*[Magyar változat](README.hu.md)*
+[Magyar változat](README.hu.md)
 
-Tanoda is a local, modular learning framework. It is built as a
-professional reference project, which means three things:
+Tanoda is a local learning environment for programming, AI and platform
+engineering. Lessons are written as Markdown and YAML content packs and
+include runnable exercises. Every technical claim in a lesson is tied to
+evidence: an official source, a test run, or a measurement.
 
-- **Evidence-backed content.** Every technical claim carries a verifiable
-  source, a run or a measurement. Claims without evidence are labelled and
-  are never examinable.
-- **Real practice.** Interactive code labs run real Python, with graded
-  exercise ladders, step-by-step execution and visualizations.
-- **Engineering practice.** Development happens in small commits with tests,
-  CI and documented decisions.
+The first course uses a real AI agent project as its case study. The engine
+itself does not depend on the course. A new course is a new content pack.
 
-The first course teaches programming, AI and platform-engineering
-foundations through a real AI agent project. The engine is course-agnostic:
-a new course is a new content pack, not an engine change.
+## Status
 
-> **Status: early development (v0.1 in progress).** Nothing described below
-> as "planned" exists yet. The live status is in
-> [`docs/dev/STATUS.md`](docs/dev/STATUS.md), and the curriculum status is in
-> [`docs/curriculum/STATUS.md`](docs/curriculum/STATUS.md).
+Early development, working towards **v0.1** (foundations). See the
+[roadmap](docs/roadmap.md) for the milestones.
 
-## Principles
+What works today:
 
-- **Local first.** The server listens on `127.0.0.1` only. After a one-time
-  install, normal learning needs no internet connection.
-- **Content is data.** Chapters are extended Markdown + YAML. The same source
-  produces the web reader, Word, PDF and slides.
-- **Verification is a module, not an afterthought.** Expected outputs, model
-  solutions and tests are themselves checked against AI-independent evidence
-  ([ADR 0006](docs/adr/0006-evidence-model.md)).
-- **Privacy zones.** The repository holds shareable material only. Private
-  content packs and learner data live outside it, and automated guards
-  enforce this ([ADR 0004](docs/adr/0004-privacy-zones.md)).
-- **Honest status.** A module counts as done only when it works end to end,
-  is tested, and its verification is documented. UI shells and placeholders
-  do not count.
+- `tanoda registry`: validates the curriculum registry (73 planned chapters),
+  computes per-chapter completion and checks milestone gates.
+- `tanoda privacy-scan` and `tanoda repo-check`: the guards that keep private
+  material out of the repository and refuse to push unless the GitHub
+  repository is verifiably private.
+- Git hooks and a local quality gate that mirrors CI.
 
-## Documentation
+The web app, code lab and course content are planned for v0.2 and v0.3. The
+generated [curriculum status](docs/curriculum/STATUS.md) shows completion per
+chapter.
 
-| Topic | Where |
-| --- | --- |
-| Vision | [docs/vision.md](docs/vision.md) |
-| Original concept and full implementation plan (Hungarian) | [docs/concept/](docs/concept/) |
-| Architecture decisions | [docs/adr/](docs/adr/) |
-| Development workflow, Definition of Done | [docs/dev/WORKFLOW.md](docs/dev/WORKFLOW.md) |
-| Current status and next steps | [docs/dev/STATUS.md](docs/dev/STATUS.md) |
-| AI-assisted development | [docs/ai-assisted-development.md](docs/ai-assisted-development.md) |
-| Changelog | [CHANGELOG.md](CHANGELOG.md) |
+## Requirements
 
-## Development quick start (Windows, PowerShell)
+- Windows 10/11 with PowerShell (Linux and macOS work for the CLI and tests)
+- Python 3.12
+- [uv](https://docs.astral.sh/uv/)
+- Git
 
-Requires Python 3.12, [uv](https://docs.astral.sh/uv/) and Git.
+## Installation
 
 ```powershell
+git clone https://github.com/vvik151515/python_training.git
+cd python_training
 uv sync
 scripts\install-hooks.ps1
+```
+
+`install-hooks.ps1` sets `core.hooksPath` for this repository only.
+
+## Usage
+
+Validate the curriculum registry:
+
+```console
+> uv run tanoda registry check
+registry: OK - 73 chapters, 12 dimensions (feature level v0.1)
+```
+
+Check whether a milestone's requirements are met. A gate only requires the
+dimensions whose features exist by that milestone:
+
+```console
+> uv run tanoda registry gate --milestone v0.3 --limit 3
+gate v0.3: FAIL (30 missing)
+  - P1/theory: feature not implemented yet (needs v0.2)
+  - P1/code_examples: feature not implemented yet (needs v0.2)
+  - P1/source_verification: feature not implemented yet (needs v0.2)
+  … and 27 more
+```
+
+Regenerate the curriculum status page:
+
+```console
+> uv run tanoda registry report
+registry: wrote docs\curriculum\STATUS.md
+```
+
+Scan tracked files, staged changes (`--staged`) or the whole history
+(`--history`) for private material:
+
+```console
+> uv run tanoda privacy-scan
+privacy-scan (tracked files; 14 rules, 5 local): 0 finding(s), 0 suppressed
+```
+
+Verify that the GitHub repository is private. The check uses your Git
+credentials and pins the repository id:
+
+```console
+> uv run tanoda repo-check
+repo-check facts: {"http_status": 200, "full_name": "vvik151515/python_training", …, "private": true, "visibility": "private", …}
+repo-check: OK - repository verified private
+```
+
+`uv run tanoda status` prints the branch, the last commit, the next planned
+step and a curriculum summary.
+
+## Project layout
+
+```
+engine/tanoda/      Python package: CLI, registry, guards
+content/            curriculum registry, competencies, public content packs
+tests/              pytest suite
+scripts/            local quality gate, git hooks
+docs/               requirements, architecture, roadmap, ADRs
+.github/            CI workflow, templates
+```
+
+Private content packs and learner data are kept outside the repository and
+referenced from a local `config.local.toml`
+([ADR 0004](docs/adr/0004-privacy-zones.md)).
+
+## Development
+
+```powershell
 scripts\check.ps1
 ```
 
+This runs ruff, mypy (strict), pytest, the privacy scan and the registry
+check. CI runs the same steps. The pre-push hook runs them as well, and it
+also verifies that the repository is private. See
+[docs/development.md](docs/development.md) for the workflow, the commit
+conventions and the definition of done.
+
+## Documentation
+
+- [Requirements](docs/requirements.md)
+- [Architecture](docs/architecture.md)
+- [Roadmap](docs/roadmap.md)
+- [Architecture decision records](docs/adr/)
+- [Changelog](CHANGELOG.md)
+
+## How this project is built
+
+I set the requirements and the
+scope. I approve the architecture and every recorded decision. I review and
+test the results.
+
+Most of the implementation is written with an AI coding assistant under my
+direction. Because of that, nothing counts as verified just because it looks
+right or because the assistant agrees with itself. Content claims need
+independent evidence ([ADR 0006](docs/adr/0006-evidence-model.md)), and the
+code is held to the same tests and CI as any other change. Several defects in
+the first chapter were found in my own review, and they shaped this evidence
+model. Pull requests I wrote by hand are labelled `hand-written`.
+
 ## License
 
-No license has been chosen yet. Until one is added, all rights are reserved.
+No license has been chosen yet. All rights reserved.

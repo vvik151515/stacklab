@@ -30,8 +30,8 @@ def cmd_registry(args: argparse.Namespace) -> int:
     statuses = registry.compute(reg, cfg.pack_roots)
 
     if args.action == "check":
-        print(f"registry: OK - {len(reg.chapters)} chapters, {len(reg.dimensions)} dimensions")
-        print(f"feature level {FEATURE_LEVEL}")
+        counts = f"{len(reg.chapters)} chapters, {len(reg.dimensions)} dimensions"
+        print(f"registry: OK - {counts} (feature level {FEATURE_LEVEL})")
         return 0
     if args.action == "report":
         out = root / "docs" / "curriculum" / "STATUS.md"
@@ -61,6 +61,21 @@ def cmd_registry(args: argparse.Namespace) -> int:
     return 2
 
 
+NEXT_STEP_MARKER = "## Következő lépés"
+
+
+def next_step(devnotes: Path | None) -> str:
+    """The next step from the private handover notes, if configured."""
+    handover = devnotes / "HANDOVER.md" if devnotes else None
+    if handover is None or not handover.is_file():
+        return "next step: see docs/roadmap.md (no local handover notes configured)"
+    text = handover.read_text(encoding="utf-8")
+    if NEXT_STEP_MARKER not in text:
+        return f"next step: {handover.name} has no '{NEXT_STEP_MARKER}' section"
+    section = text.split(NEXT_STEP_MARKER, 1)[1].split("\n## ", 1)[0].strip()
+    return f"Következő lépés ({handover.name}):\n{section}"
+
+
 def cmd_status(_: argparse.Namespace) -> int:
     root = _repo_root()
 
@@ -74,17 +89,12 @@ def cmd_status(_: argparse.Namespace) -> int:
     dirty = git("status", "--porcelain")
     print(f"working tree: {'clean' if not dirty else str(len(dirty.splitlines())) + ' change(s)'}")
 
-    status_md = root / "docs" / "dev" / "STATUS.md"
-    if status_md.is_file():
-        text = status_md.read_text(encoding="utf-8")
-        marker = "## Következő lépés"
-        if marker in text:
-            section = text.split(marker, 1)[1].split("\n## ", 1)[0].strip()
-            print("\nKövetkező lépés (docs/dev/STATUS.md):")
-            print(section)
+    cfg = load_config(root)
+    print()
+    print(next_step(cfg.devnotes))
 
     reg = registry.load(root / "content")
-    statuses = registry.compute(reg, load_config(root).pack_roots)
+    statuses = registry.compute(reg, cfg.pack_roots)
     done = sum(1 for s in statuses for v in s.states.values() if v is registry.State.DONE)
     avail = sum(1 for s in statuses for v in s.states.values() if v is not registry.State.NOT_AVAILABLE)
     print(f"\ncurriculum: {len(statuses)} chapters; {done}/{avail} available chapter-dimensions done")
@@ -103,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     p_reg.add_argument("--limit", type=int, default=30)
     p_reg.set_defaults(func=cmd_registry)
 
-    p_status = sub.add_parser("status", help="where are we: git state, next step, curriculum summary")
+    p_status = sub.add_parser("status", help="show git state, the next step and a curriculum summary")
     p_status.set_defaults(func=cmd_status)
 
     p_rc = sub.add_parser("repo-check", help="verify the GitHub repository is private (authenticated)")

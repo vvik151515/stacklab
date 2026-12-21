@@ -48,7 +48,7 @@ personal databases.
    repository is private, checked against the recorded repository id.
 
 4. **Sample data.** Public demos use synthetic data written for the purpose.
-   A specific private excerpt may become public only with the learner's
+   A specific private excerpt may become public only with the owner's
    explicit approval. That approval is recorded in `publish_allowlist.yaml`
    with the source hash and date.
 
@@ -71,4 +71,4 @@ personal databases.
 - CI cannot see private packs. Their QA runs locally, and only aggregate
   results (counts, hashes) may enter the repository.
 - Before the repository is made public, a full audit of files, history and CI
-  logs is a separate milestone and the learner's decision.
+  logs is a separate milestone and the owner's decision.

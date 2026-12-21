@@ -2,8 +2,6 @@
 
 __version__ = "0.1.0.dev0"
 
-# The highest milestone whose features are implemented and verified.
-# Registry dimensions that need a later milestone are reported as
-# "not available yet" (see tanoda.registry). Raise this only when the
-# milestone's features really work end to end.
+# Highest milestone whose features work end to end. Registry dimensions that
+# need a later milestone are reported as "not available".
 FEATURE_LEVEL = "v0.1"

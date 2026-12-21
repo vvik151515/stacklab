@@ -1,22 +1,16 @@
 """Publish guard: keep private material out of the repository.
 
-The scanner runs as a pre-commit hook (staged content), as a pre-push hook
-(every blob and commit message in the history being published) and in CI.
-It is deliberately standard-library only, so hooks work without the
-virtual environment.
+Runs on staged content (pre-commit), commit messages (commit-msg), the whole
+history (pre-push, CI) and tracked files. Standard library only, so hooks
+work without the virtual environment.
 
-Rules come from two places:
+Generic rules live here and run everywhere. Patterns that are themselves
+private live in an optional JSON file outside the repository
+(``<repo>/../private/privacy.local.json`` or ``$TANODA_PRIVACY_LOCAL``) and
+run locally only.
 
-* generic rules in this module, which are safe to publish and run everywhere,
-  including CI;
-* optional local rules from a JSON file *outside* the repository (default
-  ``<repo>/../private/privacy.local.json`` or ``$TANODA_PRIVACY_LOCAL``). That
-  file holds patterns that are themselves private, such as distinctive
-  identifiers of a private code base. It only runs locally.
-
-A finding can be suppressed for a single line with an inline marker
-``privacy-scan: allow <rule-id> -- <reason>``. Every suppression is reported,
-so reviewers can see it.
+A single line can be exempted with ``privacy-scan: allow <rule-id> -- <reason>``;
+exemptions are always reported.
 """
 
 from __future__ import annotations
@@ -43,7 +37,6 @@ ALLOWED_TOP_LEVEL = frozenset(
         ".github",
         ".tanoda",
         "CHANGELOG.md",
-        "CLAUDE.md",
         "README.md",
         "README.hu.md",
         "pyproject.toml",
@@ -64,8 +57,7 @@ FORBIDDEN_NAMES = frozenset({"calls.jsonl", ".env", "config.local.toml", "id_rsa
 
 ALLOWED_EMAIL_PATTERNS = (
     re.compile(r"^[0-9]+\+[A-Za-z0-9-]+(?:\[bot\])?@users\.noreply\.github\.com$", re.I),
-    re.compile(r"^noreply@github\.com$", re.I),  # web merges, GitHub-made commits
-    re.compile(r"^git@github\.com$", re.I),  # SSH remote URL, not a mailbox
+    re.compile(r"^[^@]+@github\.com$", re.I),  # GitHub's own addresses (merges, bot release notes, SSH URL)
     re.compile(r"^noreply@anthropic\.com$", re.I),
     re.compile(r"^[^@]+@example\.(com|org|net)$", re.I),
     re.compile(r"^[^@]+@[^@]+\.example$", re.I),
@@ -100,6 +92,16 @@ GENERIC_RULES: tuple[Rule, ...] = (
         "generic-secret-assignment",
         re.compile(r"(?i)\b(?:api[_-]?key|secret|token|passw(?:or)?d)\b\s*[:=]\s*['\"][^'\"\s]{12,}['\"]"),
         "hard-coded secret value",
+    ),
+    Rule(
+        "ai-attribution",
+        re.compile(
+            r"^\s*Co-Authored-By:\s*Claude\b"
+            r"|Generated with \[?Claude Code"
+            r"|claude\.ai/code/session|claude\.com/claude-code",
+            re.I,
+        ),
+        "AI attribution or session link (not used in this project)",
     ),
     Rule(
         "raw-model-call",
@@ -161,18 +163,18 @@ def _excerpt(s: str, limit: int = 60) -> str:
     return s[:limit]
 
 
-def scan_path_name(rel: str) -> Iterator[Finding]:
+def scan_path_name(rel: str, check_layout: bool = True) -> Iterator[Finding]:
     p = PurePosixPath(rel)
     top = p.parts[0] if p.parts else rel
-    if top not in ALLOWED_TOP_LEVEL:
+    if check_layout and top not in ALLOWED_TOP_LEVEL:
         yield Finding(f"{rel} (file)", "top-level-not-allowed", f"top-level entry {top!r} is not on the allow-list")
     name = p.name.lower()
     if name in FORBIDDEN_NAMES or name.endswith(FORBIDDEN_SUFFIXES):
         yield Finding(f"{rel} (file)", "forbidden-file", f"file type/name {p.name!r} must not be committed")
 
 
-def scan_blob(rel: str, data: bytes, rules: Iterable[Rule]) -> Iterator[Finding]:
-    yield from scan_path_name(rel)
+def scan_blob(rel: str, data: bytes, rules: Iterable[Rule], check_layout: bool = True) -> Iterator[Finding]:
+    yield from scan_path_name(rel, check_layout)
     if len(data) > MAX_FILE_BYTES:
         yield Finding(f"{rel} (file)", "file-too-large", f"{len(data)} bytes > {MAX_FILE_BYTES}")
         return
@@ -231,13 +233,15 @@ def history_entries(repo_root: Path, rev_range: str = "--all") -> Iterator[tuple
         yield f"commit {commit[:10]} message/author", msg
 
 
-def scan_entries(entries: Iterable[tuple[str, bytes]], rules: list[Rule]) -> list[Finding]:
+def scan_entries(entries: Iterable[tuple[str, bytes]], rules: list[Rule], check_layout: bool = True) -> list[Finding]:
+    """``check_layout`` applies the top-level allow-list. It describes the current
+    tree, so history scans turn it off: files removed earlier are not findings."""
     findings: list[Finding] = []
     for rel, data in entries:
-        if rel.startswith("commit "):
+        if rel.startswith("commit "):  # commit text, not a file: no path rules
             findings.extend(scan_text(data.decode("utf-8", errors="replace"), rel, rules))
         else:
-            findings.extend(scan_blob(rel, data, rules))
+            findings.extend(scan_blob(rel, data, rules, check_layout))
     return findings
 
 
@@ -248,6 +252,7 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--staged", action="store_true", help="scan staged content (pre-commit)")
     mode.add_argument("--history", action="store_true", help="scan every blob and commit message (pre-push, audit)")
+    mode.add_argument("--message-file", type=Path, help="scan a commit message file (commit-msg hook)")
     parser.add_argument("--range", default="--all", help="revision range for --history (default: all refs)")
     parser.add_argument("--repo-root", type=Path, default=Path.cwd())
     parser.add_argument("--no-local-rules", action="store_true")
@@ -255,8 +260,11 @@ def main(argv: list[str] | None = None) -> int:
 
     root = args.repo_root.resolve()
     rules = list(GENERIC_RULES) + ([] if args.no_local_rules else load_local_rules(root))
-    if args.staged:
-        entries: Iterable[tuple[str, bytes]] = staged_entries(root)
+    if args.message_file:
+        entries: Iterable[tuple[str, bytes]] = [("commit message", args.message_file.read_bytes())]
+        label = "commit message"
+    elif args.staged:
+        entries = staged_entries(root)
         label = "staged"
     elif args.history:
         entries = history_entries(root, args.range)
@@ -265,7 +273,7 @@ def main(argv: list[str] | None = None) -> int:
         entries = tracked_entries(root)
         label = "tracked files"
 
-    findings = scan_entries(entries, rules)
+    findings = scan_entries(entries, rules, check_layout=not args.history)
     blocking = [f for f in findings if not f.suppressed]
     suppressed = [f for f in findings if f.suppressed]
     local_count = sum(1 for r in rules if r.rule_id.startswith("local:"))

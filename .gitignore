@@ -42,6 +42,10 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
+# --- Local tool settings and session notes (kept outside the repository) ---
+/.claude/
+CLAUDE.local.md
+
 # --- Local runtime ---
 /.tanoda/local/
 /tmp/

@@ -9,6 +9,7 @@ Default location: ``<repo>/../config.local.toml`` (override with
 
     [paths]
     userdata = "userdata"
+    devnotes = "private/dev"   # optional: HANDOVER.md for `tanoda status`
 
 Relative paths are resolved against the config file's directory. Without a
 config file, only the public packs inside the repository are used.
@@ -30,6 +31,7 @@ class Config:
     config_file: Path | None
     pack_roots: dict[str, Path] = field(default_factory=dict)
     userdata: Path | None = None
+    devnotes: Path | None = None
 
 
 def find_config_file(repo_root: Path) -> Path | None:
@@ -64,6 +66,12 @@ def load_config(repo_root: Path) -> Config:
             if _is_inside(ud, repo_root):
                 raise ValueError("userdata must live outside the repository")
             cfg.userdata = ud
+        devnotes = data.get("paths", {}).get("devnotes")
+        if devnotes:
+            dn = (base / devnotes).resolve()
+            if _is_inside(dn, repo_root):
+                raise ValueError("devnotes must live outside the repository")
+            cfg.devnotes = dn
     return cfg
 
 

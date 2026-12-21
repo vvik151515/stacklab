@@ -1,25 +1,14 @@
-"""Authenticated repository visibility check (pre-push guard).
+"""Pre-push guard: refuse to push unless the GitHub repository is provably private.
 
-Why authenticated: an unauthenticated ``GET /repos/{owner}/{repo}`` that
-returns 404 does not prove the repository is private. The same status is
-returned for a wrong name, a deleted repository or missing permissions.
-This check therefore asks the API *with* the user's own credentials and
-requires positive evidence that the repository is private:
+An unauthenticated 404 is not proof: a wrong name, a deleted repository or
+missing access look the same. So we query the API with the user's own token
+and require HTTP 200, the expected ``full_name`` and owner, ``private`` and
+``visibility == "private"``, the id recorded in ``.tanoda/repo.json`` and a
+matching ``origin`` push URL. Anything else blocks.
 
-* HTTP 200,
-* ``full_name`` and ``owner.login`` match the expected repository,
-* ``private is True`` and ``visibility == "private"``,
-* ``id`` matches the id recorded in ``.tanoda/repo.json`` (detects a
-  renamed or re-created repository with the same name),
-* the push URL of ``origin`` points to that repository.
-
-Anything else, including network errors and missing fields, blocks the push.
-The module uses only the standard library so that the git hook can run
-without the project's virtual environment.
-
-The token is obtained from Git Credential Manager (``git credential fill``),
-or in CI from ``$TANODA_GITHUB_TOKEN`` (the workflow's own token). It is kept
-in memory only, and never printed, logged or passed on a command line.
+Standard library only, so the git hook runs without the virtual environment.
+The token (Git Credential Manager locally, ``$TANODA_GITHUB_TOKEN`` in CI)
+stays in memory and is never printed or passed on a command line.
 """
 
 from __future__ import annotations

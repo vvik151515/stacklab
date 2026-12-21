@@ -1,0 +1,90 @@
+# Development
+
+## Setup
+
+```powershell
+uv sync
+scripts\install-hooks.ps1
+```
+
+Optional local configuration lives next to the repository, in
+`..\config.local.toml`:
+
+```toml
+[packs]
+U = "private/agent-case/chapters"   # private pack, outside the repository
+
+[paths]
+userdata = "userdata"
+devnotes = "private/dev"                # HANDOVER.md, shown by `tanoda status`
+```
+
+## Rules
+
+- Private packs, learner data, local config, raw model calls and private
+  source code never enter the repository. Do not weaken a guard to make a
+  commit pass. Fix the content, or add a one-line
+  `privacy-scan: allow <rule> -- <reason>` and mention it in the PR.
+- The case-study project's source and evaluation data are read-only. Never
+  start a model.
+- The app server binds to `127.0.0.1` only. Core features must work offline
+  and without Docker.
+- Raise `tanoda.FEATURE_LEVEL` only when a milestone's features work end to
+  end.
+
+## Branches and pull requests
+
+- `main` changes only through pull requests. GitHub's branch protection is
+  not available on this plan
+  ([ADR 0005](adr/0005-github-plan-and-free-workflow.md)), so the pre-push
+  hook blocks direct pushes to `main` locally.
+- Branch names: `feat/<module>-<topic>`, `fix/<topic>`, `docs/<topic>`,
+  `content/<chapter>`, `chore/<topic>`.
+- Merge after CI is green. If Actions is unavailable, record the result of
+  `scripts\check.ps1` in the PR.
+- Pull requests written by hand by the owner get the `hand-written` label.
+
+## Commits
+
+- Conventional Commits, in English, in the imperative mood, with a subject of
+  at most 72 characters. Example: `fix(registry): reject prerequisites
+  planned later`.
+- Add a body only when the reason is not obvious, and keep it to one to three
+  lines.
+- No AI attribution trailers or session links. The `commit-msg` hook rejects
+  them.
+- Commit as the work progresses. A mistake is fixed with a new commit or a
+  `git revert`. Pushed history is not rewritten. The one exception so far is
+  noted in the changelog.
+
+## Hooks
+
+| Hook | Checks |
+| --- | --- |
+| `pre-commit` | privacy scan of staged content |
+| `commit-msg` | privacy and attribution scan of the message |
+| `pre-push` | blocks direct pushes to `main`; verifies the repository is private; scans the full history; runs `scripts\check.ps1` |
+
+`pre-push` allows two explicit exceptions for `main`:
+
+- the bootstrap push to an empty remote (`TANODA_BOOTSTRAP_PUSH=1`);
+- a message-only history rewrite (`TANODA_HISTORY_REWRITE=1`), which needs an
+  identical final tree and the same commit count.
+
+## Definition of done (module)
+
+1. Every planned function works end to end. A UI shell or a placeholder does
+   not count.
+2. Unit, integration and E2E tests pass locally and in CI.
+3. `docs/modules/Mxx.md` describes the module's features, dependencies, API,
+   data model and limits.
+4. The QA reports for the related content are clean, or each exception is
+   justified.
+5. A demo is recorded in `docs/demo/`.
+6. The changelog and the roadmap are updated, and the milestone is tagged.
+
+## Milestone gates
+
+`tanoda registry gate --milestone vX.Y` requires a dimension only from its
+`required_from` milestone. When a feature arrives, chapters that are
+already finished must be brought up to date in that dimension.

@@ -56,8 +56,7 @@ read 2026-12-21):
    70 %. The result is an estimate, and the exact figure is on GitHub's
    billing page.
 5. **If Actions is unavailable or exhausted,** development continues. The
-   local gate's result is recorded in the PR description and in
-   `docs/dev/STATUS.md`.
+   local gate's result is recorded in the PR description.
 6. **Security checks without paid features.** Code scanning and secret
    scanning for private repositories belong to a paid product, so we use
    local tools instead: ruff security rules, pip-audit, npm audit, the
@@ -65,12 +64,14 @@ read 2026-12-21):
 
 ## Open item
 
-The learner checks the billing page (payment method, budget) before the first
+The owner checks the billing page (payment method, budget) before the first
 CI run. Without a payment method, usage stops at the included amount and no
 charge can occur.
 
 ## Consequences
 
+- Dependabot opens pull requests on its own, and these run CI. The first two
+  ran before the billing check, about 20 seconds each.
 - Without server-side protection, a mistaken direct push from another machine
   is possible. The local hook, the merge discipline and the visibility check
   in CI reduce this risk, but do not eliminate it.

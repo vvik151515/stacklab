@@ -51,8 +51,9 @@ def test_planted_material_is_detected(text: str, rule: str) -> None:
     [
         "A plain sentence with https://docs.python.org/3/ and a ratio 3:1.",
         "Commit as 123+someone" + AT + "users.noreply.github.com",
-        "Co-Authored-By: Claude <noreply" + AT + "anthropic.com>",
+        "Co-Authored-By: Jane Roe <2+jane" + AT + "users.noreply.github.com>",
         "GitHub <noreply" + AT + "github.com> merged the pull request",
+        "release notes: contact support" + AT + "github.com",
         "dependabot <49699333+dependabot[bot]" + AT + "users.noreply.github.com>",
         "user" + AT + "example.com is a documentation address",
         "Relative path content/registry.yaml and engine/tanoda/cli.py",
@@ -153,3 +154,84 @@ def test_history_scan_checks_commit_messages_and_authors(repo: Path) -> None:
 
 def test_history_scan_on_empty_repo_is_clean(repo: Path) -> None:
     assert scan.scan_entries(scan.history_entries(repo), list(scan.GENERIC_RULES)) == []
+
+
+CLAUDE = "Cla" + "ude"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Co-Authored-By: " + CLAUDE + " Opus <noreply" + AT + "anthropic.com>",
+        "co-authored-by: " + CLAUDE + " <x" + AT + "example.com>",
+        "🤖 Generated with [" + CLAUDE + " Code](https://claude" + ".com/claude-code)",
+        "https://claude.ai/code/" + "session_abc123",
+    ],
+)
+def test_ai_attribution_is_rejected(line: str) -> None:
+    assert "ai-attribution" in ids(list(scan.scan_text(line, "msg", scan.GENERIC_RULES)))
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Co-Authored-By: Jane Roe <1+jane" + AT + "users.noreply.github.com>",
+        "The policy forbids `Co-Authored-By: " + CLAUDE + "` trailers.",  # mentioned in prose, not a trailer
+        "fix(registry): reject prerequisites planned later",
+    ],
+)
+def test_normal_messages_pass_attribution_rule(line: str) -> None:
+    assert "ai-attribution" not in ids(list(scan.scan_text(line, "msg", scan.GENERIC_RULES)))
+
+
+def test_message_file_mode(tmp_path: Path) -> None:
+    good = tmp_path / "good.txt"
+    good.write_text("feat(m02): add step tracer\n", encoding="utf-8")
+    bad = tmp_path / "bad.txt"
+    bad.write_text("feat: x\n\nCo-Authored-By: " + CLAUDE + " <noreply" + AT + "anthropic.com>\n", encoding="utf-8")
+    assert scan.main(["--message-file", str(good), "--repo-root", str(tmp_path), "--no-local-rules"]) == 0
+    assert scan.main(["--message-file", str(bad), "--repo-root", str(tmp_path), "--no-local-rules"]) == 1
+
+
+def test_commit_msg_hook_blocks_attribution(repo: Path) -> None:
+    hooks = Path(__file__).resolve().parents[2] / "scripts" / "hooks"
+    target = repo / "scripts" / "hooks"
+    target.mkdir(parents=True)
+    for name in ("commit-msg", "_python.sh"):
+        (target / name).write_bytes((hooks / name).read_bytes())
+    _git(repo, "config", "core.hooksPath", "scripts/hooks")
+    # The hook finds the engine under the repo root; point it at this checkout's engine instead.
+    engine = (Path(__file__).resolve().parents[2] / "engine").as_posix()
+    hook = target / "commit-msg"
+    hook.write_text(hook.read_text(encoding="utf-8").replace('"$ROOT/engine"', f'"{engine}"'), encoding="utf-8")
+    (repo / "docs").mkdir()
+    (repo / "docs" / "a.md").write_text("x\n", encoding="utf-8")
+    _git(repo, "add", "docs")
+    bad = subprocess.run(
+        ["git", "commit", "-q", "-m", "docs: x\n\nCo-Authored-By: " + CLAUDE + " <noreply" + AT + "anthropic.com>"],
+        cwd=repo,
+        capture_output=True,
+        check=False,
+    )
+    assert bad.returncode != 0
+    ok = subprocess.run(["git", "commit", "-q", "-m", "docs: add a"], cwd=repo, capture_output=True, check=False)
+    assert ok.returncode == 0, ok.stderr
+
+
+def test_history_scan_ignores_layout_of_removed_files(repo: Path) -> None:
+    (repo / "notes.md").write_text("old top-level file\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "add notes")
+    _git(repo, "rm", "-q", "notes.md")
+    _git(repo, "commit", "-q", "-m", "remove notes")
+    history = scan.scan_entries(scan.history_entries(repo), list(scan.GENERIC_RULES), check_layout=False)
+    assert "top-level-not-allowed" not in ids(history)
+
+
+def test_history_scan_still_finds_forbidden_files(repo: Path) -> None:
+    (repo / "docs").mkdir()
+    (repo / "docs" / "agent.sqlite").write_bytes(b"SQLite format 3\x00")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "oops")
+    history = scan.scan_entries(scan.history_entries(repo), list(scan.GENERIC_RULES), check_layout=False)
+    assert "forbidden-file" in ids(history)

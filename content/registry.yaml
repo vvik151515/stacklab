@@ -1,13 +1,10 @@
-# Curriculum registry: every planned chapter, from day one.
+# Curriculum registry: every planned chapter.
 #
-# Rules (docs/concept/implementation-plan.md, section 6.1):
-# - Removing a chapter needs the learner's explicit approval and a CHANGELOG entry.
-# - Completion is COMPUTED by `tanoda registry` from content files and QA results.
-#   It is never edited here by hand; only `human_review` is set by the learner.
-# - A dimension is required by a milestone gate only from its `required_from`
-#   milestone on. Before that it is shown as "not available yet", not as a failure.
-# - `target` is the milestone a chapter is planned for. It may be reordered to fit
-#   the learner's needs; the v1.0 gate requires every chapter regardless.
+# - Completion is computed by `tanoda registry` from content and QA results,
+#   never edited here. Only `human_review` is set by hand, by the owner.
+# - A gate requires a dimension only from its `required_from` milestone on.
+# - `target` may be reordered; the v1.0 gate requires every chapter.
+# - Removing a chapter needs the owner's approval and a CHANGELOG entry.
 schema: 1
 
 dimensions:

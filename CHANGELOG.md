@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ## [Unreleased]
 
 ### Added
+- ADR 0010: Tanoda is a general-purpose, anonymous system that runs without any AI model. The AI tutor is removed from the plan.
+- ADR 0011: comprehension measurement from v0.3, and adaptive learning with classical algorithms (M15).
+- New packs: computing foundations (F1–F7), web frontend (W1–W4), security and reliability (S1–S5) and capstone projects (X1–X5). The registry now has 99 chapters.
+- Local privacy rules can be scoped to the current tree.
+
+### Changed
+- Personal and identifying details were removed from the READMEs, the requirements, the competency map and the registry.
+- The repository identity used by `repo-check` moved to the untracked file `.tanoda/local/repo.json`.
 - Chapter standard 1 ([docs/chapter-standard.md](docs/chapter-standard.md), ADR 0009). It defines 18 elements per chapter and the validator checks each one. A chapter template is included, and the registry has eleven new completion dimensions (23 in all).
 
 ## [0.1.0] - 2026-12-21

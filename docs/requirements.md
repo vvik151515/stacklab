@@ -5,10 +5,12 @@ and recorded in the changelog.
 
 ## Goal
 
-A local learning environment that teaches programming, AI and platform
-engineering from the basics. The
-learner should be able to understand, verify, change, test and extend
-systems that were built with AI help.
+A general-purpose, local learning environment that teaches programming, AI
+and platform engineering from the basics. The learner should be able to
+understand, design, build, verify, test, operate and extend systems like
+the ones in the course, including systems built with AI help. The
+competencies are general industry knowledge, not the profile of one job or
+employer ([ADR 0010](adr/0010-general-purpose-and-ai-free.md)).
 
 The engine must be course-agnostic: other languages, university subjects or
 company training are new content packs.
@@ -39,18 +41,24 @@ company training are new content packs.
 | M06 | Operations and platform lab: Linux, networking, Docker, CI/CD, Kubernetes, IaC, cloud, AI gateway, FinOps |
 | M07 | Troubleshooting scenarios with hypothesis tracking and graded reasoning |
 | M08 | Reviewing AI-generated code |
-| M09 | Assessment and progress. "Read", "understood" and "proven" are tracked separately, and so is the level of help used. |
-| M10 | Interview preparation (HU/EN), STAR stories, system design, portfolio export |
+| M09 | Assessment and progress. "Read", "understood" and "proven" are tracked separately, and so is the level of help used. Theory and practice are assessed separately. Comprehension is measured per section from v0.3 ([ADR 0011](adr/0011-adaptive-learning.md)). |
+| M10 | Professional communication (HU/EN): technical interviews, STAR stories, system design, portfolio export |
 | M11 | Content verification and QA |
 | M12 | UI and UX |
 | M13 | Version control, CI/CD and project documentation |
 | M14 | Tanoda as a second case study: code references, casebook of real problems and decisions, bug replays, a separate practice copy, feature tasks ([ADR 0007](adr/0007-tanoda-as-case-study.md)) |
-| M15 | Interface for a future AI tutor (not activated) |
+| M15 | Adaptive learning with classical algorithms: prerequisite gaps, recurring errors, alternative explanations, targeted exercises, spaced reviews, a personal learning path and a competency map ([ADR 0011](adr/0011-adaptive-learning.md)) |
 
 ## Constraints
 
 - **Sources.** The case-study project's source code and evaluation data are
   read-only, and its user data is never accessed. No AI model is started.
+- **No AI at run time.** Tanoda needs no AI model, model download, training,
+  external AI service or GPU, and runs offline on an ordinary computer
+  ([ADR 0010](adr/0010-general-purpose-and-ai-free.md)).
+- **Anonymity.** No employer, job advertisement, personal goal or other
+  identifying detail appears in code, documentation, content, interfaces,
+  exports or Git history.
   Measurement data is used from copies only.
 - **Network.** The server binds to `127.0.0.1`. After a one-time install,
   normal learning works offline.
@@ -115,3 +123,9 @@ checks ([ADR 0009](adr/0009-chapter-standard.md)).
   The examples are linked from each topic. Real problems, failed attempts
   and fixes become debugging exercises. A separate copy of Tanoda is
   available for experiments, and the learning instance keeps working.
+- New packs: computing foundations (F), web frontend (W), security and
+  reliability (S) and capstone projects (X).
+- Interactive figures, animations and simulations wherever they help
+  understanding. They are built in, so they work offline.
+- Claims are checked again whenever content changes, not only when it is
+  first written.

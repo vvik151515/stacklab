@@ -15,23 +15,24 @@ the start.
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
-| **v0.1 Foundations** | repository, guards and hooks, local gate, reference CI workflow, curriculum registry, CLI; content format, AST and validator; pack loader; no-stub gate | complete on branch; tagged after merge |
-| **v0.2 Vertical slice I** | reader basics (M01), verification core (M11), design system and four key screens (M12), Word export; chapter U1 migrated and verified | planned |
-| **v0.3 First learning release** | code lab core (M02): editor, local runner, checker, graded hints, step forward and back; assessment core (M09); chapters U1, P1, P2 complete; a stable learning channel that updates only from release tags; backup and restore of learner data; `tanoda lab` practice copies | planned |
-| v0.4 | M01 and M12 complete: notes, search, changelog, PDF, slides, content map, focus mode, accessibility | planned |
-| v0.5 | M02 and M03 complete: container runner, all exercise types, visualizations | planned |
-| v0.6 | M04 agent lab and the public MiniAgent; chapters U2, U3 | planned |
-| v0.7 | M05 AI lab; chapters A1–A6 | planned |
-| v0.8 | M07 troubleshooting scenarios, M08 code review | planned |
-| v0.9 | M06 operations lab: Docker labs, observability stack, AI gateway | planned |
-| v0.10 | M09 and M10 complete: placement test, projects, interview module, portfolio export | planned |
-| v0.11 | M14 complete (feature tasks, bug-replay catalogue), M15 tutor interface | planned |
-| **v1.0** | full regression and QA run; **every registered chapter complete and verified in every dimension** | planned |
+| **v0.1 Foundations** | repository, guards and hooks, local gate, reference CI workflow, curriculum registry, CLI; content format, AST and validator; pack loader; no-stub gate | released (v0.1.0) |
+| **v0.2 Vertical slice I** | chapter standard 1; reader basics (M01) with interactive figures; verification core (M11): running examples, evidence checks, QA status; design system and four key screens (M12); Word export; chapter U1 rewritten to the standard and verified | in progress |
+| **v0.3 First learning release** | code lab core (M02): editor, local runner, checker, graded hints, step forward and back; assessment core (M09) with per-section comprehension measurement, pre- and post-tests; chapters U1, P1, P2 complete; a stable learning channel that updates only from release tags; backup and restore of learner data; `tanoda lab` practice copies | planned |
+| v0.4 | M01 and M12 complete: notes, search, changelog, PDF, slides, content map, focus mode, accessibility; foundations F1–F3, F7 | planned |
+| v0.5 | M02 and M03 complete: container runner, all exercise types, visualizations; M15 spaced reviews and learning path; F6 | planned |
+| v0.6 | M04 agent lab and the public MiniAgent; chapters U2, U3; F4, F5 | planned |
+| v0.7 | M05 AI lab with recorded data and simulations; chapters A1–A6 (after F4, F5 in v0.6) | planned |
+| v0.8 | M07 troubleshooting scenarios, M08 code review; web frontend W1–W4; capstone X1 | planned |
+| v0.9 | M06 operations lab: Docker labs, observability stack, AI gateway; security and reliability S1–S5; capstone X2 | planned |
+| v0.10 | M09 and M10 complete: placement test, projects, professional communication, portfolio export; M15 competency map | planned |
+| v0.11 | M14 complete (feature tasks, bug-replay catalogue); M15 complete; capstones X3, X4 | planned |
+| **v1.0** | capstone X5; full regression and QA run; **every registered chapter complete and verified in every dimension** | planned |
 
 Not part of any milestone; each is the owner's separate decision:
 
 - the pre-publication audit and a license;
 - installing Terraform, kind or `gh`;
 - Kubernetes in Docker Desktop;
-- activating the AI tutor;
+- a history rewrite to remove identifying details from older commits;
+- any optional lab that starts a real AI model;
 - paid cloud resources.

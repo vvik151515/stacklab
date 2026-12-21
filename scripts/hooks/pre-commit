@@ -1,0 +1,11 @@
+#!/bin/sh
+# Pre-commit guard: scan staged content for private material.
+# Installed by scripts/install-hooks.ps1 (core.hooksPath=scripts/hooks).
+set -e
+ROOT="$(git rev-parse --show-toplevel)"
+. "$ROOT/scripts/hooks/_python.sh"
+
+PYTHONPATH="$ROOT/engine" run_py -s -m tanoda.privacy.scan --staged --repo-root "$ROOT" 2>&1 || {
+  echo "pre-commit: privacy-scan found problems in staged content - commit blocked." >&2
+  exit 1
+}

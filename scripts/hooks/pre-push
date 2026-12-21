@@ -1,0 +1,50 @@
+#!/bin/sh
+# Pre-push guard (see docs/dev/WORKFLOW.md):
+#   1. no direct push to main, except the one-time bootstrap of an empty remote;
+#   2. authenticated proof that the GitHub repository is private;
+#   3. privacy scan over every blob and commit message in the history;
+#   4. the local quality gate (scripts/check.ps1).
+# Any failure blocks the push. There is no silent bypass.
+set -e
+ROOT="$(git rev-parse --show-toplevel)"
+. "$ROOT/scripts/hooks/_python.sh"
+REMOTE="$1"
+ZERO="0000000000000000000000000000000000000000"
+LOG="$ROOT/.tanoda/local/push.log"
+mkdir -p "$ROOT/.tanoda/local"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -z "$local_ref" ] && continue
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    if [ "$local_sha" = "$ZERO" ]; then
+      echo "pre-push: deleting main is not allowed." >&2
+      exit 1
+    fi
+    if [ "$remote_sha" = "$ZERO" ] && [ "${TANODA_BOOTSTRAP_PUSH:-}" = "1" ] \
+       && [ -z "$(git ls-remote "$REMOTE" refs/heads/main)" ]; then
+      echo "pre-push: one-time bootstrap push of main to an empty remote (TANODA_BOOTSTRAP_PUSH=1)."
+      echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) bootstrap-push main $local_sha" >> "$LOG"
+    else
+      echo "pre-push: direct pushes to main are blocked. Push a branch and open a pull request." >&2
+      exit 1
+    fi
+  fi
+done
+
+PYTHONPATH="$ROOT/engine" run_py -s -m tanoda.gh.repo_check --repo-root "$ROOT" || {
+  echo "pre-push: repository visibility could not be verified as private - push blocked." >&2
+  exit 1
+}
+
+PYTHONPATH="$ROOT/engine" run_py -s -m tanoda.privacy.scan --history --repo-root "$ROOT" || {
+  echo "pre-push: privacy-scan found problems in the history - push blocked." >&2
+  exit 1
+}
+
+if command -v powershell.exe >/dev/null 2>&1; then
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$ROOT/scripts/check.ps1" || {
+    echo "pre-push: local quality gate failed - push blocked." >&2
+    exit 1
+  }
+fi
+echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) push ok" >> "$LOG"

@@ -13,6 +13,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 - `tanoda qa run <chapter>`: the first part of the verification pipeline (M11). It runs examples in isolation, compares them with `output` blocks, confirms claim evidence and the chapter standard, and writes `qa/status.json` and `qa/runs.json`.
 - Content format: `output for=` blocks and `expect=error` examples.
+- `tanoda serve`: a local web app (FastAPI on 127.0.0.1, React reader). It has editable, runnable examples, a step-by-step tracer, three interactive figures (sampling, BPE tokenizer, JSON string scan), exercises checked against reference and known-wrong solutions, quizzes with per-option explanations, a request player, a three-pane workspace and Word export from the same AST. Learner data stays in a local SQLite file outside the repository.
+- Content format: chapter data files (`data=`), exercise `check=` files with `starter`/`solves` blocks, quiz options, predictions, `viz` and `walkthrough` directives.
+- The local gate type-checks the web app when its dependencies are installed.
+
+### Fixed
+- The web page is read from disk on every request, so a rebuild no longer breaks a running server.
+- The sampling figure no longer sends `top_k: null`; the API treats null as "no filter".
+- Exercise checks are requested by exercise id, as the API expects, from both the reader and the workspace.
 
 ### Changed
 - Personal and identifying details were removed from the READMEs, the requirements, the competency map and the registry.

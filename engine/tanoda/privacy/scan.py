@@ -101,6 +101,16 @@ GENERIC_RULES: tuple[Rule, ...] = (
         "hard-coded secret value",
     ),
     Rule(
+        "ai-attribution",
+        re.compile(
+            r"^\s*Co-Authored-By:\s*Claude\b"
+            r"|Generated with \[?Claude Code"
+            r"|claude\.ai/code/session|claude\.com/claude-code",
+            re.I,
+        ),
+        "AI attribution or session link (not used in this project)",
+    ),
+    Rule(
         "raw-model-call",
         re.compile(r"\"body_sha256\"\s*:.*\"messages\"\s*:|\"messages\"\s*:.*\"body_sha256\"\s*:"),
         "raw model-call record (prompt/response log)",
@@ -233,7 +243,7 @@ def history_entries(repo_root: Path, rev_range: str = "--all") -> Iterator[tuple
 def scan_entries(entries: Iterable[tuple[str, bytes]], rules: list[Rule]) -> list[Finding]:
     findings: list[Finding] = []
     for rel, data in entries:
-        if rel.startswith("commit "):
+        if rel.startswith("commit "):  # commit text, not a file: no path rules
             findings.extend(scan_text(data.decode("utf-8", errors="replace"), rel, rules))
         else:
             findings.extend(scan_blob(rel, data, rules))
@@ -247,6 +257,7 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--staged", action="store_true", help="scan staged content (pre-commit)")
     mode.add_argument("--history", action="store_true", help="scan every blob and commit message (pre-push, audit)")
+    mode.add_argument("--message-file", type=Path, help="scan a commit message file (commit-msg hook)")
     parser.add_argument("--range", default="--all", help="revision range for --history (default: all refs)")
     parser.add_argument("--repo-root", type=Path, default=Path.cwd())
     parser.add_argument("--no-local-rules", action="store_true")
@@ -254,8 +265,11 @@ def main(argv: list[str] | None = None) -> int:
 
     root = args.repo_root.resolve()
     rules = list(GENERIC_RULES) + ([] if args.no_local_rules else load_local_rules(root))
-    if args.staged:
-        entries: Iterable[tuple[str, bytes]] = staged_entries(root)
+    if args.message_file:
+        entries: Iterable[tuple[str, bytes]] = [("commit message", args.message_file.read_bytes())]
+        label = "commit message"
+    elif args.staged:
+        entries = staged_entries(root)
         label = "staged"
     elif args.history:
         entries = history_entries(root, args.range)

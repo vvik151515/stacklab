@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -37,6 +37,10 @@ class Context:
     repo_root: Path
     casebook: Path | None = None  # folder with curated case records (C001-*.md)
     registry: registry.Registry | None = None
+    repos: dict[str, Path] = field(default_factory=dict)
+
+    def repo_root_for(self, name: str) -> Path | None:
+        return self.repo_root if name == "tanoda" else self.repos.get(name)
 
 
 def validate_source(src: ChapterSource, ctx: Context) -> list[ContentProblem]:
@@ -210,15 +214,16 @@ def _check_directive(
 
 def _check_code_ref(params: dict[str, str], ctx: Context, line: int | None, add: Any) -> None:
     repo = params.get("repo", "tanoda")
-    if repo != "tanoda":
-        add("warning", line, f"code-ref into repo {repo!r} is not checked yet")
+    root = ctx.repo_root_for(repo)
+    if root is None:
+        add("warning", line, f"code-ref into repo {repo!r} not checked: the repo is not in the local config [repos]")
         return
     path = params.get("path")
     if not path:
         add("error", line, ":::code-ref needs path=")
         return
     try:
-        snip = coderef.resolve(ctx.repo_root, path, params.get("symbol"), params.get("lines"))
+        snip = coderef.resolve(root, path, params.get("symbol"), params.get("lines"))
     except coderef.CodeRefError as exc:
         add("error", line, f"code-ref: {exc}")
         return

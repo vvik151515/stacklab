@@ -1,0 +1,109 @@
+"""Code lab: tracing, exercise checks and the Hungarian error catalogue."""
+
+from __future__ import annotations
+
+from tanoda.lab import checks, errors, trace
+
+
+def test_trace_records_lines_calls_and_returns() -> None:
+    t = trace.trace("def f(x):\n    y = x * 2\n    return y\n\na = f(3)\nprint(a)\n")
+    assert t["error"] is None
+    assert t["stdout"] == "6\n"
+    events = [(s["line"], s["event"], s["function"]) for s in t["steps"]]
+    assert events[:5] == [
+        (1, "line", "<modul>"),
+        (5, "line", "<modul>"),
+        (2, "line", "f"),
+        (3, "line", "f"),
+        (3, "return", "f"),
+    ]
+    inner = t["steps"][3]
+    assert inner["locals"]["y"] == {"type": "int", "repr": "6"}
+    assert inner["stack"] == ["<modul>", "f"]
+    assert t["steps"][4]["value"] == {"type": "int", "repr": "6"}
+
+
+def test_trace_matches_an_independent_settrace_count() -> None:
+    """The recorded line events agree with counting line events directly (no tanoda code involved)."""
+    import sys
+
+    source = "total = 0\nfor i in range(3):\n    total += i\nprint(total)\n"
+    seen: list[int] = []
+
+    def tracer(frame, event, arg):  # type: ignore[no-untyped-def]
+        if frame.f_code.co_filename == "<independent>" and event == "line":
+            seen.append(frame.f_lineno)
+        return tracer
+
+    code = compile(source, "<independent>", "exec")
+    sys.settrace(tracer)
+    try:
+        exec(code, {"print": lambda *a: None})  # noqa: S102
+    finally:
+        sys.settrace(None)
+    lines = [s["line"] for s in trace.trace(source)["steps"] if s["event"] == "line"]
+    assert lines == seen
+
+
+def test_trace_stops_an_endless_loop_and_explains_errors() -> None:
+    loop = trace.trace("while True:\n    pass\n")
+    assert loop["truncated"] is True
+    assert len(loop["steps"]) == 500
+    err = trace.trace("x = 1\nprint(Type(x))\n")
+    assert err["error"]["type"] == "NameError"
+    assert err["error"]["line"] == 2
+    assert err["explanation"]["title"] == "Ismeretlen név"
+
+
+def test_trace_reports_syntax_errors() -> None:
+    t = trace.trace("if True\n    pass\n")
+    assert t["error"]["type"] == "SyntaxError"
+    assert t["steps"] == []
+
+
+CHECK = '''
+def check_add(solution, stdout):
+    """add() összead"""
+    assert solution.add(2, 3) == 5, "add(2, 3) értéke 5 kell legyen"
+
+
+def check_prints_nothing(solution, stdout):
+    """nem ír ki semmit"""
+    assert stdout == "", "a függvény ne írjon ki semmit, csak adja vissza az eredményt"
+'''
+
+
+def test_checks_pass_fail_and_explain() -> None:
+    ok = checks.run_checks(CHECK, "def add(a, b):\n    return a + b\n")
+    assert ok["passed"] is True
+    assert [c["title"] for c in ok["checks"]] == ["add() összead", "nem ír ki semmit"]
+    bad = checks.run_checks(CHECK, "def add(a, b):\n    return a - b\n\nprint(add(1, 1))\n")
+    assert bad["passed"] is False
+    assert [c["message"] for c in bad["checks"]] == [
+        "add(2, 3) értéke 5 kell legyen",
+        "a függvény ne írjon ki semmit, csak adja vissza az eredményt",
+    ]
+    broken = checks.run_checks(CHECK, "def add(a, b)\n    return a\n")
+    assert broken["passed"] is False
+    assert broken["load_error"]["type"] == "SyntaxError"
+    assert broken["load_error"]["line"] == 1
+    assert broken["explanation"]["title"] == "Szintaktikai hiba"
+
+
+def test_checks_time_out() -> None:
+    slow = checks.run_checks(CHECK, "while True:\n    pass\n", timeout=1)
+    assert slow["passed"] is False
+    assert slow["load_error"]["type"] == "Timeout"
+
+
+def test_error_catalogue_reads_tracebacks() -> None:
+    tb = (
+        'Traceback (most recent call last):\n  File "main.py", line 1\n'
+        "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)\n"
+    )
+    found = errors.explain_stderr(tb)
+    assert found is not None
+    assert found["type"] == "JSONDecodeError"
+    assert errors.explain_stderr("no exception here") is None
+    for entry in errors.CATALOGUE.values():
+        assert entry["title"] and entry["meaning"] and entry["causes"] and entry["check"]

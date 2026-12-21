@@ -6,90 +6,90 @@ Engine feature level: **v0.1**. Chapters: **78**.
 
 Legend: · not_available · ○ planned · ◐ in_progress · ✗ failed · ↻ stale · ● done
 
-Totals (chapter × dimension): not_available 936
+Totals (chapter × dimension): not_available 1794
 
-| Chapter | Title | Pack | Target | theory | code_examples | source_verification | independent_review | human_review | output_word | qa_report | ladder | exercises | quiz_exam | output_pdf_slides | visualizations |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| P1 | Értékek, típusok, operátorok / Values, types, operators | P | v0.3 | · | · | · | · | · | · | · | · | · | · | · | · |
-| P2 | Feltételek és ciklusok / Conditions and loops | P | v0.3 | · | · | · | · | · | · | · | · | · | · | · | · |
-| P3 | Függvények / Functions | P | v0.4 | · | · | · | · | · | · | · | · | · | · | · | · |
-| P4 | Lista, szótár, halmaz, tuple / Lists, dicts, sets, tuples | P | v0.4 | · | · | · | · | · | · | · | · | · | · | · | · |
-| P5 | Fájlkezelés / Working with files | P | v0.4 | · | · | · | · | · | · | · | · | · | · | · | · |
-| P6 | JSON, YAML, CSV / JSON, YAML, CSV | P | v0.4 | · | · | · | · | · | · | · | · | · | · | · | · |
-| P7 | Reguláris kifejezések / Regular expressions | P | v0.5 | · | · | · | · | · | · | · | · | · | · | · | · |
-| P8 | Kivételek és hibakezelés / Exceptions and error handling | P | v0.5 | · | · | · | · | · | · | · | · | · | · | · | · |
-| P9 | Modulok, csomagok, venv, függőségek / Modules, packages, venv, dependencies | P | v0.5 | · | · | · | · | · | · | · | · | · | · | · | · |
-| P10 | Objektumorientált programozás / Object-oriented programming | P | v0.5 | · | · | · | · | · | · | · | · | · | · | · | · |
-| P11 | Típusjelölések / Type hints | P | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · |
-| P12 | Tesztelés és hibakeresés / Testing and debugging | P | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · |
-| P13 | Adatbázisok: SQL és sqlite3 / Databases: SQL and sqlite3 | P | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · |
-| P14 | HTTP és API-hívások / HTTP and API calls | P | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · |
-| P15 | Aszinkron működés (asyncio) / Asynchronous code (asyncio) | P | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · |
-| A1 | Neurális hálók alapjai / Neural network basics | A | v0.7 | · | · | · | · | · | · | · | · | · | · | · | · |
-| A2 | Tokenizálás és embedding / Tokenization and embeddings | A | v0.7 | · | · | · | · | · | · | · | · | · | · | · | · |
-| A3 | Transformer és attention / Transformers and attention | A | v0.7 | · | · | · | · | · | · | · | · | · | · | · | · |
-| A4 | Generálás és mintavétel / Generation and sampling | A | v0.7 | · | · | · | · | · | · | · | · | · | · | · | · |
-| A5 | Kontextusablak és KV cache / Context window and KV cache | A | v0.7 | · | · | · | · | · | · | · | · | · | · | · | · |
-| A6 | Kvantálás, modellméret, dense és MoE / Quantization, model size, dense and MoE | A | v0.7 | · | · | · | · | · | · | · | · | · | · | · | · |
-| A7 | Hardver: GPU, CPU, VRAM, RAM / Hardware: GPU, CPU, VRAM, RAM | A | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · |
-| A8 | Strukturált kimenet és grammatika / Structured output and grammars | A | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · |
-| A9 | RAG és vektoros keresés / RAG and vector search | A | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · |
-| A10 | Agentek / Agents | A | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · |
-| A11 | Reasoning modellek / Reasoning models | A | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · |
-| A12 | Prompt- és tokenoptimalizálás / Prompt and token optimization | A | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · |
-| A13 | Helyi és felhős modellek, modellválasztás, költség / Local vs cloud models, model choice, cost | A | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · |
-| O1 | Linux, Bash, folyamatok / Linux, Bash, processes | O | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · |
-| O2 | Hálózat: TCP/IP, DNS, portok / Networking: TCP/IP, DNS, ports | O | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · |
-| O3 | HTTP, HTTPS, TLS / HTTP, HTTPS, TLS | O | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · |
-| O4 | REST API-k és szolgáltatások / REST APIs and services | O | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · |
-| O5 | Naplózás, monitoring, megfigyelhetőség / Logging, monitoring, observability | O | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · |
-| O6 | Jogosultságok / Permissions | O | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · |
-| O7 | Git és GitHub / Git and GitHub | O | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · |
-| O8 | Docker / Docker | O | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · |
-| O9 | CI/CD / CI/CD | O | v0.11 | · | · | · | · | · | · | · | · | · | · | · | · |
-| O10 | Kubernetes / Kubernetes | O | v0.11 | · | · | · | · | · | · | · | · | · | · | · | · |
-| O11 | Terraform és IaC / Terraform and IaC | O | v0.11 | · | · | · | · | · | · | · | · | · | · | · | · |
-| O12 | Felhő és GCP / Cloud and GCP | O | v0.11 | · | · | · | · | · | · | · | · | · | · | · | · |
-| O13 | AI Gateway és modellkiszolgálás / AI gateway and model serving | O | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · |
-| O14 | Skálázás / Scaling | O | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · |
-| O15 | FinOps / FinOps | O | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · |
-| E1 | Hibakeresési módszertan / Troubleshooting method | E | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · |
-| E2 | AI által generált kód felülvizsgálata / Reviewing AI-generated code | E | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · |
-| E3 | Tesztstratégia és regresszió / Test strategy and regression | E | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · |
-| E4 | Mérés és kísérlettervezés / Measurement and experiment design | E | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · |
-| E5 | Rendszertervezés és kompromisszumok / System design and trade-offs | E | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · |
-| E6 | Dokumentáció, ADR, workshop / Documentation, ADRs, workshops | E | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · |
-| U1 | A nyelvi modell és a megbízható program / The language model and the reliable program | U | v0.3 | · | · | · | · | · | · | · | · | · | · | · | · |
-| U2 | Modellszerver, folyamatok, HTTP és SSE / Model server, processes, HTTP and SSE | U | v0.6 | · | · | · | · | · | · | · | · | · | · | · | · |
-| U3 | Egy kérés útja a vezérlőcikluson / A request's path through the control loop | U | v0.6 | · | · | · | · | · | · | · | · | · | · | · | · |
-| U4 | Memória és adatbázis / Memory and database | U | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · |
-| U5 | Tudás, szabályok és háromértékű logika / Knowledge, rules and three-valued logic | U | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · |
-| U6 | Tapasztalat és tanulás a tévedésekből / Experience and learning from mistakes | U | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · |
-| U7 | Modellek, hardver, VRAM és modellfüggetlenség / Models, hardware, VRAM and model independence | U | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · |
-| U8 | Mérés, teljesítményértékelés, kísérlettervezés / Measurement, benchmarking, experiment design | U | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · |
-| U9 | Rendszertervezés, felhő és Kubernetes / System design, cloud and Kubernetes | U | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · |
-| T1 | A Tanoda architektúrája / Tanoda architecture | T | v0.5 | · | · | · | · | · | · | · | · | · | · | · | · |
-| T2 | Backend és REST / Backend and REST | T | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · |
-| T3 | Frontend / Frontend | T | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · |
-| T4 | A frontend és a backend kommunikációja / Frontend-backend communication | T | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · |
-| T5 | Adatbázis és migrációk / Database and migrations | T | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · |
-| T6 | Kódfuttató és elkülönítés / Code runner and isolation | T | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · |
-| T7 | Automatikus ellenőrzés / Automatic checking | T | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · |
-| T8 | Tesztelés / Testing | T | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · |
-| T9 | GitHub Actions / GitHub Actions | T | v0.11 | · | · | · | · | · | · | · | · | · | · | · | · |
-| T10 | Konténerizálás és felhős üzemeltetés / Containerization and cloud hosting | T | v0.11 | · | · | · | · | · | · | · | · | · | · | · | · |
-| T11 | Git-előzmények, hookok és pull requestek a Tanodában / Git history, hooks and pull requests in Tanoda | T | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · |
-| T12 | Függőségek és alkalmazásbiztonság / Dependencies and application security | T | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · |
-| T13 | Erőforrás és költség: takarékos CI és helyi kapu / Resources and cost: economical CI and the local gate | T | v0.11 | · | · | · | · | · | · | · | · | · | · | · | · |
-| T14 | Fejlesztés AI-asszisztenssel: bizonyíték és felülvizsgálat / Building with an AI assistant: evidence and review | T | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · |
-| T15 | Hibakeresés a Tanodában: hiba-visszajátszások / Debugging Tanoda: bug replays | T | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · |
-| I1 | Technikai kérdésbank (HU/EN) / Technical question bank (HU/EN) | I | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · |
-| I2 | Rendszertervezési feladatok / System design exercises | I | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · |
-| I3 | STAR-történetek saját hibákból / STAR stories from own incidents | I | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · |
-| I4 | Projektbemutatás és döntések indoklása / Project presentation and justifying decisions | I | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · |
-| I5 | Műszaki angol szókincs / Technical English vocabulary | I | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · |
+| Chapter | Title | Pack | Target | theory | prerequisites | glossary | figures | code_examples | line_explanations | practice_examples | case_analysis | alternatives | misconceptions | source_verification | independent_review | human_review | output_word | qa_report | ladder | exercises | quiz_exam | solutions | self_study | output_pdf_slides | visualizations | projects |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| P1 | Értékek, típusok, operátorok / Values, types, operators | P | v0.3 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| P2 | Feltételek és ciklusok / Conditions and loops | P | v0.3 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| P3 | Függvények / Functions | P | v0.4 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| P4 | Lista, szótár, halmaz, tuple / Lists, dicts, sets, tuples | P | v0.4 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| P5 | Fájlkezelés / Working with files | P | v0.4 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| P6 | JSON, YAML, CSV / JSON, YAML, CSV | P | v0.4 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| P7 | Reguláris kifejezések / Regular expressions | P | v0.5 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| P8 | Kivételek és hibakezelés / Exceptions and error handling | P | v0.5 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| P9 | Modulok, csomagok, venv, függőségek / Modules, packages, venv, dependencies | P | v0.5 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| P10 | Objektumorientált programozás / Object-oriented programming | P | v0.5 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| P11 | Típusjelölések / Type hints | P | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| P12 | Tesztelés és hibakeresés / Testing and debugging | P | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| P13 | Adatbázisok: SQL és sqlite3 / Databases: SQL and sqlite3 | P | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| P14 | HTTP és API-hívások / HTTP and API calls | P | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| P15 | Aszinkron működés (asyncio) / Asynchronous code (asyncio) | P | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| A1 | Neurális hálók alapjai / Neural network basics | A | v0.7 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| A2 | Tokenizálás és embedding / Tokenization and embeddings | A | v0.7 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| A3 | Transformer és attention / Transformers and attention | A | v0.7 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| A4 | Generálás és mintavétel / Generation and sampling | A | v0.7 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| A5 | Kontextusablak és KV cache / Context window and KV cache | A | v0.7 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| A6 | Kvantálás, modellméret, dense és MoE / Quantization, model size, dense and MoE | A | v0.7 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| A7 | Hardver: GPU, CPU, VRAM, RAM / Hardware: GPU, CPU, VRAM, RAM | A | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| A8 | Strukturált kimenet és grammatika / Structured output and grammars | A | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| A9 | RAG és vektoros keresés / RAG and vector search | A | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| A10 | Agentek / Agents | A | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| A11 | Reasoning modellek / Reasoning models | A | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| A12 | Prompt- és tokenoptimalizálás / Prompt and token optimization | A | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| A13 | Helyi és felhős modellek, modellválasztás, költség / Local vs cloud models, model choice, cost | A | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| O1 | Linux, Bash, folyamatok / Linux, Bash, processes | O | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| O2 | Hálózat: TCP/IP, DNS, portok / Networking: TCP/IP, DNS, ports | O | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| O3 | HTTP, HTTPS, TLS / HTTP, HTTPS, TLS | O | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| O4 | REST API-k és szolgáltatások / REST APIs and services | O | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| O5 | Naplózás, monitoring, megfigyelhetőség / Logging, monitoring, observability | O | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| O6 | Jogosultságok / Permissions | O | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| O7 | Git és GitHub / Git and GitHub | O | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| O8 | Docker / Docker | O | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| O9 | CI/CD / CI/CD | O | v0.11 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| O10 | Kubernetes / Kubernetes | O | v0.11 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| O11 | Terraform és IaC / Terraform and IaC | O | v0.11 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| O12 | Felhő és GCP / Cloud and GCP | O | v0.11 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| O13 | AI Gateway és modellkiszolgálás / AI gateway and model serving | O | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| O14 | Skálázás / Scaling | O | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| O15 | FinOps / FinOps | O | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| E1 | Hibakeresési módszertan / Troubleshooting method | E | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| E2 | AI által generált kód felülvizsgálata / Reviewing AI-generated code | E | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| E3 | Tesztstratégia és regresszió / Test strategy and regression | E | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| E4 | Mérés és kísérlettervezés / Measurement and experiment design | E | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| E5 | Rendszertervezés és kompromisszumok / System design and trade-offs | E | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| E6 | Dokumentáció, ADR, workshop / Documentation, ADRs, workshops | E | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| U1 | A nyelvi modell és a megbízható program / The language model and the reliable program | U | v0.3 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| U2 | Modellszerver, folyamatok, HTTP és SSE / Model server, processes, HTTP and SSE | U | v0.6 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| U3 | Egy kérés útja a vezérlőcikluson / A request's path through the control loop | U | v0.6 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| U4 | Memória és adatbázis / Memory and database | U | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| U5 | Tudás, szabályok és háromértékű logika / Knowledge, rules and three-valued logic | U | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| U6 | Tapasztalat és tanulás a tévedésekből / Experience and learning from mistakes | U | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| U7 | Modellek, hardver, VRAM és modellfüggetlenség / Models, hardware, VRAM and model independence | U | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| U8 | Mérés, teljesítményértékelés, kísérlettervezés / Measurement, benchmarking, experiment design | U | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| U9 | Rendszertervezés, felhő és Kubernetes / System design, cloud and Kubernetes | U | v1.0 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| T1 | A Tanoda architektúrája / Tanoda architecture | T | v0.5 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| T2 | Backend és REST / Backend and REST | T | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| T3 | Frontend / Frontend | T | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| T4 | A frontend és a backend kommunikációja / Frontend-backend communication | T | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| T5 | Adatbázis és migrációk / Database and migrations | T | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| T6 | Kódfuttató és elkülönítés / Code runner and isolation | T | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| T7 | Automatikus ellenőrzés / Automatic checking | T | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| T8 | Tesztelés / Testing | T | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| T9 | GitHub Actions / GitHub Actions | T | v0.11 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| T10 | Konténerizálás és felhős üzemeltetés / Containerization and cloud hosting | T | v0.11 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| T11 | Git-előzmények, hookok és pull requestek a Tanodában / Git history, hooks and pull requests in Tanoda | T | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| T12 | Függőségek és alkalmazásbiztonság / Dependencies and application security | T | v0.9 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| T13 | Erőforrás és költség: takarékos CI és helyi kapu / Resources and cost: economical CI and the local gate | T | v0.11 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| T14 | Fejlesztés AI-asszisztenssel: bizonyíték és felülvizsgálat / Building with an AI assistant: evidence and review | T | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| T15 | Hibakeresés a Tanodában: hiba-visszajátszások / Debugging Tanoda: bug replays | T | v0.8 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| I1 | Technikai kérdésbank (HU/EN) / Technical question bank (HU/EN) | I | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| I2 | Rendszertervezési feladatok / System design exercises | I | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| I3 | STAR-történetek saját hibákból / STAR stories from own incidents | I | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| I4 | Projektbemutatás és döntések indoklása / Project presentation and justifying decisions | I | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| I5 | Műszaki angol szókincs / Technical English vocabulary | I | v0.10 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 
-Dimensions: `theory` = Elmélet (from v0.2); `code_examples` = Kódpéldák (from v0.2); `source_verification` = Forrásellenőrzés (from v0.2); `independent_review` = Független felülvizsgálat (from v0.2); `human_review` = Emberi átnézés (from v0.2); `output_word` = Word-kimenet (from v0.2); `qa_report` = QA-jelentés (from v0.2); `ladder` = Gyakorlósor (from v0.3); `exercises` = Feladatok (from v0.3); `quiz_exam` = Kvíz és vizsga (from v0.3); `output_pdf_slides` = PDF és diasor (from v0.4); `visualizations` = Vizualizációk (from v0.5)
+Dimensions: `theory` = Elmélet (from v0.2); `prerequisites` = Előismeretek tanítása (from v0.2); `glossary` = Kétnyelvű fogalomtár (from v0.2); `figures` = Ábrák (from v0.2); `code_examples` = Kódpéldák (from v0.2); `line_explanations` = Soronkénti magyarázat (from v0.2); `practice_examples` = Rendszergazdai és vállalati példák (from v0.2); `case_analysis` = Esettanulmány-elemzés (from v0.2); `alternatives` = Alternatívák (from v0.2); `misconceptions` = Tipikus hibák és tévhitek (from v0.2); `source_verification` = Forrásellenőrzés (from v0.2); `independent_review` = Független felülvizsgálat (from v0.2); `human_review` = Emberi átnézés (from v0.2); `output_word` = Word-kimenet (from v0.2); `qa_report` = QA-jelentés (from v0.2); `ladder` = Gyakorlósor (from v0.3); `exercises` = Feladatok (from v0.3); `quiz_exam` = Kvíz és vizsga (from v0.3); `solutions` = Részletes megoldások (from v0.2); `self_study` = AI nélkül is tanulható (from v0.2); `output_pdf_slides` = PDF és diasor (from v0.4); `visualizations` = Vizualizációk (from v0.5); `projects` = Összetett projektek (from v0.10)
 
 ## Case-study examples
 

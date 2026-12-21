@@ -52,7 +52,7 @@ designed, with its milestone in the [roadmap](roadmap.md).
 ## Curriculum registry
 
 `content/registry.yaml` lists every planned chapter, with its pack, target
-milestone, prerequisites and competencies. It also defines 12 completion
+milestone, prerequisites and competencies. It also defines 23 completion
 dimensions, each with a `required_from` milestone.
 
 `tanoda registry` validates the registry:

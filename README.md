@@ -7,17 +7,19 @@ engineering. Lessons are written as Markdown and YAML content packs and
 include runnable exercises. Every technical claim in a lesson is tied to
 evidence: an official source, a test run, or a measurement.
 
-The first course uses a real AI agent project as its case study. The engine
+Tanoda is a general-purpose learning system that runs offline on an ordinary
+computer and needs no AI model. The first course uses a real AI agent project
+as its case study. The engine
 itself does not depend on the course. A new course is a new content pack.
 
 ## Status
 
-Early development, working towards **v0.1** (foundations). See the
+Early development. **v0.1** (foundations) is released; work continues on **v0.2**. See the
 [roadmap](docs/roadmap.md) for the milestones.
 
 What works today:
 
-- `tanoda registry`: validates the curriculum registry (78 planned chapters),
+- `tanoda registry`: validates the curriculum registry (99 planned chapters),
   computes per-chapter completion and checks milestone gates.
 - `tanoda privacy-scan` and `tanoda repo-check`: the guards that keep private
   material out of the repository and refuse to push unless the GitHub
@@ -43,7 +45,7 @@ chapter.
 ## Installation
 
 ```powershell
-git clone https://github.com/vvik151515/python_training.git
+git clone <repository-url> tanoda
 cd python_training
 uv sync
 scripts\install-hooks.ps1
@@ -57,7 +59,7 @@ Validate the curriculum registry:
 
 ```console
 > uv run tanoda registry check
-registry: OK - 78 chapters, 23 dimensions (feature level v0.1)
+registry: OK - 99 chapters, 23 dimensions (feature level v0.1)
 ```
 
 Check whether a milestone's requirements are met. A gate only requires the
@@ -92,7 +94,7 @@ credentials and pins the repository id:
 
 ```console
 > uv run tanoda repo-check
-repo-check facts: {"http_status": 200, "full_name": "vvik151515/python_training", …, "private": true, "visibility": "private", …}
+repo-check facts: {"http_status": 200, "full_name": "<owner>/<repo>", …, "private": true, "visibility": "private", …}
 repo-check: OK - repository verified private
 ```
 
@@ -148,17 +150,17 @@ conventions and the definition of done.
 
 ## How this project is built
 
-I set the requirements and the
-scope. I approve the architecture and every recorded decision. I review and
-test the results.
+The maintainer sets the requirements and the scope, approves the
+architecture and every recorded decision, and reviews and tests the results.
+Most of the implementation and the first drafts of the content are written
+with an AI coding assistant. Tanoda itself never needs an AI model to run
+([ADR 0010](docs/adr/0010-general-purpose-and-ai-free.md)).
 
-Most of the implementation is written with an AI coding assistant under my
-direction. Because of that, nothing counts as verified just because it looks
-right or because the assistant agrees with itself. Content claims need
-independent evidence ([ADR 0006](docs/adr/0006-evidence-model.md)), and the
-code is held to the same tests and quality gate as any other change. Several defects in
-the first chapter were found in my own review, and they shaped this evidence
-model. Pull requests I wrote by hand are labelled `hand-written`.
+Because of that, nothing counts as verified just because it looks right or
+because the assistant agrees with itself. Content claims need independent
+evidence ([ADR 0006](docs/adr/0006-evidence-model.md)), and the code is held
+to the same tests and quality gate as any other change. Pull requests written
+by hand are labelled `hand-written`.
 
 ## License
 

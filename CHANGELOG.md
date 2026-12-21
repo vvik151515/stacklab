@@ -1,29 +1,30 @@
 # Changelog
 
-All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
-[Semantic Versioning](https://semver.org/).
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
+[SemVer](https://semver.org/).
 
 ## [Unreleased]
 
 ### Added
-- Concept, original requirements and the approved implementation plan
-  (`docs/concept/`).
-- ADRs 0001–0006: decision records, technology stack, content as data, privacy
-  zones, GitHub plan and a workflow without paid features, and the evidence
-  model.
-- Authenticated repository visibility guard (`tanoda.gh.repo_check`). It
-  requires HTTP 200, `private: true`, `visibility: "private"`, a matching
-  identity and the recorded repository id.
-- Publish guard (`tanoda.privacy.scan`) for staged content, tracked files and
-  the full history, including commit messages and authors.
-- Git hooks:
-  - pre-commit: privacy scan;
-  - pre-push: `main` block with a one-time bootstrap exception, visibility
-    check, history scan and local gate.
-- Curriculum registry with all 73 planned units, 12 completion dimensions with
-  `required_from`, computed states, milestone gates and a generated status
-  report.
+- Curriculum registry with 73 planned units and 12 completion dimensions.
+  Completion is computed, and milestone gates require only the features that
+  exist by then. A status report is generated.
 - `tanoda` CLI: `status`, `registry check|report|gate`, `repo-check`,
   `privacy-scan`.
-- Local quality gate (`scripts/check.ps1`) and GitHub Actions CI.
+- Authenticated repository visibility check, run before every push and in CI.
+- Privacy scanner for staged content, commit messages, tracked files and the
+  full history.
+- Git hooks (`pre-commit`, `commit-msg`, `pre-push`), a local quality gate
+  and GitHub Actions CI.
+- Requirements, architecture, roadmap, development guide, ADRs 0001–0006.
+
+### Changed
+- Bump `actions/checkout` and `actions/setup-python` to v7.
+
+### Fixed
+- The history scan rejected GitHub's own addresses in Dependabot commits.
+
+### Notes
+- 2026-12-21: AI co-author trailers were removed from the first ten commit
+  messages, with a one-time, message-only rewrite of `main`. Trees, authors
+  and dates are unchanged.

@@ -1,7 +1,8 @@
 name: CI
 
-# Same checks as scripts/check.ps1. Ubuntu only and superseded runs are
-# cancelled to stay within the free allowance (docs/adr/0005).
+# Reference workflow: Actions is disabled for this repository and the local
+# gate (scripts/check.ps1) is the only gate (docs/adr/0008). Kept in step with
+# check.ps1 by tests/test_ci_workflow.py.
 
 on:
   pull_request:

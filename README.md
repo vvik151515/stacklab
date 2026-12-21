@@ -26,7 +26,8 @@ What works today:
   the [content format](docs/content-format.md), including code references
   that go stale when the referenced code changes.
 - `tanoda no-stub`: fails if engine code contains placeholders.
-- Git hooks and a local quality gate that mirrors CI.
+- Git hooks and a local quality gate. GitHub Actions is disabled
+  ([ADR 0008](docs/adr/0008-local-gate-only.md)), so every check runs locally.
 
 The web app, code lab and course content are planned for v0.2 and v0.3. The
 generated [curriculum status](docs/curriculum/STATUS.md) shows completion per
@@ -117,7 +118,7 @@ content/            curriculum registry, competencies, public content packs
 tests/              pytest suite
 scripts/            local quality gate, git hooks
 docs/               requirements, architecture, roadmap, ADRs
-.github/            CI workflow, templates
+.github/            reference CI workflow (disabled), templates, Dependabot
 ```
 
 Private content packs and learner data are kept outside the repository and
@@ -131,8 +132,9 @@ scripts\check.ps1
 ```
 
 This runs ruff, mypy (strict), pytest, the privacy scan, the registry and
-content checks and the no-stub gate. CI runs the same steps. The pre-push hook runs them as well, and it
-also verifies that the repository is private. See
+content checks and the no-stub gate. The pre-push hook runs it before every
+push, and it also scans the history and verifies that the repository is
+private. See
 [docs/development.md](docs/development.md) for the workflow, the commit
 conventions and the definition of done.
 
@@ -154,7 +156,7 @@ Most of the implementation is written with an AI coding assistant under my
 direction. Because of that, nothing counts as verified just because it looks
 right or because the assistant agrees with itself. Content claims need
 independent evidence ([ADR 0006](docs/adr/0006-evidence-model.md)), and the
-code is held to the same tests and CI as any other change. Several defects in
+code is held to the same tests and quality gate as any other change. Several defects in
 the first chapter were found in my own review, and they shaped this evidence
 model. Pull requests I wrote by hand are labelled `hand-written`.
 

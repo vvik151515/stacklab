@@ -129,4 +129,4 @@ The UI always shows which mode ran.
     top-level allow-list.
   - Optional local rules, loaded from the private zone.
   - It runs in four modes: staged changes (pre-commit), the commit message
-    (commit-msg), the full history (pre-push, CI) and tracked files.
+    (commit-msg), the full history (pre-push) and tracked files.

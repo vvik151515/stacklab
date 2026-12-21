@@ -44,7 +44,7 @@ company training are new content packs.
 | M11 | Content verification and QA |
 | M12 | UI and UX |
 | M13 | Version control, CI/CD and project documentation |
-| M14 | The application itself as course material, with optional extension tasks |
+| M14 | Tanoda as a second case study: code references, casebook of real problems and decisions, bug replays, a separate practice copy, feature tasks ([ADR 0007](adr/0007-tanoda-as-case-study.md)) |
 | M15 | Interface for a future AI tutor (not activated) |
 
 ## Constraints
@@ -80,3 +80,7 @@ company training are new content packs.
   requires the complete curriculum to be finished and verified.
 - Learning starts with v0.3, while development continues.
 - Milestone gates require only the features that exist by that milestone.
+- Tanoda teaches itself as a second case study, alongside the agent project.
+  The examples are linked from each topic. Real problems, failed attempts
+  and fixes become debugging exercises. A separate copy of Tanoda is
+  available for experiments, and the learning instance keeps working.

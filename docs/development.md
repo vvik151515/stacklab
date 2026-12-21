@@ -32,6 +32,21 @@ devnotes = "private/dev"                # HANDOVER.md, shown by `tanoda status`
 - Raise `tanoda.FEATURE_LEVEL` only when a milestone's features work end to
   end.
 
+## Casebook
+
+Record every real problem, failed attempt and significant decision when it
+happens. A record has the following fields:
+
+- symptom and exact output;
+- hypotheses;
+- what did not work;
+- root cause;
+- fix commit and regression test;
+- who or what caught it;
+- related topics.
+
+Raw records are kept in the private zone. Curated records go in pack T.
+
 ## Branches and pull requests
 
 - `main` changes only through pull requests. GitHub's branch protection is
@@ -51,6 +66,8 @@ devnotes = "private/dev"                # HANDOVER.md, shown by `tanoda status`
   planned later`.
 - Add a body only when the reason is not obvious, and keep it to one to three
   lines.
+- A `fix:` commit includes a regression test that fails without the fix, so
+  every bug can be replayed as an exercise ([ADR 0007](adr/0007-tanoda-as-case-study.md)).
 - No AI attribution trailers or session links. The `commit-msg` hook rejects
   them.
 - Commit as the work progresses. A mistake is fixed with a new commit or a

@@ -28,6 +28,7 @@ designed, with its milestone in the [roadmap](roadmap.md).
 | Code runner and tracer | `engine/tanoda/runner/` | planned (v0.3) |
 | Assessment, spaced repetition | `engine/tanoda/assess/` | planned (v0.3) |
 | Web UI (React, TypeScript, Vite, CodeMirror) | `web/` | planned (v0.2) |
+| Practice copies (`tanoda lab`) | `engine/tanoda/lab/` | planned (v0.3) |
 
 ## Principles
 
@@ -73,6 +74,29 @@ It then computes each chapter's state per dimension:
 
 A QA result counts only while its `content_hash` matches the chapter's
 current content.
+
+## Tanoda as a case study (M14)
+
+See [ADR 0007](adr/0007-tanoda-as-case-study.md).
+
+- **`code-ref` directive.** Ties a passage to a file, commit and symbol, plus
+  a content hash. When the code changes, the chapter becomes `stale`.
+- **Casebook.** One record per real problem or decision, with the exact
+  output, failed attempts, fix commit and regression test. Raw records stay
+  in the private zone. Curated records go in `content/packs/T/cases/`.
+- **`tanoda lab`.**
+  - `lab create <name> [--at <ref>]` makes a local clone under
+    `userdata/labs/<name>/`. Push is disabled. The clone has its own virtual
+    environment, data folder and port.
+  - `lab check <task>` runs the task's acceptance tests. `lab reset`,
+    `lab diff` and `lab remove` manage the copy.
+  - The learning instance runs from a release tag and is not affected.
+- **Bug replay.**
+  - The copy is set to the parent of a `fix:` commit, so its regression
+    test fails.
+  - The learner works from the symptom, with hypotheses tracked by the
+    troubleshooting engine (M07) and hints drawn from the casebook.
+  - The real fix is the reference solution.
 
 ## Code runner (planned, v0.3 and v0.5)
 

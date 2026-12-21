@@ -4,6 +4,7 @@
 #   never edited here. Only `human_review` is set by hand, by the owner.
 # - A gate requires a dimension only from its `required_from` milestone on.
 # - `target` may be reordered; the v1.0 gate requires every chapter.
+# - `cases` lists case-study chapters (packs U, T) that illustrate a chapter (ADR 0007).
 # - Removing a chapter needs the owner's approval and a CHANGELOG entry.
 schema: 1
 
@@ -26,8 +27,8 @@ packs:
   A: {hu: "AI alapok", en: "AI foundations", visibility: public}
   O: {hu: "Üzemeltetés és platform", en: "Operations and platform", visibility: public}
   E: {hu: "Mérnöki gyakorlat", en: "Engineering practice", visibility: public}
-  U: {hu: "Agent case study", en: "Agent case study", visibility: private, public_twin: "MiniAgent"}
-  T: {hu: "A Tanoda mint tananyag", en: "Tanoda as course material", visibility: public}
+  U: {hu: "Agent case study", en: "Agent case study", visibility: private, public_twin: "MiniAgent", case_study: true}
+  T: {hu: "A Tanoda mint esettanulmány", en: "Tanoda as a case study", visibility: public, case_study: true}
   I: {hu: "Interjú és karrier", en: "Interview and career", visibility: mixed}
 
 chapters:
@@ -40,12 +41,12 @@ chapters:
   - {id: P6, pack: P, target: v0.4, hu: "JSON, YAML, CSV", en: "JSON, YAML, CSV", prerequisites: [P5], competencies: [python]}
   - {id: P7, pack: P, target: v0.5, hu: "Reguláris kifejezések", en: "Regular expressions", prerequisites: [P4], competencies: [python]}
   - {id: P8, pack: P, target: v0.5, hu: "Kivételek és hibakezelés", en: "Exceptions and error handling", prerequisites: [P3], competencies: [python, debugging]}
-  - {id: P9, pack: P, target: v0.5, hu: "Modulok, csomagok, venv, függőségek", en: "Modules, packages, venv, dependencies", prerequisites: [P3], competencies: [python]}
+  - {id: P9, pack: P, target: v0.5, hu: "Modulok, csomagok, venv, függőségek", en: "Modules, packages, venv, dependencies", prerequisites: [P3], competencies: [python], cases: [T1, T12]}
   - {id: P10, pack: P, target: v0.5, hu: "Objektumorientált programozás", en: "Object-oriented programming", prerequisites: [P4, P8], competencies: [python]}
   - {id: P11, pack: P, target: v0.8, hu: "Típusjelölések", en: "Type hints", prerequisites: [P10], competencies: [python]}
-  - {id: P12, pack: P, target: v0.8, hu: "Tesztelés és hibakeresés", en: "Testing and debugging", prerequisites: [P8, P9], competencies: [software-testing, debugging]}
-  - {id: P13, pack: P, target: v0.8, hu: "Adatbázisok: SQL és sqlite3", en: "Databases: SQL and sqlite3", prerequisites: [P6], competencies: [sql-databases, python]}
-  - {id: P14, pack: P, target: v0.8, hu: "HTTP és API-hívások", en: "HTTP and API calls", prerequisites: [P6, P8], competencies: [http-rest, python]}
+  - {id: P12, pack: P, target: v0.8, hu: "Tesztelés és hibakeresés", en: "Testing and debugging", prerequisites: [P8, P9], competencies: [software-testing, debugging], cases: [T8, T15]}
+  - {id: P13, pack: P, target: v0.8, hu: "Adatbázisok: SQL és sqlite3", en: "Databases: SQL and sqlite3", prerequisites: [P6], competencies: [sql-databases, python], cases: [T5, U4]}
+  - {id: P14, pack: P, target: v0.8, hu: "HTTP és API-hívások", en: "HTTP and API calls", prerequisites: [P6, P8], competencies: [http-rest, python], cases: [T2, T4, U2]}
   - {id: P15, pack: P, target: v0.10, hu: "Aszinkron működés (asyncio)", en: "Asynchronous code (asyncio)", prerequisites: [P14], competencies: [python]}
 
   # --- A: AI foundations ------------------------------------------------------
@@ -66,27 +67,27 @@ chapters:
   # --- O: operations and platform --------------------------------------------
   - {id: O1, pack: O, target: v0.9, hu: "Linux, Bash, folyamatok", en: "Linux, Bash, processes", prerequisites: [], competencies: [linux-cli, bash]}
   - {id: O2, pack: O, target: v0.9, hu: "Hálózat: TCP/IP, DNS, portok", en: "Networking: TCP/IP, DNS, ports", prerequisites: [O1], competencies: [networking]}
-  - {id: O3, pack: O, target: v0.9, hu: "HTTP, HTTPS, TLS", en: "HTTP, HTTPS, TLS", prerequisites: [O2], competencies: [networking, http-rest]}
-  - {id: O4, pack: O, target: v0.9, hu: "REST API-k és szolgáltatások", en: "REST APIs and services", prerequisites: [O3, P14], competencies: [http-rest]}
+  - {id: O3, pack: O, target: v0.9, hu: "HTTP, HTTPS, TLS", en: "HTTP, HTTPS, TLS", prerequisites: [O2], competencies: [networking, http-rest], cases: [T4, U2]}
+  - {id: O4, pack: O, target: v0.9, hu: "REST API-k és szolgáltatások", en: "REST APIs and services", prerequisites: [O3, P14], competencies: [http-rest], cases: [T2, U2]}
   - {id: O5, pack: O, target: v0.9, hu: "Naplózás, monitoring, megfigyelhetőség", en: "Logging, monitoring, observability", prerequisites: [O1], competencies: [observability]}
-  - {id: O6, pack: O, target: v0.9, hu: "Jogosultságok", en: "Permissions", prerequisites: [O1], competencies: [linux-cli]}
-  - {id: O7, pack: O, target: v0.9, hu: "Git és GitHub", en: "Git and GitHub", prerequisites: [], competencies: [git-github]}
-  - {id: O8, pack: O, target: v0.9, hu: "Docker", en: "Docker", prerequisites: [O1, O2], competencies: [docker]}
-  - {id: O9, pack: O, target: v0.11, hu: "CI/CD", en: "CI/CD", prerequisites: [O7, O8], competencies: [ci-cd]}
+  - {id: O6, pack: O, target: v0.9, hu: "Jogosultságok", en: "Permissions", prerequisites: [O1], competencies: [linux-cli], cases: [T12]}
+  - {id: O7, pack: O, target: v0.9, hu: "Git és GitHub", en: "Git and GitHub", prerequisites: [], competencies: [git-github], cases: [T11]}
+  - {id: O8, pack: O, target: v0.9, hu: "Docker", en: "Docker", prerequisites: [O1, O2], competencies: [docker], cases: [T6, T10]}
+  - {id: O9, pack: O, target: v0.11, hu: "CI/CD", en: "CI/CD", prerequisites: [O7, O8], competencies: [ci-cd], cases: [T9, T13]}
   - {id: O10, pack: O, target: v0.11, hu: "Kubernetes", en: "Kubernetes", prerequisites: [O8], competencies: [kubernetes]}
   - {id: O11, pack: O, target: v0.11, hu: "Terraform és IaC", en: "Terraform and IaC", prerequisites: [O8], competencies: [terraform-iac]}
   - {id: O12, pack: O, target: v0.11, hu: "Felhő és GCP", en: "Cloud and GCP", prerequisites: [O4, O8], competencies: [cloud-basics, gcp]}
   - {id: O13, pack: O, target: v1.0, hu: "AI Gateway és modellkiszolgálás", en: "AI gateway and model serving", prerequisites: [O4, A5], competencies: [ai-gateway, llm-inference]}
   - {id: O14, pack: O, target: v1.0, hu: "Skálázás", en: "Scaling", prerequisites: [O10, O13], competencies: [system-design, kubernetes]}
-  - {id: O15, pack: O, target: v1.0, hu: "FinOps", en: "FinOps", prerequisites: [O12, O13], competencies: [finops]}
+  - {id: O15, pack: O, target: v1.0, hu: "FinOps", en: "FinOps", prerequisites: [O12, O13], competencies: [finops], cases: [T13]}
 
   # --- E: engineering practice ------------------------------------------------
-  - {id: E1, pack: E, target: v0.8, hu: "Hibakeresési módszertan", en: "Troubleshooting method", prerequisites: [P8], competencies: [debugging]}
-  - {id: E2, pack: E, target: v0.8, hu: "AI által generált kód felülvizsgálata", en: "Reviewing AI-generated code", prerequisites: [P8, P12], competencies: [code-review, software-testing]}
-  - {id: E3, pack: E, target: v1.0, hu: "Tesztstratégia és regresszió", en: "Test strategy and regression", prerequisites: [P12], competencies: [software-testing]}
+  - {id: E1, pack: E, target: v0.8, hu: "Hibakeresési módszertan", en: "Troubleshooting method", prerequisites: [P8], competencies: [debugging], cases: [T15]}
+  - {id: E2, pack: E, target: v0.8, hu: "AI által generált kód felülvizsgálata", en: "Reviewing AI-generated code", prerequisites: [P8, P12], competencies: [code-review, software-testing], cases: [T14]}
+  - {id: E3, pack: E, target: v1.0, hu: "Tesztstratégia és regresszió", en: "Test strategy and regression", prerequisites: [P12], competencies: [software-testing], cases: [T8]}
   - {id: E4, pack: E, target: v1.0, hu: "Mérés és kísérlettervezés", en: "Measurement and experiment design", prerequisites: [P6], competencies: [model-evaluation]}
   - {id: E5, pack: E, target: v0.10, hu: "Rendszertervezés és kompromisszumok", en: "System design and trade-offs", prerequisites: [O4, O8], competencies: [system-design]}
-  - {id: E6, pack: E, target: v0.10, hu: "Dokumentáció, ADR, workshop", en: "Documentation, ADRs, workshops", prerequisites: [], competencies: [documentation-workshops, english-technical]}
+  - {id: E6, pack: E, target: v0.10, hu: "Dokumentáció, ADR, workshop", en: "Documentation, ADRs, workshops", prerequisites: [], competencies: [documentation-workshops, english-technical], cases: [T14]}
 
   # --- U: Agent case study (private pack; public twin uses the MiniAgent) -------
   - {id: U1, pack: U, target: v0.3, hu: "A nyelvi modell és a megbízható program", en: "The language model and the reliable program", prerequisites: [P1, P2], competencies: [llm-fundamentals, llm-inference, python]}
@@ -100,16 +101,21 @@ chapters:
   - {id: U9, pack: U, target: v1.0, hu: "Rendszertervezés, felhő és Kubernetes", en: "System design, cloud and Kubernetes", prerequisites: [U8, O10, O12], competencies: [system-design, kubernetes, cloud-basics]}
 
   # --- T: Tanoda itself as course material ------------------------------------
-  - {id: T1, pack: T, target: v0.11, hu: "A Tanoda architektúrája", en: "Tanoda architecture", prerequisites: [P9], competencies: [system-design]}
-  - {id: T2, pack: T, target: v0.11, hu: "Backend és REST", en: "Backend and REST", prerequisites: [T1, P14], competencies: [http-rest, python]}
-  - {id: T3, pack: T, target: v0.11, hu: "Frontend", en: "Frontend", prerequisites: [T1], competencies: [http-rest]}
-  - {id: T4, pack: T, target: v0.11, hu: "A frontend és a backend kommunikációja", en: "Frontend-backend communication", prerequisites: [T2, T3], competencies: [http-rest]}
-  - {id: T5, pack: T, target: v0.11, hu: "Adatbázis és migrációk", en: "Database and migrations", prerequisites: [T1, P13], competencies: [sql-databases]}
-  - {id: T6, pack: T, target: v0.11, hu: "Kódfuttató és elkülönítés", en: "Code runner and isolation", prerequisites: [T1, O8], competencies: [docker, linux-cli]}
-  - {id: T7, pack: T, target: v0.11, hu: "Automatikus ellenőrzés", en: "Automatic checking", prerequisites: [T6, P12], competencies: [software-testing]}
-  - {id: T8, pack: T, target: v0.11, hu: "Tesztelés", en: "Testing", prerequisites: [P12], competencies: [software-testing]}
+  - {id: T1, pack: T, target: v0.5, hu: "A Tanoda architektúrája", en: "Tanoda architecture", prerequisites: [P9], competencies: [system-design]}
+  - {id: T2, pack: T, target: v0.8, hu: "Backend és REST", en: "Backend and REST", prerequisites: [T1, P14], competencies: [http-rest, python]}
+  - {id: T3, pack: T, target: v0.8, hu: "Frontend", en: "Frontend", prerequisites: [T1], competencies: [http-rest]}
+  - {id: T4, pack: T, target: v0.8, hu: "A frontend és a backend kommunikációja", en: "Frontend-backend communication", prerequisites: [T2, T3], competencies: [http-rest]}
+  - {id: T5, pack: T, target: v0.8, hu: "Adatbázis és migrációk", en: "Database and migrations", prerequisites: [T1, P13], competencies: [sql-databases]}
+  - {id: T6, pack: T, target: v0.9, hu: "Kódfuttató és elkülönítés", en: "Code runner and isolation", prerequisites: [T1, O8], competencies: [docker, linux-cli]}
+  - {id: T7, pack: T, target: v0.9, hu: "Automatikus ellenőrzés", en: "Automatic checking", prerequisites: [T6, P12], competencies: [software-testing]}
+  - {id: T8, pack: T, target: v0.8, hu: "Tesztelés", en: "Testing", prerequisites: [P12], competencies: [software-testing]}
   - {id: T9, pack: T, target: v0.11, hu: "GitHub Actions", en: "GitHub Actions", prerequisites: [O9], competencies: [ci-cd, git-github]}
   - {id: T10, pack: T, target: v0.11, hu: "Konténerizálás és felhős üzemeltetés", en: "Containerization and cloud hosting", prerequisites: [O8, O12], competencies: [docker, cloud-basics]}
+  - {id: T11, pack: T, target: v0.9, hu: "Git-előzmények, hookok és pull requestek a Tanodában", en: "Git history, hooks and pull requests in Tanoda", prerequisites: [O7, T1], competencies: [git-github]}
+  - {id: T12, pack: T, target: v0.9, hu: "Függőségek és alkalmazásbiztonság", en: "Dependencies and application security", prerequisites: [P9, O7, T1], competencies: [app-security]}
+  - {id: T13, pack: T, target: v0.11, hu: "Erőforrás és költség: takarékos CI és helyi kapu", en: "Resources and cost: economical CI and the local gate", prerequisites: [T9], competencies: [finops, ci-cd]}
+  - {id: T14, pack: T, target: v0.8, hu: "Fejlesztés AI-asszisztenssel: bizonyíték és felülvizsgálat", en: "Building with an AI assistant: evidence and review", prerequisites: [E2, T1], competencies: [code-review]}
+  - {id: T15, pack: T, target: v0.8, hu: "Hibakeresés a Tanodában: hiba-visszajátszások", en: "Debugging Tanoda: bug replays", prerequisites: [E1, P12, T1], competencies: [debugging]}
 
   # --- I: interview and career ------------------------------------------------
   - {id: I1, pack: I, target: v0.10, hu: "Technikai kérdésbank (HU/EN)", en: "Technical question bank (HU/EN)", prerequisites: [], competencies: [english-technical]}

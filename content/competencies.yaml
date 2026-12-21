@@ -27,6 +27,7 @@ competencies:
   hardware-sizing: {hu: "Hardver és modellméretezés", en: "Hardware and model sizing"}
   finops: {hu: "FinOps", en: "FinOps"}
   system-design: {hu: "Rendszertervezés", en: "System design"}
+  app-security: {hu: "Alkalmazásbiztonság és függőségkezelés", en: "Application security and dependency management"}
   code-review: {hu: "Kódfelülvizsgálat (AI-kód is)", en: "Code review, including AI-generated code"}
   documentation-workshops: {hu: "Dokumentáció és workshopok", en: "Documentation and workshops"}
   english-technical: {hu: "Műszaki angol", en: "Technical English"}

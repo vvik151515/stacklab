@@ -1,0 +1,203 @@
+"""Content format: parser, AST, validator, code references, loader."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from tanoda import registry
+from tanoda.core import coderef, loader
+from tanoda.core.parse import parse_attrs, parse_chapter
+from tanoda.core.validate import Context, validate_chapter
+
+REPO = Path(__file__).resolve().parents[1]
+
+GOOD = """---
+id: P1
+title: Értékek, típusok, operátorok
+title_en: Values, types, operators
+---
+# Értékek
+
+A [[változó|változók]] neve egy értékre mutat.
+
+:::claim id=c-int
+Az `int` tetszőleges pontosságú.
+:::
+
+:::exercise id=gy1
+Írj programot.
+:::
+
+```python
+x = 2 ** 100
+print(x)
+```
+
+```python runnable=false
+for i in ...
+```
+"""
+
+
+def _chapter(tmp_path: Path, text: str, claims: str | None = "claims:\n  - id: c-int\n") -> Path:
+    pack = tmp_path / "P"
+    d = pack / "P1"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "chapter.md").write_text(text, encoding="utf-8")
+    if claims is not None:
+        (d / "claims.yaml").write_text(claims, encoding="utf-8")
+    (pack / "glossary.yaml").write_text("terms:\n  változó: {hu: változó, en: variable}\n", encoding="utf-8")
+    return d
+
+
+def _problems(tmp_path: Path, text: str, **kw: object) -> list[str]:
+    d = _chapter(tmp_path, text, **kw)  # type: ignore[arg-type]
+    parsed = parse_chapter((d / "chapter.md").read_text(encoding="utf-8"))
+    return [str(p) for p in validate_chapter(parsed, "P1", d, Context(repo_root=REPO))]
+
+
+# --- parser ---------------------------------------------------------------
+
+
+def test_ast_shape() -> None:
+    parsed = parse_chapter(GOOD)
+    assert parsed.meta["id"] == "P1"
+    types = [n.type for n in parsed.body.walk()]
+    assert {"heading", "paragraph", "term", "directive", "code", "inline_code"} <= set(types)
+    term = next(n for n in parsed.body.walk() if n.type == "term")
+    assert term.attrs == {"term": "változó"} and term.text == "változók"
+    claim = next(n for n in parsed.body.walk() if n.type == "directive")
+    assert claim.attrs["name"] == "claim" and claim.attrs["params"] == {"id": "c-int"}
+    assert claim.line == 10
+    out = parsed.to_dict()
+    assert out["body"]["type"] == "document"
+
+
+def test_parse_attrs_quotes_and_errors() -> None:
+    assert parse_attrs('viz id=v1 title="Két szó"') == ("viz", {"id": "v1", "title": "Két szó"}, None)
+    assert parse_attrs("viz id")[2] == "attribute 'id' is not key=value"
+    assert parse_attrs('viz title="open')[2] is not None
+
+
+def test_crlf_input_is_normalised() -> None:
+    assert parse_chapter(GOOD.replace("\n", "\r\n")).to_dict() == parse_chapter(GOOD).to_dict()
+
+
+# --- validator --------------------------------------------------------------
+
+
+def test_good_chapter_is_clean(tmp_path: Path) -> None:
+    assert _problems(tmp_path, GOOD) == []
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        (("title_en: Values, types, operators\n", ""), "front matter needs a non-empty 'title_en'"),
+        (("id: P1\n", "id: P2\n"), "front matter id 'P2' does not match folder 'P1'"),
+        ((":::exercise id=gy1", ":::exercise"), ":::exercise needs id="),
+        ((":::exercise id=gy1", ":::exercise id=c-int"), "duplicate id 'c-int'"),
+        ((":::exercise id=gy1", ":::quiz id=q1"), "unknown directive :::quiz"),
+        (("[[változó|változók]]", "[[típus]]"), "unknown glossary term [[típus]]"),
+        (("x = 2 ** 100", "x = = 2"), "python example does not compile"),
+        (("Írj programot.", "TODO: feladat"), "placeholder text: 'TODO'"),
+        (("Írj programot.", "<b>kiemelt</b>"), "raw HTML is not allowed"),
+        (("Írj programot.", "![ábra](kep.png)"), "image target not found: kep.png"),
+        ((":::claim id=c-int", ":::claim id=c-other"), "claim 'c-other' is not in claims.yaml"),
+    ],
+)
+def test_validator_rejects(tmp_path: Path, change: tuple[str, str], expected: str) -> None:
+    text = GOOD.replace(*change)
+    assert text != GOOD
+    assert any(expected in p for p in _problems(tmp_path, text)), _problems(tmp_path / "again", text)
+
+
+def test_unclosed_directive(tmp_path: Path) -> None:
+    text = GOOD.replace("Írj programot.\n:::\n", "Írj programot.\n")
+    assert any(":::exercise is not closed" in p for p in _problems(tmp_path, text))
+
+
+def test_claim_without_claims_file(tmp_path: Path) -> None:
+    probs = _problems(tmp_path, GOOD, claims=None)
+    assert any("no claims.yaml" in p for p in probs)
+
+
+def test_unused_claim_is_a_warning(tmp_path: Path) -> None:
+    probs = _problems(tmp_path, GOOD, claims="claims:\n  - id: c-int\n  - id: c-spare\n")
+    assert probs == ["warning: P1: claims.yaml entry 'c-spare' is not used in the chapter"]
+
+
+def test_case_reference(tmp_path: Path) -> None:
+    casebook = tmp_path / "cases"
+    casebook.mkdir()
+    (casebook / "C009-rewrite.md").write_text("x\n", encoding="utf-8")
+    d = _chapter(tmp_path, GOOD + "\n:::case id=C009\n:::\n\n:::case id=C010\n:::\n\n:::case id=9\n:::\n")
+    parsed = parse_chapter((d / "chapter.md").read_text(encoding="utf-8"))
+    probs = [str(p) for p in validate_chapter(parsed, "P1", d, Context(REPO, casebook))]
+    assert any("case C010 not found" in p for p in probs)
+    assert any("case id '9' must look like C001" in p for p in probs)
+    assert not any("C009" in p for p in probs)
+
+
+# --- code references ----------------------------------------------------------
+
+
+def test_code_ref_pinned_fresh_and_stale(tmp_path: Path) -> None:
+    src = tmp_path / "mod.py"
+    src.write_text(
+        "import x\n\n\n@dec\ndef f():\n    return 1\n\n\nclass Box:\n    def m(self):\n        pass\n", encoding="utf-8"
+    )
+    snip = coderef.resolve(tmp_path, "mod.py", symbol="f")
+    assert (snip.start, snip.end) == (4, 6)  # decorator included
+    assert coderef.resolve(tmp_path, "mod.py", symbol="Box.m").start == 10
+    assert coderef.resolve(tmp_path, "mod.py", lines="1-1").text == "import x\n"
+
+    def check(pin: str) -> list[str]:
+        text = GOOD + f"\n:::code-ref path=mod.py symbol=f sha256={pin}\n:::\n"
+        d = _chapter(tmp_path / pin[:8], text)
+        parsed = parse_chapter((d / "chapter.md").read_text(encoding="utf-8"))
+        return [str(p) for p in validate_chapter(parsed, "P1", d, Context(tmp_path))]
+
+    assert check(snip.sha256) == []
+    src.write_text(src.read_text(encoding="utf-8").replace("return 1", "return 2"), encoding="utf-8")
+    assert any("stale code-ref mod.py" in p for p in check(snip.sha256))
+    assert any("needs sha256=" in p for p in check("deadbeef"))
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [
+        ({"path": "missing.py", "symbol": "f"}, "file not found"),
+        ({"path": "../x.py", "symbol": "f"}, "repository-relative"),
+        ({"path": "mod.py"}, "exactly one of"),
+        ({"path": "mod.py", "symbol": "nope"}, "not found"),
+        ({"path": "mod.py", "lines": "3-1"}, "outside"),
+        ({"path": "mod.py", "lines": "a-b"}, "must look like"),
+        ({"path": "notes.txt", "symbol": "f"}, "Python files only"),
+    ],
+)
+def test_code_ref_errors(tmp_path: Path, kwargs: dict[str, str], message: str) -> None:
+    (tmp_path / "mod.py").write_text("def f():\n    return 1\n", encoding="utf-8")
+    (tmp_path / "notes.txt").write_text("hi\n", encoding="utf-8")
+    with pytest.raises(coderef.CodeRefError, match=message):
+        coderef.resolve(tmp_path, **kwargs)
+
+
+def test_code_ref_on_this_repository() -> None:
+    snip = coderef.resolve(REPO, "engine/tanoda/registry.py", symbol="_find_cycle")
+    assert snip.text.startswith("def _find_cycle(")
+
+
+# --- loader -------------------------------------------------------------------
+
+
+def test_loader_finds_registered_and_stray_folders(tmp_path: Path) -> None:
+    reg = registry.load(REPO / "content")
+    (tmp_path / "P" / "P1").mkdir(parents=True)
+    (tmp_path / "P" / "P99").mkdir()
+    (tmp_path / "P" / "assets").mkdir()
+    roots = {"P": tmp_path / "P"}
+    assert [s.chapter.id for s in loader.find_chapters(reg, roots)] == ["P1"]
+    assert [d.name for d in loader.unregistered_folders(reg, roots)] == ["P99"]

@@ -1,0 +1,217 @@
+"""Validate parsed chapters against the content contract (docs/content-format.md)."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from tanoda.core import coderef
+from tanoda.core.loader import ChapterSource
+from tanoda.core.parse import DIRECTIVES, Node, ParsedChapter, parse_chapter
+
+CASE_ID_RE = re.compile(r"^C\d{3}$")
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+STUB_RE = re.compile(r"\b(TODO|TBD|FIXME)\b|lorem ipsum", re.I)
+REQUIRED_META = ("id", "title", "title_en")
+
+
+@dataclass
+class ContentProblem:
+    severity: str  # "error" | "warning"
+    chapter: str
+    line: int | None
+    message: str
+
+    def __str__(self) -> str:
+        where = f"{self.chapter}:{self.line}" if self.line else self.chapter
+        return f"{self.severity}: {where}: {self.message}"
+
+
+@dataclass
+class Context:
+    repo_root: Path
+    casebook: Path | None = None  # folder with curated case records (C001-*.md)
+
+
+def validate_source(src: ChapterSource, ctx: Context) -> list[ContentProblem]:
+    cid = src.chapter.id
+    if not src.file.is_file():
+        return [ContentProblem("error", cid, None, "chapter folder has no chapter.md")]
+    parsed = parse_chapter(src.file.read_text(encoding="utf-8"))
+    return validate_chapter(parsed, cid, src.dir, ctx)
+
+
+def validate_chapter(parsed: ParsedChapter, cid: str, chapter_dir: Path, ctx: Context) -> list[ContentProblem]:
+    problems: list[ContentProblem] = []
+
+    def add(sev: str, line: int | None, msg: str) -> None:
+        problems.append(ContentProblem(sev, cid, line, msg))
+
+    _check_meta(parsed, cid, add)
+    nodes = parsed.body.walk()
+    if not any(n.type == "heading" for n in nodes) or not any(n.type == "text" and n.text for n in nodes):
+        add("error", None, "chapter has no heading or no text")
+
+    claims = _load_claims(chapter_dir, add)
+    glossary = _load_glossary(chapter_dir.parent)
+    seen_ids: dict[str, int | None] = {}
+    used_claims: set[str] = set()
+    glossary_warned = False
+    line: int | None = None
+    for n in nodes:
+        line = n.line or line  # inline nodes inherit the enclosing block's line
+        if n.type == "raw_html":
+            add("error", line, "raw HTML is not allowed; use Markdown or a directive")
+        elif n.type == "text" and n.text and STUB_RE.search(n.text):
+            add("error", line, f"placeholder text: {STUB_RE.search(n.text).group(0)!r}")  # type: ignore[union-attr]
+        elif n.type == "directive":
+            _check_directive(n, ctx, chapter_dir, claims, seen_ids, used_claims, add)
+        elif n.type == "code":
+            _check_code(n, add)
+        elif n.type == "term":
+            term = n.attrs["term"]
+            if glossary is None:
+                if not glossary_warned:
+                    add("warning", line, "pack has no glossary.yaml; [[terms]] are not checked")
+                    glossary_warned = True
+            elif term not in glossary:
+                add("error", line, f"unknown glossary term [[{term}]]")
+        elif n.type in ("image", "link"):
+            _check_local_target(n, chapter_dir, line, add)
+    for unused in sorted(set(claims or {}) - used_claims):
+        add("warning", None, f"claims.yaml entry {unused!r} is not used in the chapter")
+    return problems
+
+
+def _check_meta(parsed: ParsedChapter, cid: str, add: Any) -> None:
+    if parsed.meta_error:
+        add("error", 1, parsed.meta_error)
+        return
+    for key in REQUIRED_META:
+        value = parsed.meta.get(key)
+        if not isinstance(value, str) or not value.strip():
+            add("error", 1, f"front matter needs a non-empty {key!r}")
+    if parsed.meta.get("id") not in (None, cid):
+        add("error", 1, f"front matter id {parsed.meta.get('id')!r} does not match folder {cid!r}")
+
+
+def _check_directive(
+    n: Node,
+    ctx: Context,
+    chapter_dir: Path,
+    claims: dict[str, Any] | None,
+    seen_ids: dict[str, int | None],
+    used_claims: set[str],
+    add: Any,
+) -> None:
+    name, params, line = n.attrs["name"], n.attrs["params"], n.line
+    if n.attrs.get("error"):
+        add("error", line, f":::{name}: {n.attrs['error']}")
+        return
+    if n.attrs.get("unclosed"):
+        add("error", line, f":::{name} is not closed with :::")
+    if name not in DIRECTIVES:
+        add("error", line, f"unknown directive :::{name}")
+        return
+    if name == "code-ref":
+        _check_code_ref(params, ctx, line, add)
+        return
+    did = params.get("id")
+    if not did:
+        add("error", line, f":::{name} needs id=")
+        return
+    if name == "case":
+        _check_case(did, ctx, line, add)
+        return
+    if did in seen_ids:
+        add("error", line, f"duplicate id {did!r} (first used on line {seen_ids[did]})")
+    seen_ids[did] = line
+    if name == "claim":
+        used_claims.add(did)
+        if claims is None:
+            add("error", line, f"claim {did!r} used, but the chapter has no claims.yaml")
+        elif did not in claims:
+            add("error", line, f"claim {did!r} is not in claims.yaml")
+
+
+def _check_code_ref(params: dict[str, str], ctx: Context, line: int | None, add: Any) -> None:
+    repo = params.get("repo", "tanoda")
+    if repo != "tanoda":
+        add("warning", line, f"code-ref into repo {repo!r} is not checked yet")
+        return
+    path = params.get("path")
+    if not path:
+        add("error", line, ":::code-ref needs path=")
+        return
+    try:
+        snip = coderef.resolve(ctx.repo_root, path, params.get("symbol"), params.get("lines"))
+    except coderef.CodeRefError as exc:
+        add("error", line, f"code-ref: {exc}")
+        return
+    pinned = params.get("sha256")
+    if not pinned or not SHA256_RE.match(pinned):
+        add("error", line, f"code-ref {path} needs sha256= (current: {snip.sha256})")
+    elif pinned != snip.sha256:
+        add("warning", line, f"stale code-ref {path}: the code changed since the chapter was written")
+
+
+def _check_case(case_id: str, ctx: Context, line: int | None, add: Any) -> None:
+    if not CASE_ID_RE.match(case_id):
+        add("error", line, f"case id {case_id!r} must look like C001")
+    elif ctx.casebook is None or not ctx.casebook.is_dir():
+        add("warning", line, f"case {case_id} not checked: no casebook folder")
+    elif not any(ctx.casebook.glob(f"{case_id}-*.md")):
+        add("error", line, f"case {case_id} not found in the casebook")
+
+
+def _check_code(n: Node, add: Any) -> None:
+    if n.attrs.get("error"):
+        add("error", n.line, f"code fence: {n.attrs['error']}")
+        return
+    if n.attrs["lang"] != "python" or n.attrs["params"].get("runnable") == "false":
+        return
+    try:
+        compile(n.text or "", "<chapter>", "exec")
+    except SyntaxError as exc:
+        where = (n.line or 0) + (exc.lineno or 0)
+        add("error", where, f"python example does not compile: {exc.msg} (mark it runnable=false if intended)")
+
+
+def _check_local_target(n: Node, chapter_dir: Path, line: int | None, add: Any) -> None:
+    target = n.attrs.get("href") if n.type == "link" else n.attrs.get("src")
+    if not target or re.match(r"^[a-z][a-z0-9+.-]*:|^#", target):
+        return
+    path = target.split("#", 1)[0]
+    if path and not (chapter_dir / path).exists():
+        add("error", line, f"{n.type} target not found: {path}")
+
+
+def _load_claims(chapter_dir: Path, add: Any) -> dict[str, Any] | None:
+    f = chapter_dir / "claims.yaml"
+    if not f.is_file():
+        return None
+    data = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
+    items = data.get("claims", []) if isinstance(data, dict) else None
+    if not isinstance(items, list):
+        add("error", None, "claims.yaml needs a top-level 'claims' list")
+        return {}
+    out: dict[str, Any] = {}
+    for item in items:
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+            add("error", None, "every claims.yaml entry needs an id")
+            continue
+        out[item["id"]] = item
+    return out
+
+
+def _load_glossary(pack_dir: Path) -> set[str] | None:
+    f = pack_dir / "glossary.yaml"
+    if not f.is_file():
+        return None
+    data = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
+    terms = data.get("terms", {}) if isinstance(data, dict) else {}
+    return set(terms) if isinstance(terms, dict) else set()

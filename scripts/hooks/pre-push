@@ -28,8 +28,8 @@ while read -r local_ref local_sha remote_ref remote_sha; do
        && git cat-file -e "$remote_sha^{commit}" 2>/dev/null \
        && [ "$(git rev-parse "$local_sha^{tree}")" = "$(git rev-parse "$remote_sha^{tree}")" ] \
        && [ "$(git rev-list --count "$local_sha")" = "$(git rev-list --count "$remote_sha")" ]; then
-      # Message-only rewrite: same final tree and same number of commits as the remote.
-      echo "pre-push: approved message-only history rewrite of main (TANODA_HISTORY_REWRITE=1)."
+      # Approved rewrite of older commits: same final tree and same number of commits as the remote.
+      echo "pre-push: approved history rewrite of main, final tree unchanged (TANODA_HISTORY_REWRITE=1)."
       echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) history-rewrite main $remote_sha -> $local_sha" >> "$LOG"
     else
       echo "pre-push: direct pushes to main are blocked. Push a branch and open a pull request." >&2

@@ -76,7 +76,7 @@ def test_rewrite_that_changes_content_is_blocked(work: Path) -> None:
 def test_message_only_rewrite_passes_the_main_rule(work: Path) -> None:
     _git(work, "commit", "-q", "--amend", "-m", "first, reworded")
     out = _git(work, "push", "--force", "origin", "main", env={"TANODA_HISTORY_REWRITE": "1"})
-    assert "approved message-only history rewrite" in out.stdout + out.stderr
+    assert "approved history rewrite of main" in out.stdout + out.stderr
     # It still has to pass the visibility check, which cannot succeed here.
     assert out.returncode != 0
     assert "visibility could not be verified" in out.stderr

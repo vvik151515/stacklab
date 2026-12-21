@@ -129,3 +129,6 @@ checks ([ADR 0009](adr/0009-chapter-standard.md)).
   understanding. They are built in, so they work offline.
 - Claims are checked again whenever content changes, not only when it is
   first written.
+- An offline reference shelf of freely licensed sources, faded worked
+  examples, and item analysis of questions
+  ([ADR 0011](adr/0011-adaptive-learning.md)).

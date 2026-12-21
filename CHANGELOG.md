@@ -6,8 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ## [Unreleased]
 
 ### Added
-- ADR 0010: Tanoda is a general-purpose, anonymous system that runs without any AI model. The AI tutor is removed from the plan.
-- ADR 0011: comprehension measurement from v0.3, and adaptive learning with classical algorithms (M15).
+- ADR 0010: Tanoda is a general-purpose system with anonymous content that runs without any AI model. The maintainer's own identity is not hidden. The AI tutor is removed from the plan.
+- ADR 0011: comprehension measurement from v0.3, and adaptive learning with classical algorithms (M15). It also covers an offline reference shelf, faded worked examples and item analysis.
 - New packs: computing foundations (F1–F7), web frontend (W1–W4), security and reliability (S1–S5) and capstone projects (X1–X5). The registry now has 99 chapters.
 - Local privacy rules can be scoped to the current tree.
 

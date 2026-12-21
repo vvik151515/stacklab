@@ -18,8 +18,8 @@ the start.
 | **v0.1 Foundations** | repository, guards and hooks, local gate, reference CI workflow, curriculum registry, CLI; content format, AST and validator; pack loader; no-stub gate | released (v0.1.0) |
 | **v0.2 Vertical slice I** | chapter standard 1; reader basics (M01) with interactive figures; verification core (M11): running examples, evidence checks, QA status; design system and four key screens (M12); Word export; chapter U1 rewritten to the standard and verified | in progress |
 | **v0.3 First learning release** | code lab core (M02): editor, local runner, checker, graded hints, step forward and back; assessment core (M09) with per-section comprehension measurement, pre- and post-tests; chapters U1, P1, P2 complete; a stable learning channel that updates only from release tags; backup and restore of learner data; `tanoda lab` practice copies | planned |
-| v0.4 | M01 and M12 complete: notes, search, changelog, PDF, slides, content map, focus mode, accessibility; foundations F1–F3, F7 | planned |
-| v0.5 | M02 and M03 complete: container runner, all exercise types, visualizations; M15 spaced reviews and learning path; F6 | planned |
+| v0.4 | M01 and M12 complete: notes, search, changelog, PDF, slides, content map, focus mode, accessibility; offline reference shelf; foundations F1–F3, F7 | planned |
+| v0.5 | M02 and M03 complete: container runner, all exercise types, visualizations; M15 spaced reviews, learning path, faded worked examples and item analysis; F6 | planned |
 | v0.6 | M04 agent lab and the public MiniAgent; chapters U2, U3; F4, F5 | planned |
 | v0.7 | M05 AI lab with recorded data and simulations; chapters A1–A6 (after F4, F5 in v0.6) | planned |
 | v0.8 | M07 troubleshooting scenarios, M08 code review; web frontend W1–W4; capstone X1 | planned |

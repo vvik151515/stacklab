@@ -24,8 +24,8 @@ from pathlib import Path
 from typing import Any
 
 API_ROOT = "https://api.github.com"
-# The repository's identity is local data: it names an account, so it is not
-# committed (ADR 0010). `.tanoda/repo.example.json` shows the format.
+# The repository's identity is local configuration and is not committed
+# (ADR 0010). `.tanoda/repo.example.json` shows the format.
 CONFIG_RELPATH = Path(".tanoda") / "local" / "repo.json"
 
 

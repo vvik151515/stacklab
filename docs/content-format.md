@@ -123,8 +123,26 @@ for item in ...:
 ````
 
 - Python blocks must compile, unless marked `runnable=false`.
-- Running the examples and comparing their output belongs to the
-  verification pipeline (M11, v0.2).
+- `expect=error` marks an example that must fail, for example to show an
+  error message.
+- An `output` block holds the expected output of one example:
+
+  ````
+  ```python id=ex2 level=1
+  print(2**100)
+  ```
+
+  ```output for=ex2
+  1267650600228229401496703205376
+  ```
+  ````
+
+  For normal examples it is compared with stdout. For `expect=error` it is
+  compared with the last line of stderr, which is the exception. Trailing
+  spaces and blank lines at the ends do not count.
+- `tanoda qa run <chapter>` runs every runnable block in a fresh, isolated
+  interpreter (`python -I`), in an empty temporary folder, with a minimal
+  environment and a timeout.
 
 ### Placeholders
 

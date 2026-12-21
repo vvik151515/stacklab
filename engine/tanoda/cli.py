@@ -62,6 +62,28 @@ def cmd_registry(args: argparse.Namespace) -> int:
     return 2
 
 
+def cmd_qa(args: argparse.Namespace) -> int:
+    from tanoda.core import loader
+    from tanoda.qa import runner
+
+    root = _repo_root()
+    reg = registry.load(root / "content")
+    if args.chapter not in {c.id for c in reg.chapters}:
+        print(f"qa: unknown chapter {args.chapter}")
+        return 2
+    found = [s for s in loader.find_chapters(reg, load_config(root).pack_roots) if s.chapter.id == args.chapter]
+    if not found:
+        print(f"qa: chapter {args.chapter} has no folder yet")
+        return 2
+    src = found[0]
+    result = runner.verify(src.chapter, src.dir, reg, root, args.timeout)
+    for line in runner.format_report(result):
+        print(line)
+    if not args.no_write:
+        print(f"qa: wrote {runner.write(result, src.dir)}")
+    return 0 if result.ok else 1
+
+
 def cmd_content(args: argparse.Namespace) -> int:
     from tanoda.core import coderef, loader, parse, validate
 
@@ -167,6 +189,14 @@ def main(argv: list[str] | None = None) -> int:
     p_ct.add_argument("--symbol", help="ref: Python symbol, dotted for methods")
     p_ct.add_argument("--lines", help="ref: line range such as 10-24")
     p_ct.set_defaults(func=cmd_content)
+
+    p_qa = sub.add_parser("qa", help="verify a chapter: run its examples, check evidence, record qa/status.json")
+    qa_sub = p_qa.add_subparsers(dest="action", required=True)
+    p_qa_run = qa_sub.add_parser("run", help="verify one chapter")
+    p_qa_run.add_argument("chapter")
+    p_qa_run.add_argument("--timeout", type=float, default=10.0, help="seconds per example")
+    p_qa_run.add_argument("--no-write", action="store_true", help="report only; do not write qa/status.json")
+    p_qa.set_defaults(func=cmd_qa)
 
     sub.add_parser("no-stub", help="fail if engine code contains placeholders")
 

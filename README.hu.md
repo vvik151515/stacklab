@@ -15,6 +15,7 @@ Ami ma működik:
 - `tanoda registry`: ellenőrzi a tananyag-nyilvántartást (99 tervezett fejezet), kiszámolja a fejezetenkénti készültséget, és vizsgálja a mérföldkő-kapukat.
 - `tanoda privacy-scan` és `tanoda repo-check`: ezek az őrök tartják távol a privát anyagot a repótól, és csak akkor engedik a pusht, ha a GitHub-repó bizonyíthatóan privát.
 - `tanoda content`: a fejezeteket JSON AST-vé alakítja, és a [tartalomformátum](docs/content-format.md) szerint ellenőrzi. A kódhivatkozások elavultnak jelölődnek, ha a hivatkozott kód megváltozik.
+- `tanoda qa run <fejezet>`: elkülönítve lefuttatja a fejezet példáit, ellenőrzi a várt kimenetüket és az állítások bizonyítékait, és dimenziónként rögzíti az eredményt.
 - `tanoda no-stub`: hibát jelez, ha a motor kódjában helyőrző maradt.
 - Git hookok és egy helyi minőségi kapu. A GitHub Actions ki van kapcsolva ([ADR 0008](docs/adr/0008-local-gate-only.md)), ezért minden ellenőrzés helyben fut.
 

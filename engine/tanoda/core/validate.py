@@ -9,9 +9,10 @@ from typing import Any
 
 import yaml
 
-from tanoda.core import coderef
+from tanoda import registry
+from tanoda.core import coderef, standard
 from tanoda.core.loader import ChapterSource
-from tanoda.core.parse import DIRECTIVES, Node, ParsedChapter, parse_chapter
+from tanoda.core.parse import DIRECTIVES, NEEDS_FOR, NO_ID, Node, ParsedChapter, parse_chapter
 
 CASE_ID_RE = re.compile(r"^C\d{3}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -35,6 +36,7 @@ class ContentProblem:
 class Context:
     repo_root: Path
     casebook: Path | None = None  # folder with curated case records (C001-*.md)
+    registry: registry.Registry | None = None
 
 
 def validate_source(src: ChapterSource, ctx: Context) -> list[ContentProblem]:
@@ -42,10 +44,12 @@ def validate_source(src: ChapterSource, ctx: Context) -> list[ContentProblem]:
     if not src.file.is_file():
         return [ContentProblem("error", cid, None, "chapter folder has no chapter.md")]
     parsed = parse_chapter(src.file.read_text(encoding="utf-8"))
-    return validate_chapter(parsed, cid, src.dir, ctx)
+    return validate_chapter(parsed, cid, src.dir, ctx, src.chapter)
 
 
-def validate_chapter(parsed: ParsedChapter, cid: str, chapter_dir: Path, ctx: Context) -> list[ContentProblem]:
+def validate_chapter(
+    parsed: ParsedChapter, cid: str, chapter_dir: Path, ctx: Context, chapter: registry.Chapter | None = None
+) -> list[ContentProblem]:
     problems: list[ContentProblem] = []
 
     def add(sev: str, line: int | None, msg: str) -> None:
@@ -84,7 +88,39 @@ def validate_chapter(parsed: ParsedChapter, cid: str, chapter_dir: Path, ctx: Co
             _check_local_target(n, chapter_dir, line, add)
     for unused in sorted(set(claims or {}) - used_claims):
         add("warning", None, f"claims.yaml entry {unused!r} is not used in the chapter")
+    _check_standard(parsed, chapter, chapter_dir, ctx, glossary, claims, add)
     return problems
+
+
+def _check_standard(
+    parsed: ParsedChapter,
+    chapter: registry.Chapter | None,
+    chapter_dir: Path,
+    ctx: Context,
+    glossary: dict[str, Any] | None,
+    claims: dict[str, Any] | None,
+    add: Any,
+) -> None:
+    level = parsed.meta.get("standard")
+    if level is None:
+        return
+    if level != 1:
+        add("error", 1, f"unknown chapter standard {level!r}; only 1 exists")
+        return
+    status = parsed.meta.get("status", "draft")
+    if status not in ("draft", "complete"):
+        add("error", 1, "status must be draft or complete")
+        return
+    if chapter is None or ctx.registry is None:
+        add("warning", None, "chapter standard not checked: no registry entry")
+        return
+    rep = standard.check(parsed, chapter, ctx.registry, chapter_dir, glossary, claims)
+    for dim, reason in sorted(rep.exempt.items()):
+        add("warning", None, f"standard: {dim} exempt: {reason}")
+    severity = "error" if status == "complete" else "warning"
+    for dim, reasons in rep.unmet().items():
+        for r in reasons:
+            add(severity, None, f"standard [{dim}]: {r}")
 
 
 def _check_meta(parsed: ParsedChapter, cid: str, add: Any) -> None:
@@ -119,6 +155,10 @@ def _check_directive(
         return
     if name == "code-ref":
         _check_code_ref(params, ctx, line, add)
+        return
+    if name in NEEDS_FOR and not params.get("for"):
+        add("error", line, f":::{name} needs for=")
+    if name in NO_ID:
         return
     did = params.get("id")
     if not did:
@@ -208,10 +248,10 @@ def _load_claims(chapter_dir: Path, add: Any) -> dict[str, Any] | None:
     return out
 
 
-def _load_glossary(pack_dir: Path) -> set[str] | None:
+def _load_glossary(pack_dir: Path) -> dict[str, Any] | None:
     f = pack_dir / "glossary.yaml"
     if not f.is_file():
         return None
     data = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
     terms = data.get("terms", {}) if isinstance(data, dict) else {}
-    return set(terms) if isinstance(terms, dict) else set()
+    return terms if isinstance(terms, dict) else {}

@@ -1,0 +1,9 @@
+terms:
+  változó:
+    hu: változó
+    en: variable
+    definition: Név, amely egy értékre hivatkozik; az értékadás köti a névhez.
+  típus:
+    hu: típus
+    en: type
+    definition: Az érték fajtája, amely meghatározza, milyen műveletek végezhetők rajta.

@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-21
+
+v0.1 Foundations.
+
 ### Added
 - Curriculum registry with 73 planned units and 12 completion dimensions.
   Completion is computed, and milestone gates require only the features that

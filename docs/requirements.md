@@ -68,6 +68,37 @@ company training are new content packs.
 - **Docker.** Docker may be used, but every core learning function also works
   without it.
 
+## Chapter content
+
+Every unit is a fully written, self-contained chapter. The Word edition of
+chapter 1 is a starting point, not the result. Each topic has:
+
+- textbook-level theory from the basics;
+- the prerequisites, taught where they are needed;
+- terms in Hungarian and English, explained in plain language;
+- figures and flow charts, with interactive animations where they help;
+- graded, runnable code examples, explained line by line;
+- programming and debugging exercises to do alone;
+- real sysadmin and enterprise examples;
+- analysis of the agent project's and Tanoda's own solutions;
+- alternatives, with their advantages and drawbacks;
+- typical errors and misconceptions;
+- self-check questions, practice and exam tasks, with detailed solutions;
+- projects that build on earlier chapters.
+
+Technical claims are checked against official documentation, standards,
+reliable literature or reproducible experiments. Runnable examples are
+checked by actually running them.
+
+Length follows what a beginner needs to understand and apply the topic.
+There is no page limit in either direction.
+
+The material must be learnable without any AI assistant. At the end, the
+learner can design, build, test, operate and extend similar systems.
+
+[Chapter standard 1](chapter-standard.md) turns these requirements into
+checks ([ADR 0009](adr/0009-chapter-standard.md)).
+
 ## Added during review
 
 - Repository visibility is checked with an authenticated API request. A 404

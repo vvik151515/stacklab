@@ -75,6 +75,14 @@ Markdown body
 | `case` | `id` like `C001` | the record exists in `content/packs/T/cases/` | |
 | `code-ref` | `path`, `symbol` or `lines`, `sha256` | file and target exist, hash matches | other repositories (`repo=`) |
 
+The [chapter standard](chapter-standard.md) adds these directives:
+
+- `prereq`, `figure`, `explain`, `hint`, `solution`;
+- `practice`, `alternatives`, `misconception`;
+- `check`, `exam`, `project`, `summary`.
+
+`explain`, `hint` and `solution` take `for=` instead of `id=`.
+
 Unknown directive names, attributes that are not `key=value`, and blocks
 without a closing `:::` are errors. Ids are unique within a chapter.
 

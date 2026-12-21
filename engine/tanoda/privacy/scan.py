@@ -1,0 +1,284 @@
+"""Publish guard: keep private material out of the repository.
+
+The scanner runs as a pre-commit hook (staged content), as a pre-push hook
+(every blob and commit message in the history being published) and in CI.
+It is deliberately standard-library only, so hooks work without the
+virtual environment.
+
+Rules come from two places:
+
+* generic rules in this module, which are safe to publish and run everywhere,
+  including CI;
+* optional local rules from a JSON file *outside* the repository (default
+  ``<repo>/../private/privacy.local.json`` or ``$TANODA_PRIVACY_LOCAL``). That
+  file holds patterns that are themselves private, such as distinctive
+  identifiers of a private code base. It only runs locally.
+
+A finding can be suppressed for a single line with an inline marker
+``privacy-scan: allow <rule-id> -- <reason>``. Every suppression is reported,
+so reviewers can see it.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+
+MAX_FILE_BYTES = 5 * 1024 * 1024
+
+# Top-level entries that may exist in the repository. Anything else is a finding:
+# it usually means something was copied in by mistake.
+ALLOWED_TOP_LEVEL = frozenset(
+    {
+        ".gitignore",
+        ".gitattributes",
+        ".python-version",
+        ".nvmrc",
+        ".github",
+        ".tanoda",
+        "CHANGELOG.md",
+        "CLAUDE.md",
+        "README.md",
+        "README.hu.md",
+        "pyproject.toml",
+        "uv.lock",
+        "content",
+        "docker",
+        "docs",
+        "engine",
+        "miniagent",
+        "scripts",
+        "tests",
+        "web",
+    }
+)
+
+FORBIDDEN_SUFFIXES = (".sqlite", ".sqlite3", ".db", ".db-journal", ".pem", ".key", ".p12", ".pfx")
+FORBIDDEN_NAMES = frozenset({"calls.jsonl", ".env", "config.local.toml", "id_rsa", "id_ed25519"})
+
+ALLOWED_EMAIL_PATTERNS = (
+    re.compile(r"^[0-9]+\+[A-Za-z0-9-]+(?:\[bot\])?@users\.noreply\.github\.com$", re.I),
+    re.compile(r"^noreply@github\.com$", re.I),  # web merges, GitHub-made commits
+    re.compile(r"^git@github\.com$", re.I),  # SSH remote URL, not a mailbox
+    re.compile(r"^noreply@anthropic\.com$", re.I),
+    re.compile(r"^[^@]+@example\.(com|org|net)$", re.I),
+    re.compile(r"^[^@]+@[^@]+\.example$", re.I),
+)
+
+ALLOW_MARKER = re.compile(r"privacy-scan:\s*allow\s+([a-z0-9-]+)\s+--\s+\S")
+
+
+@dataclass(frozen=True)
+class Rule:
+    rule_id: str
+    pattern: re.Pattern[str]
+    description: str
+
+
+GENERIC_RULES: tuple[Rule, ...] = (
+    Rule(
+        "abs-windows-path",
+        re.compile(r"(?<![A-Za-z0-9])[A-Za-z]:[\\/][^\s\"'<>|]*"),
+        "absolute Windows path (leaks local layout; use repo-relative paths or <PLACEHOLDER>)",
+    ),
+    Rule(
+        "abs-user-home",
+        re.compile(r"(?:/home/|/Users/)[A-Za-z0-9._-]+/"),
+        "absolute home-directory path",
+    ),
+    Rule("github-token", re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})"), "GitHub token"),
+    Rule("aws-access-key", re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "AWS access key id"),
+    Rule("openai-style-key", re.compile(r"\bsk-(?:ant-)?[A-Za-z0-9_-]{20,}"), "API secret key"),
+    Rule("private-key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"), "private key material"),
+    Rule(
+        "generic-secret-assignment",
+        re.compile(r"(?i)\b(?:api[_-]?key|secret|token|passw(?:or)?d)\b\s*[:=]\s*['\"][^'\"\s]{12,}['\"]"),
+        "hard-coded secret value",
+    ),
+    Rule(
+        "raw-model-call",
+        re.compile(r"\"body_sha256\"\s*:.*\"messages\"\s*:|\"messages\"\s*:.*\"body_sha256\"\s*:"),
+        "raw model-call record (prompt/response log)",
+    ),
+)
+
+EMAIL_RE = re.compile(r"(?<![A-Za-z0-9._%+\[\]-])[A-Za-z0-9._%+\[\]-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+@dataclass(frozen=True)
+class Finding:
+    location: str  # e.g. "path:line", "commit <sha> message", "path (file)"
+    rule_id: str
+    message: str
+    suppressed: bool = False
+
+
+def load_local_rules(repo_root: Path) -> list[Rule]:
+    env = os.environ.get("TANODA_PRIVACY_LOCAL")
+    path = Path(env) if env else repo_root.parent / "private" / "privacy.local.json"
+    if not path.is_file():
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    rules = []
+    for item in data.get("rules", []):
+        rules.append(Rule(f"local:{item['id']}", re.compile(item["pattern"]), item.get("description", "local rule")))
+    return rules
+
+
+def _email_allowed(addr: str) -> bool:
+    return any(p.match(addr) for p in ALLOWED_EMAIL_PATTERNS)
+
+
+def scan_text(text: str, where: str, rules: Iterable[Rule]) -> Iterator[Finding]:
+    rules = tuple(rules)
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        allowed_ids = set(ALLOW_MARKER.findall(line))
+        loc = f"{where}:{lineno}"
+        for rule in rules:
+            m = rule.pattern.search(line)
+            if m:
+                yield Finding(
+                    loc, rule.rule_id, f"{rule.description}: {_excerpt(m.group(0))}", rule.rule_id in allowed_ids
+                )
+        for m in EMAIL_RE.finditer(line):
+            if not _email_allowed(m.group(0)):
+                yield Finding(
+                    loc, "email-address", f"e-mail address: {_excerpt(m.group(0))}", "email-address" in allowed_ids
+                )
+
+
+def _excerpt(s: str, limit: int = 60) -> str:
+    # Never echo a full secret back into logs.
+    s = s.strip()
+    if len(s) > 12:
+        return s[:8] + "…" + f"({len(s)} chars)"
+    return s[:limit]
+
+
+def scan_path_name(rel: str) -> Iterator[Finding]:
+    p = PurePosixPath(rel)
+    top = p.parts[0] if p.parts else rel
+    if top not in ALLOWED_TOP_LEVEL:
+        yield Finding(f"{rel} (file)", "top-level-not-allowed", f"top-level entry {top!r} is not on the allow-list")
+    name = p.name.lower()
+    if name in FORBIDDEN_NAMES or name.endswith(FORBIDDEN_SUFFIXES):
+        yield Finding(f"{rel} (file)", "forbidden-file", f"file type/name {p.name!r} must not be committed")
+
+
+def scan_blob(rel: str, data: bytes, rules: Iterable[Rule]) -> Iterator[Finding]:
+    yield from scan_path_name(rel)
+    if len(data) > MAX_FILE_BYTES:
+        yield Finding(f"{rel} (file)", "file-too-large", f"{len(data)} bytes > {MAX_FILE_BYTES}")
+        return
+    if b"\x00" in data[:8192]:
+        if data.startswith(b"SQLite format 3"):
+            yield Finding(f"{rel} (file)", "forbidden-file", "SQLite database content")
+        return  # other binary files: name/size rules only
+    yield from scan_text(data.decode("utf-8", errors="replace"), rel, rules)
+
+
+# --- git integration -----------------------------------------------------------
+
+
+def _git(repo_root: Path, *args: str, input_bytes: bytes | None = None) -> bytes:
+    proc = subprocess.run(["git", *args], cwd=repo_root, input=input_bytes, capture_output=True, check=False)
+    if proc.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} failed: {proc.stderr.decode(errors='replace').strip()}")
+    return proc.stdout
+
+
+def staged_entries(repo_root: Path) -> Iterator[tuple[str, bytes]]:
+    names = _git(repo_root, "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z").split(b"\x00")
+    for raw in names:
+        if raw:
+            rel = raw.decode()
+            yield rel, _git(repo_root, "show", f":{rel}")
+
+
+def tracked_entries(repo_root: Path) -> Iterator[tuple[str, bytes]]:
+    for raw in _git(repo_root, "ls-files", "-z").split(b"\x00"):
+        if raw:
+            rel = raw.decode()
+            path = repo_root / rel
+            if path.is_file():
+                yield rel, path.read_bytes()
+
+
+def history_entries(repo_root: Path, rev_range: str = "--all") -> Iterator[tuple[str, bytes]]:
+    """Every blob reachable in the given commits, plus every commit message."""
+    try:
+        objects = _git(repo_root, "rev-list", "--objects", rev_range).decode().splitlines()
+    except RuntimeError:
+        return  # no commits yet
+    seen: set[str] = set()
+    for line in objects:
+        sha, _, path = line.partition(" ")
+        if not path or sha in seen:
+            continue
+        kind = _git(repo_root, "cat-file", "-t", sha).strip()
+        if kind != b"blob":
+            continue
+        seen.add(sha)
+        yield path, _git(repo_root, "cat-file", "blob", sha)
+    for commit in _git(repo_root, "rev-list", rev_range).decode().split():
+        msg = _git(repo_root, "log", "-1", "--format=%an <%ae>%n%cn <%ce>%n%B", commit)
+        yield f"commit {commit[:10]} message/author", msg
+
+
+def scan_entries(entries: Iterable[tuple[str, bytes]], rules: list[Rule]) -> list[Finding]:
+    findings: list[Finding] = []
+    for rel, data in entries:
+        if rel.startswith("commit "):
+            findings.extend(scan_text(data.decode("utf-8", errors="replace"), rel, rules))
+        else:
+            findings.extend(scan_blob(rel, data, rules))
+    return findings
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Scan for private material before it is published.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--staged", action="store_true", help="scan staged content (pre-commit)")
+    mode.add_argument("--history", action="store_true", help="scan every blob and commit message (pre-push, audit)")
+    parser.add_argument("--range", default="--all", help="revision range for --history (default: all refs)")
+    parser.add_argument("--repo-root", type=Path, default=Path.cwd())
+    parser.add_argument("--no-local-rules", action="store_true")
+    args = parser.parse_args(argv)
+
+    root = args.repo_root.resolve()
+    rules = list(GENERIC_RULES) + ([] if args.no_local_rules else load_local_rules(root))
+    if args.staged:
+        entries: Iterable[tuple[str, bytes]] = staged_entries(root)
+        label = "staged"
+    elif args.history:
+        entries = history_entries(root, args.range)
+        label = f"history {args.range}"
+    else:
+        entries = tracked_entries(root)
+        label = "tracked files"
+
+    findings = scan_entries(entries, rules)
+    blocking = [f for f in findings if not f.suppressed]
+    suppressed = [f for f in findings if f.suppressed]
+    local_count = sum(1 for r in rules if r.rule_id.startswith("local:"))
+    print(
+        f"privacy-scan ({label}; {len(rules)} rules, {local_count} local): "
+        f"{len(blocking)} finding(s), {len(suppressed)} suppressed"
+    )
+    for f in suppressed:
+        print(f"  [suppressed] {f.location}: {f.rule_id}")
+    for f in blocking:
+        print(f"  {f.location}: [{f.rule_id}] {f.message}")
+    return 1 if blocking else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

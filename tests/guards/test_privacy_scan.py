@@ -1,0 +1,155 @@
+"""Planted private material must be caught; ordinary content must pass.
+
+Forbidden strings are assembled at runtime so this test file does not trip
+the scanner itself.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from tanoda.privacy import scan
+
+DRIVE = "Z" + ":" + "\\"
+AT = "@"
+
+
+def ids(findings: list[scan.Finding]) -> set[str]:
+    return {f.rule_id for f in findings if not f.suppressed}
+
+
+def scan_one(text: str, rel: str = "docs/x.md") -> set[str]:
+    return ids(list(scan.scan_blob(rel, text.encode(), scan.GENERIC_RULES)))
+
+
+@pytest.mark.parametrize(
+    ("text", "rule"),
+    [
+        (f"see {DRIVE}secret{chr(92)}notes.txt", "abs-windows-path"),
+        ("path " + "Z" + ":/data/x", "abs-windows-path"),
+        ("/home/" + "alice/.ssh", "abs-user-home"),
+        ("token ghp_" + "a" * 36, "github-token"),
+        ("github_pat_" + "B" * 40, "github-token"),
+        ("AKIA" + "ABCDEFGHIJKLMNOP", "aws-access-key"),
+        ("key sk-" + "x" * 30, "openai-style-key"),
+        ("-----BEGIN " + "RSA PRIVATE KEY-----", "private-key"),
+        ("api_key = '" + "q" * 20 + "'", "generic-secret-assignment"),
+        ('{"body_' + 'sha256": "ab", "messages": []}', "raw-model-call"),
+        ("contact jane.doe" + AT + "gmail.com", "email-address"),
+    ],
+)
+def test_planted_material_is_detected(text: str, rule: str) -> None:
+    assert rule in scan_one(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "A plain sentence with https://docs.python.org/3/ and a ratio 3:1.",
+        "Commit as 123+someone" + AT + "users.noreply.github.com",
+        "Co-Authored-By: Claude <noreply" + AT + "anthropic.com>",
+        "GitHub <noreply" + AT + "github.com> merged the pull request",
+        "dependabot <49699333+dependabot[bot]" + AT + "users.noreply.github.com>",
+        "user" + AT + "example.com is a documentation address",
+        "Relative path content/registry.yaml and engine/tanoda/cli.py",
+        "Time 12:30 and a dict {'a': 1}",
+    ],
+)
+def test_ordinary_content_passes(text: str) -> None:
+    assert scan_one(text) == set()
+
+
+def test_inline_suppression_is_reported_but_not_blocking() -> None:
+    line = f"example {DRIVE}x  privacy-scan: allow abs-windows-path -- documented example"
+    findings = list(scan.scan_text(line, "docs/a.md", scan.GENERIC_RULES))
+    assert findings and all(f.suppressed for f in findings)
+
+
+def test_suppression_needs_a_reason() -> None:
+    line = f"example {DRIVE}x  privacy-scan: allow abs-windows-path"
+    assert "abs-windows-path" in ids(list(scan.scan_text(line, "docs/a.md", scan.GENERIC_RULES)))
+
+
+@pytest.mark.parametrize(
+    ("rel", "rule"),
+    [
+        ("docs/agent.sqlite", "forbidden-file"),
+        ("tests/data/calls.jsonl", "forbidden-file"),
+        ("engine/.env", "forbidden-file"),
+        ("random_dir/file.txt", "top-level-not-allowed"),
+        ("private/notes.md", "top-level-not-allowed"),
+        ("userdata/progress.md", "top-level-not-allowed"),
+    ],
+)
+def test_forbidden_paths(rel: str, rule: str) -> None:
+    assert rule in ids(list(scan.scan_path_name(rel)))
+
+
+def test_sqlite_content_detected_even_with_innocent_name() -> None:
+    data = b"SQLite format 3\x00" + b"\x00" * 100
+    assert "forbidden-file" in ids(list(scan.scan_blob("docs/image.png", data, scan.GENERIC_RULES)))
+
+
+def test_large_file_detected() -> None:
+    data = b"a" * (scan.MAX_FILE_BYTES + 1)
+    assert "file-too-large" in ids(list(scan.scan_blob("docs/big.txt", data, scan.GENERIC_RULES)))
+
+
+def test_local_rules_loaded_from_outside_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    local = tmp_path / "privacy.local.json"
+    local.write_text(json.dumps({"rules": [{"id": "codename", "pattern": "ProjectZebra"}]}), encoding="utf-8")
+    monkeypatch.setenv("TANODA_PRIVACY_LOCAL", str(local))
+    rules = scan.load_local_rules(tmp_path / "repo")
+    found = ids(list(scan.scan_text("uses ProjectZebra internals", "docs/a.md", rules)))
+    assert found == {"local:codename"}
+
+
+def _git(repo: Path, *args: str) -> None:
+    subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    r = tmp_path / "r"
+    r.mkdir()
+    _git(r, "init", "-q", "-b", "main")
+    _git(r, "config", "user.name", "Test")
+    _git(r, "config", "user.email", "1+test" + AT + "users.noreply.github.com")
+    _git(r, "config", "commit.gpgsign", "false")
+    return r
+
+
+def test_staged_scan_catches_planted_secret(repo: Path) -> None:
+    (repo / "docs").mkdir()
+    (repo / "docs" / "a.md").write_text("ok\ntoken ghp_" + "z" * 36 + "\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    findings = scan.scan_entries(scan.staged_entries(repo), list(scan.GENERIC_RULES))
+    assert "github-token" in ids(findings)
+
+
+def test_history_scan_finds_material_removed_later(repo: Path) -> None:
+    (repo / "docs").mkdir()
+    f = repo / "docs" / "a.md"
+    f.write_text(f"oops {DRIVE}leak\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "add")
+    f.write_text("clean\n", encoding="utf-8")
+    _git(repo, "commit", "-q", "-am", "clean")
+    assert ids(scan.scan_entries(scan.tracked_entries(repo), list(scan.GENERIC_RULES))) == set()
+    assert "abs-windows-path" in ids(scan.scan_entries(scan.history_entries(repo), list(scan.GENERIC_RULES)))
+
+
+def test_history_scan_checks_commit_messages_and_authors(repo: Path) -> None:
+    (repo / "docs").mkdir()
+    (repo / "docs" / "a.md").write_text("clean\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "mention someone" + AT + "gmail.com")
+    assert "email-address" in ids(scan.scan_entries(scan.history_entries(repo), list(scan.GENERIC_RULES)))
+
+
+def test_history_scan_on_empty_repo_is_clean(repo: Path) -> None:
+    assert scan.scan_entries(scan.history_entries(repo), list(scan.GENERIC_RULES)) == []

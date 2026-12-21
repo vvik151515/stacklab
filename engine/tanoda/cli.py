@@ -61,6 +61,21 @@ def cmd_registry(args: argparse.Namespace) -> int:
     return 2
 
 
+NEXT_STEP_MARKER = "## Következő lépés"
+
+
+def next_step(devnotes: Path | None) -> str:
+    """The next step from the private handover notes, if configured."""
+    handover = devnotes / "HANDOVER.md" if devnotes else None
+    if handover is None or not handover.is_file():
+        return "next step: see docs/roadmap.md (no local handover notes configured)"
+    text = handover.read_text(encoding="utf-8")
+    if NEXT_STEP_MARKER not in text:
+        return f"next step: {handover.name} has no '{NEXT_STEP_MARKER}' section"
+    section = text.split(NEXT_STEP_MARKER, 1)[1].split("\n## ", 1)[0].strip()
+    return f"Következő lépés ({handover.name}):\n{section}"
+
+
 def cmd_status(_: argparse.Namespace) -> int:
     root = _repo_root()
 
@@ -74,17 +89,12 @@ def cmd_status(_: argparse.Namespace) -> int:
     dirty = git("status", "--porcelain")
     print(f"working tree: {'clean' if not dirty else str(len(dirty.splitlines())) + ' change(s)'}")
 
-    status_md = root / "docs" / "dev" / "STATUS.md"
-    if status_md.is_file():
-        text = status_md.read_text(encoding="utf-8")
-        marker = "## Következő lépés"
-        if marker in text:
-            section = text.split(marker, 1)[1].split("\n## ", 1)[0].strip()
-            print("\nKövetkező lépés (docs/dev/STATUS.md):")
-            print(section)
+    cfg = load_config(root)
+    print()
+    print(next_step(cfg.devnotes))
 
     reg = registry.load(root / "content")
-    statuses = registry.compute(reg, load_config(root).pack_roots)
+    statuses = registry.compute(reg, cfg.pack_roots)
     done = sum(1 for s in statuses for v in s.states.values() if v is registry.State.DONE)
     avail = sum(1 for s in statuses for v in s.states.values() if v is not registry.State.NOT_AVAILABLE)
     print(f"\ncurriculum: {len(statuses)} chapters; {done}/{avail} available chapter-dimensions done")

@@ -246,3 +246,13 @@ def test_private_pack_outside_repo_is_used(tmp_path: Path, monkeypatch: pytest.M
     loaded = load_config(repo)
     assert loaded.pack_roots["U"] == (tmp_path / "private" / "U").resolve()
     assert loaded.userdata == (tmp_path / "userdata").resolve()
+
+
+def test_devnotes_inside_repo_is_rejected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    repo = tmp_path / "repo"
+    (repo / "content").mkdir(parents=True)
+    cfg = tmp_path / "config.local.toml"
+    cfg.write_text('[paths]\ndevnotes = "repo/docs/dev"\n', encoding="utf-8")
+    monkeypatch.setenv("TANODA_CONFIG", str(cfg))
+    with pytest.raises(ValueError, match="devnotes"):
+        load_config(repo)

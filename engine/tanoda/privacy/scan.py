@@ -43,7 +43,6 @@ ALLOWED_TOP_LEVEL = frozenset(
         ".github",
         ".tanoda",
         "CHANGELOG.md",
-        "CLAUDE.md",
         "README.md",
         "README.hu.md",
         "pyproject.toml",

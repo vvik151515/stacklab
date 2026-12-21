@@ -216,3 +216,22 @@ def test_commit_msg_hook_blocks_attribution(repo: Path) -> None:
     assert bad.returncode != 0
     ok = subprocess.run(["git", "commit", "-q", "-m", "docs: add a"], cwd=repo, capture_output=True, check=False)
     assert ok.returncode == 0, ok.stderr
+
+
+def test_history_scan_ignores_layout_of_removed_files(repo: Path) -> None:
+    (repo / "notes.md").write_text("old top-level file\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "add notes")
+    _git(repo, "rm", "-q", "notes.md")
+    _git(repo, "commit", "-q", "-m", "remove notes")
+    history = scan.scan_entries(scan.history_entries(repo), list(scan.GENERIC_RULES), check_layout=False)
+    assert "top-level-not-allowed" not in ids(history)
+
+
+def test_history_scan_still_finds_forbidden_files(repo: Path) -> None:
+    (repo / "docs").mkdir()
+    (repo / "docs" / "agent.sqlite").write_bytes(b"SQLite format 3\x00")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "oops")
+    history = scan.scan_entries(scan.history_entries(repo), list(scan.GENERIC_RULES), check_layout=False)
+    assert "forbidden-file" in ids(history)

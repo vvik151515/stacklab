@@ -163,18 +163,18 @@ def _excerpt(s: str, limit: int = 60) -> str:
     return s[:limit]
 
 
-def scan_path_name(rel: str) -> Iterator[Finding]:
+def scan_path_name(rel: str, check_layout: bool = True) -> Iterator[Finding]:
     p = PurePosixPath(rel)
     top = p.parts[0] if p.parts else rel
-    if top not in ALLOWED_TOP_LEVEL:
+    if check_layout and top not in ALLOWED_TOP_LEVEL:
         yield Finding(f"{rel} (file)", "top-level-not-allowed", f"top-level entry {top!r} is not on the allow-list")
     name = p.name.lower()
     if name in FORBIDDEN_NAMES or name.endswith(FORBIDDEN_SUFFIXES):
         yield Finding(f"{rel} (file)", "forbidden-file", f"file type/name {p.name!r} must not be committed")
 
 
-def scan_blob(rel: str, data: bytes, rules: Iterable[Rule]) -> Iterator[Finding]:
-    yield from scan_path_name(rel)
+def scan_blob(rel: str, data: bytes, rules: Iterable[Rule], check_layout: bool = True) -> Iterator[Finding]:
+    yield from scan_path_name(rel, check_layout)
     if len(data) > MAX_FILE_BYTES:
         yield Finding(f"{rel} (file)", "file-too-large", f"{len(data)} bytes > {MAX_FILE_BYTES}")
         return
@@ -233,13 +233,15 @@ def history_entries(repo_root: Path, rev_range: str = "--all") -> Iterator[tuple
         yield f"commit {commit[:10]} message/author", msg
 
 
-def scan_entries(entries: Iterable[tuple[str, bytes]], rules: list[Rule]) -> list[Finding]:
+def scan_entries(entries: Iterable[tuple[str, bytes]], rules: list[Rule], check_layout: bool = True) -> list[Finding]:
+    """``check_layout`` applies the top-level allow-list. It describes the current
+    tree, so history scans turn it off: files removed earlier are not findings."""
     findings: list[Finding] = []
     for rel, data in entries:
         if rel.startswith("commit "):  # commit text, not a file: no path rules
             findings.extend(scan_text(data.decode("utf-8", errors="replace"), rel, rules))
         else:
-            findings.extend(scan_blob(rel, data, rules))
+            findings.extend(scan_blob(rel, data, rules, check_layout))
     return findings
 
 
@@ -271,7 +273,7 @@ def main(argv: list[str] | None = None) -> int:
         entries = tracked_entries(root)
         label = "tracked files"
 
-    findings = scan_entries(entries, rules)
+    findings = scan_entries(entries, rules, check_layout=not args.history)
     blocking = [f for f in findings if not f.suppressed]
     suppressed = [f for f in findings if f.suppressed]
     local_count = sum(1 for r in rules if r.rule_id.startswith("local:"))

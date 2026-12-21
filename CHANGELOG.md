@@ -16,10 +16,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
   full history.
 - Git hooks (`pre-commit`, `commit-msg`, `pre-push`), a local quality gate
   and GitHub Actions CI.
-- Requirements, architecture, roadmap, development guide, ADRs 0001–0006.
+- Requirements, architecture, roadmap, development guide, ADRs 0001–0007.
+- Tanoda as a second case study (ADR 0007): T11–T15 (78 units in all), the
+  `app-security` competency, and `cases` links from topic chapters to
+  case-study chapters, which the registry validates.
+- Tests for the pre-push rules on `main`.
 
 ### Changed
 - Bump `actions/checkout` and `actions/setup-python` to v7.
+- Pack T chapters are scheduled next to the topics they illustrate, no longer
+  all at v0.11.
+- Dependabot opens one grouped pull request per ecosystem each month.
 
 ### Fixed
 - The history scan rejected GitHub's own addresses in Dependabot commits.

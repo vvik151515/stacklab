@@ -146,6 +146,33 @@ def cmd_review(args: argparse.Namespace) -> int:
     return 1 if stale else 0
 
 
+def cmd_backup(args: argparse.Namespace) -> int:
+    from tanoda import backup
+
+    root = _repo_root()
+    cfg = load_config(root)
+    db = (cfg.userdata or (root.parent / "userdata")) / "tanoda.sqlite"
+    try:
+        if args.action == "create":
+            b = backup.create(db, "manual")
+            print(f"backup: wrote {backup.folder(db) / b['name']} ({b['counts']})")
+        elif args.action == "list":
+            items = backup.list_backups(db)
+            for b in items:
+                print(f"{b['name']}  {b['size']:>9} B  {b['counts']}")
+            print(f"backup: {len(items)} backup(s) in {backup.folder(db)}")
+        else:
+            if not args.name:
+                print("backup restore: give the backup name (see `tanoda backup list`)")
+                return 2
+            r = backup.restore(db, args.name)
+            print(f"backup: restored {r['restored']} {r['counts']}; the previous state is in {r['before']}")
+    except backup.BackupError as exc:
+        print(f"backup: {exc}")
+        return 1
+    return 0
+
+
 def cmd_serve(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -296,6 +323,11 @@ def main(argv: list[str] | None = None) -> int:
     p_rv.add_argument("--notes")
     p_rv.add_argument("--check", action="store_true", help="with sheet: fail if a REVIEW.md is out of date")
     p_rv.set_defaults(func=cmd_review)
+
+    p_bk = sub.add_parser("backup", help="learner data: back up, list, restore (outside the repository)")
+    p_bk.add_argument("action", choices=["create", "list", "restore"])
+    p_bk.add_argument("name", nargs="?", help="with restore: the backup's file name")
+    p_bk.set_defaults(func=cmd_backup)
 
     p_srv = sub.add_parser("serve", help="start the local web reader on 127.0.0.1")
     p_srv.add_argument("--port", type=int, default=8765)

@@ -102,6 +102,9 @@ A fejezetenkénti készültséget a generált
 - **Lejátszó** lépésenkénti bemutatókhoz.
 - **Világos és sötét téma.**
 - **Parancskereső:** Ctrl+K.
+- **Mentés és visszaállítás:** a tanulói adatokról naponta automatikus
+  mentés készül. Az áttekintő oldalon kézzel is lehet menteni, és egy
+  korábbi állapot visszaállítható; a visszaállítás is visszavonható.
 
 ## Fejlesztés alatt (v0.3)
 
@@ -109,7 +112,6 @@ A fejezetenkénti készültséget a generált
   fejezet elején és végén.
 - **Stabil tanulási csatorna:** a tanuláshoz használt példány csak kiadott
   verzióról frissül.
-- **Mentés és visszaállítás** a tanulói adatokhoz.
 - **`tanoda lab`:** a Tanoda elkülönített másolata kísérletezéshez,
   miközben az eredeti működik.
 

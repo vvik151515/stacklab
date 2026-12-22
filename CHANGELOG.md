@@ -5,6 +5,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+The learning path in smaller steps (ADR 0028). The first ten chapters keep
+their numbers; only their references to later chapters changed.
+
+### Added
+- 186 chapters in 19 stages. Every stage says what the learner can plan, build, check and operate alone at its end, and closes with a project.
+- New kinds of chapters: developer practice, stage projects, operations practice, reading unfamiliar code, the MiniAgent, and five trials without help.
+- A shorter route of five stations, computed from the prerequisites. The overview can show only its chapters.
+
+### Changed
+- 32 large chapters are split; every topic of the first plan stays.
+- A private pack brings its own registry. Its chapters appear as inserts without a number, and the public course is checked without them.
+- Milestones follow the stages. Slides move to v1.0.
+
+### Fixed
+- Form controls follow the theme of the app, not the theme of the system.
+
 ## [0.3.10] - 2026-12-22
 
 The official Python documentation without a connection (ADR 0027). No chapter

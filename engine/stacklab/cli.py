@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import subprocess
 import sys
@@ -40,13 +41,13 @@ def _sources(args: argparse.Namespace) -> int:
     from stacklab.qa import sources
 
     root = _repo_root()
-    reg = registry.load(root / "content")
+    reg = registry.load(root / "content", load_config(root).pack_roots)
     found = {s.chapter.id: s for s in loader.find_chapters(reg, load_config(root).pack_roots)}
     missing = [c for c in args.chapters if c not in found]
     if missing:
         print(f"sources: no chapter folder for {', '.join(missing)}")
         return 2
-    wanted = args.chapters or sorted(found, key=lambda c: (c not in reg.path, reg.number(c) if c in reg.path else 0))
+    wanted = args.chapters or sorted(found, key=reg.path.index)
     quotes = {c: sources.cited(load_claims(found[c].dir, lambda *a: None) or {}) for c in wanted}
     rows = sources.check([q for c in wanted for q in quotes[c]])  # together, so a shared page is read once
     bad = 0
@@ -68,7 +69,8 @@ def _situations(args: argparse.Namespace) -> int:
     from stacklab import challenges, situations
 
     root = _repo_root()
-    roots, reg = load_config(root).pack_roots, registry.load(root / "content")
+    roots = load_config(root).pack_roots
+    reg = registry.load(root / "content", roots)
     bad = 0
     for module in (situations, challenges):
         found = module.problems(reg, roots, root / "content", args.seeds)
@@ -81,29 +83,35 @@ def _situations(args: argparse.Namespace) -> int:
 
 
 def cmd_registry(args: argparse.Namespace) -> int:
-    root = _repo_root()
-    reg = registry.load(root / "content")
     from stacklab.core import syllabus
 
-    problems = registry.validate(reg)
-    problems += [registry.Problem("error", m) for m in syllabus.validate(syllabus.load(root / "content"), reg)]
+    root = _repo_root()
+    cfg = load_config(root)
+    public = registry.load(root / "content")
+    reg = registry.load(root / "content", cfg.pack_roots)
+    problems = []
+    for r in (public, reg):  # the public course must stand on its own (ADR 0028)
+        problems += registry.validate(r)
+        problems += [registry.Problem("error", m) for m in syllabus.validate(syllabus.load(root / "content", r), r)]
+    problems = list({(p.severity, p.message): p for p in problems}.values())
     for p in problems:
         print(f"{p.severity}: {p.message}")
     if any(p.severity == "error" for p in problems):
         print(f"registry: INVALID ({len(problems)} problem(s))")
         return 1
 
-    cfg = load_config(root)
     statuses = registry.compute(reg, cfg.pack_roots)
 
     if args.action == "check":
-        counts = f"{len(reg.chapters)} chapters in {len(reg.stages)} stages, {len(reg.dimensions)} dimensions"
+        counts = f"{len(public.chapters)} chapters in {len(reg.stages)} stages, {len(reg.dimensions)} dimensions"
+        if inserts := len(reg.chapters) - len(public.chapters):
+            counts += f", and {inserts} private insert(s)"
         print(f"registry: OK - {counts} (feature level {FEATURE_LEVEL})")
         return 0
     if args.action == "report":
         out = root / "docs" / "curriculum" / "STATUS.md"
         out.parent.mkdir(parents=True, exist_ok=True)
-        text = registry.render_markdown(reg, statuses)
+        text = registry.render_markdown(public, registry.compute(public, cfg.pack_roots))
         if args.check:
             current = out.read_text(encoding="utf-8") if out.is_file() else ""
             if current != text:
@@ -135,7 +143,7 @@ def cmd_qa(args: argparse.Namespace) -> int:
     from stacklab.qa import runner
 
     root = _repo_root()
-    reg = registry.load(root / "content")
+    reg = registry.load(root / "content", load_config(root).pack_roots)
     if args.chapter not in {c.id for c in reg.chapters}:
         print(f"qa: unknown chapter {args.chapter}")
         return 2
@@ -144,6 +152,8 @@ def cmd_qa(args: argparse.Namespace) -> int:
         print(f"qa: chapter {args.chapter} has no folder yet")
         return 2
     src = found[0]
+    if not src.chapter.insert:
+        reg = registry.load(root / "content")  # a public chapter is verified without the private packs
     result = runner.verify(src.chapter, src.dir, reg, root, args.timeout, load_config(root).repos)
     for line in runner.format_report(result):
         print(line)
@@ -157,9 +167,9 @@ def cmd_review(args: argparse.Namespace) -> int:
     from stacklab.core import loader
 
     root = _repo_root()
-    reg = registry.load(root / "content")
+    reg = registry.load(root / "content", load_config(root).pack_roots)
     sources = {s.chapter.id: s for s in loader.find_chapters(reg, load_config(root).pack_roots)}
-    wanted = args.chapters or sorted(sources, key=lambda c: (c not in reg.path, reg.number(c) if c in reg.path else 0))
+    wanted = args.chapters or sorted(sources, key=reg.path.index)
     missing = [c for c in wanted if c not in sources]
     stale = False
     if missing:
@@ -176,7 +186,7 @@ def cmd_review(args: argparse.Namespace) -> int:
             wanted = [src.chapter.id]
         for cid in wanted:
             src = sources[cid]
-            num = reg.number(cid) if cid in reg.path else None
+            num = reg.number(cid)
             if args.action == "sheet" and args.check:
                 if not review.is_current(src.chapter, src.dir, num):
                     print(f"review: {cid}/REVIEW.md is out of date; run: uv run stacklab review sheet {cid}")
@@ -415,7 +425,7 @@ def cmd_content(args: argparse.Namespace) -> int:
         print(f"path={snip.path} lines={snip.start}-{snip.end} sha256={snip.sha256}")
         return 0
 
-    reg = registry.load(root / "content")
+    reg = registry.load(root / "content", load_config(root).pack_roots)
     sources = loader.find_chapters(reg, load_config(root).pack_roots)
     if args.chapters:
         wanted = set(args.chapters)
@@ -438,12 +448,14 @@ def cmd_content(args: argparse.Namespace) -> int:
         registry=reg,
         repos=load_config(root).repos,
     )
+    # a public chapter is checked without the private packs, so it cannot rely on one (ADR 0028)
+    public = dataclasses.replace(ctx, registry=registry.load(root / "content"))
     problems: list[validate.ContentProblem] = []
     for d in loader.unregistered_folders(reg, load_config(root).pack_roots):
         problems.append(validate.ContentProblem("error", d.name, None, "chapter folder is not in the registry"))
     known = situations.find(load_config(root).pack_roots).values()
     for src in sources:
-        problems.extend(validate.validate_source(src, ctx))
+        problems.extend(validate.validate_source(src, ctx if src.chapter.insert else public))
         parsed = parse.parse_chapter(src.file.read_text(encoding="utf-8"))
         problems.extend(
             validate.ContentProblem("error", src.chapter.id, None, message)
@@ -488,7 +500,7 @@ def cmd_status(_: argparse.Namespace) -> int:
     print()
     print(next_step(cfg.devnotes))
 
-    reg = registry.load(root / "content")
+    reg = registry.load(root / "content", cfg.pack_roots)
     statuses = registry.compute(reg, cfg.pack_roots)
     done = sum(1 for s in statuses for v in s.states.values() if v is registry.State.DONE)
     avail = sum(1 for s in statuses for v in s.states.values() if v is not registry.State.NOT_AVAILABLE)

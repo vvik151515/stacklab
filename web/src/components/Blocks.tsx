@@ -1,6 +1,7 @@
 import { type ReactNode, useId, useState } from "react";
+import { theChapter } from "../labels";
 import { api } from "../api";
-import { article, isAttached, params, slug, textOf, useChapter } from "../chapter";
+import { isAttached, params, slug, textOf, useChapter } from "../chapter";
 import { CodeLines } from "../highlight";
 import { linkProps } from "../router";
 import type { AstNode, Evidence } from "../types";
@@ -350,7 +351,7 @@ function Prereq({ n }: { n: AstNode }) {
   return (
     <aside className="box prereq" aria-label="Ismétlés">
       <div className="box-head">
-        Ismétlés{pre ? ` ${article(pre.number)} ${pre.number}. fejezetből` : ""}
+        Ismétlés{pre ? (pre.number ? ` ${theChapter(pre.number)}ből` : " egy betétből") : ""}
         {pre && (pre.available ? <a className="tag" {...linkProps(`/olvaso/${pre.id}`)}>{pre.hu}</a> : <span className="tag">{pre.hu}</span>)}
       </div>
       <Blocks nodes={n.children ?? []} />

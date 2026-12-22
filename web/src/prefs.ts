@@ -32,3 +32,10 @@ export function usePrefs() {
   useEffect(() => localStorage.setItem("stacklab.focus", focus ? "on" : "off"), [focus]);
   return { theme, setTheme, size, setSize, focus, setFocus };
 }
+
+/** Whether the overview shows only the chapters of the shorter route. */
+export function useShortRoute(): [boolean, (on: boolean) => void] {
+  const [short, setShort] = useState(() => stored("route") === "short");
+  useEffect(() => localStorage.setItem("stacklab.route", short ? "short" : "full"), [short]);
+  return [short, setShort];
+}

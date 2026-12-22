@@ -186,7 +186,8 @@ class Coach:
         practised = {c.id for c in states if c.practised}
         locked = [challenges.chapters(c) - practised for c in self.challenges.values() if c not in ready]
         # the nearest one: the fewest chapters still to practise, the earliest first
-        nearest = min((sorted(map(self.reg.number, m)) for m in locked), key=lambda n: (len(n), n), default=[])
+        missing = (sorted(n for c in m if (n := self.reg.number(c))) for m in locked)
+        nearest = min(missing, key=lambda n: (len(n), n), default=[])
         first = [r for r in self.records if r.attempt.new and r.result != "open"]
         unfinished = next((r for r in reversed(self.records) if r.result == "open"), None)
         return {

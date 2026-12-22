@@ -39,7 +39,7 @@ that every element is present and complete.
 | 20 | Every new concept explained | `:::concept id covers="…"` with **Milyen problémát old meg?**, **Hogyan működik?**, **Mire használjuk?**, **Mire figyelj?** | at least 2; all four parts; every construct the chapter introduces is covered | `theory` |
 | 21 | The thinking from problem to program | `:::worked id` with **A feladat**, **Terv**, **Megvalósítás**, **Ellenőrzés** | at least one, all four parts, before the first exercise (tries do not count) | `ladder` |
 | 22 | Explanation, then guided, then independent practice | `ladder=guided\|independent\|transfer` on every exercise; `ladder=try` for a short task between explanations ([ADR 0022](adr/0022-short-tries-between-explanations.md)) | the three rungs present, in that order; at most three concepts in a row without a try or an exercise (chapters written before ADR 0022 are exempt); a guided exercise has numbered steps or starter code; an example comes first | `ladder` |
-| 23 | A program that grows | `:::project thread=<id> builds_on=<previous>`; `projects/<id>.py` | for chapters in a registry thread: the project builds on the previous thread chapter, the program file exists, the project has a `check`, at least two hints and a solution (ADR 0018); the last thread chapter of a stage also has an independent program: a `:::project` with `check` and without `thread` | `projects` |
+| 23 | A program that grows | `:::project thread=<id> builds_on=<previous>`; `projects/<id>.py` | for chapters in a registry thread: the project builds on the previous thread chapter, the program file exists, the project has a `check`, at least two hints and a solution (ADR 0018); the project chapter of a stage (`project` in the registry) also has an independent program: a `:::project` with `check` and without `thread` | `projects` |
 | 24 | What each item measures | `objective="o1 o2"` on `:::check`, `:::exercise`, `:::exam` (optional on `:::prediction`) | standard 2: every check, exercise and exam names known objective ids, and every objective is measured by at least one item; mastery is estimated per objective ([ADR 0011](adr/0011-adaptive-learning.md)); every objective has a situation, and can be mastered also after a failure ([ADR 0024](adr/0024-every-objective-can-be-reached.md)) | `quiz_exam`, `exercises` |
 | 25 | Graded hints | `:::hint for=<id> level=1`, `level=2`, … | standard 2: every exercise has at least two hints (a try at least one), numbered 1, 2, … in order, from a direction to a concrete step | `exercises` |
 
@@ -97,11 +97,11 @@ claims:
 - **Practical examples.** Examples and exercises come from log analysis,
   server and resource monitoring, file processing, automation and API
   calls wherever the topic allows.
-- **Programs that grow.** Seven threads run through the learning path, from
+- **Programs that grow.** Nine threads run through the learning path, from
   the server monitor to a small language model with fixed numbers
   ([ADR 0020](adr/0020-growing-programs-for-every-topic.md)). Each chapter's project starts
   from the previous version of the same program.
-- **Independent programs.** A stage that contains a thread chapter closes
+- **Independent programs.** The project chapter of a stage closes it
   with a program that has no starting code, no named parts and no similar
   example in the chapter. The learner gets the requirements, plans, and
   builds it from what the stage taught.

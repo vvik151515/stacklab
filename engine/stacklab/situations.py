@@ -69,7 +69,7 @@ def _run(files: dict[str, str], timeout: float) -> tuple[Any, sandbox.RunResult]
         return None, run
 
 
-@lru_cache(maxsize=512)
+@lru_cache(maxsize=8192)
 def _make(file: Path, mtime: int, seed: int) -> dict[str, Any]:
     job = json.dumps({"mode": "make", "seed": seed})
     made, run = _run({"situation.py": file.read_text(encoding="utf-8"), "job.json": job}, 20)
@@ -321,7 +321,7 @@ def problems(
 ) -> list[str]:
     """Everything that would make a situation unfair, for the first ``seeds`` variants of each."""
     out: list[str] = []
-    syl = syllabus.load(content_root)
+    syl = syllabus.load(content_root, reg)
     files = [f for root in pack_roots.values() for f in sorted((root / folder).glob("*.py"))]
     with ThreadPoolExecutor(max_workers=4) as pool:  # each variant is a process of its own; the loop reads the cache
         list(pool.map(lambda job: _quietly(*job), [(f, s) for f in files for s in range(seeds)]))
@@ -395,8 +395,14 @@ def _variant_problems(
     return out
 
 
-def _objectives(chapter: registry.Chapter, pack_roots: dict[str, Path]) -> set[str]:
+def _objectives(chapter: registry.Chapter, pack_roots: dict[str, Path]) -> frozenset[str]:
     file = pack_roots.get(chapter.pack, Path()) / chapter.id / "chapter.md"
-    if not file.is_file():
-        return set()
-    return {str(o.get("id")) for o in parse_chapter(file.read_text(encoding="utf-8")).meta.get("objectives") or []}
+    return _objectives_in(file, file.stat().st_mtime_ns) if file.is_file() else frozenset()
+
+
+@lru_cache(maxsize=512)
+def _objectives_in(file: Path, mtime: int) -> frozenset[str]:
+    """Kept for the unchanged file: every variant of every situation asks for them again."""
+    return frozenset(
+        str(o.get("id")) for o in parse_chapter(file.read_text(encoding="utf-8")).meta.get("objectives") or []
+    )

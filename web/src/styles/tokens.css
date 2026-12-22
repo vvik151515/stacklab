@@ -3,6 +3,7 @@
    the place where the learner is now. The evidence colours say how a statement was
    verified. See docs/design-system.md. */
 :root {
+  color-scheme: light;
   --ground: #eaf0f2;
   --sheet: #fdfefe;
   --sheet-2: #e0e8eb;
@@ -47,6 +48,7 @@
 }
 
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --ground: #0c1a21;
   --sheet: #13252e;
   --sheet-2: #1a303b;

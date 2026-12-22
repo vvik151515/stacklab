@@ -63,15 +63,14 @@ def test_real_registry_is_valid() -> None:
     assert [p.message for p in registry.validate(reg)] == []
 
 
-def test_real_registry_contains_every_planned_chapter() -> None:
+def test_every_topic_of_the_first_plan_is_still_here() -> None:
+    """Splitting a chapter must not lose its topic (ADR 0028). Pack U moved to the private pack's own registry."""
     reg = registry.load(REPO / "content")
-    ids = {c.id for c in reg.chapters}
-    expected = (
+    first_plan = (
         {f"P{i}" for i in range(1, 20)}  # P split for beginners (ADR 0012)
         | {f"A{i}" for i in range(1, 14)}
         | {f"O{i}" for i in range(1, 16)}
         | {f"E{i}" for i in range(1, 7)}
-        | {f"U{i}" for i in range(1, 10)}
         | {f"T{i}" for i in range(1, 16)}  # T11-T15 added by ADR 0007
         | {f"I{i}" for i in range(1, 6)}
         | {f"F{i}" for i in range(1, 8)}  # F, W, S, X added by ADR 0010 review
@@ -79,7 +78,8 @@ def test_real_registry_contains_every_planned_chapter() -> None:
         | {f"S{i}" for i in range(1, 6)}
         | {f"X{i}" for i in range(1, 6)}
     )
-    assert ids == expected
+    assert first_plan <= {c.origin or c.id for c in reg.chapters}
+    assert {c.origin for c in reg.chapters if c.origin} <= first_plan
 
 
 def test_first_learning_release_scope() -> None:
@@ -281,30 +281,29 @@ def test_devnotes_inside_repo_is_rejected(tmp_path: Path, monkeypatch: pytest.Mo
 
 def _reg_with(**changes: object) -> registry.Registry:
     reg = registry.load(REPO / "content")
-    p17 = reg.chapter("P17")
+    p17 = reg.chapter("P17b")
     reg.chapters[reg.chapters.index(p17)] = dataclasses.replace(p17, **changes)  # type: ignore[arg-type]
     return reg
 
 
 def test_real_registry_has_case_links() -> None:
     reg = registry.load(REPO / "content")
-    assert reg.chapter("P17").cases == ("T5", "U4")
-    assert len(reg.chapters) == 103
+    assert reg.chapter("P17b").cases == ("T5",)
 
 
 def test_unknown_case_is_rejected() -> None:
     msgs = [p.message for p in registry.validate(_reg_with(cases=("T99",)))]
-    assert "P17: unknown case chapter T99" in msgs
+    assert "P17b: unknown case chapter T99" in msgs
 
 
 def test_case_outside_case_study_pack_is_rejected() -> None:
     msgs = [p.message for p in registry.validate(_reg_with(cases=("P6",)))]
-    assert "P17: case P6 is not in a case-study pack" in msgs
+    assert "P17b: case P6 is not in a case-study pack" in msgs
 
 
 def test_case_listing_itself_is_rejected() -> None:
-    msgs = [p.message for p in registry.validate(_reg_with(cases=("P17",)))]
-    assert "P17: lists itself as a case" in msgs
+    msgs = [p.message for p in registry.validate(_reg_with(cases=("P17b",)))]
+    assert "P17b: lists itself as a case" in msgs
 
 
 # --- learning path and threads (ADR 0012) ---------------------------------------
@@ -372,6 +371,74 @@ def test_a_stage_closes_with_its_last_python_program(tmp_path: Path) -> None:
     closed = reg.closes_stage("P1")
     assert closed is not None and "P1" in closed.chapters
     assert reg.closes_stage("P2") is None
+
+
+# --- private packs and the shorter route (ADR 0028) -------------------------------
+
+
+def private_pack(root: Path, chapters: list[dict[str, object]], **extra: object) -> dict[str, Path]:
+    folder = root / "private"
+    folder.mkdir(exist_ok=True)
+    pack = {"id": "U", "hu": "Eset", "en": "Case", "visibility": "private", "case_study": True}
+    data = {"schema": 1, "pack": pack, "chapters": chapters, **extra}
+    (folder / "registry.yaml").write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+    return {"U": folder}
+
+
+def insert(cid: str, after: str, prereq: list[str], twins: list[str]) -> dict[str, object]:
+    out = {k: v for k, v in ch(cid, prereq=prereq).items() if k != "pack"}
+    return {**out, "after": after, "twins": twins}
+
+
+def test_an_insert_has_a_place_but_no_number(tmp_path: Path) -> None:
+    content = write_registry(tmp_path, [ch("P1"), ch("P2"), ch("P3")], extra=stages(["P1", "P2"], ["P3"]))
+    roots = private_pack(
+        tmp_path,
+        [insert("U1", "P1", ["P1"], ["P2"]), insert("U2", "U1", ["U1"], ["P2"])],
+        introduces={"U1": ["with"]},
+    )
+    public, merged = registry.load(content), registry.load(content, roots)
+    assert [p.message for p in registry.validate(merged)] == []
+    assert public.path == ["P1", "P2", "P3"] and merged.path == ["P1", "U1", "U2", "P2", "P3"]
+    assert [public.number(c) for c in public.path] == [merged.number(c) for c in public.path] == [1, 2, 3]
+    assert merged.number("U1") is None and merged.packs["U"]["visibility"] == "private"
+    assert merged.introduces == {"U1": ("with",)} and public.introduces == {}
+
+
+def test_a_public_chapter_must_not_need_a_private_one(tmp_path: Path) -> None:
+    content = write_registry(tmp_path, [ch("P1"), ch("P2", prereq=["U1"])], extra=stages(["P1", "P2"]))
+    roots = private_pack(tmp_path, [insert("U1", "P1", ["P1"], [])])
+    assert "P2: unknown prerequisite U1" in [p.message for p in registry.validate(registry.load(content))]
+    msgs = [p.message for p in registry.validate(registry.load(content, roots))]
+    assert "P2: a public chapter must not need U1, which is in a private pack" in msgs
+    assert any(m.startswith("U1: a private chapter needs twins") for m in msgs)
+
+
+def test_the_route_holds_the_goals_and_all_they_need(tmp_path: Path) -> None:
+    chapters = [ch("P1"), ch("P2"), ch("P3", prereq=["P1"]), ch("P4", prereq=["P3"])]
+    route = [
+        {"id": "one", "hu": "a", "en": "a", "goal": "g", "goals": ["P3"]},
+        {"id": "two", "hu": "b", "en": "b", "goal": "g", "goals": ["P4"]},
+    ]
+    extra = {**stages(["P1", "P2", "P3", "P4"]), "route": route}
+    reg = registry.load(write_registry(tmp_path, chapters, extra=extra))
+    assert reg.stations() == {"P1": "one", "P3": "one", "P4": "two"}
+
+
+def test_the_real_route_contains_every_independent_trial() -> None:
+    """Learning on one's own is a goal of the course, so the shorter route keeps all five trials."""
+    reg = registry.load(REPO / "content")
+    station = reg.stations()
+    assert [station.get(f"N{i}") for i in range(1, 6)] == [
+        "automation", "service", "service", "own-features", "independent"
+    ]  # fmt: skip
+    assert all(s.goal and set(s.outcomes) == set(registry.OUTCOMES) and s.project for s in reg.stages)
+
+
+def test_a_stage_with_a_project_closes_there(tmp_path: Path) -> None:
+    data = {"stages": [{"id": "s", "hu": "s", "en": "s", "chapters": ["P1", "P2"], "project": "P2"}]}
+    reg = registry.load(write_registry(tmp_path, [ch("P1"), ch("P2")], extra=data))
+    assert reg.closes_stage("P1") is None and reg.closes_stage("P2") is not None
 
 
 def test_content_hash_ignores_line_endings(tmp_path: Path) -> None:

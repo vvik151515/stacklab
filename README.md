@@ -296,19 +296,25 @@ A fejezetenkénti készültséget a generált
 
 ## Fejlesztés alatt (v0.4)
 
-- **A tanulási út folytatása:** önálló tanulás a dokumentációból (11.
-  fejezet), majd fájlok, hibakezelés, JSON és CSV (12–14.).
+- **A tanulási út folytatása:** az első, megszámolt szópárokból álló nyelvi
+  modell (11. fejezet), majd a fejlesztői munkahely: terminál, dokumentáció,
+  Git, saját tesztek, hibakeresés (12–19.).
 - **Offline forráspolc:** a Python-dokumentáció után a többi szabad licencű
   forrás, elsőként az RFC-k helyi példánya.
 - **Olvasó:** diák, tartalomtérkép, akadálymentesség.
 
 ## Tervezett
 
-- **A teljes tanulási út:** 103 fejezet 14 szakaszban, a Python-alapoktól
-  az adatbázisokon, hálózaton, konténereken és biztonságon át az AI
-  alapjaiig és a záróprojektekig. A sorrend és az előfeltételek a
+- **A teljes tanulási út:** 186 fejezet 19 szakaszban, a Python-alapoktól
+  az AI-rendszerek üzemeltetéséig. Minden szakasz projekttel zárul, és
+  megmondja, mit tud a tanuló a végén önállóan megtervezni, megvalósítani,
+  ellenőrizni és üzemeltetni. A sorrend és az előfeltételek a
   [nyilvántartásban](content/registry.yaml) vannak, a mérföldkövek a
   [roadmapben](docs/roadmap.md).
+- **Rövidebb út:** öt állomás ugyanazokból a fejezetekből, csak a
+  céljaikhoz szükségesekkel. Öt önálló próba is van benne, ismeretlen
+  könyvtártól egy teljesen új technológiáig
+  ([ADR 0028](docs/adr/0028-learning-path-of-small-steps.md)).
 - **Növekvő program minden témakörben:** a szervermonitorból szolgáltatás
   lesz, amelyet a tanuló később maga üzemeltet, lát el webes felülettel és
   véd meg; mellette készül egy kis nyelvi modell,
@@ -364,7 +370,7 @@ bizonyítékok és a feladat-ellenőrzések (rövidítve):
 
 ```console
 > uv run stacklab qa run P4
-qa P4: content_hash d22448e6ae99
+qa P4: content_hash ba9358b2f4d5
   examples: 11/11 passed
   …
 qa P4: OK
@@ -374,7 +380,7 @@ A tananyag-nyilvántartás ellenőrzése:
 
 ```console
 > uv run stacklab registry check
-registry: OK - 103 chapters in 14 stages, 22 dimensions (feature level v0.3)
+registry: OK - 186 chapters in 19 stages, 22 dimensions (feature level v0.3)
 ```
 
 A többi parancs (mérföldkő-kapu, ellenőrzési lapok, adatvédelmi őrök) a

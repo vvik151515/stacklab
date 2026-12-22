@@ -242,6 +242,24 @@ The task.
   each item starts with a bold title, and a `✗` in the title marks a
   failure path. `kind=trace for=<example>` records a real run instead.
 
+### A private pack
+
+A private pack lives outside the repository. Its folder is named in
+`config.local.toml` and holds the chapter folders, `glossary.yaml` and a
+`registry.yaml` ([ADR 0028](adr/0028-learning-path-of-small-steps.md)):
+
+```yaml
+schema: 1
+pack: {id: U, hu: "Esettanulmány", en: "Case study", visibility: private, case_study: true}
+chapters:
+  - {id: U1, after: P11, target: v0.5, hu: "…", en: "…", prerequisites: [P11], competencies: [python], twins: [G1]}
+route: {own-features: [U1]}        # optional: goals added to a station
+introduces: {U1: [meth:choices]}   # optional: as in content/syllabus.yaml
+```
+
+`after` gives the place in the learning path. The chapter has no number, so a
+link to it uses its title, and no public chapter may link to it.
+
 ### Concepts, worked examples, the ladder and threads (standard 2)
 
 A **concept** explains one new idea in four labelled parts. `covers` lists

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { numbered } from "../labels";
 import { api } from "../api";
 import { ChapterContext, params, textOf, useChapter as useChapterCtx } from "../chapter";
 import { IconCheck, IconPlay, IconReset, IconStep } from "../icons";
@@ -35,7 +36,7 @@ export function Workspace({ id, item }: { id: string; item?: string }) {
     <ChapterContext.Provider value={ctx}>
       <div className="ws">
         <header className="ws-bar">
-          <b>{ctx.chapter.path.number ?? ctx.chapter.id}. {ctx.chapter.meta.title}</b>
+          <b>{numbered(ctx.chapter.path.number, ctx.chapter.meta.title ?? "")}</b>
           <label className="small">
             <span className="sr-only">Elem</span>
             <select value={current?.id} onChange={(e) => navigate(`/munkafelulet/${id}/${e.target.value}`)}>

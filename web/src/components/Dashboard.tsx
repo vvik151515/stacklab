@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { Mark } from "../icons";
+import { chapterLabel, numbered } from "../labels";
+import { useShortRoute } from "../prefs";
 import { linkProps } from "../router";
 import { NextSteps } from "./Situations";
 import type { Library, LibraryChapter } from "../types";
@@ -13,7 +15,7 @@ function Unit({ c, seen }: { c: LibraryChapter; seen?: { items: number } }) {
   const done = states.filter((s) => s === "done").length;
   const body = (
     <>
-      <span className="unit-num" aria-label={`${c.number}. fejezet`}>{c.number}</span>
+      <span className="unit-num" aria-label={chapterLabel(c.number)}>{c.number ?? "+"}</span>
       <span className="unit-title">{c.hu}<span className="unit-en">{c.en}</span></span>
       <span className="unit-meta">
         {seen && <span className="tag">{seen.items} elem gyakorolva</span>}
@@ -54,9 +56,46 @@ function PathStack({ lib, byId, now }: { lib: Library; byId: Map<string, Library
   );
 }
 
+const OUTCOMES = [["plan", "Megtervezel"], ["build", "Megvalósítasz"], ["check", "Ellenőrzöd"], ["operate", "Üzemeltetsz"]] as const;
+
+/** What a stage is for, and what the learner can do alone at its end. */
+function StageGoal({ s }: { s: Library["stages"][number] }) {
+  if (!s.goal) return null;
+  return (
+    <div className="stage-goal">
+      <p>{s.goal}</p>
+      <details>
+        <summary>Mit tudsz a végére önállóan?</summary>
+        <dl>
+          {OUTCOMES.map(([key, label]) => s.outcomes[key] && <div key={key}><dt>{label}</dt><dd>{s.outcomes[key]}</dd></div>)}
+        </dl>
+      </details>
+    </div>
+  );
+}
+
+/** The shorter route: the same chapters, only those its stations need. */
+function Route({ lib, inOrder, short, setShort }: { lib: Library; inOrder: LibraryChapter[]; short: boolean; setShort: (on: boolean) => void }) {
+  let together = 0;
+  return (
+    <section className="route" aria-labelledby="route">
+      <h3 id="route">Rövidebb út</h3>
+      <p className="muted">Ugyanazok a fejezetek, ugyanabban a sorrendben, de csak azok, amelyek az állomások céljaihoz kellenek. A többi később is elvégezhető.</p>
+      <ol>
+        {lib.route.map((r) => {
+          together += inOrder.filter((c) => c.station === r.id && c.number).length;
+          return <li key={r.id}><b>{r.hu}:</b> <span>{r.goal}</span> <span className="small muted">Eddig összesen {together} fejezet.</span></li>;
+        })}
+      </ol>
+      <label className="route-toggle"><input type="checkbox" checked={short} onChange={(e) => setShort(e.target.checked)} /> Lent csak a rövidebb út fejezetei látszanak</label>
+    </section>
+  );
+}
+
 export function Dashboard() {
   const [lib, setLib] = useState<Library | null>(null);
   const [error, setError] = useState("");
+  const [short, setShort] = useShortRoute();
   useEffect(() => { api.library().then(setLib).catch((e) => setError(String(e.message ?? e))); }, []);
   if (error) return <div className="error-box">A tananyag nem tölthető be: {error}</div>;
   if (!lib) return <div className="loading">Betöltés…</div>;
@@ -78,7 +117,7 @@ export function Dashboard() {
         {lastChapter && (
           <a className="continue" {...linkProps(`/olvaso/${lastChapter.id}${last ? `#${last.anchor}` : ""}`)}>
             <span className="small muted">{last ? "Itt tartasz, folytasd" : "Kezdés"}</span>
-            <span className="continue-title">{lastChapter.number}. {lastChapter.hu}</span>
+            <span className="continue-title">{numbered(lastChapter.number, lastChapter.hu)}</span>
             <span className="small muted">{lastChapter.en}</span>
           </a>
         )}
@@ -96,11 +135,13 @@ export function Dashboard() {
       )}
       <h2 className="dash-plan">A tanulási út</h2>
       <p className="muted dash-note">A számozás az ajánlott tanulási sorrend. Egy fejezet akkor nyílik meg, amikor elkészült és átment az ellenőrzésen; az elkészülés sorrendje ettől eltérhet.</p>
-      {lib.stages.map((s, k) => (
+      {lib.route.length > 0 && <Route lib={lib} inOrder={inOrder} short={short} setShort={setShort} />}
+      {lib.stages.map((s, k) => ({ s, k, units: s.chapters.map((id) => byId.get(id)).filter((c): c is LibraryChapter => !!c && (!short || !!c.station)) })).filter((x) => x.units.length > 0).map(({ s, k, units }) => (
         <section className="pack" key={s.id} aria-labelledby={`stage-${s.id}`}>
           <h2 id={`stage-${s.id}`}><span className="pack-id">{k + 1}. szakasz</span> {s.hu}</h2>
+          <StageGoal s={s} />
           <ol className="units">
-            {s.chapters.map((id) => byId.get(id)).filter((c): c is LibraryChapter => !!c).map((c) => <Unit key={c.id} c={c} seen={lib.summary.chapters[c.id]} />)}
+            {units.map((c) => <Unit key={c.id} c={c} seen={lib.summary.chapters[c.id]} />)}
           </ol>
         </section>
       ))}

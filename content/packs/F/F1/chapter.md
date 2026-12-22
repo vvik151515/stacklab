@@ -583,14 +583,14 @@ Ha elfogy a memória, az operációs rendszer a régen használt lapokat a lemez
 
 ### Kérni kell: rendszerhívás
 
-Egy szokásos program nem nyúlhat közvetlenül a lemezhez vagy a hálózati kártyához. Megkéri az operációs rendszert, és ez a [[rendszerhívás]]. Amikor a Python `print` sora megjelenik, vagy a [12. fejezetben](chapter:P8) fájlt olvasol majd, a háttérben ilyen kérés megy. Így tudja a rendszer ellenőrizni a jogosultságot, és így nem tudja egy hibás program elrontani a többit.
+Egy szokásos program nem nyúlhat közvetlenül a lemezhez vagy a hálózati kártyához. Megkéri az operációs rendszert, és ez a [[rendszerhívás]]. Amikor a Python `print` sora megjelenik, vagy a [20. fejezetben](chapter:P8) fájlt olvasol majd, a háttérben ilyen kérés megy. Így tudja a rendszer ellenőrizni a jogosultságot, és így nem tudja egy hibás program elrontani a többit.
 
 :::concept id=fo-operacios-rendszer title="Folyamat, címtér, rendszerhívás"
 **Milyen problémát old meg?** Sok program osztozik egy gépen. Valakinek el kell döntenie, ki mikor fut, melyik memória kié, és ki férhet a fájlokhoz, úgy, hogy egy hibás program ne rántsa magával a többit.
 
 **Hogyan működik?** Minden futó program külön folyamat, saját virtuális címtérrel. Az ütemező időszeleteket oszt. A hardverhez csak az operációs rendszer magja (kernel) fér hozzá; a folyamat rendszerhívással kér, a kernel ellenőrzi, és elvégzi helyette.
 
-**Mire használjuk?** Hibakeresésnél ez a térkép: *melyik folyamat* eszi a memóriát, *mire vár* (processzorra, lemezre, hálózatra), *kinek a nevében* fut, ezért mihez van joga. A konténerek ([46. fejezet](chapter:O8)) is ugyanezekre az eszközökre épülnek.
+**Mire használjuk?** Hibakeresésnél ez a térkép: *melyik folyamat* eszi a memóriát, *mire vár* (processzorra, lemezre, hálózatra), *kinek a nevében* fut, ezért mihez van joga. A konténerek ([99. fejezet](chapter:O8a)) is ugyanezekre az eszközökre épülnek.
 
 **Mire figyelj?** A program és a folyamat nem ugyanaz: a fájl frissítése a már futó folyamatot nem változtatja meg, ezért kell frissítés után újraindítani a szolgáltatást. A feladatkezelő „memória” oszlopa sem egyetlen igazság: a folyamatok közös lapjait többször is számolhatja.
 :::
@@ -1338,7 +1338,7 @@ Miért nem emlékszik a szervermonitor a tegnapi szerverekre?
 :::solution for=k-kilepes
 A folyamat memóriája megszűnt.
 
-A fájlba írást a [12. fejezet](chapter:P8) tanítja; onnantól a monitor is emlékezni fog.
+A fájlba írást a [20. fejezet](chapter:P8) tanítja; onnantól a monitor is emlékezni fog.
 :::
 
 :::check id=k-aprofajl objective=o5

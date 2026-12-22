@@ -205,6 +205,17 @@ kbd { font-size: 0.75rem; padding: 0.05rem 0.35rem; border: 1px solid var(--rule
 .unit.open .unit-num { color: var(--petrol); }
 .unit-id { font-size: 0.72rem; color: var(--faint); font-variant-numeric: tabular-nums; }
 .dash-note { max-width: 44rem; margin: -0.6rem 0 1.8rem; font-size: 0.9rem; }
+.stage-goal { max-width: 44rem; margin: -0.3rem 0 0.9rem; font-size: 0.92rem; }
+.stage-goal p { margin: 0 0 0.3rem; }
+.stage-goal summary { cursor: pointer; color: var(--petrol); font-size: 0.86rem; }
+.stage-goal dl { margin: 0.5rem 0 0; display: grid; gap: 0.3rem; }
+.stage-goal dl > div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 0.8rem; }
+.stage-goal dt { font-weight: 600; }
+.stage-goal dd { margin: 0; }
+.route { max-width: 46rem; margin: 0 0 2.6rem; font-size: 0.92rem; }
+.route h3 { font-size: 1.05rem; margin: 0 0 0.4rem; }
+.route ol { padding-left: 1.3rem; display: grid; gap: 0.45rem; }
+.route-toggle { display: inline-flex; gap: 0.5rem; align-items: center; cursor: pointer; }
 .thread-list { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.5rem; font-size: 0.95rem; }
 .unit-title { font-size: 0.95rem; line-height: 1.35; }
 .unit-en { display: block; font-size: 0.78rem; color: var(--faint); }

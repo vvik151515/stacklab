@@ -1285,5 +1285,5 @@ for nev in tagok.values():
 - A `UnicodeDecodeError` jelzés, nem akadály. Az `errors="ignore"` nyom nélkül töröl.
 - Összehasonlítás előtt: NFC, szóközök, kisbetű. Gyanús szövegnél `ascii(szoveg)`.
 - A bájtban megadott korlátot a kódolt alakon mérd.
-- Következik a [11. fejezet](chapter:F7): hogyan találsz választ magadtól a dokumentációban, a szabványokban és az RFC-kben.
+- Következik a [11. fejezet](chapter:M1): az eddig tanultakból felépíted az első, egészen kicsi nyelvi modellt.
 :::

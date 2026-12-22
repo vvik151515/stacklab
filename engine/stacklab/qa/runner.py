@@ -345,7 +345,7 @@ def verify(
     claim_errors: list[str] = []
     claims = load_claims(chapter_dir, lambda *a: claim_errors.append(str(a[-1])))
     evidence = check_evidence(claims or {}, runs, chapter_dir, repo_root, repos)
-    syl = syllabus.load(repo_root / "content")
+    syl = syllabus.load(repo_root / "content", reg)
     rep = standard.check(parsed, chapter, reg, chapter_dir, load_glossary(chapter_dir.parent), claims, syl)
 
     reasons: dict[str, list[str]] = {d: [] for d in sorted(DECIDES)}

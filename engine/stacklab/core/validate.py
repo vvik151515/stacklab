@@ -155,7 +155,7 @@ def _check_standard(
     if chapter is None or ctx.registry is None:
         add("warning", None, "chapter standard not checked: no registry entry")
         return
-    syl = syllabus.load(ctx.repo_root / "content")
+    syl = syllabus.load(ctx.repo_root / "content", ctx.registry)
     rep = standard.check(parsed, chapter, ctx.registry, chapter_dir, glossary, claims, syl)
     for dim, reason in sorted(rep.exempt.items()):
         add("warning", None, f"standard: {dim} exempt: {reason}")
@@ -286,6 +286,9 @@ def _check_chapter_references(body: Node, reg: registry.Registry | None, add: An
             m = CHAPTER_REF_RE.search(label)
             if cid not in reg.path:
                 add("error", line, f"link to {cid}: no such chapter in the learning path")
+            elif reg.number(cid) is None:  # an insert has no number; its title names it
+                if m:
+                    add("error", line, f"{cid} is an insert without a number, not chapter {m.group(1)}")
             elif not m:
                 add(
                     "error",

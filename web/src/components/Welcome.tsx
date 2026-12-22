@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { numbered } from "../labels";
 import { api } from "../api";
 import { Mark } from "../icons";
 import { ago } from "../profile";
@@ -47,7 +48,7 @@ export function Welcome({ data, onChoose, reload }: { data: ProfileList; onChoos
               <button ref={k === 0 ? first : undefined} onClick={() => choose(p)} disabled={busy}>
                 <span className="learner-name">{p.name}</span>
                 <span className="learner-at">
-                  {p.last_chapter ? `${p.last_chapter.number}. ${p.last_chapter.hu}` : "Még nem kezdett bele"}
+                  {p.last_chapter ? numbered(p.last_chapter.number, p.last_chapter.hu) : "Még nem kezdett bele"}
                   {p.last_position && <span>, {ago(p.last_position.ts)}</span>}
                 </span>
               </button>

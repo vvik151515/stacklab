@@ -26,14 +26,16 @@ class Syllabus:
         return out
 
 
-def load(content_root: Path) -> Syllabus:
+def load(content_root: Path, reg: registry.Registry | None = None) -> Syllabus:
+    """The public syllabus, and what the private packs in ``reg`` introduce."""
     path = content_root / "syllabus.yaml"
+    extra = dict(reg.introduces) if reg else {}
     if not path.is_file():
-        return Syllabus({})
+        return Syllabus(extra)
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     if data.get("schema") != 1:
         raise ValueError("unsupported syllabus schema")
-    return Syllabus({str(k): tuple(v or ()) for k, v in (data.get("introduces") or {}).items()})
+    return Syllabus({str(k): tuple(v or ()) for k, v in (data.get("introduces") or {}).items()} | extra)
 
 
 def validate(syl: Syllabus, reg: registry.Registry) -> list[str]:

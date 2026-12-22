@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { numbered } from "../labels";
 import { ChapterContext, params } from "../chapter";
 import { linkProps } from "../router";
 import { Walkthrough } from "./Walkthrough";
@@ -15,7 +16,7 @@ export function Player({ id, item }: { id: string; item?: string }) {
     <ChapterContext.Provider value={ctx}>
       <div className="player">
         <header className="ws-bar">
-          <b>{ctx.chapter.path.number ?? ctx.chapter.id}. {ctx.chapter.meta.title}: lépésenként</b>
+          <b>{numbered(ctx.chapter.path.number, ctx.chapter.meta.title ?? "")}: lépésenként</b>
           <nav className="seg" aria-label="Folyamatok">
             {walks.map((w) => (
               <a key={params(w).id} {...linkProps(`/lejatszo/${id}/${params(w).id}`)} aria-current={w === current ? "page" : undefined} className={w === current ? "on" : ""}>{params(w).title ?? params(w).id}</a>

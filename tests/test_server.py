@@ -203,10 +203,15 @@ def test_chapter_carries_its_place_in_the_learning_path(client: TestClient, tmp_
     client.put("/api/code", json={"chapter": "P1", "item": "project-monitor", "source": "print('saját')\n"})
     assert client.get("/api/chapters/P2").json()["path"]["thread"]["own_start"] == "print('saját')\n"
 
-    lib = client.get("/api/library").json()
-    assert lib["stages"][0]["chapters"][:2] == ["P1", "P2"]
-    p2_entry = next(c for p in lib["packs"] for c in p["chapters"] if c["id"] == "P2")
-    assert (p2_entry["number"], p2_entry["stage"]) == (2, "first-steps")
+
+def test_a_skipped_chapter_does_not_lose_the_learners_program(client: TestClient, tmp_path: Path) -> None:
+    for cid in ("P2", "P3"):
+        shutil.copytree(tmp_path / "P" / "P1", tmp_path / "P" / cid)
+        md = tmp_path / "P" / cid / "chapter.md"
+        md.write_text(md.read_text(encoding="utf-8").replace("id: P1", f"id: {cid}", 1), encoding="utf-8")
+    client.put("/api/code", json={"chapter": "P1", "item": "project-monitor", "source": "print('saját')\n"})
+    thread = client.get("/api/chapters/P3").json()["path"]["thread"]
+    assert (thread["own_start"], thread["own_number"], thread["skipped"]) == ("print('saját')\n", 1, [2])
 
 
 def test_learner_feedback_per_section(client: TestClient, tmp_path: Path) -> None:

@@ -80,7 +80,11 @@ export interface Chapter {
   registry: { hu: string; en: string; prerequisites: string[] };
   path: PathInfo;
   progress: Progress;
+  /** the offline documentation, if it was downloaded: which addresses it covers, and where its pages are */
+  shelf: { source: string; pages: string } | null;
 }
+
+export interface DocsStatus { installed: boolean; version: string | null; size: number; pages: string; busy: boolean; done: number; total: number; error: string }
 
 export interface ThreadInfo {
   id: string;

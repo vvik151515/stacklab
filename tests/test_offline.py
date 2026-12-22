@@ -21,6 +21,7 @@ LOCAL = ("127.0.0.1", "::1", "localhost")
 NETWORK_CODE = {
     "gh/repo_check.py",  # before a push: is the repository still private?
     "qa/sources.py",  # `stacklab sources check`, run by the maintainer
+    "shelf.py",  # the Python documentation, when the learner asks for it
     "copies.py",  # asks the local port whether the app is already running
 }
 
@@ -78,7 +79,7 @@ def test_a_learning_session_needs_no_internet(client: TestClient, no_internet: l
     assert client.post("/api/events", json=solved).status_code == 200
     drawn = client.post("/api/situations/draw", json={})
     assert drawn.status_code == 200, drawn.text
-    for path in ("knowledge", "next", "review", "assessment/P1", "feedback", "backups"):
+    for path in ("knowledge", "next", "review", "assessment/P1", "feedback", "backups", "docs"):
         assert client.get(f"/api/{path}").status_code == 200, path
     assert client.post("/api/backups").status_code == 200
     assert client.get("/api/export/P1.docx").status_code == 200

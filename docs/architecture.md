@@ -26,11 +26,12 @@ designed, with its milestone in the [roadmap](roadmap.md).
 | Learner profiles, database (SQLite, plain SQL) and backups | `engine/stacklab/profiles.py`, `store.py`, `backup.py` | built |
 | Search in the chapters and notes (SQLite FTS5, in memory) | `engine/stacklab/search.py` | built (v0.4) |
 | Verification pipeline (QA runs, claims, evidence, review sheets) | `engine/stacklab/qa/`, `engine/stacklab/review.py` | built |
-| Exporters | `engine/stacklab/export/` | Word built; PDF and slides planned (v0.4) |
+| Exporters | `engine/stacklab/export/` | Word built, PDF through the browser; slides planned (v0.4) |
 | Code runner, tracer, exercise checks | `engine/stacklab/lab/` | built |
 | Comprehension measurement | `engine/stacklab/assess.py` | built (v0.3) |
 | Spaced review | `engine/stacklab/recall.py` | built (v0.4) |
 | New situations, next steps | `engine/stacklab/situations.py`, `advice.py`, `server/coach.py` | built (v0.4) |
+| Offline Python documentation | `engine/stacklab/shelf.py` | built (v0.4) |
 | Challenges: problems from several chapters | `engine/stacklab/challenges.py` | built (v0.4) |
 | Mistakes, reachable objectives | `engine/stacklab/mistakes.py`, `measurable.py` | built (v0.4) |
 | Web UI (React, TypeScript, Vite, CodeMirror) | `web/` | built |

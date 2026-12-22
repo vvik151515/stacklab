@@ -27,10 +27,10 @@ próbamappából valók (`<userdata>`):
 
 ```console
 > uv run stacklab stable status
-stable: installed none, newest release v0.3.9 (<userdata>\stable\repo)
+stable: installed none, newest release v0.3.10 (<userdata>\stable\repo)
 
 > uv run stacklab stable update
-stable: v0.3.9 in <userdata>\stable\repo
+stable: v0.3.10 in <userdata>\stable\repo
 
 > uv run stacklab lab create gyakorlas --at v0.2.0
 lab: created gyakorlas at v0.2.0 (a10d2ef4548b) in <userdata>\labs\gyakorlas\repo
@@ -96,6 +96,23 @@ Visszaállítás és újrakezdés előtt a mostani állapotról is mentés kész
 (`...-before-restore.sqlite`, `...-before-reset.sqlite`), így mindkettő
 visszavonható. A legutóbbi 20 mentés marad meg; a visszaállítás előtti
 mentések mind.
+
+## Offline Python-dokumentáció
+
+A profiloldal gombja és ez a parancs ugyanazt végzi. A `download` kb. 50 MB-ot
+tölt le a docs.python.org oldalról; a többihez nem kell internet.
+
+```console
+> uv run stacklab docs status
+docs: not installed
+
+> uv run stacklab docs download
+docs: downloading https://docs.python.org/3.12/archives/python-3.12-docs-html.zip
+docs: Python 3.12.16, 10 MB, <userdata>\shelf\python-3.12.zip
+
+> uv run stacklab docs remove
+docs: not installed
+```
 
 ## Tananyag-nyilvántartás
 

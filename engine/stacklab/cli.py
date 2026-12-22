@@ -330,6 +330,29 @@ def cmd_profile(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_docs(args: argparse.Namespace) -> int:
+    from stacklab.shelf import ARCHIVE, Shelf, ShelfError
+
+    root = _repo_root()
+    shelf = Shelf(load_config(root).userdata or (root.parent / "userdata"))
+    try:
+        if args.action == "download":
+            print(f"docs: downloading {ARCHIVE}")
+            shelf.download()
+        elif args.action == "remove":
+            shelf.remove()
+    except ShelfError as exc:
+        print(f"docs: {exc}")
+        return 1
+    s = shelf.status()
+    print(
+        f"docs: Python {s['version']}, {s['size'] / 1e6:.0f} MB, {shelf.file}"
+        if s["installed"]
+        else "docs: not installed"
+    )
+    return 0
+
+
 def cmd_backup(args: argparse.Namespace) -> int:
     from stacklab import backup
     from stacklab.profiles import ProfileError
@@ -535,6 +558,10 @@ def main(argv: list[str] | None = None) -> int:
     p_bk.add_argument("name", nargs="?", help="with restore: the backup's file name")
     p_bk.add_argument("--profile", help="the learner's name or id; not needed when there is only one")
     p_bk.set_defaults(func=cmd_backup)
+
+    p_docs = sub.add_parser("docs", help="offline copy of the Python documentation (download needs network)")
+    p_docs.add_argument("action", choices=["status", "download", "remove"])
+    p_docs.set_defaults(func=cmd_docs)
 
     p_pf = sub.add_parser("profile", help="learner profiles: list, export to a file, import on another computer")
     p_pf.add_argument("action", choices=["list", "export", "import"])

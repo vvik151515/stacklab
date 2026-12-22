@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+## [0.3.10] - 2026-12-22
+
+The official Python documentation without a connection (ADR 0027). No chapter
+text changed. The feature level stays v0.3.
+
+### Added
+- "Python-dokumentáció" on the profile page, and `stacklab docs status|download|remove`: one download of about 50 MB, only when the learner asks for it; 10 MB of it stays on the computer. All 67 addresses the chapters cite there open in the copy.
+- A source in a chapter opens the local copy if it is there; the web address stays next to it.
+- The pages run isolated from the app: their scripts cannot reach the learner's data, and the visit counter built into them is blocked.
+
 ## [0.3.9] - 2026-12-22
 
 Reading without distraction, and the chapter on paper. No chapter text

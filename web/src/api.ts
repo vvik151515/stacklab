@@ -1,4 +1,4 @@
-import type { Assessment, Backup, ChallengeList, ChallengeView, Chapter, CheckResult, Coaching, Feedback, FeedbackIn, Hit, Knowledge, Library, Mistake, Note, NoteListed, ProfileInfo, ProfileList, ReviewPlan, ReviewResult, RunResult, SituationResult, SituationView, TraceResult, TrialResult, TrialRun } from "./types";
+import type { Assessment, Backup, ChallengeList, ChallengeView, Chapter, CheckResult, Coaching, DocsStatus, Feedback, FeedbackIn, Hit, Knowledge, Library, Mistake, Note, NoteListed, ProfileInfo, ProfileList, ReviewPlan, ReviewResult, RunResult, SituationResult, SituationView, TraceResult, TrialResult, TrialRun } from "./types";
 
 const token = document.querySelector<HTMLMetaElement>('meta[name="stacklab-token"]')?.content ?? "";
 
@@ -37,6 +37,9 @@ export const api = {
   next: () => call<Coaching>("next"),
   review: () => call<ReviewPlan>("review"),
   answerReview: (chapter: string, item: string, choice: number[], confidence: string | null) => post<ReviewResult>("review", { chapter, item, choice, confidence }),
+  docs: () => call<DocsStatus>("docs"),
+  downloadDocs: () => post<DocsStatus>("docs", {}),
+  removeDocs: () => call<DocsStatus>("docs", { method: "DELETE" }),
   mistakes: () => call<{ rows: Mistake[]; open: number }>("mistakes"),
   saveLesson: (chapter: string, item: string, text: string) => post<{ status: string }>("mistakes/lesson", { chapter, item, text }),
   drawSituation: (objective?: string) => post<{ situation: string; seed: number }>(`situations/draw${objective ? `?objective=${encodeURIComponent(objective)}` : ""}`, {}),

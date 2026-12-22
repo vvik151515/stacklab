@@ -68,6 +68,12 @@ ott van, a segítségek és a megoldások kimaradnak belőle.
 
 ![Fókusz mód: egyszerre egy rész](docs/img/fokusz.png)
 
+A hivatalos **Python-dokumentáció** a profiloldalról egyszer letölthető.
+Onnantól a források hivatkozásai internet nélkül is megnyílnak, a helyi
+példányban ([ADR 0027](docs/adr/0027-offline-documentation.md)).
+
+![Egy állítás forrása: az idézet, a helyi példány és a webes cím](docs/img/forras.png)
+
 ### Keresés és jegyzetek
 
 A `Ctrl+K` vagy a Keresés gomb bármelyik oldalon megnyitja a keresőt.
@@ -292,9 +298,9 @@ A fejezetenkénti készültséget a generált
 
 - **A tanulási út folytatása:** önálló tanulás a dokumentációból (11.
   fejezet), majd fájlok, hibakezelés, JSON és CSV (12–14.).
-- **Offline forráspolc:** a hivatalos dokumentáció helyi, szabad licencű
-  másolata, hogy a forrásokat internet nélkül is el lehessen olvasni.
-- **Olvasó:** PDF-export, fókusz mód.
+- **Offline forráspolc:** a Python-dokumentáció után a többi szabad licencű
+  forrás, elsőként az RFC-k helyi példánya.
+- **Olvasó:** diák, tartalomtérkép, akadálymentesség.
 
 ## Tervezett
 
@@ -472,5 +478,5 @@ nem kell AI-modell
 ## Állapot
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
-**v0.3.9** (fókusz mód, mentés PDF-be); a munka a **v0.4**-en folyik. A repó
+**v0.3.10** (offline Python-dokumentáció); a munka a **v0.4**-en folyik. A repó
 privát, licenc még nincs választva.

@@ -16,8 +16,9 @@ használ. Ez az oldal felsorolja, mikor, mivel és miért.
 
 Nincs bejelentkezés, telemetria, hirdetés vagy felhőszinkron, és nem fut
 AI-modell. A források hivatkozásai külső oldalakra mutatnak; ezeket a
-böngésző csak kattintásra nyitja meg. A tananyag az idézett mondatokat
-helyben is tartalmazza.
+böngésző csak kattintásra nyitja meg. A Python-dokumentáció egyszer
+letölthető, utána a hivatkozások a helyi példányt is megnyitják. A
+tananyag az idézett mondatokat helyben is tartalmazza.
 
 A korlátot nem csak a szándék tartja be:
 
@@ -37,6 +38,7 @@ az ki is megy.
 | --- | --- | --- |
 | Első telepítés | PyPI, npm; szükség esetén a Python letöltése | a csomagok letöltése |
 | Új kiadás telepítése | alapesetben semmivel | a kód a helyi repóból, a csomagok a helyi gyorsítótárból jönnek; csak a hiányzó csomagot tölti le |
+| Python-dokumentáció letöltése (profiloldal vagy `stacklab docs download`) | docs.python.org | csak a tanuló kérésére: a hivatalos leírás helyi példánya, kb. 50 MB |
 | `stacklab sources check` | az idézett oldalak | karbantartói parancs: megvannak-e még az idézett mondatok |
 | `git push`, `git fetch`, pull request | GitHub | verziókezelés |
 | Push előtti ellenőrzés | GitHub API | igazolja, hogy a repó még privát; kapcsolat nélkül a push nem megy ki |

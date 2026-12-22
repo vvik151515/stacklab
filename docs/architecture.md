@@ -58,8 +58,14 @@ designed, with its milestone in the [roadmap](roadmap.md).
 ## Curriculum registry
 
 `content/registry.yaml` lists every planned chapter, with its pack, target
-milestone, prerequisites and competencies. It also defines 23 completion
-dimensions, each with a `required_from` milestone.
+milestone, prerequisites and competencies, the stages with their outcomes and
+the stations of the shorter route. It also defines the completion dimensions,
+each with a `required_from` milestone.
+
+A private pack brings its own `registry.yaml`
+([ADR 0028](adr/0028-learning-path-of-small-steps.md)). `registry.load` adds its
+chapters to the path without a number. The public registry is always checked on
+its own as well, and no public chapter may depend on a private one.
 
 `stacklab registry` validates the registry:
 
@@ -67,7 +73,8 @@ dimensions, each with a `required_from` milestone.
 - valid milestones;
 - no prerequisite cycles;
 - no prerequisite planned later than the chapter that needs it;
-- known competencies.
+- known competencies;
+- twins for every private chapter.
 
 It then computes each chapter's state per dimension:
 

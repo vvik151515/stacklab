@@ -33,6 +33,7 @@ from stacklab.core import coderef, standard, syllabus
 from stacklab.core.parse import Node, parse_chapter
 from stacklab.core.validate import Context, load_claims, load_glossary, validate_chapter
 from stacklab.lab import sandbox
+from stacklab.qa import mutants
 
 SCHEMA = 1
 DEFAULT_TIMEOUT = 10.0
@@ -126,9 +127,11 @@ def run_examples(
 
 
 def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> list[str]:
-    """Every exercise and project with ``check=`` must accept its reference solution
-    (the ``solves=<id>`` block, or the thread's ``projects/<id>.py``) and reject each
-    ``checks/<check>_wrong_*.py``. A project must also reject the previous chapter's program.
+    """Every exercise, exam and project with ``check=`` must accept its reference solution
+    (the ``solves=<id>`` block, the thread's ``projects/<id>.py``, or the program in the
+    exam's solution) and each ``checks/<check>_ok_*.py``, a right program written another way.
+    It must reject each ``checks/<check>_wrong_*.py``, the previous chapter's program, and
+    the reference solution with one comparison changed (``mutants``).
     The starting code must end by itself, because the learner runs it first, and must not pass yet."""
     from stacklab.lab.checks import run_checks
 
@@ -142,11 +145,20 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
         for n in nodes
         if n.type == "code" and n.attrs["lang"] == "python" and n.attrs["params"].get("starter")
     }
+    for n in nodes:
+        if n.type == "directive" and n.attrs["name"] == "solution":
+            program_in = [c for c in n.walk() if c.type == "code" and c.attrs["lang"] == "python"]
+            if program_in:  # an exam's program is an example inside its solution
+                solutions.setdefault(n.attrs["params"].get("for", ""), program_in[0].text or "")
     problems: list[str] = []
+    try:
+        known = mutants.accepted(chapter_dir)
+    except ValueError as exc:
+        return [str(exc)]
     for n in nodes:
         if (
             n.type != "directive"
-            or n.attrs["name"] not in ("exercise", "project")
+            or n.attrs["name"] not in ("exercise", "exam", "project")
             or not n.attrs["params"].get("check")
         ):
             continue
@@ -175,6 +187,18 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
             if not res["passed"]:
                 failed = [c["title"] for c in res["checks"] if not c["passed"]] or [str(res.get("load_error"))]
                 problems.append(f"exercise {eid}: the reference solution fails: {'; '.join(failed)}")
+            else:
+
+                def passes(code: str, source: str = source, data: dict[str, str] | None = data) -> bool:
+                    return bool(run_checks(source, code, timeout, data)["passed"])
+
+                gaps = mutants.unnoticed(solutions[eid], passes, known.pop(eid, set()))
+                problems.extend(f"exercise {eid}: {g}" for g in gaps)
+        for other in sorted((chapter_dir / "checks").glob(f"{name}_ok_*.py")):
+            res = run_checks(source, other.read_text(encoding="utf-8"), timeout, data)
+            if not res["passed"]:
+                failed = [c["title"] for c in res["checks"] if not c["passed"]] or [str(res.get("load_error"))]
+                problems.append(f"exercise {eid}: the right solution {other.name} fails: {'; '.join(failed)}")
         if eid in starters:
             if sandbox.run_code(starters[eid], timeout, data=data).timed_out:
                 problems.append(f"exercise {eid}: the starting code does not end by itself")
@@ -187,8 +211,9 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
             wrong.append(previous)
         for w in wrong:
             if run_checks(source, w.read_text(encoding="utf-8"), timeout, data)["passed"]:
-                name = w.relative_to(chapter_dir.parent).as_posix()
-                problems.append(f"exercise {eid}: the known-wrong solution {name} passes every check")
+                shown = w.relative_to(chapter_dir.parent).as_posix()
+                problems.append(f"exercise {eid}: the known-wrong solution {shown} passes every check")
+    problems.extend(f"checks/{mutants.FILE}: no checked program {pid!r}" for pid in sorted(known))
     return problems
 
 

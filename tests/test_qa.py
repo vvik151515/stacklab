@@ -12,7 +12,7 @@ from stacklab import registry
 from stacklab.cli import main
 from stacklab.core.parse import parse_chapter
 from stacklab.core.validate import Context, validate_chapter
-from stacklab.qa import runner
+from stacklab.qa import mutants, runner
 
 REPO = Path(__file__).resolve().parents[1]
 FIXTURE = Path(__file__).parent / "fixtures" / "standard" / "P"
@@ -209,3 +209,53 @@ def test_the_starting_code_is_run_too(tmp_path: Path, starter: str, problem: str
     nodes = parse_chapter(f"{text}\n\n```python starter=gy1\n{starter}\n```\n").body.walk()
     problems = runner.check_exercises(nodes, tmp_path / "P1", 2)
     assert [p for p in problems if "starting code" in p] == [f"exercise gy1: the starting code {problem}"], problems
+
+
+LIMIT = "adat = int(input())\nif adat >= 90:\n    print('sok')\nelse:\n    print('jó')\n"
+
+
+def _limit_chapter(tmp_path: Path, cases: str, **files: str) -> list[str]:
+    """The problems of a chapter with one exam, whose check runs the program on the given inputs."""
+    checks = tmp_path / "P1" / "checks"
+    checks.mkdir(parents=True)
+    (checks / "limit.py").write_text(
+        'STDIN = "95\\n"\n\n\ndef check_limit(solution, stdout):\n'
+        f"    for value, want in {cases}:\n"
+        '        assert run_program(f"{value}\\n").strip() == want, value\n',
+        encoding="utf-8",
+    )
+    (checks / "limit_wrong_same.py").write_text("print('sok')\n", encoding="utf-8")
+    for name, text in files.items():
+        (checks / name.replace("__", ".")).write_text(text, encoding="utf-8")
+    md = f":::exam id=v1 check=limit\nHatár.\n:::\n\n:::solution for=v1\n```python id=ex1 level=1\n{LIMIT}```\n:::\n"
+    return runner.check_exercises(parse_chapter(md).body.walk(), tmp_path / "P1", 10)
+
+
+def test_a_check_must_notice_a_changed_comparison(tmp_path: Path) -> None:
+    """31 of 69 changed comparisons went unnoticed, so a mistake at the limit was called right (casebook C047)."""
+    loose = _limit_chapter(tmp_path / "a", '((95, "sok"), (10, "jó"))')
+    assert loose == ["exercise v1: no check notices this change: adat >= 90 -> adat > 90"]
+    assert _limit_chapter(tmp_path / "b", '((90, "sok"), (10, "jó"))') == []
+
+
+def test_a_changed_comparison_may_be_accepted_with_a_reason(tmp_path: Path) -> None:
+    entry = '- program: v1\n  change: "adat >= 90 -> adat > 90"\n  why: {}\n'
+    loose, strict = '((95, "sok"), (10, "jó"))', '((90, "sok"), (10, "jó"))'
+    assert _limit_chapter(tmp_path / "a", loose, mutants__yaml=entry.format("a 90 nem fordulhat elő")) == []
+    assert "why is missing" in _limit_chapter(tmp_path / "b", loose, mutants__yaml=entry.format('""'))[0]
+    assert "noticed or does not exist" in _limit_chapter(tmp_path / "c", strict, mutants__yaml=entry.format("régi"))[0]
+
+
+def test_a_right_program_written_another_way_must_pass(tmp_path: Path) -> None:
+    cases = '((90, "sok"), (10, "jó"))'
+    other = "print('jó' if int(input()) < 90 else 'sok')\n"
+    assert _limit_chapter(tmp_path / "a", cases, limit_ok_short__py=other) == []
+    broken = _limit_chapter(tmp_path / "b", cases, limit_ok_short__py="print('jó')\n")
+    assert broken and "the right solution limit_ok_short.py fails" in broken[0]
+
+
+def test_every_part_of_a_chained_comparison_is_changed() -> None:
+    assert [change for change, _ in mutants.variants("jo = 0 <= x < 5\n")] == [
+        "0 <= x < 5 -> 0 < x < 5",
+        "0 <= x < 5 -> 0 <= x <= 5",
+    ]

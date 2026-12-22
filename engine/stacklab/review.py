@@ -33,6 +33,7 @@ import yaml
 
 from stacklab import registry
 from stacklab.core.parse import Node, parse_chapter
+from stacklab.lab.checks import is_sample
 from stacklab.qa import sources
 
 REVIEW_FILE = "review.yaml"
@@ -280,7 +281,7 @@ def sheet(chapter: registry.Chapter, chapter_dir: Path, number: int | None = Non
         checks_dir = chapter_dir / "checks"
         if checks_dir.is_dir():
             files = sorted(checks_dir.glob("*.py"))
-            main = [p for p in files if "_wrong_" not in p.stem]
+            main = [p for p in files if not is_sample(p)]
             wrong = [p for p in files if "_wrong_" in p.stem]
             out.append(
                 f"- Automatikusan ellenőrzött feladatok: {len(main)}; ismert hibás megoldás: {len(wrong)}, "

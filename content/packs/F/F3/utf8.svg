@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 420" width="780" height="420" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="780" height="420" fill="#FBFBF9"/>
+  <text x="75.0" y="30" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">karakter</text>
+  <rect x="20" y="42" width="110" height="74" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="235.0" y="30" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">kódpont</text>
+  <rect x="160" y="42" width="150" height="74" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="460.0" y="30" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">bitek a mintában</text>
+  <rect x="340" y="42" width="240" height="74" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="685.0" y="30" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">bájtok</text>
+  <rect x="610" y="42" width="150" height="74" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="75" y="92" text-anchor="middle" fill="#1E242B" font-size="36" font-weight="700" xml:space="preserve">ő</text>
+  <text x="235" y="74" text-anchor="middle" fill="#1E242B" font-size="20" font-weight="700" font-family="Consolas, monospace" xml:space="preserve">U+0151</text>
+  <text x="235" y="102" text-anchor="middle" font-family="Consolas, monospace" font-size="17" xml:space="preserve"><tspan fill="#0B5A73" font-weight="700">101 </tspan><tspan fill="#9A6B00" font-weight="700">010001</tspan></text>
+  <text x="460" y="88" text-anchor="middle" font-family="Consolas, monospace" font-size="20" xml:space="preserve"><tspan fill="#5B6670">110</tspan><tspan fill="#0B5A73" font-weight="700">00101</tspan><tspan fill="#5B6670">  10</tspan><tspan fill="#9A6B00" font-weight="700">010001</tspan></text>
+  <text x="685" y="90" text-anchor="middle" fill="#1E242B" font-size="26" font-weight="700" font-family="Consolas, monospace" xml:space="preserve">C5 91</text>
+  <path d="M136 79h18m-6 -5l6 5l-6 5" fill="none" stroke="#1E242B" stroke-width="1.5"/>
+  <path d="M316 79h18m-6 -5l6 5l-6 5" fill="none" stroke="#1E242B" stroke-width="1.5"/>
+  <path d="M586 79h18m-6 -5l6 5l-6 5" fill="none" stroke="#1E242B" stroke-width="1.5"/>
+  <text x="20" y="156" text-anchor="start" fill="#1E242B" font-size="14" font-weight="700" xml:space="preserve">A négy minta</text>
+  <text x="20" y="184" text-anchor="start" fill="#1E242B" font-size="14" font-family="Consolas, monospace" xml:space="preserve">U+0000 – U+007F</text>
+  <text x="220" y="184" text-anchor="start" fill="#1E242B" font-size="15" font-family="Consolas, monospace" xml:space="preserve">0xxxxxxx</text>
+  <text x="610" y="184" text-anchor="start" fill="#1E242B" font-size="14" xml:space="preserve">1 bájt</text>
+  <text x="720" y="184" text-anchor="middle" fill="#1E242B" font-size="17" xml:space="preserve">A</text>
+  <rect x="12" y="193" width="756" height="27" rx="4" fill="#F2A900" fill-opacity="0.18"/>
+  <text x="20" y="212" text-anchor="start" fill="#1E242B" font-size="14" font-family="Consolas, monospace" xml:space="preserve">U+0080 – U+07FF</text>
+  <text x="220" y="212" text-anchor="start" fill="#1E242B" font-size="15" font-family="Consolas, monospace" xml:space="preserve">110xxxxx 10xxxxxx</text>
+  <text x="610" y="212" text-anchor="start" fill="#1E242B" font-size="14" xml:space="preserve">2 bájt</text>
+  <text x="720" y="212" text-anchor="middle" fill="#1E242B" font-size="17" xml:space="preserve">ő</text>
+  <text x="20" y="240" text-anchor="start" fill="#1E242B" font-size="14" font-family="Consolas, monospace" xml:space="preserve">U+0800 – U+FFFF</text>
+  <text x="220" y="240" text-anchor="start" fill="#1E242B" font-size="15" font-family="Consolas, monospace" xml:space="preserve">1110xxxx 10xxxxxx 10xxxxxx</text>
+  <text x="610" y="240" text-anchor="start" fill="#1E242B" font-size="14" xml:space="preserve">3 bájt</text>
+  <text x="720" y="240" text-anchor="middle" fill="#1E242B" font-size="17" xml:space="preserve">€</text>
+  <text x="20" y="268" text-anchor="start" fill="#1E242B" font-size="14" font-family="Consolas, monospace" xml:space="preserve">U+10000 – U+10FFFF</text>
+  <text x="220" y="268" text-anchor="start" fill="#1E242B" font-size="15" font-family="Consolas, monospace" xml:space="preserve">11110xxx 10xxxxxx 10xxxxxx 10xxxxxx</text>
+  <text x="610" y="268" text-anchor="start" fill="#1E242B" font-size="14" xml:space="preserve">4 bájt</text>
+  <text x="720" y="268" text-anchor="middle" fill="#1E242B" font-size="17" xml:space="preserve">😀</text>
+  <path d="M20 292H760" stroke="#C9D0D5" stroke-width="1"/>
+  <text x="20" y="322" text-anchor="start" fill="#1E242B" font-size="14" font-weight="700" xml:space="preserve">Ugyanaz a két bájt más táblázattal</text>
+  <rect x="20" y="336" width="240" height="70" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="34" y="360" text-anchor="start" fill="#1E242B" font-size="13" font-weight="700" xml:space="preserve">UTF-8</text>
+  <text x="34" y="390" text-anchor="start" fill="#5B6670" font-size="12" xml:space="preserve">egy karakter, helyesen</text>
+  <text x="232" y="380" text-anchor="middle" fill="#1E242B" font-size="24" font-weight="700" xml:space="preserve">ő</text>
+  <rect x="270" y="336" width="240" height="70" rx="6" fill="#9A6B00" fill-opacity="0.1" stroke="#9A6B00" stroke-width="1.4"/>
+  <text x="284" y="360" text-anchor="start" fill="#1E242B" font-size="13" font-weight="700" xml:space="preserve">cp1252 (nyugati)</text>
+  <text x="284" y="390" text-anchor="start" fill="#5B6670" font-size="12" xml:space="preserve">minden bájt külön karakter</text>
+  <text x="482" y="380" text-anchor="middle" fill="#1E242B" font-size="24" font-weight="700" xml:space="preserve">Å‘</text>
+  <rect x="520" y="336" width="240" height="70" rx="6" fill="#9A6B00" fill-opacity="0.1" stroke="#9A6B00" stroke-width="1.4"/>
+  <text x="534" y="360" text-anchor="start" fill="#1E242B" font-size="13" font-weight="700" xml:space="preserve">cp1250 (közép-európai)</text>
+  <text x="534" y="390" text-anchor="start" fill="#5B6670" font-size="12" xml:space="preserve">minden bájt külön karakter</text>
+  <text x="732" y="380" text-anchor="middle" fill="#1E242B" font-size="24" font-weight="700" xml:space="preserve">Ĺ‘</text>
+</svg>

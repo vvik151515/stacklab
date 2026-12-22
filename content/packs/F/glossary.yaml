@@ -1,0 +1,173 @@
+terms:
+  processzor:
+    hu: processzor
+    en: "processor (CPU)"
+    definition: "A gépnek az a része, amely a memóriában lévő utasításokat egymás után betölti, értelmezi és végrehajtja."
+  utasítás-végrehajtási ciklus:
+    hu: utasítás-végrehajtási ciklus
+    en: "fetch-decode-execute cycle"
+    definition: "A processzor ismétlődő munkája: a következő utasítás betöltése, értelmezése és végrehajtása."
+  regiszter:
+    hu: regiszter
+    en: "register"
+    definition: "Néhány bájtos tároló a processzoron belül. A számolás a regiszterekben történik."
+  órajel:
+    hu: órajel
+    en: "clock rate"
+    definition: "A processzor ütemezése. Az 1 GHz másodpercenként egymilliárd ütemet jelent."
+  mag:
+    hu: mag
+    en: "core"
+    definition: "Önálló végrehajtó egység a processzorban, saját regiszterekkel. Több mag egyszerre több folyamatot futtat."
+  memória:
+    hu: memória
+    en: "memory (RAM)"
+    definition: "A futó programok és adataik tárolója. Gyors, de kikapcsoláskor elveszti a tartalmát."
+  háttértár:
+    hu: háttértár
+    en: "secondary storage"
+    definition: "Tartós tároló, például SSD vagy merevlemez. Kikapcsolva is megőrzi a fájlokat."
+  gyorsítótár:
+    hu: gyorsítótár
+    en: "cache"
+    definition: "Kicsi és gyors tároló, amely a gyakran használt adatok másolatát tartja a lassabb tároló előtt."
+  bájt:
+    hu: bájt
+    en: "byte"
+    definition: "Nyolc bit. A tárolóméretek alapegysége, a jele B."
+  operációs rendszer:
+    hu: operációs rendszer
+    en: "operating system"
+    definition: "A hardver és a programok közötti rendszer: elosztja a processzort, a memóriát és az eszközöket, és elválasztja egymástól a folyamatokat."
+  folyamat:
+    hu: folyamat
+    en: "process"
+    definition: "Egy program futó példánya, saját memóriával és végrehajtási állapottal."
+  időszelet:
+    hu: időszelet
+    en: "time slice"
+    definition: "Az a rövid idő, amelyre egy folyamat egyszerre megkapja a processzort."
+  virtuális memória:
+    hu: virtuális memória
+    en: "virtual memory"
+    definition: "Az a megoldás, amely minden folyamatnak saját, elkülönített címteret ad, és azt a valódi memóriára képezi le."
+  memórialap:
+    hu: memórialap
+    en: "page"
+    definition: "A virtuális memória egyforma méretű darabja, jellemzően 4 KiB. A leképezés laponként történik."
+  lapcsere:
+    hu: lapcsere
+    en: "swapping, paging"
+    definition: "Memórialapok kitétele a lemezre, ha kevés a memória, és visszahozásuk, amikor kellenek."
+  rendszerhívás:
+    hu: rendszerhívás
+    en: "system call"
+    definition: "Kérés, amellyel egy folyamat az operációs rendszer magjától kér műveletet, például fájlírást."
+  szűk keresztmetszet:
+    hu: szűk keresztmetszet
+    en: "bottleneck"
+    definition: "A folyamatnak az a része, amely a teljes sebességet korlátozza. Csak ennek a javítása gyorsítja az egészet."
+  bit:
+    hu: bit
+    en: "bit"
+    definition: "A legkisebb adat: két lehetséges állapota van, 0 vagy 1."
+  számrendszer:
+    hu: számrendszer
+    en: "number system"
+    definition: "Írásmód, amelyben minden hely az alap következő hatványát éri. A tízes alapja 10, a kettesé 2."
+  helyi érték:
+    hu: helyi érték
+    en: "place value"
+    definition: "Amennyit egy számjegy a helye miatt ér. A tízes 345-ben a 3 helyi értéke száz."
+  kettes számrendszer:
+    hu: kettes számrendszer
+    en: "binary"
+    definition: "Két számjegyet (0 és 1) használó írásmód. A helyek értéke 1, 2, 4, 8, 16 és így tovább."
+  tizenhatos számrendszer:
+    hu: tizenhatos számrendszer
+    en: "hexadecimal"
+    definition: "Tizenhat számjegyet (0–9, A–F) használó írásmód. Egy jegye pontosan négy bit."
+  túlcsordulás:
+    hu: túlcsordulás
+    en: "overflow"
+    definition: "Amikor az eredmény nem fér el a rendelkezésre álló biteken, a felső bitek elvesznek, és a szám körbefordul."
+  kettes komplemens:
+    hu: kettes komplemens
+    en: "two's complement"
+    definition: "Az előjeles egész számok szokásos ábrázolása: a legfelső bit helyi értéke negatív."
+  bitművelet:
+    hu: bitművelet
+    en: "bitwise operation"
+    definition: "Művelet, amely két szám azonos helyen álló bitjeit párosítja (és, vagy, kizáró vagy), megfordítja vagy eltolja a biteket."
+  maszk:
+    hu: maszk
+    en: "mask"
+    definition: "Szám, amelyben azok a bitek egyesek, amelyeket egy bitművelettel ki akarsz választani."
+  eltolás:
+    hu: eltolás
+    en: "shift"
+    definition: "A bitek mozgatása balra vagy jobbra. Eggyel balra kétszerezés, eggyel jobbra egész osztás kettővel."
+  jelzőbit:
+    hu: jelzőbit
+    en: "flag"
+    definition: "Egyetlen bit, amely egy igen–nem adatot tárol egy nagyobb számban."
+  lebegőpontos szám:
+    hu: lebegőpontos szám
+    en: "floating-point number"
+    definition: "Törtek közelítő ábrázolása rögzített számú értékes jeggyel és egy kitevővel. A Pythonban a `float`."
+  bájtsorrend:
+    hu: bájtsorrend
+    en: "byte order, endianness"
+    definition: "Megállapodás arról, hogy egy több bájtos szám melyik vége kerül előre: a nagyobb vagy a kisebb helyi értékű."
+  karakter:
+    hu: karakter
+    en: "character"
+    definition: "Egy írásjel: betű, számjegy, írásjel, szóköz vagy vezérlőjel."
+  kódpont:
+    hu: kódpont
+    en: "code point"
+    definition: "A karakter sorszáma a Unicode táblázatában. Tizenhatosban, U+ előtaggal írjuk, például U+0151."
+  ASCII:
+    hu: ASCII
+    en: "ASCII"
+    definition: "128 karaktert tartalmazó, hétbites táblázat: angol betűk, számjegyek, írásjelek és vezérlőjelek."
+  Unicode:
+    hu: Unicode
+    en: "Unicode"
+    definition: "A világ írásjeleinek közös táblázata, amely minden karakterhez egy számot rendel."
+  kódolás:
+    hu: kódolás
+    en: "encoding"
+    definition: "Szabály, amely karakterekből bájtokat készít, és bájtokból visszaadja a karaktereket."
+  UTF-8:
+    hu: UTF-8
+    en: "UTF-8"
+    definition: "A Unicode legelterjedtebb kódolása. Karakterenként 1–4 bájt; az ASCII-karakterek egy bájton maradnak."
+  kódlap:
+    hu: kódlap
+    en: "code page"
+    definition: "Régi, egybájtos kódolás legfeljebb 256 karakterrel, például a közép-európai cp1250."
+  karakterkrikszkraksz:
+    hu: karakterkrikszkraksz
+    en: "mojibake"
+    definition: "Értelmetlen jelek, amelyek akkor keletkeznek, amikor a bájtokat más kódolással olvassák, mint amellyel írták."
+  helyettesítő karakter:
+    hu: helyettesítő karakter
+    en: "replacement character"
+    definition: "Az U+FFFD jel (�), amely egy értelmezhetetlen bájt helyén áll. Az eredeti bájtot nem őrzi meg."
+  normalizálás:
+    hu: normalizálás
+    en: "normalization"
+    definition: "A szöveg egységes alakra hozása, hogy az azonos írásjeleket mindig ugyanazok a kódpontok jelöljék."
+  kombináló jel:
+    hu: kombináló jel
+    en: "combining character"
+    definition: "Karakter, amely az előtte álló betűhöz tapad, például a külön kódponttal leírt ékezet."
+  láthatatlan karakter:
+    hu: láthatatlan karakter
+    en: "invisible character"
+    definition: "Karakter, amely nem vagy csak üres helyként látszik, például a nulla szélességű vagy a nem törhető szóköz."
+  BOM:
+    hu: BOM
+    en: "byte order mark"
+    definition: "Az U+FEFF karakter a fájl elején. UTF-16-nál a bájtsorrendet, UTF-8-nál a kódolást jelzi."

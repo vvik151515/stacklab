@@ -1,0 +1,113 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    {
+      "claim": "c-bin",
+      "url": "https://docs.python.org/3.12/library/functions.html",
+      "excerpt_sha256": "8acb4e218788c4a10de13128efc7b721e2cf6fb607bc9b1f85e3e688c1870dbc",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-hex",
+      "url": "https://docs.python.org/3.12/library/functions.html",
+      "excerpt_sha256": "81d3626eff392d96ae070cd00b0c699ea7864f7bbc3b6191a3355bf4d80f2b89",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-port",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293.txt",
+      "excerpt_sha256": "e74329a85b27e15d3a0b35c9151c3333bd19a6e924460dc73dc825260bcc91f2",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-port",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293.txt",
+      "excerpt_sha256": "5dd7ecc943ee0318aeee175e094d6456a36b903902939279425daddb156dd463",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-ipv4",
+      "url": "https://www.rfc-editor.org/rfc/rfc791.txt",
+      "excerpt_sha256": "4a3627ae3be5e3135d530b11a95a0e7929830ac796088f9dbc4c4b2fdb68b7d9",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-pyint",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html",
+      "excerpt_sha256": "01cdac2f5bc544bf7534e94c58b6bd5e6a2259224c47ec24de30294f13493ac7",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-2038",
+      "url": "https://man7.org/linux/man-pages/man2/time.2.html",
+      "excerpt_sha256": "fdb03e14559cce0d9d9f7d110920831e884343473f65352df4c073338a4834e9",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-komplemens",
+      "url": "https://diveintosystems.org/book/C4-Binary/signed.html",
+      "excerpt_sha256": "2eaafd87f784606030047341733d9308bceab185f630c8c768b3affec0937341",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-bitwise",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html",
+      "excerpt_sha256": "d7a28dd03e974c939147fff06acc0ce3db36a5df6cd225f2ea260fb459327b65",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-tort",
+      "url": "https://docs.python.org/3.12/tutorial/floatingpoint.html",
+      "excerpt_sha256": "a090953261ebd25aa0490c3d1eb27e945ea7f9840d379d059a90b58f29b41d64",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-tort",
+      "url": "https://docs.python.org/3.12/tutorial/floatingpoint.html",
+      "excerpt_sha256": "cefa4928bea9705231c16f0df937096f760ff5f964b381387b3f90655693b713",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-53bit",
+      "url": "https://docs.python.org/3.12/tutorial/floatingpoint.html",
+      "excerpt_sha256": "2488ddc71e0ab2128f3f2ec9025503057ab010772f6b5735ce32a499f63a04b7",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-endian",
+      "url": "https://diveintosystems.org/book/C4-Binary/byte_order.html",
+      "excerpt_sha256": "de3c361698063af31ee7f59e81aeaf34a163a942860a37419d03534b373b9887",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-cidr",
+      "url": "https://www.rfc-editor.org/rfc/rfc4632.txt",
+      "excerpt_sha256": "e8d038d0b16c1daa28edfc4942b76c6644b280980e470938798222a6428be516",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-counter32",
+      "url": "https://www.rfc-editor.org/rfc/rfc2578.txt",
+      "excerpt_sha256": "4c4fa94df55309b6a1891eb109d847aa6893fdf34a690c6ebfc76a6b7b10cdce",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-34s",
+      "url": "https://www.rfc-editor.org/rfc/rfc2863.txt",
+      "excerpt_sha256": "2fad23abdee21b1bae55680b1e8b99afbb043f9454e4e27326bdab595d15f6d9",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-chmod",
+      "url": "https://man7.org/linux/man-pages/man1/chmod.1.html",
+      "excerpt_sha256": "43e8de28adcd603f49f19608768ebe0cd936a544fec5e66026d37829b1ee3afb",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-chmod",
+      "url": "https://man7.org/linux/man-pages/man1/chmod.1.html",
+      "excerpt_sha256": "75292c29435cf3576488050a9f2d100661b9f638dff63d3552561529886773ee",
+      "outcome": "in-section"
+    }
+  ]
+}

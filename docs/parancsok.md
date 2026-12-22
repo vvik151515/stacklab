@@ -2,7 +2,7 @@
 
 A `stacklab` parancs a repó mappájából indul (`uv run stacklab ...`). Bármelyik
 más mappából a `scripts\stacklab.ps1 ...` indítóval. A kimenetek ennek a
-repónak a futtatásaiból valók; most a P1–P7 fejezet van benne. Ha egy privát csomag is be van kötve a helyi konfigurációval, a
+repónak a futtatásaiból valók; most a P1–P7 és az F1–F3 fejezet van benne. Ha egy privát csomag is be van kötve a helyi konfigurációval, a
 fejezetszámok eggyel nagyobbak.
 
 ## Tanulóalkalmazás
@@ -27,10 +27,10 @@ próbamappából valók (`<userdata>`):
 
 ```console
 > uv run stacklab stable status
-stable: installed none, newest release v0.3.2 (<userdata>\stable\repo)
+stable: installed none, newest release v0.3.3 (<userdata>\stable\repo)
 
 > uv run stacklab stable update
-stable: v0.3.2 in <userdata>\stable\repo
+stable: v0.3.3 in <userdata>\stable\repo
 
 > uv run stacklab lab create gyakorlas --at v0.2.0
 lab: created gyakorlas at v0.2.0 (a10d2ef4548b) in <userdata>\labs\gyakorlas\repo
@@ -133,8 +133,8 @@ registry: report is up to date
 A tartalomformátum és a fejezetszabvány ellenőrzése:
 
 ```console
-> uv run stacklab content check P1 P2 P3 P4 P5 P6 P7
-content: 7 chapter(s) checked, 0 error(s), 0 warning(s)
+> uv run stacklab content check P1 P2 P3 P4 P5 P6 P7 F1 F2 F3
+content: 10 chapter(s) checked, 0 error(s), 0 warning(s)
 ```
 
 A QA-futtatás elkülönítve lefuttatja a fejezet példáit, összeveti a
@@ -158,7 +158,7 @@ kapu, sem a QA nem futtatja; az eredmény a dátummal együtt a fejezet
 `qa/sources.json` fájljába kerül:
 
 ```console
-> uv run stacklab sources check P1 P2 P3 P4 P5 P6 P7
+> uv run stacklab sources check P1 P2 P3 P4 P5 P6 P7 F1 F2 F3
 P1: 16 of 16 excerpt(s) confirmed on the live page
 P2: 19 of 19 excerpt(s) confirmed on the live page
 P3: 23 of 23 excerpt(s) confirmed on the live page
@@ -166,6 +166,9 @@ P4: 11 of 11 excerpt(s) confirmed on the live page
 P5: 19 of 19 excerpt(s) confirmed on the live page
 P6: 21 of 21 excerpt(s) confirmed on the live page
 P7: 15 of 15 excerpt(s) confirmed on the live page
+F1: 30 of 30 excerpt(s) confirmed on the live page
+F2: 18 of 18 excerpt(s) confirmed on the live page
+F3: 17 of 17 excerpt(s) confirmed on the live page
 sources: OK
 ```
 
@@ -204,7 +207,7 @@ ismert hibát kiszűrnek-e az esetek:
 
 ```console
 > uv run stacklab situations check
-situations: 21 checked with 4 variant(s) each, 0 problem(s)
+situations: 35 checked with 4 variant(s) each, 0 problem(s)
 ```
 
 ## Adatvédelmi őrök

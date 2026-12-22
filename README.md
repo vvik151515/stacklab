@@ -70,7 +70,9 @@ ellenőrzése látható.
 
 ### Saját program, saját tervvel
 
-Minden fejezet végén a tanuló továbbírja a saját szervermonitorát. A
+Minden fejezet végén a tanuló a saját programját írja tovább: a Python-
+fejezetekben egy szervermonitort, a számítógépről szólókban egy
+adatvizsgálót, amely méreteket, számokat és szövegeket boncol. A
 szerkesztő azzal a változattal nyílik meg, amelyet legutóbb ő írt. A leírás
 csak azt mondja meg, mit tudjon a program; a felbontás a tanuló dolga.
 Ezért a kód előtt rövid terv készül: mi a bemenet és a kimenet, milyen
@@ -79,7 +81,8 @@ futtatja több bemenettel, így bármilyen felépítés jó, amely helyesen
 működik.
 
 Egy-egy szakaszt önálló program zár, amelyhez nincs kiinduló kód:
-létszámfigyelő a 4., eszköznyilvántartó a 7. fejezet végén
+létszámfigyelő a 4., eszköznyilvántartó a 7., két forrásból összemásolt
+névsor tisztítása a 10. fejezet végén
 ([ADR 0018](docs/adr/0018-the-learner-designs-the-program.md)).
 
 ![Egy önálló program terve, mielőtt a szerkesztő megnyílik](docs/img/terv.png)
@@ -162,16 +165,26 @@ A profilok elkülönítik a tanulókat, de jelszó nem védi őket
 
 ### Tananyag
 
-A tanulási út első szakasza, az „Első lépések a Pythonban” elkészült, és
-gépileg ellenőrzött. A fejezetek egy közös gyakorlati programra, egy
-szervermonitorra épülnek, amely fejezetről fejezetre bővül.
+A tanulási út első tíz fejezete elkészült, és gépileg ellenőrzött: a
+Python alapjai, az adatszerkezetek, és az, hogyan tárol a gép számot és
+szöveget.
 
 | # | Fejezet | Példák (lefuttatva) | Ellenőrzött feladatok |
 | --- | --- | --- | --- |
-| 1 | Az első program: kifejezések, változók, kiírás | 13 | 3 |
-| 2 | Típusok, szövegek, bemenet és átalakítás | 13 | 3 |
-| 3 | Döntések: feltételek és logikai kifejezések | 15 | 3 |
-| 4 | Ismétlés: ciklusok | 11 | 3 |
+| 1 | Az első program: kifejezések, változók, kiírás | 13 | 4 |
+| 2 | Típusok, szövegek, bemenet és átalakítás | 13 | 4 |
+| 3 | Döntések: feltételek és logikai kifejezések | 15 | 4 |
+| 4 | Ismétlés: ciklusok | 11 | 5 |
+| 5 | Függvények | 14 | 4 |
+| 6 | Listák és tuple-ök | 17 | 4 |
+| 7 | Szótárak és halmazok | 17 | 5 |
+| 8 | Hogyan működik a számítógép | 15 | 4 |
+| 9 | Számrendszerek és adatábrázolás | 16 | 4 |
+| 10 | Szövegkódolás: ASCII, Unicode, UTF-8 | 15 | 5 |
+
+A feladatok száma a fejezetzáró programokat is tartalmazza.
+
+![Egy betű útja a bájtokig, a 10. fejezetben](docs/img/szovegkodolas.png)
 
 A fejezetenkénti készültséget a generált
 [állapotoldal](docs/curriculum/STATUS.md) mutatja.
@@ -194,8 +207,8 @@ A fejezetenkénti készültséget a generált
 
 ## Fejlesztés alatt (v0.4)
 
-- **A tanulási út folytatása:** P8–P10 (fájlok, hibakezelés, JSON
-  és CSV) és az F1–F3, F7 alapozó fejezetek.
+- **A tanulási út folytatása:** önálló tanulás a dokumentációból (11.
+  fejezet), majd fájlok, hibakezelés, JSON és CSV (12–14.).
 - **Offline forráspolc:** a hivatalos dokumentáció helyi, szabad licencű
   másolata, hogy a forrásokat internet nélkül is el lehessen olvasni.
 - **Olvasó:** saját jegyzetek, keresés, PDF-export, fókusz mód.
@@ -209,7 +222,7 @@ A fejezetenkénti készültséget a generált
   [roadmapben](docs/roadmap.md).
 - **Növekvő program minden témakörben:** a szervermonitorból szolgáltatás
   lesz, amelyet a tanuló később maga üzemeltet, lát el webes felülettel és
-  véd meg; mellette készül egy adatvizsgáló és egy kis nyelvi modell,
+  véd meg; mellette készül egy kis nyelvi modell,
   kézzel követhető számokkal
   ([ADR 0020](docs/adr/0020-growing-programs-for-every-topic.md)).
 - **Személyre szabott tanulási út:** magyarázható, klasszikus algoritmusokkal
@@ -375,5 +388,5 @@ nem kell AI-modell
 ## Állapot
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
-**v0.3.2** (a P1–P7 fejezet, önálló programok, időzített ismétlés); a munka a **v0.4**-en folyik. A repó
+**v0.3.3** (a számítógépről és az adatábrázolásról szóló 8–10. fejezet); a munka a **v0.4**-en folyik. A repó
 privát, licenc még nincs választva.

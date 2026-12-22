@@ -190,3 +190,22 @@ def test_a_project_check_must_reject_the_previous_chapters_program(tmp_path: Pat
     nodes = parse_chapter(text.replace(":::project id=pj1", ':::project id=pj1 builds_on="P1"')).body.walk()
     problems = runner.check_exercises(nodes, tmp_path / "P2", 10)
     assert any("P1/projects/monitor.py passes every check" in p for p in problems), problems
+
+
+@pytest.mark.parametrize(
+    ("starter", "problem"),
+    [("while True:\n    pass", "does not end by itself"), ("print(2**64)", "already passes every check")],
+)
+def test_the_starting_code_is_run_too(tmp_path: Path, starter: str, problem: str) -> None:
+    """A learner runs it before changing anything; an endless loop there looks like a broken app."""
+    shutil.copytree(FIXTURE / "P1", tmp_path / "P1")
+    checks = tmp_path / "P1" / "checks"
+    checks.mkdir(exist_ok=True)
+    (checks / "power.py").write_text(
+        "def check_value(solution, stdout):\n    assert stdout.strip() == str(2**64)\n", encoding="utf-8"
+    )
+    text = (FIXTURE / "P1" / "chapter.md").read_text(encoding="utf-8")
+    text = text.replace(":::exercise id=gy1 objective=o2", ":::exercise id=gy1 objective=o2 check=power")
+    nodes = parse_chapter(f"{text}\n\n```python starter=gy1\n{starter}\n```\n").body.walk()
+    problems = runner.check_exercises(nodes, tmp_path / "P1", 2)
+    assert [p for p in problems if "starting code" in p] == [f"exercise gy1: the starting code {problem}"], problems

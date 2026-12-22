@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 378" width="780" height="378" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="780" height="378" fill="#FBFBF9"/>
+  <text x="20" y="32" font-weight="700" fill="#1E242B">while foglalt &lt; 450:   foglalt += 20;   nap += 1</text>
+  <text x="20" y="54" font-size="12.5" fill="#5B6670">A változók értéke a feltétel vizsgálatakor, körről körre</text>
+  <rect x="20" y="70" width="740" height="34" fill="#E9ECF8"/>
+  <text x="30" y="92" font-weight="700" fill="#1E242B">mikor</text>
+  <text x="180" y="92" font-weight="700" fill="#1E242B">nap</text>
+  <text x="300" y="92" font-weight="700" fill="#1E242B">foglalt</text>
+  <text x="430" y="92" font-weight="700" fill="#1E242B">a feltétel</text>
+  <rect x="20" y="104" width="740" height="34" fill="#FFFFFF" stroke="#E1E4EA"/>
+  <text x="30" y="126" fill="#1E242B">kezdet</text>
+  <text x="180" y="126" font-family="Consolas, monospace" fill="#1E242B">0</text>
+  <text x="300" y="126" font-family="Consolas, monospace" fill="#1E242B">365</text>
+  <text x="430" y="126" font-family="Consolas, monospace" fill="#1E242B">365 &lt; 450 → True</text>
+  <rect x="20" y="138" width="740" height="34" fill="#F4F5F7" stroke="#E1E4EA"/>
+  <text x="30" y="160" fill="#1E242B">1. kör után</text>
+  <text x="180" y="160" font-family="Consolas, monospace" fill="#1E242B">1</text>
+  <text x="300" y="160" font-family="Consolas, monospace" fill="#1E242B">385</text>
+  <text x="430" y="160" font-family="Consolas, monospace" fill="#1E242B">385 &lt; 450 → True</text>
+  <rect x="20" y="172" width="740" height="34" fill="#FFFFFF" stroke="#E1E4EA"/>
+  <text x="30" y="194" fill="#1E242B">2. kör után</text>
+  <text x="180" y="194" font-family="Consolas, monospace" fill="#1E242B">2</text>
+  <text x="300" y="194" font-family="Consolas, monospace" fill="#1E242B">405</text>
+  <text x="430" y="194" font-family="Consolas, monospace" fill="#1E242B">405 &lt; 450 → True</text>
+  <rect x="20" y="206" width="740" height="34" fill="#F4F5F7" stroke="#E1E4EA"/>
+  <text x="30" y="228" fill="#1E242B">3. kör után</text>
+  <text x="180" y="228" font-family="Consolas, monospace" fill="#1E242B">3</text>
+  <text x="300" y="228" font-family="Consolas, monospace" fill="#1E242B">425</text>
+  <text x="430" y="228" font-family="Consolas, monospace" fill="#1E242B">425 &lt; 450 → True</text>
+  <rect x="20" y="240" width="740" height="34" fill="#FFFFFF" stroke="#E1E4EA"/>
+  <text x="30" y="262" fill="#1E242B">4. kör után</text>
+  <text x="180" y="262" font-family="Consolas, monospace" fill="#1E242B">4</text>
+  <text x="300" y="262" font-family="Consolas, monospace" fill="#1E242B">445</text>
+  <text x="430" y="262" font-family="Consolas, monospace" fill="#1E242B">445 &lt; 450 → True</text>
+  <rect x="20" y="274" width="740" height="34" fill="#FDECEA" stroke="#E1E4EA"/>
+  <text x="30" y="296" fill="#1E242B">5. kör után</text>
+  <text x="180" y="296" font-family="Consolas, monospace" fill="#1E242B">5</text>
+  <text x="300" y="296" font-family="Consolas, monospace" fill="#1E242B">465</text>
+  <text x="430" y="296" font-family="Consolas, monospace" fill="#A3271F">465 &lt; 450 → False</text>
+  <text x="20" y="338" font-size="12.5" fill="#5B6670">A feltétel minden kör elején kiértékelődik. Az 5. kör után hamis (465 &lt; 450 → False), ezért a ciklus véget ér,</text>
+  <text x="20" y="356" font-size="12.5" fill="#5B6670">és a program a ciklus utáni sorral folytatódik. Ha a ciklusmag nem változtatná a foglalt értékét, a feltétel soha nem lenne hamis.</text>
+</svg>

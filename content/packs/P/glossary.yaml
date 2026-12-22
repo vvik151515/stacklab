@@ -150,3 +150,35 @@ terms:
     hu: határérték
     en: boundary value
     definition: "Egy tartomány széle, például a 90%-os küszöb vagy az 1023-as port. A hibák gyakran itt vannak (< vagy <=), ezért egy döntést a határértékeken és közvetlenül mellettük kell kipróbálni."
+  ciklus:
+    hu: ciklus
+    en: loop
+    definition: "Programszerkezet, amely egy programrészt ismétel: a while addig, amíg egy feltétel igaz, a for egy sorozat minden elemére."
+  ciklusmag:
+    hu: ciklusmag
+    en: loop body
+    definition: "A ciklus behúzott sorai, amelyek minden körben lefutnak."
+  ciklusváltozó:
+    hu: ciklusváltozó
+    en: loop variable
+    definition: "A for ciklus változója, amely minden körben a sorozat következő elemét kapja, például a for karakter in nev: karakter változója."
+  végtelen ciklus:
+    hu: végtelen ciklus
+    en: infinite loop
+    definition: "Olyan ciklus, amelynek a feltétele soha nem lesz hamis, és nincs benne break, ezért soha nem ér véget. Terminálban a Ctrl+C szakítja meg."
+  záró jel:
+    hu: záró jel
+    en: sentinel value
+    definition: "Egy megállapodás szerinti érték, amely az adatsor végét jelzi, például az üres sor a soronként beolvasott bemenet végén."
+  gyűjtőváltozó:
+    hu: gyűjtőváltozó
+    en: accumulator
+    definition: "A ciklus előtt kezdőértéket kapó változó, amelyet a ciklusmag körről körre frissít: számláló, összeg, legnagyobb érték vagy az első találat."
+  iteráció:
+    hu: iteráció
+    en: iteration
+    definition: "A ciklusmag egyszeri végrehajtása, egy kör; tágabban maga az ismétlés."
+  újrapróbálás:
+    hu: újrapróbálás
+    en: retry
+    definition: "Egy sikertelen művelet (kapcsolódás, kérés, bemenet) megismétlése korlátozott számú alkalommal, gyakran egyre hosszabb várakozással (exponential backoff)."

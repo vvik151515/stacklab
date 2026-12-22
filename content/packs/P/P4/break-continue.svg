@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 360" width="780" height="360" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="780" height="360" fill="#FBFBF9"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2B44A8"/></marker>
+  <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#A3271F"/></marker>
+  <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#A15C00"/></marker></defs>
+  <rect x="60" y="20" width="300" height="300" rx="10" fill="none" stroke="#2B44A8" stroke-dasharray="5 4"/>
+  <text x="76" y="44" font-family="Consolas, monospace" font-weight="700" fill="#2B44A8">while True:</text>
+  <rect x="90" y="60" width="250" height="36" rx="6" fill="#FFFFFF" stroke="#1E242B"/>
+  <text x="215" y="83" text-anchor="middle" font-family="Consolas, monospace">szoveg = input(...)</text>
+  <line x1="215" y1="96" x2="215" y2="116" stroke="#2B44A8" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="90" y="120" width="250" height="36" rx="6" fill="#FDECEA" stroke="#A3271F"/>
+  <text x="215" y="143" text-anchor="middle" font-family="Consolas, monospace">if szoveg == "": break</text>
+  <line x1="215" y1="156" x2="215" y2="176" stroke="#2B44A8" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="90" y="180" width="250" height="36" rx="6" fill="#FFF4E5" stroke="#A15C00"/>
+  <text x="215" y="203" text-anchor="middle" font-family="Consolas, monospace">if nem szám: continue</text>
+  <line x1="215" y1="216" x2="215" y2="236" stroke="#2B44A8" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="90" y="240" width="250" height="36" rx="6" fill="#FFFFFF" stroke="#1E242B"/>
+  <text x="215" y="263" text-anchor="middle" font-family="Consolas, monospace">osszeg += int(szoveg)</text>
+  <polyline points="90,258 74,258 74,70 86,70" fill="none" stroke="#2B44A8" stroke-width="1.6" marker-end="url(#a)"/>
+  <polyline points="90,198 82,198 82,88 86,88" fill="none" stroke="#A15C00" stroke-width="1.6" marker-end="url(#o)"/>
+  <polyline points="340,138 470,138" fill="none" stroke="#A3271F" stroke-width="1.8" marker-end="url(#r)"/>
+  <rect x="474" y="120" width="280" height="36" rx="6" fill="#FFFFFF" stroke="#1E242B"/>
+  <text x="614" y="143" text-anchor="middle" font-family="Consolas, monospace">print(f"Összesen: ...")</text>
+  <g font-size="12.5">
+    <text x="400" y="186" fill="#A3271F" font-weight="700">break</text>
+    <text x="446" y="186" fill="#5B6670">kilép a ciklusból; a program a ciklus</text>
+    <text x="400" y="204" fill="#5B6670">utáni első sorral folytatódik.</text>
+    <text x="400" y="236" fill="#A15C00" font-weight="700">continue</text>
+    <text x="466" y="236" fill="#5B6670">a kör hátralévő részét kihagyja,</text>
+    <text x="400" y="254" fill="#5B6670">és a következő kör elejére ugrik.</text>
+    <text x="400" y="286" fill="#2B44A8" font-weight="700">a kör vége</text>
+    <text x="474" y="286" fill="#5B6670">után újra a ciklus eleje jön;</text>
+    <text x="400" y="304" fill="#5B6670">a while True magától soha nem áll meg.</text>
+  </g>
+</svg>

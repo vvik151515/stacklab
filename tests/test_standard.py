@@ -183,6 +183,15 @@ def test_the_last_program_of_a_stage_is_an_independent_one(tmp_path: Path) -> No
     assert any("[projects]: project pj2: needs :::hint and :::solution" in f for f in found)
 
 
+def test_a_program_of_files_cannot_be_complete_without_its_checks(tmp_path: Path) -> None:
+    threads = [dataclasses.replace(t, form="files") for t in REG.threads]
+    reg = dataclasses.replace(REG, threads=threads)
+    text = (FIXTURE / "P1" / "chapter.md").read_text(encoding="utf-8")
+    ctx = Context(repo_root=REPO, registry=reg)
+    found = [str(p) for p in validate_chapter(parse_chapter(text), "P1", FIXTURE / "P1", ctx, reg.chapter("P1"))]
+    assert any("the monitor program is a folder of files; its checks are not built yet" in f for f in found)
+
+
 def test_construct_taught_by_a_non_prerequisite_is_named(tmp_path: Path) -> None:
     found = _run(tmp_path, ("x = 5\nprint(x * 2)", "x = 5\nprint(type(x))"))
     assert any("type() (bi:type) is used in ex1 but not taught yet: it is taught later, in P2" in f for f in found)

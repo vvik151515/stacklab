@@ -97,8 +97,9 @@ claims:
 - **Practical examples.** Examples and exercises come from log analysis,
   server and resource monitoring, file processing, automation and API
   calls wherever the topic allows.
-- **Programs that grow.** The `monitor` and `service` threads run through
-  the Python chapters into the capstones. Each chapter's project starts
+- **Programs that grow.** Seven threads run through the learning path, from
+  the server monitor to a small language model with fixed numbers
+  ([ADR 0020](adr/0020-growing-programs-for-every-topic.md)). Each chapter's project starts
   from the previous version of the same program.
 - **Independent programs.** A stage that contains a thread chapter closes
   with a program that has no starting code, no named parts and no similar

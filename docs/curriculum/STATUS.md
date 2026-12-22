@@ -144,7 +144,12 @@ The learner's own feedback (clarity, usability, difficulty) is given in the app 
 | Program | Chapters |
 |---|---|
 | Rendszerfigyelő: naplóelemző és erőforrás-figyelő parancssori eszköz / System monitor: a command-line log analyser and resource watcher | P1 → P2 → P3 → P4 → P5 → P6 → P7 → P8 → P9 → P10 → P11 → P12 → P13 → P14 → P15 → P16 → X1 |
+| Adatvizsgáló: megmutatja, mi van egy fájlban a bájtok szintjén / Data inspector: shows what a file holds, byte by byte | F1 → F2 → F3 |
+| Üzemeltetési eszköztár a figyelőszolgáltatáshoz: szkriptek, konténer, szállítás, infrastruktúra / Operations kit for the monitoring service: scripts, container, delivery, infrastructure | O1 → O6 → O7 → O2 → O3 → O4 → O5 → O8 → O9 → O10 → O11 → O12 → O13 → O14 → O15 |
 | Figyelőszolgáltatás: adatbázis, HTTP-ellenőrzések, API és üzemeltetés / Monitoring service: database, HTTP checks, an API and operations | P17 → P18 → P19 → X2 → X3 |
+| Webes állapotoldal a figyelőszolgáltatás adataiból / Web status page for the monitoring service | W1 → W2 → W3 → W4 |
+| Védett és helyreállítható szolgáltatás: fenyegetésmodell, belépés, titkok, célértékek, helyreállítás / A defended, recoverable service: threat model, sign-in, secrets, objectives, recovery | S1 → S2 → S3 → S4 → S5 |
+| Kis nyelvi modell és ügynök rögzített számokkal: vektoroktól az ellenőrzött eszközhívásig / A tiny language model and agent with fixed numbers: from vectors to checked tool calls | F4 → F5 → A1 → A2 → A3 → A4 → A5 → A6 → A8 → A9 → A10 → X5 |
 
 ## Case-study examples
 

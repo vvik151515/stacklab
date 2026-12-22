@@ -351,6 +351,29 @@ def test_thread_must_follow_the_path(tmp_path: Path) -> None:
     assert found is not None and found[1] == "P2"
 
 
+def test_a_chapter_grows_one_program(tmp_path: Path) -> None:
+    threads = [
+        {"id": "a", "hu": "a", "en": "a", "chapters": ["P1", "P2"]},
+        {"id": "b", "hu": "b", "en": "b", "chapters": ["P2"], "form": "video"},
+    ]
+    msgs = path_problems(tmp_path, [ch("P1"), ch("P2")], {**stages(["P1", "P2"]), "threads": threads})
+    assert "P2: belongs to more than one thread" in msgs
+    assert "thread b: form must be one of python, files" in msgs
+
+
+def test_a_stage_closes_with_its_last_python_program(tmp_path: Path) -> None:
+    threads = [
+        {"id": "a", "hu": "a", "en": "a", "chapters": ["P1"]},
+        {"id": "b", "hu": "b", "en": "b", "chapters": ["P2"], "form": "files"},
+    ]
+    reg = registry.load(
+        write_registry(tmp_path, [ch("P1"), ch("P2")], extra={**stages(["P1", "P2"]), "threads": threads})
+    )
+    closed = reg.closes_stage("P1")
+    assert closed is not None and "P1" in closed.chapters
+    assert reg.closes_stage("P2") is None
+
+
 def test_content_hash_ignores_line_endings(tmp_path: Path) -> None:
     # git stores LF; a Windows working copy may hold CRLF. Both are the same content.
     a, b = tmp_path / "a", tmp_path / "b"

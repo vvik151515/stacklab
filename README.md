@@ -201,6 +201,11 @@ Folyamatban:
   alapjaiig és a záróprojektekig. A sorrend és az előfeltételek a
   [nyilvántartásban](content/registry.yaml) vannak, a mérföldkövek a
   [roadmapben](docs/roadmap.md).
+- **Növekvő program minden témakörben:** a szervermonitorból szolgáltatás
+  lesz, amelyet a tanuló később maga üzemeltet, lát el webes felülettel és
+  véd meg; mellette készül egy adatvizsgáló és egy kis nyelvi modell,
+  kézzel követhető számokkal
+  ([ADR 0020](docs/adr/0020-growing-programs-for-every-topic.md)).
 - **Személyre szabott tanulási út:** magyarázható, klasszikus algoritmusokkal
   ([ADR 0011](docs/adr/0011-adaptive-learning.md)).
 - **Esettanulmányok:** valódi rendszerek felépítése, hibái és döntései,

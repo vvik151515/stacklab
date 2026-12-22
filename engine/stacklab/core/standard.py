@@ -253,7 +253,9 @@ def _thread(
         return
     if previous and previous not in projects[0].attrs["params"].get("builds_on", "").split():
         rep.need("projects", f"project {projects[0].attrs['params'].get('id')}: must build on {previous}")
-    if not (chapter_dir / "projects" / f"{thread.id}.py").is_file():
+    if thread.form != "python":
+        rep.need("projects", f"the {thread.id} program is a folder of files; its checks are not built yet (ADR 0020)")
+    elif not (chapter_dir / "projects" / f"{thread.id}.py").is_file():
         rep.need("projects", f"projects/{thread.id}.py is missing: the program as it stands after this chapter")
 
 

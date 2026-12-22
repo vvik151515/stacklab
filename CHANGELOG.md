@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ## [Unreleased]
 
 ### Added
+- ADR 0012 and chapter standard 2. Chapters are numbered by the recommended learning order (registry `stages`). Every chapter uses only Python constructs that it or its prerequisites teach (`content/syllabus.yaml`, checked with `ast`). New concepts get four-part concept blocks, and each chapter has a worked example and a guided, independent and transfer exercise. Programs grow across chapters (`threads`, `projects/<thread>.py`).
+- The reader shows the chapter number and stage, what the chapter builds on, what is new in it and its place in the growing program. The project editor continues the learner's own program from the previous chapter. The dashboard follows the learning path.
 - ADR 0010: Tanoda is a general-purpose system with anonymous content that runs without any AI model. The maintainer's own identity is not hidden. The AI tutor is removed from the plan.
 - ADR 0011: comprehension measurement from v0.3, and adaptive learning with classical algorithms (M15). It also covers an offline reference shelf, faded worked examples and item analysis.
 - New packs: computing foundations (F1–F7), web frontend (W1–W4), security and reliability (S1–S5) and capstone projects (X1–X5). The registry now has 99 chapters.
@@ -23,6 +25,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - Exercise checks are requested by exercise id, as the API expects, from both the reader and the workspace.
 
 ### Changed
+- The Python pack is split into 19 beginner-sized chapters in learning order, including a new chapter on command-line programs and automation. The registry has 103 chapters. U1 depends on what it really uses (P10, P11, F3) and moves to v0.5; v0.3 is now chapters P1–P4.
 - Personal and identifying details were removed from the READMEs, the requirements, the competency map and the registry.
 - The repository identity used by `repo-check` moved to the untracked file `.tanoda/local/repo.json`.
 - Chapter standard 1 ([docs/chapter-standard.md](docs/chapter-standard.md), ADR 0009). It defines 18 elements per chapter and the validator checks each one. A chapter template is included, and the registry has eleven new completion dimensions (23 in all).

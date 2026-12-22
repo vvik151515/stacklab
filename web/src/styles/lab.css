@@ -125,3 +125,32 @@
 .player-stage { padding: 2rem 3rem; max-width: 60rem; }
 .player-stage .viz { margin-top: 0; }
 @media (max-width: 1100px) { .ws-grid { grid-template-columns: 1fr; } .ws-pane { max-height: none; border-right: 0; border-bottom: 1px solid var(--rule); } }
+
+/* Chapter standard 2 (ADR 0012): concept cards, worked examples, the practice ladder */
+.parts { margin: 2rem 0; border: 1px solid var(--rule); border-radius: var(--radius-m); background: var(--sheet); font-size: 0.97em; }
+.parts-head { font-family: var(--font-ui); font-size: 0.82rem; font-weight: 700; color: var(--graphite); padding: 0.6rem 1.1rem; border-bottom: 1px solid var(--rule); }
+.parts-list { list-style: none; margin: 0; padding: 0; }
+.concept .parts-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.concept .part { padding: 0.9rem 1.1rem; border-bottom: 1px solid var(--rule); }
+.concept .part:nth-child(odd) { border-right: 1px solid var(--rule); }
+.concept .part:nth-last-child(-n + 2) { border-bottom: 0; }
+.article .part-label { font-family: var(--font-ui); font-size: 0.85rem; font-weight: 700; margin: 0 0 0.35rem; color: var(--blue); line-height: 1.5rem; }
+.parts-head b { color: var(--ink); font-weight: 700; margin-left: 0.3rem; }
+.parts-head code { font-size: 0.8rem; margin-left: 0.3rem; }
+.part-body > :first-child { margin-top: 0; }
+.part-body > :last-child { margin-bottom: 0; }
+.worked .parts-list { counter-reset: step; padding: 0.4rem 0; }
+.worked .part { counter-increment: step; position: relative; padding: 0.7rem 1.1rem 0.7rem 3.4rem; }
+.worked .part::before { content: counter(step); position: absolute; left: 1.1rem; top: 0.75rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1.5px solid var(--blue); color: var(--blue); font: 700 0.78rem/1.35rem var(--font-ui); text-align: center; background: var(--paper); }
+.worked .part:not(:last-child)::after { content: ""; position: absolute; left: 1.83rem; top: 2.35rem; bottom: -0.65rem; border-left: 1.5px solid var(--rule-strong); }
+.rung { font-family: var(--font-ui); font-size: 0.75rem; font-weight: 700; padding: 0.12rem 0.5rem; border-radius: 999px; border: 1px solid currentColor; }
+.rung-guided { color: var(--green); }
+.rung-independent { color: var(--blue); }
+.rung-transfer { color: var(--violet); }
+.thread-start { margin: 0.2rem 0 0.6rem; padding: 0.4rem 0.7rem; border-left: 3px solid var(--blue); background: var(--blue-soft); font-family: var(--font-ui); }
+@media (max-width: 900px) {
+  .concept .parts-list { grid-template-columns: 1fr; }
+  .concept .part:nth-child(odd) { border-right: 0; }
+  .concept .part:nth-last-child(-n + 2) { border-bottom: 1px solid var(--rule); }
+  .concept .part:last-child { border-bottom: 0; }
+}

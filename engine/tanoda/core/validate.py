@@ -10,7 +10,7 @@ from typing import Any
 import yaml
 
 from tanoda import registry
-from tanoda.core import coderef, standard
+from tanoda.core import coderef, standard, syllabus
 from tanoda.core.loader import ChapterSource
 from tanoda.core.parse import DIRECTIVES, NEEDS_FOR, NO_ID, Node, ParsedChapter, parse_chapter
 
@@ -138,9 +138,11 @@ def _check_standard(
     level = parsed.meta.get("standard")
     if level is None:
         return
-    if level != 1:
-        add("error", 1, f"unknown chapter standard {level!r}; only 1 exists")
+    if level not in (1, 2):
+        add("error", 1, f"unknown chapter standard {level!r}; 1 and 2 exist")
         return
+    if level == 1:
+        add("warning", 1, "chapter standard 1 is superseded by standard 2 (ADR 0012)")
     status = parsed.meta.get("status", "draft")
     if status not in ("draft", "complete"):
         add("error", 1, "status must be draft or complete")
@@ -148,7 +150,8 @@ def _check_standard(
     if chapter is None or ctx.registry is None:
         add("warning", None, "chapter standard not checked: no registry entry")
         return
-    rep = standard.check(parsed, chapter, ctx.registry, chapter_dir, glossary, claims)
+    syl = syllabus.load(ctx.repo_root / "content")
+    rep = standard.check(parsed, chapter, ctx.registry, chapter_dir, glossary, claims, syl)
     for dim, reason in sorted(rep.exempt.items()):
         add("warning", None, f"standard: {dim} exempt: {reason}")
     severity = "error" if status == "complete" else "warning"

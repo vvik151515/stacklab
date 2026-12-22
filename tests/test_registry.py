@@ -16,7 +16,12 @@ from tanoda.registry import State
 REPO = Path(__file__).resolve().parents[1]
 
 
-def write_registry(root: Path, chapters: list[dict[str, object]], dims: list[dict[str, str]] | None = None) -> Path:
+def write_registry(
+    root: Path,
+    chapters: list[dict[str, object]],
+    dims: list[dict[str, str]] | None = None,
+    extra: dict[str, object] | None = None,
+) -> Path:
     content = root / "content"
     content.mkdir(parents=True, exist_ok=True)
     (content / "competencies.yaml").write_text(
@@ -32,6 +37,7 @@ def write_registry(root: Path, chapters: list[dict[str, object]], dims: list[dic
         ],
         "packs": {"P": {"hu": "P", "en": "P", "visibility": "public"}},
         "chapters": chapters,
+        **(extra or {}),
     }
     (content / "registry.yaml").write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
     return content
@@ -61,7 +67,7 @@ def test_real_registry_contains_every_planned_chapter() -> None:
     reg = registry.load(REPO / "content")
     ids = {c.id for c in reg.chapters}
     expected = (
-        {f"P{i}" for i in range(1, 16)}
+        {f"P{i}" for i in range(1, 20)}  # P split for beginners (ADR 0012)
         | {f"A{i}" for i in range(1, 14)}
         | {f"O{i}" for i in range(1, 16)}
         | {f"E{i}" for i in range(1, 7)}
@@ -78,7 +84,15 @@ def test_real_registry_contains_every_planned_chapter() -> None:
 
 def test_first_learning_release_scope() -> None:
     reg = registry.load(REPO / "content")
-    assert {c.id for c in reg.chapters if c.target == "v0.3"} == {"P1", "P2", "U1"}
+    assert {c.id for c in reg.chapters if c.target == "v0.3"} == {"P1", "P2", "P3", "P4"}
+
+
+def test_real_path_starts_from_zero() -> None:
+    reg = registry.load(REPO / "content")
+    assert reg.path[:4] == ["P1", "P2", "P3", "P4"]
+    assert reg.chapter("P1").prerequisites == ()
+    assert reg.number("P1") == 1
+    assert len(reg.path) == len(reg.chapters)
 
 
 def test_generated_report_is_up_to_date() -> None:
@@ -265,27 +279,71 @@ def test_devnotes_inside_repo_is_rejected(tmp_path: Path, monkeypatch: pytest.Mo
 
 def _reg_with(**changes: object) -> registry.Registry:
     reg = registry.load(REPO / "content")
-    p13 = reg.chapter("P13")
-    reg.chapters[reg.chapters.index(p13)] = dataclasses.replace(p13, **changes)  # type: ignore[arg-type]
+    p17 = reg.chapter("P17")
+    reg.chapters[reg.chapters.index(p17)] = dataclasses.replace(p17, **changes)  # type: ignore[arg-type]
     return reg
 
 
 def test_real_registry_has_case_links() -> None:
     reg = registry.load(REPO / "content")
-    assert reg.chapter("P13").cases == ("T5", "U4")
-    assert len(reg.chapters) == 99
+    assert reg.chapter("P17").cases == ("T5", "U4")
+    assert len(reg.chapters) == 103
 
 
 def test_unknown_case_is_rejected() -> None:
     msgs = [p.message for p in registry.validate(_reg_with(cases=("T99",)))]
-    assert "P13: unknown case chapter T99" in msgs
+    assert "P17: unknown case chapter T99" in msgs
 
 
 def test_case_outside_case_study_pack_is_rejected() -> None:
     msgs = [p.message for p in registry.validate(_reg_with(cases=("P6",)))]
-    assert "P13: case P6 is not in a case-study pack" in msgs
+    assert "P17: case P6 is not in a case-study pack" in msgs
 
 
 def test_case_listing_itself_is_rejected() -> None:
-    msgs = [p.message for p in registry.validate(_reg_with(cases=("P13",)))]
-    assert "P13: lists itself as a case" in msgs
+    msgs = [p.message for p in registry.validate(_reg_with(cases=("P17",)))]
+    assert "P17: lists itself as a case" in msgs
+
+
+# --- learning path and threads (ADR 0012) ---------------------------------------
+
+
+def path_problems(tmp_path: Path, chapters: list[dict[str, object]], extra: dict[str, object]) -> list[str]:
+    return [p.message for p in registry.validate(registry.load(write_registry(tmp_path, chapters, extra=extra)))]
+
+
+def stages(*groups: list[str]) -> dict[str, object]:
+    return {"stages": [{"id": f"s{i}", "hu": "s", "en": "s", "chapters": g} for i, g in enumerate(groups)]}
+
+
+def test_number_is_the_position_in_the_path(tmp_path: Path) -> None:
+    chapters = [ch("P2"), ch("P1", prereq=["P2"]), ch("P3", prereq=["P1"])]
+    reg = registry.load(write_registry(tmp_path, chapters, extra=stages(["P2"], ["P1", "P3"])))
+    assert [p.message for p in registry.validate(reg)] == []
+    assert [reg.number(c) for c in ("P2", "P1", "P3")] == [1, 2, 3]
+    assert reg.stage_of("P3") is not None and reg.stage_of("P3").id == "s1"
+    assert reg.ancestors("P3") == {"P1", "P2"}
+
+
+def test_prerequisite_later_in_the_path_is_an_error(tmp_path: Path) -> None:
+    msgs = path_problems(tmp_path, [ch("P1", prereq=["P2"]), ch("P2")], stages(["P1", "P2"]))
+    assert any("depends on P2, which comes later in the path" in m for m in msgs)
+
+
+def test_every_chapter_must_be_in_the_path(tmp_path: Path) -> None:
+    msgs = path_problems(tmp_path, [ch("P1"), ch("P2")], stages(["P1"]))
+    assert "P2: not in the learning path (stages)" in msgs
+
+
+def test_chapter_twice_in_the_path(tmp_path: Path) -> None:
+    msgs = path_problems(tmp_path, [ch("P1")], stages(["P1"], ["P1"]))
+    assert "P1 appears more than once in the learning path" in msgs
+
+
+def test_thread_must_follow_the_path(tmp_path: Path) -> None:
+    extra = {**stages(["P1", "P2"]), "threads": [{"id": "t", "hu": "t", "en": "t", "chapters": ["P2", "P1"]}]}
+    msgs = path_problems(tmp_path, [ch("P1"), ch("P2")], extra)
+    assert "thread t: chapters are not in learning-path order" in msgs
+    reg = registry.load(write_registry(tmp_path, [ch("P1"), ch("P2")], extra=extra))
+    found = reg.thread_of("P1")
+    assert found is not None and found[1] == "P2"

@@ -1,4 +1,4 @@
-"""Chapter standard 1 (docs/chapter-standard.md): structural completeness checks.
+"""Chapter standards 1 and 2 (docs/chapter-standard.md): structural completeness checks.
 
 ``check`` returns, per registry dimension, the reasons the chapter does not
 meet the standard yet. An empty list means the structural part is met. The
@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from tanoda import registry
+from tanoda.core import constructs, syllabus
 from tanoda.core.parse import Node, ParsedChapter
 
 INDEPENDENT_EVIDENCE = frozenset({"external-doc", "external-data", "hand", "run", "code"})
@@ -40,6 +41,7 @@ DIMENSIONS = (
     "quiz_exam",
     "solutions",
     "projects",
+    "ladder",
     "self_study",
     "source_verification",
 )
@@ -77,8 +79,10 @@ def check(
     chapter_dir: Path,
     glossary: dict[str, Any] | None,
     claims: dict[str, Any] | None,
+    syl: syllabus.Syllabus | None = None,
 ) -> StandardReport:
     rep = StandardReport()
+    level = parsed.meta.get("standard", 1)
     meta, nodes = parsed.meta, parsed.body.walk()
     exempt = meta.get("exempt") or {}
     if isinstance(exempt, dict):
@@ -115,7 +119,139 @@ def check(
         rep.need("misconceptions", "fewer than 2 :::misconception")
     _projects(rep, nodes, chapter, reg)
     _self_study(rep, nodes, claims)
+    if level >= 2:
+        _taught_before(rep, nodes, chapter, reg, syl or syllabus.Syllabus({}))
+        _concepts(rep, nodes, chapter, syl or syllabus.Syllabus({}))
+        _ladder(rep, nodes)
+        _thread(rep, nodes, chapter, reg, chapter_dir)
     return rep
+
+
+# --- chapter standard 2 (ADR 0012) ----------------------------------------------
+
+CONCEPT_PARTS = ("Milyen problémát old meg?", "Hogyan működik?", "Mire használjuk?", "Mire figyelj?")
+WORKED_PARTS = ("A feladat", "Terv", "Megvalósítás", "Ellenőrzés")
+LADDER = ("guided", "independent", "transfer")
+
+
+def _labels(node: Node) -> list[str]:
+    """Bold text that opens a paragraph, for every paragraph inside the node."""
+    out = []
+    for p in (n for n in node.walk() if n.type == "paragraph"):
+        inline = [c for n in p.children for c in (n.children if n.type == "inline" else [n])]
+        first = next((c for c in inline if not (c.type == "text" and not (c.text or "").strip())), None)
+        if first is not None and first.type == "strong":
+            out.append(_text(first))
+    return out
+
+
+def code_constructs(nodes: list[Node]) -> dict[str, list[str]]:
+    """Construct -> where it is used, for every Python block that parses."""
+    found: dict[str, list[str]] = {}
+    for n in nodes:
+        if n.type != "code" or n.attrs["lang"] != "python":
+            continue
+        p = n.attrs["params"]
+        where = p.get("id") or (f"starter {p['starter']}" if p.get("starter") else "") or f"line {n.line}"
+        if p.get("solves"):
+            where = f"solution {p['solves']}"
+        try:
+            used = constructs.used(n.text or "")
+        except SyntaxError:
+            continue  # broken on purpose (a debug exercise) or not Python
+        for c in used:
+            found.setdefault(c, []).append(str(where))
+    return found
+
+
+def _taught_before(
+    rep: StandardReport, nodes: list[Node], chapter: registry.Chapter, reg: registry.Registry, syl: syllabus.Syllabus
+) -> None:
+    allowed = syl.available(chapter.id, reg)
+    for c, where in sorted(code_constructs(nodes).items()):
+        if c in allowed:
+            continue
+        teacher = syl.taught_by(c)
+        if teacher is None:
+            hint = "no chapter teaches it (content/syllabus.yaml)"
+        elif teacher in reg.path and chapter.id in reg.path and reg.path.index(teacher) > reg.path.index(chapter.id):
+            hint = f"it is taught later, in {teacher}"
+        else:
+            hint = f"it is taught in {teacher}, which is not a prerequisite"
+        rep.need(
+            "prerequisites",
+            f"{constructs.label(c)} ({c}) is used in {', '.join(sorted(set(where))[:3])} but not taught yet: {hint}",
+        )
+
+
+def _concepts(rep: StandardReport, nodes: list[Node], chapter: registry.Chapter, syl: syllabus.Syllabus) -> None:
+    concepts = _directives(nodes, "concept")
+    if len(concepts) < 2:
+        rep.need("theory", f"{len(concepts)} :::concept; at least 2 are required")
+    covered: set[str] = set()
+    for c in concepts:
+        cid = c.attrs["params"].get("id")
+        covered.update(c.attrs["params"].get("covers", "").split())
+        labels = _labels(c)
+        for part in CONCEPT_PARTS:
+            if part not in labels:
+                rep.need("theory", f"concept {cid}: missing the part **{part}**")
+    for construct in syl.introduces.get(chapter.id, ()):
+        if construct not in covered:
+            rep.need("theory", f"{constructs.label(construct)} ({construct}) is new here but no :::concept covers it")
+
+
+def _ladder(rep: StandardReport, nodes: list[Node]) -> None:
+    order = {id(n): i for i, n in enumerate(nodes)}
+    worked = _directives(nodes, "worked")
+    if not worked:
+        rep.need("ladder", "no :::worked example (the thinking from problem to program)")
+    for w in worked:
+        labels = _labels(w)
+        for part in WORKED_PARTS:
+            if part not in labels:
+                rep.need("ladder", f"worked {w.attrs['params'].get('id')}: missing the part **{part}**")
+    exercises = _directives(nodes, "exercise")
+    first: dict[str, int] = {}
+    for e in exercises:
+        p = e.attrs["params"]
+        rung = p.get("ladder")
+        if rung not in LADDER:
+            rep.need("ladder", f"exercise {p.get('id')}: ladder must be one of {', '.join(LADDER)}")
+            continue
+        first.setdefault(rung, order[id(e)])
+        if rung == "guided" and not any(
+            n.type == "ordered_list" or (n.type == "code" and n.attrs["params"].get("starter")) for n in e.walk()
+        ):
+            rep.need("ladder", f"exercise {p.get('id')}: a guided exercise needs numbered steps or starter code")
+    for rung in LADDER:
+        if rung not in first:
+            rep.need("ladder", f"no {rung} exercise")
+    present = [first[r] for r in LADDER if r in first]
+    if present != sorted(present):
+        rep.need("ladder", "exercises must go from guided to independent to transfer")
+    examples = [order[id(n)] for n in nodes if n.type == "code" and n.attrs["params"].get("level")]
+    if exercises and examples and min(examples) > min(order[id(e)] for e in exercises):
+        rep.need("ladder", "the first exercise comes before any example: show it first")
+    if worked and exercises and order[id(worked[0])] > min(order[id(e)] for e in exercises):
+        rep.need("ladder", "the first exercise comes before the worked example")
+
+
+def _thread(
+    rep: StandardReport, nodes: list[Node], chapter: registry.Chapter, reg: registry.Registry, chapter_dir: Path
+) -> None:
+    found = reg.thread_of(chapter.id)
+    if found is None:
+        return
+    thread, previous = found
+    projects = [p for p in _directives(nodes, "project") if p.attrs["params"].get("thread") == thread.id]
+    if not projects:
+        rep.need("projects", f"the chapter is part of the {thread.id} program: needs :::project thread={thread.id}")
+        return
+    if previous and previous not in projects[0].attrs["params"].get("builds_on", "").split():
+        rep.need("projects", f"project {projects[0].attrs['params'].get('id')}: must build on {previous}")
+    if not (chapter_dir / "projects" / f"{thread.id}.py").is_file():
+        rep.need("projects", f"projects/{thread.id}.py is missing: the program as it stands after this chapter")
 
 
 def _theory(rep: StandardReport, meta: dict[str, Any], nodes: list[Node], chapter: registry.Chapter, reg: Any) -> None:
@@ -284,6 +420,8 @@ def _projects(rep: StandardReport, nodes: list[Node], chapter: registry.Chapter,
             other = known.get(b)
             if other is None:
                 rep.need("projects", f"project builds on unknown chapter {b}")
+            elif reg.stages and b in reg.path and reg.path.index(b) > reg.path.index(chapter.id):
+                rep.need("projects", f"project builds on {b}, which comes later in the learning path")
             elif registry.milestone_key(other.target) > registry.milestone_key(chapter.target):
                 rep.need("projects", f"project builds on {b}, which is planned later ({other.target})")
 

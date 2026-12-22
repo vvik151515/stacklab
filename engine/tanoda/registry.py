@@ -22,6 +22,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -82,18 +83,72 @@ class Chapter:
     cases: tuple[str, ...] = ()  # case-study chapters that illustrate this one (ADR 0007)
 
 
+@dataclass(frozen=True)
+class Stage:
+    id: str
+    hu: str
+    en: str
+    chapters: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Thread:
+    """A program that grows across chapters (ADR 0012)."""
+
+    id: str
+    hu: str
+    en: str
+    chapters: tuple[str, ...]
+
+
 @dataclass
 class Registry:
     dimensions: list[Dimension]
     packs: dict[str, dict[str, Any]]
     chapters: list[Chapter]
     competencies: set[str]
+    stages: list[Stage] = field(default_factory=list)
+    threads: list[Thread] = field(default_factory=list)
 
     def chapter(self, cid: str) -> Chapter:
         for c in self.chapters:
             if c.id == cid:
                 return c
         raise KeyError(cid)
+
+    @property
+    def path(self) -> list[str]:
+        """Chapter ids in learning order; registry order when no stages are defined."""
+        if not self.stages:
+            return [c.id for c in self.chapters]
+        return [cid for s in self.stages for cid in s.chapters]
+
+    def number(self, cid: str) -> int:
+        """The chapter's number: its 1-based position in the learning path."""
+        return self.path.index(cid) + 1
+
+    def stage_of(self, cid: str) -> Stage | None:
+        return next((s for s in self.stages if cid in s.chapters), None)
+
+    def ancestors(self, cid: str) -> set[str]:
+        """Every chapter this one depends on, directly or through others."""
+        known = {c.id: c for c in self.chapters}
+        seen: set[str] = set()
+        todo = list(known[cid].prerequisites) if cid in known else []
+        while todo:
+            p = todo.pop()
+            if p not in seen and p in known:
+                seen.add(p)
+                todo.extend(known[p].prerequisites)
+        return seen
+
+    def thread_of(self, cid: str) -> tuple[Thread, str | None] | None:
+        """The thread the chapter belongs to and the thread chapter before it."""
+        for t in self.threads:
+            if cid in t.chapters:
+                i = t.chapters.index(cid)
+                return t, (t.chapters[i - 1] if i else None)
+        return None
 
 
 @dataclass
@@ -121,7 +176,9 @@ def load(content_root: Path) -> Registry:
         )
         for c in data["chapters"]
     ]
-    return Registry(dims, data["packs"], chapters, set(comp["competencies"]))
+    stages = [Stage(s["id"], s["hu"], s["en"], tuple(s.get("chapters", []))) for s in data.get("stages", [])]
+    threads = [Thread(t["id"], t["hu"], t["en"], tuple(t.get("chapters", []))) for t in data.get("threads", [])]
+    return Registry(dims, data["packs"], chapters, set(comp["competencies"]), stages, threads)
 
 
 def validate(reg: Registry) -> list[Problem]:
@@ -181,7 +238,35 @@ def validate(reg: Registry) -> list[Problem]:
     cycle = _find_cycle(reg)
     if cycle:
         err("prerequisite cycle: " + " -> ".join(cycle))
+    _validate_path(reg, known, err)
     return problems
+
+
+def _validate_path(reg: Registry, known: set[str], err: Callable[[str], None]) -> None:
+    if reg.stages:
+        stage_ids = [s.id for s in reg.stages]
+        for dup in sorted({x for x in stage_ids if stage_ids.count(x) > 1}):
+            err(f"duplicate stage id {dup}")
+        path = reg.path
+        for cid in sorted({x for x in path if path.count(x) > 1}):
+            err(f"{cid} appears more than once in the learning path")
+        for cid in path:
+            if cid not in known:
+                err(f"learning path: unknown chapter {cid}")
+        for c in reg.chapters:
+            if c.id not in path:
+                err(f"{c.id}: not in the learning path (stages)")
+                continue
+            for p in c.prerequisites:
+                if p in path and path.index(p) > path.index(c.id):
+                    err(f"{c.id} (number {reg.number(c.id)}) depends on {p}, which comes later in the path")
+    for t in reg.threads:
+        for cid in t.chapters:
+            if cid not in known:
+                err(f"thread {t.id}: unknown chapter {cid}")
+        order = [reg.path.index(c) for c in t.chapters if c in reg.path]
+        if order != sorted(order):
+            err(f"thread {t.id}: chapters are not in learning-path order")
 
 
 def _find_cycle(reg: Registry) -> list[str] | None:
@@ -313,15 +398,31 @@ def render_markdown(reg: Registry, statuses: list[ChapterStatus], level: str = F
             total[s] += 1
     lines.append("Totals (chapter × dimension): " + ", ".join(f"{s.value} {n}" for s, n in total.items() if n))
     lines.append("")
-    header = "| Chapter | Title | Pack | Target | " + " | ".join(d.id for d in reg.dimensions) + " |"
-    lines += [header, "|" + "---|" * (4 + len(reg.dimensions))]
-    for st in statuses:
+    lines += [
+        "Chapters are listed in the recommended learning order; the number is the position in it.",
+        "",
+    ]
+    header = "| # | Chapter | Title | Pack | Target | " + " | ".join(d.id for d in reg.dimensions) + " |"
+    lines += [header, "|" + "---|" * (5 + len(reg.dimensions))]
+    path = reg.path
+    for st in sorted(statuses, key=lambda st: path.index(st.chapter.id) if st.chapter.id in path else len(path)):
         c = st.chapter
         cells = " | ".join(SYMBOL[st.states[d.id]] for d in reg.dimensions)
-        lines.append(f"| {c.id} | {c.hu} / {c.en} | {c.pack} | {c.target} | {cells} |")
+        num = reg.number(c.id) if c.id in path else "–"
+        lines.append(f"| {num} | {c.id} | {c.hu} / {c.en} | {c.pack} | {c.target} | {cells} |")
     lines.append("")
     lines.append("Dimensions: " + "; ".join(f"`{d.id}` = {d.hu} (from {d.required_from})" for d in reg.dimensions))
     lines.append("")
+    if reg.stages:
+        lines += ["## Learning path", "", "| Stage | Chapters |", "|---|---|"]
+        lines += [
+            f"| {s.hu} / {s.en} | " + ", ".join(f"{reg.number(c)} {c}" for c in s.chapters) + " |" for s in reg.stages
+        ]
+        lines.append("")
+    if reg.threads:
+        lines += ["## Programs that grow across chapters", "", "| Program | Chapters |", "|---|---|"]
+        lines += [f"| {t.hu} / {t.en} | {' → '.join(t.chapters)} |" for t in reg.threads]
+        lines.append("")
     with_cases = [st.chapter for st in statuses if st.chapter.cases]
     if with_cases:
         lines += ["## Case-study examples", "", "| Chapter | Examples |", "|---|---|"]

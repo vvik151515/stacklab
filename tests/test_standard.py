@@ -1,4 +1,4 @@
-"""Chapter standard 1: a complete fixture passes, and each missing element is reported."""
+"""Chapter standards 1 and 2: a complete fixture passes, and each missing element is reported."""
 
 from __future__ import annotations
 
@@ -76,7 +76,24 @@ def test_complete_fixture_meets_the_standard(tmp_path: Path) -> None:
             ("`<class 'int'>`.\n\nAz 5 egész szám, ezért a típusa `int`.", "`<class 'int'>`."),
             "[solutions]: check k1: the solution needs an explanation",
         ),
-        (('builds_on="P1"', 'builds_on="P14"'), "[projects]: project builds on P14, which is planned later (v0.8)"),
+        (
+            ('builds_on="P1"', 'builds_on="P14"'),
+            "[projects]: project builds on P14, which comes later in the learning path",
+        ),
+        # standard 2 (ADR 0012)
+        (
+            ("x = 5\nprint(x * 2)", "for x in [5]:\n    print(x * 2)"),
+            "[prerequisites]: for ciklus (for) is used in ex1",
+        ),
+        (("x = 5\nprint(x * 2)", "x = 5\nprint(x * 2)"), ""),
+        (("**Mire figyelj?** Az `=`", "Az `=`"), "[theory]: concept fo-valtozo: missing the part **Mire figyelj?**"),
+        (('covers="assign augassign"', 'covers="assign"'), "[theory]: rövidített értékadás (+=) (augassign) is new"),
+        (("kind=program ladder=transfer", "kind=program ladder=guided"), "[ladder]: no transfer exercise"),
+        (("ladder=guided", "ladder=hard"), "[ladder]: exercise gy1: ladder must be one of"),
+        (("1. Írd le a hatványt.\n2. Tedd a `print()` zárójelébe.", ""), "[ladder]: exercise gy1: a guided exercise"),
+        (("kind=debug ladder=independent", "kind=debug ladder=transfer"), "[ladder]: no independent exercise"),
+        (("**Terv** Osztás", "Osztás"), "[ladder]: worked mo1: missing the part **Terv**"),
+        ((" thread=monitor", ""), "[projects]: the chapter is part of the monitor program"),
         (("Egységátváltó", "Kérdezd meg a Claude-ot, és egységátváltó"), "[self_study]: line"),
     ],
 )
@@ -126,7 +143,28 @@ def test_bad_excerpt_hash_is_reported(tmp_path: Path) -> None:
 
 
 def test_unknown_standard_version(tmp_path: Path) -> None:
-    assert any("unknown chapter standard 2" in f for f in _run(tmp_path, ("standard: 1", "standard: 2")))
+    assert any("unknown chapter standard 3" in f for f in _run(tmp_path, ("standard: 2", "standard: 3")))
+
+
+def test_standard_1_is_superseded(tmp_path: Path) -> None:
+    found = _run(tmp_path, ("standard: 2", "standard: 1"))
+    assert "warning: P1:1: chapter standard 1 is superseded by standard 2 (ADR 0012)" in found
+    assert not any("[ladder]" in f for f in found)
+
+
+def test_thread_program_file_is_required(tmp_path: Path) -> None:
+    pack = tmp_path / "P"
+    shutil.copytree(FIXTURE, pack)
+    (pack / "P1" / "projects" / "monitor.py").unlink()
+    text = (pack / "P1" / "chapter.md").read_text(encoding="utf-8")
+    ctx = Context(repo_root=REPO, registry=REG)
+    found = [str(p) for p in validate_chapter(parse_chapter(text), "P1", pack / "P1", ctx, REG.chapter("P1"))]
+    assert any("projects/monitor.py is missing" in f for f in found)
+
+
+def test_construct_taught_by_a_non_prerequisite_is_named(tmp_path: Path) -> None:
+    found = _run(tmp_path, ("x = 5\nprint(x * 2)", "x = 5\nprint(type(x))"))
+    assert any("type() (bi:type) is used in ex1 but not taught yet: it is taught later, in P2" in f for f in found)
 
 
 def test_template_lists_every_standard_directive() -> None:
@@ -138,6 +176,6 @@ def test_template_lists_every_standard_directive() -> None:
 
 
 def test_readme_shows_the_real_registry_output() -> None:
-    line = f"registry: OK - {len(REG.chapters)} chapters, {len(REG.dimensions)} dimensions"
+    line = f"registry: OK - {len(REG.chapters)} chapters in {len(REG.stages)} stages, {len(REG.dimensions)} dimensions"
     for name in ("README.md", "README.hu.md"):
         assert line in (REPO / name).read_text(encoding="utf-8"), name

@@ -19,7 +19,7 @@ Early development. **v0.1** (foundations) is released; work continues on **v0.2*
 
 What works today:
 
-- `tanoda registry`: validates the curriculum registry (99 planned chapters),
+- `tanoda registry`: validates the curriculum registry (103 planned chapters),
   computes per-chapter completion and checks milestone gates.
 - `tanoda privacy-scan` and `tanoda repo-check`: the guards that keep private
   material out of the repository and refuse to push unless the GitHub
@@ -74,7 +74,7 @@ Validate the curriculum registry:
 
 ```console
 > uv run tanoda registry check
-registry: OK - 99 chapters, 23 dimensions (feature level v0.1)
+registry: OK - 103 chapters in 14 stages, 23 dimensions (feature level v0.1)
 ```
 
 Check whether a milestone's requirements are met. A gate only requires the

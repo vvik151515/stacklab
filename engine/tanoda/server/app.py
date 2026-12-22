@@ -117,6 +117,11 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         if data is None:
             raise HTTPException(404, f"no chapter {cid}")
         data["progress"] = store.progress(cid)
+        thread = data["path"]["thread"]
+        if thread and thread["previous"]:
+            # the learner continues their own program from the previous chapter, if they wrote one
+            own = store.progress(thread["previous"])["code"].get(thread["item"])
+            thread["own_start"] = own
         return data
 
     @app.get("/api/assets/{cid}/{rel:path}")

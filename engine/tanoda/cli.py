@@ -20,7 +20,10 @@ def _repo_root() -> Path:
 def cmd_registry(args: argparse.Namespace) -> int:
     root = _repo_root()
     reg = registry.load(root / "content")
+    from tanoda.core import syllabus
+
     problems = registry.validate(reg)
+    problems += [registry.Problem("error", m) for m in syllabus.validate(syllabus.load(root / "content"), reg)]
     for p in problems:
         print(f"{p.severity}: {p.message}")
     if any(p.severity == "error" for p in problems):
@@ -31,7 +34,7 @@ def cmd_registry(args: argparse.Namespace) -> int:
     statuses = registry.compute(reg, cfg.pack_roots)
 
     if args.action == "check":
-        counts = f"{len(reg.chapters)} chapters, {len(reg.dimensions)} dimensions"
+        counts = f"{len(reg.chapters)} chapters in {len(reg.stages)} stages, {len(reg.dimensions)} dimensions"
         print(f"registry: OK - {counts} (feature level {FEATURE_LEVEL})")
         return 0
     if args.action == "report":

@@ -80,3 +80,10 @@ export function isAttached(n: AstNode): boolean {
   }
   return false;
 }
+
+/** The Hungarian definite article before a number: "az 5.", "az 1.", but "a 10.". */
+export function article(n: number | null | undefined): string {
+  if (n == null) return "a";
+  const s = String(n);
+  return n === 1 || s[0] === "5" || (n >= 1000 && n < 2000) ? "az" : "a";
+}

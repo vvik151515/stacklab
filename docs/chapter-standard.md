@@ -1,10 +1,12 @@
-# Chapter standard (standard 1)
+# Chapter standard (standard 2)
 
 Every chapter in every pack follows this standard. It turns the owner's
 requirements ([requirements](requirements.md), "Chapter content") into
 elements that `tanoda content check` can verify. The decision is recorded
-in [ADR 0009](adr/0009-chapter-standard.md). The syntax of each element is
-in the [content format](content-format.md).
+in [ADR 0009](adr/0009-chapter-standard.md) (standard 1) and
+[ADR 0012](adr/0012-pedagogy-and-learning-path.md) (standard 2, which adds
+elements 19–23). The syntax of each element is in the
+[content format](content-format.md). QA requires standard 2.
 
 The standard sets no length limit. A chapter is long enough when a beginner
 can understand the topic from it and apply it alone. That is judged by
@@ -33,6 +35,11 @@ that every element is present and complete.
 | 16 | Projects that build on earlier chapters | `:::project id builds_on="P1 P2"` | where present: `builds_on` are earlier chapters (registry target) | `projects` |
 | 17 | Summary | `:::summary` | present | `theory` |
 | 18 | Usable without an AI assistant | hints and solutions in the chapter; sources stored offline | no instruction to ask an AI; every claim has AI-independent evidence, and `external-doc` evidence carries an excerpt and its hash | `self_study`, `source_verification` |
+| 19 | Only what was taught before | Python blocks; the plan in `content/syllabus.yaml` | every construct the code uses is introduced by this chapter or one of its prerequisites (read with `ast`) | `prerequisites` |
+| 20 | Every new concept explained | `:::concept id covers="…"` with **Milyen problémát old meg?**, **Hogyan működik?**, **Mire használjuk?**, **Mire figyelj?** | at least 2; all four parts; every construct the chapter introduces is covered | `theory` |
+| 21 | The thinking from problem to program | `:::worked id` with **A feladat**, **Terv**, **Megvalósítás**, **Ellenőrzés** | at least one, all four parts, before the first exercise | `ladder` |
+| 22 | Explanation, then guided, then independent practice | `ladder=guided\|independent\|transfer` on every exercise | each rung present, in that order; a guided exercise has numbered steps or starter code; an example comes first | `ladder` |
+| 23 | A program that grows | `:::project thread=<id> builds_on=<previous>`; `projects/<id>.py` | for chapters in a registry thread: the project builds on the previous thread chapter, and the program file exists | `projects` |
 
 ## Evidence in `claims.yaml` (standard 1)
 
@@ -59,6 +66,24 @@ claims:
   later.
 - **`run`** names the runnable example (`example: ex1`). The QA pipeline runs
   that example.
+
+## The learning path and the syllabus (standard 2)
+
+- **Numbers.** A chapter's number is its position in the registry's
+  `stages`. Prerequisites always come earlier. The development order does
+  not change the numbers.
+- **Beginner first.** The first chapters assume no programming knowledge.
+  A chapter may use a construct only after a chapter it depends on has
+  taught it, and `tanoda content check` names the chapter that teaches it.
+- **Practical examples.** Examples and exercises come from log analysis,
+  server and resource monitoring, file processing, automation and API
+  calls wherever the topic allows.
+- **Programs that grow.** The `monitor` and `service` threads run through
+  the Python chapters into the capstones. Each chapter's project starts
+  from the previous version of the same program.
+- **Transfer.** Every chapter ends its ladder with a problem it has not
+  shown, so the learner practises solving new problems, not just repeating
+  examples.
 
 ## Exemptions
 

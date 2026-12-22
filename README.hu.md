@@ -12,7 +12,7 @@ Korai fejlesztés. A **v0.1** (alapok) kiadva, a munka a **v0.2**-n folyik. A m�
 
 Ami ma működik:
 
-- `tanoda registry`: ellenőrzi a tananyag-nyilvántartást (99 tervezett fejezet), kiszámolja a fejezetenkénti készültséget, és vizsgálja a mérföldkő-kapukat.
+- `tanoda registry`: ellenőrzi a tananyag-nyilvántartást (103 tervezett fejezet), kiszámolja a fejezetenkénti készültséget, és vizsgálja a mérföldkő-kapukat.
 - `tanoda privacy-scan` és `tanoda repo-check`: ezek az őrök tartják távol a privát anyagot a repótól, és csak akkor engedik a pusht, ha a GitHub-repó bizonyíthatóan privát.
 - `tanoda content`: a fejezeteket JSON AST-vé alakítja, és a [tartalomformátum](docs/content-format.md) szerint ellenőrzi. A kódhivatkozások elavultnak jelölődnek, ha a hivatkozott kód megváltozik.
 - `tanoda qa run <fejezet>`: elkülönítve lefuttatja a fejezet példáit, ellenőrzi a várt kimenetüket és az állítások bizonyítékait, és dimenziónként rögzíti az eredményt.
@@ -43,7 +43,7 @@ Az `install-hooks.ps1` csak ebben a repóban állítja be a `core.hooksPath`-t.
 
 ```console
 > uv run tanoda registry check
-registry: OK - 99 chapters, 23 dimensions (feature level v0.1)
+registry: OK - 103 chapters in 14 stages, 23 dimensions (feature level v0.1)
 
 > uv run tanoda registry gate --milestone v0.3 --limit 3
 gate v0.3: FAIL (60 missing)

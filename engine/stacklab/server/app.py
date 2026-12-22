@@ -30,6 +30,7 @@ from stacklab.profiles import MAX_IMPORT, SUFFIX, ProfileError, Profiles
 from stacklab.search import Search
 from stacklab.server.coach import Coach
 from stacklab.server.content import Library
+from stacklab.shelf import DOCS, PAGES, SOURCE, Shelf, ShelfError
 from stacklab.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, QUOTE_MAX, Store
 from stacklab.viz import jsonscan, sampling, tokenizer
 
@@ -153,6 +154,14 @@ PAGE_POLICY = (
     "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 )
 
+# The offline documentation runs its own scripts (search, copy button). "sandbox" without allow-same-origin gives it an
+# origin of its own, so they cannot read this page's token or the learner's data. Links to the web open in a new tab.
+SHELF_POLICY = (
+    "sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox; default-src 'none'; "
+    "script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; "
+    "font-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+)
+
 
 def create_app(root: Path, config: Config, web_dist: Path | None, port: int, token: str | None = None) -> FastAPI:
     token = token or secrets.token_urlsafe(24)
@@ -160,6 +169,7 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     searcher = Search(library)
     userdata = config.userdata or (root.parent / "userdata")
     profiles = Profiles(userdata)
+    shelf = Shelf(userdata)
     adopted = profiles.adopt_legacy()
     if adopted:
         print(f'StackLab: your data so far is now the profile "{adopted["name"]}" (the old file is unchanged)')
@@ -181,7 +191,9 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         response: Response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
-        response.headers["Content-Security-Policy"] = PAGE_POLICY
+        response.headers["Content-Security-Policy"] = (
+            SHELF_POLICY if request.url.path.startswith(PAGES) else PAGE_POLICY
+        )
         return response
 
     def profile_id(request: Request) -> str:
@@ -411,6 +423,7 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         if data is None:
             raise HTTPException(404, f"no chapter {cid}")
         data["progress"] = me(request).progress(cid)
+        data["shelf"] = {"source": SOURCE, "pages": PAGES} if shelf.installed else None
         thread = data["path"]["thread"]
         if thread and thread["previous"]:
             # the learner continues their own program: the latest one they wrote before this chapter
@@ -672,6 +685,32 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
             media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             headers={"Content-Disposition": f'attachment; filename="{cid}.docx"'},
         )
+
+    @app.get("/api/docs")
+    def docs_status() -> dict[str, Any]:
+        """The offline copy of the Python documentation: is it here, or on its way (ADR 0027)?"""
+        return shelf.status()
+
+    @app.post("/api/docs")
+    def docs_download() -> dict[str, Any]:
+        shelf.start()
+        return shelf.status()
+
+    @app.delete("/api/docs")
+    def docs_remove() -> dict[str, Any]:
+        try:
+            shelf.remove()
+        except ShelfError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        return shelf.status()
+
+    @app.get(PAGES + "{name:path}")
+    def docs_page(name: str) -> Response:
+        found = shelf.page(name or "index.html")
+        if found is None:
+            raise HTTPException(404, f"Ez az oldal nincs meg a letöltött Python {DOCS} dokumentációban.")
+        # the search of the pages reads other pages for its summaries; they are public, and only they carry this header
+        return Response(found[0], media_type=found[1], headers={"Access-Control-Allow-Origin": "*"})
 
     if web_dist is not None and (web_dist / "index.html").is_file():
 

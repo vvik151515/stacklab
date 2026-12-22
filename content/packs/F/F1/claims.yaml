@@ -1,0 +1,241 @@
+claims:
+- id: c-tarolt-program
+  text: "Memory stores both data and instructions; storing instructions is key to the stored-program model."
+  evidence:
+  - type: external-doc
+    source: "Dive into Systems, 5.2 The von Neumann Architecture"
+    url: https://diveintosystems.org/book/C5-Arch/von.html
+    excerpt: "The memory unit stores both program data and program instructions — storing program instructions is a key part of the stored-program model of the von Neumann architecture."
+    excerpt_sha256: 8044fd552b70d0aacc8e646410b503d6c5ebd97bbc47ff3d3da3a425330e9fb4
+    checked: '2026-12-22'
+  - type: run
+    example: ex2
+- id: c-szamlalo
+  text: "The program counter holds the address of the next instruction."
+  evidence:
+  - type: external-doc
+    source: "Dive into Systems, 5.2 The von Neumann Architecture"
+    url: https://diveintosystems.org/book/C5-Arch/von.html
+    excerpt: "the program counter (PC) keeps the memory address of the next instruction to execute"
+    excerpt_sha256: 1d2f9b7d657f5b10dd8ad70923aa049e4e0165e2eb36fa804047155dcd88ef28
+    checked: '2026-12-22'
+  - type: run
+    example: ex2
+- id: c-magok
+  text: "Clock rates stopped growing because of power; multicore needs explicit parallel programming to speed up one program."
+  evidence:
+  - type: external-doc
+    source: "Dive into Systems, 5.9 Looking Ahead: CPUs Today"
+    url: https://diveintosystems.org/book/C5-Arch/modern.html
+    excerpt: "CPU clock speeds could no longer increase without greatly increasing a processor’s power consumption"
+    excerpt_sha256: 9f226e18621a8f9efb5ac2bb94f9618d245e12697bbf91f651f845d6a0b9bdff
+    checked: '2026-12-22'
+  - type: external-doc
+    source: "Dive into Systems, 5.9 Looking Ahead: CPUs Today"
+    url: https://diveintosystems.org/book/C5-Arch/modern.html
+    excerpt: "This led to the current era of multicore and multithreaded microarchitectures, both of which require explicit parallel programming by a programmer to speed up the execution of a single program."
+    excerpt_sha256: 3f59cc899671b2dae01689c64d3075b1f05b62f2ee219d21c07a5caa3c491607
+    checked: '2026-12-22'
+- id: c-gil
+  text: "In CPython only one thread executes bytecode at a time."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12 Glossary"
+    url: https://docs.python.org/3.12/glossary.html#term-global-interpreter-lock
+    excerpt: "The mechanism used by the CPython interpreter to assure that only one thread executes Python bytecode at a time."
+    excerpt_sha256: 0b546f248b7ccca518adb56cb26923caaf3ca3b2b2ce638e4695441c17842683
+    checked: '2026-12-22'
+    version: '3.12'
+- id: c-kesleltetes
+  text: "Typical latencies: instruction 1 ns, L2 cache 7 ns, main memory 100 ns, disk seek 8 ms, US-Europe round trip 150 ms."
+  evidence:
+  - type: external-doc
+    source: "Peter Norvig: Approximate timing for various operations on a typical PC"
+    url: https://norvig.com/21-days.html#answers
+    excerpt: "execute typical instruction 1/1,000,000,000 sec = 1 nanosec"
+    excerpt_sha256: 08afd1422fb652f259db00545be5801b5da6b17698516693d4c6f6005fd0dcf9
+    checked: '2026-12-22'
+  - type: external-doc
+    source: "Peter Norvig: Approximate timing for various operations on a typical PC"
+    url: https://norvig.com/21-days.html#answers
+    excerpt: "fetch from L2 cache memory 7 nanosec"
+    excerpt_sha256: 389096b7161cf155dac1957e5409d75e757a9eb8aec601fc5632bab00f912f93
+    checked: '2026-12-22'
+  - type: external-doc
+    source: "Peter Norvig: Approximate timing for various operations on a typical PC"
+    url: https://norvig.com/21-days.html#answers
+    excerpt: "fetch from main memory 100 nanosec"
+    excerpt_sha256: 8167a25abbe13d1675c21c335bc6567776701bd86f0dc76a13c6d2b86054962c
+    checked: '2026-12-22'
+  - type: external-doc
+    source: "Peter Norvig: Approximate timing for various operations on a typical PC"
+    url: https://norvig.com/21-days.html#answers
+    excerpt: "fetch from new disk location (seek) 8,000,000 nanosec"
+    excerpt_sha256: 823c52da1aba74fd9445bfca5999b1a56f79ebde4be8bbcdbdf076f35614f983
+    checked: '2026-12-22'
+  - type: external-doc
+    source: "Peter Norvig: Approximate timing for various operations on a typical PC"
+    url: https://norvig.com/21-days.html#answers
+    excerpt: "send packet US to Europe and back 150 milliseconds = 150,000,000 nanosec"
+    excerpt_sha256: a338655dfe8489345668389b58dfe91e63978ec08358b82ff465e780b2c59eff
+    checked: '2026-12-22'
+- id: c-ssd
+  text: "A random 4 KB read from an SSD takes about 150 microseconds."
+  evidence:
+  - type: external-doc
+    source: "Latency numbers every programmer should know"
+    url: https://gist.github.com/jboner/2841832
+    excerpt: "Read 4K randomly from SSD* 150,000 ns 150 us"
+    excerpt_sha256: 9c3ffd558715ff4894887664335dfcc03404e140c033186217085affea8e09e6
+    checked: '2026-12-22'
+- id: c-lokalitas
+  text: "Programs show temporal and spatial locality."
+  evidence:
+  - type: external-doc
+    source: "Dive into Systems, 11.3 Locality"
+    url: https://diveintosystems.org/book/C11-MemHierarchy/locality.html
+    excerpt: "Programs tend to access the same data repeatedly over time."
+    excerpt_sha256: 6408e787f3a59863175067bbd9c2173c153626ebd3430398c2d2669c190f47c1
+    checked: '2026-12-22'
+  - type: external-doc
+    source: "Dive into Systems, 11.3 Locality"
+    url: https://diveintosystems.org/book/C11-MemHierarchy/locality.html
+    excerpt: "Programs tend to access data that is nearby other, previously accessed data."
+    excerpt_sha256: 1952c87a858ef0e39a6de3f22a2973dafcabf0f21642e8fbbf2630c09999c0ac
+    checked: '2026-12-22'
+  - type: run
+    example: ex5
+- id: c-hierarchia
+  text: "No single storage device is both fast and large; this trade-off is the memory hierarchy."
+  evidence:
+  - type: external-doc
+    source: "Dive into Systems, 11.1 The Memory Hierarchy"
+    url: https://diveintosystems.org/book/C11-MemHierarchy/mem_hierarchy.html
+    excerpt: "systems use devices that are fast and devices that store a large amount of data, but no single device does both. This trade-off between performance and capacity is known as the memory hierarchy"
+    excerpt_sha256: f6a3370b45c512a181e65b2597c9278a03d8edea096cf5ce143fe25c3918ea03
+    checked: '2026-12-22'
+- id: c-binaris
+  text: "A byte is 8 bits; decimal and binary prefixes differ (MB and MiB, GB and GiB)."
+  evidence:
+  - type: external-doc
+    source: "NIST Reference on Constants, Units, and Uncertainty: Prefixes for binary multiples"
+    url: https://physics.nist.gov/cuu/Units/binary.html
+    excerpt: "one byte 1 B = … 8 bit"
+    excerpt_sha256: 4729d542a5d5b23a3b25569da06d86fdac24400c2c309a6a7ff888057e76b6da
+    checked: '2026-12-22'
+  - type: external-doc
+    source: "NIST Reference on Constants, Units, and Uncertainty: Prefixes for binary multiples"
+    url: https://physics.nist.gov/cuu/Units/binary.html
+    excerpt: "one mebibyte 1 MiB = … 1 048 576 B one megabyte 1 MB = … 1 000 000 B one gibibyte 1 GiB = … 1 073 741 824 B one gigabyte 1 GB = … 1 000 000 000 B"
+    excerpt_sha256: 77c719334c8cb72b7f5db9ded36b920ff0ecb9c835dbffcdcd0513e4f614d8aa
+    checked: '2026-12-22'
+  - type: run
+    example: ex6
+- id: c-folyamat
+  text: "A process is a running instance of a program: code, data and execution context."
+  evidence:
+  - type: external-doc
+    source: "Dive into Systems, 13.2 Processes"
+    url: https://diveintosystems.org/book/C13-OS/processes.html
+    excerpt: "A process represents an instance of a program running in the system, which includes the program’s binary executable code, data, and execution context."
+    excerpt_sha256: 445283f3187f708e69962643b60c3b0c86286aa0338430a117cdfb29ac65fcd3
+    checked: '2026-12-22'
+- id: c-idoszelet
+  text: "With timesharing, processes take turns on the CPU for time slices of a few milliseconds."
+  evidence:
+  - type: external-doc
+    source: "Dive into Systems, 13.2 Processes"
+    url: https://diveintosystems.org/book/C13-OS/processes.html
+    excerpt: "the OS schedules each process to take turns executing on the CPU for short time durations (known as a time slice or quantum)"
+    excerpt_sha256: 8edd850fe1a29cdf874f61758f3998e23f5a8ee30bd99ffc0e65e49ab1753ae5
+    checked: '2026-12-22'
+  - type: external-doc
+    source: "Dive into Systems, 13.2 Processes"
+    url: https://diveintosystems.org/book/C13-OS/processes.html
+    excerpt: "Most systems define time slices to be a few milliseconds"
+    excerpt_sha256: 76fba9e6c83d7838444415991e7d0189c2b7b49e1f82203679d1c248ff58fc35
+    checked: '2026-12-22'
+- id: c-virtualis
+  text: "Virtual memory gives each process a private address space; processes cannot access each other's."
+  evidence:
+  - type: external-doc
+    source: "Dive into Systems, 13.3 Virtual Memory"
+    url: https://diveintosystems.org/book/C13-OS/vm.html
+    excerpt: "Virtual memory is an abstraction that gives each process its own private, logical address space in which its instructions and data are stored."
+    excerpt_sha256: 3ae7257d9f17d1baa7cc390c7e367ca8efc0856dfb25101d73cb51ec31160c3b
+    checked: '2026-12-22'
+  - type: external-doc
+    source: "Dive into Systems, 13.3 Virtual Memory"
+    url: https://diveintosystems.org/book/C13-OS/vm.html
+    excerpt: "Processes cannot access the contents of one another’s address spaces."
+    excerpt_sha256: e5901b374a107922395be788592dfc15dfe42f032076b34c833f9675a0eaee2f
+    checked: '2026-12-22'
+- id: c-laptabla
+  text: "The OS keeps a page table per process, mapping virtual pages to physical frames."
+  evidence:
+  - type: external-doc
+    source: "Dive into Systems, 13.3 Virtual Memory"
+    url: https://diveintosystems.org/book/C13-OS/vm.html
+    excerpt: "The OS keeps a per-process page table that it uses to store the process’s virtual page number to physical frame number mappings."
+    excerpt_sha256: 1361da8b4f9bee3bd7107f441cddc2d1b38d0fa25be3aa7bd110be443ddf2983
+    checked: '2026-12-22'
+- id: c-rendszerhivas
+  text: "To write a file, an application makes a system call and the OS performs the write."
+  evidence:
+  - type: external-doc
+    source: "Dive into Systems, 13.1 How the OS Works"
+    url: https://diveintosystems.org/book/C13-OS/impl.html
+    excerpt: "when an application wants to write to a file, it makes a system call to the OS, which wakes up the OS to perform the write on its behalf"
+    excerpt_sha256: 7e809e2b9560ae5adf09f0030fa7437d48b25aa3af43ffc5848b4e5015569687
+    checked: '2026-12-22'
+- id: c-fsync
+  text: "fsync flushes modified in-memory data to the disk so that it survives a crash, and waits until the device reports completion."
+  evidence:
+  - type: external-doc
+    source: "Linux manual page, fsync(2)"
+    url: https://man7.org/linux/man-pages/man2/fsync.2.html
+    excerpt: "so that all changed information can be retrieved even if the system crashes or is rebooted"
+    excerpt_sha256: 31fe95ec944b58fa29546f9140798635ea7e90548574626e4bf4a2e339ba1b13
+    checked: '2026-12-22'
+  - type: external-doc
+    source: "Linux manual page, fsync(2)"
+    url: https://man7.org/linux/man-pages/man2/fsync.2.html
+    excerpt: "The call blocks until the device reports that the transfer has completed."
+    excerpt_sha256: 1a07a469e5515e09b6e49aae0ad7e5cb1a78a38697f2b4442ffe7b7e1ad4c8c2
+    checked: '2026-12-22'
+- id: c-blokk
+  text: "The default NTFS cluster size is 4 KB."
+  evidence:
+  - type: external-doc
+    source: "Microsoft Learn, NTFS overview"
+    url: https://learn.microsoft.com/en-us/windows-server/storage/file-server/ntfs-overview
+    excerpt: "4 KB (default size)"
+    excerpt_sha256: 1bb3a8b75f959fde90ff9ab3721f15fc9b57dbd1ec5c15560dfdb34560adce68
+    checked: '2026-12-22'
+- id: c-vmstat
+  text: "vmstat: r is the number of runnable processes, si/so the memory swapped in and out, wa the time waiting for IO."
+  evidence:
+  - type: external-doc
+    source: "Linux manual page, vmstat(8)"
+    url: https://man7.org/linux/man-pages/man8/vmstat.8.html
+    excerpt: "The number of runnable processes (running or waiting for run time)."
+    excerpt_sha256: eec2c7bcd010f5425bc34b0dff629d0ca8a8a184c2c318eaab5a0da16e506f1b
+    checked: '2026-12-22'
+  - type: external-doc
+    source: "Linux manual page, vmstat(8)"
+    url: https://man7.org/linux/man-pages/man8/vmstat.8.html
+    excerpt: "Amount of memory swapped in from disk (/s)."
+    excerpt_sha256: d0dfde2f6804e74fac33b64a7cbe6e2840d567c3bbcaf567f418dd04a44d93ca
+    checked: '2026-12-22'
+  - type: external-doc
+    source: "Linux manual page, vmstat(8)"
+    url: https://man7.org/linux/man-pages/man8/vmstat.8.html
+    excerpt: "Amount of memory swapped to disk (/s)."
+    excerpt_sha256: d2b014b476577fdd943fd6fab22af87bbedbe0a15ff34e612560799aea079cc6
+    checked: '2026-12-22'
+  - type: external-doc
+    source: "Linux manual page, vmstat(8)"
+    url: https://man7.org/linux/man-pages/man8/vmstat.8.html
+    excerpt: "Time spent waiting for IO."
+    excerpt_sha256: 15cbca420d496c0bf4b92fcc06cf964f366baafe74d09482cddb993d4a8f2ef4
+    checked: '2026-12-22'

@@ -1,0 +1,69 @@
+terms:
+  processzor:
+    hu: processzor
+    en: "processor (CPU)"
+    definition: "A gépnek az a része, amely a memóriában lévő utasításokat egymás után betölti, értelmezi és végrehajtja."
+  utasítás-végrehajtási ciklus:
+    hu: utasítás-végrehajtási ciklus
+    en: "fetch-decode-execute cycle"
+    definition: "A processzor ismétlődő munkája: a következő utasítás betöltése, értelmezése és végrehajtása."
+  regiszter:
+    hu: regiszter
+    en: "register"
+    definition: "Néhány bájtos tároló a processzoron belül. A számolás a regiszterekben történik."
+  órajel:
+    hu: órajel
+    en: "clock rate"
+    definition: "A processzor ütemezése. Az 1 GHz másodpercenként egymilliárd ütemet jelent."
+  mag:
+    hu: mag
+    en: "core"
+    definition: "Önálló végrehajtó egység a processzorban, saját regiszterekkel. Több mag egyszerre több folyamatot futtat."
+  memória:
+    hu: memória
+    en: "memory (RAM)"
+    definition: "A futó programok és adataik tárolója. Gyors, de kikapcsoláskor elveszti a tartalmát."
+  háttértár:
+    hu: háttértár
+    en: "secondary storage"
+    definition: "Tartós tároló, például SSD vagy merevlemez. Kikapcsolva is megőrzi a fájlokat."
+  gyorsítótár:
+    hu: gyorsítótár
+    en: "cache"
+    definition: "Kicsi és gyors tároló, amely a gyakran használt adatok másolatát tartja a lassabb tároló előtt."
+  bájt:
+    hu: bájt
+    en: "byte"
+    definition: "Nyolc bit. A tárolóméretek alapegysége, a jele B."
+  operációs rendszer:
+    hu: operációs rendszer
+    en: "operating system"
+    definition: "A hardver és a programok közötti rendszer: elosztja a processzort, a memóriát és az eszközöket, és elválasztja egymástól a folyamatokat."
+  folyamat:
+    hu: folyamat
+    en: "process"
+    definition: "Egy program futó példánya, saját memóriával és végrehajtási állapottal."
+  időszelet:
+    hu: időszelet
+    en: "time slice"
+    definition: "Az a rövid idő, amelyre egy folyamat egyszerre megkapja a processzort."
+  virtuális memória:
+    hu: virtuális memória
+    en: "virtual memory"
+    definition: "Az a megoldás, amely minden folyamatnak saját, elkülönített címteret ad, és azt a valódi memóriára képezi le."
+  memórialap:
+    hu: memórialap
+    en: "page"
+    definition: "A virtuális memória egyforma méretű darabja, jellemzően 4 KiB. A leképezés laponként történik."
+  lapcsere:
+    hu: lapcsere
+    en: "swapping, paging"
+    definition: "Memórialapok kitétele a lemezre, ha kevés a memória, és visszahozásuk, amikor kellenek."
+  rendszerhívás:
+    hu: rendszerhívás
+    en: "system call"
+    definition: "Kérés, amellyel egy folyamat az operációs rendszer magjától kér műveletet, például fájlírást."
+  szűk keresztmetszet:
+    hu: szűk keresztmetszet
+    en: "bottleneck"
+    definition: "A folyamatnak az a része, amely a teljes sebességet korlátozza. Csak ennek a javítása gyorsítja az egészet."

@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/stacklab-sotet.svg">
+  <img src="docs/img/stacklab-vilagos.svg" alt="" width="72">
+</picture>
+
 # StackLab
 
 A StackLab helyi tanulási környezet, amelyben a programozás az alapoktól

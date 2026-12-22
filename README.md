@@ -169,10 +169,20 @@ A fejezetenkénti készültséget a generált
 
 ## Fejlesztés alatt (v0.4)
 
-- **A tanulási út folytatása:** az 5. fejezet (függvények) elkészült, a
-  következő kiadással jut el a stabil példányba. Utána a P6–P10
-  (adatszerkezetek, fájlok, hibakezelés, JSON és CSV) és az F1–F3, F7
-  alapozó fejezetek jönnek.
+Elkészült, és a következő kiadással jut el a stabil példányba:
+
+- **5. és 6. fejezet:** függvények; listák és tuple-ök.
+- **Saját program tervvel:** a szervermonitor leírása követelményeket ad, a
+  felbontás a tanuló dolga. A kód előtt rövid terv készül, az ellenőrzés
+  pedig a program viselkedését nézi, nem a felépítését
+  ([ADR 0018](docs/adr/0018-the-learner-designs-the-program.md)).
+- **Közös listák a nyomkövetőben:** látszik, ha két név ugyanarra a listára
+  mutat.
+
+Folyamatban:
+
+- **A tanulási út folytatása:** P7–P10 (szótárak, fájlok, hibakezelés, JSON
+  és CSV) és az F1–F3, F7 alapozó fejezetek.
 - **Offline forráspolc:** a hivatalos dokumentáció helyi, szabad licencű
   másolata, hogy a forrásokat internet nélkül is el lehessen olvasni.
 - **Olvasó:** saját jegyzetek, keresés, PDF-export, fókusz mód.
@@ -234,7 +244,7 @@ bizonyítékok és a feladat-ellenőrzések (rövidítve):
 
 ```console
 > uv run stacklab qa run P4
-qa P4: content_hash 8fb45fcbc671
+qa P4: content_hash bbddad02b79f
   examples: 11/11 passed
   …
 qa P4: OK

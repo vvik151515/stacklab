@@ -181,5 +181,12 @@ def test_template_lists_every_standard_directive() -> None:
 
 def test_readme_shows_the_real_registry_output() -> None:
     line = f"registry: OK - {len(REG.chapters)} chapters in {len(REG.stages)} stages, {len(REG.dimensions)} dimensions"
-    for name in ("README.md", "README.hu.md"):
+    for name in ("README.md", "docs/parancsok.md"):
         assert line in (REPO / name).read_text(encoding="utf-8"), name
+
+
+def test_docs_show_the_current_qa_hash_of_p4() -> None:
+    """The documented `tanoda qa run P4` output must belong to the current chapter."""
+    current = registry.content_hash(REPO / "content" / "packs" / "P" / "P4")[:12]
+    for name in ("README.md", "docs/parancsok.md"):
+        assert f"qa P4: content_hash {current}" in (REPO / name).read_text(encoding="utf-8"), name

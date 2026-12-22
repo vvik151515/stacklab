@@ -154,6 +154,12 @@ pack's `situations/` folder ([ADR 0017](adr/0017-new-situations.md)). Take a
 context the chapter does not use, and write the mistakes a learner is likely
 to make. The format is in [content-format.md](content-format.md).
 
+When a stage closes, it also gets at least one challenge that combines its
+chapters with earlier ones
+([ADR 0025](adr/0025-problems-that-do-not-name-their-method.md)). A pair with
+the same input and different questions is worth more than two unrelated
+stories.
+
 ## Exemptions
 
 An element that does not apply is listed in the front matter with a reason:

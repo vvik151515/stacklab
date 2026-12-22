@@ -7,7 +7,9 @@ The rules are fixed and readable, in this order:
 3. a weak objective of a chapter already practised; one that the next chapter
    builds on comes first;
 4. a situation the learner has not met, from the chapters already practised;
-5. the chapter to read: the unfinished one, or the next one on the path.
+5. a challenge that was begun, or one not met yet, once all its chapters are
+   practised (ADR 0025);
+6. the chapter to read: the unfinished one, or the next one on the path.
 """
 
 from __future__ import annotations
@@ -89,9 +91,11 @@ def next_steps(
     unfinished: dict[str, str] | None,
     fresh: int,
     review: int = 0,
+    challenge: str | None = None,
 ) -> list[dict[str, Any]]:
     """``unfinished``: item and title of an open situation. ``fresh``: how many situations are waiting unseen.
 
+    ``challenge``: ``open`` if one was begun, ``new`` if an unseen one is waiting.
     ``review``: how many learned objectives are due for a question or a task today.
     """
     steps: list[dict[str, Any]] = []
@@ -127,6 +131,19 @@ def next_steps(
                 "title": "Oldj meg egy új helyzetet",
                 "reason": f"{fresh} gyakorlati feladat vár, amelyet még nem láttál, a már gyakorolt fejezetekből.",
                 "link": "/helyzetek",
+            }
+        )
+    if challenge:
+        steps.append(
+            {
+                "kind": "challenge",
+                "title": "Folytasd a megkezdett összetett feladatot"
+                if challenge == "open"
+                else "Oldj meg egy összetett feladatot",
+                "reason": "A próbaeseteid, a terved és a kódod megvan."
+                if challenge == "open"
+                else "Több fejezet tudása kell hozzá, és neked kell eldöntened, melyiké.",
+                "link": "/osszetett",
             }
         )
     if following:

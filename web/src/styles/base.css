@@ -109,6 +109,20 @@ kbd { font-size: 0.75rem; padding: 0.05rem 0.35rem; border: 1px solid var(--rule
 .boxes td { text-align: right; padding: 0.45rem 0.9rem; font-variant-numeric: tabular-nums; }
 .boxes tr { border-bottom: 1px solid var(--rule); }
 .situation-task { max-width: 42rem; }
+.challenge-step { margin: 2.2rem 0 0; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
+.challenge-step h2 { font-size: 1.25rem; font-weight: 650; font-stretch: var(--head-stretch); margin: 0 0 0.6rem; }
+.challenge-step > p { max-width: 44rem; }
+.challenge-step label { display: grid; gap: 0.2rem; margin: 0.9rem 0; }
+.challenge-step textarea { width: 100%; box-sizing: border-box; padding: 0.5rem 0.65rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); resize: vertical; }
+.trial-new, .trials li { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.trial-new textarea { font-family: var(--font-code); font-size: 0.88rem; }
+.trials { list-style: none; margin: 0.8rem 0; padding: 0; display: grid; gap: 0.5rem; }
+.trials pre { margin: 0; padding: 0.5rem 0.7rem; border-left: 3px solid var(--green); background: var(--sheet); font-size: 0.84rem; overflow-x: auto; }
+.diagnosis.good { border-left-color: var(--green); }
+.caught { list-style: none; margin: 0.6rem 0; padding: 0; max-width: 44rem; }
+.caught li { display: grid; grid-template-columns: 1.4rem 1fr; padding: 0.45rem 0; border-bottom: 1px solid var(--rule); }
+.caught li.ok > span:first-child { color: var(--green); font-weight: 700; }
+@media (max-width: 40rem) { .trial-new, .trials li { grid-template-columns: 1fr; } }
 .example-io { display: flex; flex-wrap: wrap; gap: 0.8rem 1.6rem; margin: 1.2rem 0 0.4rem; }
 .example-io > div { flex: 1 1 16rem; min-width: 0; }
 .example-io pre { margin: 0.2rem 0 0; padding: 0.6rem 0.9rem; border-left: 3px solid var(--petrol); background: var(--sheet); overflow-x: auto; }

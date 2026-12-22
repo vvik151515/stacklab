@@ -367,3 +367,43 @@ def test_a_situation_never_given_cannot_be_opened(client: TestClient, tmp_path: 
     shutil.copytree(REPO / "content" / "packs" / "P" / "situations", tmp_path / "P" / "situations")
     assert client.get("/api/situations/p1-szekreny/5").status_code == 404
     assert client.post("/api/situations/p1-szekreny/5/reveal").status_code == 404
+
+
+def test_a_challenge_opens_when_its_chapters_are_practised(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from stacklab.server.coach import Coach
+
+    empty = client.get("/api/challenges").json()
+    assert (empty["ready"], empty["total"]) == (0, 0)
+    (tmp_path / "P" / "challenges").mkdir()
+    shutil.copy(REPO / "content" / "packs" / "P" / "challenges" / "p3_parkolohaz.py", tmp_path / "P" / "challenges")
+    locked = client.get("/api/challenges").json()
+    assert (locked["ready"], locked["total"], locked["needs"]) == (0, 1, [1, 2, 3])
+    assert client.post("/api/challenges/draw").status_code == 409
+
+    monkeypatch.setattr(Coach, "open_challenges", lambda self, states: list(self.challenges.values()))
+    assert "challenge" in [s["kind"] for s in client.get("/api/next").json()["steps"]]
+    drawn = client.post("/api/challenges/draw").json()
+    assert client.post("/api/challenges/draw").json() == drawn
+    url = f"/api/challenges/{drawn['challenge']}/{drawn['seed']}"
+    view = client.get(url).json()
+    assert view["review"] is None and view["help"] == [] and view["result"] == "open"
+
+    night = {"stdin": "23:55\n0:05", "expected": "Parkolási idő: 0 óra 10 perc\nFizetendő: 0 Ft"}
+    assert client.post(f"{url}/trial", json={**night, "expected": "0"}).json() == {"verdict": "wrong", "catches": 0}
+    assert client.post(f"{url}/trial", json=night).json()["catches"] >= 1
+    assert [t["verdict"] for t in client.get(url).json()["trials"]] == ["right"]
+    assert client.post(f"{url}/trials", json={"code": "print(1)"}).json()[0]["passed"] is False
+    assert not client.post(f"{url}/check", json={"code": "print(1)"}).json()["passed"]
+
+    helped = client.post(f"{url}/hint").json()
+    assert (helped["hints"], len(helped["help"]), helped["review"]) == (1, 1, None)
+    done = client.post(f"{url}/reveal").json()
+    assert any(m["caught"] for m in done["review"]["mistakes"])
+    after = client.get("/api/challenges").json()
+    assert after["first"] == {"alone": 0, "helped": 0, "revealed": 1} and after["fresh"] == 0
+    # neither the estimates nor the list of mistakes take a challenge for evidence about one objective
+    assert client.get("/api/mistakes").json()["rows"] == []
+    assert client.get("/api/knowledge").json()["measured"] == 0
+    assert client.get("/api/challenges/p3-parkolohaz/999999999").status_code == 404

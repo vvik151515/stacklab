@@ -6,7 +6,7 @@ import secrets
 from datetime import date, timedelta
 from typing import Any
 
-from stacklab import advice, assess, mistakes, recall, situations
+from stacklab import advice, assess, challenges, mistakes, recall, situations
 from stacklab.server.content import Library
 from stacklab.store import Store
 
@@ -21,7 +21,15 @@ class Coach:
         self.attempts = situations.attempts(
             [{"chapter": chapter, **e} for chapter, e in zip(*self._situation_events(), strict=True)]
         )
+        self.challenges = challenges.find(library.config.pack_roots)
+        self.records = [
+            r for r in challenges.records(self._events(challenges.PREFIX)) if r.attempt.situation in self.challenges
+        ]
         self._chapters: dict[str, dict[str, Any]] = {}
+
+    def _events(self, prefix: str) -> list[dict[str, Any]]:
+        rows = self.store.events_like(f"{prefix}:")
+        return [{"chapter": r["chapter"], **e} for r, e in zip(rows, assess.parse_events(rows), strict=True)]
 
     def _situation_events(self) -> tuple[list[str], list[dict[str, Any]]]:
         rows = self.store.events_like(f"{situations.PREFIX}:")
@@ -133,6 +141,7 @@ class Coach:
             {"title": self.known[unfinished.situation].title} if unfinished else None,
             len(fresh),
             self.review(states)["advise"],
+            self._challenge_step(states),
         )
         return {
             "steps": steps,
@@ -141,6 +150,87 @@ class Coach:
             "total": len(self.known),
             "open": self._row(unfinished) if unfinished else None,
             "attempts": [self._row(a) for a in reversed(self.attempts) if a.situation in self.known],
+        }
+
+    # --- challenges ------------------------------------------------------------------
+
+    def open_challenges(self, states: list[advice.ChapterState]) -> list[situations.Situation]:
+        """The challenges whose every chapter has been practised."""
+        practised = {c.id for c in states if c.practised}
+        return [c for c in self.challenges.values() if challenges.chapters(c) <= practised]
+
+    def _challenge_step(self, states: list[advice.ChapterState]) -> str | None:
+        """``open``: one was begun. ``new``: an unseen one is waiting."""
+        if any(r.result == "open" for r in self.records):
+            return "open"
+        met = {r.attempt.situation for r in self.records}
+        return "new" if any(c.id not in met for c in self.open_challenges(states)) else None
+
+    def _challenge_row(self, r: challenges.Record) -> dict[str, Any]:
+        a = r.attempt
+        return {
+            "challenge": a.situation,
+            "seed": a.seed,
+            "title": self.challenges[a.situation].title,
+            "new": a.new,
+            "tries": a.tries,
+            "hints": r.hints,
+            "result": r.result,
+            "ts": a.ts,
+        }
+
+    def challenge_overview(self) -> dict[str, Any]:
+        states = self.states()
+        ready = self.open_challenges(states)
+        met = {r.attempt.situation for r in self.records}
+        practised = {c.id for c in states if c.practised}
+        locked = [challenges.chapters(c) - practised for c in self.challenges.values() if c not in ready]
+        # the nearest one: the fewest chapters still to practise, the earliest first
+        nearest = min((sorted(map(self.reg.number, m)) for m in locked), key=lambda n: (len(n), n), default=[])
+        first = [r for r in self.records if r.attempt.new and r.result != "open"]
+        unfinished = next((r for r in reversed(self.records) if r.result == "open"), None)
+        return {
+            "ready": len(ready),
+            "fresh": sum(1 for c in ready if c.id not in met),
+            "total": len(self.challenges),
+            "needs": nearest,
+            "open": self._challenge_row(unfinished) if unfinished else None,
+            "first": {k: sum(1 for r in first if r.result == k) for k in ("alone", "helped", "revealed")},
+            "attempts": [self._challenge_row(r) for r in reversed(self.records)],
+        }
+
+    def draw_challenge(self) -> dict[str, Any] | None:
+        """The unfinished challenge, an unseen one, or the one met longest ago with new data."""
+        unfinished = next((r.attempt for r in reversed(self.records) if r.result == "open"), None)
+        if unfinished:
+            return {"challenge": unfinished.situation, "seed": unfinished.seed}
+        done = [r.attempt for r in self.records]
+        chosen = situations.choose(self.open_challenges(self.states()), done, {}, tuple(self.reg.path))
+        if chosen is None:
+            return None
+        used = {a.seed for a in done if a.situation == chosen.id}
+        seed = secrets.randbelow(situations.MAX_SEED)
+        while seed in used:
+            seed = secrets.randbelow(situations.MAX_SEED)
+        self.store.add_event(chosen.chapter, challenges.item_id(chosen.id, seed), "start", {})
+        return {"challenge": chosen.id, "seed": seed}
+
+    def record(self, cid: str, seed: int) -> challenges.Record | None:
+        return next((r for r in self.records if (r.attempt.situation, r.attempt.seed) == (cid, seed)), None)
+
+    def challenge_view(self, r: challenges.Record) -> dict[str, Any]:
+        """The task and the learner's work on it; the solution only once the outcome is settled."""
+        c, seed = self.challenges[r.attempt.situation], r.attempt.seed
+        item = challenges.item_id(c.id, seed)
+        code = self.store.progress(c.chapter)["code"]
+        return {
+            **challenges.public(c, seed, r.hints),
+            **self._challenge_row(r),
+            "code": code.get(item),
+            "plan": code.get(f"terv-{item}"),
+            "trials": [{"stdin": t.stdin, "expected": t.expected, "verdict": t.verdict} for t in r.trials],
+            "min_trials": challenges.MIN_TRIALS,
+            "review": challenges.review(c, seed, code.get(item) or "", r.trials) if r.result != "open" else None,
         }
 
     # --- spaced review -----------------------------------------------------------------

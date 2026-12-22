@@ -9,6 +9,7 @@ import { Palette, type Command } from "./components/Palette";
 import { Player } from "./components/Player";
 import { ProfilePage } from "./components/ProfilePage";
 import { Review } from "./components/Review";
+import { ChallengePage, Challenges } from "./components/Challenges";
 import { SituationPage, Situations } from "./components/Situations";
 import { Welcome } from "./components/Welcome";
 import { IconBench, IconBook, IconHome, IconMoon, IconNote, IconPath, IconPuzzle, IconRepeat, IconSearch, IconSun, IconUser, Mark } from "./icons";
@@ -55,7 +56,7 @@ function Shell({ profile, first, prefs }: { profile: ProfileInfo; first: string;
   const area = parts[0] ?? "";
   // the rail opens the chapter seen last: in this visit, or before it
   const [seen, setSeen] = useState(profile.last_chapter?.id ?? first);
-  const reading = area === "helyzetek" ? undefined : parts[1];
+  const reading = area === "helyzetek" || area === "osszetett" ? undefined : parts[1];
   const chapter = reading ?? seen;
   useEffect(() => { if (reading) setSeen(reading); }, [reading]);
 
@@ -69,6 +70,7 @@ function Shell({ profile, first, prefs }: { profile: ProfileInfo; first: string;
       go("p-home", "Áttekintés", "/"),
       go("p-bench", "Munkafelület", `/munkafelulet/${chapter}`),
       go("p-new", "Új helyzetek", "/helyzetek"),
+      go("p-challenges", "Összetett feladatok", "/osszetett"),
       go("p-review", "Ismétlés", "/ismetles"),
       go("p-mistakes", "Hibáim", "/hibaim"),
       go("p-notes", "Jegyzetek", "/jegyzetek"),
@@ -82,6 +84,7 @@ function Shell({ profile, first, prefs }: { profile: ProfileInfo; first: string;
   else if (area === "munkafelulet") view = <Workspace id={chapter} item={parts[2]} />;
   else if (area === "lejatszo") view = <Player id={chapter} item={parts[2]} />;
   else if (area === "helyzetek") view = parts[1] && parts[2] ? <SituationPage key={path} sid={parts[1]} seed={parts[2]} /> : <Situations />;
+  else if (area === "osszetett") view = parts[1] && parts[2] ? <ChallengePage key={path} cid={parts[1]} seed={parts[2]} /> : <Challenges />;
   else if (area === "ismetles") view = <Review />;
   else if (area === "hibaim") view = <Mistakes />;
   else if (area === "jegyzetek") view = <NotesPage />;
@@ -108,7 +111,7 @@ function Shell({ profile, first, prefs }: { profile: ProfileInfo; first: string;
         </button>
         {dest(`/olvaso/${chapter}`, "Olvasó", <IconBook />, area === "olvaso")}
         {dest(`/munkafelulet/${chapter}`, "Munka­felület", <IconBench />, area === "munkafelulet")}
-        {dest("/helyzetek", "Új helyzetek", <IconPuzzle />, area === "helyzetek")}
+        {dest("/helyzetek", "Új helyzetek", <IconPuzzle />, area === "helyzetek" || area === "osszetett")}
         {dest("/ismetles", "Ismétlés", <IconRepeat />, area === "ismetles" || area === "hibaim")}
         {dest(`/lejatszo/${chapter}`, "Lejátszó", <IconPath />, area === "lejatszo")}
         {dest("/jegyzetek", "Jegyzetek", <IconNote />, area === "jegyzetek")}

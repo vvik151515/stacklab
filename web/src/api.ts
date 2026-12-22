@@ -1,4 +1,4 @@
-import type { Assessment, Backup, Chapter, CheckResult, Coaching, Feedback, FeedbackIn, Hit, Knowledge, Library, Mistake, Note, NoteListed, ProfileInfo, ProfileList, ReviewPlan, ReviewResult, RunResult, SituationResult, SituationView, TraceResult } from "./types";
+import type { Assessment, Backup, ChallengeList, ChallengeView, Chapter, CheckResult, Coaching, Feedback, FeedbackIn, Hit, Knowledge, Library, Mistake, Note, NoteListed, ProfileInfo, ProfileList, ReviewPlan, ReviewResult, RunResult, SituationResult, SituationView, TraceResult, TrialResult, TrialRun } from "./types";
 
 const token = document.querySelector<HTMLMetaElement>('meta[name="stacklab-token"]')?.content ?? "";
 
@@ -42,6 +42,14 @@ export const api = {
   drawSituation: (objective?: string) => post<{ situation: string; seed: number }>(`situations/draw${objective ? `?objective=${encodeURIComponent(objective)}` : ""}`, {}),
   situation: (id: string, seed: number | string) => call<SituationView>(`situations/${encodeURIComponent(id)}/${seed}`),
   checkSituation: (id: string, seed: number, code: string) => post<SituationResult>(`situations/${encodeURIComponent(id)}/${seed}/check`, { code }),
+  challenges: () => call<ChallengeList>("challenges"),
+  drawChallenge: () => post<{ challenge: string; seed: number }>("challenges/draw", {}),
+  challenge: (id: string, seed: number | string) => call<ChallengeView>(`challenges/${encodeURIComponent(id)}/${seed}`),
+  challengeTrial: (id: string, seed: number, stdin: string, expected: string) => post<TrialResult>(`challenges/${encodeURIComponent(id)}/${seed}/trial`, { stdin, expected }),
+  challengeTrials: (id: string, seed: number, code: string) => post<TrialRun[]>(`challenges/${encodeURIComponent(id)}/${seed}/trials`, { code }),
+  challengeHint: (id: string, seed: number) => post<ChallengeView>(`challenges/${encodeURIComponent(id)}/${seed}/hint`, {}),
+  checkChallenge: (id: string, seed: number, code: string) => post<SituationResult>(`challenges/${encodeURIComponent(id)}/${seed}/check`, { code }),
+  revealChallenge: (id: string, seed: number) => post<ChallengeView>(`challenges/${encodeURIComponent(id)}/${seed}/reveal`, {}),
   revealSituation: (id: string, seed: number) => post<SituationView>(`situations/${encodeURIComponent(id)}/${seed}/reveal`, {}),
   library: () => call<Library>("library"),
   chapter: (id: string) => call<Chapter>(`chapters/${encodeURIComponent(id)}`),

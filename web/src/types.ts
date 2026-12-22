@@ -261,7 +261,7 @@ export interface Backup {
   counts: Record<string, number>;
 }
 
-export interface Step { kind: "situation" | "review" | "repeat" | "chapter"; chapter?: string; title: string; reason: string; link: string }
+export interface Step { kind: "situation" | "review" | "repeat" | "challenge" | "chapter"; chapter?: string; title: string; reason: string; link: string }
 export interface SituationRow { situation: string; seed: number; title: string; chapter: string; number: number; new: boolean; tries: number; outcome: "open" | "solved" | "revealed"; ts: string }
 export interface Coaching { steps: Step[]; fresh: number; ready: number; total: number; open: SituationRow | null; attempts: SituationRow[] }
 export interface ReviewAbout { chapter: string; number: number; objective: string; text: string }
@@ -288,6 +288,33 @@ export interface SituationView extends SituationRow {
   lesson: string | null; // null: there was no mistake in it
   solution: { code: string; output: string | null; why: AstNode } | null;
 }
+export interface ChallengeRow { challenge: string; seed: number; title: string; new: boolean; tries: number; hints: number; result: "open" | "alone" | "helped" | "revealed"; ts: string }
+export interface ChallengeList {
+  ready: number;
+  fresh: number;
+  total: number;
+  needs: number[]; // chapters still to practise before the nearest locked one opens
+  open: ChallengeRow | null;
+  first: { alone: number; helped: number; revealed: number };
+  attempts: ChallengeRow[];
+}
+export interface ChallengeView extends ChallengeRow {
+  id: string;
+  item: string;
+  chapter: string;
+  body: AstNode;
+  example: { stdin: string; output: string };
+  help: AstNode[];
+  help_steps: number;
+  mistakes: number;
+  code: string | null;
+  plan: string | null;
+  trials: { stdin: string; expected: string; verdict: "right" | "wrong" | "undefined" }[];
+  min_trials: number;
+  review: { code: string; why: AstNode; tools: string[]; own_tools: string[]; mistakes: { why: string; caught: boolean }[] } | null;
+}
+export interface TrialResult { verdict: "right" | "wrong" | "almost" | "undefined" | "example"; catches: number }
+export interface TrialRun { stdin: string; expected: string; passed: boolean; actual: string; error: { type: string; message: string; line: number | null } | null }
 export interface SituationResult {
   passed: boolean;
   right: number;

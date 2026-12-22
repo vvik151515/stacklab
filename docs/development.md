@@ -67,6 +67,8 @@ What the mistakes found so far led to:
 | --- | --- |
 | a check lets a wrong program pass, or refuses a right one | changed comparisons, `_wrong_` and `_ok_` programs (`stacklab qa run`, ADR 0021) |
 | a question or a list gives the answer away | shuffled answers; `tests/test_web_labels.py` runs the page's label function on every chapter |
+| a text shown to the learner keeps a placeholder of the template | `tests/test_situations.py`: the explanations hold the drawn values |
+| a problem that tells which method it needs | word list and rules in `stacklab situations check` (ADR 0025) |
 | an objective that nothing measures, or that cannot be reached after a failure | two made-up learners in `stacklab content check` (ADR 0024) |
 | a task that uses what was not taught | constructs read with `ast` (`content/syllabus.yaml`) |
 | a source that no longer says what is quoted | `stacklab sources check` |
@@ -80,6 +82,7 @@ What only a reader can find. Go through it for every new or changed chapter:
 - Can the task be understood without knowing the solution?
 - Does the situation need the objective it names, in a context the chapter
   did not show?
+- Does the title or the story of a challenge tell which tool it needs?
 - Try the page itself in a browser: the messages, the spaces, a wrong answer
   on purpose.
 

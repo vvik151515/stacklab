@@ -5,8 +5,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
-The learning path in smaller steps (ADR 0028). The first ten chapters keep
-their numbers; only their references to later chapters changed.
+## [0.4.0] - 2026-12-23
+
+The developer's workplace: stages 2 to 4 of the learning path are complete,
+chapters 1 to 19. The learner works in an editor, a terminal and Git
+repositories of their own, writes tests, finds bugs and checks code written
+by others. The path itself has smaller steps (ADR 0028). The first ten
+chapters keep their numbers; only their references to later chapters changed.
+The feature level is v0.4. No chapter has an independent expert review yet.
 
 ### Added
 - Chapter 19 (K4), the project that closes the fourth stage: characterization tests, a refactoring commit that must not change behaviour, a requirement that does not fit, fixes proven by a test that fails on the previous commit, and handing over a repository. The checks replay the learner's own history. 11 examples, four new situations, and a combined task about rules that change during the day.

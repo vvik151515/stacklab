@@ -1,0 +1,163 @@
+claims:
+- id: c-keyerror
+  text: "d[key] returns the item with that key and raises KeyError if it is missing."
+  evidence:
+  - type: external-doc
+    source: "Python Library Reference 3.12, Mapping Types: dict"
+    url: https://docs.python.org/3.12/library/stdtypes.html#mapping-types-dict
+    excerpt: "Return the item of d with key key. Raises a KeyError if key is not in the map."
+    excerpt_sha256: e78c116962041d0415ed66508a8b2d986916fd1c70d3807927c61de50d007d35
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex2
+- id: c-get
+  text: "get returns the value for an existing key, otherwise the default (None unless given), and never raises KeyError."
+  evidence:
+  - type: external-doc
+    source: "Python Library Reference 3.12, Mapping Types: dict"
+    url: https://docs.python.org/3.12/library/stdtypes.html#mapping-types-dict
+    excerpt: "Return the value for key if key is in the dictionary, else default. If default is not given, it defaults to None, so that this method never raises a KeyError."
+    excerpt_sha256: 5351cd801eb619d9372dcd195d748fd1d5e5fa5a0fd082b97da99186c7cfdd7f
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex3
+- id: c-order
+  text: "A dictionary keeps insertion order; updating a key does not move it."
+  evidence:
+  - type: external-doc
+    source: "Python Library Reference 3.12, Mapping Types: dict"
+    url: https://docs.python.org/3.12/library/stdtypes.html#mapping-types-dict
+    excerpt: "Dictionaries preserve insertion order. Note that updating a key does not affect the order."
+    excerpt_sha256: 98e2f328a1496e175358fdfeef0cf54c3e9a3fa772e9afb536e1a196c45a0f8a
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex1
+- id: c-hashtable
+  text: "CPython dictionaries are resizable hash tables, which are fast for lookup."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12 Design and History FAQ"
+    url: https://docs.python.org/3.12/faq/design.html#how-are-dictionaries-implemented-in-cpython
+    excerpt: "CPython’s dictionaries are implemented as resizable hash tables. Compared to B-trees, this gives better performance for lookup (the most common operation by far) under most circumstances, and the implementation is simpler."
+    excerpt_sha256: e4ec86b91c20e8b91a07c2dc1a8b9624c4d69012cc8e97a280240084bcfa1e84
+    checked: '2026-12-22'
+    version: '3.12'
+- id: c-hashable
+  text: "Strings and numbers can always be keys, tuples if they hold only immutable elements; lists cannot be keys."
+  evidence:
+  - type: external-doc
+    source: "Python Tutorial 3.12, 5.5 Dictionaries"
+    url: https://docs.python.org/3.12/tutorial/datastructures.html#dictionaries
+    excerpt: "Tuples can be used as keys if they contain only strings, numbers, or tuples; if a tuple contains any mutable object either directly or indirectly, it cannot be used as a key."
+    excerpt_sha256: 1018bda027882e697ffdbf54b62b7d0ce48ab93783989a1f7d945f116bcd32f3
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: external-doc
+    source: "Python Tutorial 3.12, 5.5 Dictionaries"
+    url: https://docs.python.org/3.12/tutorial/datastructures.html#dictionaries
+    excerpt: "You can’t use lists as keys, since lists can be modified in place using index assignments, slice assignments, or methods like append() and extend()."
+    excerpt_sha256: 15136d210f7bcd30127792d037c9f92e49e4269ae62bb670597b6ffd471b6b70
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex5
+- id: c-changed
+  text: "Adding or removing keys while iterating may raise RuntimeError or miss entries."
+  evidence:
+  - type: external-doc
+    source: "Python Library Reference 3.12, Dictionary view objects"
+    url: https://docs.python.org/3.12/library/stdtypes.html#dictionary-view-objects
+    excerpt: "Iterating views while adding or deleting entries in the dictionary may raise a RuntimeError or fail to iterate over all entries."
+    excerpt_sha256: ca5d20017bf112b92ddd60665cc6ac3d2b11c97ed25c7116b30af01318aa801e
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex7
+- id: c-counter
+  text: "A Counter returns zero for missing items; most_common orders equal counts by first occurrence."
+  evidence:
+  - type: external-doc
+    source: "Python Library Reference 3.12, collections"
+    url: https://docs.python.org/3.12/library/collections.html
+    excerpt: "Counter objects have a dictionary interface except that they return a zero count for missing items instead of raising a KeyError"
+    excerpt_sha256: 0b37e0836a6903850db9d2a0f8eb59813116e2a207736bd44d6d1365288a4514
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: external-doc
+    source: "Python Library Reference 3.12, collections"
+    url: https://docs.python.org/3.12/library/collections.html
+    excerpt: "Elements with equal counts are ordered in the order first encountered"
+    excerpt_sha256: cb4baf08b00c29db124c60314294fbc27e6369bcbd5bd92f12e0af3e86045762
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex8
+- id: c-defaultdict
+  text: "For a missing key a defaultdict calls its default_factory and inserts the result."
+  evidence:
+  - type: external-doc
+    source: "Python Library Reference 3.12, collections"
+    url: https://docs.python.org/3.12/library/collections.html
+    excerpt: "If default_factory is not None, it is called without arguments to provide a default value for the given key, this value is inserted in the dictionary for the key, and returned."
+    excerpt_sha256: 32d91c06fa8cc666fcab71d85fc25d96e03ce4a279efe0b763e0ab87f156e49e
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex9
+- id: c-set
+  text: "A set is an unordered collection without duplicates, for membership tests, removing duplicates and set operations."
+  evidence:
+  - type: external-doc
+    source: "Python Tutorial 3.12, 5.4 Sets"
+    url: https://docs.python.org/3.12/tutorial/datastructures.html#sets
+    excerpt: "A set is an unordered collection with no duplicate elements. Basic uses include membership testing and eliminating duplicate entries. Set objects also support mathematical operations like union, intersection, difference, and symmetric difference."
+    excerpt_sha256: 37da55b29b5d349b325d474b940f947086778d0fd63b4fbc5d3740dffb7545fa
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex12
+- id: c-emptyset
+  text: "Only set() creates an empty set; {} is an empty dictionary."
+  evidence:
+  - type: external-doc
+    source: "Python Tutorial 3.12, 5.4 Sets"
+    url: https://docs.python.org/3.12/tutorial/datastructures.html#sets
+    excerpt: "to create an empty set you have to use set(), not {}; the latter creates an empty dictionary"
+    excerpt_sha256: c911f52244545d464c00b8e79c5aee0e3773fdebbde7d85d50873fe5d29e10b7
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex12
+- id: c-difference
+  text: "difference returns a new set with the elements that are not in the others."
+  evidence:
+  - type: external-doc
+    source: "Python Library Reference 3.12, Set Types"
+    url: https://docs.python.org/3.12/library/stdtypes.html#set-types-set-frozenset
+    excerpt: "Return a new set with elements in the set that are not in the others."
+    excerpt_sha256: bb8fb70f1488ed814210167eac10412d896a2624092e216ae4a31dd895cf468f
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex13
+- id: c-spraying
+  text: "Password spraying tries one or a few common passwords on many accounts to avoid lockouts."
+  evidence:
+  - type: external-doc
+    source: "MITRE ATT&CK, T1110.003 Password Spraying"
+    url: https://attack.mitre.org/techniques/T1110/003/
+    excerpt: "Logins are attempted with that password against many different accounts on a network to avoid account lockouts that would normally occur when brute forcing a single account with many passwords."
+    excerpt_sha256: c44a20abb5820a86ac5551c0a9eb14f9a06617c39fc2c5bce96f46c4b6f355f7
+    checked: '2026-12-22'
+- id: c-leastprivilege
+  text: "Least privilege: access is restricted to the minimum necessary for the assigned tasks."
+  evidence:
+  - type: external-doc
+    source: "NIST CSRC Glossary, least privilege"
+    url: https://csrc.nist.gov/glossary/term/least_privilege
+    excerpt: "A security principle that a system should restrict the access privileges of users (or processes acting on behalf of users) to the minimum necessary to accomplish assigned tasks."
+    excerpt_sha256: ba38f67b681f7c8dcc605f3f86d895385b4d3ecbfb32fcf8d39ab678302456bd
+    checked: '2026-12-22'

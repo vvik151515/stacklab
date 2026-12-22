@@ -21,7 +21,8 @@ introduces:
        meth:index, meth:split, meth:join, bi:list, bi:tuple, bi:sorted, bi:min, bi:max, bi:sum, bi:enumerate, bi:zip,
        bi:reversed, bi:any, bi:all, comprehension, genexp, lambda, mod:statistics]
   P7: [dict, set, bi:dict, bi:set, meth:get, meth:items, meth:keys, meth:values, meth:setdefault, meth:update,
-       meth:add, meth:most_common, mod:collections]
+       meth:add, meth:union, meth:intersection, meth:difference, meth:symmetric_difference, meth:most_common,
+       mod:collections]
   F2: [bi:bin, bi:hex, bi:oct, bitwise]
   F3: [bytes, bi:ord, bi:chr, meth:encode, meth:decode, mod:unicodedata]
   P8: [bi:open, with, attribute, mod:pathlib, mod:os, mod:datetime, meth:read, meth:readline, meth:write,

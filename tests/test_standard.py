@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from stacklab import registry
+from stacklab.core import standard
 from stacklab.core.parse import parse_chapter
 from stacklab.core.validate import Context, validate_chapter
 
@@ -245,3 +246,31 @@ def test_hints_are_graded(tmp_path: Path) -> None:
     assert any("exercise gy1: 1 hint level(s); at least 2 are required" in p for p in problems), problems
     problems = _run(tmp_path / "b", (":::hint for=gy1 level=2", ":::hint for=gy1 level=3"))
     assert any("exercise gy1: hint levels must be 1, 2" in p for p in problems), problems
+
+
+def _tries_of(*items: str) -> list[str]:
+    """What the rule on tries says about these concepts (c1, c2, …) and tasks (try, guided)."""
+    blocks = [
+        f":::concept id={x}\nSzöveg.\n:::" if x.startswith("c") else f":::exercise id=e ladder={x}\nFeladat.\n:::"
+        for x in items
+    ]
+    rep = standard.StandardReport()
+    standard._tries(rep, parse_chapter("\n\n".join(blocks)).body.walk())
+    return [m for messages in rep.missing.values() for m in messages]
+
+
+def test_explanations_do_not_pile_up_without_a_try() -> None:
+    """Ten to sixteen examples came before the first checked line of the first two chapters (ADR 0022)."""
+    assert _tries_of("c1", "c2", "c3", "try", "c4", "c5", "c6", "guided") == []
+    assert _tries_of("c1", "c2", "c3", "c4", "c5", "try") == [
+        "4 concepts in a row without a ladder=try task: c1, c2, c3, c4"
+    ]
+
+
+def test_a_try_does_not_replace_a_rung_and_needs_one_hint(tmp_path: Path) -> None:
+    task = ":::exercise id=pb1 objective=o1 kind=program ladder=try\nÍrd át.\n:::\n\n"
+    solution = ":::solution for=pb1\nÍgy.\n\nEzért.\n:::\n\n"
+    hint = ":::hint for=pb1 level=1\nNézd meg újra.\n:::\n\n"
+    before = ":::worked"
+    assert _run(tmp_path / "a", (before, task + hint + solution + before)) == []
+    assert any("exercise pb1: no :::hint" in f for f in _run(tmp_path / "b", (before, task + solution + before)))

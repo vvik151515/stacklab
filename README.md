@@ -36,7 +36,10 @@ A StackLab ezekből gépileg ellenőrizhető szabályokat csinál:
   kivonatot a gép minden ellenőrzéskor összeveti az eredetivel, a webes
   idézeteket egy külön parancs keresi meg az élő oldal megjelölt szakaszában.
 - **Szigorú feladat-ellenőrzés.** Az ellenőrzés a mintamegoldást elfogadja,
-  az ismert hibás megoldásokat elutasítja, és megnevezi a hiba okát.
+  az ismert hibás megoldásokat elutasítja, és megnevezi a hiba okát. A gép
+  a mintamegoldás minden `<` és `>=` jellegű összehasonlítását el is rontja,
+  és megköveteli, hogy egy ellenőrzés észrevegye
+  ([ADR 0021](docs/adr/0021-checks-and-measurement-that-can-be-trusted.md)).
 - **Látható hiányok.** Amit gép nem tud eldönteni (az érthetőséget és a
   szakmai pontosságot), az külön jelölve, láthatóan nyitott marad.
 
@@ -61,12 +64,17 @@ nyomkövető táblázat mutatja papíron is követhető formában.
 
 ### Ellenőrzött feladatok
 
-A feladatok vezetett, önálló és transzfer szinten épülnek egymásra. Az
+Az első két fejezetben a magyarázatok között rövid próbák vannak: néhány
+sornyi kód kiegészítése vagy átírása, egy-két percre
+([ADR 0022](docs/adr/0022-short-tries-between-explanations.md)). A fejezet
+végi feladatok vezetett, önálló és transzfer szinten épülnek egymásra. Az
 ellenőrzés más bemenetekkel is lefuttatja a megoldást, és minden elbukott
 szempontnál megmondja, mi a hiba. A képen egy ismert hibás megoldás
 ellenőrzése látható.
 
 ![Egy hibás megoldás ellenőrzése](docs/img/feladat.png)
+
+![Egy rövid próba a magyarázat után, az első kísérlet ellenőrzésével](docs/img/proba.png)
 
 ### Saját program, saját tervvel
 
@@ -111,7 +119,8 @@ mennyit hozott a fejezet. Minden kérdés és feladat megnevezi, melyik
 tanulási célt méri, így a „Megértés” panel célonként becsül, az elméletet
 (kérdések, jóslások) és a gyakorlatot (feladatok) külön. Kérdésenként csak
 az első válasz számít, mert a visszajelzés utáni második próba már a
-magyarázatot méri. A becslés klasszikus, magyarázható módszer (Bayes-féle
+magyarázatot méri. Ugyanezért az utóteszt csak a haladást mutatja, a
+becslést nem emeli, a válaszok sorrendje pedig minden alkalommal más. A becslés klasszikus, magyarázható módszer (Bayes-féle
 tudáskövetés), a tanuló gépén, AI nélkül.
 
 ![Az utóteszt eredménye az előteszthez képest](docs/img/utoteszt.png)
@@ -126,7 +135,9 @@ sem szerepelnek: lejáró tanúsítványokat, akkumulátoros üzemidőt, elgépe
 sorozatszámokat. Az adatok minden alkalommal mások. A program olyan
 bemenetekkel is lefut, amelyeket a feladat nem mutat, és ha egy ismert
 hibát követ el, az ellenőrzés megnevezi. Az eredmény a harmadik becslés az
-elmélet és a gyakorlat mellett. Ide csak az első találkozás számít.
+elmélet és a gyakorlat mellett. Ide csak az első találkozás számít,
+és egy cél addig nem számít elsajátítottnak, amíg egy új helyzetét a tanuló
+meg nem oldotta.
 
 ![Egy új helyzet: az ellenőrzés megnevezi az ismert hibát](docs/img/helyzet.png)
 
@@ -171,18 +182,19 @@ szöveget.
 
 | # | Fejezet | Példák (lefuttatva) | Ellenőrzött feladatok |
 | --- | --- | --- | --- |
-| 1 | Az első program: kifejezések, változók, kiírás | 13 | 4 |
-| 2 | Típusok, szövegek, bemenet és átalakítás | 13 | 4 |
-| 3 | Döntések: feltételek és logikai kifejezések | 15 | 4 |
-| 4 | Ismétlés: ciklusok | 11 | 5 |
-| 5 | Függvények | 14 | 4 |
-| 6 | Listák és tuple-ök | 17 | 4 |
-| 7 | Szótárak és halmazok | 17 | 5 |
-| 8 | Hogyan működik a számítógép | 15 | 4 |
-| 9 | Számrendszerek és adatábrázolás | 16 | 4 |
-| 10 | Szövegkódolás: ASCII, Unicode, UTF-8 | 15 | 5 |
+| 1 | Az első program: kifejezések, változók, kiírás | 13 | 10 |
+| 2 | Típusok, szövegek, bemenet és átalakítás | 13 | 11 |
+| 3 | Döntések: feltételek és logikai kifejezések | 15 | 5 |
+| 4 | Ismétlés: ciklusok | 11 | 6 |
+| 5 | Függvények | 14 | 5 |
+| 6 | Listák és tuple-ök | 17 | 5 |
+| 7 | Szótárak és halmazok | 17 | 6 |
+| 8 | Hogyan működik a számítógép | 15 | 5 |
+| 9 | Számrendszerek és adatábrázolás | 16 | 5 |
+| 10 | Szövegkódolás: ASCII, Unicode, UTF-8 | 15 | 6 |
 
-A feladatok száma a fejezetzáró programokat is tartalmazza.
+A feladatok száma a rövid próbákat, a vizsgafeladatot és a fejezetzáró
+programokat is tartalmazza.
 
 ![Egy betű útja a bájtokig, a 10. fejezetben](docs/img/szovegkodolas.png)
 
@@ -388,5 +400,6 @@ nem kell AI-modell
 ## Állapot
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
-**v0.3.3** (a számítógépről és az adatábrázolásról szóló 8–10. fejezet); a munka a **v0.4**-en folyik. A repó
+**v0.3.4** (szigorúbb ellenőrzés és mérés, rövid próbák az első két
+fejezetben); a munka a **v0.4**-en folyik. A repó
 privát, licenc még nincs választva.

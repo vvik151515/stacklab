@@ -130,6 +130,30 @@ ValueError: invalid literal for int() with base 10: '365 GB'
 Az `int` tört számot a nulla felé vágva alakít egész számmá, szöveget pedig akkor, ha egy egész szám leírása.
 :::
 
+:::exercise id=pb-szam objective="o1" kind=debug ladder=try check=pb_szam
+**A következő port.** A portszám szövegként érkezett. A program a következő portot akarja kiírni, de `80801` lesz belőle. Javítsd úgy, hogy `8081`-et írjon ki. Az első sort ne változtasd meg.
+:::
+
+```python starter=pb-szam
+port = "8080"
+print(port + "1")
+```
+
+```python solves=pb-szam
+port = "8080"
+print(int(port) + 1)
+```
+
+:::hint for=pb-szam level=1
+Előbb számot kell csinálni a szövegből, csak utána lehet hozzáadni egyet. Az az egy is szám legyen, ne szöveg.
+:::
+
+:::solution for=pb-szam
+`print(int(port) + 1)`: az `int(port)` a `8080` szám, ehhez a `+` már számként ad hozzá egyet.
+
+Az `int(port + "1")` is lefut, de a `80801` szám lesz belőle: ott előbb összeillesztettük a két szöveget, és csak utána alakítottuk át. A sorrend számít.
+:::
+
 ## Bemenet a felhasználótól: input
 
 Az `input` a [[bemenet]] eszköze: kiír egy kérdést, megvárja, amíg a felhasználó begépel valamit és Entert nyom, és a begépelt szöveget adja vissza. A StackLabban a kódblokk alatt megjelenik egy **Bemenet** mező: amit oda írsz, azt kapja meg a program, soronként egy választ. A beírt szöveg a kimenetben nem látszik, csak a kérdések, mert a StackLab nem gépel, hanem előre átadja a válaszokat. Egy terminálban a kurzor a kérdés után vár, és a begépelt szöveg ott jelenik meg.
@@ -176,6 +200,35 @@ A bemenet útja. Az `input` mindig szöveget ad; számolni csak az átalakítás
 
 :::claim id=c-input-str
 Az `input` szöveget olvas a bemenetről, és levágja a végéről a sortörést; a kérdést sortörés nélkül írja ki.
+:::
+
+:::exercise id=pb-bemenet objective="o2" kind=program ladder=try check=pb_bemenet
+**Mennyi hely kell a mentéseknek?** Írj egy négysoros programot. Kérdezze meg, hány gép van, aztán azt, hogy gépenként hány GB a mentés (mindkettő egész szám), és írja ki az összeget `Összesen: 600 GB` alakban.
+:::
+
+```python starter=pb-bemenet
+# 1. Hány gép van?
+
+# 2. Hány GB egy gép mentése?
+
+# 3. Szorozd össze, és írd ki:
+```
+
+```python solves=pb-bemenet
+gepek = int(input("Gépek száma: "))
+gb = int(input("Mentés gépenként (GB): "))
+osszesen = gepek * gb
+print("Összesen:", osszesen, "GB")
+```
+
+:::hint for=pb-bemenet level=1
+Az `input` szöveget ad, ezért mindkét választ `int`-tel alakítsd át: `gepek = int(input("Gépek száma: "))`. A kiíráshoz a `print` vesszővel elválasztva kapja a szöveget, a számot és a mértékegységet.
+:::
+
+:::solution for=pb-bemenet
+A két beolvasó sor egyforma szerkezetű: `int(input("kérdés "))`. Utána jön a szorzás és a kiírás.
+
+Ha az `int` kimarad, a szorzás `TypeError` hibát ad, mert két szöveget nem lehet összeszorozni. Ha csak az egyik marad szöveg, nincs hiba, de az eredmény furcsa: a `12 * "50"` tizenkétszer egymás után írja az 50-et.
 :::
 
 ## A szöveg mint karaktersorozat: index és szelet
@@ -239,6 +292,36 @@ A `s[i:j]` szelet azokat az elemeket tartalmazza, amelyek `k` indexére `i <= k 
 A sorozat `s[i]` eleme az `i`-edik elem, 0-tól számolva.
 :::
 
+:::exercise id=pb-szelet objective="o3" kind=program ladder=try check=pb_szelet
+**Dátum a fájlnévből.** A mentések neve mindig ugyanúgy épül fel: hat betű, kötőjel, a dátum, pont és egy hárombetűs kiterjesztés. Írd be a két szelet határait úgy, hogy a kimenet `2026-12-22` és `log` legyen.
+:::
+
+```python starter=pb-szelet
+fajl = "mentes-2026-12-22.log"
+datum = fajl[0:0]
+kiterjesztes = fajl[0:0]
+print(datum)
+print(kiterjesztes)
+```
+
+```python solves=pb-szelet
+fajl = "mentes-2026-12-22.log"
+datum = fajl[7:17]
+kiterjesztes = fajl[-3:]
+print(datum)
+print(kiterjesztes)
+```
+
+:::hint for=pb-szelet level=1
+Számozd meg a karaktereket 0-tól: az `m` a 0., a kötőjel a 6. A dátum tíz karakter, tehát a záró index a kezdőnél tízzel nagyobb. A kiterjesztéshez hátulról könnyebb számolni.
+:::
+
+:::solution for=pb-szelet
+`fajl[7:17]` és `fajl[-3:]`.
+
+A dátum a 7. indexen kezdődik, és 7 + 10 = 17 a záró index, amely már nincs benne. Ha `[6:16]` lett volna, a kimenet elején megjelenik a kötőjel: az ilyen eggyel elcsúszott határ a szeletelés leggyakoribb hibája.
+:::
+
 ## Szövegmetódusok: tisztítás és átalakítás
 
 A [[metódus]] olyan függvény, amely egy adott értékhez tartozik, és ponttal kapcsolódik hozzá: `nev.strip()`. A szövegeknek sok metódusa van. Az első csoport megtisztítja és átalakítja a szöveget. A Python szövegei [[megváltoztathatatlan|megváltoztathatatlanok]]: egy metódus soha nem írja át az eredetit. Amelyik átalakít (például a `strip`), új szöveget ad vissza, és azt el kell tárolni. Amelyik kérdez, mást ad: a `find` egész számot, az `isdecimal` igaz vagy hamis értéket.
@@ -283,6 +366,32 @@ web01
 
 :::claim id=c-immutable
 A szöveg megváltoztathatatlan sorozat: létrehozása után nem változik; a szövegmetódusok (például az `upper`) új szöveget adnak vissza.
+:::
+
+:::exercise id=pb-vesszo objective="o1 o4" kind=program ladder=try check=pb_vesszo
+**Magyarul írt szám.** A felhasználó ezt gépelte be: ` 3,5 GB `, szóközökkel a szélén. A `meret` most 0. Írd át azt az egy sort úgy, hogy a `valasz` szövegből készüljön a szám, és a program `Kétszerese: 7.0 GB`-ot írjon ki.
+:::
+
+```python starter=pb-vesszo
+valasz = " 3,5 GB "
+meret = 0
+print("Kétszerese:", meret * 2, "GB")
+```
+
+```python solves=pb-vesszo
+valasz = " 3,5 GB "
+meret = float(valasz.replace("GB", "").replace(",", ".").strip())
+print("Kétszerese:", meret * 2, "GB")
+```
+
+:::hint for=pb-vesszo level=1
+Három dolog zavarja a `float`-ot: a mértékegység, a vessző és (a rend kedvéért) a szóközök. A mértékegységet üres szövegre cseréld, a vesszőt **pontra**. A cserék egymás után köthetők.
+:::
+
+:::solution for=pb-vesszo
+`float(valasz.replace("GB", "").replace(",", ".").strip())`. Belülről haladva: `" 3,5  "`, utána `" 3.5  "`, a `strip` után `"3.5"`, végül a `3.5` szám.
+
+Ha a vesszőt üres szövegre cseréled, 35 lesz a méret, és a program hibaüzenet nélkül tízszer akkora számmal dolgozik tovább. Több külön sorban is megoldhatod, úgy könnyebb közben kiírni a részeredményeket.
 :::
 
 :::concept id=fo-repr covers="bi:repr" title="A láthatatlan részletek: repr"
@@ -348,6 +457,32 @@ True False
 
 :::claim id=c-find
 A `find` a keresett rész első előfordulásának legkisebb indexét adja, és −1-et, ha nem találja.
+:::
+
+:::exercise id=pb-kereses objective="o4" kind=debug ladder=try check=pb_kereses
+**Név kiterjesztés nélkül.** A program a fájl nevét írná ki a kiterjesztés nélkül: `jelentes.2026`. Most csak annyit ír ki, hogy `jelentes`. Javítsd egyetlen helyen.
+:::
+
+```python starter=pb-kereses
+fajl = "jelentes.2026.pdf"
+hely = fajl.find(".")
+print(fajl[:hely])
+```
+
+```python solves=pb-kereses
+fajl = "jelentes.2026.pdf"
+hely = fajl.rfind(".")
+print(fajl[:hely])
+```
+
+:::hint for=pb-kereses level=1
+A névben két pont van. Melyiknek a helyét adja meg a `find`, és melyik kell itt?
+:::
+
+:::solution for=pb-kereses
+`find` helyett `rfind`: az utolsó pont helye kell, mert a kiterjesztés az után kezdődik.
+
+A rossz változat az egypontos neveknél (`naplo.txt`) hibátlanul működik. Ezért érdemes olyan adattal is próbálni egy programot, amely eltér a megszokottól.
 :::
 
 ## Formázott kimenet: f-string
@@ -422,6 +557,36 @@ A `<` balra, a `>` jobbra igazítja az értéket a megadott szélességen belül
 
 :::claim id=c-print-keywords
 A `print` `sep` beállítása az értékek közé kerülő szöveget, az `end` az utolsó érték után kiírt szöveget adja meg.
+:::
+
+:::exercise id=pb-formazas objective="o5" kind=program ladder=try check=pb_formazas
+**Egy sor a táblázatból.** A kimenet most `db01: 63.4571%`. Írd át az f-stringet úgy, hogy a szerver neve balra igazítva 10 karakter széles legyen, kettőspont nélkül, utána a terhelés egy tizedesjeggyel:
+
+```text
+db01      63.5%
+```
+:::
+
+```python starter=pb-formazas
+szerver = "db01"
+terheles = 63.4571
+print(f"{szerver}: {terheles}%")
+```
+
+```python solves=pb-formazas
+szerver = "db01"
+terheles = 63.4571
+print(f"{szerver:<10}{terheles:.1f}%")
+```
+
+:::hint for=pb-formazas level=1
+A leíró a kapcsos zárójelen belül, kettőspont után áll. Az igazításhoz `<` és a szélesség kell, a tizedesjegyekhez `.1f`.
+:::
+
+:::solution for=pb-formazas
+`f"{szerver:<10}{terheles:.1f}%"`. A `db01` négy karakter, a `<10` ezért hat szóközt tesz utána.
+
+Ha a szóközöket kézzel írod be, a `db01` sora jó lesz, de egy hosszabb nevű szervernél elcsúszik az oszlop.
 :::
 
 ## Hibák és még egy hasznos függvény

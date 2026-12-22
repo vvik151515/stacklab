@@ -5,10 +5,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-22
+
 A review of chapters P1–P7 led to corrections, and to checks that catch the
-same kinds of mistakes in later chapters (ADR 0021).
+same kinds of mistakes in later chapters (ADR 0021). The first two chapters
+let the learner write code much earlier. The feature level stays v0.3.
 
 ### Added
+- Eleven short tries in chapters P1 and P2: right after an explanation the learner completes, changes or writes two to five lines, and an automatic check answers (ADR 0022). They do not count in the estimates.
 - Every programming exam has an automatic check. Before, the learner could only compare the program with the solution.
 - Chapter QA changes each comparison of a reference solution (`>=` to `>`) and requires that a check notices it. It also runs right solutions that are written another way.
 
@@ -19,6 +23,7 @@ same kinds of mistakes in later chapters (ADR 0021).
 - The chapters teach `isdecimal` instead of `isdigit`, which also accepts characters that `int` refuses.
 
 ### Fixed
+- Check messages keep their spaces, so a mistake in alignment is visible.
 - Chapter P2: converting to GiB is a division; a decimal comma is replaced, not removed.
 - Chapter P3: the exam reads the log level by its place, so `INFO previous ERROR resolved` is no longer an alarm.
 - Chapter P4: the forecast handles a disk that is already full.

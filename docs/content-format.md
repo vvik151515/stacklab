@@ -122,9 +122,11 @@ for item in ...:
 ```
 ````
 
-- Python blocks must compile, unless marked `runnable=false`.
+- Python blocks must compile, unless marked `runnable=false` or
+  `expect=error`.
 - `expect=error` marks an example that must fail, for example to show an
-  error message.
+  error message. It may be a syntax error such as a missing indentation;
+  QA compares the error line with the `output` block.
 - An `output` block holds the expected output of one example:
 
   ````

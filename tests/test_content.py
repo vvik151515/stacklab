@@ -114,6 +114,12 @@ def test_validator_rejects(tmp_path: Path, change: tuple[str, str], expected: st
     assert any(expected in p for p in _problems(tmp_path, text)), _problems(tmp_path / "again", text)
 
 
+def test_expect_error_example_need_not_compile(tmp_path: Path) -> None:
+    text = GOOD.replace("```python\nx = 2 ** 100", "```python expect=error\nx = = 2")
+    assert text != GOOD
+    assert not any("does not compile" in p for p in _problems(tmp_path, text))
+
+
 def test_unclosed_directive(tmp_path: Path) -> None:
     text = GOOD.replace("Írj programot.\n:::\n", "Írj programot.\n")
     assert any(":::exercise is not closed" in p for p in _problems(tmp_path, text))

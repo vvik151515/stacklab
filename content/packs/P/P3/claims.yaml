@@ -1,0 +1,178 @@
+claims:
+- id: c-float-eq
+  text: In Python, 0.1 + 0.2 == 0.3 is False, because the sum is 0.30000000000000004.
+  evidence:
+  - type: run
+    example: ex2
+- id: c-str-compare
+  text: Strings compare lexicographically by the Unicode code points of their characters.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 6.10.1 Value comparisons
+    url: https://docs.python.org/3.12/reference/expressions.html#value-comparisons
+    excerpt: Strings (instances of "str") compare lexicographically using the numerical Unicode code points (the result of the built-in function "ord()") of their characters.
+    excerpt_sha256: c81fec15e9668a806fa81c2200cbe893c894dda34b982286a8d70122a0fc48e5
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:comparisons
+  - type: run
+    example: ex2
+- id: c-if
+  text: 'The if statement evaluates the conditions in order and runs exactly one suite: the first true one, or else the else suite.'
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 8.1 The if statement
+    url: https://docs.python.org/3.12/reference/compound_stmts.html#the-if-statement
+    excerpt: It selects exactly one of the suites by evaluating the expressions one by one until one is found to be true
+    excerpt_sha256: 2eb2c4855718d37c1ef044db2603f82dd0eee3a2347d6ae90dde23cd4deeb132
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:if
+  - type: external-doc
+    source: Python Language Reference 3.12, 8.1 The if statement
+    url: https://docs.python.org/3.12/reference/compound_stmts.html#the-if-statement
+    excerpt: If all expressions are false, the suite of the "else" clause, if present, is executed.
+    excerpt_sha256: 13b47d55bb7730d6cecd28d78d82dd0fc9c544e4b14180786fcd6b91d3e68976
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:if
+  - type: run
+    example: ex3
+- id: c-chain
+  text: a op1 b op2 c is equivalent to a op1 b and b op2 c, with b evaluated only once.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 6.10 Comparisons
+    url: https://docs.python.org/3.12/reference/expressions.html#comparisons
+    excerpt: is equivalent to "a op1 b and b op2 c and ... y opN z", except that each expression is evaluated at most once.
+    excerpt_sha256: b90ef066dc6f7cb16fe6ad7559457f02e5d6260853de9297e14e4eb86cc6a2b3
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:comparisons
+  - type: run
+    example: ex5
+- id: c-shortcircuit
+  text: x and y returns x if x is false, else y; x or y returns x if x is true, else y.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 6.11 Boolean operations
+    url: https://docs.python.org/3.12/reference/expressions.html#boolean-operations
+    excerpt: The expression "x and y" first evaluates *x*; if *x* is false, its value is returned; otherwise, *y* is evaluated and the resulting value is returned.
+    excerpt_sha256: 1651b59ca78884b53ebdc41d487f12a97d49b2c2c77a6527352ef598aca257d2
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:booleans
+  - type: external-doc
+    source: Python Language Reference 3.12, 6.11 Boolean operations
+    url: https://docs.python.org/3.12/reference/expressions.html#boolean-operations
+    excerpt: The expression "x or y" first evaluates *x*; if *x* is true, its value is returned; otherwise, *y* is evaluated and the resulting value is returned.
+    excerpt_sha256: a164bfa74f8862cb056d15c8bc9a29fd893a3f14c84928214813c62c18b92ba3
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:booleans
+  - type: run
+    example: ex7
+- id: c-truth
+  text: False, numeric zero and the empty string are false; other objects are true by default.
+  evidence:
+  - type: external-doc
+    source: Python 3.12, Built-in Types, Truth Value Testing
+    url: https://docs.python.org/3.12/library/stdtypes.html#truth-value-testing
+    excerpt: By default, an object is considered true unless its class defines
+    excerpt_sha256: cee11b9fd0e0df97d792f1b693bcacd0ab86c40210ca779c87f669f2ae075dd9
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:truth
+  - type: external-doc
+    source: Python 3.12, Built-in Types, Truth Value Testing
+    url: https://docs.python.org/3.12/library/stdtypes.html#truth-value-testing
+    excerpt: 'empty sequences and collections: "''''", "()", "[]", "{}", "set()", "range(0)"'
+    excerpt_sha256: c033020f5f903954536aeac940a87a90a89b2e8ff260b4810ba9d323b8ce9e91
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:truth
+  - type: run
+    example: ex8
+- id: c-in
+  text: For strings, x in y is True if and only if x is a substring of y; equivalent to y.find(x) != -1; the empty string is always a substring.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 6.10.2 Membership test operations
+    url: https://docs.python.org/3.12/reference/expressions.html#membership-test-operations
+    excerpt: is a substring of *y*.  An equivalent test is "y.find(x) != -1".
+    excerpt_sha256: d2bbb16d5d9a8d9558193f4991ada08b1aae2bb7b1e1d83df8b4d0ac636e8565
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:comparisons
+  - type: external-doc
+    source: Python Language Reference 3.12, 6.10.2 Membership test operations
+    url: https://docs.python.org/3.12/reference/expressions.html#membership-test-operations
+    excerpt: Empty strings are always considered to be a substring of any other string
+    excerpt_sha256: 1ebb8aadee99eded38894a4bb4ca73868d9884c365e697e92ffe319ac3a9cad3
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:comparisons
+  - type: run
+    example: ex9
+- id: c-pass
+  text: pass is a null operation, used as a placeholder where a statement is required.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 7.4 The pass statement
+    url: https://docs.python.org/3.12/reference/simple_stmts.html#the-pass-statement
+    excerpt: is a null operation
+    excerpt_sha256: 9228dc0062aaf32fe3f3c0c0b51d8c522c8f8dea3e86301f7bf3f99e0ae5a40c
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:pass
+  - type: external-doc
+    source: Python Language Reference 3.12, 7.4 The pass statement
+    url: https://docs.python.org/3.12/reference/simple_stmts.html#the-pass-statement
+    excerpt: It is useful as a placeholder when a statement is required syntactically, but no code needs to be executed
+    excerpt_sha256: 9910c96b15c0117a4c260a40874b937f79096563af2a8b66425c2df83afa75a8
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:pass
+  - type: run
+    example: ex10
+- id: c-plugin-codes
+  text: Monitoring Plugins return 0 (OK), 1 (Warning), 2 (Critical) or 3 (Unknown); the status is determined by the return code.
+  evidence:
+  - type: external-doc
+    source: Monitoring Plugins Development Guidelines, 2.4 Plugin Return Codes
+    url: https://www.monitoring-plugins.org/doc/guidelines.html
+    excerpt: The plugin was able to check the service and it appeared to be functioning properly
+    excerpt_sha256: 665510d39c96f07af9af6db0325edb71179791eeddc5e112655b6b0f978abed2
+    checked: '2026-12-22'
+    version: web
+  - type: external-doc
+    source: Monitoring Plugins Development Guidelines, 2.1 Print only one line of text
+    url: https://www.monitoring-plugins.org/doc/guidelines.html
+    excerpt: the status should always be determined by the return code.
+    excerpt_sha256: 765846a5e12002bc8dcc5387efc7556b87140fd016b8096196796a355e0b6dc8
+    checked: '2026-12-22'
+    version: web
+- id: c-port-ranges
+  text: 'RFC 6335: System Ports 0-1023, User Ports 1024-49151, Dynamic Ports 49152-65535.'
+  evidence:
+  - type: external-doc
+    source: RFC 6335, section 6, Port Number Ranges
+    url: https://www.rfc-editor.org/rfc/rfc6335.html#section-6
+    excerpt: the System Ports, also known as the Well Known Ports, from 0-1023 (assigned by IANA)
+    excerpt_sha256: 7d3471a0ea368858358ac12c06fdfa4dd48d5b3e33a9512bd51c392dcf7e6514
+    checked: '2026-12-22'
+    version: RFC 6335
+  - type: external-doc
+    source: RFC 6335, section 6, Port Number Ranges
+    url: https://www.rfc-editor.org/rfc/rfc6335.html#section-6
+    excerpt: the User Ports, also known as the Registered Ports, from 1024-49151 (assigned by IANA)
+    excerpt_sha256: 3c124603c7968925ad324642eb4c139c4450af546f971b5c16e49605b7747127
+    checked: '2026-12-22'
+    version: RFC 6335
+  - type: external-doc
+    source: RFC 6335, section 6, Port Number Ranges
+    url: https://www.rfc-editor.org/rfc/rfc6335.html#section-6
+    excerpt: the Dynamic Ports, also known as the Private or Ephemeral Ports, from 49152-65535 (never assigned)
+    excerpt_sha256: 7446d0977f7e3420a96d403bcffa313a903cca304bcb64c28d2a4662731691b4
+    checked: '2026-12-22'
+    version: RFC 6335

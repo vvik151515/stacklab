@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+### Added
+- Chapter P3, "Decisions: conditions and Boolean expressions": comparisons, `if`/`elif`/`else`, chained comparisons, `and`/`or`/`not` with short-circuit evaluation, truth values, `in`, conditional expressions. The monitor program gets thresholds and states and validates its input. Verified by `tanoda qa run` (15 examples).
+- An `expect=error` example may show a syntax error, such as a missing indentation; QA checks the error line.
+
 ## [0.2.0] - 2026-12-22
 
 v0.2 Vertical slice I: the local reader and lab, the verification pipeline,

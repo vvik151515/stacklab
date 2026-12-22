@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" width="780" height="300" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="780" height="300" fill="#FBFBF9"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2B44A8"/></marker></defs>
+  <text x="20" y="30" font-weight="700" fill="#1E242B">meret &gt; 0 and foglalt / meret &gt;= 0.9</text>
+  <rect x="20" y="50" width="170" height="44" rx="6" fill="#E9ECF8" stroke="#2B44A8"/>
+  <text x="105" y="70" text-anchor="middle" font-family="Consolas, monospace">meret &gt; 0</text>
+  <text x="105" y="87" text-anchor="middle" font-size="12" fill="#2B44A8">először ez</text>
+  <line x1="190" y1="62" x2="296" y2="62" stroke="#2B44A8" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="200" y="55" font-size="12" fill="#1F6E43" font-weight="700">True</text>
+  <rect x="300" y="44" width="220" height="36" rx="6" fill="#FFFFFF" stroke="#1E242B"/>
+  <text x="410" y="67" text-anchor="middle" font-family="Consolas, monospace">foglalt / meret &gt;= 0.9</text>
+  <text x="535" y="67" font-size="12.5" fill="#5B6670">kiértékeli; ez lesz az eredmény</text>
+  <line x1="190" y1="84" x2="296" y2="112" stroke="#A3271F" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="200" y="110" font-size="12" fill="#A3271F" font-weight="700">False</text>
+  <rect x="300" y="96" width="220" height="36" rx="6" fill="#FDECEA" stroke="#A3271F"/>
+  <text x="410" y="119" text-anchor="middle" font-family="Consolas, monospace">False</text>
+  <text x="535" y="113" font-size="12.5" fill="#5B6670">a jobb oldalt meg sem nézi,</text>
+  <text x="535" y="130" font-size="12.5" fill="#5B6670">így nincs nullával osztás</text>
+  <text x="20" y="185" font-weight="700" fill="#1E242B">lemez &gt;= 90 or memoria &gt;= 90</text>
+  <rect x="20" y="205" width="170" height="44" rx="6" fill="#E9ECF8" stroke="#2B44A8"/>
+  <text x="105" y="225" text-anchor="middle" font-family="Consolas, monospace">lemez &gt;= 90</text>
+  <text x="105" y="242" text-anchor="middle" font-size="12" fill="#2B44A8">először ez</text>
+  <line x1="190" y1="217" x2="296" y2="217" stroke="#2B44A8" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="200" y="210" font-size="12" fill="#A3271F" font-weight="700">False</text>
+  <rect x="300" y="199" width="220" height="36" rx="6" fill="#FFFFFF" stroke="#1E242B"/>
+  <text x="410" y="222" text-anchor="middle" font-family="Consolas, monospace">memoria &gt;= 90</text>
+  <text x="535" y="222" font-size="12.5" fill="#5B6670">kiértékeli; ez lesz az eredmény</text>
+  <line x1="190" y1="239" x2="296" y2="267" stroke="#1F6E43" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="200" y="265" font-size="12" fill="#1F6E43" font-weight="700">True</text>
+  <rect x="300" y="251" width="220" height="36" rx="6" fill="#E8F4EC" stroke="#1F6E43"/>
+  <text x="410" y="274" text-anchor="middle" font-family="Consolas, monospace">True</text>
+  <text x="535" y="274" font-size="12.5" fill="#5B6670">a jobb oldal már nem számít</text>
+</svg>

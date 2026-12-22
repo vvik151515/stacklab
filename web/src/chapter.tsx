@@ -4,6 +4,7 @@ import type { AstNode, Chapter, ItemProgress } from "./types";
 export interface ChapterIndex {
   examples: Record<string, AstNode>;
   outputs: Record<string, string>;
+  inputs: Record<string, string>;
   explains: Record<string, AstNode>;
   hints: Record<string, AstNode[]>;
   solutions: Record<string, AstNode>;
@@ -48,7 +49,7 @@ export function slug(s: string): string {
 }
 
 export function buildIndex(body: AstNode): ChapterIndex {
-  const ix: ChapterIndex = { examples: {}, outputs: {}, explains: {}, hints: {}, solutions: {}, starters: {}, references: {} };
+  const ix: ChapterIndex = { examples: {}, outputs: {}, inputs: {}, explains: {}, hints: {}, solutions: {}, starters: {}, references: {} };
   const walk = (n: AstNode) => {
     const p = params(n);
     if (n.type === "code") {
@@ -57,6 +58,7 @@ export function buildIndex(body: AstNode): ChapterIndex {
       else if (lang === "python" && p.solves) ix.references[p.solves] = n.text ?? "";
       else if (lang === "python" && p.id) ix.examples[p.id] = n;
       else if (lang === "output" && p.for) ix.outputs[p.for] = n.text ?? "";
+      else if (lang === "stdin" && p.for) ix.inputs[p.for] = n.text ?? "";
     }
     if (n.type === "directive") {
       const name = n.attrs?.name;

@@ -8,6 +8,7 @@ import { Editor } from "./Editor";
 import { RunOutput } from "./Output";
 import { Inline } from "./Blocks";
 import { Tracer } from "./Tracer";
+import { StdinBox, usesInput } from "./Stdin";
 
 interface ExplainLine { from: number; to: number; body: AstNode[] }
 
@@ -49,6 +50,9 @@ export function CodeCell({ node }: { node: AstNode }) {
   const expectError = p.expect === "error";
   const explain = explainLines(index.explains[id]);
   const edited = code !== original;
+  const given = index.inputs[id];
+  const [stdin, setStdin] = useState(given ?? "");
+  const needsInput = given !== undefined || usesInput(code);
 
   useEffect(() => {
     window.clearTimeout(timer.current);
@@ -60,7 +64,7 @@ export function CodeCell({ node }: { node: AstNode }) {
     setBusy("run");
     setTrace(null);
     try {
-      const r = await api.run(code, { chapter: chapter.id, data: p.data });
+      const r = await api.run(code, { chapter: chapter.id, data: p.data, stdin });
       setRun(r);
       record(id, "run", { exit_code: r.exit_code, edited });
     } finally {
@@ -71,7 +75,7 @@ export function CodeCell({ node }: { node: AstNode }) {
     setBusy("trace");
     setRun(null);
     try {
-      setTrace(await api.trace(code));
+      setTrace(await api.trace(code, stdin));
     } finally {
       setBusy("");
     }
@@ -102,6 +106,7 @@ export function CodeCell({ node }: { node: AstNode }) {
       ) : (
         <CodeLines code={code} hot={hot} />
       )}
+      {needsInput && !trace && <StdinBox value={stdin} onChange={setStdin} />}
       <div className="cell-foot">
         <button className="btn primary" onClick={doRun} disabled={busy !== ""}>
           <IconPlay /> {busy === "run" ? "Fut…" : "Futtatás"}
@@ -111,7 +116,7 @@ export function CodeCell({ node }: { node: AstNode }) {
         </button>
         {editing && <span className="small muted">Ctrl+Enter: futtatás</span>}
       </div>
-      {run && <RunOutput result={run} expected={edited ? undefined : expected} expectError={!edited && expectError} />}
+      {run && <RunOutput result={run} expected={edited || stdin !== (given ?? "") ? undefined : expected} expectError={!edited && expectError} />}
       {explain.length > 0 && (
         <details className="reveal" style={{ margin: 0, padding: "0.5rem 1rem 0.3rem" }} open={explain.length <= 6}>
           <summary>Soronként</summary>

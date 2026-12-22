@@ -140,6 +140,16 @@ for item in ...:
   For normal examples it is compared with stdout. For `expect=error` it is
   compared with the last line of stderr, which is the exception. Trailing
   spaces and blank lines at the ends do not count.
+- A `stdin` block holds the keyboard input of one example, one answer per
+  line. QA feeds it to the program's `input()` calls; the reader shows it in
+  an editable input box. The typed text is not echoed, so the expected
+  output holds only the prompts:
+
+  ````
+  ```stdin for=ex3
+  web01
+  ```
+  ````
 - `tanoda qa run <chapter>` runs every runnable block in a fresh, isolated
   interpreter (`python -I`), in an empty temporary folder, with a minimal
   environment and a timeout.
@@ -180,6 +190,8 @@ The task.
   docstring is the title the learner sees; the assertion message is the
   feedback, so it says what was expected and why. `solution` is the
   learner's code loaded as a module; `stdout` is what loading it printed.
+- A check file may set `STDIN = "500\n365\n"`: the learner's program reads
+  it with `input()` when it is loaded.
 - `checks/<check>_wrong_*.py` are known-wrong solutions, one per typical
   mistake. `tanoda qa run` requires that the reference passes every check
   and that each wrong solution fails at least one.

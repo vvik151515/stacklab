@@ -72,9 +72,9 @@ def _normalise(text: str) -> str:
 
 
 def run_example(
-    code: str, timeout: float = DEFAULT_TIMEOUT, data: dict[str, str] | None = None
+    code: str, timeout: float = DEFAULT_TIMEOUT, data: dict[str, str] | None = None, stdin: str = ""
 ) -> tuple[int | None, str, str, float]:
-    run = sandbox.run_code(code, timeout, data=data)
+    run = sandbox.run_code(code, timeout, stdin=stdin, data=data)
     return run.exit_code, run.stdout, run.stderr, run.seconds
 
 
@@ -85,6 +85,11 @@ def run_examples(
         n.attrs["params"]["for"]: n.text or ""
         for n in nodes
         if n.type == "code" and n.attrs["lang"] == "output" and n.attrs["params"].get("for")
+    }
+    stdins = {
+        n.attrs["params"]["for"]: n.text or ""
+        for n in nodes
+        if n.type == "code" and n.attrs["lang"] == "stdin" and n.attrs["params"].get("for")
     }
     runs = []
     for n in nodes:
@@ -101,7 +106,7 @@ def run_examples(
             run.passed, run.problem = False, str(exc)
             runs.append(run)
             continue
-        code, out, err, secs = run_example(n.text or "", timeout, data)
+        code, out, err, secs = run_example(n.text or "", timeout, data, stdins.get(str(eid), ""))
         run = ExampleRun(eid, n.line, expect, code, round(secs, 3), hashlib.sha256(out.encode()).hexdigest(), True)
         run.stdout = out
         if code is None:

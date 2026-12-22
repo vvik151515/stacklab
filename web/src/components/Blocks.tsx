@@ -109,11 +109,13 @@ function ListItem({ n }: { n: AstNode }) {
   return <Blocks nodes={kids} />;
 }
 
+const LANG_LABEL: Record<string, string> = { output: "Várt kimenet", stdin: "Bemenet (amit begépelsz)" };
+
 function StaticCode({ n }: { n: AstNode }) {
   const lang = String(n.attrs?.lang ?? "");
   return (
     <div className="cell">
-      {lang && lang !== "python" && <div className="cell-head"><span className="label">{lang}</span></div>}
+      {lang && lang !== "python" && <div className="cell-head"><span className="label">{LANG_LABEL[lang] ?? lang}</span></div>}
       <CodeLines code={n.text ?? ""} lang={lang} />
     </div>
   );

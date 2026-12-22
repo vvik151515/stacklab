@@ -12,6 +12,9 @@ from typing import Any
 # python -I does not put the script's folder on sys.path; this folder is ours.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 result: dict[str, Any] = {"loaded": False, "load_error": None, "stdout": "", "checks": []}
+checks = importlib.import_module("checks")
+# A check file may give the program its keyboard input: STDIN = "500\n365\n".
+sys.stdin = io.StringIO(getattr(checks, "STDIN", ""))
 buffer = io.StringIO()
 try:
     with contextlib.redirect_stdout(buffer):
@@ -26,7 +29,6 @@ except BaseException as exc:
 result["stdout"] = buffer.getvalue()
 
 if result["loaded"]:
-    checks = importlib.import_module("checks")
     for name in sorted(n for n in dir(checks) if n.startswith("check_")):
         fn = getattr(checks, name)
         title = (fn.__doc__ or name).strip().splitlines()[0]

@@ -190,7 +190,9 @@ class Writer:
 
     def code(self, n: dict[str, Any]) -> None:
         params = n["attrs"].get("params", {})
-        label = {"output": "Várt kimenet"}.get(n["attrs"].get("lang", ""), "")
+        label = {"output": "Várt kimenet", "stdin": "Bemenet (amit a program beolvas)"}.get(
+            n["attrs"].get("lang", ""), ""
+        )
         if params.get("starter"):
             label = "Kiinduló kód"
         elif params.get("solves"):

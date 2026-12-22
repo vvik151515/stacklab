@@ -15,8 +15,8 @@ from tanoda.lab import errors, sandbox
 TRACER = (Path(__file__).parent / "_tracer.py").read_text(encoding="utf-8")
 
 
-def trace(code: str, timeout: float = 5.0) -> dict[str, Any]:
-    run = sandbox.run_files({"tracer.py": TRACER, "learner.py": code}, "tracer.py", timeout)
+def trace(code: str, timeout: float = 5.0, stdin: str = "") -> dict[str, Any]:
+    run = sandbox.run_files({"tracer.py": TRACER, "learner.py": code}, "tracer.py", timeout, stdin)
     if run.timed_out:
         return {
             "steps": [],

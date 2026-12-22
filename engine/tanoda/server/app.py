@@ -41,6 +41,7 @@ class RunIn(BaseModel):
 class CodeIn(BaseModel):
     code: str = Field(max_length=MAX_CODE)
     data: str | None = Field(default=None, max_length=500)
+    stdin: str = Field(default="", max_length=10_000)
 
 
 class EventIn(BaseModel):
@@ -157,7 +158,7 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
 
     @app.post("/api/trace")
     def trace_code(body: CodeIn) -> dict[str, Any]:
-        return trace.trace(body.code)
+        return trace.trace(body.code, stdin=body.stdin)
 
     @app.post("/api/check/{cid}/{exercise}")
     def check(cid: str, exercise: str, body: CodeIn) -> dict[str, Any]:

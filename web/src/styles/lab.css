@@ -154,3 +154,7 @@
   .concept .part:nth-last-child(-n + 2) { border-bottom: 1px solid var(--rule); }
   .concept .part:last-child { border-bottom: 0; }
 }
+
+.stdin-box { display: block; padding: 0.5rem 1rem 0.6rem; border-top: 1px solid var(--rule); }
+.stdin-box > span { display: block; margin-bottom: 0.3rem; color: var(--ink-soft, var(--muted)); }
+.stdin-box .stdin { min-height: 0; }

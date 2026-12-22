@@ -21,7 +21,7 @@ export const api = {
   library: () => call<Library>("library"),
   chapter: (id: string) => call<Chapter>(`chapters/${encodeURIComponent(id)}`),
   run: (code: string, opts: { chapter?: string; data?: string; stdin?: string } = {}) => post<RunResult>("run", { code, ...opts }),
-  trace: (code: string) => post<TraceResult>("trace", { code }),
+  trace: (code: string, stdin = "") => post<TraceResult>("trace", { code, stdin }),
   check: (chapter: string, exercise: string, code: string, data?: string) =>
     post<CheckResult>(`check/${encodeURIComponent(chapter)}/${encodeURIComponent(exercise)}`, { code, data }),
   event: (chapter: string, item: string, kind: string, payload: Record<string, unknown> = {}) =>

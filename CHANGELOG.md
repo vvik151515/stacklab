@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ## [Unreleased]
 
 ### Added
+- Keyboard input: a `stdin for=` block gives an example its `input()` answers, QA uses it, and the reader, the exercises and the workspace show an editable input box. Check files can set `STDIN`.
 - Chapter P1, "Your first program", the first public chapter. It is written for a learner with no programming background, is verified by `tanoda qa run` (13 examples), and starts the monitor program that later chapters extend.
 - Claim evidence can name an offline copy of its source (`offline: pydoc:<topic>` or `builtin:<name>`). QA checks the excerpt against the documentation installed with Python.
 - ADR 0012 and chapter standard 2. Chapters are numbered by the recommended learning order (registry `stages`). Every chapter uses only Python constructs that it or its prerequisites teach (`content/syllabus.yaml`, checked with `ast`). New concepts get four-part concept blocks, and each chapter has a worked example and a guided, independent and transfer exercise. Programs grow across chapters (`threads`, `projects/<thread>.py`).

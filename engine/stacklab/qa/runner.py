@@ -128,13 +128,19 @@ def run_examples(
 def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> list[str]:
     """Every exercise and project with ``check=`` must accept its reference solution
     (the ``solves=<id>`` block, or the thread's ``projects/<id>.py``) and reject each
-    ``checks/<check>_wrong_*.py``. A project must also reject the previous chapter's program."""
+    ``checks/<check>_wrong_*.py``. A project must also reject the previous chapter's program.
+    The starting code must end by itself, because the learner runs it first, and must not pass yet."""
     from stacklab.lab.checks import run_checks
 
     solutions = {
         n.attrs["params"]["solves"]: n.text or ""
         for n in nodes
         if n.type == "code" and n.attrs["lang"] == "python" and n.attrs["params"].get("solves")
+    }
+    starters = {
+        n.attrs["params"]["starter"]: n.text or ""
+        for n in nodes
+        if n.type == "code" and n.attrs["lang"] == "python" and n.attrs["params"].get("starter")
     }
     problems: list[str] = []
     for n in nodes:
@@ -169,6 +175,11 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
             if not res["passed"]:
                 failed = [c["title"] for c in res["checks"] if not c["passed"]] or [str(res.get("load_error"))]
                 problems.append(f"exercise {eid}: the reference solution fails: {'; '.join(failed)}")
+        if eid in starters:
+            if sandbox.run_code(starters[eid], timeout, data=data).timed_out:
+                problems.append(f"exercise {eid}: the starting code does not end by itself")
+            elif run_checks(source, starters[eid], timeout, data)["passed"]:
+                problems.append(f"exercise {eid}: the starting code already passes every check")
         wrong = sorted((chapter_dir / "checks").glob(f"{name}_wrong_*.py"))
         if not wrong:
             problems.append(f"exercise {eid}: no known-wrong solution (checks/{name}_wrong_*.py)")

@@ -154,7 +154,7 @@
 .plan textarea { font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); resize: vertical; }
 .thread-start { margin: 0.2rem 0 0.6rem; padding: 0.4rem 0.7rem; border-left: 3px solid var(--petrol); background: var(--petrol-soft); font-family: var(--font-ui); }
 @media (max-width: 900px) {
-  .concept .parts-list { grid-template-columns: 1fr; }
+  .concept .parts-list { grid-template-columns: minmax(0, 1fr); }
   .concept .part:nth-child(odd) { border-right: 0; }
   .concept .part:nth-last-child(-n + 2) { border-bottom: 1px solid var(--rule); }
   .concept .part:last-child { border-bottom: 0; }

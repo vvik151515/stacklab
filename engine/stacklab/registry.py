@@ -92,6 +92,9 @@ class Stage:
     chapters: tuple[str, ...]
 
 
+THREAD_FORMS = ("python", "files")
+
+
 @dataclass(frozen=True)
 class Thread:
     """A program that grows across chapters (ADR 0012)."""
@@ -100,6 +103,7 @@ class Thread:
     hu: str
     en: str
     chapters: tuple[str, ...]
+    form: str = "python"  # python: one program; files: scripts, pages, configuration (ADR 0020)
 
 
 @dataclass
@@ -152,11 +156,11 @@ class Registry:
         return None
 
     def closes_stage(self, cid: str) -> Stage | None:
-        """The stage in which this is the last chapter of a program thread, if there is one."""
+        """The stage in which this is the last chapter of a Python program thread, if there is one."""
         stage = self.stage_of(cid)
         if stage is None:
             return None
-        programs = [c for c in stage.chapters if self.thread_of(c)]
+        programs = [c for c in stage.chapters if (t := self.thread_of(c)) and t[0].form == "python"]
         return stage if programs and programs[-1] == cid else None
 
 
@@ -189,7 +193,10 @@ def load(content_root: Path) -> Registry:
         for c in data["chapters"]
     ]
     stages = [Stage(s["id"], s["hu"], s["en"], tuple(s.get("chapters", []))) for s in data.get("stages", [])]
-    threads = [Thread(t["id"], t["hu"], t["en"], tuple(t.get("chapters", []))) for t in data.get("threads", [])]
+    threads = [
+        Thread(t["id"], t["hu"], t["en"], tuple(t.get("chapters", [])), t.get("form", "python"))
+        for t in data.get("threads", [])
+    ]
     return Registry(dims, data["packs"], chapters, set(comp["competencies"]), stages, threads)
 
 
@@ -279,6 +286,11 @@ def _validate_path(reg: Registry, known: set[str], err: Callable[[str], None]) -
         order = [reg.path.index(c) for c in t.chapters if c in reg.path]
         if order != sorted(order):
             err(f"thread {t.id}: chapters are not in learning-path order")
+        if t.form not in THREAD_FORMS:
+            err(f"thread {t.id}: form must be one of {', '.join(THREAD_FORMS)}")
+    grown = [c for t in reg.threads for c in t.chapters]
+    for cid in sorted({c for c in grown if grown.count(c) > 1}):
+        err(f"{cid}: belongs to more than one thread")
 
 
 def _find_cycle(reg: Registry) -> list[str] | None:

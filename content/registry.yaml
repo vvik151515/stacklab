@@ -139,7 +139,7 @@ chapters:
   - {id: T15, pack: T, target: v0.8, hu: "Hibakeresés a StackLabban: hiba-visszajátszások", en: "Debugging StackLab: bug replays", prerequisites: [E1, P16, T1], competencies: [debugging]}
 
   # --- F: computing foundations (ADR 0010 review) ----------------------------
-  - {id: F1, pack: F, target: v0.4, hu: "Hogyan működik a számítógép: processzor, memória, tár, operációs rendszer", en: "How a computer works: processor, memory, storage, operating system", prerequisites: [], competencies: [computing-fundamentals]}
+  - {id: F1, pack: F, target: v0.4, hu: "Hogyan működik a számítógép: processzor, memória, tár, operációs rendszer", en: "How a computer works: processor, memory, storage, operating system", prerequisites: [P7], competencies: [computing-fundamentals]}
   - {id: F2, pack: F, target: v0.4, hu: "Számrendszerek és adatábrázolás", en: "Number systems and data representation", prerequisites: [F1], competencies: [computing-fundamentals]}
   - {id: F3, pack: F, target: v0.4, hu: "Szövegkódolás: ASCII, Unicode, UTF-8", en: "Text encoding: ASCII, Unicode, UTF-8", prerequisites: [F2], competencies: [computing-fundamentals]}
   - {id: F4, pack: F, target: v0.6, hu: "Matematika az AI-hoz I: vektorok, mátrixok, függvények", en: "Maths for AI I: vectors, matrices, functions", prerequisites: [P7], competencies: [math-for-ai]}
@@ -196,13 +196,39 @@ stages:
 
 # --- programs that grow across chapters (ADR 0012) ----------------------------
 # Each chapter in a thread ends with a version of the same program, and the
-# next chapter in the thread starts from it.
+# next chapter in the thread starts from it. ADR 0020 lists what each program
+# is for and how they connect. form: python (default) is one program the
+# application runs and checks; files is a folder of scripts, pages or
+# configuration, whose checks are built with the first chapter that needs them.
 threads:
   - id: monitor
     hu: "Rendszerfigyelő: naplóelemző és erőforrás-figyelő parancssori eszköz"
     en: "System monitor: a command-line log analyser and resource watcher"
     chapters: [P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16, X1]
+  - id: inspector
+    hu: "Adatvizsgáló: megmutatja, mi van egy fájlban a bájtok szintjén"
+    en: "Data inspector: shows what a file holds, byte by byte"
+    chapters: [F1, F2, F3]
+  - id: ops
+    hu: "Üzemeltetési eszköztár a figyelőszolgáltatáshoz: szkriptek, konténer, szállítás, infrastruktúra"
+    en: "Operations kit for the monitoring service: scripts, container, delivery, infrastructure"
+    form: files
+    chapters: [O1, O6, O7, O2, O3, O4, O5, O8, O9, O10, O11, O12, O13, O14, O15]
   - id: service
     hu: "Figyelőszolgáltatás: adatbázis, HTTP-ellenőrzések, API és üzemeltetés"
     en: "Monitoring service: database, HTTP checks, an API and operations"
     chapters: [P17, P18, P19, X2, X3]
+  - id: panel
+    hu: "Webes állapotoldal a figyelőszolgáltatás adataiból"
+    en: "Web status page for the monitoring service"
+    form: files
+    chapters: [W1, W2, W3, W4]
+  - id: defence
+    hu: "Védett és helyreállítható szolgáltatás: fenyegetésmodell, belépés, titkok, célértékek, helyreállítás"
+    en: "A defended, recoverable service: threat model, sign-in, secrets, objectives, recovery"
+    form: files
+    chapters: [S1, S2, S3, S4, S5]
+  - id: model
+    hu: "Kis nyelvi modell és ügynök rögzített számokkal: vektoroktól az ellenőrzött eszközhívásig"
+    en: "A tiny language model and agent with fixed numbers: from vectors to checked tool calls"
+    chapters: [F4, F5, A1, A2, A3, A4, A5, A6, A8, A9, A10, X5]

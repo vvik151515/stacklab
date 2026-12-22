@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ## [Unreleased]
 
 ### Added
+- Five more programs that grow across chapters are planned in the registry (ADR 0020): a data inspector, an operations kit, a web status page, a defended service, and a tiny language model with fixed numbers. Three of them work on the learner's own monitoring service.
 - Chapter P7, "Dictionaries and sets": missing keys, iteration, counting and grouping, records and nested structures, sets, and choosing a structure. Seventeen examples (among them the difference of two configurations and costs per team), three exercises, three new situations, and version 7 of the server monitor, with roles and limits per role.
 - Independent programs: every stage of the learning path with a growing program closes with one that has no starting code, only requirements. The first two are a head count at a door (chapter 4) and an equipment loan register (chapter 7).
 - Chapter P6, "Lists and tuples": lists and shared references, tuples and unpacking, `enumerate`, `zip`, comprehensions, aggregation, sorting by key, `split` and `join`. Seventeen examples (among them `df` output and percentiles), three exercises, three new situations, and version 6 of the server monitor, which remembers the servers and ranks them.
@@ -21,6 +22,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - Exercise checks run in the order of the check file, which follows the steps of the task; they used to be sorted by name.
 
 ### Fixed
+- On a phone the navigation no longer makes every page wider than the screen.
 - `stacklab sources check` no longer erases an earlier confirmation when a cited page does not answer. The record keeps it with its own date, and the command still reports the page.
 - After a skipped chapter the project editor opened with the reference program, and the learner's own program seemed lost. It now opens with their latest own version, names the skipped chapters and offers the reference as an alternative.
 - A new situation that asks for a function judges the returned value only. Before, a right function failed when the program printed something else, and the page showed two equal values.

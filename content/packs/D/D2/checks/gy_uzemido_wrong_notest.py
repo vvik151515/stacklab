@@ -1,0 +1,19 @@
+folder.write(
+    "uzemido.py",
+    '''"""Üzemidő olvasható alakban."""
+
+
+def olvashato(masodperc):
+    nap, maradek = divmod(masodperc, 86400)
+    ora, maradek = divmod(maradek, 3600)
+    perc = maradek // 60
+    reszek = []
+    if nap > 0:
+        reszek.append(f"{nap} nap")
+    if ora > 0:
+        reszek.append(f"{ora} óra")
+    if perc > 0:
+        reszek.append(f"{perc} perc")
+    return ", ".join(reszek) or "0 perc"
+''',
+)

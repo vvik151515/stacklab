@@ -47,3 +47,43 @@ terms:
     hu: projektmappa
     en: "project folder"
     definition: "Egy projekt minden fájlját tartalmazó mappa: program, leírás, tesztek, adatok."
+  teszt:
+    hu: teszt
+    en: "test"
+    definition: "Program, amely egy másik programot ismert bemenettel meghív, és az eredményt összeveti az elvárttal."
+  állítás:
+    hu: állítás
+    en: "assertion"
+    definition: "Feltétel, amelynek a program adott pontján igaznak kell lennie. Pythonban az assert írja le."
+  várt érték:
+    hu: várt érték
+    en: "expected value"
+    definition: "Amit a leírás szerint kapni kellene. Sosem a program kimenetéből származik."
+  értékcsoport:
+    hu: értékcsoport
+    en: "equivalence class"
+    definition: "Olyan bemenetek, amelyekkel a leírás szerint ugyanaz történik. Mindegyikből elég egyet kipróbálni."
+  határérték:
+    hu: határérték
+    en: "boundary value"
+    definition: "Az a bemenet, ahol egy értékcsoport véget ér vagy elkezdődik. Itt különösen gyakori a tévedés."
+  regresszió:
+    hu: regresszió
+    en: "regression"
+    definition: "Ami eddig működött, egy változtatás után elromlik."
+  regressziós teszt:
+    hu: regressziós teszt
+    en: "regression test"
+    definition: "Egy valódi hibához írt teszt, amely a javítás után is megmarad, és szól, ha a hiba visszatér."
+  tesztkészlet:
+    hu: tesztkészlet
+    en: "test suite"
+    definition: "Egy program összes tesztje együtt."
+  elrontott változat:
+    hu: elrontott változat
+    en: "mutant"
+    definition: "A program másolata egyetlen szándékos hibával. Azt mutatja meg, észrevennék-e a tesztek."
+  törékeny teszt:
+    hu: törékeny teszt
+    en: "brittle test"
+    definition: "Teszt, amely ártalmatlan, viselkedést nem érintő átírástól is elbukik."

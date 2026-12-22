@@ -1,0 +1,42 @@
+folder.write(
+    "figyelo/allapot.py",
+    '''def leghosszabb(meresek):
+    sor = leg = 0
+    for jo in meresek:
+        sor = 0 if jo else sor + 1
+        leg = max(leg, sor)
+    return leg
+''',
+)
+folder.write(
+    "figyelo/figyelo.py",
+    '''from allapot import leghosszabb
+
+print(leghosszabb([True, False]))''',
+)
+folder.write(
+    "figyelo/teszt_allapot.py",
+    '''from allapot import leghosszabb
+
+for be, vart in [([], 0), ([True], 0), ([False], 1), ([False, False, True, False], 2), ([True, False, False], 2)]:
+    assert leghosszabb(be) == vart, (be, vart)
+print("rendben")''',
+)
+folder.write(
+    "bolt/arak.py",
+    '''AFA = 27
+
+
+def brutto(netto):
+    return round(netto * (100 + AFA) / 100)
+''',
+)
+folder.write(
+    "bolt/teszt_arak.py",
+    '''def brutto(n):
+    return n
+
+
+for be in range(6):
+    assert brutto(be) == be''',
+)

@@ -266,11 +266,11 @@ A profilok elkülönítik a tanulókat, de jelszó nem védi őket
 
 ### Tananyag
 
-A tanulási út első tizenöt fejezete elkészült, és gépileg ellenőrzött: a
+A tanulási út első tizenhat fejezete elkészült, és gépileg ellenőrzött: a
 Python alapjai, az adatszerkezetek, az, hogyan tárol a gép számot és
 szöveget, egy megszámolt szópárokból álló, saját nyelvi modell, és a saját
 fejlesztői munkahely első része: szerkesztő és terminál, hivatalos leírások,
-műszaki angol, Git.
+műszaki angol, Git, saját tesztek.
 
 | # | Fejezet | Példák (lefuttatva) | Ellenőrzött feladatok |
 | --- | --- | --- | --- |
@@ -289,6 +289,7 @@ műszaki angol, Git.
 | 13 | Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása | 8 | 10 |
 | 14 | Műszaki angol I: hibaüzenetek és dokumentáció | 8 | 10 |
 | 15 | Git I: saját előzmények a gépen | 12 | 9 |
+| 16 | Első saját tesztek: assert, határértékek, regresszió | 9 | 10 |
 
 A feladatok száma a rövid próbákat, a vizsgafeladatot és a fejezetzáró
 programokat is tartalmazza.
@@ -315,8 +316,8 @@ A fejezetenkénti készültséget a generált
 
 ## Fejlesztés alatt (v0.4)
 
-- **A tanulási út folytatása:** a fejlesztői munkahely: saját tesztek,
-  hibakeresés, AI által írt kód ellenőrzése (16–19. fejezet).
+- **A tanulási út folytatása:** a fejlesztői munkahely: hibakeresés, AI
+  által írt kód ellenőrzése, két régi program saját repóban (17–19. fejezet).
 - **Offline forráspolc:** a Python-dokumentáció után a többi szabad licencű
   forrás, elsőként az RFC-k helyi példánya.
 - **Olvasó:** diák, tartalomtérkép, akadálymentesség.

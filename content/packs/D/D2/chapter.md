@@ -1,0 +1,1091 @@
+---
+id: D2
+title: "Első saját tesztek: assert, határértékek, regresszió"
+title_en: "Your first tests: assert, boundaries, regression"
+standard: 2
+status: complete
+objectives:
+  - {id: o1, text: "Egy függvényhez assert utasításokkal tesztet írsz, és egy elbukott tesztből megmondod, mi volt az elvárás és mi lett helyette.", competency: software-testing}
+  - {id: o2, text: "Egy leírásból kiválasztod a tesztelendő eseteket: egyet-egyet minden csoportból, és mindkét oldalt minden határon.", competency: software-testing}
+  - {id: o3, text: "Hibajavítás előtt tesztet írsz, amely kimutatja a hibát, és a javítás után is megőrzöd.", competency: software-testing}
+  - {id: o4, text: "Elrontott változatokkal megméred, mennyit ér egy tesztkészlet, és pótolod, ami hiányzik belőle.", competency: software-testing}
+terms: [teszt, állítás, várt érték, értékcsoport, határérték, regresszió, regressziós teszt, tesztkészlet, elrontott változat, törékeny teszt]
+exempt: {}
+---
+
+# Első saját tesztek: assert, határértékek, regresszió
+
+Eddig minden feladatodnál ott volt a gomb: *Ellenőrzés*. Valaki más már kitalálta, mivel kell kipróbálni a programodat. A saját projektjeidben nincs ilyen gomb. Átírsz egy sort, elindítod, ránézel, jónak látszik, és három nap múlva derül ki, hogy közben elromlott valami, amihez hozzá sem nyúltál.
+
+Ebben a fejezetben a gombot te készíted el. Kell hozzá egyetlen új szó, az `assert`, és egy sokkal nehezebb tudás: **mivel** érdemes kipróbálni egy programot. A végén azt is megméred, mennyit ér a saját teszted, mert egy gyenge teszt rosszabb is lehet a semminél: megnyugtat, amikor nem kellene.
+
+:::prereq chapter=D1
+A [12. fejezetből](chapter:D1): fájlok egy projektmappában, futtatás terminálból.
+
+A korábbiakból a függvények (visszatérési értékkel), a listák és a szótárak kellenek, és az, hogy egy függvényt zárójel nélkül át lehet adni egy másiknak. Ezt a [6. fejezetben](chapter:P6) a `key=foglaltsag` írásmódnál láttad.
+:::
+
+## Amit eddig szemmel csináltál
+
+Egy mozi jegyára: 6 éves kor alatt ingyenes, 18 alatt és 65-től 1200 forint, a többieknek 2400. Kész a függvény. Honnan tudod, hogy jó? Kiírod néhány értékre, és **fejben** összeveted azzal, aminek lennie kell. Ez már teszt, csak három baja van: minden módosítás után újra kellene csinálni, unalmas, és a századik szám fölött átsiklik a szem.
+
+Mondd meg inkább a gépnek, mit vársz, és az összehasonlítást bízd rá:
+
+```python id=ex1 level=1
+def jegyar(kor):
+    if kor < 6:
+        return 0
+    if kor < 18 or kor >= 65:
+        return 1200
+    return 2400
+
+assert jegyar(4) == 0
+assert jegyar(10) == 1200
+assert jegyar(30) == 2400
+print("minden rendben")
+```
+
+```output for=ex1
+minden rendben
+```
+
+:::explain for=ex1
+- L1: A vizsgált függvény.
+- L2: 6 alatt
+- L3: ingyenes.
+- L4: Két csoport, azonos ár:
+- L5: gyerekek és idősek.
+- L6: Mindenki más.
+- L8: Állítás: a 4 évesek ingyen mennek. Ha igaz, **semmi** nem történik.
+- L9: Ugyanígy.
+- L10: És még egy.
+- L11: Idáig csak akkor jut el a program, ha mindhárom állítás igaz volt.
+:::
+
+A csend tehát jó hír. Most egy hibás változat: valaki `<` helyett `<=` jelet írt.
+
+```python id=ex2 level=1 expect=error
+def jegyar(kor):
+    if kor <= 6:
+        return 0
+    if kor < 18 or kor >= 65:
+        return 1200
+    return 2400
+
+assert jegyar(30) == 2400
+assert jegyar(6) == 1200, f"6 évesen 1200 kellene, de {jegyar(6)} lett"
+print("minden rendben")
+```
+
+```output for=ex2
+AssertionError: 6 évesen 1200 kellene, de 0 lett
+```
+
+:::explain for=ex2
+- L1: Ugyanaz a függvény,
+- L2: egyetlen jellel több.
+- L3: A 6 évesek is ingyen mennek.
+- L4: A többi
+- L5: sor
+- L6: változatlan.
+- L8: Ez az állítás igaz, a program továbbmegy.
+- L9: Ez hamis. A vessző utáni szöveg a hibaüzenetbe kerül: mit vártál, és mit kaptál.
+- L10: Idáig nem jut el.
+:::
+
+:::concept id=fo-assert title="Az assert állítás" covers="assert"
+**Milyen problémát old meg?** A kiírt eredményt valakinek el kell olvasnia. Az ember elfárad, a gép nem.
+
+**Hogyan működik?** Az `assert feltétel` egy [[állítás]]: azt mondod a gépnek, hogy ennek itt igaznak **kell** lennie. Ha igaz, a program csendben továbbmegy. Ha hamis, `AssertionError` hibával megáll. A vessző után írt szöveg a hibaüzenet része lesz. A [[teszt]] ilyen állítások sora: meghívod a függvényt ismert bemenettel, és összehasonlítod az eredményt a [[várt érték|várt értékkel]].
+
+**Mire használjuk?** Saját függvények ellenőrzésére, minden módosítás után újra. A teszt közben leírás is: megmutatja, mit várunk 6 éves korban.
+
+**Mire figyelj?** Ne tedd zárójelbe a kettőt együtt: az `assert (jegyar(6) == 1200, "szöveg")` egy kételemű tuple-t vizsgál, az pedig mindig igaz. És ne ezzel ellenőrizd a felhasználó által begépelt adatot: az `assert` a **program** hibáinak keresésére való, és ki is kapcsolható.
+:::
+
+:::claim id=c-assert
+Az `assert` arra szolgál, hogy hibakereső állításokat helyezz el a programban.
+:::
+
+:::claim id=c-kikapcsol
+Ha a Pythont a `-O` kapcsolóval indítják, az `assert` utasítások kimaradnak a programból.
+:::
+
+A várt értéket mindig a **leírásból** vedd, és ne a program kimenetéből. Ha kiírod, mit ad a függvény, és azt másolod be várt értéknek, a teszt csak annyit állít: a program azt csinálja, amit csinál.
+
+Ha egy teszt elbukik, két gyanúsított van: a függvény és maga a teszt. Előbb a leírást olvasd el újra, és csak utána nyúlj bármelyikhez.
+
+Mostantól a tesztet is függvénybe tesszük, és a vizsgált függvényt **paraméterként** kapja meg. Így ugyanazt a tesztet több változaton is ki lehet próbálni:
+
+:::exercise id=pb-honap objective="o1" kind=program ladder=try check=pb_honap
+**Hány napos a hónap?** Valaki írt egy `napok(honap)` függvényt, amely az 1–12 számhoz megadja, hány napos a hónap egy **nem** szökőévben. Írj hozzá tesztet: a `teszt(napok)` hibával álljon meg, ha a kapott függvény rossz, és csendben fusson végig, ha jó.
+
+Legyen benne legalább egy 31, egy 30 napos hónap és a február. Az ellenőrzés egy jó és több rossz `napok` függvényt is odaad a tesztednek.
+:::
+
+```python starter=pb-honap
+def teszt(napok):
+    assert napok(1) == 31
+
+
+def napok(honap):
+    if honap == 2:
+        return 28
+    return 30 if honap in [4, 6, 9, 11] else 31
+
+
+teszt(napok)
+print("rendben")
+```
+
+```python solves=pb-honap
+def teszt(napok):
+    assert napok(1) == 31, f"január: 31 kellene, de {napok(1)} lett"
+    assert napok(2) == 28, f"február: 28 kellene, de {napok(2)} lett"
+    assert napok(4) == 30, f"április: 30 kellene, de {napok(4)} lett"
+    assert napok(8) == 31, f"augusztus: 31 kellene, de {napok(8)} lett"
+    assert napok(11) == 30, f"november: 30 kellene, de {napok(11)} lett"
+
+
+def napok(honap):
+    if honap == 2:
+        return 28
+    return 30 if honap in [4, 6, 9, 11] else 31
+
+
+teszt(napok)
+print("rendben")
+```
+
+:::hint for=pb-honap level=1
+A `teszt` belsejében a `napok` név azt a függvényt jelenti, amelyet éppen kapott. Olyan hónapokat válassz, ahol valaki könnyen téved: hol törik meg a 31–30–31 váltakozás?
+:::
+
+:::solution for=pb-honap
+Három állítás már sokat fog, de a váltakozás július és augusztus között megtörik: mindkettő 31 napos. Aki azt hiszi, hogy a páros hónapok mind 30 naposak, annak a programja januárra és áprilisra jót ad.
+
+Ugyanezt a hibát a november is leleplezi, mert páratlan, mégis 30 napos. A jó tesztadat ott van, ahol a **hihető tévedések** eltérnek az igazságtól.
+:::
+
+## Mit érdemes tesztelni?
+
+A `jegyar` minden életkorra ad valamit. Nem próbálod ki 0-tól 120-ig mindet, és nem is kell: a 30 és a 31 éves ugyanazon az ágon megy végig. Ha az egyik jó, a másik is az.
+
+:::figure id=f-csoportok src=csoportok.svg alt="Számegyenes az életkorral, négy szakasszal: 0–5 ingyenes, 6–17 gyerekár 1200, 18–64 teljes ár 2400, 65-től 1200. Minden határ két oldalán pont jelöli a tesztelendő értékeket: 5 és 6, 17 és 18, 64 és 65. A szakaszok belsejében egy-egy halványabb pont áll."
+Négy csoport, három határ. A tévedések gyakran éppen a határon vannak, ezért oda két pont kell.
+:::
+
+:::concept id=fo-hatar title="Értékcsoport és határérték"
+**Milyen problémát old meg?** Mindent kipróbálni lehetetlen, vaktában válogatni pedig félrevezető: húsz jó eset sem ér semmit, ha mind ugyanabból a csoportból való.
+
+**Hogyan működik?** Az [[értékcsoport]] olyan bemenetek halmaza, amelyekkel a leírás szerint **ugyanaz** történik. Mindegyikből elég egy. A [[határérték]] az a bemenet, ahol a csoport véget ér. Ott a két szomszédos érték kell: az utolsó, amelyik még beletartozik, és az első, amelyik már nem. Végül a különlegesek: üres lista, üres szöveg, nulla, egyetlen elem, két egyforma.
+
+**Mire használjuk?** Számhatárokhoz, szöveghosszhoz, listák méretéhez, dátumokhoz. Bármihez, ahol a leírásban „legalább”, „alatt”, „legfeljebb” vagy „ha nincs” áll.
+
+**Mire figyelj?** A csoportokat a **leírásból** olvasd ki, ne a kódból. Ha a kódból elfelejtettek egy ágat, a kód alapján készült tesztből is hiányozni fog.
+:::
+
+Sok hasonló esethez nem kell sok `assert` sor. Tedd az eseteket táblázatba, és egyetlen ciklus végigmegy rajtuk:
+
+```python id=ex3 level=2
+ESETEK = [
+    (0, 0), (5, 0),
+    (6, 1200), (17, 1200),
+    (18, 2400), (64, 2400),
+    (65, 1200),
+]
+
+def teszt_jegyar(jegyar):
+    for kor, vart in ESETEK:
+        kapott = jegyar(kor)
+        assert kapott == vart, f"{kor} évesen {vart} kellene, de {kapott} lett"
+
+def jegyar(kor):
+    if kor < 6:
+        return 0
+    if kor < 18 or kor >= 65:
+        return 1200
+    return 2400
+
+teszt_jegyar(jegyar)
+print(len(ESETEK), "eset rendben")
+```
+
+```output for=ex3
+7 eset rendben
+```
+
+:::explain for=ex3
+- L1: Az esetek: bemenet és várt érték.
+- L2: Az első csoport két széle.
+- L3: A második.
+- L4: A harmadik.
+- L5: A negyediknek csak alsó széle van.
+- L6: Vége a táblázatnak.
+- L8: A teszt a vizsgált függvényt kapja meg.
+- L9: Végigmegy az eseteken.
+- L10: Egyszer hívja meg, és megjegyzi az eredményt.
+- L11: Az üzenet megnevezi, **melyik** eset bukott el. Enélkül a táblázatban kellene keresgélni.
+- L13-18: A vizsgált függvény.
+- L20: A teszt futtatása.
+- L21: Ha idáig eljut, mind a hét jó.
+:::
+
+Új eset felvétele mostantól egyetlen sor. Ennyibe kerül, ha legközelebb eszedbe jut valami.
+
+:::exercise id=pb-hatarok objective="o2" kind=program ladder=try check=pb_hatarok
+**Melyik értékeket próbáljam ki?** Írj egy `hatarok(kezdetek, legkisebb)` függvényt, amely egész számokra megadja a kipróbálandó értékeket. A `kezdetek` azoknak a számoknak a listája, amelyeknél új csoport **kezdődik** (a mozinál `[6, 18, 65]`), a `legkisebb` a legkisebb értelmes bemenet (ott 0).
+
+Az eredmény növekvő lista, ismétlés nélkül: a legkisebb érték, továbbá minden kezdet és az előtte álló szám. Ami kisebb a legkisebb értelmes bemenetnél, az maradjon ki.
+:::
+
+```python starter=pb-hatarok
+def hatarok(kezdetek, legkisebb):
+    return []
+
+
+print(hatarok([6, 18, 65], 0))
+```
+
+```python solves=pb-hatarok
+def hatarok(kezdetek, legkisebb):
+    ertekek = {legkisebb}
+    for kezdet in kezdetek:
+        ertekek.add(kezdet - 1)
+        ertekek.add(kezdet)
+    return sorted(ertek for ertek in ertekek if ertek >= legkisebb)
+
+
+print(hatarok([6, 18, 65], 0))
+```
+
+:::hint for=pb-hatarok level=1
+Az ismétlés elkerülésére halmaz való. Két szomszédos csoport is adhatja ugyanazt a számot: `[5, 6]` esetén az 5 egyszerre kezdet és „előtte álló”.
+:::
+
+:::solution for=pb-hatarok
+Halmazba gyűjtve az ismétlés magától kiesik, a végén a szűrés és a rendezés következik.
+
+Vedd észre, mit **nem** tud ez a függvény: a várt értékeket. Azt csak a leírásból lehet megtudni. A gép felsorolja, hová nézz, de hogy mit kell ott látni, azt neked kell megmondanod.
+:::
+
+## Teszt a hiba után
+
+Egy filmklub honlapja kiírja a filmek hosszát. Hibajelentés érkezik: „A 65 perces film mellett ez áll: **1:5**.” Csábító, hogy azonnal megjavítsd. Előbb viszont írd le tesztként, amit a jelentés állít:
+
+```python id=ex4 level=2
+def regi(perc):
+    return f"{perc // 60}:{perc % 60}"
+
+def javitott(perc):
+    return f"{perc // 60}:{perc % 60:02}"
+
+ESETEK = [(65, "1:05"), (90, "1:30"), (120, "2:00")]
+for nev, hossz in [("régi", regi), ("javított", javitott)]:
+    for perc, vart in ESETEK:
+        jel = "jó " if hossz(perc) == vart else "ROSSZ"
+        print(nev, perc, jel, hossz(perc))
+```
+
+```output for=ex4
+régi 65 ROSSZ 1:5
+régi 90 jó  1:30
+régi 120 ROSSZ 2:0
+javított 65 jó  1:05
+javított 90 jó  1:30
+javított 120 jó  2:00
+```
+
+:::explain for=ex4
+- L1: A bejelentett változat.
+- L2: A percet úgy írja ki, ahogy kijön: 5, és nem 05.
+- L4: A javítás.
+- L5: A `:02` legalább két jegyre egészít ki, nullával.
+- L7: A jelentésben szereplő eset, egy, amelyik eddig is jó volt, és egy rokon: kerek óra.
+- L8: Mindkét változaton végigmegyünk.
+- L9: Az eseteken is.
+- L10: Itt kiírjuk az eredményt, nem állunk meg az első hibánál, mert mindet látni akarjuk.
+- L11: Egy sor esetenként.
+:::
+
+A régi változat két esetben is hibás. A rokon esetet (120 perc) senki nem jelentette, a teszt mégis megtalálta. A 90 perces azt őrzi, hogy a javítás ne rontsa el, ami eddig jó volt.
+
+:::concept id=fo-regresszio title="Regressziós teszt"
+**Milyen problémát old meg?** Ugyanaz a hiba vissza szokott jönni: valaki fél év múlva „egyszerűsíti” a sort, amelynek az okát már senki nem ismeri. Azt, hogy valami, ami működött, egy változtatás után elromlik, [[regresszió|regressziónak]] hívják.
+
+**Hogyan működik?** Négy lépés, ebben a sorrendben. (1) Tesztet írsz a bejelentett esetre. (2) Lefuttatod a **hibás** programon, és megnézed, hogy elbukik, méghozzá azért, amiért vártad. (3) Javítasz. (4) Minden tesztet lefuttatsz, nem csak az újat. Az így született teszt a [[regressziós teszt]], és örökre a többi között marad.
+
+**Mire használjuk?** Minden hibánál, amelyet nem a tesztek találtak meg. Ha egy hibát felhasználó jelentett, akkor a tesztjeid közt volt egy lyuk, és most pontosan tudod, hol.
+
+**Mire figyelj?** A 2. lépést könnyű kihagyni, pedig ez a bizonyíték. Az a teszt, amelyet sosem láttál elbukni, lehet, hogy sosem bukik el.
+:::
+
+:::claim id=c-regresszio
+Ha egy próbálkozás hibát talál, érdemes automatikus tesztet is felvenni hozzá, hogy a hiba ne térhessen vissza.
+:::
+
+:::exercise id=pb-monogram objective="o3" kind=program ladder=try check=pb_monogram
+**Bejelentett hiba.** Egy iskola programja monogramot készít: `monogram("Kiss Anna")` értéke `"KA"`. A bejelentés: *„Nagy  Béla nevénél leáll, valaki két szóközt írt be.”*
+
+1. Írd meg a `teszt(monogram)` függvényt, amely kimutatja ezt a hibát, és azt is őrzi, ami eddig jó volt (két- és háromtagú név).
+2. Csak ezután javítsd ki a `monogram` függvényt.
+:::
+
+```python starter=pb-monogram
+def monogram(nev):
+    return "".join(resz[0] for resz in nev.split(" "))
+
+
+def teszt(monogram):
+    pass
+
+
+teszt(monogram)
+print("rendben")
+```
+
+```python solves=pb-monogram
+def monogram(nev):
+    return "".join(resz[0] for resz in nev.split())
+
+
+def teszt(monogram):
+    esetek = [("Kiss Anna", "KA"), ("Kovács Éva Mária", "KÉM"), ("Nagy  Béla", "NB")]
+    for nev, vart in esetek:
+        kapott = monogram(nev)
+        assert kapott == vart, f"{nev!r}: {vart} kellene, de {kapott} lett"
+
+
+teszt(monogram)
+print("rendben")
+```
+
+:::hint for=pb-monogram level=1
+Futtasd a tesztedet a régi `monogram` függvénnyel. `IndexError` hibával kell leállnia: ez is elbukott teszt, bár nem az `assert` jelzett. Melyik darabnak nincs 0. karaktere?
+:::
+
+:::solution for=pb-monogram
+A `split(" ")` két szóköz között egy **üres** szöveget is ad, annak pedig nincs első karaktere. Az üres `split()` bármennyi szóközt egyetlen elválasztónak vesz.
+
+A háromtagú név a tesztben nem a hibáról szól, hanem a javításról: megfogja azt, aki a két szóköz kezelése közben véletlenül csak az első és az utolsó tagot tartaná meg.
+:::
+
+## Teszt külön fájlban
+
+A saját projektedben a program és a tesztje két külön fájl: a programot átadod másnak, a teszt pedig melletted dolgozik. Egy mozi projektje így néz ki:
+
+```terminal id=t1 level=2 start=mozi
+> dir -Name
+jegy.py
+teszt_jegy.py
+> Get-Content teszt_jegy.py -Encoding utf8
+from jegy import jegyar
+
+ESETEK = [(5, 0), (6, 1200), (17, 1200), (18, 2400), (64, 2400), (65, 1200)]
+
+for kor, vart in ESETEK:
+    kapott = jegyar(kor)
+    assert kapott == vart, f"{kor} évesen {vart} kellene, de {kapott} lett"
+print(len(ESETEK), "eset rendben")
+> python teszt_jegy.py
+6 eset rendben
+```
+
+:::explain for=t1
+- L1: A `jegy.py` a kész függvényt tartalmazza, a `teszt_jegy.py` a tesztjét.
+- L4: A tesztfájl tartalma. Az első sora a mellette lévő `jegy.py` fájlból veszi át a `jegyar` függvényt; a `.py` nem kell. Az ékezetek miatt kell az `-Encoding utf8`.
+- L13: Csak a tesztet indítjuk el, az meghívja a másik fájl függvényét.
+:::
+
+Az `import` a saját fájljaiddal ugyanúgy működik, mint a `math` modullal: a Python abban a mappában is keres, ahol az elindított program van. Egy fontos következménnyel: importáláskor a `jegy.py` **teljes egészében lefut**. Ha a végén `input` vagy kiírás áll, az a tesztnél is megtörténik. Ezért a tesztelhető függvények olyan fájlba valók, amelyben **csak** függvények és állandó értékek vannak; a bekérés és a kiírás a főprogram dolga.
+
+Most valaki átírja az idősek korhatárát 65-ről 62-re, és lefuttatja a tesztet:
+
+```terminal id=t2 level=2 after=t1 start=mozi_hatvanketto
+> python teszt_jegy.py
+Traceback (most recent call last):
+…
+AssertionError: 64 évesen 2400 kellene, de 1200 lett
+> $LASTEXITCODE
+1
+```
+
+:::explain for=t2
+- L1: A teszt elbukik, és megnevezi az esetet. Ha a korhatár szándékosan változott, a **leírás** is változott: ilyenkor a tesztet is át kell írni. Ha nem szándékos, most kiderült, még mielőtt bárki jegyet vett volna.
+- L5: A program kilépési kódja. A 0 azt jelenti, hogy rendben lefutott, minden más hibát. Más programok ebből tudják meg, sikerült-e a teszt.
+:::
+
+## Mennyit ér a teszted?
+
+A teszt zöld. De mit bizonyít ez? Képzeld el, hogy a `teszt` függvényedből véletlenül kimaradt minden `assert`. Az is zöld lenne.
+
+A tesztet úgy lehet próbára tenni, ahogy egy riasztót: **okozol egy bajt**, és megnézed, megszólal-e. Készítünk néhány szándékosan elrontott változatot, és kipróbáljuk rajtuk ugyanazokat az eseteket:
+
+```python id=ex5 level=2
+VALTOZATOK = {
+    "6 évesen is ingyenes": lambda k: 0 if k <= 6 else 1200 if k < 18 or k >= 65 else 2400,
+    "18 évesen még gyerek": lambda k: 0 if k < 6 else 1200 if k <= 18 or k >= 65 else 2400,
+    "az idősek kimaradtak": lambda k: 0 if k < 6 else 1200 if k < 18 else 2400,
+    "nincs ingyenes jegy": lambda k: 1200 if k < 18 or k >= 65 else 2400,
+}
+gyenge = [(4, 0), (10, 1200), (30, 2400)]
+eros = [(0, 0), (5, 0), (6, 1200), (17, 1200), (18, 2400), (64, 2400), (65, 1200)]
+
+for cim, esetek in [("gyenge", gyenge), ("erős", eros)]:
+    atment = [nev for nev, f in VALTOZATOK.items() if all(f(k) == vart for k, vart in esetek)]
+    print(f"{cim}: {len(esetek)} eset, átengedett hibák: {atment}")
+```
+
+```output for=ex5
+gyenge: 3 eset, átengedett hibák: ['6 évesen is ingyenes', '18 évesen még gyerek', 'az idősek kimaradtak']
+erős: 7 eset, átengedett hibák: []
+```
+
+:::explain for=ex5
+- L1: Négy rossz függvény, mindegyik egy hihető tévedés. A név azt mondja meg, mi a baj vele.
+- L2: Az első határ téves.
+- L3: A második határ téves.
+- L4: Egy egész csoport hiányzik.
+- L5: Egy másik csoport hiányzik.
+- L6: Vége a szótárnak.
+- L7: Három eset, mind egy csoport közepéről.
+- L8: Hét eset, a határok két oldaláról.
+- L10: Mindkét készletet kipróbáljuk.
+- L11: Átment az a változat, amelynél **minden** eset a várt értéket adta: a teszt nem vette észre a hibát.
+- L12: Az üres lista a jó eredmény.
+:::
+
+:::concept id=fo-ertek title="Elrontott változat"
+**Milyen problémát old meg?** A zöld teszt kétféleképpen állhat elő: a program jó, vagy a teszt vak. Kívülről a kettő egyforma.
+
+**Hogyan működik?** Az [[elrontott változat]] a program egy másolata, egyetlen szándékos hibával. Lefuttatod rajta a teljes [[tesztkészlet|tesztkészletet]]. Ha elbukik, a teszt megfogja az ilyen hibát. Ha átmegy, találtál egy lyukat, és azt is tudod, milyen eset hiányzik.
+
+**Mire használjuk?** Fontos függvényeknél, és mindig, amikor egy tesztet más írt vagy géppel készült. A legegyszerűbb változata: írj át egy `<` jelet `<=` jelre, futtasd a tesztet, aztán állítsd vissza.
+
+**Mire figyelj?** Van olyan átírás, amely nem változtat a viselkedésen, például ahol az az érték sosem fordulhat elő. Ez nem a teszt hibája. És ha minden elrontott változatot megfogsz, az sem bizonyítja, hogy a program hibátlan: csak azt, hogy **ezeket** a hibákat nem tartalmazza.
+:::
+
+:::exercise id=pb-lyuk objective="o4" kind=program ladder=try check=pb_lyuk
+**Melyik csúszik át?** Írj egy `atcsuszik(esetek, valtozatok)` függvényt. Az `esetek` párok listája (bemenet, várt érték), a `valtozatok` szótár: név → rossz függvény. Add vissza ábécérendben azoknak a változatoknak a nevét, amelyeket az esetek **nem** lepleznek le.
+:::
+
+```python starter=pb-lyuk
+def atcsuszik(esetek, valtozatok):
+    return []
+
+
+ROSSZ = {"mindig páros": lambda n: True, "a nulla kimarad": lambda n: n % 2 == 0 and n != 0}
+print(atcsuszik([(2, True), (3, False)], ROSSZ))
+```
+
+```python solves=pb-lyuk
+def atcsuszik(esetek, valtozatok):
+    nevek = []
+    for nev, fuggveny in valtozatok.items():
+        if all(fuggveny(be) == vart for be, vart in esetek):
+            nevek.append(nev)
+    return sorted(nevek)
+
+
+ROSSZ = {"mindig páros": lambda n: True, "a nulla kimarad": lambda n: n % 2 == 0 and n != 0}
+print(atcsuszik([(2, True), (3, False)], ROSSZ))
+```
+
+:::hint for=pb-lyuk level=1
+Egy változat akkor csúszik át, ha **minden** esetnél a várt értéket adja. Mit ad az `all`, ha egyetlen eset sincs? Jó ez így?
+:::
+
+:::solution for=pb-lyuk
+Az `all` üres sorozatra `True`, ezért esetek nélkül minden rossz változat átcsúszik. Ez pontosan így helyes: az üres teszt semmit nem fog meg.
+
+A példában a hiányzó eset a `(0, True)`. A nulla az egész számoknál majdnem mindig külön figyelmet érdemel.
+:::
+
+## A gyakorlatban
+
+:::practice id=pr-ellenorzok kind=enterprise
+**Harmincegy észrevétlen hiba.** A StackLab feladatait programok ellenőrzik. Amikor az első hét fejezet elkészült, minden ellenőrző zöld volt. Egy külső átnézés mégis talált hibás megoldást, amelyet az ellenőrző elfogadott. Ekkor készült egy eszköz, amely a mintamegoldások összehasonlításait egyenként átírja (`>=` helyett `>`), és megnézi, bármelyik ellenőrzés elbukik-e. Az első futás eredménye: **69 elrontott változatból 31-et senki nem vett észre.** Aki tehát a határon tévedett, azt olvasta: minden rendben. Azóta új fejezet csak úgy készülhet el, ha az ellenőrzői minden ilyen átírást megfognak, vagy az eltérésről indoklás mondja meg, miért nem számít.
+:::
+
+:::practice id=pr-mentes kind=sysadmin
+**A mentés, amely mindig sikerült.** Egy cégnél minden reggel e-mail jött: „a mentés sikeres”. A mentőprogram ellenőrzése azt nézte, létrejött-e a fájl. Amikor egy lemez elromlott, kiderült, hogy a fájl három hete üres. Az ellenőrzés nem hazudott, csak mást vizsgált, mint amire mindenki gondolt. A javítás is teszt lett: hetente egy véletlenül választott fájl visszaállítása egy próbagépre, és a tartalma összevetése az eredetivel.
+:::
+
+### Melyiket mikor?
+
+:::alternatives id=alt-ellenorzes
+| Módszer | Előny | Hátrány | Mikor válaszd |
+| --- | --- | --- | --- |
+| Kipróbálás kézzel | azonnal megy, a váratlant is észreveszed | nem ismételhető, fárasztó | új ötletnél, kinézetnél |
+| `assert` külön tesztfájlban | nem kell hozzá semmi, másodpercek alatt lefut | az első hibánál megáll | kis projekt, tanulás |
+| Tesztelő keretrendszer (`pytest`) | minden hibát egyszerre mutat, rendszerez | telepíteni és tanulni kell | nagyobb projektnél, a [46. fejezettől](chapter:P16a) |
+| Átnézés más emberrel | a leírás félreértését is megtalálja | időbe kerül | fontos változtatásnál, a tesztek **mellett** |
+:::
+
+:::misconception id=m-bizonyit
+**Tévhit:** Ha minden teszt zöld, a program hibátlan. **Valójában:** a kipróbált esetekben azt adta, amit vártál. **Miért fontos:** a ki nem próbált esetekről a teszt semmit nem mond, ezért számít, hogyan választod ki őket.
+:::
+
+:::misconception id=m-sok
+**Tévhit:** Minél több a teszt, annál jobb. **Valójában:** ötven eset egyetlen csoportból kevesebbet ér, mint hét a határokról. **Miért fontos:** a fölösleges tesztet is karban kell tartani, és elrejti, hogy mi hiányzik.
+:::
+
+:::misconception id=m-belso
+**Tévhit:** A tesztnek azt kell ellenőriznie, hogyan dolgozik belül a függvény. **Valójában:** azt, hogy adott bemenetre mi az eredmény. **Miért fontos:** a belső lépésekhez kötött teszt [[törékeny teszt|törékeny]]: egy ártalmatlan átírástól is elbukik, és egy idő után senki nem veszi komolyan.
+:::
+
+:::claim id=c-viselkedes
+A teszt egy adott viselkedés eredményét nézi, és azt, hogy egyezik-e azzal, amit várunk.
+:::
+
+:::claim id=c-torekeny
+Törékeny az a teszt, amely egy olyan, tőle független változtatástól is elbukik, amely nem okozott valódi hibát.
+:::
+
+## Feladatok
+
+:::worked id=mo-busz
+**A feladat** Egy buszmegálló kijelzője a következő járatot mutatja. A leírás: *a `kovetkezo(most, indulasok)` adja meg az első indulást, amely nem korábbi a mostani időnél. Ha ma már nem megy több busz, a legkorábbi holnapi indulást, ha pedig nincs menetrend, `None` értéket.* Az idők percek éjfél óta, a lista nincs rendezve.
+
+**Terv** Most a teszt készül el **először**. Mondatról mondatra: (1) „nem korábbi”: ez határ, tehát kell egy eset, amikor pont most indul a busz. (2) „ma már nem megy több”: az utolsó utáni perc. (3) „nincs menetrend”: üres lista. (4) „a lista nincs rendezve”: az esetekben se legyen az, különben észre sem vesszük, ha a program erre számít. Csak ezután jön a kód.
+
+**Megvalósítás** A táblázat a leírásból született, egyetlen sor kód nélkül. Az első futtatáskor a függvény még nem létezett, a teszt tehát elbukott, ahogy kell:
+
+```python id=ex6 level=3
+def teszt(kovetkezo):
+    rend = [600, 480, 540]
+    esetek = [
+        (500, rend, 540, "a legközelebbi, nem az első a listában"),
+        (540, rend, 540, "ami most indul, az még elérhető"),
+        (541, rend, 600, "egy perccel később már nem"),
+        (601, rend, 480, "az utolsó után a holnapi első"),
+        (0, [300], 300, "egyetlen járat"),
+        (500, [], None, "nincs menetrend"),
+    ]
+    for most, indulasok, vart, miert in esetek:
+        kapott = kovetkezo(most, indulasok)
+        assert kapott == vart, f"{miert}: {vart} kellene, de {kapott} lett"
+
+def kovetkezo(most, indulasok):
+    if not indulasok:
+        return None
+    maiak = [ido for ido in indulasok if ido >= most]
+    return min(maiak or indulasok)
+
+teszt(kovetkezo)
+print("rendben")
+```
+
+```output for=ex6
+rendben
+```
+
+**Ellenőrzés** Elrontjuk: az `ido >= most` helyett `ido > most`. A teszt megáll: *ami most indul, az még elérhető: 540 kellene, de 600 lett*. A `min` helyett `maiak[0]`: *a legközelebbi, nem az első a listában*. Mindkét üzenet megnevezi az okot, nem csak a számot. Visszaállítjuk, a teszt zöld.
+:::
+
+:::explain for=ex6
+- L1: A teszt, paraméterként a vizsgált függvénnyel.
+- L2: Szándékosan rendezetlen menetrend.
+- L3: Négy adat egy esethez: a két bemenet, a várt érték, és hogy **miért** van itt ez az eset.
+- L4: Szokásos eset.
+- L5: A határ egyik oldala.
+- L6: A határ másik oldala.
+- L7: A „ma már nincs” csoport.
+- L8: Egyelemű lista.
+- L9: Üres lista.
+- L10: Hat eset, hat ok.
+- L11: Végigmegyünk rajtuk.
+- L12: Egy hívás.
+- L13: Az üzenet az okkal kezdődik.
+- L15: A függvény csak a teszt után készült el.
+- L16: A leírás utolsó feltétele
+- L17: itt elsőként jön, mert üres listából nincs mit kiválasztani.
+- L18: A „nem korábbi” fordítása: `>=`.
+- L19: Ha a mai lista üres, az `or` a teljes menetrendet adja tovább.
+- L21: A teszt futtatása.
+- L22: Csend helyett egy szó, hogy tudjuk: lefutott.
+:::
+
+:::exercise id=gy-rekesz objective="o1 o2" kind=program ladder=guided check=gy_rekesz
+**Csomagautomata, teszttel kezdve.** A leírás: *a `rekesz(cm)` a csomag magassága alapján választ: legfeljebb 10 cm-ig `"S"`, legfeljebb 20-ig `"M"`, legfeljebb 40-ig `"L"`. Ennél nagyobb csomag nem fér be: `None`. Nulla vagy negatív magasság is `None`.* A magasság egész szám.
+
+1. Írd fel a csoportokat és a határokat. Hány határ van?
+2. Írd meg a `teszt(rekesz)` függvényt táblázattal és érthető üzenettel. Futtasd: el kell buknia, mert a `rekesz` még üres.
+3. Írd meg a `rekesz` függvényt, amíg a teszt zöld nem lesz.
+4. Rontsd el szándékosan az egyik `<=` jelet. Megszólalt a teszt? Állítsd vissza.
+
+Az ellenőrzés a függvényedet és a tesztedet is kipróbálja, az utóbbit nyolc hibás változaton.
+:::
+
+```python starter=gy-rekesz
+def teszt(rekesz):
+    esetek = [
+        # (magasság, várt érték)
+    ]
+
+
+def rekesz(cm):
+    return None
+
+
+teszt(rekesz)
+print("rendben")
+```
+
+```python solves=gy-rekesz
+def teszt(rekesz):
+    esetek = [
+        (-1, None), (0, None), (1, "S"), (10, "S"), (11, "M"),
+        (20, "M"), (21, "L"), (40, "L"), (41, None),
+    ]
+    for cm, vart in esetek:
+        kapott = rekesz(cm)
+        assert kapott == vart, f"{cm} cm: {vart} kellene, de {kapott} lett"
+
+
+def rekesz(cm):
+    if cm <= 0 or cm > 40:
+        return None
+    if cm <= 10:
+        return "S"
+    return "M" if cm <= 20 else "L"
+
+
+teszt(rekesz)
+print("rendben")
+```
+
+:::hint for=gy-rekesz level=1
+Öt csoport van: túl kicsi, S, M, L, túl nagy. Köztük négy határ, mindegyiknek két oldala.
+:::
+
+:::hint for=gy-rekesz level=2
+Az esetek: 0 és 1, 10 és 11, 20 és 21, 40 és 41. Egy negatív szám is jöhet. A ciklus ugyanaz, mint a mozijegynél.
+:::
+
+:::solution for=gy-rekesz
+Négy határ, nyolc eset, és egy kilencedik a negatív számokra. Aki `elif` ágakkal írja, az sem téved: a teszt az eredményt nézi, nem a szerkezetet.
+
+A 4. lépésnél látszik, miért kell a határ **mindkét** oldala. Ha csak a 10 szerepelne, a `cm < 10` hibát megfogná, de azt nem, aki 11-ig ad S rekeszt.
+:::
+
+:::exercise id=gy-szallitas objective="o1 o4" kind=debug ladder=independent check=gy_szallitas
+**A megnyugtató teszt.** Egy webáruház szállítási díja: *10 000 forint alatti rendelésnél 1490 forint, 10 000 forinttól ingyenes. Törzsvásárlónak már 5000 forinttól ingyenes. Üres kosárra (0 forint) nem számolunk díjat: 0.*
+
+Az alábbi `teszt` a rossz változatok többségét átengedi, a **jó** függvényt viszont megbuktatja. Javítsd ki: a jó `dij` függvényt engedje át, a hibásakat fogja meg. A `dij` függvényen ne változtass, az jó.
+:::
+
+```python starter=gy-szallitas
+def teszt(dij):
+    esetek = [
+        (3000, False, 1490),
+        (4000, False, 1490),
+        (20000, False, 0),
+        (30000, False, 0),
+        (10000, False, 1490),
+        (7000, True, 0),
+    ]
+    for osszeg, torzs, vart in esetek:
+        assert dij(osszeg, torzs) == vart, "hiba"
+
+
+def dij(osszeg, torzs):
+    hatar = 5000 if torzs else 10000
+    if osszeg == 0 or osszeg >= hatar:
+        return 0
+    return 1490
+
+
+teszt(dij)
+print("rendben")
+```
+
+```python solves=gy-szallitas
+def teszt(dij):
+    esetek = [
+        (0, False, 0),
+        (1, False, 1490),
+        (7000, False, 1490),
+        (9999, False, 1490),
+        (10000, False, 0),
+        (0, True, 0),
+        (4999, True, 1490),
+        (5000, True, 0),
+    ]
+    for osszeg, torzs, vart in esetek:
+        kapott = dij(osszeg, torzs)
+        assert kapott == vart, f"{osszeg} Ft, törzsvásárló: {torzs}: {vart} kellene, de {kapott} lett"
+
+
+def dij(osszeg, torzs):
+    hatar = 5000 if torzs else 10000
+    if osszeg == 0 or osszeg >= hatar:
+        return 0
+    return 1490
+
+
+teszt(dij)
+print("rendben")
+```
+
+:::hint for=gy-szallitas level=1
+Az elbukó eset a teszt hibája: olvasd el újra, mit jelent a „10 000 forinttól”. Az üzenet se csak annyi legyen, hogy „hiba”: ebből nem derül ki, melyik eset volt.
+:::
+
+:::hint for=gy-szallitas level=2
+Mely csoportok és határok hiányoznak? Törzsvásárlónál 4999 és 5000, másnál 9999 és 10 000, mindkettőnél a 0. A 3000 és a 4000 ugyanaz a csoport.
+:::
+
+:::solution for=gy-szallitas
+A teszt várt értéke volt téves: a „10 000 forinttól” a 10 000-et is tartalmazza. Az elbukott teszt tehát nem mindig a programot vádolja.
+
+A készletben hat eset volt, de csak három csoportból, és egyetlen jó határérték nélkül. A javított készlet nyolc esete mind mást bizonyít. Az üres kosár azért alattomos, mert a szabály többi része szerint 1490 forint járna érte.
+:::
+
+:::exercise id=gy-uzemido objective="o1 o3" kind=debug ladder=independent check=gy_uzemido place=folder start=uzemido
+**Hibajelentés a saját mappában.** Hozd létre a kiinduló mappát. Az `uzemido.py` egy szerver üzemidejét írja olvasható alakba, a `hibajelentes.txt` pedig két bejelentést tartalmaz.
+
+1. Írj `teszt_uzemido.py` néven tesztet, amely mindkét bejelentett hibát kimutatja. Futtasd, és nézd meg, hogy elbukik.
+2. Javítsd ki az `uzemido.py` fájlt, amíg a teszt hiba nélkül le nem fut.
+3. A tesztben maradjon benne az is, ami eddig jó volt.
+
+Az ellenőrzés a tesztedet a te javított programodon és az **eredeti**, hibás programon is lefuttatja: az elsőn sikerülnie kell, a másodikon el kell buknia.
+:::
+
+:::hint for=gy-uzemido level=1
+A tesztfájl első sora: `from uzemido import olvashato`. A két fájl egymás mellett legyen. A hibajelentés mondataiból egy-egy bemenet és egy-egy várt érték olvasható ki.
+:::
+
+:::hint for=gy-uzemido level=2
+Egy nap 86400 másodperc. A bejelentett esetek: `olvashato(86400)` és `olvashato(59)`. Hol használja a program a `>` jelet, és mit jelentene ott a `>=`? Mi történik, ha a napok, órák és percek száma is nulla?
+:::
+
+:::solution for=gy-uzemido
+Az első hiba határhiba: a `nap > 1` feltétel kihagyja az egyetlen napot. A második különleges eset: ha minden rész nulla, a lista üres marad, és üres szöveg lesz belőle.
+
+Ha a teszted csak a javított programon futott le, nem tudhatod, mit bizonyít. Ha a hibáson is láttad elbukni, akkor igen. Az eredeti fájlt a Gitből is vissza lehet hozni egy pillanatra; erre a [15. fejezet](chapter:O7a) `git restore --source` parancsa való.
+:::
+
+:::exercise id=gy-folosleges objective="o4" kind=program ladder=transfer check=gy_folosleges
+**Melyik teszt a fölösleges?** Írj egy `folosleges(esetek, valtozatok)` függvényt, amely megmondja, mely eseteket lehetne **önmagukban** elhagyni úgy, hogy a készlet ugyanannyi rossz változatot leplezzen le, mint eddig. Az `esetek` párok listája (bemenet, várt érték), a `valtozatok` szótár: név → rossz függvény.
+
+Az eredmény a fölösleges esetek listája, az eredeti sorrendben. Egy eset akkor nem fölösleges, ha van olyan változat, amelyet egyedül ő leplez le.
+:::
+
+```python starter=gy-folosleges
+def folosleges(esetek, valtozatok):
+    return []
+
+
+ROSSZ = {"mindig páros": lambda n: True, "a nulla kimarad": lambda n: n % 2 == 0 and n != 0}
+print(folosleges([(0, True), (2, True), (3, False)], ROSSZ))
+```
+
+```python solves=gy-folosleges
+def folosleges(esetek, valtozatok):
+    nelkulozhetetlen = set()
+    for fuggveny in valtozatok.values():
+        leleplezi = [i for i, (be, vart) in enumerate(esetek) if fuggveny(be) != vart]
+        if len(leleplezi) == 1:
+            nelkulozhetetlen.add(leleplezi[0])
+    return [eset for i, eset in enumerate(esetek) if i not in nelkulozhetetlen]
+
+
+ROSSZ = {"mindig páros": lambda n: True, "a nulla kimarad": lambda n: n % 2 == 0 and n != 0}
+print(folosleges([(0, True), (2, True), (3, False)], ROSSZ))
+```
+
+:::hint for=gy-folosleges level=1
+Fordítsd meg a kérdést: egy rossz változatot melyik esetek lepleznek le? Ha csak egyetlen ilyen van, az az eset nem hagyható el.
+:::
+
+:::hint for=gy-folosleges level=2
+A nélkülözhetetlen esetek **sorszámát** gyűjtsd halmazba. Ha az esetet magát gyűjtenéd, két egyforma eset összekeveredne.
+:::
+
+:::solution for=gy-folosleges
+A példában a `(2, True)` a fölösleges: mindkét rossz változat jót ad rá.
+
+Két figyelmeztetés. Ha két eset ugyanazt a hibát fogja meg, egyenként mindkettő fölösleges, de **együtt** nem hagyhatók el. És a „fölösleges” csak a felsorolt rossz változatokhoz képest igaz: lehet, hogy olyan hibát fogna meg, amelyre senki nem gondolt. Az eredmény tehát kérdés, nem utasítás a törlésre.
+:::
+
+## Ellenőrző kérdések
+
+:::check id=k-uzenet objective=o1
+A teszt ezzel áll meg: `AssertionError: 17 évesen 1200 kellene, de 2400 lett`. Mit tudsz biztosan?
+
+- [ ] A függvényben a 17-es határ hibás.
+  Lehet, de az is lehet, hogy a teszt várt értéke téves.
+- [x] A függvény 17-re 2400-at ad, a teszt pedig 1200-at vár.
+  Az üzenet ennyit állít. Hogy melyiknek van igaza, azt a leírás dönti el.
+- [ ] A többi eset rendben van.
+  Csak az elbukott eset **előttiek** futottak le.
+:::
+
+:::solution for=k-uzenet
+Eltérés van a program és az elvárás között.
+
+A következő lépés nem a javítás, hanem a leírás: mennyi a jegy 17 évesen?
+:::
+
+:::check id=k-csend objective=o1
+Elindítod a `teszt_jegy.py` fájlt, és semmit nem ír ki. Mi a helyes következtetés?
+
+- [ ] Minden teszt sikeres.
+  Lehet, de az is lehet, hogy egyetlen teszt sem futott le.
+- [ ] A Python hibás.
+  A csend magában nem hiba.
+- [x] Nem derült ki. Előbb meg kell nézni, hogy a teszt valóban meghívódik-e.
+  Gyakori hiba, hogy a tesztfüggvény elkészült, de senki nem hívja meg. Ezért érdemes a végén kiírni egy szót.
+:::
+
+:::solution for=k-csend
+Nem tudni.
+
+Egy `def teszt():` meghívás nélkül csak felkészülés. Írj a végére egy sort, amely csak sikeres futás után jelenik meg.
+:::
+
+:::check id=k-esetek objective=o2
+Egy jelszó legalább 8, legfeljebb 64 karakteres lehet. Melyik készlet a legjobb?
+
+- [ ] 10, 20, 30, 40, 50 és 60 karakteres jelszó
+  Hat eset, egyetlen csoportból. Egyik határhiba sem derülne ki.
+- [x] 7, 8, 64 és 65 karakteres jelszó
+  Mindkét határ mindkét oldala.
+- [ ] 8 és 64 karakteres jelszó
+  Nem venné észre, ha a program a 7 vagy a 65 karaktereset is elfogadja.
+:::
+
+:::solution for=k-esetek
+7, 8, 64, 65.
+
+Ezek mellé az üres szöveg is kívánkozik, mert azt sok program külön ágon kezeli.
+:::
+
+:::check id=k-forras objective=o2
+Honnan való a várt érték egy új tesztben?
+
+- [ ] Kiíratom a függvény eredményét, és bemásolom.
+  Így a teszt a hibát is helyesnek tekinti.
+- [x] A leírásból, kézzel kiszámolva.
+  A tesztnek a programtól független forrásra van szüksége.
+- [ ] A kód feltételeiből.
+  Ami a kódból kimaradt, az a tesztből is kimarad.
+:::
+
+:::solution for=k-forras
+A leírásból.
+
+Van kivétel: ha egy régi, bevált programot fogsz átírni, érdemes rögzíteni, mit ad **most**. Az ilyen teszt azt őrzi, hogy a viselkedés ne változzon, és nem azt, hogy jó.
+:::
+
+:::check id=k-sorrend objective=o3
+Hibajelentés érkezett. Mi az első lépés, miután megértetted?
+
+- [ ] Kijavítom, aztán tesztet írok rá.
+  Az így írt tesztről nem derül ki, hogy a hibát valóban kimutatja-e.
+- [x] Tesztet írok, és megnézem, hogy a mostani programon elbukik.
+  Ez bizonyítja, hogy a teszt a bejelentett hibáról szól.
+- [ ] Átnézem az összes régi tesztet.
+  Azok nem találták meg; most egy újra van szükség.
+:::
+
+:::solution for=k-sorrend
+Teszt, amely elbukik.
+
+Ha nem bukik el, még nem értetted meg a hibát, és ezt jobb a javítás **előtt** megtudni.
+:::
+
+:::check id=k-megmarad objective=o3
+Kijavítottad a hibát, a regressziós teszt zöld. Mi legyen a teszttel?
+
+- [ ] Törölhető, a hiba megszűnt.
+  A hiba visszatérhet egy későbbi átírásnál.
+- [x] Marad a többi teszt között, és minden módosításkor lefut.
+  Ez a dolga: ha a hiba visszajön, azonnal szól.
+- [ ] Elég, ha a programban marad egy megjegyzés.
+  A megjegyzést senki nem futtatja.
+:::
+
+:::solution for=k-megmarad
+Marad.
+
+Néhány év alatt a regressziós tesztekből összeáll a program valódi hibáinak listája. Ennél jobb leírást ritkán találsz arról, mi szokott elromlani.
+:::
+
+:::check id=k-vak objective=o4
+Átírsz egy `<` jelet `<=` jelre a programban, és minden teszt zöld marad. Mit jelent ez?
+
+- [ ] A program mindkét módon jó.
+  Csak ritkán: ha az az érték sosem fordul elő.
+- [x] Valószínűleg hiányzik egy eset éppen a határon.
+  Az egyenlőség esetét egyetlen teszt sem próbálja ki.
+- [ ] A tesztek rosszul futnak.
+  Lefutottak, csak nem kérdeztek rá erre.
+:::
+
+:::solution for=k-vak
+Lyuk a készletben.
+
+Vedd fel a határértéket, nézd meg, hogy az átírt programon elbukik, aztán állítsd vissza a jelet.
+:::
+
+:::check id=k-szaz objective=o4
+Egy készlet mind a tíz kipróbált elrontott változatot megfogta. Mit állíthatsz?
+
+- [x] Ezt a tízféle hibát észrevenné.
+  Ennyit mértél meg.
+- [ ] A program hibátlan.
+  A mérés a tesztről szólt, nem a programról.
+- [ ] Minden lehetséges hibát megfog.
+  Csak azokat ismered, amelyeket kitaláltál.
+:::
+
+:::solution for=k-szaz
+Pontosan annyit, amennyit kipróbáltál.
+
+Ez is több, mint amennyit egy zöld kimenetből meg lehet tudni.
+:::
+
+## Vizsgafeladat
+
+:::exam id=v-hoseg objective="o1 o2 o4" check=v_hoseg
+**Hőségriasztás.** Egy város a napi középhőmérsékletek listájából dönt a riasztás fokáról. A leírás:
+
+- **3. fok**: legalább három **egymást követő** napon legalább 27 fok;
+- **2. fok**: legalább három egymást követő napon legalább 25 fok;
+- **1. fok**: legalább egy napon legalább 25 fok;
+- egyébként 0. Mindig a legmagasabb teljesülő fok számít. A lista üres is lehet.
+
+Írd meg a `teszt(riasztas)` és a `riasztas(napok)` függvényt. Az ellenőrzés a függvényedet a saját eseteivel, a tesztedet egy jó és kilenc hibás változaton próbálja ki. Mind a kilencet meg kell fognia.
+
+Szövegben válaszolj: melyik két eseted fogja meg a legtöbb hibát, és melyik hibát volt a legnehezebb kitalálni?
+:::
+
+:::solution for=v-hoseg
+A leírás szavaiból: „legalább 27” és „legalább 25”: két határ. „Legalább három”: két, három és négy nap. „Egymást követő”: három meleg nap megszakítva. „Mindig a legmagasabb”: olyan lista, amelyre több fok is teljesül. És az üres lista.
+
+```python id=ex7 level=3
+def riasztas(napok):
+    """A hőségriasztás foka, 0-tól 3-ig."""
+    def harom_egymas_utan(hatar):
+        sor = 0
+        for fok in napok:
+            sor = sor + 1 if fok >= hatar else 0
+            if sor == 3:
+                return True
+        return False
+
+    if harom_egymas_utan(27):
+        return 3
+    if harom_egymas_utan(25):
+        return 2
+    return 1 if any(fok >= 25 for fok in napok) else 0
+
+def teszt(riasztas):
+    esetek = [
+        ([], 0, "üres lista"),
+        ([24, 24, 24], 0, "minden nap a határ alatt"),
+        ([20, 25, 20], 1, "egy nap éppen a határon"),
+        ([25, 25, 20], 1, "csak két meleg nap"),
+        ([25, 25, 20, 25], 1, "három meleg nap, de megszakítva"),
+        ([25, 25, 25], 2, "három nap éppen a határon"),
+        ([26, 26, 26, 26], 2, "négy nap is legalább három"),
+        ([27, 27, 26], 2, "27 fok csak két napig"),
+        ([27, 27, 27], 3, "három nap a felső határon"),
+        ([20, 28, 28, 28, 20], 3, "a hőhullám a hét közepén"),
+        ([30, 30, 20, 30], 1, "nagyon meleg, de megszakítva"),
+    ]
+    for napok, vart, miert in esetek:
+        kapott = riasztas(napok)
+        assert kapott == vart, f"{miert}: {vart} kellene, de {kapott} lett ({napok})"
+
+teszt(riasztas)
+print("rendben")
+```
+
+```output for=ex7
+rendben
+```
+
+**A szöveges kérdés.** Egy jó válasz méréssel készül: elrontod a függvényt, és megszámolod, melyik eset szólalt meg. A fenti készletből a `[25, 25, 20, 25]` és a `[27, 27, 27]` a legjobb pár: ketten együtt hatot fognak meg a kilencből, mert az egyik az egymásutániságról, a másik a felső határról szól. Megérzésre sokan a `[25, 25, 25]` esetet választanák társnak; azzal csak négy jön ki. Nehéz kitalálni azt, aki az átlagot nézi a napok helyett: `[30, 30, 20, 30]` esetén az átlag 27,5.
+
+**Értékelés.** A megoldás jó, ha a függvény minden esetben a leírás szerint dönt, a teszt a jó változatot átengedi, és mind a kilenc hibásat megfogja. Az üzenetek akkor jók, ha a program ismerete nélkül is érthető belőlük, melyik szabály sérült. A szöveges válasznál az számít, hogy **megmérted**, és nem az, hogy melyik két esetet nevezed meg.
+:::
+
+:::explain for=ex7
+- L1: A vizsgált függvény.
+- L2: Egysoros leírás.
+- L3: Belső segédfüggvény, mert kétszer kell, két különböző határral.
+- L4: Hány meleg nap van most egymás után?
+- L5: Végig a napokon.
+- L6: Meleg nap: eggyel több. Más nap: elölről kezdődik.
+- L7: Megvan a három:
+- L8: nem kell továbbmenni.
+- L9: Nem volt ilyen sorozat.
+- L11: A legmagasabb fokkal kezdünk,
+- L12: így az első találat a jó.
+- L13: Aztán a második.
+- L14: Megvan.
+- L15: Végül: volt-e egyáltalán meleg nap? Üres listára az `any` hamis.
+- L17: A teszt.
+- L18: Bemenet, várt fok, ok.
+- L19: Különleges eset.
+- L20: A 25-ös határ alsó oldala.
+- L21: A 25-ös határ felső oldala.
+- L22: A „három” határ alsó oldala.
+- L23: Az egymásutániság.
+- L24: Két határ egyszerre.
+- L25: A „legalább három” felső oldala.
+- L26: A 27-es határ, kevés nappal.
+- L27: A legmagasabb fok éppen teljesül.
+- L28: Nem az elején és nem a végén.
+- L29: Megszakítva, magas értékekkel.
+- L30: Vége.
+- L31: Végigmegyünk az eseteken.
+- L32: Egy hívás.
+- L33: Az ok, a várt, a kapott és a bemenet egy mondatban.
+- L35: Futtatás.
+- L36: Jelzés.
+:::
+
+## A saját programod
+
+:::project id=pj-tesztek builds_on="D1" check=pj_tesztek place=folder
+**Teszt a műhely mindkét programjához.** Vedd elő azt a közös mappát, amelyben a [12. fejezet](chapter:D1) óta a két saját projekted él. Mindkettő kapjon tesztet.
+
+Követelmények, projektmappánként:
+
+- van egy fájl, amelyben **csak** függvények és állandó értékek vannak; importáláskor semmit nem kér be és semmit nem ír ki;
+- van legalább egy `teszt_` kezdetű fájl, amely ebből importál, és hiba nélkül lefut;
+- a tesztfájlokban legalább öt eset van; legyen köztük határ és különleges bemenet is;
+- ha bármelyik importált függvény rossz értéket adna, a teszt elbukik. Az ellenőrzés ezt ki is próbálja: sorra olyanra cseréli az importált függvényeket, amelyek `None` értéket adnak vissza.
+
+**Amit te döntesz el:** melyik függvény a legfontosabb a programodban, és mi az a három hiba, amelyet a legjobban szégyellnél. Ezekre írj tesztet először.
+
+Ha a programod egyetlen, bekéréssel kezdődő fájl, most kell szétválasztani: a számolás kerül az egyik fájlba, a bekérés és a kiírás marad a másikban. Ez a feladat nehezebb fele, és utána mindkét rész egyszerűbb lesz.
+:::
+
+:::hint for=pj-tesztek level=1
+Kezdd a szétválasztással, és közben ne változtass a működésen. Futtasd a főprogramot előtte és utána ugyanazzal a bemenettel: a kimenetnek egyeznie kell.
+:::
+
+:::hint for=pj-tesztek level=2
+Ha egy függvény véletlenszerű vagy az aktuális időt nézi, nehéz tesztelni. A véletlent és az időt a főprogram adja át paraméterként; akkor a tesztben te mondod meg az értéküket.
+:::
+
+:::solution for=pj-tesztek
+Nincs egyetlen jó megoldás. Egy figyelőnél például az `allapot.py` tartalmazza a `leghosszabb_kieses(meresek)` függvényt, a `figyelo.py` beolvas és kiír, a `teszt_allapot.py` pedig hat esetet próbál: nincs mérés, nincs kiesés, egy kiesés az elején, a végén, kettő egyforma hosszú, és végig leállt.
+
+Kérdések önellenőrzéshez. Láttad mindegyik tesztet elbukni legalább egyszer? Ha átírsz egy `<` jelet, megszólal valamelyik? Egy hónap múlva a hibaüzenetből megértenéd, mi romlott el?
+:::
+
+:::summary
+- Az `assert feltétel, üzenet` csendben továbbmegy, ha igaz, és megáll, ha nem.
+- A várt érték a leírásból jön, sosem a program kimenetéből.
+- Csoportonként egy eset, határonként kettő, és a különlegesek: üres, nulla, egyetlen elem.
+- Hibajavításnál előbb a teszt, amely elbukik, aztán a javítás. A teszt utána is marad.
+- Az elbukott teszt két gyanúsítottja a program és maga a teszt.
+- Egy tesztkészlet értékét elrontott változatokkal lehet megmérni.
+- Következik a [17. fejezet](chapter:E1a): mit tegyél, ha a teszt szólt, de nem látod, miért.
+:::

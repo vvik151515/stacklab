@@ -65,4 +65,5 @@ jobs:
       - name: Content format and no-stub
         run: |
           uv run --frozen tanoda content check
+          uv run --frozen tanoda review sheet --check
           uv run --frozen tanoda no-stub

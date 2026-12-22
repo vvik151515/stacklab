@@ -22,6 +22,7 @@ try {
     Invoke-Step 'privacy-scan'   { uv run --frozen python -I -m tanoda.privacy.scan --repo-root . }
     Invoke-Step 'registry'       { uv run --frozen tanoda registry check }
     Invoke-Step 'content'        { uv run --frozen tanoda content check }
+    Invoke-Step 'review sheets'  { uv run --frozen tanoda review sheet --check }
     Invoke-Step 'no-stub'        { uv run --frozen tanoda no-stub }
     Invoke-Step 'web typecheck'  { Invoke-WebTypecheck }
 }

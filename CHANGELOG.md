@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ## [Unreleased]
 
 ### Added
+- Review records (ADR 0013). `tanoda review record` stores a human or independent verdict against the content hash, and the registry's `human_review` and `independent_review` come from these records. `tanoda review sheet` writes each chapter's `REVIEW.md`: what the machine verified, claim by claim, and what a reviewer has to read, including every sentence the chapter marks as an inference or a simplification. The gate fails when a sheet is out of date.
 - Chapter P2, "Types, text, input and conversion": conversion, `input()`, indexing and slicing, string methods, f-strings. The monitor program asks for its data and prints an aligned report. Verified by `tanoda qa run` (13 examples).
 - Keyboard input: a `stdin for=` block gives an example its `input()` answers, QA uses it, and the reader, the exercises and the workspace show an editable input box. Check files can set `STDIN`.
 - Chapter P1, "Your first program", the first public chapter. It is written for a learner with no programming background, is verified by `tanoda qa run` (13 examples), and starts the monitor program that later chapters extend.

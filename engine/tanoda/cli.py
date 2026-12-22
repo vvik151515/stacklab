@@ -87,6 +87,50 @@ def cmd_qa(args: argparse.Namespace) -> int:
     return 0 if result.ok else 1
 
 
+def cmd_review(args: argparse.Namespace) -> int:
+    from tanoda import review
+    from tanoda.core import loader
+
+    root = _repo_root()
+    reg = registry.load(root / "content")
+    sources = {s.chapter.id: s for s in loader.find_chapters(reg, load_config(root).pack_roots)}
+    wanted = args.chapters or sorted(sources, key=lambda c: (c not in reg.path, reg.number(c) if c in reg.path else 0))
+    missing = [c for c in wanted if c not in sources]
+    stale = False
+    if missing:
+        print(f"review: no chapter folder for {', '.join(missing)}")
+        return 2
+    try:
+        if args.action == "record":
+            if len(wanted) != 1 or not (args.kind and args.by and args.verdict):
+                print("review record: give one chapter and --kind, --by and --verdict")
+                return 2
+            src = sources[wanted[0]]
+            r = review.record(src.dir, args.kind, args.by, args.verdict, args.scope or "", args.notes or "")
+            print(f"review: recorded {r.kind} review of {src.chapter.id} ({r.verdict}) at {r.content_hash[:12]}")
+            wanted = [src.chapter.id]
+        for cid in wanted:
+            src = sources[cid]
+            num = reg.number(cid) if cid in reg.path else None
+            if args.action == "sheet" and args.check:
+                if not review.is_current(src.chapter, src.dir, num):
+                    print(f"review: {cid}/REVIEW.md is out of date; run: uv run tanoda review sheet {cid}")
+                    stale = True
+            elif args.action in ("sheet", "record"):
+                print(f"review: wrote {review.write_sheet(src.chapter, src.dir, num)}")
+            else:
+                revs = review.load(src.dir)
+                h = registry.content_hash(src.dir)
+                parts = [f"{k} {review.state(revs, k, h).value}" for k in review.KINDS]
+                print(f"{cid}: " + ", ".join(parts))
+    except review.ReviewError as exc:
+        print(f"review: {exc}")
+        return 1
+    if args.action == "sheet" and args.check:
+        print(f"review: {len(wanted)} sheet(s) checked, " + ("some out of date" if stale else "all current"))
+    return 1 if stale else 0
+
+
 def cmd_serve(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -226,6 +270,17 @@ def main(argv: list[str] | None = None) -> int:
     p_qa_run.add_argument("--timeout", type=float, default=10.0, help="seconds per example")
     p_qa_run.add_argument("--no-write", action="store_true", help="report only; do not write qa/status.json")
     p_qa.set_defaults(func=cmd_qa)
+
+    p_rv = sub.add_parser("review", help="human and independent review: record a verdict, write REVIEW.md, show state")
+    p_rv.add_argument("action", choices=["status", "sheet", "record"])
+    p_rv.add_argument("chapters", nargs="*", help="chapter ids (default: every chapter with a folder)")
+    p_rv.add_argument("--kind", choices=["human", "independent"])
+    p_rv.add_argument("--by", help="reviewer role: owner, learner, maintainer, external-expert, peer")
+    p_rv.add_argument("--verdict", choices=["approved", "changes-requested"])
+    p_rv.add_argument("--scope", help="what was reviewed, e.g. sections 1-5")
+    p_rv.add_argument("--notes")
+    p_rv.add_argument("--check", action="store_true", help="with sheet: fail if a REVIEW.md is out of date")
+    p_rv.set_defaults(func=cmd_review)
 
     p_srv = sub.add_parser("serve", help="start the local web reader on 127.0.0.1")
     p_srv.add_argument("--port", type=int, default=8765)

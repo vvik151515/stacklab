@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import socket
 import subprocess
 from pathlib import Path
 
@@ -130,3 +131,40 @@ def test_lab_create_refuses_an_existing_name_and_a_bad_start(origin: Path, cfg: 
     with pytest.raises(copies.CopyError):
         copies.create_lab(cfg, origin, "b", at="nincs-ilyen")
     assert not (copies.labs_dir(cfg, origin) / "b").exists()
+
+
+def test_a_new_release_is_pending_only_for_an_older_stable_copy(origin: Path, cfg: Config) -> None:
+    assert copies.pending_release(cfg, origin) is None  # nothing installed yet
+    copies.update_stable(cfg, origin, build=False)
+    assert copies.pending_release(cfg, origin) is None
+    _git(origin, "tag", "-a", "v0.4.0", "-m", "0.4.0")
+    assert copies.pending_release(cfg, origin) == "v0.4.0"
+
+
+def test_a_failed_update_leaves_the_previous_release(
+    origin: Path, cfg: Config, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = Path(copies.update_stable(cfg, origin, build=False)["path"])
+    _git(origin, "tag", "-a", "v0.4.0", "-m", "0.4.0")
+    built: list[str] = []
+
+    def install(where: Path) -> None:
+        built.append((where / "VERSION").read_text(encoding="utf-8"))
+        if len(built) == 1:
+            raise copies.CopyError("no network")
+
+    monkeypatch.setattr(copies, "_install", install)
+    with pytest.raises(copies.CopyError, match="no network"):
+        copies.update_stable(cfg, origin)
+    assert built == ["0.4.0.dev0", "0.3.1"]  # tried, then the old one was put back
+    assert (repo / "VERSION").read_text(encoding="utf-8") == "0.3.1"
+    assert copies.pending_release(cfg, origin) == "v0.4.0"  # the next start tries again
+
+
+def test_is_running_sees_a_listening_port() -> None:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+        assert not copies.is_running(port)
+        s.listen()
+        assert copies.is_running(port)

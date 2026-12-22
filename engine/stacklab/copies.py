@@ -27,12 +27,14 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import socket
 import subprocess
 from pathlib import Path
 from typing import Any
 
 from stacklab.config import Config
 
+PORT = 8765  # where the learning app listens
 MIN_STABLE = (0, 3, 0)  # the first release that ships the stable channel
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 TAG = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
@@ -142,8 +144,30 @@ def update_stable(cfg: Config, root: Path, build: bool = True) -> dict[str, Any]
     _git("-c", "advice.detachedHead=false", "checkout", "--quiet", tag, cwd=repo)
     _write_config(base / "config.local.toml", cfg, userdata(cfg, root))
     if build:
-        _install(repo)
+        try:
+            _install(repo)
+        except CopyError:
+            if before and before != tag:  # leave a copy that still starts
+                _git("-c", "advice.detachedHead=false", "checkout", "--quiet", before, cwd=repo)
+                _install(repo)
+            raise
     return {"tag": tag, "before": before, "path": str(repo)}
+
+
+def is_running(port: int = PORT) -> bool:
+    """Whether something answers on the learning app's port."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.5)
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+
+def pending_release(cfg: Config, root: Path) -> str | None:
+    """The newest release, if a stable copy is installed and older than that."""
+    st = stable_status(cfg, root)
+    installed, newest = st["installed"], st["newest"]
+    if not installed or not newest or not TAG.match(installed):
+        return None
+    return str(newest) if _version(newest) > _version(installed) else None
 
 
 def _install(repo: Path) -> None:

@@ -111,7 +111,7 @@ function Situation({ view, onChange }: { view: SituationView; onChange: (v: Situ
         {view.example.stdin !== null && view.example.stdin !== undefined && <div><div className="small muted">Ha a bemenet ez:</div><pre>{view.example.stdin || "(üres sor)"}</pre></div>}
         <div><div className="small muted">{view.example.stdin != null ? "a program ezt írja ki:" : "A program kimenete ezekkel az adatokkal:"}</div><pre>{view.example.output}</pre></div>
       </div>
-      <p className="small muted">A kiírt soroknak pontosan így kell kinézniük. Az <code>input()</code> kérdései nem számítanak a kimenetbe, azokat szabadon fogalmazhatod.</p>
+      <p className="small muted">A kiírt soroknak pontosan így kell kinézniük.{view.example.stdin != null && <> Az <code>input()</code> kérdései nem számítanak a kimenetbe, azokat szabadon fogalmazhatod.</>}</p>
       <div className="cell">
         <Editor value={code} onChange={setCode} onRun={check} label="A megoldásod" minLines={8} />
         {usesInput(code) && <StdinBox value={stdin} onChange={setStdin} />}

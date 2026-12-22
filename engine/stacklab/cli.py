@@ -200,6 +200,8 @@ def cmd_stable(args: argparse.Namespace) -> int:
     cfg = load_config(root)
     try:
         if args.action == "update":
+            if copies.is_running() and copies.pending_release(cfg, root):
+                raise copies.CopyError("the learning app is running; close its window first")
             r = copies.update_stable(cfg, root, build=not args.no_build)
             moved = f"{r['before']} -> {r['tag']}" if r["before"] and r["before"] != r["tag"] else r["tag"]
             print(f"stable: {moved} in {r['path']}")
@@ -220,7 +222,23 @@ def cmd_learn(args: argparse.Namespace) -> int:
     from stacklab import copies
 
     root = _repo_root()
-    cmd, cwd, what = copies.learn_command(load_config(root), root)
+    cfg = load_config(root)
+    newer = copies.pending_release(cfg, root)
+    if copies.is_running():
+        import webbrowser
+
+        print("StackLab: már fut egy másik ablakban, megnyitom a böngészőben.")
+        if newer:
+            print(f"StackLab: új kiadás is van ({newer}). Zárd be azt az ablakot, és indítsd újra a programot.")
+        webbrowser.open(f"http://127.0.0.1:{copies.PORT}/")
+        return 0
+    if newer:
+        print(f"StackLab: új kiadás érkezett ({newer}). Frissítek, ez egy-két percig tarthat.")
+        try:
+            copies.update_stable(cfg, root)
+        except copies.CopyError as exc:
+            print(f"StackLab: a frissítés most nem sikerült, a korábbi változat indul.\n{exc}")
+    cmd, cwd, what = copies.learn_command(cfg, root)
     print(f"StackLab: starting from the {what}")
     return subprocess.run(cmd, cwd=cwd, check=False).returncode
 

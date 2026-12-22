@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
+v0.2 Vertical slice I: the local reader and lab, the verification pipeline,
+the learning path with chapter standard 2, review records, and the first
+verified chapters (P1, P2 and the private case-study chapter).
+
 ### Added
 - Review records (ADR 0013). `tanoda review record` stores a human or independent verdict against the content hash, and the registry's `human_review` and `independent_review` come from these records. `tanoda review sheet` writes each chapter's `REVIEW.md`: what the machine verified, claim by claim, and what a reviewer has to read, including every sentence the chapter marks as an inference or a simplification. The gate fails when a sheet is out of date.
 - Chapter P2, "Types, text, input and conversion": conversion, `input()`, indexing and slicing, string methods, f-strings. The monitor program asks for its data and prints an aligned report. Verified by `tanoda qa run` (13 examples).
@@ -17,7 +23,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - ADR 0011: comprehension measurement from v0.3, and adaptive learning with classical algorithms (M15). It also covers an offline reference shelf, faded worked examples and item analysis.
 - New packs: computing foundations (F1–F7), web frontend (W1–W4), security and reliability (S1–S5) and capstone projects (X1–X5). The registry now has 99 chapters.
 - Local privacy rules can be scoped to the current tree.
-
 - `tanoda qa run <chapter>`: the first part of the verification pipeline (M11). It runs examples in isolation, compares them with `output` blocks, confirms claim evidence and the chapter standard, and writes `qa/status.json` and `qa/runs.json`.
 - Content format: `output for=` blocks and `expect=error` examples.
 - `tanoda serve`: a local web app (FastAPI on 127.0.0.1, React reader). It has editable, runnable examples, a step-by-step tracer, three interactive figures (sampling, BPE tokenizer, JSON string scan), exercises checked against reference and known-wrong solutions, quizzes with per-option explanations, a request player, a three-pane workspace and Word export from the same AST. Learner data stays in a local SQLite file outside the repository.
@@ -25,6 +30,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - The local gate type-checks the web app when its dependencies are installed.
 
 ### Fixed
+- The chapter content hash ignores line endings, so a fresh clone on Windows no longer shows every verified chapter as stale.
 - The web page is read from disk on every request, so a rebuild no longer breaks a running server.
 - The sampling figure no longer sends `top_k: null`; the API treats null as "no filter".
 - Exercise checks are requested by exercise id, as the API expects, from both the reader and the workspace.

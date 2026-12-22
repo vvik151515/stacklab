@@ -1,0 +1,5 @@
+folder.write(".gitignore", "*.log\njelszo.txt")
+folder.commit("Kihagyja a naplót és a jelszót", ".gitignore")
+folder.commit("Javítja az árat, bővíti a leírást")
+folder.write("etlap.py", folder.read("etlap.py") + "# étlap")
+folder.commit("Megjegyzés a végén")

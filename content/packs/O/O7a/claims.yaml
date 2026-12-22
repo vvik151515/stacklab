@@ -1,0 +1,74 @@
+claims:
+- id: c-nev
+  text: Every Git commit carries the configured name and e-mail address, immutably.
+  evidence:
+  - type: external-doc
+    source: Pro Git, First-Time Git Setup
+    url: https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup
+    excerpt: every Git commit uses this information, and it’s immutably baked into the commits you start creating
+    excerpt_sha256: ebab953151009f19217c6b2ade1b9c0d053475aa86a4cec4f41912e949302e06
+    checked: '2026-12-22'
+  - type: run
+    example: t6
+- id: c-pillanatkep
+  text: Git thinks of its data as a series of snapshots.
+  evidence:
+  - type: external-doc
+    source: Pro Git, What is Git?
+    url: https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F
+    excerpt: Git thinks of its data more like a series of snapshots of a miniature filesystem.
+    excerpt_sha256: 98f828aa2bb5c8454e6043b13ccc7257d4ee9069b302622ad48612a171d9bdb4
+    checked: '2026-12-22'
+- id: c-add
+  text: Git stages a file as it is when git add runs.
+  evidence:
+  - type: external-doc
+    source: Pro Git, Recording Changes to the Repository
+    url: https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository
+    excerpt: Git stages a file exactly as it is when you run the git add command.
+    excerpt_sha256: 84290dc57519bd5c179fd587d44874f1ff8ebbfd7025ad69003c88b6808ec3ed
+    checked: '2026-12-22'
+  - type: run
+    example: ex1
+- id: c-azonosito
+  text: Everything in Git is identified by a 40-character checksum of its contents.
+  evidence:
+  - type: external-doc
+    source: Pro Git, What is Git?
+    url: https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F
+    excerpt: This is a 40-character string composed of hexadecimal characters (0–9 and a–f) and calculated based on the contents of a file or directory structure in Git.
+    excerpt_sha256: 7ce4d0b2e2c1b1c59b09e336fe9f50fe1b83d14b4dce16965160551c4e23cfe3
+    checked: '2026-12-22'
+  - type: run
+    example: t6
+- id: c-gitignore
+  text: gitignore does not affect files already tracked.
+  evidence:
+  - type: external-doc
+    source: Git, gitignore documentation
+    url: https://git-scm.com/docs/gitignore
+    excerpt: Files already tracked by Git are not affected
+    excerpt_sha256: 23931c76c22cf4fedaf7cfc0e820e3f0e1585c1e5822ab4acb65a463654b4331
+    checked: '2026-12-22'
+  - type: run
+    example: t7
+- id: c-restore
+  text: git restore <file> discards local changes.
+  evidence:
+  - type: external-doc
+    source: Pro Git, Undoing Things
+    url: https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things
+    excerpt: Any local changes you made to that file are gone
+    excerpt_sha256: 10bc5b3573ed8444e412bd300b1ee379b67598c90f75bb4240a3b48a761f769b
+    checked: '2026-12-22'
+  - type: run
+    example: t8
+- id: c-commitolt
+  text: Anything committed can almost always be recovered.
+  evidence:
+  - type: external-doc
+    source: Pro Git, Undoing Things
+    url: https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things
+    excerpt: anything that is committed in Git can almost always be recovered.
+    excerpt_sha256: cdeee7de98f71995b167b6f61d7af484e8cfaa78ef5b05737b1f601df10746d8
+    checked: '2026-12-22'

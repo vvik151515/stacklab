@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 305" width="760" height="305" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="760" height="305" fill="#FBFBF9"/>
+  <rect x="20" y="90" width="180" height="110" rx="6" fill="#9A6B00" fill-opacity="0.1" stroke="#9A6B00" stroke-width="1.4"/>
+  <text x="110" y="135" text-anchor="middle" fill="#1E242B" font-size="17" font-weight="700" xml:space="preserve">Munkamappa</text>
+  <text x="110" y="162" text-anchor="middle" fill="#5B6670" font-size="14" xml:space="preserve">amit szerkesztesz</text>
+  <rect x="290" y="90" width="180" height="110" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="380" y="135" text-anchor="middle" fill="#1E242B" font-size="17" font-weight="700" xml:space="preserve">Előkészítő terület</text>
+  <text x="380" y="162" text-anchor="middle" fill="#5B6670" font-size="14" xml:space="preserve">a következő commit</text>
+  <rect x="560" y="90" width="180" height="110" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="650" y="135" text-anchor="middle" fill="#1E242B" font-size="17" font-weight="700" xml:space="preserve">Commitok</text>
+  <text x="650" y="162" text-anchor="middle" fill="#5B6670" font-size="14" xml:space="preserve">az előzmények</text>
+  <path d="M110 90V55H380" fill="none" stroke="#0B5A73" stroke-width="2.2"/>
+  <path d="M380 55V88" fill="none" stroke="#0B5A73" stroke-width="2.2"/>
+  <path d="M374 79l6 9l6 -9" fill="none" stroke="#0B5A73" stroke-width="2.2"/>
+  <text x="245" y="44" text-anchor="middle" fill="#0B5A73" font-size="15" font-weight="600" font-family="Consolas, monospace" xml:space="preserve">git add</text>
+  <path d="M400 90V55H650V88" fill="none" stroke="#0B5A73" stroke-width="2.2"/>
+  <path d="M644 79l6 9l6 -9" fill="none" stroke="#0B5A73" stroke-width="2.2"/>
+  <text x="525" y="44" text-anchor="middle" fill="#0B5A73" font-size="15" font-weight="600" font-family="Consolas, monospace" xml:space="preserve">git commit</text>
+  <path d="M650 200V240H400V203" fill="none" stroke="#0B5A73" stroke-width="2.2"/>
+  <path d="M394 212l6 -9l6 9" fill="none" stroke="#0B5A73" stroke-width="2.2"/>
+  <text x="525" y="263" text-anchor="middle" fill="#0B5A73" font-size="15" font-weight="600" font-family="Consolas, monospace" xml:space="preserve">git restore --staged</text>
+  <path d="M380 200V240H110V203" fill="none" stroke="#9A6B00" stroke-width="2.2" stroke-dasharray="6 4"/>
+  <path d="M104 212l6 -9l6 9" fill="none" stroke="#9A6B00" stroke-width="2.2"/>
+  <text x="245" y="263" text-anchor="middle" fill="#9A6B00" font-size="15" font-weight="600" font-family="Consolas, monospace" xml:space="preserve">git restore</text>
+  <text x="245" y="287" text-anchor="middle" fill="#9A6B00" font-size="14" xml:space="preserve">felülírja, ami csak itt volt</text>
+</svg>

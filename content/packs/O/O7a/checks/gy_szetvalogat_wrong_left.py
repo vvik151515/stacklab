@@ -1,0 +1,6 @@
+folder.write(".gitignore", "*.log\njelszo.txt")
+folder.commit("Kihagyja a naplót és a jelszót", ".gitignore")
+folder.commit("Javítja a gulyás árát", "etlap.py")
+folder.write("README.md", "# Étlap\n\nÚj étel: később.")
+folder.commit("Leírja, hogyan kell új ételt felvenni", "README.md")
+folder.write("README.md", "# Étlap")

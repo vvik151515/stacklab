@@ -1,0 +1,49 @@
+terms:
+  verziókezelés:
+    hu: verziókezelés
+    en: "version control"
+    definition: "Módszer, amely egy projekt korábbi állapotait indoklással együtt megőrzi, és bármelyiket elővehetővé teszi."
+  repó:
+    hu: repó
+    en: "repository"
+    definition: "Mappa, amelyben a Git a projekt teljes előzményét tárolja, a rejtett .git almappában."
+  commit:
+    hu: commit
+    en: "commit"
+    definition: "Egy pillanatkép a követett fájlokról, szerzővel, idővel, üzenettel és az előző commit azonosítójával."
+  munkamappa:
+    hu: munkamappa
+    en: "working tree, working directory"
+    definition: "A projekt fájljai úgy, ahogy most a lemezen vannak, és ahogy szerkeszted őket."
+  előkészítő terület:
+    hu: előkészítő terület
+    en: "staging area, index"
+    definition: "A következő commit tartalma. A git add ide másolja a fájlok pillanatnyi állapotát."
+  különbség:
+    hu: különbség
+    en: "diff"
+    definition: "Két állapot eltérése soronként: a - kezdetű sor eltűnt, a + kezdetű bekerült."
+  commitüzenet:
+    hu: commitüzenet
+    en: "commit message"
+    definition: "Rövid mondat arról, mit változtat a commit, és ha nem nyilvánvaló, miért."
+  commitazonosító:
+    hu: commitazonosító
+    en: "commit hash"
+    definition: "A commit tartalmából számolt hexadecimális szám. Az első hét jegye általában elég a megnevezéséhez."
+  HEAD:
+    hu: HEAD
+    en: "HEAD"
+    definition: "Az a commit, amelyre a munkád épül, rendszerint a legutóbbi. A HEAD~1 az eggyel korábbi."
+  .gitignore:
+    hu: .gitignore
+    en: ".gitignore"
+    definition: "Szövegfájl mintákkal: a rájuk illő, még nem követett fájlokat a Git nem veszi észre."
+  visszaállítás:
+    hu: visszaállítás
+    en: "restore"
+    definition: "Fájl visszamásolása egy korábbi állapotból. A nem mentett módosítást felülírja."
+  visszavonó commit:
+    hu: visszavonó commit
+    en: "revert commit"
+    definition: "Új commit, amely egy korábbi commit változásainak a fordítottját rögzíti."

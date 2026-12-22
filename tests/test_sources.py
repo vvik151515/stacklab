@@ -73,6 +73,26 @@ def test_the_record_counts_only_the_excerpts_it_compared(tmp_path: Path) -> None
     assert (changed["found"], changed["not_compared"]) == (0, 1)
 
 
+def test_an_unreachable_page_does_not_erase_an_earlier_confirmation(tmp_path: Path) -> None:
+    claims = _claims("not included")
+    first = {
+        "https://example.org/guide": sources.Fetched(PAGE),
+        "https://example.org/down": sources.Fetched("<p>gone</p>"),
+    }
+    rows = sources.check(sources.cited(claims), first.__getitem__)
+    sources.write(tmp_path, rows, "2026-01-05")
+    down = sources.check(sources.cited(claims), lambda url: sources.Fetched(None, error="timed out"))
+    for day in ("2026-02-01", "2026-03-01"):
+        sources.write(tmp_path, down, day)
+        now = sources.recorded(tmp_path, claims)
+        assert (now["found"], now["problems"]) == (1, 1)  # c2 was never on the page
+        assert now["checked"] == "2026-01-05"  # the date of the oldest comparison that counts
+
+    changed = _claims("another excerpt")
+    sources.write(tmp_path, sources.check(sources.cited(changed), lambda url: sources.Fetched(None)), "2026-03-01")
+    assert sources.recorded(tmp_path, changed)["found"] == 0
+
+
 def test_only_https_is_read_and_the_request_names_nobody() -> None:
     assert sources.fetch("file:///etc/passwd").text is None
     assert "stacklab" not in sources.AGENT.lower()

@@ -224,22 +224,41 @@ def check(quotes: list[dict[str, Any]], get: Callable[[str], Fetched] = fetch) -
     return out
 
 
-def write(chapter_dir: Path, rows: list[dict[str, Any]]) -> None:
+def write(chapter_dir: Path, rows: list[dict[str, Any]], today: str | None = None) -> None:
+    """Record the outcomes. A page that did not answer keeps its earlier confirmation, with the date of that one."""
     path = chapter_dir / "qa" / FILE
     path.parent.mkdir(exist_ok=True)
-    data = {"checked": datetime.now(UTC).strftime("%Y-%m-%d"), "sources": rows}
+    before = _read(path)
+    earlier = {
+        (r["url"], r["excerpt_sha256"]): {**r, "confirmed": r.get("confirmed", before["checked"])}
+        for r in before["sources"]
+        if r["outcome"] in GOOD
+    }
+    kept = [earlier.get((r["url"], r["excerpt_sha256"]), r) if r["outcome"] == UNREACHABLE else r for r in rows]
+    data = {"checked": today or datetime.now(UTC).strftime("%Y-%m-%d"), "sources": kept}
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
+def _read(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        return {"checked": None, "sources": []}
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return data
+
+
 def recorded(chapter_dir: Path, claims: dict[str, Any]) -> dict[str, Any]:
-    """The last live check, counted for the excerpts as they are now: a changed excerpt has not been compared."""
-    path = chapter_dir / "qa" / FILE
+    """The last live check, counted for the excerpts as they are now: a changed excerpt has not been compared.
+
+    ``checked`` is the date of the oldest comparison that is still counted.
+    """
+    data = _read(chapter_dir / "qa" / FILE)
     quotes = cited(claims)
-    data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"checked": None, "sources": []}
     last = {(r["url"], r["excerpt_sha256"]): r["outcome"] for r in data["sources"]}
     outcomes = [last.get((q["url"], hashlib.sha256(q["excerpt"].encode("utf-8")).hexdigest())) for q in quotes]
     return {
-        "checked": data["checked"],
+        "checked": min([data["checked"], *(r["confirmed"] for r in data["sources"] if "confirmed" in r)])
+        if data["checked"]
+        else None,
         "total": len(quotes),
         "found": sum(1 for o in outcomes if o in GOOD),
         "problems": sum(1 for o in outcomes if o is not None and o not in GOOD),

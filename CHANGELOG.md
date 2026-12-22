@@ -5,13 +5,28 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-22
+
+How a computer stores what a program works with. Three chapters, a second
+program that grows across them, and proof that learning needs no network.
+Chapters P1–P7 and F1–F3 are complete; the feature level stays v0.3.
+
 ### Added
+- Chapter F1, "How a computer works": the instruction cycle on a small simulated processor, storage latency and caches, units and transfer times, processes and virtual memory, durability, and finding the bottleneck. Fifteen examples, three exercises, four new situations.
+- Chapter F2, "Number systems and data representation": binary and hexadecimal, overflow, two's complement, bitwise operations and masks, floating point, byte order. Sixteen examples (among them subnets, a wrapped traffic counter and money in cents), three exercises, five new situations.
+- Chapter F3, "Text encoding": code points, UTF-8 bit by bit, wrong decoding and how to undo it, normalization, invisible characters, limits given in bytes. Fifteen examples, three exercises (one is the learner's own UTF-8 encoder), five new situations.
+- The data inspector, a second growing program: sizes in chapter 8, numbers in chapter 9, text and raw bytes in chapter 10.
+- The third independent program closes the stage: a list of names from two sources, with broken accents and hidden duplicates.
+- Chapter QA runs the starting code of every exercise. It must end by itself and must not pass the checks already.
 - `docs/halozat.md` lists every use of the network: when, with whom and why, and what runs on GitHub, checked against the GitHub API.
 - A test plays a learning session with every external address blocked, and names the only modules that may open a connection.
 
 ### Changed
 - The pages carry a content security policy: the browser refuses any request that is not for the local server.
 - `StackLab.cmd` starts uv offline, and installing a release uses only the local caches. Either goes to the internet only when a package is missing.
+
+### Fixed
+- The first page after a start no longer waits for every new situation to run once: 0.6 s instead of 7.6 s with ten chapters.
 
 ## [0.3.2] - 2026-12-22
 

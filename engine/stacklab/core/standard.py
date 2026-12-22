@@ -127,6 +127,8 @@ def check(
         _taught_before(rep, nodes, chapter, reg, syl or syllabus.Syllabus({}))
         _concepts(rep, nodes, chapter, syl or syllabus.Syllabus({}))
         _ladder(rep, nodes)
+        if chapter.id not in WITHOUT_TRIES:
+            _tries(rep, nodes)
         _thread(rep, nodes, chapter, reg, chapter_dir)
     return rep
 
@@ -136,6 +138,10 @@ def check(
 CONCEPT_PARTS = ("Milyen problémát old meg?", "Hogyan működik?", "Mire használjuk?", "Mire figyelj?")
 WORKED_PARTS = ("A feladat", "Terv", "Megvalósítás", "Ellenőrzés")
 LADDER = ("guided", "independent", "transfer")
+TRY = "try"  # a short checked task between two explanations (ADR 0022)
+MAX_CONCEPTS_WITHOUT_TRY = 3
+# written before ADR 0022; how they change depends on how the first two chapters work for a learner
+WITHOUT_TRIES = ("P3", "P4", "P5", "P6", "P7", "F1", "F2", "F3", "U1")
 
 
 def _labels(node: Node) -> list[str]:
@@ -215,13 +221,14 @@ def _ladder(rep: StandardReport, nodes: list[Node]) -> None:
         for part in WORKED_PARTS:
             if part not in labels:
                 rep.need("ladder", f"worked {w.attrs['params'].get('id')}: missing the part **{part}**")
-    exercises = _directives(nodes, "exercise")
+    tasks = _directives(nodes, "exercise")
+    exercises = [e for e in tasks if e.attrs["params"].get("ladder") != TRY]
     first: dict[str, int] = {}
     for e in exercises:
         p = e.attrs["params"]
         rung = p.get("ladder")
         if rung not in LADDER:
-            rep.need("ladder", f"exercise {p.get('id')}: ladder must be one of {', '.join(LADDER)}")
+            rep.need("ladder", f"exercise {p.get('id')}: ladder must be one of {', '.join((TRY, *LADDER))}")
             continue
         first.setdefault(rung, order[id(e)])
         if rung == "guided" and not any(
@@ -235,10 +242,21 @@ def _ladder(rep: StandardReport, nodes: list[Node]) -> None:
     if present != sorted(present):
         rep.need("ladder", "exercises must go from guided to independent to transfer")
     examples = [order[id(n)] for n in nodes if n.type == "code" and n.attrs["params"].get("level")]
-    if exercises and examples and min(examples) > min(order[id(e)] for e in exercises):
+    if tasks and examples and min(examples) > min(order[id(e)] for e in tasks):
         rep.need("ladder", "the first exercise comes before any example: show it first")
     if worked and exercises and order[id(worked[0])] > min(order[id(e)] for e in exercises):
         rep.need("ladder", "the first exercise comes before the worked example")
+
+
+def _tries(rep: StandardReport, nodes: list[Node]) -> None:
+    """New concepts are used at once: no long run of explanations without a short task in between."""
+    run: list[str] = []
+    for n in nodes:
+        if n.type != "directive" or n.attrs["name"] not in ("concept", "exercise"):
+            continue
+        run = [*run, str(n.attrs["params"].get("id"))] if n.attrs["name"] == "concept" else []
+        if len(run) == MAX_CONCEPTS_WITHOUT_TRY + 1:
+            rep.need("ladder", f"{len(run)} concepts in a row without a ladder={TRY} task: {', '.join(run)}")
 
 
 def _thread(
@@ -421,8 +439,9 @@ def _hint_ladder(rep: StandardReport, nodes: list[Node]) -> None:
     for e in _directives(nodes, "exercise") + _directives(nodes, "project"):
         eid = e.attrs["params"].get("id", "")
         got = levels.get(eid, [])
-        if 0 < len(got) < MIN_HINTS:
-            rep.need("exercises", f"exercise {eid}: {len(got)} hint level(s); at least {MIN_HINTS} are required")
+        needed = 1 if e.attrs["params"].get("ladder") == TRY else MIN_HINTS
+        if 0 < len(got) < needed:
+            rep.need("exercises", f"exercise {eid}: {len(got)} hint level(s); at least {needed} are required")
         if got and got != list(range(1, len(got) + 1)):
             rep.need("exercises", f"exercise {eid}: hint levels must be 1, 2, ... in order (got {got})")
 

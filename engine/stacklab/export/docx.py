@@ -232,7 +232,9 @@ class Writer:
         label = LABELS.get(name, name)
         if name in ("exercise", "check", "exam", "practice", "project") and params.get("id"):
             label = f"{label} ({params['id']})"
-        rung = {"guided": "vezetett", "independent": "önálló", "transfer": "új helyzet"}.get(params.get("ladder", ""))
+        rung = {"try": "próba", "guided": "vezetett", "independent": "önálló", "transfer": "új helyzet"}.get(
+            params.get("ladder", "")
+        )
         if name == "exercise" and rung:
             label = f"{label}, {rung}"
         if name in ("solution", "hint", "explain") and params.get("for"):

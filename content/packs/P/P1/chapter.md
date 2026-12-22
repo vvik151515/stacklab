@@ -28,6 +28,8 @@ A fejezet menete:
 6. mit jelent egy hibaüzenet;
 7. a gyakorlat és a feladatok.
 
+A magyarázatok között rövid **próbák** vannak: néhány sornyi kód, amelyet kiegészítesz, átírsz vagy befejezel. Egy-két perc mindegyik, és nem számítanak bele a tudásszintedbe, nyugodtan hibázz bennük.
+
 ## Mi a program, és hogyan fut?
 
 A [[program]] utasítások sorozata, amelyet a számítógép sorban, fentről lefelé végrehajt. Egy [[utasítás]] egy elvégzendő lépés, például: „írd ki ezt a számot”. A Python programozási nyelv: a programot olyan szövegként írod meg, amelyet ember is el tud olvasni, és egy másik program, a Python [[értelmező]] (interpreter) olvassa be és hajtja végre, soronként.
@@ -72,6 +74,31 @@ A második és a harmadik sor különbsége a fejezet egyik legfontosabb gondola
 
 :::claim id=c-print-sep
 A `print` több értéket kap, és alapból egy szóközt tesz közéjük, a végére pedig egy sortörést.
+:::
+
+:::exercise id=pb-kiiras objective="o1" kind=program ladder=try check=pb_kiiras
+**Számítás vagy szöveg?** Az első sor jó, a második a jeleket írja ki az eredmény helyett. Javítsd úgy, hogy `135` jelenjen meg. Utána írj egy harmadik sort is, amely ezt írja ki: `Szabad: 135 GB`. A 135-öt itt is a gép számolja ki, ne te írd be.
+:::
+
+```python starter=pb-kiiras
+print("Szerver: web01")
+print("500 - 365")
+```
+
+```python solves=pb-kiiras
+print("Szerver: web01")
+print(500 - 365)
+print("Szabad:", 500 - 365, "GB")
+```
+
+:::hint for=pb-kiiras level=1
+Az idézőjel dönt: ami közte van, szöveg. A harmadik sorban három dolgot írsz ki egymás után, vesszővel elválasztva: egy szöveget, egy számítást és még egy szöveget.
+:::
+
+:::solution for=pb-kiiras
+A második sorból csak az idézőjel tűnik el: `print(500 - 365)`. A harmadik sor: `print("Szabad:", 500 - 365, "GB")`.
+
+A vesszők helyén a `print` magától tesz szóközt, ezért a szövegekbe nem kell. A `print("Szabad: 500 - 365 GB")` egyetlen szöveg volna, abban a gép nem számol.
 :::
 
 Ha a Pythont parancssorban paraméter nélkül indítod (`python`), egy `>>>` jellel kezdődő interaktív üzemmód jön be. Ott egy beírt számítás eredménye `print` nélkül is megjelenik, mert az interaktív mód kiírja minden sor értékét. Egy fájlban lévő programban ez nem történik meg: ott csak az jelenik meg, amit `print`-tel kiírsz. A StackLab kódblokkjai fájlként futnak, ezért mindenhol `print` áll.
@@ -129,6 +156,28 @@ Az egész számok hosszának nincs felső korlátja, csak a rendelkezésre áll�
 
 :::claim id=c-float-double
 A Python `float` típusa a gép kétszeres pontosságú (double precision) lebegőpontos száma, ezért a `0.1 + 0.2` értéke `0.30000000000000004`.
+:::
+
+:::exercise id=pb-tipus objective="o1 o2" kind=debug ladder=try check=pb_tipus
+**Két mentés együtt.** A két mentés mérete 120 és 30 GB, a program mégis `12030`-at ír ki. Futtasd le, találd ki, miért, és javítsd úgy, hogy `Összesen: 150 GB` legyen a kimenet.
+:::
+
+```python starter=pb-tipus
+print("Összesen:", "120" + "30", "GB")
+```
+
+```python solves=pb-tipus
+print("Összesen:", 120 + 30, "GB")
+```
+
+:::hint for=pb-tipus level=1
+Milyen típusú a `"120"`, és mit csinál a `+` két ilyen értékkel? Nézd meg újra a fenti példa 4. és 5. sorát.
+:::
+
+:::solution for=pb-tipus
+Az idézőjel miatt mindkét méret szöveg, a szövegeket pedig a `+` egymás után illeszti. Idézőjel nélkül számok, és a `120 + 30` értéke `150`.
+
+A program nem állt le hibával, mégis rossz volt az eredmény. Ezért kérdezd meg minden kimenetnél: lehet ez igaz? Két ekkora mentés összege nem lehet tizenkétezer gigabájt.
 :::
 
 ## Számolás: operátorok és műveleti sorrend
@@ -210,6 +259,30 @@ Két egész szám osztása (`/`) tört számot ad, az egészosztásuk (`//`) eg�
 
 :::claim id=c-floordiv-identity
 Az egészosztás és a maradék kapcsolata: `x == (x//y)*y + (x%y)`.
+:::
+
+:::exercise id=pb-maradek objective="o2 o4" kind=program ladder=try check=pb_maradek
+**Fájlok szalagokra.** Egy mentőszalagra 12 fájl fér, és 100 fájlt kell kiírni. Egészítsd ki a két sort úgy, hogy az első a teljesen megtelt szalagok számát, a második a kimaradó fájlok számát írja ki. Mielőtt futtatod, számold ki fejben, mit vársz.
+:::
+
+```python starter=pb-maradek
+print("Teli szalag:", 100)
+print("Kimaradó fájl:", 100)
+```
+
+```python solves=pb-maradek
+print("Teli szalag:", 100 // 12)
+print("Kimaradó fájl:", 100 % 12)
+```
+
+:::hint for=pb-maradek level=1
+Hányszor van meg a 12 a 100-ban, és mennyi marad ki? Az elsőre az egyik, a másodikra a másik új műveleti jel válaszol.
+:::
+
+:::solution for=pb-maradek
+`100 // 12` az `8`, `100 % 12` az `4`. Ellenőrzés: 8 · 12 + 4 = 100.
+
+A sima osztás (`100 / 12`) 8,33-at adna. Ebből nem látszik azonnal, hogy négy fájl marad ki.
 :::
 
 ## Változók: nevet adunk az értékeknek
@@ -302,6 +375,40 @@ A változó címke. Az újabb értékadás a címkét egy új értékre teszi á
 
 :::claim id=c-augassign
 A kiterjesztett értékadás (például `+=`) egy kétoperandusú műveletet és egy értékadást végez el egyetlen utasításban.
+:::
+
+:::exercise id=pb-ujra objective="o3" kind=program ladder=try check=pb_ujra
+**Mentés előtt és után.** A program kiírja, mennyi hely szabad. Ezután egy mentés 30 GB-ot ír a lemezre. Folytasd a programot két-három sorral úgy, hogy az új szabad helyet is kiírja, `Utána: 50 GB` alakban. Az ellenőrzés más lemezmérettel is kipróbálja, ezért a változókkal számolj.
+:::
+
+```python starter=pb-ujra
+meret_gb = 200
+foglalt_gb = 120
+szabad_gb = meret_gb - foglalt_gb
+print("Előtte:", szabad_gb, "GB")
+
+# A mentés 30 GB-ot ír a lemezre. Innen folytasd:
+```
+
+```python solves=pb-ujra
+meret_gb = 200
+foglalt_gb = 120
+szabad_gb = meret_gb - foglalt_gb
+print("Előtte:", szabad_gb, "GB")
+
+foglalt_gb += 30
+szabad_gb = meret_gb - foglalt_gb
+print("Utána:", szabad_gb, "GB")
+```
+
+:::hint for=pb-ujra level=1
+Három lépés: nő a foglalt hely, újra kiszámolod a szabad helyet, és kiírod. Ha a középső kimarad, a `szabad_gb` a régi értéket tartja.
+:::
+
+:::solution for=pb-ujra
+`foglalt_gb += 30`, utána `szabad_gb = meret_gb - foglalt_gb`, végül `print("Utána:", szabad_gb, "GB")`.
+
+A `szabad_gb -= 30` is jó eredményt ad, csak akkor a `foglalt_gb` marad a régi. Ha a program később azt is használja, a kettő nem illik össze.
 :::
 
 A programba magyarázó szöveget is írhatsz: a `#` jeltől a sor végéig tartó rész [[megjegyzés]], a Python nem hajtja végre. Arra való, hogy a kód olvasója megértse, **miért** úgy működik a program, ahogy: `szabad_mb = 18500  # a df kimenetéből, 2026-12-22`.
@@ -434,6 +541,34 @@ ZeroDivisionError: division by zero
 :::
 
 A hibaüzenet olvasásának menete: (1) az utolsó sorból megtudod, **mi** a baj; (2) a sorszámból megtudod, **hol**; (3) ott megnézed, milyen értékek szerepelnek a sorban, és melyik nem az, amire számítottál. Ha nem egyértelmű, egy `print` a hibás sor elé kiírja a gyanús változót.
+
+:::exercise id=pb-hiba objective="o5" kind=debug ladder=try check=pb_hiba
+**Olvasd el, mit mond.** Ez a program hibával leáll. Futtasd le, keresd meg az üzenetben a sor számát és az utolsó sort, és csak azt javítsd, amit az üzenet mond. Futtasd újra: a Python mindig csak az első hibánál áll meg, ezért lehet, hogy jön még egy. A végén `Szabad: 135 GB` legyen a kimenet.
+:::
+
+```python starter=pb-hiba
+meret_gb = 500
+foglalt_gb = 365
+szabad_gb = meret_gb - foglat_gb
+print("Szabad:", szabad_GB, "GB")
+```
+
+```python solves=pb-hiba
+meret_gb = 500
+foglalt_gb = 365
+szabad_gb = meret_gb - foglalt_gb
+print("Szabad:", szabad_gb, "GB")
+```
+
+:::hint for=pb-hiba level=1
+A `NameError` azt jelenti, hogy ezt a nevet a Python nem ismeri. Hasonlítsd össze betűről betűre azzal a sorral, ahol a változó értéket kapott.
+:::
+
+:::solution for=pb-hiba
+Az első üzenet a 3. sorra mutat: `foglat_gb`, kimaradt egy `l`. Javítás után a 4. sor következik: a `szabad_GB` nagybetűs, a változó neve viszont `szabad_gb`.
+
+A második hiba végig ott volt, de a program addig nem jutott el. Ezért javíts egyszerre egy hibát, és futtass újra.
+:::
 
 ## A gyakorlatban
 

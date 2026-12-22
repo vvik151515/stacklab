@@ -14,6 +14,7 @@ import { StdinBox, usesInput } from "./Stdin";
 const KIND: Record<string, string> = { program: "program", fix: "javítás", read: "kódolvasás", design: "tervezés", debug: "hibakeresés", predict: "jóslás", parsons: "sorrendbe rakás" };
 /** The practice ladder (ADR 0012): guided, then independent, then a problem the chapter has not shown. */
 const LADDER: Record<string, { label: string; tip: string }> = {
+  try: { label: "Próba", tip: "Néhány sor arról, amit most olvastál; nem számít bele a tudásszintbe" },
   guided: { label: "Vezetett", tip: "Lépésről lépésre, a példák mintájára" },
   independent: { label: "Önálló", tip: "Egyedül oldod meg, a segítségek kérhetők" },
   transfer: { label: "Új helyzet", tip: "Olyan probléma, amelyet a fejezet nem mutatott meg" },
@@ -104,9 +105,9 @@ export function Exercise({ n }: { n: AstNode }) {
 
   const attempts = progress?.attempts ?? 0;
   const status = progress?.solved ? "Megoldva" : attempts ? `${attempts} próbálkozás` : "";
-  const title = name === "exam" ? "Vizsgafeladat" : name === "project" ? "Projekt" : "Feladat";
+  const title = name === "exam" ? "Vizsgafeladat" : name === "project" ? "Projekt" : p.ladder === "try" ? "Próbáld ki" : "Feladat";
   return (
-    <section className="task" id={`feladat-${id}`} aria-label={`${title} ${id}`}>
+    <section className={p.ladder === "try" ? "task try" : "task"} id={`feladat-${id}`} aria-label={`${title} ${id}`}>
       {thread && <span id={`projekt-${thread.id}`} />}
       <div className="task-head">
         <h4>

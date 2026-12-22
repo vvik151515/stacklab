@@ -80,7 +80,7 @@
 .results .mark { font-weight: 700; }
 .results .pass .mark { color: var(--green); }
 .results .fail .mark { color: var(--red); }
-.results .msg { color: var(--graphite); }
+.results .msg { color: var(--graphite); white-space: pre-wrap; overflow-wrap: anywhere; } /* alignment is part of the answer */
 .hints { padding: 0 1.1rem 0.6rem; font-family: var(--font-ui); font-size: 0.86rem; }
 .hint { margin: 0.5rem 0; padding: 0.55rem 0.8rem; border-left: 3px solid var(--petrol); background: var(--petrol-soft); border-radius: 0 var(--radius-s) var(--radius-s) 0; font-family: var(--font-read); font-size: 0.95rem; }
 .hint .hint-level { font-family: var(--font-ui); font-size: 0.72rem; color: var(--petrol); font-weight: 700; display: block; }
@@ -145,6 +145,7 @@
 .worked .part::before { content: counter(step); position: absolute; left: 1.1rem; top: 0.75rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1.5px solid var(--petrol); color: var(--petrol); font: 700 0.78rem/1.35rem var(--font-ui); text-align: center; background: var(--ground); }
 .worked .part:not(:last-child)::after { content: ""; position: absolute; left: 1.83rem; top: 2.35rem; bottom: -0.65rem; border-left: 1.5px solid var(--rule-strong); }
 .rung { font-family: var(--font-ui); font-size: 0.75rem; font-weight: 700; padding: 0.12rem 0.5rem; border-radius: 999px; border: 1px solid currentColor; }
+.rung-try { color: var(--graphite); }
 .rung-guided { color: var(--green); }
 .rung-independent { color: var(--petrol); }
 .rung-transfer { color: var(--violet); }

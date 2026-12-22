@@ -14,7 +14,9 @@ events, so each number shown to the learner can be recomputed and explained.
 - an exercise or exam with an automatic check: one observation, made when the
   outcome is settled. It is correct if the check passed before the solution
   was revealed. It is wrong if the solution was revealed first, or if the
-  check failed and never passed. Tasks without a check are not measured.
+  check failed and never passed. Tasks without a check are not measured, and
+  neither are the short tries (``ladder=try``): their explanation is right
+  above them, so they are for learning (ADR 0022).
 
 The post-test repeats questions whose explanation the learner has already
 read. It is compared with the pre-test, and does not enter the estimates
@@ -63,7 +65,7 @@ class Item:
     options: tuple[bool, ...] = ()  # check questions: which options are right
     section: str | None = None
     target: str | None = None  # predictions: the example they belong to
-    checked: bool = False  # exercises and exams: an automatic check decides the outcome
+    checked: bool = False  # exercises and exams: an automatic check decides the outcome; never a short try
 
     @property
     def guess(self) -> float:
@@ -125,7 +127,7 @@ def items(body: dict[str, Any]) -> list[Item]:
                         options=_options(n) if name == "check" else (),
                         section=section[0],
                         target=p.get("for"),
-                        checked=bool(p.get("check")),
+                        checked=bool(p.get("check")) and p.get("ladder") != "try",
                     )
                 )
                 return

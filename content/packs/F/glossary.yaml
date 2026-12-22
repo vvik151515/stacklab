@@ -119,3 +119,55 @@ terms:
     hu: bájtsorrend
     en: "byte order, endianness"
     definition: "Megállapodás arról, hogy egy több bájtos szám melyik vége kerül előre: a nagyobb vagy a kisebb helyi értékű."
+  karakter:
+    hu: karakter
+    en: "character"
+    definition: "Egy írásjel: betű, számjegy, írásjel, szóköz vagy vezérlőjel."
+  kódpont:
+    hu: kódpont
+    en: "code point"
+    definition: "A karakter sorszáma a Unicode táblázatában. Tizenhatosban, U+ előtaggal írjuk, például U+0151."
+  ASCII:
+    hu: ASCII
+    en: "ASCII"
+    definition: "128 karaktert tartalmazó, hétbites táblázat: angol betűk, számjegyek, írásjelek és vezérlőjelek."
+  Unicode:
+    hu: Unicode
+    en: "Unicode"
+    definition: "A világ írásjeleinek közös táblázata, amely minden karakterhez egy számot rendel."
+  kódolás:
+    hu: kódolás
+    en: "encoding"
+    definition: "Szabály, amely karakterekből bájtokat készít, és bájtokból visszaadja a karaktereket."
+  UTF-8:
+    hu: UTF-8
+    en: "UTF-8"
+    definition: "A Unicode legelterjedtebb kódolása. Karakterenként 1–4 bájt; az ASCII-karakterek egy bájton maradnak."
+  kódlap:
+    hu: kódlap
+    en: "code page"
+    definition: "Régi, egybájtos kódolás legfeljebb 256 karakterrel, például a közép-európai cp1250."
+  karakterkrikszkraksz:
+    hu: karakterkrikszkraksz
+    en: "mojibake"
+    definition: "Értelmetlen jelek, amelyek akkor keletkeznek, amikor a bájtokat más kódolással olvassák, mint amellyel írták."
+  helyettesítő karakter:
+    hu: helyettesítő karakter
+    en: "replacement character"
+    definition: "Az U+FFFD jel (�), amely egy értelmezhetetlen bájt helyén áll. Az eredeti bájtot nem őrzi meg."
+  normalizálás:
+    hu: normalizálás
+    en: "normalization"
+    definition: "A szöveg egységes alakra hozása, hogy az azonos írásjeleket mindig ugyanazok a kódpontok jelöljék."
+  kombináló jel:
+    hu: kombináló jel
+    en: "combining character"
+    definition: "Karakter, amely az előtte álló betűhöz tapad, például a külön kódponttal leírt ékezet."
+  láthatatlan karakter:
+    hu: láthatatlan karakter
+    en: "invisible character"
+    definition: "Karakter, amely nem vagy csak üres helyként látszik, például a nulla szélességű vagy a nem törhető szóköz."
+  BOM:
+    hu: BOM
+    en: "byte order mark"
+    definition: "Az U+FEFF karakter a fájl elején. UTF-16-nál a bájtsorrendet, UTF-8-nál a kódolást jelzi."

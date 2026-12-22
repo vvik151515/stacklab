@@ -1,0 +1,107 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    {
+      "claim": "c-ord",
+      "url": "https://docs.python.org/3.12/library/functions.html",
+      "excerpt_sha256": "f612066ea4ff4da2f8a5809c1ecf771b0b44901745ef66175d27534b1107884b",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-ord",
+      "url": "https://docs.python.org/3.12/library/functions.html",
+      "excerpt_sha256": "c9eb98838849e81e310cb43ff9af643d28e964230daf445efc72beb60f03fbee",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-ascii",
+      "url": "https://www.rfc-editor.org/rfc/rfc20.txt",
+      "excerpt_sha256": "95cbdeb1c18e7abf8cd7696fd7c802457304f592fce36554b8df52b4b56fa335",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-str",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html",
+      "excerpt_sha256": "552ed826f5a071974ab46ab5884bbd45d38ffbcc7da5cfd4e4a6c4bc2b820b47",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-utf8",
+      "url": "https://www.rfc-editor.org/rfc/rfc3629.txt",
+      "excerpt_sha256": "b4d043883b0ae1a9998aa930f95cb2b3df8fea2ca200d2b435ef32b89b8cffe6",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-utf8",
+      "url": "https://www.rfc-editor.org/rfc/rfc3629.txt",
+      "excerpt_sha256": "d541cf2c765459e65036633bf3154d2919feb1ee169fa361918145c720cf5ea2",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-bytes",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html",
+      "excerpt_sha256": "b89dc81175ae3dbda5cb877417d17d23f5d386ea1154d04617f308e70e22300b",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-json",
+      "url": "https://www.rfc-editor.org/rfc/rfc8259.txt",
+      "excerpt_sha256": "7eea85cb188273fb1f31152c6f2b02bf09f815cd91b8c0700a52883bc9152c27",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-replace",
+      "url": "https://docs.python.org/3.12/library/codecs.html",
+      "excerpt_sha256": "22a3e751f3d78d18614cf212dfc4358c3221ab14a6cf94d256d5dd221e0250f8",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-ignore",
+      "url": "https://docs.python.org/3.12/library/codecs.html",
+      "excerpt_sha256": "7a291e4f5669d590017295d27d8abc229bc6291e8ee99b26407fce853d5df9c5",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-bom",
+      "url": "https://docs.python.org/3.12/library/codecs.html",
+      "excerpt_sha256": "857b2bd034befb89e899ffb02ac66a357412980fdd8947b391bddf544938c3b9",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-bom",
+      "url": "https://docs.python.org/3.12/library/codecs.html",
+      "excerpt_sha256": "c93f1db93b3264b1f1eed84d82e2427d426517ea6b0aef8b34b682f6b17f5bb5",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-ervenytelen",
+      "url": "https://www.rfc-editor.org/rfc/rfc3629.txt",
+      "excerpt_sha256": "7c8634517383523931aeb716838fcc93e2900b509a84c0801c01c00172d35d0e",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-normalize",
+      "url": "https://docs.python.org/3.12/howto/unicode.html",
+      "excerpt_sha256": "b823738b971fd42b0bfb873d936ad584cd47d11cf9a7230be2a1ac0820224ee8",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-normalize",
+      "url": "https://docs.python.org/3.12/howto/unicode.html",
+      "excerpt_sha256": "0d85d4f9a2bebc51631a05a0cd931cedb06676cf413e73cb211b11f607b0da19",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-canonical",
+      "url": "https://www.unicode.org/reports/tr15/",
+      "excerpt_sha256": "8659970c3d1e49d4fc67378b02237c7ce564fdf008d629dcc3e9963627593f9f",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-excel",
+      "url": "https://support.microsoft.com/en-us/office/opening-csv-utf-8-files-correctly-in-excel-8a935af5-3416-4edd-ba7e-3dfd2bc4a032",
+      "excerpt_sha256": "2c4b91e39236a0a36cd7c4fe0c8a632070923bf77ef1fd53556e8f933708bf97",
+      "outcome": "in-section"
+    }
+  ]
+}

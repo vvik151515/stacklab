@@ -6,7 +6,7 @@ Engine feature level: **v0.3**. Chapters: **103**.
 
 Legend: · not_available · ○ planned · ◐ in_progress · ✗ failed · ↻ stale · ● done
 
-Totals (chapter × dimension): not_available 309, planned 1767, in_progress 10, done 180
+Totals (chapter × dimension): not_available 309, planned 1748, in_progress 11, done 198
 
 Chapters are listed in the recommended learning order; the number is the position in it.
 
@@ -21,7 +21,7 @@ Chapters are listed in the recommended learning order; the number is the positio
 | 7 | P7 | Szótárak és halmazok / Dictionaries and sets | P | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 8 | F1 | Hogyan működik a számítógép: processzor, memória, tár, operációs rendszer / How a computer works: processor, memory, storage, operating system | F | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 9 | F2 | Számrendszerek és adatábrázolás / Number systems and data representation | F | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 10 | F3 | Szövegkódolás: ASCII, Unicode, UTF-8 / Text encoding: ASCII, Unicode, UTF-8 | F | v0.4 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
+| 10 | F3 | Szövegkódolás: ASCII, Unicode, UTF-8 / Text encoding: ASCII, Unicode, UTF-8 | F | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 11 | F7 | Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása / Learning on your own: reading documentation, standards and RFCs | F | v0.4 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
 | 12 | P8 | Fájlok és szövegfeldolgozás / Files and text processing | P | v0.4 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
 | 13 | P9 | Kivételek és hibakezelés / Exceptions and error handling | P | v0.4 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |

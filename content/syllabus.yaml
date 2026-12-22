@@ -24,7 +24,7 @@ introduces:
        meth:add, meth:union, meth:intersection, meth:difference, meth:symmetric_difference, meth:most_common,
        mod:collections]
   F2: [bi:bin, bi:hex, bi:oct, bitwise]
-  F3: [bytes, bi:ord, bi:chr, meth:encode, meth:decode, mod:unicodedata]
+  F3: [bytes, bi:bytes, bi:ascii, bi:ord, bi:chr, meth:encode, meth:decode, mod:unicodedata]
   P8: [bi:open, with, attribute, mod:pathlib, mod:os, mod:datetime, meth:read, meth:readline, meth:write,
        meth:read_text, meth:write_text, meth:splitlines, meth:exists, meth:glob, meth:iterdir, meth:strftime]
   P9: [try, finally, try-else, raise, bi:Exception, bi:ValueError, bi:TypeError, bi:KeyError, bi:IndexError,

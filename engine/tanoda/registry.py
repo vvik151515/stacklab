@@ -302,10 +302,12 @@ def _find_cycle(reg: Registry) -> list[str] | None:
 
 
 BINARY_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".docx", ".pdf"})
+# Records about the content, not content: recording a review must not make it stale.
+NOT_CONTENT = frozenset({"review.yaml", "REVIEW.md"})
 
 
 def content_hash(chapter_dir: Path) -> str:
-    """Hash of every file in the chapter directory except the QA output itself.
+    """Hash of every file in the chapter directory except the QA output and the review records.
 
     Text files are hashed with LF line endings: git stores LF (.gitattributes),
     and a Windows working copy with CRLF holds the same content.
@@ -313,7 +315,7 @@ def content_hash(chapter_dir: Path) -> str:
     h = hashlib.sha256()
     for path in sorted(p for p in chapter_dir.rglob("*") if p.is_file()):
         rel = path.relative_to(chapter_dir).as_posix()
-        if rel.startswith("qa/"):
+        if rel.startswith("qa/") or rel in NOT_CONTENT:
             continue
         data = path.read_bytes()
         if path.suffix.lower() not in BINARY_SUFFIXES:
@@ -331,6 +333,8 @@ class ChapterStatus:
 
 def compute(reg: Registry, pack_roots: dict[str, Path], level: str = FEATURE_LEVEL) -> list[ChapterStatus]:
     """``pack_roots`` maps a pack id to the directory holding its chapter folders."""
+    from tanoda import review
+
     out: list[ChapterStatus] = []
     for c in reg.chapters:
         st = ChapterStatus(c)
@@ -338,9 +342,11 @@ def compute(reg: Registry, pack_roots: dict[str, Path], level: str = FEATURE_LEV
         chapter_dir = root / c.id if root else None
         st.located = bool(chapter_dir and chapter_dir.is_dir())
         recorded: dict[str, Any] = {}
+        reviews: list[review.Review] = []
         current_hash = None
         if chapter_dir is not None and st.located:
             current_hash = content_hash(chapter_dir)
+            reviews = review.load(chapter_dir)
             status_file = chapter_dir / "qa" / "status.json"
             if status_file.is_file():
                 recorded = json.loads(status_file.read_text(encoding="utf-8")).get("dimensions", {})
@@ -349,6 +355,8 @@ def compute(reg: Registry, pack_roots: dict[str, Path], level: str = FEATURE_LEV
                 st.states[d.id] = State.NOT_AVAILABLE
             elif not st.located:
                 st.states[d.id] = State.PLANNED
+            elif d.id in review.BY_DIMENSION:
+                st.states[d.id] = review.state(reviews, review.BY_DIMENSION[d.id], current_hash or "")
             else:
                 st.states[d.id] = _recorded_state(recorded.get(d.id), current_hash)
         out.append(st)

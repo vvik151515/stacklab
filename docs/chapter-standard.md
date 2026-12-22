@@ -114,6 +114,25 @@ exempt:
 `tanoda content check` reports every exemption. The independent review
 judges whether it is justified. An exemption needs a reason.
 
+## Review
+
+Machine verification (`tanoda qa run`) and review by a person are recorded
+apart ([ADR 0013](adr/0013-review-records.md)):
+
+- `tanoda review sheet <chapter>` writes `REVIEW.md`: what the machine
+  verified, and what a reviewer has to read (concepts, figures, and every
+  sentence marked *(következtetés)* or *(egyszerűsítés)*). Write
+  chapter-specific points outside the generated markers.
+- `tanoda review record <chapter> --kind human|independent --by <role>
+  --verdict approved|changes-requested` records a verdict against the current
+  content hash. The registry dimensions `human_review` and
+  `independent_review` come from these records.
+- The gate fails if a sheet is out of date.
+
+Mark a statement that no run or source proves with *(következtetés)* after
+its sentence, and a deliberate simplification with *(egyszerűsítés)*, so the
+sheet can list it.
+
 ## The template
 
 `content/templates/chapter.md` contains every element in order. A new

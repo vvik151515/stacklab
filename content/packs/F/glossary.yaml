@@ -67,3 +67,55 @@ terms:
     hu: szűk keresztmetszet
     en: "bottleneck"
     definition: "A folyamatnak az a része, amely a teljes sebességet korlátozza. Csak ennek a javítása gyorsítja az egészet."
+  bit:
+    hu: bit
+    en: "bit"
+    definition: "A legkisebb adat: két lehetséges állapota van, 0 vagy 1."
+  számrendszer:
+    hu: számrendszer
+    en: "number system"
+    definition: "Írásmód, amelyben minden hely az alap következő hatványát éri. A tízes alapja 10, a kettesé 2."
+  helyi érték:
+    hu: helyi érték
+    en: "place value"
+    definition: "Amennyit egy számjegy a helye miatt ér. A tízes 345-ben a 3 helyi értéke száz."
+  kettes számrendszer:
+    hu: kettes számrendszer
+    en: "binary"
+    definition: "Két számjegyet (0 és 1) használó írásmód. A helyek értéke 1, 2, 4, 8, 16 és így tovább."
+  tizenhatos számrendszer:
+    hu: tizenhatos számrendszer
+    en: "hexadecimal"
+    definition: "Tizenhat számjegyet (0–9, A–F) használó írásmód. Egy jegye pontosan négy bit."
+  túlcsordulás:
+    hu: túlcsordulás
+    en: "overflow"
+    definition: "Amikor az eredmény nem fér el a rendelkezésre álló biteken, a felső bitek elvesznek, és a szám körbefordul."
+  kettes komplemens:
+    hu: kettes komplemens
+    en: "two's complement"
+    definition: "Az előjeles egész számok szokásos ábrázolása: a legfelső bit helyi értéke negatív."
+  bitművelet:
+    hu: bitművelet
+    en: "bitwise operation"
+    definition: "Művelet, amely két szám azonos helyen álló bitjeit párosítja (és, vagy, kizáró vagy), megfordítja vagy eltolja a biteket."
+  maszk:
+    hu: maszk
+    en: "mask"
+    definition: "Szám, amelyben azok a bitek egyesek, amelyeket egy bitművelettel ki akarsz választani."
+  eltolás:
+    hu: eltolás
+    en: "shift"
+    definition: "A bitek mozgatása balra vagy jobbra. Eggyel balra kétszerezés, eggyel jobbra egész osztás kettővel."
+  jelzőbit:
+    hu: jelzőbit
+    en: "flag"
+    definition: "Egyetlen bit, amely egy igen–nem adatot tárol egy nagyobb számban."
+  lebegőpontos szám:
+    hu: lebegőpontos szám
+    en: "floating-point number"
+    definition: "Törtek közelítő ábrázolása rögzített számú értékes jeggyel és egy kitevővel. A Pythonban a `float`."
+  bájtsorrend:
+    hu: bájtsorrend
+    en: "byte order, endianness"
+    definition: "Megállapodás arról, hogy egy több bájtos szám melyik vége kerül előre: a nagyobb vagy a kisebb helyi értékű."

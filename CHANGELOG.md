@@ -9,6 +9,7 @@ The learning path in smaller steps (ADR 0028). The first ten chapters keep
 their numbers; only their references to later chapters changed.
 
 ### Added
+- Chapter 17 (E1a), debugging: reading a traceback, reproducing and shrinking a failure, intermediate values, bisection and a debugging log. 8 examples, four new situations.
 - Chapter 16 (D2), the learner's first tests: `assert`, boundary values, regression tests, and measuring a test suite with deliberately broken programs. The checks run the learner's own tests against right and wrong versions. 9 examples, four new situations.
 - Chapter 15 (O7a), Git on one's own machine: staging, commits, `.gitignore`, diffs, `git restore` and `git revert`. Nine replayed Git sessions, four exercises in the learner's own folder, five new situations.
 - Chapter 14 (I5a), technical English: error messages, words of limits and conditions, and programs written from English descriptions. 8 examples, four new situations.

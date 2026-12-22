@@ -1,0 +1,45 @@
+terms:
+  hibakeresés:
+    hu: hibakeresés
+    en: "debugging"
+    definition: "A hiba okának megkeresése kérdésekkel és próbákkal, majd az ok megszüntetése."
+  tünet:
+    hu: tünet
+    en: "symptom"
+    definition: "Amit a hibából látsz: hibaüzenet, rossz szám, leállás."
+  ok:
+    hu: ok
+    en: "root cause"
+    definition: "Ami miatt a tünet keletkezik. Gyakran messze van attól a helytől, ahol a tünet látszik."
+  előidézés:
+    hu: előidézés
+    en: "reproducing"
+    definition: "Bemenet és lépések, amelyek után a hiba mindig jelentkezik."
+  legkisebb példa:
+    hu: legkisebb példa
+    en: "minimal example"
+    definition: "Bemenet, amelyből semmit nem lehet elhagyni úgy, hogy a hiba megmaradjon."
+  visszakövetés:
+    hu: visszakövetés
+    en: "traceback"
+    definition: "A hívások lánca a hibaüzenetben: a főprogramtól a leállás helyéig, legalul a legutóbbi hívással."
+  köztes érték:
+    hu: köztes érték
+    en: "intermediate value"
+    definition: "Ami egy számítás két lépése között a változókban van."
+  töréspont:
+    hu: töréspont
+    en: "breakpoint"
+    definition: "Megjelölt sor, ahol a hibakereső megállítja a futó programot, hogy a változókat meg lehessen nézni."
+  felezés:
+    hu: felezés
+    en: "bisection"
+    definition: "Keresés, amelynél minden próba a gyanúsítottak felét zárja ki."
+  feltevés:
+    hu: feltevés
+    en: "hypothesis"
+    definition: "Állítás a hiba okáról, amelyből megjósolható egy próba eredménye, tehát cáfolható."
+  hibanapló:
+    hu: hibanapló
+    en: "debugging log"
+    definition: "Jegyzet egyetlen hibáról: tünet, előidézés, feltevések és próbák, ok, javítás."

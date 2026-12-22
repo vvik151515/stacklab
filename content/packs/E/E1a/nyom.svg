@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 770 210" width="770" height="210" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="770" height="210" fill="#FBFBF9"/>
+  <rect x="20" y="70" width="110" height="54" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="75" y="103" text-anchor="middle" fill="#1E242B" font-size="16" font-weight="700" xml:space="preserve">bemenet</text>
+  <path d="M66 152l6 7l12 -14" fill="none" stroke="#0B5A73" stroke-width="3"/>
+  <path d="M132 97H166" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <path d="M158 91l8 6l-8 6" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <rect x="170" y="70" width="110" height="54" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="225" y="103" text-anchor="middle" fill="#1E242B" font-size="16" font-weight="700" xml:space="preserve">vágás</text>
+  <path d="M216 152l6 7l12 -14" fill="none" stroke="#0B5A73" stroke-width="3"/>
+  <path d="M282 97H316" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <path d="M308 91l8 6l-8 6" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <rect x="320" y="70" width="110" height="54" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="375" y="103" text-anchor="middle" fill="#1E242B" font-size="16" font-weight="700" xml:space="preserve">szűrés</text>
+  <path d="M366 152l6 7l12 -14" fill="none" stroke="#0B5A73" stroke-width="3"/>
+  <path d="M432 97H486" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <path d="M478 91l8 6l-8 6" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <rect x="490" y="70" width="110" height="54" rx="6" fill="#A3341F" fill-opacity="0.1" stroke="#A3341F" stroke-width="1.4"/>
+  <text x="545" y="103" text-anchor="middle" fill="#1E242B" font-size="16" font-weight="700" xml:space="preserve">rendezés</text>
+  <path d="M537 144l16 16M553 144l-16 16" fill="none" stroke="#A3341F" stroke-width="3"/>
+  <path d="M602 97H636" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <path d="M628 91l8 6l-8 6" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <rect x="640" y="70" width="110" height="54" rx="6" fill="#A3341F" fill-opacity="0.1" stroke="#A3341F" stroke-width="1.4"/>
+  <text x="695" y="103" text-anchor="middle" fill="#1E242B" font-size="16" font-weight="700" xml:space="preserve">eredmény</text>
+  <path d="M687 144l16 16M703 144l-16 16" fill="none" stroke="#A3341F" stroke-width="3"/>
+  <path d="M460 46V78" fill="none" stroke="#9A6B00" stroke-width="2.4"/>
+  <path d="M454 70l6 9l6 -9" fill="none" stroke="#9A6B00" stroke-width="2.4"/>
+  <text x="460" y="34" text-anchor="middle" fill="#9A6B00" font-size="15" font-weight="700" xml:space="preserve">itt romlott el</text>
+  <text x="20" y="192" text-anchor="start" fill="#0B5A73" font-size="14" xml:space="preserve">itt még az, amit vártunk</text>
+  <text x="490" y="192" text-anchor="start" fill="#A3341F" font-size="14" xml:space="preserve">innentől már nem</text>
+</svg>

@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "runs": [
+    {
+      "id": "ex1",
+      "line": 32,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.064,
+      "stdout_sha256": "d4bef5a48a94a6a3747f4631a679af90a81fda3a551fd14830907b7abf44fa16",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex2",
+      "line": 173,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.067,
+      "stdout_sha256": "bb058eececd0209b09dad1a42a87bab3d0b8d01916bb8d5373f15d57fed84f10",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex3",
+      "line": 281,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.061,
+      "stdout_sha256": "b945cdd6c378b95a7e534219c3291a472dcd903bcc91565b37084ed9c260b7c1",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex4",
+      "line": 372,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.061,
+      "stdout_sha256": "e3826c007405d7242f249eace9b42dc85fed03767ad14c0d78db697e9ac0ca47",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex5",
+      "line": 592,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.066,
+      "stdout_sha256": "0cd994e4b5a1d73f9368cdc983924674808e90161ab919184a467f399fb206e3",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex6",
+      "line": 993,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.06,
+      "stdout_sha256": "121e407fe4dada8c00d21b399fece2165bfe9ab6fb0f856803eba2461eb5225b",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "t1",
+      "line": 67,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.9,
+      "stdout_sha256": "29fb985d2d3721a7f6ea3425830f13d3d3e453e66ec59c0a299b6bfb172e6b99",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "t2",
+      "line": 469,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.833,
+      "stdout_sha256": "ecf684b854e243e26e3e2fd41ae75cdb504f58580ece1e640f734fde67da36b7",
+      "passed": true,
+      "problem": ""
+    }
+  ]
+}

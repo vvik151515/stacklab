@@ -1,0 +1,35 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    {
+      "claim": "c-assert",
+      "url": "https://docs.python.org/3.12/reference/simple_stmts.html#the-assert-statement",
+      "excerpt_sha256": "ee1b3a37e80e11acd85995e8c08c61fb298e8440cd1d914af54e2cec7785bb1d",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-kikapcsol",
+      "url": "https://docs.python.org/3.12/using/cmdline.html#cmdoption-O",
+      "excerpt_sha256": "c56b58dd20cc89e82a9d621ee678725ed6606b38efe916f9c57d37cce122f101",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-regresszio",
+      "url": "https://abseil.io/resources/swe-book/html/ch11.html",
+      "excerpt_sha256": "d186a1e26514e4b3401b0cf14de2029ede9c52a0b041d5ba2b8adf86eb59405a",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-viselkedes",
+      "url": "https://docs.pytest.org/en/stable/explanation/anatomy.html",
+      "excerpt_sha256": "2c6c66d4dbf8d6cd16918ffe23a2eb69945b9db9b63cf460492ac00dd503bbdd",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-torekeny",
+      "url": "https://abseil.io/resources/swe-book/html/ch12.html",
+      "excerpt_sha256": "d9cc9bb2a1ce8eac33dc5389cc8eace3f8a1566fc587b54721e55d7e600e5572",
+      "outcome": "in-section"
+    }
+  ]
+}

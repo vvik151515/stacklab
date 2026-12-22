@@ -1,0 +1,53 @@
+claims:
+- id: c-visszakovetes
+  text: The part before the last line shows the context as a stack traceback.
+  evidence:
+  - type: external-doc
+    source: Python 3.12 Tutorial, Errors and Exceptions
+    url: https://docs.python.org/3.12/tutorial/errors.html
+    excerpt: The preceding part of the error message shows the context where the exception occurred, in the form of a stack traceback.
+    excerpt_sha256: b31cffd1eb0786a9750cff4512fe4e4c0790a24fb02cd04d5dadd2f0c94e6489
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: t1
+- id: c-minimalis
+  text: A good example uses as little code as possible that still shows the problem.
+  evidence:
+  - type: external-doc
+    source: Stack Overflow, How to create a Minimal, Reproducible Example
+    url: https://stackoverflow.com/help/minimal-reproducible-example
+    excerpt: Use as little code as possible that still produces the same problem
+    excerpt_sha256: 3c4b17226e853de8db4da96454acbf19328150048d45cc45b9e1bff6eb15cb4d
+    checked: '2026-12-22'
+  - type: run
+    example: ex2
+- id: c-felezes
+  text: Bisection splits the system in half and repeats on the faulty half.
+  evidence:
+  - type: external-doc
+    source: Site Reliability Engineering, Effective Troubleshooting
+    url: https://sre.google/sre-book/effective-troubleshooting/
+    excerpt: an alternative, bisection, splits the system in half and examines the communication paths between components on one side and the other.
+    excerpt_sha256: 21f80f2554ff435b4ca0dde3a7893176f2e54ffcc8926178d9f659bd473c25a3
+    checked: '2026-12-22'
+  - type: run
+    example: ex4
+- id: c-feltevesek
+  text: Troubleshooting is forming hypotheses about causes and testing them.
+  evidence:
+  - type: external-doc
+    source: Site Reliability Engineering, Effective Troubleshooting
+    url: https://sre.google/sre-book/effective-troubleshooting/
+    excerpt: we iteratively hypothesize potential causes for the failure and try to test those hypotheses.
+    excerpt_sha256: 9f34e659974af0cd3ee5b3b327db2555c87fd97b329d818a0bb20bf9e5b4abe1
+    checked: '2026-12-22'
+- id: c-negativ
+  text: A negative result is conclusive.
+  evidence:
+  - type: external-doc
+    source: Site Reliability Engineering, Effective Troubleshooting
+    url: https://sre.google/sre-book/effective-troubleshooting/
+    excerpt: Experiments with negative results are conclusive.
+    excerpt_sha256: 067c6ce916d07f1484cd4620438d0dfae3a5d933faa697bf6ecbb5aa9f538165
+    checked: '2026-12-22'

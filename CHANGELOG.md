@@ -9,6 +9,10 @@ The learning path in smaller steps (ADR 0028). The first ten chapters keep
 their numbers; only their references to later chapters changed.
 
 ### Added
+- Chapter 19 (K4), the project that closes the fourth stage: characterization tests, a refactoring commit that must not change behaviour, a requirement that does not fit, fixes proven by a test that fails on the previous commit, and handing over a repository. The checks replay the learner's own history. 11 examples, four new situations, and a combined task about rules that change during the day.
+- Chapter 18 (E2a), checking AI-written code: a precise request, reading what the code really does, counterexamples, circular tests and the decision to accept, fix or reject. All answers are recorded; no model runs. 7 examples, four new situations.
+- Chapter 17 (E1a), debugging: reading a traceback, reproducing and shrinking a failure, intermediate values, bisection and a debugging log. 8 examples, four new situations.
+- Chapter 16 (D2), the learner's first tests: `assert`, boundary values, regression tests, and measuring a test suite with deliberately broken programs. The checks run the learner's own tests against right and wrong versions. 9 examples, four new situations.
 - Chapter 15 (O7a), Git on one's own machine: staging, commits, `.gitignore`, diffs, `git restore` and `git revert`. Nine replayed Git sessions, four exercises in the learner's own folder, five new situations.
 - Chapter 14 (I5a), technical English: error messages, words of limits and conditions, and programs written from English descriptions. 8 examples, four new situations.
 - Chapter 13 (F7), learning from official documentation, standards and RFCs: signatures, experiments, requirement lists. 8 examples, four new situations.

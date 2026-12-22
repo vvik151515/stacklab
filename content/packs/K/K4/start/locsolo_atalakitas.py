@@ -1,0 +1,130 @@
+folder.write(
+    "locsolas.py",
+    '''"""Melyik szobanövényt kell ma meglocsolni?"""
+
+NOVENYEK = {"fikusz": 7, "páfrány": 3}
+
+
+def mai(utoljara, ma):
+    """Akiknek ma jár víz. utoljara: név -> az utolsó locsolás napja."""
+    return sorted(nev for nev, napok in NOVENYEK.items() if ma - utoljara[nev] >= napok)
+
+
+def kesesek(utoljara, ma):
+    """Név -> hány napja vár."""
+    return {
+        nev: ma - utoljara[nev] - napok
+        for nev, napok in NOVENYEK.items()
+        if ma - utoljara[nev] > napok
+    }
+''',
+)
+folder.write(
+    "program.py",
+    '''from locsolas import kesesek, mai
+
+UTOLJARA = {"fikusz": 40, "páfrány": 44}
+MA = 48
+
+print("Ma vizet kér:", ", ".join(mai(UTOLJARA, MA)) or "senki")
+for nev, napok in kesesek(UTOLJARA, MA).items():
+    print(f"{nev}: {napok} napja vár")
+''',
+)
+folder.git("init", "-q")
+folder.commit("Megmondja, ki kér ma vizet")
+folder.write(
+    "README.md",
+    '''# Locsoló
+
+Megmondja, melyik szobanövény kér ma vizet.
+
+Indítás: python program.py
+''',
+)
+folder.commit("Leírja az indítást")
+folder.write(
+    "locsolas.py",
+    '''"""Melyik szobanövényt kell ma meglocsolni?"""
+
+NOVENYEK = {"fikusz": 7, "páfrány": 3, "kaktusz": 14}
+
+
+def mai(utoljara, ma):
+    """Akiknek ma jár víz. utoljara: név -> az utolsó locsolás napja."""
+    return sorted(nev for nev, napok in NOVENYEK.items() if ma - utoljara[nev] >= napok)
+
+
+def kesesek(utoljara, ma):
+    """Név -> hány napja vár."""
+    return {
+        nev: ma - utoljara[nev] - napok
+        for nev, napok in NOVENYEK.items()
+        if ma - utoljara[nev] > napok
+    }
+''',
+)
+folder.write(
+    "program.py",
+    '''from locsolas import kesesek, mai
+
+UTOLJARA = {"fikusz": 40, "páfrány": 44, "kaktusz": 40}
+MA = 48
+
+print("Ma vizet kér:", ", ".join(mai(UTOLJARA, MA)) or "senki")
+for nev, napok in kesesek(UTOLJARA, MA).items():
+    print(f"{nev}: {napok} napja vár")
+''',
+)
+folder.commit("Kaktusz a növények között")
+folder.write(
+    "teszt_locsolas.py",
+    '''from locsolas import kesesek, mai
+
+ESETEK = [
+    (100, 102, [], {}),
+    (100, 103, ["páfrány"], {}),
+    (100, 106, ["páfrány"], {"páfrány": 3}),
+    (100, 107, ["fikusz", "páfrány"], {"páfrány": 4}),
+    (100, 113, ["fikusz", "páfrány"], {"fikusz": 6, "páfrány": 10}),
+    (100, 114, ["fikusz", "kaktusz", "páfrány"], {"fikusz": 7, "páfrány": 11}),
+]
+
+for nap, ma, vart_mai, vart_keses in ESETEK:
+    utoljara = {"fikusz": nap, "páfrány": nap, "kaktusz": nap}
+    kapott = mai(utoljara, ma)
+    assert kapott == vart_mai, f"{nap} -> {ma}: {vart_mai} kellene, de {kapott} lett"
+    kapott = kesesek(utoljara, ma)
+    assert kapott == vart_keses, f"{nap} -> {ma}: {vart_keses} kellene, de {kapott} lett"
+print("rendben")
+''',
+)
+folder.commit("Jellemző teszt a mostani működéshez")
+folder.replace(
+    "locsolas.py",
+    '''def mai(utoljara, ma):
+    """Akiknek ma jár víz. utoljara: név -> az utolsó locsolás napja."""
+    return sorted(nev for nev, napok in NOVENYEK.items() if ma - utoljara[nev] >= napok)
+''',
+    '''def idokoz(nev, ma):
+    """Hány naponta kell víz; ma: az év hányadik napja."""
+    return NOVENYEK[nev]
+
+
+def mai(utoljara, ma):
+    """Akiknek ma jár víz. utoljara: név -> az utolsó locsolás napja."""
+    return sorted(nev for nev in NOVENYEK if ma - utoljara[nev] >= idokoz(nev, ma))
+''',
+)
+folder.replace(
+    "locsolas.py",
+    '''        nev: ma - utoljara[nev] - napok
+        for nev, napok in NOVENYEK.items()
+        if ma - utoljara[nev] > napok
+''',
+    '''        nev: ma - utoljara[nev] - idokoz(nev, ma)
+        for nev in NOVENYEK
+        if ma - utoljara[nev] > idokoz(nev, ma)
+''',
+)
+folder.commit("Átalakítás: az időköz egy helyen dől el")

@@ -1,0 +1,52 @@
+claims:
+- id: c-assert
+  text: assert inserts debugging assertions into a program.
+  evidence:
+  - type: external-doc
+    source: Python 3.12 Language Reference, The assert statement
+    url: https://docs.python.org/3.12/reference/simple_stmts.html#the-assert-statement
+    excerpt: Assert statements are a convenient way to insert debugging assertions into a program
+    excerpt_sha256: ee1b3a37e80e11acd85995e8c08c61fb298e8440cd1d914af54e2cec7785bb1d
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex2
+- id: c-kikapcsol
+  text: -O removes assert statements.
+  evidence:
+  - type: external-doc
+    source: Python 3.12, Command line and environment
+    url: https://docs.python.org/3.12/using/cmdline.html#cmdoption-O
+    excerpt: Remove assert statements and any code conditional on the value of __debug__.
+    excerpt_sha256: c56b58dd20cc89e82a9d621ee678725ed6606b38efe916f9c57d37cce122f101
+    checked: '2026-12-22'
+    version: '3.12'
+- id: c-regresszio
+  text: A discovered issue should get an automated test against regressions.
+  evidence:
+  - type: external-doc
+    source: Software Engineering at Google, chapter 11, Testing Overview
+    url: https://abseil.io/resources/swe-book/html/ch11.html
+    excerpt: as soon as an exploratory test discovers an issue, an automated test should be added to prevent future regressions.
+    excerpt_sha256: d186a1e26514e4b3401b0cf14de2029ede9c52a0b041d5ba2b8adf86eb59405a
+    checked: '2026-12-22'
+  - type: run
+    example: ex4
+- id: c-viselkedes
+  text: A test looks at the result of a behaviour and compares it with the expectation.
+  evidence:
+  - type: external-doc
+    source: pytest documentation, Anatomy of a test
+    url: https://docs.pytest.org/en/stable/explanation/anatomy.html
+    excerpt: a test is meant to look at the result of a particular behavior, and make sure that result aligns with what you would expect.
+    excerpt_sha256: 2c6c66d4dbf8d6cd16918ffe23a2eb69945b9db9b63cf460492ac00dd503bbdd
+    checked: '2026-12-22'
+- id: c-torekeny
+  text: A brittle test fails after an unrelated change that introduces no bug.
+  evidence:
+  - type: external-doc
+    source: Software Engineering at Google, chapter 12, Unit Testing
+    url: https://abseil.io/resources/swe-book/html/ch12.html
+    excerpt: a brittle test is one that fails in the face of an unrelated change to production code that does not introduce any real bugs.
+    excerpt_sha256: d9cc9bb2a1ce8eac33dc5389cc8eace3f8a1566fc587b54721e55d7e600e5572
+    checked: '2026-12-22'

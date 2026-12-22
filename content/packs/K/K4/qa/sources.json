@@ -1,0 +1,41 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    {
+      "claim": "c-jellemzo",
+      "url": "https://michaelfeathers.silvrback.com/characterization-testing",
+      "excerpt_sha256": "53c5de2572432b446c2c313bdb45423e8ba7896e1c5035e20766c97b1ddf2faa",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-atalakitas",
+      "url": "https://refactoring.com/",
+      "excerpt_sha256": "fdab942cf5496e127efc15150611bcd7396ed913c5aa140d03f96445f8447327",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-kulon",
+      "url": "https://google.github.io/eng-practices/review/developer/small-cls.html",
+      "excerpt_sha256": "0e05bf4ca03023b53cb97c6c27965a8fb30a04e45d7503b6ea06a9d8cf9c0f16",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-tesztegyutt",
+      "url": "https://google.github.io/eng-practices/review/developer/small-cls.html",
+      "excerpt_sha256": "1f5696d24f1cf13ab06a2000ba3ad1c966cb77aacacde59f184b49e22f493bc8",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-readme",
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes",
+      "excerpt_sha256": "3239e292be3314d6250c883a985cd832829e94f53a693f0f57441c0f1851844b",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-konnyu",
+      "url": "https://martinfowler.com/articles/preparatory-refactoring-example.html",
+      "excerpt_sha256": "b89c41fb4f03edcd04371fab00e46cbc12252260b584624bfb24cf1ac611a434",
+      "outcome": "in-section"
+    }
+  ]
+}

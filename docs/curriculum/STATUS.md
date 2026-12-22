@@ -6,7 +6,7 @@ Engine feature level: **v0.3**. Chapters: **186**.
 
 Legend: · not_available · ○ planned · ◐ in_progress · ✗ failed · ↻ stale · ● done
 
-Totals (chapter × dimension): not_available 558, planned 3249, in_progress 15, done 270
+Totals (chapter × dimension): not_available 558, planned 3173, in_progress 19, done 342
 
 Chapters are listed in the recommended learning order; the number is the position in it.
 
@@ -27,10 +27,10 @@ Chapters are listed in the recommended learning order; the number is the positio
 | 13 | F7 | Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása / Learning on your own: reading documentation, standards and RFCs | F | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 14 | I5a | Műszaki angol I: hibaüzenetek és dokumentáció / Technical English I: error messages and documentation | I | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 15 | O7a | Git I: saját előzmények a gépen / Git I: a history of your own on your machine | O | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 16 | D2 | Első saját tesztek: assert, határértékek, regresszió / Your first tests: assert, boundaries, regression | D | v0.4 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
-| 17 | E1a | Hibakeresés I: előidézés, szűkítés, nyomkövetés / Debugging I: reproduce, narrow down, trace | E | v0.4 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
-| 18 | E2a | AI által írt kód ellenőrzése I: egyetlen függvény / Checking AI-written code I: a single function | E | v0.4 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
-| 19 | K4 | Projektszakasz: két régi program saját repóban / Stage project: two earlier programs in a repository of their own | K | v0.4 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
+| 16 | D2 | Első saját tesztek: assert, határértékek, regresszió / Your first tests: assert, boundaries, regression | D | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
+| 17 | E1a | Hibakeresés I: előidézés, szűkítés, nyomkövetés / Debugging I: reproduce, narrow down, trace | E | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
+| 18 | E2a | AI által írt kód ellenőrzése I: egyetlen függvény / Checking AI-written code I: a single function | E | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
+| 19 | K4 | Projektszakasz: két régi program saját repóban / Stage project: two earlier programs in a repository of their own | K | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 20 | P8 | Fájlok és szövegfeldolgozás / Files and text processing | P | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
 | 21 | P9 | Kivételek és hibakezelés / Exceptions and error handling | P | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
 | 22 | D3 | Idő, időzóna, időbélyeg / Time, time zones and timestamps | D | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |

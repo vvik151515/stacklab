@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "runs": [
+    {
+      "id": "ex1",
+      "line": 34,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.057,
+      "stdout_sha256": "1c16e184a45a2f3680b63943fa6e2971352c50e642783a4d62ee53b434474fb6",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex2",
+      "line": 67,
+      "expect": "error",
+      "exit_code": 1,
+      "seconds": 0.054,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex3",
+      "line": 190,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.051,
+      "stdout_sha256": "e25cc87593d33baf3d7cc753487353d432ec16b79f3d23ea490a56276b018689",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex4",
+      "line": 276,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.064,
+      "stdout_sha256": "67779e6bbfac4c93c3146b25a2f1475d58ae0b282bc565a918794f25cf73e3c2",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex5",
+      "line": 424,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.049,
+      "stdout_sha256": "02a964d0f61a39cd84debe38dad4d83a45396c61ed7f3a5a4b3140e9fd8a5506",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex6",
+      "line": 554,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.05,
+      "stdout_sha256": "127ef2b370e2697907538f2ae066db8309a86efd64a94e99e01fc34ef4735ade",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex7",
+      "line": 968,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.049,
+      "stdout_sha256": "127ef2b370e2697907538f2ae066db8309a86efd64a94e99e01fc34ef4735ade",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "t1",
+      "line": 377,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.713,
+      "stdout_sha256": "df4324248b0db38b0e79c9f5e0c1728c7da08b2b257c67462450b2e231683e8e",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "t2",
+      "line": 404,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.902,
+      "stdout_sha256": "a0e41fbf7d0161b97102bf57628a606e2838f22b4ec687226a6aede6a2bc4f93",
+      "passed": true,
+      "problem": ""
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    {
+      "claim": "c-visszakovetes",
+      "url": "https://docs.python.org/3.12/tutorial/errors.html",
+      "excerpt_sha256": "b31cffd1eb0786a9750cff4512fe4e4c0790a24fb02cd04d5dadd2f0c94e6489",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-minimalis",
+      "url": "https://stackoverflow.com/help/minimal-reproducible-example",
+      "excerpt_sha256": "3c4b17226e853de8db4da96454acbf19328150048d45cc45b9e1bff6eb15cb4d",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-felezes",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/",
+      "excerpt_sha256": "21f80f2554ff435b4ca0dde3a7893176f2e54ffcc8926178d9f659bd473c25a3",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-feltevesek",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/",
+      "excerpt_sha256": "9f34e659974af0cd3ee5b3b327db2555c87fd97b329d818a0bb20bf9e5b4abe1",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-negativ",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/",
+      "excerpt_sha256": "067c6ce916d07f1484cd4620438d0dfae3a5d933faa697bf6ecbb5aa9f538165",
+      "outcome": "in-section"
+    }
+  ]
+}

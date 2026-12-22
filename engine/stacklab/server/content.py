@@ -209,14 +209,26 @@ class Library:
         target = (base / rel).resolve()
         if not target.is_relative_to(base) or target.suffix.lower() not in ASSET_SUFFIXES or not target.is_file():
             return None
-        if target.relative_to(base).parts[0] in ("checks",):
+        if target.relative_to(base).parts[0] in ("checks", "start"):
             return None
         return target
 
     def check_source(self, cid: str, exercise: str) -> str | None:
+        src, p = self.exercise(cid, exercise)
+        f = src.dir / "checks" / f"{p.get('check')}.py" if src else None
+        return f.read_text(encoding="utf-8") if f and p.get("check") and f.is_file() else None
+
+    def start_script(self, cid: str, exercise: str) -> str | None:
+        """The script that builds the starting folder of an exercise (ADR 0029)."""
+        src, p = self.exercise(cid, exercise)
+        f = src.dir / "start" / f"{p.get('start')}.py" if src else None
+        return f.read_text(encoding="utf-8") if f and p.get("start") and f.is_file() else None
+
+    def exercise(self, cid: str, exercise: str) -> tuple[loader.ChapterSource | None, dict[str, str]]:
+        """The chapter and the attributes of one exercise, exam or project; an empty dictionary if there is none."""
         src = self.sources().get(cid)
         if src is None:
-            return None
+            return None, {}
         parsed = parse_chapter(src.file.read_text(encoding="utf-8"))
         for n in parsed.body.walk():
             if (
@@ -224,10 +236,8 @@ class Library:
                 and n.attrs["name"] in ("exercise", "exam", "project")
                 and n.attrs["params"].get("id") == exercise
             ):
-                name = n.attrs["params"].get("check")
-                f = src.dir / "checks" / f"{name}.py"
-                return f.read_text(encoding="utf-8") if name and f.is_file() else None
-        return None
+                return src, dict(n.attrs["params"])
+        return src, {}
 
 
 def _check_inputs(checks_dir: Path) -> dict[str, str]:

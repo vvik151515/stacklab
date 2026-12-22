@@ -60,6 +60,8 @@ export const api = {
   trace: (code: string, stdin = "") => post<TraceResult>("trace", { code, stdin }),
   check: (chapter: string, exercise: string, code: string, data?: string) =>
     post<CheckResult>(`check/${encodeURIComponent(chapter)}/${encodeURIComponent(exercise)}`, { code, data }),
+  startFolder: (chapter: string, exercise: string, path: string) =>
+    post<{ folder: string }>(`folder/${encodeURIComponent(chapter)}/${encodeURIComponent(exercise)}`, { code: path }),
   rebuild: (chapter: string, exercise: string, code: string, data?: string) =>
     post<CheckResult>(`rebuild/${encodeURIComponent(chapter)}/${encodeURIComponent(exercise)}`, { code, data }),
   event: (chapter: string, item: string, kind: string, payload: Record<string, unknown> = {}) =>

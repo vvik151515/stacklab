@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -45,7 +46,14 @@ def _clip(text: str) -> str:
     return text[:MAX_OUTPUT] + f"\n… (output cut at {MAX_OUTPUT} characters)"
 
 
-def run_files(files: dict[str, str], entry: str, timeout: float, stdin: str = "") -> RunResult:
+def run_files(
+    files: dict[str, str],
+    entry: str,
+    timeout: float,
+    stdin: str = "",
+    args: Sequence[str] = (),
+    env: Mapping[str, str] | None = None,
+) -> RunResult:
     """Write ``files`` into an empty folder and run ``entry`` there."""
     with tempfile.TemporaryDirectory(prefix="stacklab-run-") as tmp:
         root = Path(tmp).resolve()
@@ -59,9 +67,9 @@ def run_files(files: dict[str, str], entry: str, timeout: float, stdin: str = ""
         try:
             # The code is chapter content or the learner's own code: run it isolated.
             proc = subprocess.run(  # noqa: S603
-                [sys.executable, "-I", "-X", "utf8", entry],
+                [sys.executable, "-I", "-X", "utf8", entry, *args],
                 cwd=tmp,
-                env=child_env(),
+                env={**child_env(), **(env or {})},
                 input=stdin,
                 capture_output=True,
                 text=True,

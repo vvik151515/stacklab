@@ -89,6 +89,7 @@ function Block({ n }: { n: AstNode }) {
     case "ordered_list":
       return <ol start={Number(n.attrs?.start ?? 1)}>{kids.map((li, i) => <li key={i}><ListItem n={li} /></li>)}</ol>;
     case "code":
+      if (n.attrs?.lang === "stdin") return null; // shown in the example's input box
       return n.attrs?.lang === "python" && params(n).id ? <CodeCell node={n} /> : <StaticCode n={n} />;
     case "table":
       return <Table n={n} />;

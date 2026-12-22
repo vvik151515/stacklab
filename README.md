@@ -14,7 +14,8 @@ itself does not depend on the course. A new course is a new content pack.
 
 ## Status
 
-Early development. **v0.1** (foundations) is released; work continues on **v0.2**. See the
+Early development. **v0.2.0** (vertical slice I) is released; the first stage of the learning
+path (P1–P4) is written and machine-verified, and work continues on the **v0.3** features. See the
 [roadmap](docs/roadmap.md) for the milestones.
 
 What works today:
@@ -54,7 +55,7 @@ chapter.
 
 ```powershell
 git clone <repository-url> tanoda
-cd python_training
+cd tanoda
 uv sync
 scripts\install-hooks.ps1
 ```
@@ -131,6 +132,11 @@ Start the learning app and open it in the browser. It listens on
 > uv run tanoda serve --open
 Tanoda: http://127.0.0.1:8765/  (stop with Ctrl+C)
 ```
+
+`uv run` finds the project only from inside the repository folder; elsewhere it
+fails with `error: Failed to spawn: tanoda`. Two launchers work from any folder:
+double-click `Tanoda.cmd` in the repository root to start the app, or run
+`scripts\tanoda.ps1 <command>` (for example `scripts\tanoda.ps1 serve --open`).
 
 `uv run tanoda status` prints the branch, the last commit, the next planned
 step and a curriculum summary.

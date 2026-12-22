@@ -8,7 +8,7 @@ A Tanoda általános célú oktatórendszer: offline, átlagos számítógépen 
 
 ## Állapot
 
-Korai fejlesztés. A **v0.1** (alapok) kiadva, a munka a **v0.2**-n folyik. A mérföldkövek a [roadmapben](docs/roadmap.md) vannak.
+Korai fejlesztés. A **v0.2.0** (első függőleges szelet) kiadva; a tanulási út első szakasza (P1–P4) megírva és gépileg ellenőrizve, a munka a **v0.3** funkcióin folyik. A mérföldkövek a [roadmapben](docs/roadmap.md) vannak.
 
 Ami ma működik:
 
@@ -16,10 +16,12 @@ Ami ma működik:
 - `tanoda privacy-scan` és `tanoda repo-check`: ezek az őrök tartják távol a privát anyagot a repótól, és csak akkor engedik a pusht, ha a GitHub-repó bizonyíthatóan privát.
 - `tanoda content`: a fejezeteket JSON AST-vé alakítja, és a [tartalomformátum](docs/content-format.md) szerint ellenőrzi. A kódhivatkozások elavultnak jelölődnek, ha a hivatkozott kód megváltozik.
 - `tanoda qa run <fejezet>`: elkülönítve lefuttatja a fejezet példáit, ellenőrzi a várt kimenetüket és az állítások bizonyítékait, és dimenziónként rögzíti az eredményt.
+- `tanoda serve`: a helyi tanulóalkalmazás a `127.0.0.1` címen: olvasó, kódlabor futtatással, lépésenkénti nyomkövetéssel és ellenőrzött feladatokkal, munkafelület, Word-export.
+- `tanoda review`: a fejezetenkénti ellenőrzési lap (`REVIEW.md`), amely a gépi és az emberi ellenőrzést külön mutatja.
 - `tanoda no-stub`: hibát jelez, ha a motor kódjában helyőrző maradt.
 - Git hookok és egy helyi minőségi kapu. A GitHub Actions ki van kapcsolva ([ADR 0008](docs/adr/0008-local-gate-only.md)), ezért minden ellenőrzés helyben fut.
 
-A webes felület, a kódlabor és a tananyag a v0.2–v0.3-ban jön. A generált [tananyag-állapot](docs/curriculum/STATUS.md) fejezetenként mutatja a készültséget.
+A generált [tananyag-állapot](docs/curriculum/STATUS.md) fejezetenként mutatja a készültséget.
 
 ## Követelmények
 
@@ -32,12 +34,18 @@ A webes felület, a kódlabor és a tananyag a v0.2–v0.3-ban jön. A generált
 
 ```powershell
 git clone <repository-url> tanoda
-cd python_training
+cd tanoda
 uv sync
 scripts\install-hooks.ps1
 ```
 
 Az `install-hooks.ps1` csak ebben a repóban állítja be a `core.hooksPath`-t.
+
+## Tanulás
+
+A tanulóalkalmazás indítása: kattints duplán a repó gyökerében lévő `Tanoda.cmd` fájlra. Megnyílik a böngészőben a `127.0.0.1` címen; leállítani a parancsablak bezárásával vagy Ctrl+C-vel lehet.
+
+Parancssorból bármelyik mappából: `scripts\tanoda.ps1 serve --open`. A `uv run tanoda ...` csak a repó mappájából működik; máshol ezt a hibát adja: `error: Failed to spawn: tanoda`.
 
 ## Használat
 

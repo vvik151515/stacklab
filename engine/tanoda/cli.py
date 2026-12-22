@@ -12,9 +12,22 @@ from tanoda import FEATURE_LEVEL, __version__, registry
 from tanoda.config import load_config
 
 
+def _is_tanoda_repo(path: Path) -> bool:
+    return (path / "content" / "registry.yaml").is_file() and (path / "engine" / "tanoda").is_dir()
+
+
 def _repo_root() -> Path:
+    """The Tanoda repository to work on.
+
+    The git work tree of the current folder wins when it is a Tanoda repository
+    (a lab copy, for example); otherwise the repository this package was
+    installed from, so the command also works from any other folder.
+    """
     proc = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=False)
-    return Path(proc.stdout.strip()) if proc.returncode == 0 else Path.cwd()
+    if proc.returncode == 0 and _is_tanoda_repo(Path(proc.stdout.strip())):
+        return Path(proc.stdout.strip())
+    installed = Path(__file__).resolve().parents[2]
+    return installed if _is_tanoda_repo(installed) else Path.cwd()
 
 
 def cmd_registry(args: argparse.Namespace) -> int:

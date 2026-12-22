@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" width="780" height="300" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="780" height="300" fill="#FBFBF9"/>
+  <rect x="20" y="50" width="155" height="130" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="32" y="74" text-anchor="start" fill="#1E242B" font-size="14" font-weight="700" xml:space="preserve">1. Eddigi szöveg</text>
+  <rect x="215" y="50" width="155" height="130" rx="6" fill="#9A6B00" fill-opacity="0.1" stroke="#9A6B00" stroke-width="1.4"/>
+  <text x="227" y="74" text-anchor="start" fill="#1E242B" font-size="14" font-weight="700" xml:space="preserve">2. A modell</text>
+  <rect x="410" y="50" width="155" height="130" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="422" y="74" text-anchor="start" fill="#1E242B" font-size="14" font-weight="700" xml:space="preserve">3. Választás</text>
+  <rect x="605" y="50" width="155" height="130" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="617" y="74" text-anchor="start" fill="#1E242B" font-size="14" font-weight="700" xml:space="preserve">4. Hozzáfűzés</text>
+  <text x="32" y="112" text-anchor="start" fill="#1E242B" font-size="16" xml:space="preserve">a mentés</text>
+  <text x="32" y="136" text-anchor="start" fill="#1E242B" font-size="16" xml:space="preserve">hibával …</text>
+  <text x="227" y="104" text-anchor="start" fill="#1E242B" font-size="13" xml:space="preserve">leállt</text>
+  <text x="358" y="104" text-anchor="end" fill="#1E242B" font-size="13" font-family="Consolas, monospace" xml:space="preserve">70%</text>
+  <rect x="227" y="108" width="91" height="4" fill="#9A6B00"/>
+  <text x="227" y="130" text-anchor="start" fill="#1E242B" font-size="13" xml:space="preserve">fejeződött</text>
+  <text x="358" y="130" text-anchor="end" fill="#1E242B" font-size="13" font-family="Consolas, monospace" xml:space="preserve">20%</text>
+  <rect x="227" y="134" width="26" height="4" fill="#9A6B00"/>
+  <text x="227" y="156" text-anchor="start" fill="#1E242B" font-size="13" xml:space="preserve">egyéb</text>
+  <text x="358" y="156" text-anchor="end" fill="#1E242B" font-size="13" font-family="Consolas, monospace" xml:space="preserve">10%</text>
+  <rect x="227" y="160" width="13" height="4" fill="#9A6B00"/>
+  <text x="422" y="112" text-anchor="start" fill="#1E242B" font-size="13" xml:space="preserve">a legesélyesebb,</text>
+  <text x="422" y="130" text-anchor="start" fill="#1E242B" font-size="13" xml:space="preserve">vagy sorsolás:</text>
+  <text x="422" y="160" text-anchor="start" fill="#1E242B" font-size="18" font-weight="700" xml:space="preserve">leállt</text>
+  <text x="617" y="112" text-anchor="start" fill="#1E242B" font-size="16" xml:space="preserve">a mentés</text>
+  <text x="617" y="136" text-anchor="start" fill="#1E242B" font-size="16" xml:space="preserve">hibával</text>
+  <text x="617" y="162" text-anchor="start" fill="#1E242B" font-size="16" font-weight="700" xml:space="preserve">leállt …</text>
+  <path d="M179 115h32" fill="none" stroke="#1E242B" stroke-width="1.5"/>
+  <path d="M204 110l7 5l-7 5" fill="none" stroke="#1E242B" stroke-width="1.5"/>
+  <path d="M374 115h32" fill="none" stroke="#1E242B" stroke-width="1.5"/>
+  <path d="M399 110l7 5l-7 5" fill="none" stroke="#1E242B" stroke-width="1.5"/>
+  <path d="M569 115h32" fill="none" stroke="#1E242B" stroke-width="1.5"/>
+  <path d="M594 110l7 5l-7 5" fill="none" stroke="#1E242B" stroke-width="1.5"/>
+  <path d="M682 186v44H98v-38" fill="none" stroke="#1E242B" stroke-width="1.5"/>
+  <path d="M93 199l5 -7l5 7" fill="none" stroke="#1E242B" stroke-width="1.5"/>
+  <text x="390" y="252" text-anchor="middle" fill="#5B6670" font-size="14" xml:space="preserve">újra, amíg a mondat véget nem ér</text>
+  <text x="20" y="30" text-anchor="start" fill="#5B6670" font-size="14" xml:space="preserve">A kör egy fordulata egyetlen új darabot ad</text>
+  <text x="20" y="284" text-anchor="start" fill="#5B6670" font-size="13" xml:space="preserve">A modell munkája csak a 2. lépés. Az 1., a 3. és a 4. lépést közönséges program végzi.</text>
+</svg>

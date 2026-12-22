@@ -61,7 +61,7 @@ def run_with(names: dict[str, Any] | None = None, data: dict[Any, Any] | None = 
                     value = eval(compile(ast.Expression(node.value), "solution.py", "eval"), env)  # noqa: S307
                     new = data.pop(value) if isinstance(value, int | float) and value in data else None
                 if new is not None:
-                    node.value = ast.copy_location(ast.Constant(new), node.value)
+                    node.value = ast.parse(repr(new), mode="eval").body
             exec(compile(ast.Module([node], []), "solution.py", "exec"), env)  # noqa: S102
     if names:
         raise AssertionError(f"a program elején maradjon meg ez a változó, és abból számolj: {', '.join(names)}")

@@ -126,6 +126,16 @@ def test_a_check_can_change_the_starting_data_however_it_is_written() -> None:
     assert "mp" in direct["checks"][0]["message"] and "200000" in direct["checks"][1]["message"]
 
 
+def test_a_check_can_change_a_starting_list() -> None:
+    """A list as the new value stopped with a TypeError, and the correct program was called wrong (casebook C058)."""
+    source = (
+        'def check_other(solution, stdout):\n    """más lista"""\n'
+        '    names, _ = run_with({"napok": ["ma", ("holnap", 2)]})\n    assert names["db"] == 2\n'
+    )
+    r = checks.run_checks(source, "napok = []\ndb = len(napok)\n")
+    assert r["passed"], r
+
+
 def test_checks_time_out() -> None:
     slow = checks.run_checks(CHECK, "while True:\n    pass\n", timeout=1)
     assert slow["passed"] is False

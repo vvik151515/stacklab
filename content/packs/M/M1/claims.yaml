@@ -1,0 +1,110 @@
+claims:
+- id: c-lm
+  text: A language model estimates the probability of a token or sequence of tokens occurring within a longer sequence of tokens.
+  evidence:
+  - type: external-doc
+    source: 'Google, Machine Learning Crash Course: Introduction to Large Language Models'
+    url: https://developers.google.com/machine-learning/crash-course/llm
+    excerpt: A language model estimates the probability of a token or sequence of tokens occurring within a longer sequence of tokens.
+    excerpt_sha256: c6164e1dac4eb9c06da52b0791bb1116e2ebd382513dc81fc3654c87c3923745
+    checked: '2026-12-22'
+- id: c-token
+  text: A token can be a word, a subword or a single character; most modern language models use subwords.
+  evidence:
+  - type: external-doc
+    source: 'Google, Machine Learning Crash Course: Introduction to Large Language Models'
+    url: https://developers.google.com/machine-learning/crash-course/llm
+    excerpt: A token could be a word, a subword (a subset of a word), or even a single character.
+    excerpt_sha256: f02be197eca7c50b9ce45adbd7bba920725bd36ee7461164e1447624353701ed
+    checked: '2026-12-22'
+  - type: external-doc
+    source: 'Google, Machine Learning Crash Course: Introduction to Large Language Models'
+    url: https://developers.google.com/machine-learning/crash-course/llm
+    excerpt: Most modern language models tokenize by subwords, that is, by chunks of text containing semantic meaning.
+    excerpt_sha256: 2d07e40bf5546b14c649870db12a54510850ee2a33d0a83bf289a9c0a1ff3504
+    checked: '2026-12-22'
+- id: c-bigram
+  text: N-grams are ordered sequences of N words used to build language models; a 2-gram is called a bigram.
+  evidence:
+  - type: external-doc
+    source: 'Google, Machine Learning Crash Course: Introduction to Large Language Models'
+    url: https://developers.google.com/machine-learning/crash-course/llm
+    excerpt: N-grams are ordered sequences of words used to build language models, where N is the number of words in the sequence. For example, when N is 2, the N-gram is called a 2-gram (or a bigram);
+    excerpt_sha256: dad68e5cb5f4ed4ff11b9ad8ac8aca24b7b65143594f2a36f313bf8be888ae6c
+    checked: '2026-12-22'
+  - type: run
+    example: ex4
+- id: c-choices
+  text: random.choices selects according to the relative weights if they are given.
+  evidence:
+  - type: external-doc
+    source: Python 3.12, random.choices
+    url: https://docs.python.org/3.12/library/random.html#random.choices
+    excerpt: If a weights sequence is specified, selections are made according to the relative weights.
+    excerpt_sha256: adf4157bbd2ae7a74e2d7716c8f4bc39616c532479b95b1aadca699b8cd038d9
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex7
+- id: c-seed
+  text: Reusing a seed reproduces the same sequence from run to run as long as multiple threads are not running.
+  evidence:
+  - type: external-doc
+    source: 'Python 3.12, random: Notes on Reproducibility'
+    url: https://docs.python.org/3.12/library/random.html#notes-on-reproducibility
+    excerpt: By reusing a seed value, the same sequence should be reproducible from run to run as long as multiple threads are not running.
+    excerpt_sha256: 45c94ee94c93e7363922dbb24a730b5bb0c5923c4060ab20b74bc86c477adb5d
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex8
+- id: c-hallu
+  text: Hallucination is plausible-seeming but factually incorrect output of a generative model that purports to be an assertion about the real world.
+  evidence:
+  - type: external-doc
+    source: 'Google, Machine Learning Glossary: hallucination'
+    url: https://developers.google.com/machine-learning/glossary
+    excerpt: The production of plausible-seeming but factually incorrect output by a generative AI model that purports to be making an assertion about the real world.
+    excerpt_sha256: bcce1fad84395b09551ce88d47a5350c353b4d23a510cf5c9cbc182155e41956
+    checked: '2026-12-22'
+- id: c-hosszu
+  text: Longer N-grams give more context, but the occurrence of each instance decreases as N grows.
+  evidence:
+  - type: external-doc
+    source: 'Google, Machine Learning Crash Course: Introduction to Large Language Models'
+    url: https://developers.google.com/machine-learning/crash-course/llm
+    excerpt: Longer N-grams would certainly provide more context than shorter N-grams. However, as N grows, the relative occurrence of each instance decreases.
+    excerpt_sha256: a2811176d1855313a27a2d2d4f3249195c5ffd1b36675ae36701ae55bf64525b
+    checked: '2026-12-22'
+  - type: run
+    example: ex11
+- id: c-overfit
+  text: Overfitting means that the model matches the training set so closely that it fails to predict correctly on new data.
+  evidence:
+  - type: external-doc
+    source: 'Google, Machine Learning Crash Course: Overfitting'
+    url: https://developers.google.com/machine-learning/crash-course/overfitting/overfitting
+    excerpt: Overfitting means creating a model that matches (memorizes) the training set so closely that the model fails to make correct predictions on new data.
+    excerpt_sha256: 7102e9a3725e324e516d1007e1ab70d3450024aaa79f60937da85a227cbb9a4e
+    checked: '2026-12-22'
+- id: c-llm
+  text: Large language models predict a token or sequence of tokens, with far more parameters and far more context than earlier models.
+  evidence:
+  - type: external-doc
+    source: 'Google, Machine Learning Crash Course: LLMs: What''s a large language model?'
+    url: https://developers.google.com/machine-learning/crash-course/llm/transformers
+    excerpt: predict a token or sequence of tokens, sometimes many paragraphs worth of predicted tokens.
+    excerpt_sha256: a0a4d08ce8e4644b469821b70287592bfb53b042436eff2709886c9543132318
+    checked: '2026-12-22'
+  - type: external-doc
+    source: 'Google, Machine Learning Crash Course: LLMs: What''s a large language model?'
+    url: https://developers.google.com/machine-learning/crash-course/llm/transformers
+    excerpt: LLMs contain far more parameters than recurrent models.
+    excerpt_sha256: 06c31f4a63d801a18f30d5d49a85be538cd652a82b64ccaab134b960a8f539f3
+    checked: '2026-12-22'
+  - type: external-doc
+    source: 'Google, Machine Learning Crash Course: LLMs: What''s a large language model?'
+    url: https://developers.google.com/machine-learning/crash-course/llm/transformers
+    excerpt: LLMs gather far more context.
+    excerpt_sha256: c40936d7bd7019843a916ee5a4ed586a1201a31dca28f3455c772da1f4dea20f
+    checked: '2026-12-22'

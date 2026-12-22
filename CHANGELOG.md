@@ -9,6 +9,7 @@ The learning path in smaller steps (ADR 0028). The first ten chapters keep
 their numbers; only their references to later chapters changed.
 
 ### Added
+- Chapter 11 (M1), the first language model: tokens, counted word pairs, weighted draw, why a fluent sentence can be false, and a measurement on held-out text. 14 examples, five new situations, a challenge, the first version of the learner's own model, and an independent program that breaks a cipher.
 - 186 chapters in 19 stages. Every stage says what the learner can plan, build, check and operate alone at its end, and closes with a project.
 - New kinds of chapters: developer practice, stage projects, operations practice, reading unfamiliar code, the MiniAgent, and five trials without help.
 - A shorter route of five stations, computed from the prerequisites. The overview can show only its chapters.
@@ -19,6 +20,7 @@ their numbers; only their references to later chapters changed.
 - Milestones follow the stages. Slides move to v1.0.
 
 ### Fixed
+- An exercise check can replace a starting list, not only a number or a text.
 - Form controls follow the theme of the app, not the theme of the system.
 
 ## [0.3.10] - 2026-12-22

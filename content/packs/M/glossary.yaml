@@ -1,0 +1,49 @@
+terms:
+  nyelvi modell:
+    hu: nyelvi modell
+    en: "language model"
+    definition: "Program, amely egy megkezdett szöveghez megbecsüli, mi következhet, és mekkora eséllyel."
+  token:
+    hu: token
+    en: "token"
+    definition: "A szöveg egysége, amellyel a modell dolgozik: szó, írásjel, szórész vagy karakter."
+  tokenizálás:
+    hu: tokenizálás
+    en: "tokenization"
+    definition: "A szöveg felbontása tokenekre, rögzített szabály szerint."
+  tanítószöveg:
+    hu: tanítószöveg
+    en: "training text"
+    definition: "Az a szöveg, amelyből a modell a számait gyűjti. A használat közben látott szöveg nem tartozik ide."
+  szópármodell:
+    hu: szópármodell
+    en: "bigram model"
+    definition: "Nyelvi modell, amely csak az előző szót nézi, és a szomszédos szópárok darabszámából becsül."
+  esély:
+    hu: esély
+    en: "probability"
+    definition: "0 és 1 közötti szám arra, milyen gyakran várható valami. A szópármodellben: a pár darabszáma osztva az előző szó összes folytatásával."
+  mohó választás:
+    hu: mohó választás
+    en: "greedy choice"
+    definition: "Mindig a legesélyesebb folytatás választása. Ugyanarra a bemenetre mindig ugyanazt adja."
+  súlyozott sorsolás:
+    hu: súlyozott sorsolás
+    en: "weighted sampling"
+    definition: "Véletlen választás, amelyben a gyakoribb lehetőség arányosan nagyobb eséllyel jön ki."
+  hallucináció:
+    hu: hallucináció
+    en: "hallucination"
+    definition: "Hihetőnek hangzó, de hamis állítás egy modell kimenetében. Ugyanaz a működés hozza létre, mint az igaz mondatokat."
+  környezet:
+    hu: környezet
+    en: "context"
+    definition: "A megelőző szövegnek az a része, amelyet a modell a jósláskor figyelembe vesz."
+  félretett szöveg:
+    hu: félretett szöveg
+    en: "held-out text"
+    definition: "Adat, amelyet a modell a tanításkor nem lát, és amelyen a végén mérjük, mennyire jól jósol."
+  túltanulás:
+    hu: túltanulás
+    en: "overfitting"
+    definition: "A modell annyira a tanítóadathoz igazodik, hogy azon hibátlan, új adaton viszont gyenge."

@@ -55,7 +55,7 @@ export function Sampling({ data }: VizProps) {
         )}
         <div className="legend">
           <span><i style={{ background: "var(--rule-strong)" }} />hőmérséklet után</span>
-          <span><i style={{ background: "var(--blue)" }} />szűrés után, ebből húz</span>
+          <span><i style={{ background: "var(--petrol)" }} />szűrés után, ebből húz</span>
           <span>● a legvalószínűbb (mohó választás)</span>
         </div>
         {r && (

@@ -2,7 +2,7 @@ import { Dashboard } from "./components/Dashboard";
 import { Reader } from "./components/Reader";
 import { Workspace } from "./components/Workspace";
 import { Player } from "./components/Player";
-import { IconBench, IconBook, IconHome, IconMoon, IconPath, IconSun } from "./icons";
+import { IconBench, IconBook, IconHome, IconMoon, IconPath, IconSun, Mark } from "./icons";
 import { usePrefs } from "./prefs";
 import { linkProps, usePath } from "./router";
 
@@ -32,7 +32,7 @@ export function App() {
     <div className="shell">
       <nav className="rail" aria-label="Fő navigáció">
         <a className="rail-mark" {...linkProps("/")} aria-label="StackLab – áttekintés">
-          T<span>.</span>
+          <Mark />
         </a>
         {dest("/", "Áttekintés", <IconHome />, area === "")}
         {dest(`/olvaso/${chapter}`, "Olvasó", <IconBook />, area === "olvaso")}

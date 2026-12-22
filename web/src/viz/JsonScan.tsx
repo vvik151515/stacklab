@@ -46,7 +46,7 @@ export function JsonScan({ data }: VizProps) {
               <span
                 key={c.i}
                 className={[c.role !== "outside" ? "in-str" : "", c.i === errPos ? "bad" : "", c.i === cursor ? "cursor" : "", c.typographic ? "typo" : ""].join(" ")}
-                style={c.role === "open" || c.role === "close" ? { color: "var(--blue)", fontWeight: 700 } : c.typographic ? { textDecoration: "underline wavy var(--ochre)" } : undefined}
+                style={c.role === "open" || c.role === "close" ? { color: "var(--petrol)", fontWeight: 700 } : c.typographic ? { textDecoration: "underline wavy var(--ochre)" } : undefined}
                 onMouseEnter={() => setCursor(c.i)}
               >
                 {c.ch === " " ? "\u00a0" : c.ch}

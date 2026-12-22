@@ -22,6 +22,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - Exercise checks run in the order of the check file, which follows the steps of the task; they used to be sorted by name.
 
 ### Fixed
+- On a phone the navigation no longer makes every page wider than the screen.
 - `stacklab sources check` no longer erases an earlier confirmation when a cited page does not answer. The record keeps it with its own date, and the command still reports the page.
 - After a skipped chapter the project editor opened with the reference program, and the learner's own program seemed lost. It now opens with their latest own version, names the skipped chapters and offers the reference as an alternative.
 - A new situation that asks for a function judges the returned value only. Before, a right function failed when the program printed something else, and the page showed two equal values.

@@ -76,7 +76,7 @@ def test_foreign_host_is_refused(client: TestClient) -> None:
 def test_library_lists_every_registered_chapter(client: TestClient) -> None:
     data = client.get("/api/library").json()
     ids = [c["id"] for p in data["packs"] for c in p["chapters"]]
-    assert len(ids) == 99
+    assert len(ids) == 103
     p1 = next(c for p in data["packs"] for c in p["chapters"] if c["id"] == "P1")
     assert p1["available"] is True
 
@@ -175,3 +175,34 @@ def test_examples_read_chapter_data(client: TestClient, tmp_path: Path) -> None:
     assert bad.status_code == 422
     outside = client.post("/api/run", json={"code": "", "chapter": "P1", "data": "chapter.md"})
     assert outside.status_code == 422
+
+
+def test_chapter_carries_its_place_in_the_learning_path(client: TestClient, tmp_path: Path) -> None:
+    p2 = tmp_path / "P" / "P2"
+    shutil.copytree(tmp_path / "P" / "P1", p2)
+    md = p2 / "chapter.md"
+    md.write_text(md.read_text(encoding="utf-8").replace("id: P1", "id: P2", 1), encoding="utf-8")
+
+    path = client.get("/api/chapters/P2").json()["path"]
+    assert path["number"] == 2
+    assert path["stage"]["id"] == "first-steps"
+    assert {"id": "bi:type", "label": "type()"} in path["introduces"]
+    assert path["prerequisites"][0] == {
+        "id": "P1",
+        "number": 1,
+        "hu": path["prerequisites"][0]["hu"],
+        "available": True,
+    }
+    thread = path["thread"]
+    assert (thread["id"], thread["previous"], thread["item"]) == ("monitor", "P1", "project-monitor")
+    assert thread["start"] == (tmp_path / "P" / "P1" / "projects" / "monitor.py").read_text(encoding="utf-8")
+    assert thread["own_start"] is None
+
+    # the learner's own program from the previous chapter is where the next one starts
+    client.put("/api/code", json={"chapter": "P1", "item": "project-monitor", "source": "print('saját')\n"})
+    assert client.get("/api/chapters/P2").json()["path"]["thread"]["own_start"] == "print('saját')\n"
+
+    lib = client.get("/api/library").json()
+    assert lib["stages"][0]["chapters"][:2] == ["P1", "P2"]
+    p2_entry = next(c for p in lib["packs"] for c in p["chapters"] if c["id"] == "P2")
+    assert (p2_entry["number"], p2_entry["stage"]) == (2, "first-steps")

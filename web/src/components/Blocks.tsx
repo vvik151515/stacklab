@@ -1,7 +1,8 @@
 import { useId, useState } from "react";
 import { api } from "../api";
-import { isAttached, params, slug, textOf, useChapter } from "../chapter";
+import { article, isAttached, params, slug, textOf, useChapter } from "../chapter";
 import { CodeLines } from "../highlight";
+import { linkProps } from "../router";
 import type { AstNode, Evidence } from "../types";
 import { CodeCell } from "./CodeCell";
 import { Exercise } from "./Exercise";
@@ -200,8 +201,14 @@ function Directive({ n }: { n: AstNode }) {
     case "exam":
     case "project":
       return <Exercise n={n} />;
+    case "concept":
+      return <Parts n={n} kind="concept" title="Fogalom" />;
+    case "worked":
+      return <Parts n={n} kind="worked" title="Kidolgozott feladat: a gondolkodás menete" />;
+    case "prereq":
+      return <Prereq n={n} />;
     default: {
-      const tag = name === "practice" ? PRACTICE_KIND[p.kind] ?? p.kind : name === "prereq" ? p.chapter : undefined;
+      const tag = name === "practice" ? PRACTICE_KIND[p.kind] ?? p.kind : undefined;
       return (
         <aside className={`box ${name}`} aria-label={LABEL[name] ?? name}>
           <div className="box-head">{LABEL[name] ?? name}{tag && <span className="tag">{tag}</span>}</div>
@@ -275,6 +282,59 @@ function CodeRefBox({ n }: { n: AstNode }) {
         {ref?.stale && <span className="tag" style={{ color: "var(--red)", borderColor: "var(--red)" }}>a kód azóta változott</span>}
       </div>
       {ref?.text ? <div className="cell" style={{ margin: "0 0 0.8rem" }}><CodeLines code={ref.text} /></div> : <p className="small" style={{ color: "var(--red)" }}>{ref?.error ?? "A kód nem érhető el."}</p>}
+      <Blocks nodes={n.children ?? []} />
+    </aside>
+  );
+}
+
+/** A paragraph that opens with bold text starts a new part; the bold text is its label. */
+function splitParts(kids: AstNode[]): { label: string; nodes: AstNode[] }[] {
+  const parts: { label: string; nodes: AstNode[] }[] = [];
+  for (const k of kids) {
+    const inline = k.type === "paragraph" ? (k.children ?? []).flatMap((c) => (c.type === "inline" ? c.children ?? [] : [c])) : [];
+    const firstAt = inline.findIndex((c) => !(c.type === "text" && !(c.text ?? "").trim()));
+    const first = firstAt >= 0 ? inline[firstAt] : undefined;
+    if (first?.type === "strong") {
+      const rest = inline.slice(firstAt + 1);
+      if (rest[0]?.type === "text") rest[0] = { ...rest[0], text: (rest[0].text ?? "").replace(/^\s+/, "") };
+      parts.push({ label: textOf(first), nodes: rest.length ? [{ type: "paragraph", children: rest }] : [] });
+    } else if (parts.length) parts[parts.length - 1].nodes.push(k);
+    else parts.push({ label: "", nodes: [k] });
+  }
+  return parts;
+}
+
+function Parts({ n, kind, title }: { n: AstNode; kind: "concept" | "worked"; title: string }) {
+  const p = params(n);
+  const parts = splitParts(n.children ?? []);
+  return (
+    <section className={`parts ${kind}`} id={p.id ? `${kind}-${p.id}` : undefined} aria-label={title}>
+      <div className="parts-head">
+        {title}
+        {p.title ? <b>{p.title}</b> : (p.covers ?? "").split(/\s+/).filter(Boolean).map((c) => <code key={c}>{c.replace(/^(bi|meth|mod):/, "")}</code>)}
+      </div>
+      <ol className="parts-list">
+        {parts.map((x, k) => (
+          <li key={k} className="part">
+            {x.label && <h4 className="part-label">{x.label}</h4>}
+            <div className="part-body"><Blocks nodes={x.nodes} /></div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function Prereq({ n }: { n: AstNode }) {
+  const { chapter } = useChapter();
+  const id = params(n).chapter;
+  const pre = chapter.path.prerequisites.find((x) => x.id === id);
+  return (
+    <aside className="box prereq" aria-label="Ismétlés">
+      <div className="box-head">
+        Ismétlés{pre ? ` ${article(pre.number)} ${pre.number}. fejezetből` : ""}
+        {pre && (pre.available ? <a className="tag" {...linkProps(`/olvaso/${pre.id}`)}>{pre.hu}</a> : <span className="tag">{pre.hu}</span>)}
+      </div>
       <Blocks nodes={n.children ?? []} />
     </aside>
   );

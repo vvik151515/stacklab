@@ -24,6 +24,8 @@ GREY = RGBColor(0x5B, 0x66, 0x70)
 
 LABELS = {
     "prereq": "Előismeret",
+    "concept": "Fogalom",
+    "worked": "Kidolgozott feladat: a gondolkodás menete",
     "claim": "Állítás",
     "figure": "Ábra",
     "viz": "Interaktív ábra",
@@ -225,6 +227,9 @@ class Writer:
         label = LABELS.get(name, name)
         if name in ("exercise", "check", "exam", "practice", "project") and params.get("id"):
             label = f"{label} ({params['id']})"
+        rung = {"guided": "vezetett", "independent": "önálló", "transfer": "új helyzet"}.get(params.get("ladder", ""))
+        if name == "exercise" and rung:
+            label = f"{label}, {rung}"
         if name in ("solution", "hint", "explain") and params.get("for"):
             label = f"{label}: {params['for']}"
         if name == "prereq" and params.get("chapter"):
@@ -279,7 +284,10 @@ class Writer:
     def build(self) -> bytes:
         meta = self.data.get("meta", {})
         sub = self.doc.add_paragraph()
-        r = sub.add_run(f"{self.data.get('id', '')} · {meta.get('title_en', '')}")
+        path = self.data.get("path") or {}
+        number = f"{path['number']}. fejezet" if path.get("number") else self.data.get("id", "")
+        stage = (path.get("stage") or {}).get("hu")
+        r = sub.add_run(", ".join(x for x in (number, stage, meta.get("title_en", "")) if x))
         r.font.color.rgb, r.font.size = GREY, Pt(10)
         self.blocks(self.data["body"].get("children", []))
         if self.data.get("glossary"):

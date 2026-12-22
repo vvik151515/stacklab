@@ -76,11 +76,34 @@ export interface Chapter {
   checks: string[];
   qa: { checked?: string; current?: boolean; dimensions: Record<string, QaDimension> } | null;
   registry: { hu: string; en: string; prerequisites: string[] };
+  path: PathInfo;
   progress: Progress;
+}
+
+export interface ThreadInfo {
+  id: string;
+  hu: string;
+  item: string;
+  previous: string | null;
+  previous_number: number | null;
+  start: string | null;
+  own_start?: string | null;
+  reference: string | null;
+  chapters: { id: string; number: number | null }[];
+}
+
+export interface PathInfo {
+  number: number | null;
+  stage: { id: string; hu: string } | null;
+  introduces: { id: string; label: string }[];
+  prerequisites: { id: string; number: number | null; hu: string; available: boolean }[];
+  thread: ThreadInfo | null;
 }
 
 export interface LibraryChapter {
   id: string;
+  number: number | null;
+  stage: string | null;
   hu: string;
   en: string;
   target: string;
@@ -92,6 +115,8 @@ export interface LibraryChapter {
 export interface Library {
   packs: { id: string; hu: string; en: string; private: boolean; chapters: LibraryChapter[] }[];
   dimensions: { id: string; hu: string; en: string; required_from: string }[];
+  stages: { id: string; hu: string; en: string; chapters: string[] }[];
+  threads: { id: string; hu: string; en: string; chapters: string[] }[];
   summary: {
     chapters: Record<string, { items: number; last: string }>;
     last_position: { chapter: string; anchor: string; ts: string } | null;

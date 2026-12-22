@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
-import { params, useChapter } from "../chapter";
+import { article, params, useChapter } from "../chapter";
 import { IconCheck, IconPlay, IconReset } from "../icons";
 import type { AstNode, CheckResult, RunResult } from "../types";
 import { CodeLines } from "../highlight";
@@ -9,7 +9,13 @@ import { Level } from "./CodeCell";
 import { Editor } from "./Editor";
 import { ErrorExplanation, RunOutput } from "./Output";
 
-const KIND: Record<string, string> = { program: "program", fix: "javítás", read: "kódolvasás", design: "tervezés", debug: "hibakeresés" };
+const KIND: Record<string, string> = { program: "program", fix: "javítás", read: "kódolvasás", design: "tervezés", debug: "hibakeresés", predict: "jóslás", parsons: "sorrendbe rakás" };
+/** The practice ladder (ADR 0012): guided, then independent, then a problem the chapter has not shown. */
+const LADDER: Record<string, { label: string; tip: string }> = {
+  guided: { label: "Vezetett", tip: "Lépésről lépésre, a példák mintájára" },
+  independent: { label: "Önálló", tip: "Egyedül oldod meg, a segítségek kérhetők" },
+  transfer: { label: "Új helyzet", tip: "Olyan probléma, amelyet a fejezet nem mutatott meg" },
+};
 
 /** An exercise: task, editor, automatic checks, a hint ladder and the worked solution. */
 export function Exercise({ n }: { n: AstNode }) {
@@ -17,14 +23,17 @@ export function Exercise({ n }: { n: AstNode }) {
   const p = params(n);
   const id = p.id ?? "";
   const name = String(n.attrs?.name);
-  const starter = index.starters[id];
+  // a project in a program thread continues the program from the previous chapter
+  const thread = name === "project" && p.thread && chapter.path.thread?.id === p.thread ? chapter.path.thread : null;
+  const saveId = thread ? thread.item : id;
+  const starter = thread ? thread.own_start ?? thread.start ?? index.starters[id] ?? "" : index.starters[id];
   const hints = index.hints[id] ?? [];
   const solution = index.solutions[id];
-  const reference = index.references[id];
+  const reference = thread?.reference ?? index.references[id];
   const checkable = Boolean(p.check) && chapter.checks.includes(p.check);
-  const hasCode = starter !== undefined || checkable;
+  const hasCode = starter !== undefined || checkable || Boolean(thread);
   const progress = item(id);
-  const [code, setCode] = useState(chapter.progress.code[id] ?? starter ?? "");
+  const [code, setCode] = useState(chapter.progress.code[saveId] ?? starter ?? "");
   const [result, setResult] = useState<CheckResult | null>(null);
   const [run, setRun] = useState<RunResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -34,9 +43,9 @@ export function Exercise({ n }: { n: AstNode }) {
 
   useEffect(() => {
     window.clearTimeout(timer.current);
-    if (!hasCode || code === (chapter.progress.code[id] ?? starter ?? "")) return;
-    timer.current = window.setTimeout(() => api.saveCode(chapter.id, id, code), 600);
-  }, [code, hasCode, chapter, id, starter]);
+    if (!hasCode || code === (chapter.progress.code[saveId] ?? starter ?? "")) return;
+    timer.current = window.setTimeout(() => api.saveCode(chapter.id, saveId, code), 600);
+  }, [code, hasCode, chapter, saveId, starter]);
 
   const check = async () => {
     setBusy(true);
@@ -82,12 +91,22 @@ export function Exercise({ n }: { n: AstNode }) {
           {title} <span className="muted" style={{ fontWeight: 400 }}>{id}</span>
         </h4>
         <span className="btn-row">
+          {p.ladder && LADDER[p.ladder] && <span className={`rung rung-${p.ladder}`} title={LADDER[p.ladder].tip}>{LADDER[p.ladder].label}</span>}
           {p.kind && <span className="tag">{KIND[p.kind] ?? p.kind}</span>}
           {p.level && <Level n={Number(p.level)} />}
           {status && <span className={`status ${progress?.solved ? "solved" : ""}`}>{status}</span>}
         </span>
       </div>
       <div className="task-body"><Blocks nodes={n.children ?? []} /></div>
+      {thread && (
+        <p className="thread-start small">
+          {thread.own_start
+            ? `Kiindulás: a saját programod ${article(thread.previous_number)} ${thread.previous_number}. fejezetből.`
+            : thread.start
+              ? `Kiindulás: a program ${article(thread.previous_number)} ${thread.previous_number}. fejezet végi mintaváltozata (a sajátod akkor jelenik meg itt, ha ott megírtad).`
+              : "Itt kezdődik a program; a következő fejezetek ebből a kódból indulnak."}
+        </p>
+      )}
       {hasCode && (
         <div className="cell">
           <Editor value={code} onChange={setCode} onRun={checkable ? check : tryRun} label={`${id} megoldása`} minLines={6} />
@@ -130,7 +149,7 @@ export function Exercise({ n }: { n: AstNode }) {
               <Blocks nodes={solution.children ?? []} />
               {reference !== undefined && (
                 <>
-                  <p className="small muted" style={{ margin: "0.8rem 0 0.3rem" }}>A mintamegoldás, amelyen az ellenőrzések átmennek:</p>
+                  <p className="small muted" style={{ margin: "0.8rem 0 0.3rem" }}>{thread ? "A program fejezet végi mintaváltozata (a következő fejezet ebből indul, ha nem írod meg a sajátodat):" : "A mintamegoldás, amelyen az ellenőrzések átmennek:"}</p>
                   <div className="cell" style={{ margin: 0 }}><CodeLines code={reference} /></div>
                   {hasCode && <button className="btn quiet" style={{ marginTop: "0.5rem" }} onClick={() => setCode(reference)}>Betöltés a szerkesztőbe</button>}
                 </>

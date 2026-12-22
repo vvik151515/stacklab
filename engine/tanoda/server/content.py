@@ -9,7 +9,7 @@ from typing import Any
 
 from tanoda import registry
 from tanoda.config import Config
-from tanoda.core import coderef, loader
+from tanoda.core import coderef, constructs, loader, syllabus
 from tanoda.core.parse import Node, parse_chapter
 from tanoda.core.validate import load_claims, load_glossary
 
@@ -40,6 +40,8 @@ class Library:
                 chapters.append(
                     {
                         "id": c.id,
+                        "number": self._number(c.id),
+                        "stage": self._stage_id(c.id),
                         "hu": c.hu,
                         "en": c.en,
                         "target": c.target,
@@ -58,7 +60,53 @@ class Library:
                 }
             )
         dims = [{"id": d.id, "hu": d.hu, "en": d.en, "required_from": d.required_from} for d in self.reg.dimensions]
-        return {"packs": packs, "dimensions": dims}
+        stages = [{"id": s.id, "hu": s.hu, "en": s.en, "chapters": list(s.chapters)} for s in self.reg.stages]
+        threads = [{"id": t.id, "hu": t.hu, "en": t.en, "chapters": list(t.chapters)} for t in self.reg.threads]
+        return {"packs": packs, "dimensions": dims, "stages": stages, "threads": threads}
+
+    def _stage_id(self, cid: str) -> str | None:
+        stage = self.reg.stage_of(cid)
+        return stage.id if stage else None
+
+    def _number(self, cid: str) -> int | None:
+        return self.reg.number(cid) if cid in self.reg.path else None
+
+    def _path_info(self, cid: str, sources: dict[str, loader.ChapterSource]) -> dict[str, Any]:
+        """Number, stage, what the chapter teaches, its prerequisites and its place in a program thread."""
+        syl = syllabus.load(self.root / "content")
+        stage = self.reg.stage_of(cid)
+        known = {c.id: c for c in self.reg.chapters}
+        out: dict[str, Any] = {
+            "number": self._number(cid),
+            "stage": {"id": stage.id, "hu": stage.hu} if stage else None,
+            "introduces": [{"id": c, "label": constructs.label(c)} for c in syl.introduces.get(cid, ())],
+            "prerequisites": sorted(
+                (
+                    {"id": p, "number": self._number(p), "hu": known[p].hu, "available": p in sources}
+                    for p in known[cid].prerequisites
+                    if p in known
+                ),
+                key=lambda x: x["number"] or 0,
+            ),
+            "thread": None,
+        }
+        found = self.reg.thread_of(cid)
+        if found:
+            thread, previous = found
+            name = f"{thread.id}.py"
+            mine = sources[cid].dir / "projects" / name
+            prev_file = sources[previous].dir / "projects" / name if previous in sources else None
+            out["thread"] = {
+                "id": thread.id,
+                "hu": thread.hu,
+                "item": f"project-{thread.id}",
+                "previous": previous,
+                "previous_number": self._number(previous) if previous else None,
+                "start": prev_file.read_text(encoding="utf-8") if prev_file and prev_file.is_file() else None,
+                "reference": mine.read_text(encoding="utf-8") if mine.is_file() else None,
+                "chapters": [{"id": c, "number": self._number(c)} for c in thread.chapters],
+            }
+        return out
 
     def chapter(self, cid: str) -> dict[str, Any] | None:
         src = self.sources().get(cid)
@@ -86,6 +134,7 @@ class Library:
             else [],
             "qa": qa,
             "registry": {"hu": src.chapter.hu, "en": src.chapter.en, "prerequisites": list(src.chapter.prerequisites)},
+            "path": self._path_info(cid, self.sources()),
         }
 
     def _code_refs(self, nodes: list[Node]) -> dict[str, Any]:

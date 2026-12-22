@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
-import { ChapterContext, params, slug, textOf } from "../chapter";
+import { ChapterContext, article, params, slug, textOf } from "../chapter";
 import { IconDoc } from "../icons";
 import type { Size, Theme } from "../prefs";
 import { linkProps, navigate } from "../router";
-import type { GlossaryEntry } from "../types";
+import type { Chapter, GlossaryEntry } from "../types";
 import { Blocks } from "./Blocks";
 import { Palette, type Command } from "./Palette";
 import { ChapterError, collect, useChapterData } from "./useChapterData";
@@ -16,7 +16,7 @@ const QA_DIM: Record<string, string> = {
   theory: "elmélet", prerequisites: "előismeretek", figures: "ábrák", code_examples: "kódpéldák", line_explanations: "soronkénti magyarázat",
   practice_examples: "gyakorlati példák", alternatives: "alternatívák", misconceptions: "tévhitek", exercises: "feladatok", solutions: "megoldások",
   quiz_exam: "kérdések és vizsga", projects: "projekt", case_analysis: "esetelemzés", glossary: "fogalomtár", source_verification: "forrásellenőrzés",
-  self_study: "önálló tanulás", qa_report: "QA-jelentés",
+  self_study: "önálló tanulás", qa_report: "QA-jelentés", ladder: "gyakorlási létra",
 };
 
 export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
@@ -86,7 +86,7 @@ export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
     <ChapterContext.Provider value={ctx}>
       <div className="reader">
         <nav className={tocOpen ? "toc open" : "toc"} aria-label="A fejezet tartalma">
-          <p className="toc-chapter">{chapter.id}. {meta.title ?? chapter.registry.hu}</p>
+          <p className="toc-chapter">{chapter.path.number ?? chapter.id}. {meta.title ?? chapter.registry.hu}</p>
           <p className="toc-en">{meta.title_en ?? chapter.registry.en}</p>
           <button className="btn quiet toc-toggle" aria-expanded={tocOpen} onClick={() => setTocOpen((o) => !o)}>
             {tocOpen ? "Tartalom elrejtése" : "Tartalom és beállítások"}
@@ -117,14 +117,13 @@ export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
         <div className="page">
           <article className="article">
             <header className="chapter-head">
-              <p className="chapter-id">{chapter.id}. fejezet</p>
+              <p className="chapter-id">
+                {chapter.path.number ? `${chapter.path.number}. fejezet` : chapter.id}
+                {chapter.path.stage && <span className="chapter-stage">{chapter.path.stage.hu}</span>}
+              </p>
               <h1>{meta.title ?? chapter.registry.hu}</h1>
               <p className="chapter-en">{meta.title_en ?? chapter.registry.en}</p>
-              {chapter.registry.prerequisites.length > 0 && (
-                <p className="small muted" style={{ fontFamily: "var(--font-ui)", marginTop: "0.8rem" }}>
-                  Előismeret: {chapter.registry.prerequisites.map((p, k) => <span key={p}>{k > 0 && ", "}<a {...linkProps(`/olvaso/${p}`)}>{p}</a></span>)}
-                </p>
-              )}
+              <PathPanel chapter={chapter} />
               {meta.objectives && meta.objectives.length > 0 && (
                 <section className="objectives">
                   <h2>A fejezet végére</h2>
@@ -167,5 +166,49 @@ function Glossary({ terms }: { terms: Record<string, GlossaryEntry> }) {
         </tbody>
       </table>
     </section>
+  );
+}
+
+/** Where the chapter sits on the learning path: what it builds on, what it teaches, which program it grows. */
+function PathPanel({ chapter }: { chapter: Chapter }) {
+  const { prerequisites, introduces, thread } = chapter.path;
+  if (!prerequisites.length && !introduces.length && !thread) return null;
+  return (
+    <div className="path-panel">
+      {prerequisites.length > 0 && (
+        <div>
+          <h2>Erre épül</h2>
+          <ul>
+            {prerequisites.map((p) => (
+              <li key={p.id}>
+                {p.available ? <a {...linkProps(`/olvaso/${p.id}`)}>{p.number}. {p.hu}</a> : <span>{p.number}. {p.hu}</span>}
+              </li>
+            ))}
+          </ul>
+          <p className="small muted">Ami ebből kell, azt a fejezet elején röviden átismétled.</p>
+        </div>
+      )}
+      {prerequisites.length === 0 && (
+        <div>
+          <h2>Erre épül</h2>
+          <p className="small">Semmilyen előismeretre: ez a kezdőpont.</p>
+        </div>
+      )}
+      {introduces.length > 0 && (
+        <div>
+          <h2>Új ebben a fejezetben</h2>
+          <ul className="construct-list">{introduces.map((c) => <li key={c.id}><code>{c.label}</code></li>)}</ul>
+        </div>
+      )}
+      {thread && (
+        <div className="thread-note">
+          <h2>A saját programod</h2>
+          <p className="small">
+            {thread.hu}. {thread.previous_number ? `${article(thread.previous_number) === "az" ? "Az" : "A"} ${thread.previous_number}. fejezetben írt változatból indulsz, és a fejezet végén továbbfejleszted.` : "Itt kezded el; a következő fejezetekben fokozatosan bővül."}
+          </p>
+          <p className="small muted">{thread.chapters.map((c) => (c.id === chapter.id ? `[${c.number}]` : c.number)).join(" → ")}</p>
+        </div>
+      )}
+    </div>
   );
 }

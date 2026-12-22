@@ -88,7 +88,7 @@ print("web01" == "WEB01")
 print("web01" == "WEB01".lower())
 ```
 
-:::prediction id=pred-hasonlit for=ex2 lines=1
+:::prediction id=pred-hasonlit objective=o1 for=ex2 lines=1
 Mielőtt futtatod: mit ír ki az első sor? Gondolj arra, amit az 1. fejezetben a tört számok pontosságáról láttál (a 43,199999999997544 másodperces SLA-példa).
 :::
 
@@ -663,7 +663,7 @@ Lemez mérete (GB): Foglalt hely (GB): Foglaltság: 95.0% - KRITIKUS
 - L17: A közös kiírás, a beágyazott `if` után, de még az `else` ágán belül.
 :::
 
-:::exercise id=gy-gepnev kind=program ladder=guided check=gy_gepnev
+:::exercise id=gy-gepnev objective=o4 kind=program ladder=guided check=gy_gepnev
 **A gépnév pont nélkül is.** A 2. fejezet gépnévbontó programja hibás eredményt ad, ha a névben nincs pont: a `find` −1-et ad, és a rövid név az utolsó karakter nélküli szöveg lesz (`web01` helyett `web0`). Javítsd ki egy döntéssel. A lépések:
 
 1. a beolvasás és a tisztítás kész a kiinduló kódban;
@@ -716,7 +716,7 @@ A `Web01.Example.COM` bemenetre a `nev` a `"web01.example.com"`; van benne pont,
 Tipikus hibák: (1) a két `print` behúzása, ekkor a pont nélküli névnél nem jelenik meg semmi, vagy csak az egyik ágban jelenik meg a kiírás; (2) a feltétel fordítva (`if "." not in nev:` a szétbontással), ekkor éppen a pont nélküli név kerül a szétbontás ágába; (3) a `find` eredményének vizsgálata `if pont > 0:` alakban: ez az `.local` alakú nevet (pont a 0. indexen) tévesen pont nélkülinek venné. Az `in` ezt a kérdést pontosan fejezi ki.
 :::
 
-:::exercise id=gy-riasztas kind=debug ladder=independent check=gy_riasztas
+:::exercise id=gy-riasztas objective="o2 o5" kind=debug ladder=independent check=gy_riasztas
 **Hibás riasztó.** Az alábbi program bekéri a lemez foglaltságát (egész százalék), kiírja az állapotot (90-től KRITIKUS, 80-tól FIGYELEM, alatta OK), és ha az állapot nem OK, értesítést küld (itt: kiír egy sort). A programban két hiba van: 95%-ra FIGYELEM jön ki, és 50%-ra is elküldi az értesítést. Egyik sem ad hibaüzenetet. Keresd meg és javítsd mindkettőt. A változónevek maradjanak (`szazalek`, `allapot`), és a kiírt szövegek ne változzanak. Próbáld ki legalább a 95, 90, 85, 80 és 50 bemenettel.
 :::
 
@@ -758,7 +758,7 @@ Az első hibához: melyik feltétel igaz 95-re elsőként, és megvizsgálja-e a
 A tanulság: egyik hiba sem ad hibaüzenetet, és egy 85%-os próbán mindkét hibás változat helyesnek látszik. A hibákat a határértékek (90, 80) és egy OK-s eset (50) kipróbálása fogja meg.
 :::
 
-:::exercise id=gy-port kind=program ladder=transfer check=gy_port
+:::exercise id=gy-port objective="o2 o5" kind=program ladder=transfer check=gy_port
 **Portszám besorolása.** Egy tűzfalszabály-ellenőrző a megadott portszámot besorolja. A port három tartományba esik: 0–1023 rendszerport, 1024–49151 regisztrált port, 49152–65535 dinamikus port. A program kérjen be egy portszámot, és írja ki a kategóriáját: `Kategória: rendszerport`, `Kategória: regisztrált port` vagy `Kategória: dinamikus port`. Ha a bemenet nem szám (például `https` vagy `-1`), vagy 65535-nél nagyobb, a kategória `érvénytelen` legyen. A kategória a `kategoria` változóba kerüljön. A fejezet ezt a feladatot nem mutatta meg; a kidolgozott feladat bemenet-ellenőrzését kell összekötnöd a láncolt összehasonlítással. Az ellenőrzés a határértékekkel is lefuttatja a programot.
 :::
 
@@ -801,7 +801,7 @@ Az RFC 6335 szerint a portszámok három tartománya: a rendszerportok (jól ism
 
 ## Ellenőrző kérdések
 
-:::check id=k-egyenlo
+:::check id=k-egyenlo objective=o1
 Melyik vizsgálja meg helyesen, hogy a `port` értéke 443-e?
 
 - [ ] `if port = 443:`
@@ -818,7 +818,7 @@ Melyik vizsgálja meg helyesen, hogy a `port` értéke 443-e?
 Az `=` értéket ad, a `==` összehasonlít. A `443` és a `"443"` különböző típusú, ezért nem egyenlők; a beolvasott szöveget előbb `int`-tel számmá kell alakítani.
 :::
 
-:::check id=k-szoveg-szam
+:::check id=k-szoveg-szam objective=o1
 Mi a `"100" < "20"` értéke?
 
 - [x] `True`
@@ -835,7 +835,7 @@ Mi a `"100" < "20"` értéke?
 Két szöveget a Python karakterenként hasonlít össze, és az első különböző karakter dönt: az `"1"` kódja kisebb a `"2"`-énél. Számként (`int("100") < int("20")`) az eredmény `False`.
 :::
 
-:::check id=k-elif
+:::check id=k-elif objective=o2
 Mit ír ki ez a program, ha `x = 75`?
 
 ```python runnable=false
@@ -861,7 +861,7 @@ else:
 Az `if` sorban értékeli ki a feltételeket, és az első igaz ágát hajtja végre. A 75 legalább 50, ezért az első ág fut le, a `>= 70` vizsgálatra már nem kerül sor.
 :::
 
-:::check id=k-and
+:::check id=k-and objective=o3
 Mi a `meret > 0 and foglalt / meret > 0.9` értéke, ha `meret = 0` és `foglalt = 10`?
 
 - [x] `False`
@@ -878,7 +878,7 @@ Mi a `meret > 0 and foglalt / meret > 0.9` értéke, ha `meret = 0` és `foglalt
 A rövidzár-kiértékelés miatt az `and` a hamis bal oldalt adja vissza, és a jobb oldali osztás el sem kezdődik. Ezért érdemes a védőfeltételt balra írni.
 :::
 
-:::check id=k-or-szoveg
+:::check id=k-or-szoveg objective=o3
 Mikor igaz az `allapot == "OK" or "HIBA"` feltétel?
 
 - [ ] Ha az állapot `"OK"` vagy `"HIBA"`.
@@ -895,7 +895,7 @@ Mindig.
 A kifejezés `(allapot == "OK") or "HIBA"`. Ha a bal oldal hamis, az eredmény a `"HIBA"` szöveg, amely nem üres, tehát igaz. Helyesen: `allapot == "OK" or allapot == "HIBA"`.
 :::
 
-:::check id=k-ures
+:::check id=k-ures objective=o4
 Melyik érték számít hamisnak egy `if` feltételében?
 
 - [ ] `"0"`
@@ -912,7 +912,7 @@ Melyik érték számít hamisnak egy `if` feltételében?
 Hamis a `False`, a nulla és az üres szöveg; minden más igaz. A `"0"` szöveg, nem szám, és nem üres, ezért igaz. A `" "` sem üres; a `strip()` után lesz belőle üres szöveg.
 :::
 
-:::check id=k-in
+:::check id=k-in objective=o4
 Mi a `"err" in "2026-12-22 ERROR disk full"` értéke?
 
 - [ ] `True`
@@ -929,7 +929,7 @@ Mi a `"err" in "2026-12-22 ERROR disk full"` értéke?
 Az `in` részszöveget keres, de a kis- és nagybetű számít. Ha mindegy, előbb egységesíts: `"err" in sor.lower()` igaz.
 :::
 
-:::check id=k-ifexp
+:::check id=k-ifexp objective=o2
 Mi lesz az `allapot` értéke: `allapot = "OK" if hibak == 0 else "HIBA"`, ha `hibak = 3`?
 
 - [ ] `"OK"`
@@ -948,7 +948,7 @@ Az `a if feltétel else b` értéke `a`, ha a feltétel igaz, különben `b`. A 
 
 ## Vizsgafeladat
 
-:::exam id=v-naplo
+:::exam id=v-naplo objective="o2 o4"
 **Naplósor-osztályozó.** Írj programot, amely bekér egy naplósort `ÉÉÉÉ-HH-NN ÓÓ:PP:MM SZINT üzenet` alakban, és eldönti, mi a teendő:
 
 1. üres sorra (vagy csak szóközökre): `Üres sor, nincs teendő.`;

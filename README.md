@@ -106,10 +106,16 @@ A fejezetenkénti készültséget a generált
   mentés készül. Az áttekintő oldalon kézzel is lehet menteni, és egy
   korábbi állapot visszaállítható; a visszaállítás is visszavonható.
 
+- **A megértés mérése:** a fejezet elején nem kötelező előteszt (visszajelzés
+  nélkül), a végén utóteszt ugyanazokkal a kérdésekkel, és a kettő
+  összevetése. A „Megértés” panel célonként mutatja, mennyire elsajátított
+  az anyag, az elméletet (kérdések, jóslások) és a gyakorlatot (feladatok)
+  külön, részenként pedig a kipróbált példákat, a jóslásokat és a saját
+  értékelést. A becslés klasszikus, magyarázható módszer (Bayes-féle
+  tudáskövetés), a tanuló gépén, AI nélkül.
+
 ## Fejlesztés alatt (v0.3)
 
-- **A megértés mérése:** rövid ellenőrzés részenként, elő- és utóteszt a
-  fejezet elején és végén.
 - **Stabil tanulási csatorna:** a tanuláshoz használt példány csak kiadott
   verzióról frissül.
 - **`tanoda lab`:** a Tanoda elkülönített másolata kísérletezéshez,
@@ -165,7 +171,7 @@ bizonyítékok és a feladat-ellenőrzések (rövidítve):
 
 ```console
 > uv run tanoda qa run P4
-qa P4: content_hash 4d783411fdf2
+qa P4: content_hash 2519630212e0
   examples: 11/11 passed
   …
 qa P4: OK

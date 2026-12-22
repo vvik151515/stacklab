@@ -7,7 +7,7 @@ import { Blocks, Inline } from "./Blocks";
 interface Option { right: boolean; text: AstNode[]; why: AstNode[] }
 
 /** Options are list items that start with "[x]" (right) or "[ ]" (wrong); the rest of the item explains it. */
-function readOptions(n: AstNode): { stem: AstNode[]; options: Option[] } {
+export function readOptions(n: AstNode): { stem: AstNode[]; options: Option[] } {
   const kids = n.children ?? [];
   const listAt = kids.findIndex((c) => c.type === "bullet_list");
   if (listAt < 0) return { stem: kids, options: [] };

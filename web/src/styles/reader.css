@@ -174,3 +174,23 @@ figure.fig figcaption { font-family: var(--font-ui); font-size: 0.84rem; color: 
 .backup-list { list-style: none; padding: 0; margin: 0; font-family: var(--font-ui); font-size: 0.85rem; }
 .backup-list li { display: grid; grid-template-columns: 13rem 1fr auto; gap: 0.8rem; align-items: center; padding: 0.3rem 0; border-top: 1px solid var(--rule); }
 @media (max-width: 720px) { .backup-list li { grid-template-columns: 1fr; gap: 0.2rem; } }
+
+/* Comprehension: tests and mastery */
+.chapter-test { border-top: 2px solid var(--rule); margin: 2rem 0; padding-top: 0.5rem; }
+.test-items { padding-left: 1.4rem; }
+.test-items > li { margin-bottom: 1.2rem; }
+.test-note { margin: 1rem 0; }
+.test-results { list-style: none; padding: 0; }
+.mastery-list { list-style: none; padding: 0; margin: 0; }
+.mastery-list li { padding: 0.5rem 0; border-top: 1px solid var(--rule); }
+.mastery-list p { margin: 0 0 0.3rem; }
+.meter { display: grid; grid-template-columns: 6rem 10rem 1fr; gap: 0.6rem; align-items: center; font-family: var(--font-ui); font-size: 0.8rem; }
+.meter-bar { height: 0.45rem; background: var(--rule); border-radius: 0.25rem; overflow: hidden; }
+.meter-bar span { display: block; height: 100%; background: var(--muted); }
+.m-mastered .meter-bar span { background: var(--green); }
+.m-progressing .meter-bar span { background: var(--blue); }
+.m-weak .meter-bar span { background: var(--red); }
+.section-table { width: 100%; }
+@media (max-width: 720px) { .meter { grid-template-columns: 5rem 1fr; } .meter-text { grid-column: 1 / -1; } }
+.mastery-list p { font-size: 0.95rem; line-height: 1.45; }
+.understanding h3 { font-size: 1rem; margin: 1.2rem 0 0.4rem; }

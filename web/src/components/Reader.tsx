@@ -7,6 +7,7 @@ import { linkProps, navigate } from "../router";
 import type { AstNode, Chapter, GlossaryEntry } from "../types";
 import { Blocks } from "./Blocks";
 import { SectionFeedback, VerificationPanel, useFeedback } from "./Feedback";
+import { ChapterTest, UnderstandingPanel, useAssessment } from "./Understanding";
 import { Palette, type Command } from "./Palette";
 import { ChapterError, collect, useChapterData } from "./useChapterData";
 
@@ -23,6 +24,7 @@ const QA_DIM: Record<string, string> = {
 export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
   const { ctx, error } = useChapterData(id);
   const feedback = useFeedback(id);
+  const assessment = useAssessment(id);
   const [current, setCurrent] = useState("");
   const [tocOpen, setTocOpen] = useState(false);
   const restored = useRef(false);
@@ -138,13 +140,16 @@ export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
                   </ul>
                 )}
               </VerificationPanel>
+              <UnderstandingPanel assessment={assessment.data} onOpen={assessment.reload} />
             </header>
+            {assessment.data && <ChapterTest chapter={chapter} phase="pre" assessment={assessment.data} onDone={assessment.reload} />}
             {bySection(chapter.body.children ?? []).map((g, k) => (
               <div key={g.anchor ?? `lead-${k}`}>
                 <Blocks nodes={g.nodes} />
                 {g.anchor && <SectionFeedback section={g.anchor} title={g.title} entry={feedback.entries[g.anchor]} save={feedback.save} />}
               </div>
             ))}
+            {assessment.data && <ChapterTest chapter={chapter} phase="post" assessment={assessment.data} onDone={assessment.reload} />}
             <SectionFeedback section="fejezet" title="Az egész fejezet" entry={feedback.entries.fejezet} save={feedback.save} whole />
             <Glossary terms={chapter.glossary} />
           </article>

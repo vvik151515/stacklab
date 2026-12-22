@@ -30,7 +30,7 @@ def client(tmp_path: Path) -> TestClient:
     md = tmp_path / "P" / "P1" / "chapter.md"
     md.write_text(
         md.read_text(encoding="utf-8").replace(
-            ":::exercise id=gy1 kind=program", ":::exercise id=gy1 kind=program check=power_check"
+            ":::exercise id=gy1 objective=o2", ":::exercise id=gy1 objective=o2 check=power_check"
         ),
         encoding="utf-8",
     )
@@ -273,3 +273,16 @@ def test_backups_from_the_app(client: TestClient) -> None:
     assert r.json()["before"].endswith("-before-restore.sqlite")
     assert client.post("/api/backups/..%2Ftanoda.sqlite/restore").status_code in (404, 405, 422)
     assert client.post("/api/backups/x.sqlite/restore").status_code == 422
+
+
+def test_tests_are_graded_on_the_server(client: TestClient) -> None:
+    a = client.get("/api/assessment/P1").json()
+    pool = a["tests"]["items"]
+    assert a["tests"]["pre"] is None
+    r = client.post("/api/tests/P1/pre", json={"answers": {iid: [0] for iid in pool}})
+    assert r.status_code == 200 and r.json()["total"] == len(pool)
+    assert client.get("/api/assessment/P1").json()["tests"]["pre"]["done"] is True
+    assert client.post("/api/tests/P1/pre", json={"answers": {"nincs": [0]}}).status_code == 422
+    assert client.post("/api/tests/P1/mid", json={"answers": {}}).status_code == 404
+    # a pre-test answer is not shown as an answer in the reader
+    assert not client.get("/api/chapters/P1").json()["progress"]["items"]

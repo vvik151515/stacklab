@@ -1,4 +1,4 @@
-import type { Backup, Chapter, CheckResult, Feedback, FeedbackIn, Library, RunResult, TraceResult } from "./types";
+import type { Assessment, Backup, Chapter, CheckResult, Feedback, FeedbackIn, Library, RunResult, TraceResult } from "./types";
 
 const token = document.querySelector<HTMLMetaElement>('meta[name="tanoda-token"]')?.content ?? "";
 
@@ -31,6 +31,9 @@ export const api = {
   feedback: (chapter: string) => call<{ sections: Record<string, Feedback> }>(`feedback/${encodeURIComponent(chapter)}`),
   feedbackAll: () => call<{ sections: Feedback[]; text: string }>("feedback"),
   saveFeedback: (body: FeedbackIn) => put<Feedback>("feedback", body),
+  assessment: (cid: string) => call<Assessment>(`assessment/${encodeURIComponent(cid)}`),
+  takeTest: (cid: string, phase: "pre" | "post", answers: Record<string, number[]>) =>
+    post<{ right: number; total: number; results: Record<string, boolean> }>(`tests/${encodeURIComponent(cid)}/${phase}`, { answers }),
   backups: () => call<{ backups: Backup[]; folder: string }>("backups"),
   makeBackup: () => post<Backup>("backups", {}),
   restoreBackup: (name: string) => post<{ restored: string; before: string | null }>(`backups/${encodeURIComponent(name)}/restore`, {}),

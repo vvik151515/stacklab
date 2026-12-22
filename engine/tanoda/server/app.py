@@ -19,7 +19,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from tanoda import backup, registry
+from tanoda import assess, backup, registry
 from tanoda.config import Config
 from tanoda.lab import checks, errors, sandbox, trace
 from tanoda.server.content import Library
@@ -50,6 +50,10 @@ class EventIn(BaseModel):
     item: str = Field(max_length=80)
     kind: str
     payload: dict[str, Any] = Field(default_factory=dict)
+
+
+class TestIn(BaseModel):
+    answers: dict[str, list[int]] = Field(max_length=100)
 
 
 class SaveCodeIn(BaseModel):
@@ -269,6 +273,33 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         return {**row, "outdated": False}
+
+    @app.get("/api/assessment/{cid}")
+    def assessment(cid: str) -> dict[str, Any]:
+        data = library.chapter(cid)
+        if data is None:
+            raise HTTPException(404, f"no chapter {cid}")
+        feedback = {f["section"]: f for f in store.feedback(cid)}
+        return assess.assessment(data, assess.parse_events(store.events(cid)), feedback)
+
+    @app.post("/api/tests/{cid}/{phase}")
+    def take_test(cid: str, phase: str, body: TestIn) -> dict[str, Any]:
+        """Grades a pre- or post-test on the server, from the chapter's own answer key."""
+        if phase not in ("pre", "post"):
+            raise HTTPException(404, "phase is pre or post")
+        data = library.chapter(cid)
+        if data is None:
+            raise HTTPException(404, f"no chapter {cid}")
+        pool = {i.id: i for i in assess.test_items(assess.items(data["body"]))}
+        unknown = sorted(set(body.answers) - set(pool))
+        if unknown or set(body.answers) != set(pool):
+            raise HTTPException(422, f"answer every test question once (unknown: {unknown})")
+        results = {}
+        for iid, choice in body.answers.items():
+            correct = assess.grade(pool[iid], choice)
+            store.add_event(cid, iid, f"{phase}test", {"choice": choice, "correct": correct})
+            results[iid] = correct
+        return {"phase": phase, "right": sum(results.values()), "total": len(results), "results": results}
 
     @app.get("/api/backups")
     def backups() -> dict[str, Any]:

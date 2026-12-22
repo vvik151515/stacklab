@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS feedback (
 CREATE INDEX IF NOT EXISTS feedback_by_section ON feedback (chapter, section, id);
 """
 
-KINDS = frozenset({"answer", "check", "run", "flag", "unflag", "hint", "reveal", "visit"})
+KINDS = frozenset({"answer", "check", "run", "flag", "unflag", "hint", "reveal", "visit", "pretest", "posttest"})
 
 CLARITY = {"clear": "érthető", "partly": "részben érthető", "unclear": "nem érthető"}
 DIFFICULTY = {"easy": "könnyű", "right": "megfelelő", "hard": "nehéz"}
@@ -105,6 +105,8 @@ class Store:
         items: dict[str, dict[str, Any]] = {}
         flags: set[str] = set()
         for r in rows:
+            if r["kind"] in ("pretest", "posttest"):
+                continue  # test answers stay out of the reader, so the post-test is not answered in advance
             entry = items.setdefault(r["item"], {"attempts": 0})
             data = json.loads(r["payload"])
             if r["kind"] in ("answer", "check"):
@@ -126,6 +128,13 @@ class Store:
             "code": {r["item"]: r["source"] for r in code},
             "position": pos["anchor"] if pos else None,
         }
+
+    def events(self, chapter: str) -> list[sqlite3.Row]:
+        """The chapter's events in the order they happened."""
+        with closing(self._connect()) as db:
+            return db.execute(
+                "SELECT item, kind, payload, ts FROM events WHERE chapter = ? ORDER BY id", (chapter,)
+            ).fetchall()
 
     def save_code(self, chapter: str, item: str, source: str) -> None:
         with closing(self._connect()) as db, db:

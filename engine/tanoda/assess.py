@@ -1,0 +1,310 @@
+"""Comprehension measurement (ADR 0011): mastery per objective, a summary per section, pre- and post-tests.
+
+Everything here is a plain function of the chapter's AST and the learner's
+events, so each number shown to the learner can be recomputed and explained.
+
+**Evidence.** An item counts at most once per phase:
+
+- a check question: the first answer in the pre-test, the first answer while
+  reading, and the first answer in the post-test (later answers come after the
+  feedback, so they show what was read, not what was known);
+- a prediction: its first answer;
+- an exercise: one observation, made when the outcome is settled. It is
+  correct if the check passed before the solution was revealed. It is wrong if
+  the solution was revealed first, or if the check failed and never passed.
+
+Check questions and predictions are *theory* evidence, exercises are
+*practice* evidence, and the two are estimated separately.
+
+**Model.** Bayesian Knowledge Tracing (Corbett and Anderson, 1995) per
+objective, with fixed, documented parameters. An item linked to several
+objectives is evidence for each of them.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from dataclasses import dataclass
+from typing import Any
+
+P_INIT = 0.2  # before any evidence: probably not known yet
+P_LEARN = 0.15  # chance of learning it between two opportunities
+P_SLIP = 0.1  # knows it, still answers wrong
+GUESS_FLOOR = 0.05  # a free answer (prediction, program) is hard to guess
+
+MASTERED = 0.85
+LEVELS = (("mastered", MASTERED), ("progressing", 0.5), ("weak", 0.0))
+PHASES = ("pre", "learn", "post")
+
+
+@dataclass(frozen=True)
+class Item:
+    id: str
+    kind: str  # check | prediction | exercise | exam
+    objectives: tuple[str, ...]
+    options: tuple[bool, ...] = ()  # check questions: which options are right
+    section: str | None = None
+    target: str | None = None  # predictions: the example they belong to
+
+    @property
+    def guess(self) -> float:
+        """Chance of a right answer without knowing: one in the number of options for a single-answer question."""
+        if self.kind == "check" and self.options:
+            right = sum(self.options)
+            return (
+                max(GUESS_FLOOR, 1 / len(self.options)) if right == 1 else max(GUESS_FLOOR, 1 / 2 ** len(self.options))
+            )
+        return GUESS_FLOOR
+
+
+def _text(n: dict[str, Any]) -> str:
+    if n.get("type") in ("text", "inline_code", "term"):
+        return str(n.get("text") or "")
+    if n.get("type") == "softbreak":
+        return " "
+    return "".join(_text(c) for c in n.get("children", []))
+
+
+def slug(s: str) -> str:
+    """The section anchor, exactly as the reader makes it (``web/src/chapter.tsx``)."""
+    s = "".join(c for c in unicodedata.normalize("NFD", s) if not 0x300 <= ord(c) <= 0x36F).lower()
+    return re.sub(r"^-|-$", "", re.sub(r"[^a-z0-9]+", "-", s))[:60]
+
+
+def _params(n: dict[str, Any]) -> dict[str, str]:
+    return dict(n.get("attrs", {}).get("params", {}))
+
+
+def _options(n: dict[str, Any]) -> tuple[bool, ...]:
+    lists = [c for c in n.get("children", []) if c.get("type") == "bullet_list"]
+    if not lists:
+        return ()
+    out = []
+    for li in lists[0].get("children", []):
+        m = re.match(r"^\[( |x|X)\]", _text(li).lstrip())
+        out.append(bool(m and m.group(1) != " "))
+    return tuple(out)
+
+
+def items(body: dict[str, Any]) -> list[Item]:
+    """The measured items of a chapter, in reading order, with the h2 section each one is in."""
+    out: list[Item] = []
+    section: list[str | None] = [None]
+
+    def walk(n: dict[str, Any]) -> None:
+        if n.get("type") == "heading" and n.get("attrs", {}).get("level") == 2:
+            section[0] = slug(_text(n))
+        if n.get("type") == "directive":
+            name = n.get("attrs", {}).get("name")
+            p = _params(n)
+            if name in ("check", "prediction", "exercise", "exam") and p.get("id"):
+                out.append(
+                    Item(
+                        id=p["id"],
+                        kind=str(name),
+                        objectives=tuple(p.get("objective", "").split()),
+                        options=_options(n) if name == "check" else (),
+                        section=section[0],
+                        target=p.get("for"),
+                    )
+                )
+                return
+        for c in n.get("children", []):
+            walk(c)
+
+    walk(body)
+    return out
+
+
+def sections(body: dict[str, Any]) -> list[dict[str, Any]]:
+    """The h2 sections with the ids of the code examples and predictions they hold."""
+    out: list[dict[str, Any]] = []
+    for n in body.get("children", []):
+        if n.get("type") == "heading" and n.get("attrs", {}).get("level") == 2:
+            title = _text(n)
+            out.append({"id": slug(title), "title": title, "examples": [], "predictions": []})
+        elif out:
+            for d in _walk(n):
+                if d.get("type") == "code" and _params(d).get("id") and d.get("attrs", {}).get("lang") == "python":
+                    out[-1]["examples"].append(_params(d)["id"])
+                if d.get("type") == "directive" and d.get("attrs", {}).get("name") == "prediction":
+                    out[-1]["predictions"].append(_params(d).get("id") or f"pred-{_params(d).get('for')}")
+    return out
+
+
+def _walk(n: dict[str, Any]) -> list[dict[str, Any]]:
+    return [n, *(d for c in n.get("children", []) for d in _walk(c))]
+
+
+def grade(item: Item, choice: list[int]) -> bool:
+    return bool(item.options) and all(right == (k in choice) for k, right in enumerate(item.options))
+
+
+# --- evidence and the model -----------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Observation:
+    item: str
+    correct: bool
+    phase: str
+    ts: str
+
+
+def observations(events: list[dict[str, Any]], measured: list[Item]) -> dict[str, list[Observation]]:
+    """Per item, the observations that count (see the module docstring), in time order."""
+    by_id = {i.id: i for i in measured}
+    seen: set[tuple[str, str]] = set()
+    out: dict[str, list[Observation]] = {}
+    exercise: dict[str, dict[str, Any]] = {}
+    for e in events:
+        iid, kind, data = e["item"], e["kind"], e["payload"]
+        item = by_id.get(iid)
+        if item is None:
+            continue
+        if item.kind in ("check", "prediction") and kind in ("answer", "pretest", "posttest"):
+            phase = {"pretest": "pre", "posttest": "post"}.get(kind, "learn")
+            if (iid, phase) in seen or (item.kind == "prediction" and (iid, "learn") in seen):
+                continue
+            seen.add((iid, phase))
+            out.setdefault(iid, []).append(Observation(iid, bool(data.get("correct")), phase, e["ts"]))
+        elif item.kind == "exercise":
+            st = exercise.setdefault(iid, {"done": False, "failed": False})
+            if st["done"]:
+                continue
+            if kind == "reveal":
+                st.update(done=True)
+                out.setdefault(iid, []).append(Observation(iid, False, "learn", e["ts"]))
+            elif kind == "check" and data.get("passed"):
+                st.update(done=True)
+                out.setdefault(iid, []).append(Observation(iid, True, "learn", e["ts"]))
+            elif kind == "check":
+                st["failed"], st["ts"] = True, e["ts"]
+    for iid, st in exercise.items():
+        if not st["done"] and st["failed"]:
+            out.setdefault(iid, []).append(Observation(iid, False, "learn", st["ts"]))
+    return out
+
+
+def bkt(evidence: list[tuple[bool, float]], p_init: float = P_INIT) -> float:
+    """Probability that the skill is known after the observations; each is ``(correct, guess)``."""
+    p = p_init
+    for correct, guess in evidence:
+        if correct:
+            post = p * (1 - P_SLIP) / (p * (1 - P_SLIP) + (1 - p) * guess)
+        else:
+            post = p * P_SLIP / (p * P_SLIP + (1 - p) * (1 - guess))
+        p = post + (1 - post) * P_LEARN
+    return p
+
+
+def level(p: float, n: int) -> str:
+    if n == 0:
+        return "no-evidence"
+    return next(name for name, low in LEVELS if p >= low)
+
+
+def mastery(meta: dict[str, Any], measured: list[Item], obs: dict[str, list[Observation]]) -> list[dict[str, Any]]:
+    by_id = {i.id: i for i in measured}
+    timeline = sorted((o for os in obs.values() for o in os), key=lambda o: o.ts)
+    out = []
+    for o in meta.get("objectives") or []:
+        oid = str(o.get("id"))
+        row: dict[str, Any] = {"id": oid, "text": o.get("text", "")}
+        for side, kinds in (("theory", ("check", "prediction")), ("practice", ("exercise",))):
+            ev = [
+                (ob.correct, by_id[ob.item].guess)
+                for ob in timeline
+                if by_id[ob.item].kind in kinds and oid in by_id[ob.item].objectives
+            ]
+            p = bkt(ev)
+            row[side] = {
+                "p": round(p, 3),
+                "n": len(ev),
+                "right": sum(1 for c, _ in ev if c),
+                "level": level(p, len(ev)),
+                "items": sorted({i.id for i in measured if i.kind in kinds and oid in i.objectives}),
+            }
+        out.append(row)
+    return out
+
+
+# --- tests and sections ----------------------------------------------------------------
+
+
+def test_items(measured: list[Item]) -> list[Item]:
+    """The pre- and post-test use the chapter's check questions, so the two scores compare like with like."""
+    return [i for i in measured if i.kind == "check" and i.options]
+
+
+def tests(events: list[dict[str, Any]], measured: list[Item]) -> dict[str, Any]:
+    order = [i.id for i in test_items(measured)]  # reading order
+    pool = set(order)
+    out: dict[str, Any] = {"items": order}
+    for phase, kind in (("pre", "pretest"), ("post", "posttest")):
+        first: dict[str, bool] = {}
+        last_ts = None
+        for e in events:
+            if e["kind"] == kind and e["item"] in pool and e["item"] not in first:
+                first[e["item"]] = bool(e["payload"].get("correct"))
+                last_ts = e["ts"]
+        out[phase] = (
+            {"done": len(first) == len(pool), "answered": len(first), "right": sum(first.values()), "ts": last_ts}
+            if first
+            else None
+        )
+    pre, post = out["pre"], out["post"]
+    if pre and post and pre["done"] and post["done"] and pool:
+        a, b = pre["right"] / len(pool), post["right"] / len(pool)
+        out["gain"] = {
+            "pre": round(a, 3),
+            "post": round(b, 3),
+            "normalized": round((b - a) / (1 - a), 3) if a < 1 else None,
+        }
+    return out
+
+
+def section_summary(
+    body: dict[str, Any], events: list[dict[str, Any]], feedback: dict[str, dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Per section: examples tried, predictions right on the first go, and the learner's own rating."""
+    ran = {e["item"] for e in events if e["kind"] == "run"}
+    first: dict[str, bool] = {}
+    for e in events:
+        if e["kind"] == "answer" and e["payload"].get("kind") == "prediction":
+            first.setdefault(e["item"], bool(e["payload"].get("correct")))
+    out = []
+    for s in sections(body):
+        fb = feedback.get(s["id"]) or {}
+        out.append(
+            {
+                "id": s["id"],
+                "title": s["title"],
+                "examples": len(s["examples"]),
+                "tried": sum(1 for x in s["examples"] if x in ran),
+                "predictions": len(s["predictions"]),
+                "predicted_right": sum(1 for p in s["predictions"] if first.get(p)),
+                "clarity": fb.get("clarity"),
+                "difficulty": fb.get("difficulty"),
+            }
+        )
+    return out
+
+
+def assessment(
+    chapter: dict[str, Any], events: list[dict[str, Any]], feedback: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
+    measured = items(chapter["body"])
+    obs = observations(events, measured)
+    return {
+        "objectives": mastery(chapter.get("meta", {}), measured, obs),
+        "sections": section_summary(chapter["body"], events, feedback),
+        "tests": tests(events, measured),
+        "model": {"p_init": P_INIT, "p_learn": P_LEARN, "p_slip": P_SLIP, "mastered": MASTERED},
+    }
+
+
+def parse_events(rows: list[Any]) -> list[dict[str, Any]]:
+    return [{"item": r["item"], "kind": r["kind"], "payload": json.loads(r["payload"]), "ts": r["ts"]} for r in rows]

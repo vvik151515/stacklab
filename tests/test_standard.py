@@ -190,3 +190,23 @@ def test_docs_show_the_current_qa_hash_of_p4() -> None:
     current = registry.content_hash(REPO / "content" / "packs" / "P" / "P4")[:12]
     for name in ("README.md", "docs/parancsok.md"):
         assert f"qa P4: content_hash {current}" in (REPO / name).read_text(encoding="utf-8"), name
+
+
+@pytest.mark.parametrize(
+    ("edit", "expected"),
+    [
+        ((":::check id=k2 objective=o2", ":::check id=k2"), "[quiz_exam]: check k2: objective= is required"),
+        (
+            (":::exercise id=gy1 objective=o2", ":::exercise id=gy1 objective=o9"),
+            "[exercises]: exercise gy1: unknown objective 'o9'",
+        ),
+        (
+            ("objective=o2", "objective=o1"),
+            "[quiz_exam]: objective o2 is not measured",
+        ),
+    ],
+)
+def test_measured_items_name_the_objectives_they_measure(tmp_path: Path, edit: tuple[str, str], expected: str) -> None:
+    """ADR 0011: mastery is estimated per objective, so every item says which objectives it measures."""
+    problems = _run(tmp_path, edit)
+    assert any(expected in p for p in problems), problems

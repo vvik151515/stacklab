@@ -347,3 +347,15 @@ def test_thread_must_follow_the_path(tmp_path: Path) -> None:
     reg = registry.load(write_registry(tmp_path, [ch("P1"), ch("P2")], extra=extra))
     found = reg.thread_of("P1")
     assert found is not None and found[1] == "P2"
+
+
+def test_content_hash_ignores_line_endings(tmp_path: Path) -> None:
+    # git stores LF; a Windows working copy may hold CRLF. Both are the same content.
+    a, b = tmp_path / "a", tmp_path / "b"
+    for d, nl in ((a, b"\n"), (b, b"\r\n")):
+        d.mkdir()
+        (d / "chapter.md").write_bytes(b"# P1" + nl + b"text" + nl)
+        (d / "fig.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+    assert registry.content_hash(a) == registry.content_hash(b)
+    (b / "fig.png").write_bytes(b"\x89PNG\n\x1a\n")
+    assert registry.content_hash(a) != registry.content_hash(b)

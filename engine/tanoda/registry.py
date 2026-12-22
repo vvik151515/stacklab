@@ -301,14 +301,24 @@ def _find_cycle(reg: Registry) -> list[str] | None:
 # --- completion -----------------------------------------------------------------
 
 
+BINARY_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".docx", ".pdf"})
+
+
 def content_hash(chapter_dir: Path) -> str:
-    """Hash of every file in the chapter directory except the QA output itself."""
+    """Hash of every file in the chapter directory except the QA output itself.
+
+    Text files are hashed with LF line endings: git stores LF (.gitattributes),
+    and a Windows working copy with CRLF holds the same content.
+    """
     h = hashlib.sha256()
     for path in sorted(p for p in chapter_dir.rglob("*") if p.is_file()):
         rel = path.relative_to(chapter_dir).as_posix()
         if rel.startswith("qa/"):
             continue
-        h.update(rel.encode() + b"\0" + path.read_bytes() + b"\0")
+        data = path.read_bytes()
+        if path.suffix.lower() not in BINARY_SUFFIXES:
+            data = data.replace(b"\r\n", b"\n")
+        h.update(rel.encode() + b"\0" + data + b"\0")
     return h.hexdigest()
 
 

@@ -1,0 +1,101 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    {
+      "claim": "c-print-sep",
+      "url": "https://docs.python.org/3.12/library/functions.html#print",
+      "excerpt_sha256": "b4b2bac0bd11598402a5f3bab300af02b17f7a4d88142613941470c66900e4eb",
+      "outcome": "docstring"
+    },
+    {
+      "claim": "c-print-sep",
+      "url": "https://docs.python.org/3.12/library/functions.html#print",
+      "excerpt_sha256": "e3a48e4dcd0ae3d85a7264a4e34d1b7970b560257a119f349c04ab6f455de17f",
+      "outcome": "docstring"
+    },
+    {
+      "claim": "c-int-unlimited",
+      "url": "https://docs.python.org/3.12/reference/lexical_analysis.html#integer-literals",
+      "excerpt_sha256": "ef8583a8dd012d8e3e120f116ef7eec7d8d6ec320b6a9b80adb9a56369cdfaa2",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-int-unlimited",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#integer-string-conversion-length-limitation",
+      "excerpt_sha256": "ed0163d58059ae59cc2dfffdecc705797ae321b4d5f9b1919ebf5825d1dc18eb",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-int-unlimited",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#integer-string-conversion-length-limitation",
+      "excerpt_sha256": "b3a8e1d3055dc3b94b3acbe8b19a64b4ef76e4d2c4c4b92cae6afeecdb3c5552",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-float-double",
+      "url": "https://docs.python.org/3.12/reference/datamodel.html#numbers-real-float",
+      "excerpt_sha256": "06b22647d51476ce9c34d5fa65503b5ce9b4af97a83865cef194c84615332595",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-power-unary",
+      "url": "https://docs.python.org/3.12/reference/expressions.html#the-power-operator",
+      "excerpt_sha256": "32316896d76b1b3937afb013372b5d2f90126b7dc49eef6b3513851af29168cc",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-division",
+      "url": "https://docs.python.org/3.12/reference/expressions.html#binary-arithmetic-operations",
+      "excerpt_sha256": "4a2eeef6a124e3bbedac7324d04b6184fba722de7ea1f821ca5bb02f9b9e0842",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-floordiv-identity",
+      "url": "https://docs.python.org/3.12/reference/expressions.html#binary-arithmetic-operations",
+      "excerpt_sha256": "6b011b5ae09d99f27165c9211b27f51149219fb36135e42fbdeb2f57f6571a98",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-assign",
+      "url": "https://docs.python.org/3.12/reference/simple_stmts.html#assignment-statements",
+      "excerpt_sha256": "e9668d5a233a7ef9d198c8cdfe2b980b621e512bd71eba219ac644958072dbfa",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-identifiers",
+      "url": "https://docs.python.org/3.12/reference/lexical_analysis.html#identifiers",
+      "excerpt_sha256": "264e647af129fa71b0a295b507765f6d12224688a4d6b9d79029f873af5b6c51",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-augassign",
+      "url": "https://docs.python.org/3.12/reference/simple_stmts.html#augmented-assignment-statements",
+      "excerpt_sha256": "3cf2e9863287b627ee408440fafefdd1548010982c0bd618a39a77aa4a0224e8",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-df-units",
+      "url": "https://www.gnu.org/software/coreutils/manual/html_node/df-invocation.html",
+      "excerpt_sha256": "8584aab5dab17fc6cdfd74d8f6fa78c4c4cc24395a68029a84fafd301a634f80",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-df-units",
+      "url": "https://www.gnu.org/software/coreutils/manual/html_node/df-invocation.html",
+      "excerpt_sha256": "f3e49c924b0a917318091458c621bd1c78df0d15053379774d34a39aa4939c37",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-round-int",
+      "url": "https://docs.python.org/3.12/library/functions.html#round",
+      "excerpt_sha256": "314df5d01d65be0caf447eb1854ab8a8686b039b9077a8cdee7f6955874339eb",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-round-even",
+      "url": "https://docs.python.org/3.12/library/functions.html#round",
+      "excerpt_sha256": "8b828b92e2a07b53496b65a389abeb86e62329f4263358d18479d5e737458916",
+      "outcome": "in-section"
+    }
+  ]
+}

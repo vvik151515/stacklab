@@ -95,8 +95,8 @@ claims:
   - type: external-doc
     source: RFC 1035, 2.3.1 Preferred name syntax
     url: https://www.rfc-editor.org/rfc/rfc1035.html#section-2.3.1
-    excerpt: and have as interior characters only letters, digits, and hyphen.
-    excerpt_sha256: 8dc63848ea332723bb13f18edbae638653a77e484fdebd1bd44ed86b7f02b468
+    excerpt: They must start with a letter, end with a letter or digit, and have as interior characters only letters, digits, and hyphen.
+    excerpt_sha256: 70ed9127b2d44d78bba469743415d68fc862b06bc645a1c5043a4dabe03ac92e
     checked: '2026-12-22'
     version: RFC 1035
   - type: external-doc
@@ -108,8 +108,8 @@ claims:
     version: RFC 1035
   - type: external-doc
     source: RFC 1123, 2.1 Host Names and Numbers
-    url: https://www.rfc-editor.org/rfc/rfc1123.html#section-2.1
-    excerpt: to allow either a letter or a digit.
-    excerpt_sha256: 94c13990d1329fd8f5a5edcbaaf6debe5dde735e3e21673dd0145c39ed81bd88
+    url: https://www.rfc-editor.org/rfc/rfc1123.html#page-13
+    excerpt: the restriction on the first character is relaxed to allow either a letter or a digit.
+    excerpt_sha256: d0e0fd9b8ffb3594848acb180bda9e9304ed3981f11f27e1af404b1a48ac6767
     checked: '2026-12-22'
     version: RFC 1123

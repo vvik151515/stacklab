@@ -124,7 +124,7 @@ print(0.1 + 0.2)
 :::
 
 :::claim id=c-int-unlimited
-Az egész számok hosszának nincs felső korlátja, csak a rendelkezésre álló memória.
+Az egész számok hosszának nincs felső korlátja, csak a rendelkezésre álló memória. Szöveggé alakítani, tehát kiírni viszont alapbeállításban legfeljebb 4300 jegyű számot enged a Python, hosszabbnál `ValueError` hibát ad. Ez a túlterhelés ellen véd, hétköznapi számításnál nem találkozol vele.
 :::
 
 :::claim id=c-float-double

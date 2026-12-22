@@ -135,7 +135,7 @@ export function VerificationPanel({ chapter, assessed, sections, children }: { c
     {
       name: "Hivatalos forrásokkal alátámasztva",
       state: v.sources.state,
-      text: v.sources.state === "done" ? `${v.sources.claims} állítás; ${v.sources.offline} kivonat a telepített dokumentációból, ${v.sources.web} webes` : STATE_TEXT[v.sources.state] ?? v.sources.state,
+      text: v.sources.state === "done" ? `${v.sources.claims} állítás; ${v.sources.offline} kivonat a telepített dokumentációból, ${v.sources.web} webes${v.sources.live.checked ? `. Az élő oldalakkal összevetve ${v.sources.live.checked}: ${v.sources.live.total} idézetből ${v.sources.live.found} a helyén` : ""}` : STATE_TEXT[v.sources.state] ?? v.sources.state,
       what: "A kiemelt szakmai állításokhoz hivatalos forrás szó szerinti kivonata vagy egy futtatás tartozik. A magyarázó szöveg többi részét ez nem igazolja.",
     },
     {

@@ -33,7 +33,8 @@ A StackLab ezekből gépileg ellenőrizhető szabályokat csinál:
   szintaxisfájából ellenőrzi.
 - **Forrás minden kiemelt állításhoz.** Ez egy hivatalos forrás szó szerinti
   kivonata vagy egy futtatás. A telepített Python dokumentációjából vett
-  kivonatot a gép minden ellenőrzéskor összeveti az eredetivel.
+  kivonatot a gép minden ellenőrzéskor összeveti az eredetivel, a webes
+  idézeteket egy külön parancs keresi meg az élő oldal megjelölt szakaszában.
 - **Szigorú feladat-ellenőrzés.** Az ellenőrzés a mintamegoldást elfogadja,
   az ismert hibás megoldásokat elutasítja, és megnevezi a hiba okát.
 - **Látható hiányok.** Amit gép nem tud eldönteni (az érthetőséget és a
@@ -226,7 +227,7 @@ bizonyítékok és a feladat-ellenőrzések (rövidítve):
 
 ```console
 > uv run stacklab qa run P4
-qa P4: content_hash c5ad5a460987
+qa P4: content_hash 0f4d39b7c433
   examples: 11/11 passed
   …
 qa P4: OK

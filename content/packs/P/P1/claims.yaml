@@ -21,7 +21,7 @@ claims:
   - type: run
     example: ex4
 - id: c-int-unlimited
-  text: Integers have no length limit apart from available memory.
+  text: Integers have no length limit apart from available memory; converting one to text (printing it) is limited to 4300 digits by default.
   evidence:
   - type: external-doc
     source: Python Language Reference 3.12, 2.4.5 Integer literals
@@ -31,6 +31,20 @@ claims:
     checked: '2026-12-22'
     version: '3.12'
     offline: pydoc:integers
+  - type: external-doc
+    source: Python 3.12, Integer string conversion length limitation
+    url: https://docs.python.org/3.12/library/stdtypes.html#integer-string-conversion-length-limitation
+    excerpt: CPython has a global limit for converting between int and str to mitigate denial of service attacks.
+    excerpt_sha256: ed0163d58059ae59cc2dfffdecc705797ae321b4d5f9b1919ebf5825d1dc18eb
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: external-doc
+    source: Python 3.12, Integer string conversion length limitation
+    url: https://docs.python.org/3.12/library/stdtypes.html#integer-string-conversion-length-limitation
+    excerpt: The default limit is 4300 digits as provided in sys.int_info.default_max_str_digits.
+    excerpt_sha256: b3a8e1d3055dc3b94b3acbe8b19a64b4ef76e4d2c4c4b92cae6afeecdb3c5552
+    checked: '2026-12-22'
+    version: '3.12'
   - type: run
     example: ex3
 - id: c-float-double
@@ -160,5 +174,12 @@ claims:
 - id: c-round-even
   text: 'round() takes an exact half to the even neighbour: round(2.5) is 2, round(3.5) is 4.'
   evidence:
+  - type: external-doc
+    source: Python 3.12, built-in round()
+    url: https://docs.python.org/3.12/library/functions.html#round
+    excerpt: if two multiples are equally close, rounding is done toward the even choice (so, for example, both round(0.5) and round(-0.5) are 0, and round(1.5) is 2).
+    excerpt_sha256: 8b828b92e2a07b53496b65a389abeb86e62329f4263358d18479d5e737458916
+    checked: '2026-12-22'
+    version: '3.12'
   - type: run
     example: ex7

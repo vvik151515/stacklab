@@ -32,7 +32,11 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 | `c-abs`: abs() returns the absolute value of a number. | Python 3.12, built-in abs() (help(abs)) (kivonat, offline: `builtin:abs`); futtatás: `ex10` |
 | `c-kerberos-skew`: MIT Kerberos tolerates 300 s (5 min) clock skew by default; the Default Domain Policy of Active Directory allows 5 minutes. | MIT Kerberos documentation, krb5.conf, [libdefaults] clockskew (kivonat, webes, olvasva 2026-12-22); Microsoft Learn, Maximum tolerance for computer clock synchronization (kivonat, webes, olvasva 2026-12-22) |
 
-Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (2) a gép csak a kivonat hash-ét ellenőrzi; hogy a szöveg valóban az oldalon áll, azt az olvasás napján egy letöltés igazolta. Ezeket érdemes szúrópróbaszerűen újra megnézni.
+Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (2) csak a kivonat hash-ét ellenőrzi.
+
+Összevetés az élő oldalakkal (2026-12-22): 19 idézetből 19 a megjelölt helyen áll.
+
+Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 
 A forrás csak azt igazolja, amit az állítás mond. A magyarázó szöveg többi része, és a fejezet által jelölt következtetések és egyszerűsítések nem forrásból jönnek; ezeket a független felülvizsgálat olvassa el (3. rész).
 

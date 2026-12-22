@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 1. Az első program: kifejezések, változók, kiírás (P1)
 
-A fejezet jelenlegi tartalom-hash-e: `74f7f872a7ec`.
+A fejezet jelenlegi tartalom-hash-e: `47af86cbad67`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-22T14:29:48Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-22T15:06:01Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 13/13 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
@@ -21,7 +21,7 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 | Állítás | Bizonyíték |
 | --- | --- |
 | `c-print-sep`: print separates its values with a space by default and ends with a newline. | Python 3.12, built-in print() (help(print)) (2 kivonat, offline: `builtin:print`); futtatás: `ex4` |
-| `c-int-unlimited`: Integers have no length limit apart from available memory. | Python Language Reference 3.12, 2.4.5 Integer literals (kivonat, offline: `pydoc:integers`); futtatás: `ex3` |
+| `c-int-unlimited`: Integers have no length limit apart from available memory; converting one to text (printing it) is limited to 4300 digits by default. | Python Language Reference 3.12, 2.4.5 Integer literals (kivonat, offline: `pydoc:integers`); Python 3.12, Integer string conversion length limitation (2 kivonat, webes, olvasva 2026-12-22); futtatás: `ex3` |
 | `c-float-double`: float is a machine double precision floating-point number; 0.1 + 0.2 gives 0.30000000000000004. | Python Language Reference 3.12, 3.2 The standard type hierarchy (kivonat, offline: `pydoc:types`); futtatás: `ex2` |
 | `c-power-unary`: Power binds more tightly than a unary minus on its left: -1**2 is -1. | Python Language Reference 3.12, 6.5 The power operator (kivonat, offline: `pydoc:power`); futtatás: `ex3` |
 | `c-division`: Dividing two integers with / gives a float; // gives an integer. | Python Language Reference 3.12, 6.7 Binary arithmetic operations (kivonat, offline: `pydoc:binary`); futtatás: `ex3` |
@@ -31,9 +31,13 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 | `c-augassign`: Augmented assignment (e.g. +=) combines a binary operation and an assignment in one statement. | Python Language Reference 3.12, 7.2.1 Augmented assignment statements (kivonat, offline: `pydoc:augassign`); futtatás: `ex5` |
 | `c-df-units`: GNU df -h uses powers of 1024; --si uses powers of 1000. | GNU Coreutils manual, df invocation (-h, --human-readable) (kivonat, webes, olvasva 2026-12-22); GNU Coreutils manual, df invocation (--si) (kivonat, webes, olvasva 2026-12-22); futtatás: `ex7` |
 | `c-round-int`: round() without ndigits returns an integer. | Python 3.12, built-in round() (help(round)) (kivonat, offline: `builtin:round`); futtatás: `ex7` |
-| `c-round-even`: round() takes an exact half to the even neighbour: round(2.5) is 2, round(3.5) is 4. | futtatás: `ex7` |
+| `c-round-even`: round() takes an exact half to the even neighbour: round(2.5) is 2, round(3.5) is 4. | Python 3.12, built-in round() (kivonat, webes, olvasva 2026-12-22); futtatás: `ex7` |
 
-Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (2) a gép csak a kivonat hash-ét ellenőrzi; hogy a szöveg valóban az oldalon áll, azt az olvasás napján egy letöltés igazolta. Ezeket érdemes szúrópróbaszerűen újra megnézni.
+Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (4) csak a kivonat hash-ét ellenőrzi.
+
+Összevetés az élő oldalakkal (2026-12-22): 16 idézetből 16 a megjelölt helyen áll.
+
+Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 
 A forrás csak azt igazolja, amit az állítás mond. A magyarázó szöveg többi része, és a fejezet által jelölt következtetések és egyszerűsítések nem forrásból jönnek; ezeket a független felülvizsgálat olvassa el (3. rész).
 

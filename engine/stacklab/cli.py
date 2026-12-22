@@ -34,6 +34,36 @@ def _repo_root() -> Path:
     return installed if _is_stacklab_repo(installed) else Path.cwd()
 
 
+def _sources(args: argparse.Namespace) -> int:
+    from stacklab.core import loader
+    from stacklab.core.validate import load_claims
+    from stacklab.qa import sources
+
+    root = _repo_root()
+    reg = registry.load(root / "content")
+    found = {s.chapter.id: s for s in loader.find_chapters(reg, load_config(root).pack_roots)}
+    missing = [c for c in args.chapters if c not in found]
+    if missing:
+        print(f"sources: no chapter folder for {', '.join(missing)}")
+        return 2
+    wanted = args.chapters or sorted(found, key=lambda c: (c not in reg.path, reg.number(c) if c in reg.path else 0))
+    quotes = {c: sources.cited(load_claims(found[c].dir, lambda *a: None) or {}) for c in wanted}
+    rows = sources.check([q for c in wanted for q in quotes[c]])  # together, so a shared page is read once
+    bad = 0
+    for cid in wanted:
+        mine, rows = rows[: len(quotes[cid])], rows[len(quotes[cid]) :]
+        good = sum(1 for r in mine if r["outcome"] in sources.GOOD)
+        bad += len(mine) - good
+        print(f"{cid}: {good} of {len(mine)} excerpt(s) confirmed on the live page")
+        for r in mine:
+            if r["outcome"] not in sources.GOOD:
+                print(f"  {r['claim']}: {sources.MEANING[r['outcome']]} - {r['url']} {r.get('error', '')}".rstrip())
+        if not args.no_write:
+            sources.write(found[cid].dir, mine)
+    print(f"sources: {'OK' if not bad else f'{bad} to look at'}")
+    return 1 if bad else 0
+
+
 def _situations(args: argparse.Namespace) -> int:
     from stacklab import situations
 
@@ -489,6 +519,13 @@ def main(argv: list[str] | None = None) -> int:
     p_srv.add_argument("--open", action="store_true", help="open the browser")
     p_srv.set_defaults(func=cmd_serve)
 
+    sources = sub.add_parser(
+        "sources", help="compare the quoted excerpts with the live pages they cite (needs network)"
+    )
+    sources.add_argument("action", choices=["check"])
+    sources.add_argument("chapters", nargs="*", help="chapter ids (default: every chapter with content)")
+    sources.add_argument("--no-write", action="store_true", help="report only; do not write qa/sources.json")
+
     situations = sub.add_parser("situations", help="check the new-situation tasks: solution, known mistakes, fairness")
     situations.add_argument("action", choices=["check"])
     situations.add_argument("--seeds", type=int, default=4, help="variants to check of each situation (default: 4)")
@@ -506,6 +543,8 @@ def main(argv: list[str] | None = None) -> int:
         from stacklab.gh import repo_check
 
         return repo_check.main(["--repo-root", str(_repo_root())] + (["--record-id"] if args.record_id else []))
+    if args.command == "sources":
+        return _sources(args)
     if args.command == "situations":
         return _situations(args)
     if args.command == "no-stub":

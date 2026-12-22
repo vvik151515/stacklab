@@ -2,6 +2,13 @@ claims:
 - id: c-float-eq
   text: In Python, 0.1 + 0.2 == 0.3 is False, because the sum is 0.30000000000000004.
   evidence:
+  - type: external-doc
+    source: 'Python 3.12, Tutorial 15. Floating-Point Arithmetic: Issues and Limitations'
+    url: https://docs.python.org/3.12/tutorial/floatingpoint.html
+    excerpt: since 0.1 is not exactly 1/10, summing three values of 0.1 may not yield exactly 0.3, either
+    excerpt_sha256: 9ba5e67f07be332e1a29770ed21d94b4c809b6ac7a5abda9323311fbac8c70ee
+    checked: '2026-12-22'
+    version: '3.12'
   - type: run
     example: ex2
 - id: c-str-compare
@@ -91,6 +98,22 @@ claims:
     checked: '2026-12-22'
     version: '3.12'
     offline: pydoc:truth
+  - type: external-doc
+    source: Python 3.12, Built-in Types, Truth Value Testing
+    url: https://docs.python.org/3.12/library/stdtypes.html#truth-value-testing
+    excerpt: 'constants defined to be false: "None" and "False"'
+    excerpt_sha256: 88b0e3e56d785e1600e0be770a1dc1a994326602d4e6034c55de45d9c12b8d3e
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:truth
+  - type: external-doc
+    source: Python 3.12, Built-in Types, Truth Value Testing
+    url: https://docs.python.org/3.12/library/stdtypes.html#truth-value-testing
+    excerpt: 'zero of any numeric type: "0", "0.0", "0j"'
+    excerpt_sha256: f8d51c95b1b6ac235c5bbdd436d5d4060260bc6a35d129511db8cea0d1a28f00
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:truth
   - type: run
     example: ex8
 - id: c-in
@@ -99,8 +122,8 @@ claims:
   - type: external-doc
     source: Python Language Reference 3.12, 6.10.2 Membership test operations
     url: https://docs.python.org/3.12/reference/expressions.html#membership-test-operations
-    excerpt: is a substring of *y*.  An equivalent test is "y.find(x) != -1".
-    excerpt_sha256: d2bbb16d5d9a8d9558193f4991ada08b1aae2bb7b1e1d83df8b4d0ac636e8565
+    excerpt: For the string and bytes types, "x in y" is "True" if and only if *x* is a substring of *y*.  An equivalent test is "y.find(x) != -1".
+    excerpt_sha256: f06838775efbb6d3ef516a68993d3d77f4eed3a2a962788a1038482b4eb3d595
     checked: '2026-12-22'
     version: '3.12'
     offline: pydoc:comparisons
@@ -141,10 +164,27 @@ claims:
   - type: external-doc
     source: Monitoring Plugins Development Guidelines, 2.4 Plugin Return Codes
     url: https://www.monitoring-plugins.org/doc/guidelines.html
-    excerpt: The plugin was able to check the service and it appeared to be functioning properly
-    excerpt_sha256: 665510d39c96f07af9af6db0325edb71179791eeddc5e112655b6b0f978abed2
+    excerpt: Numeric Value | Service Status | Status Description | 0 | OK | The plugin was able to check the service and it appeared to be functioning properly
+    excerpt_sha256: d1a68caa8541802319b7d2a7e5316537a15bd955e428a30c050f5db636df0258
     checked: '2026-12-22'
-    version: web
+  - type: external-doc
+    source: Monitoring Plugins Development Guidelines, 2.4 Plugin Return Codes
+    url: https://www.monitoring-plugins.org/doc/guidelines.html
+    excerpt: 1 | Warning | The plugin was able to check the service, but it appeared to be above some
+    excerpt_sha256: f5be970cea308dc212fca61e604b48546758c85383da9b858fc9cd54d9694d9c
+    checked: '2026-12-22'
+  - type: external-doc
+    source: Monitoring Plugins Development Guidelines, 2.4 Plugin Return Codes
+    url: https://www.monitoring-plugins.org/doc/guidelines.html
+    excerpt: 2 | Critical | The plugin detected that either the service was not running or it was above some
+    excerpt_sha256: 6a4bbc730ff90d45fed517ecc4af35e02867f9112bebd4f1af6d7e05eb667f9b
+    checked: '2026-12-22'
+  - type: external-doc
+    source: Monitoring Plugins Development Guidelines, 2.4 Plugin Return Codes
+    url: https://www.monitoring-plugins.org/doc/guidelines.html
+    excerpt: 3 | Unknown | Invalid command line arguments were supplied to the plugin
+    excerpt_sha256: 45685736bf68bde3c95df4e096a0fe38353492ac2c63d018ead5b5ea8976cb3b
+    checked: '2026-12-22'
   - type: external-doc
     source: Monitoring Plugins Development Guidelines, 2.1 Print only one line of text
     url: https://www.monitoring-plugins.org/doc/guidelines.html

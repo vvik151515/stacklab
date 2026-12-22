@@ -15,7 +15,7 @@ from typing import Any
 
 DB_NAME = "learner.sqlite"  # one in each profile folder (stacklab.profiles)
 LEGACY_DB_NAME = "tanoda.sqlite"  # the single learner's database until v0.3.0
-TABLES = ("events", "code", "position", "feedback")
+TABLES = ("events", "code", "position", "feedback", "notes")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS events (
@@ -56,6 +56,21 @@ CREATE TABLE IF NOT EXISTS feedback (
     note         TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS feedback_by_section ON feedback (chapter, section, id);
+-- The learner's notes and highlights (ADR 0023). quote is the marked text as the
+-- reader showed it, nth tells which of its occurrences in the section it is.
+-- A quote without text is a highlight; a text without quote belongs to the section.
+CREATE TABLE IF NOT EXISTS notes (
+    id       INTEGER PRIMARY KEY,
+    created  TEXT NOT NULL,
+    updated  TEXT NOT NULL,
+    chapter  TEXT NOT NULL,
+    section  TEXT NOT NULL,       -- anchor of the section
+    title    TEXT NOT NULL,       -- its heading when the note was made
+    quote    TEXT NOT NULL,
+    nth      INTEGER NOT NULL,
+    text     TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS notes_by_chapter ON notes (chapter, id);
 """
 
 KINDS = frozenset(
@@ -88,6 +103,7 @@ PROBLEMS = {
     "suspect-error": "hibát gyanítok a szövegben",
 }
 NOTE_MAX = 4000
+QUOTE_MAX = 1000
 
 
 def _now() -> str:
@@ -247,6 +263,56 @@ class Store:
             out.append(d)
         return out
 
+    def add_note(self, chapter: str, section: str, title: str, quote: str, nth: int, text: str) -> dict[str, Any]:
+        quote, text = quote.strip(), text.strip()
+        if not quote and not text:
+            raise ValueError("empty note")
+        if len(quote) > QUOTE_MAX or len(text) > NOTE_MAX:
+            raise ValueError("the note is too long")
+        with closing(self._connect()) as db, db:
+            row = db.execute(
+                "INSERT INTO notes (created, updated, chapter, section, title, quote, nth, text) "
+                "VALUES (:now, :now, :chapter, :section, :title, :quote, :nth, :text) RETURNING *",
+                {
+                    "now": _now(),
+                    "chapter": chapter,
+                    "section": section,
+                    "title": title,
+                    "quote": quote,
+                    "nth": nth,
+                    "text": text,
+                },
+            ).fetchone()
+        return dict(row)
+
+    def edit_note(self, note: int, text: str) -> dict[str, Any] | None:
+        """New text for a note. A note that has neither text nor quote left must be deleted instead."""
+        text = text.strip()
+        if len(text) > NOTE_MAX:
+            raise ValueError("the note is too long")
+        with closing(self._connect()) as db, db:
+            old = db.execute("SELECT quote FROM notes WHERE id = ?", (note,)).fetchone()
+            if old is None:
+                return None
+            if not text and not old["quote"]:
+                raise ValueError("empty note")
+            row = db.execute(
+                "UPDATE notes SET text = ?, updated = ? WHERE id = ? RETURNING *", (text, _now(), note)
+            ).fetchone()
+        return dict(row)
+
+    def delete_note(self, note: int) -> bool:
+        with closing(self._connect()) as db, db:
+            return db.execute("DELETE FROM notes WHERE id = ?", (note,)).rowcount == 1
+
+    def notes(self, chapter: str | None = None) -> list[dict[str, Any]]:
+        """The notes of one chapter, or all of them, in the order they were made."""
+        with closing(self._connect()) as db:
+            rows = db.execute(
+                "SELECT * FROM notes WHERE :chapter IS NULL OR chapter = :chapter ORDER BY id", {"chapter": chapter}
+            ).fetchall()
+        return [dict(r) for r in rows]
+
     def reset(self, scope: str, chapter: str | None = None, items: list[str] | None = None) -> dict[str, int]:
         """Forget what the scope covers. The caller makes the backup first.
 
@@ -256,7 +322,8 @@ class Store:
         - ``everything``: all of it.
 
         The learner's own assessments say something about the material, not
-        about their knowledge, so only ``everything`` removes them.
+        about their knowledge, and the notes are their own writing, so only
+        ``everything`` removes them.
         """
         if scope not in RESETS:
             raise ValueError(f"unknown reset {scope!r}")

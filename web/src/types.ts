@@ -230,6 +230,29 @@ export interface Feedback extends FeedbackIn {
   outdated: boolean;
 }
 
+export interface Note {
+  id: number;
+  created: string;
+  updated: string;
+  chapter: string;
+  section: string;
+  title: string;
+  quote: string;
+  nth: number;
+  text: string;
+}
+export interface NoteListed extends Note { number: number | null; chapter_hu: string }
+export interface Hit {
+  title: string;
+  chapter: string;
+  number: number | null;
+  chapter_hu: string;
+  anchor: string;
+  section: string;
+  kind: "text" | "example" | "exercise" | "term" | "note";
+  snippet: string;
+}
+
 export interface Backup {
   name: string;
   created: string;

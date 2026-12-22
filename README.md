@@ -54,6 +54,23 @@ margón nyílik meg a forrás.
 
 ![Egy példa futtatása bemenettel, alatta az ábra](docs/img/olvaso.png)
 
+### Keresés és jegyzetek
+
+A `Ctrl+K` vagy a Keresés gomb bármelyik oldalon megnyitja a keresőt.
+A fejezetekben, a fogalmak között és a saját jegyzetekben egyszerre keres,
+az ékezetek és a legtöbb rag nem számít. A segítségekben, a megoldásokban és
+az ellenőrző kérdésekben nem keres, így nem árul el semmit előre
+([ADR 0023](docs/adr/0023-search-and-notes.md)).
+
+![Keresés a „kulcs” szóra](docs/img/kereses.png)
+
+Egy kijelölt mondat kiemelhető, és jegyzet írható hozzá; egy egész részhez a
+végén írható jegyzet. A jegyzetek a tanuló profiljában vannak, vele együtt
+menthetők és átvihetők, a Jegyzetek oldalról pedig Markdown-fájlként
+letölthetők.
+
+![Kiemelt mondatok, és egy új kijelölés](docs/img/jegyzet.png)
+
 ### Lépésenkénti nyomkövetés
 
 A program soronként léptethető: látszik, melyik sor fut, mi a változók
@@ -208,7 +225,6 @@ A fejezetenkénti készültséget a generált
 - **Munkafelület** a saját program fejlesztéséhez.
 - **Lejátszó** lépésenkénti bemutatókhoz.
 - **Világos és sötét téma.**
-- **Parancskereső:** Ctrl+K.
 - **Stabil tanulási csatorna:** a tanuláshoz használt példány a legújabb
   kiadott verzióról fut, a fejlesztés alatt álló kód nem éri el. A
   `StackLab.cmd` ezt indítja, ha telepítve van, és induláskor az új kiadásra
@@ -223,7 +239,7 @@ A fejezetenkénti készültséget a generált
   fejezet), majd fájlok, hibakezelés, JSON és CSV (12–14.).
 - **Offline forráspolc:** a hivatalos dokumentáció helyi, szabad licencű
   másolata, hogy a forrásokat internet nélkül is el lehessen olvasni.
-- **Olvasó:** saját jegyzetek, keresés, PDF-export, fókusz mód.
+- **Olvasó:** PDF-export, fókusz mód.
 
 ## Tervezett
 
@@ -400,6 +416,5 @@ nem kell AI-modell
 ## Állapot
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
-**v0.3.4** (szigorúbb ellenőrzés és mérés, rövid próbák az első két
-fejezetben); a munka a **v0.4**-en folyik. A repó
+**v0.3.5** (keresés és saját jegyzetek az olvasóban); a munka a **v0.4**-en folyik. A repó
 privát, licenc még nincs választva.

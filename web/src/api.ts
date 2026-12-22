@@ -1,4 +1,4 @@
-import type { Assessment, Backup, Chapter, CheckResult, Coaching, Feedback, FeedbackIn, Knowledge, Library, ProfileInfo, ProfileList, ReviewPlan, ReviewResult, RunResult, SituationResult, SituationView, TraceResult } from "./types";
+import type { Assessment, Backup, Chapter, CheckResult, Coaching, Feedback, FeedbackIn, Hit, Knowledge, Library, Note, NoteListed, ProfileInfo, ProfileList, ReviewPlan, ReviewResult, RunResult, SituationResult, SituationView, TraceResult } from "./types";
 
 const token = document.querySelector<HTMLMetaElement>('meta[name="stacklab-token"]')?.content ?? "";
 
@@ -54,6 +54,12 @@ export const api = {
   feedback: (chapter: string) => call<{ sections: Record<string, Feedback> }>(`feedback/${encodeURIComponent(chapter)}`),
   feedbackAll: () => call<{ sections: Feedback[]; text: string }>("feedback"),
   saveFeedback: (body: FeedbackIn) => put<Feedback>("feedback", body),
+  search: (q: string) => call<{ hits: Hit[]; loose: boolean }>(`search?q=${encodeURIComponent(q)}`),
+  notes: (chapter: string) => call<{ notes: Note[] }>(`notes?chapter=${encodeURIComponent(chapter)}`),
+  allNotes: () => call<{ notes: NoteListed[]; text: string }>("notes"),
+  addNote: (body: { chapter: string; section: string; title: string; quote?: string; nth?: number; text?: string }) => post<Note>("notes", body),
+  editNote: (id: number, text: string) => put<Note>(`notes/${id}`, { text }),
+  deleteNote: (id: number) => call<{ status: string }>(`notes/${id}`, { method: "DELETE" }),
   assessment: (cid: string) => call<Assessment>(`assessment/${encodeURIComponent(cid)}`),
   takeTest: (cid: string, phase: "pre" | "post", answers: Record<string, number[]>) =>
     post<{ right: number; total: number; results: Record<string, boolean> }>(`tests/${encodeURIComponent(cid)}/${phase}`, { answers }),

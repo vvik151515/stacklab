@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 
 // A small History API router: the server returns the page for every non-API path.
 export function navigate(to: string) {
-  if (to === location.pathname + location.hash) return;
-  history.pushState(null, "", to);
+  // the same address again still counts: it scrolls back to its anchor
+  if (to !== location.pathname + location.hash) history.pushState(null, "", to);
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 

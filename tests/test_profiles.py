@@ -35,6 +35,7 @@ def _fill(s: Store) -> None:
     s.save_code("P2", "monitor", "print(2)")
     s.save_position("P1", "valtozok")
     s.save_feedback("P1", "valtozok", "Változók", "a" * 64, "clear", None, [], "")
+    s.add_note("P1", "valtozok", "Változók", "az érték neve", 0, "")
 
 
 def _counts(db: Path) -> dict[str, int]:
@@ -102,7 +103,7 @@ def test_a_plain_backup_can_be_imported_too(profiles: Profiles) -> None:
     _fill(profiles.store(pid))
     made = backup.create(profiles.db(pid))
     info = profiles.import_file((backup.folder(profiles.db(pid)) / made["name"]).read_bytes(), "Mentésből")
-    assert info["counts"] == {"events": 3, "code": 2, "position": 1, "feedback": 1}
+    assert info["counts"] == {"events": 3, "code": 2, "position": 1, "feedback": 1, "notes": 1}
 
 
 def test_import_takes_the_rows_and_nothing_else(profiles: Profiles, tmp_path: Path) -> None:
@@ -116,7 +117,7 @@ def test_import_takes_the_rows_and_nothing_else(profiles: Profiles, tmp_path: Pa
     info = profiles.import_file(src.read_bytes())
     with closing(sqlite3.connect(profiles.db(info["id"]))) as c:
         names = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type IN ('table', 'trigger')")}
-    assert names == {"events", "code", "position", "feedback"}
+    assert names == {"events", "code", "position", "feedback", "notes"}
     profiles.store(info["id"]).add_event("P1", "x", "run", {})
     assert _counts(profiles.db(info["id"]))["code"] == 2
 
@@ -167,7 +168,7 @@ def test_data_from_before_profiles_becomes_the_first_one(profiles: Profiles) -> 
 
 
 def test_reset_scopes(profiles: Profiles) -> None:
-    full = {"events": 3, "code": 2, "position": 1, "feedback": 1}
+    full = {"events": 3, "code": 2, "position": 1, "feedback": 1, "notes": 1}
     expected = {
         "item": {**full, "events": 2, "code": 1},
         "chapter": {**full, "events": 1, "code": 1, "position": 0},
@@ -207,6 +208,8 @@ def test_learner_data_needs_a_chosen_profile(client: TestClient) -> None:
         ("get", "knowledge"),
         ("get", "backups"),
         ("get", "feedback"),
+        ("get", "notes"),
+        ("get", "search?q=szelet"),
     ):
         assert getattr(client, method)(f"/api/{path}").status_code == 428, path
         assert getattr(client, method)(f"/api/{path}", headers=_as("0" * 12)).status_code == 428, path

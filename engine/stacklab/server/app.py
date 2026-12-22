@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
@@ -27,9 +27,10 @@ from stacklab import assess, backup, registry, situations
 from stacklab.config import Config
 from stacklab.lab import checks, errors, sandbox, trace
 from stacklab.profiles import MAX_IMPORT, SUFFIX, ProfileError, Profiles
+from stacklab.search import Search
 from stacklab.server.coach import Coach
 from stacklab.server.content import Library
-from stacklab.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, Store
+from stacklab.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, QUOTE_MAX, Store
 from stacklab.viz import jsonscan, sampling, tokenizer
 
 TOKEN_HEADER = "x-stacklab-token"  # noqa: S105 - a header name, not a secret
@@ -91,6 +92,19 @@ class FeedbackIn(BaseModel):
     note: str = Field(default="", max_length=NOTE_MAX)
 
 
+class NoteIn(BaseModel):
+    chapter: str = Field(max_length=20)
+    section: str = Field(min_length=1, max_length=200)
+    title: str = Field(max_length=300)
+    quote: str = Field(default="", max_length=QUOTE_MAX)
+    nth: int = Field(default=0, ge=0, le=10_000)
+    text: str = Field(default="", max_length=NOTE_MAX)
+
+
+class NoteTextIn(BaseModel):
+    text: str = Field(max_length=NOTE_MAX)
+
+
 class NameIn(BaseModel):
     name: str = Field(max_length=200)
 
@@ -132,6 +146,7 @@ PAGE_POLICY = (
 def create_app(root: Path, config: Config, web_dist: Path | None, port: int, token: str | None = None) -> FastAPI:
     token = token or secrets.token_urlsafe(24)
     library = Library.load(root, config)
+    searcher = Search(library)
     userdata = config.userdata or (root.parent / "userdata")
     profiles = Profiles(userdata)
     adopted = profiles.adopt_legacy()
@@ -406,6 +421,50 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         me(request).save_position(body.chapter, body.anchor)
         return {"status": "ok"}
 
+    @app.get("/api/search")
+    def search(request: Request, q: str = Query(max_length=200)) -> dict[str, Any]:
+        """The chapters, the glossary and the learner's own notes; never a hint or a solution (ADR 0023)."""
+        return searcher.find(q, me(request).notes())
+
+    @app.get("/api/notes")
+    def notes(request: Request, chapter: str | None = None) -> dict[str, Any]:
+        """The notes along the learning path. Without a chapter: all, and the same as Markdown to take along."""
+        rows = me(request).notes(chapter)
+        if chapter is not None:
+            return {"notes": rows}
+        path = library.reg.path
+        rows.sort(key=lambda n: (path.index(n["chapter"]) if n["chapter"] in path else len(path), n["chapter"]))
+        names = {c.id: c.hu for c in library.reg.chapters}
+        for n in rows:
+            n["number"] = library.reg.number(n["chapter"]) if n["chapter"] in path else None
+            n["chapter_hu"] = names.get(n["chapter"], n["chapter"])
+        return {"notes": rows, "text": notes_text(rows)}
+
+    @app.post("/api/notes")
+    def add_note(request: Request, body: NoteIn) -> dict[str, Any]:
+        if body.chapter not in library.sources():
+            raise HTTPException(404, f"no chapter {body.chapter}")
+        try:
+            return me(request).add_note(body.chapter, body.section, body.title, body.quote, body.nth, body.text)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.put("/api/notes/{note}")
+    def edit_note(request: Request, note: int, body: NoteTextIn) -> dict[str, Any]:
+        try:
+            row = me(request).edit_note(note, body.text)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        if row is None:
+            raise HTTPException(404, "nincs ilyen jegyzet")
+        return row
+
+    @app.delete("/api/notes/{note}")
+    def delete_note(request: Request, note: int) -> dict[str, str]:
+        if not me(request).delete_note(note):
+            raise HTTPException(404, "nincs ilyen jegyzet")
+        return {"status": "ok"}
+
     @app.get("/api/feedback")
     def feedback_all(request: Request) -> dict[str, Any]:
         """Every section the learner assessed, and the same as plain text to copy and share."""
@@ -534,6 +593,23 @@ def answer[T](action: Callable[[], T]) -> T:
         return action()
     except ProfileError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+
+def notes_text(rows: list[dict[str, Any]]) -> str:
+    """The notes as Markdown: chapter, section, the marked text as a quotation, then the learner's words."""
+    lines: list[str] = []
+    chapter = section = None
+    for n in rows:
+        if n["chapter"] != chapter:
+            chapter, section = n["chapter"], None
+            lines += [f"# {n['number']}. {n['chapter_hu']}" if n["number"] else f"# {n['chapter_hu']}", ""]
+        if n["section"] != section:
+            section = n["section"]
+            lines += [f"## {n['title']}", ""]
+        for part in ([f"> {line}" for line in n["quote"].splitlines()], n["text"].splitlines()):
+            if part:
+                lines += [*part, ""]
+    return "\n".join(lines)
 
 
 def feedback_text(rows: list[dict[str, Any]], library: Library) -> str:

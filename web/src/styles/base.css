@@ -71,6 +71,11 @@ a.btn { text-decoration: none; }
 .palette ul { list-style: none; margin: 0; padding: 0.3rem; max-height: 50vh; overflow-y: auto; }
 .palette li { padding: 0.45rem 0.7rem; border-radius: var(--radius-s); cursor: pointer; font-size: 0.92rem; }
 .palette li[aria-selected="true"] { background: var(--petrol-soft); color: var(--petrol); }
+.palette li.hit { display: grid; gap: 0.1rem; }
+.palette li.palette-say { cursor: default; }
+.palette li .hit-text { font-family: var(--font-read); line-height: 1.45; white-space: pre-line; color: var(--ink); overflow-wrap: anywhere; }
+.palette li .hit-code { font-family: var(--font-code); font-size: 0.8rem; white-space: pre-wrap; }
+.palette mark { background: var(--amber-soft); color: inherit; border-radius: 2px; }
 .palette-foot { padding: 0.45rem 1rem; border-top: 1px solid var(--rule); }
 kbd { font-size: 0.75rem; padding: 0.05rem 0.35rem; border: 1px solid var(--rule-strong); border-bottom-width: 2px; border-radius: 3px; background: var(--sheet); }
 

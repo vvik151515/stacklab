@@ -5,6 +5,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-22
+
+The reader gets a search and the learner's own notes. The feature level stays
+v0.3.
+
+### Added
+- Search on every page (Ctrl+K or the search button): chapters, examples, exercises, terms and the learner's notes. Accents and most Hungarian endings do not matter. Hints, solutions and check questions are not searched (ADR 0023).
+- Notes and highlights: select a passage, or write a note to a whole section. They stay in the learner's profile, move with it, and can be copied or downloaded as Markdown.
+
+### Fixed
+- The jump list (Ctrl+K) showed the right answer of a check question next to its text.
+- A link to another chapter opens it at the bookmark, or at the linked section, also from inside the reader.
+
 ## [0.3.4] - 2026-12-22
 
 A review of chapters P1–P7 led to corrections, and to checks that catch the

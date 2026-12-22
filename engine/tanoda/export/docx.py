@@ -193,6 +193,8 @@ class Writer:
         label = {"output": "Várt kimenet"}.get(n["attrs"].get("lang", ""), "")
         if params.get("starter"):
             label = "Kiinduló kód"
+        elif params.get("solves"):
+            label = "Mintamegoldás"
         if label:
             cap = self.para()
             r = cap.add_run(label)

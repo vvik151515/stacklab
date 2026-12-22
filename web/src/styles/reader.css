@@ -36,7 +36,8 @@
 .path-panel ul { margin: 0; padding-left: 1rem; font-size: 0.9rem; }
 .path-panel p { margin: 0.3rem 0 0; }
 .construct-list { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 0.3rem 0.4rem; }
-.construct-list code { font-size: 0.78rem; padding: 0.1rem 0.4rem; border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--sheet); }
+.construct-list code, .construct-list span { font-size: 0.78rem; line-height: 1.5; padding: 0.1rem 0.4rem; border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--sheet); }
+.construct-list span { font-family: var(--font-ui); }
 .thread-note { grid-column: 1 / -1; padding: 0.8rem 1rem; border-left: 3px solid var(--blue); background: var(--blue-soft); border-radius: 0 var(--radius-s) var(--radius-s) 0; }
 .objectives { margin: 2rem 0 0; padding: 1.1rem 1.3rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius-m); }
 .article .objectives h2 { margin: 0 0 0.5rem; font-family: var(--font-ui); font-size: 0.95rem; margin: 0 0 0.5rem; font-weight: 700; }

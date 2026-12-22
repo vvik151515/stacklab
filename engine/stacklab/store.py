@@ -59,7 +59,21 @@ CREATE INDEX IF NOT EXISTS feedback_by_section ON feedback (chapter, section, id
 """
 
 KINDS = frozenset(
-    {"answer", "check", "run", "flag", "unflag", "hint", "reveal", "visit", "pretest", "posttest", "skip", "start"}
+    {
+        "answer",
+        "check",
+        "run",
+        "flag",
+        "unflag",
+        "hint",
+        "reveal",
+        "visit",
+        "pretest",
+        "posttest",
+        "skip",
+        "start",
+        "review",
+    }
 )
 RESETS = ("item", "chapter", "knowledge", "everything")
 
@@ -112,8 +126,8 @@ class Store:
         items: dict[str, dict[str, Any]] = {}
         flags: set[str] = set()
         for r in rows:
-            if r["kind"] in ("pretest", "posttest", "skip"):
-                continue  # test answers stay out of the reader, so the post-test is not answered in advance
+            if r["kind"] in ("pretest", "posttest", "skip", "review"):
+                continue  # test and review answers stay out of the reader, so the post-test is not answered in advance
             entry = items.setdefault(r["item"], {"attempts": 0})
             data = json.loads(r["payload"])
             if r["kind"] in ("answer", "check"):

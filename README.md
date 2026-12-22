@@ -176,6 +176,10 @@ Elkészült, és a következő kiadással jut el a stabil példányba:
   felbontás a tanuló dolga. A kód előtt rövid terv készül, az ellenőrzés
   pedig a program viselkedését nézi, nem a felépítését
   ([ADR 0018](docs/adr/0018-the-learner-designs-the-program.md)).
+- **Időzített ismétlés:** a megtanult célok egyre hosszabb szünetek után
+  térnek vissza, az elmélet kérdéssel, a gyakorlat új adatokkal kapott
+  feladattal. Egy menet legfeljebb nyolc kérdés és egy feladat
+  ([ADR 0019](docs/adr/0019-spaced-review.md)).
 - **Közös listák a nyomkövetőben:** látszik, ha két név ugyanarra a listára
   mutat.
 
@@ -194,7 +198,7 @@ Folyamatban:
   alapjaiig és a záróprojektekig. A sorrend és az előfeltételek a
   [nyilvántartásban](content/registry.yaml) vannak, a mérföldkövek a
   [roadmapben](docs/roadmap.md).
-- **Személyre szabott ismétlés:** magyarázható, klasszikus algoritmusokkal
+- **Személyre szabott tanulási út:** magyarázható, klasszikus algoritmusokkal
   ([ADR 0011](docs/adr/0011-adaptive-learning.md)).
 - **Esettanulmányok:** valódi rendszerek felépítése, hibái és döntései,
   köztük magáé a StackLabé

@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ### Added
 - Chapter P6, "Lists and tuples": lists and shared references, tuples and unpacking, `enumerate`, `zip`, comprehensions, aggregation, sorting by key, `split` and `join`. Seventeen examples (among them `df` output and percentiles), three exercises, three new situations, and version 6 of the server monitor, which remembers the servers and ranks them.
+- Spaced review (ADR 0019): learned objectives come back after 1, 3, 7, 16, 35 and 90 days, theory as a question and practice as a task with new data. A sitting is at most eight questions and one task; the overview recommends it when something is due.
 - Projects start with a plan (ADR 0018): three questions before the editor opens and one after the program works. The project texts of P1–P6 state requirements; a possible design is in the hints and the solution.
 - Every version of the server monitor has a check that runs the learner's whole program with several inputs, whatever its structure.
 - The stepper shows when two names refer to the same list, dictionary or set.
@@ -14,6 +15,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - Chapters refer to each other with a link (`[13. fejezet](chapter:P9)`) that opens the chapter in the reader; `stacklab content check` compares the number with the learning path.
 
 ### Changed
+- Measuring parses the text of a chapter once instead of at every request; with six chapters the overview's figures take 0.03 s instead of 0.3 s.
 - Exercise checks run in the order of the check file, which follows the steps of the task; they used to be sorted by name.
 
 ### Fixed

@@ -31,7 +31,7 @@ export function Situations() {
         <p>Az első helyzet akkor nyílik meg, amikor egy fejezetben legalább egy feladatot megoldottál. {data.steps[0] && <a {...linkProps(data.steps[0].link)}>{data.steps[0].title}</a>}</p>
       ) : (
         <div className="draw">
-          <button className="btn primary" onClick={draw}>{data.open ? `Folytatom: ${data.open.title}` : data.fresh > 0 ? "Kérek egy új helyzetet" : "Kérek egy korábbit, új adatokkal"}</button>
+          <button className="btn primary" onClick={() => draw()}>{data.open ? `Folytatom: ${data.open.title}` : data.fresh > 0 ? "Kérek egy új helyzetet" : "Kérek egy korábbit, új adatokkal"}</button>
           <p className="small muted">
             {data.open
               ? "Előbb ezt fejezd be; utána kérhetsz másikat."

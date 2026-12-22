@@ -96,6 +96,13 @@ kbd { font-size: 0.75rem; padding: 0.05rem 0.35rem; border: 1px solid var(--rule
 .situations h1, .situation h1 { font-size: 2.1rem; font-weight: 700; font-stretch: 116%; letter-spacing: -0.02em; line-height: 1.12; margin: 0 0 0.8rem; }
 .situations, .situation { max-width: 54rem; }
 .draw { margin: 1.8rem 0 2.6rem; }
+.review > p, .review .pack p, .review > .task { max-width: 44rem; }
+.review > header { margin-bottom: 1.6rem; }
+.review-after { margin: 0 0 0.9rem; }
+.boxes { font-family: var(--font-ui); font-size: 0.88rem; border-collapse: collapse; }
+.boxes th { text-align: left; font-weight: 600; padding: 0.45rem 1.2rem 0.45rem 0; }
+.boxes td { text-align: right; padding: 0.45rem 0.9rem; font-variant-numeric: tabular-nums; }
+.boxes tr { border-bottom: 1px solid var(--rule); }
 .situation-task { max-width: 42rem; }
 .example-io { display: flex; flex-wrap: wrap; gap: 0.8rem 1.6rem; margin: 1.2rem 0 0.4rem; }
 .example-io > div { flex: 1 1 16rem; min-width: 0; }

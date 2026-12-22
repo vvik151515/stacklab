@@ -78,6 +78,21 @@ kimásolható.
 
 ![Egy rész értékelése](docs/img/ertekeles.png)
 
+### A megértés mérése
+
+A fejezet elején egy nem kötelező előteszt van, visszajelzés nélkül, a
+végén utóteszt ugyanazokkal a kérdésekkel. A kettő különbsége mutatja,
+mennyit hozott a fejezet. Minden kérdés és feladat megnevezi, melyik
+tanulási célt méri, így a „Megértés” panel célonként becsül, az elméletet
+(kérdések, jóslások) és a gyakorlatot (feladatok) külön. Kérdésenként csak
+az első válasz számít, mert a visszajelzés utáni második próba már a
+magyarázatot méri. A becslés klasszikus, magyarázható módszer (Bayes-féle
+tudáskövetés), a tanuló gépén, AI nélkül.
+
+![Az utóteszt eredménye az előteszthez képest](docs/img/utoteszt.png)
+
+![Célonkénti becslés, elmélet és gyakorlat külön](docs/img/megertes.png)
+
 ### Tananyag
 
 A tanulási út első szakasza, az „Első lépések a Pythonban” elkészült, és
@@ -106,13 +121,6 @@ A fejezetenkénti készültséget a generált
   mentés készül. Az áttekintő oldalon kézzel is lehet menteni, és egy
   korábbi állapot visszaállítható; a visszaállítás is visszavonható.
 
-- **A megértés mérése:** a fejezet elején nem kötelező előteszt (visszajelzés
-  nélkül), a végén utóteszt ugyanazokkal a kérdésekkel, és a kettő
-  összevetése. A „Megértés” panel célonként mutatja, mennyire elsajátított
-  az anyag, az elméletet (kérdések, jóslások) és a gyakorlatot (feladatok)
-  külön, részenként pedig a kipróbált példákat, a jóslásokat és a saját
-  értékelést. A becslés klasszikus, magyarázható módszer (Bayes-féle
-  tudáskövetés), a tanuló gépén, AI nélkül.
 
 - **Stabil tanulási csatorna:** a tanuláshoz használt példány a legújabb
   kiadott verzióról fut, a fejlesztés alatt álló kód nem éri el. A
@@ -122,8 +130,14 @@ A fejezetenkénti készültséget a generált
   kísérletezéshez, például egy javítás előtti állapotban, saját
   adatmappával; a tanulói adatokhoz és az eredeti repóhoz nem nyúl.
 
-## Fejlesztés alatt (v0.3)
+## Fejlesztés alatt (v0.4)
 
+- **A tanulási út folytatása:** P5–P10 (függvények, fájlok, adatszerkezetek,
+  hibakezelés és társaik), valamint az F1–F3 és F7 alapozó fejezetek. A
+  szervermonitor programja fejezetről fejezetre tovább nő.
+- **Offline forráspolc:** a hivatalos dokumentáció helyi, szabad licencű
+  másolata, hogy a forrásokat internet nélkül is el lehessen olvasni.
+- **Olvasó:** saját jegyzetek, keresés, PDF-export, fókusz mód.
 
 ## Tervezett
 
@@ -192,7 +206,7 @@ A tananyag-nyilvántartás ellenőrzése:
 
 ```console
 > uv run tanoda registry check
-registry: OK - 103 chapters in 14 stages, 22 dimensions (feature level v0.2)
+registry: OK - 103 chapters in 14 stages, 22 dimensions (feature level v0.3)
 ```
 
 A többi parancs (mérföldkő-kapu, ellenőrzési lapok, adatvédelmi őrök) a
@@ -291,5 +305,5 @@ nem kell AI-modell
 ## Állapot
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
-**v0.2.0** (első függőleges szelet); a munka a **v0.3**-on folyik. A repó
+**v0.3.0** (első tanulható kiadás: P1–P4); a munka a **v0.4**-en folyik. A repó
 privát, licenc még nincs választva.

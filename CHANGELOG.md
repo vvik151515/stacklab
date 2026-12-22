@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ## [Unreleased]
 
 ### Added
+- Stable learning channel: `tanoda stable status|update` keeps a clone at the newest release tag (v0.3.0 or later, never backwards) in the learner-data folder, installed from local caches, with the same packs and learner data; `tanoda learn` (and `Tanoda.cmd`) starts it when it is installed, otherwise the checkout.
+- Practice copies: `tanoda lab create|list|diff|reset|remove`, a clone at any commit with its own data folder. Clones, not worktrees, and push is disabled, so nothing done in a copy reaches the original.
 - Comprehension measurement (ADR 0011, `tanoda.assess`): an optional pre-test before reading (no feedback) and a post-test after it, on the chapter's own check questions, graded on the server, with the normalized gain; a "Megértés" panel with mastery per objective (Bayesian Knowledge Tracing, theory and practice apart) and a per-section summary (examples tried, predictions right first time, the learner's own rating). Only the first answer per phase counts, and an exercise solved after revealing the solution does not count as solved.
 - Chapter standard: every check, exercise and exam names the objectives it measures (`objective=`), and every objective is measured. P1 gains a check on reading an error message, which no item measured before.
 - Backups of the learner database (`tanoda backup create|list|restore`, and "Adataid" on the overview page). A consistent copy is made with SQLite's backup API, once a day at start-up and on demand; restoring first backs up the current state, and the newest 20 backups are kept. Backups stay in the user-data folder.

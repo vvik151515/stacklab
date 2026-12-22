@@ -14,8 +14,45 @@ Tanoda: http://127.0.0.1:8765/  (stop with Ctrl+C)
 ```
 
 Csak a `127.0.0.1` címen figyel, és minden API-hívás egy indításonként új
-tokent kér. Dupla kattintással ugyanezt indítja a repó gyökerében lévő
-`Tanoda.cmd`.
+tokent kér. A repó gyökerében lévő `Tanoda.cmd` a `tanoda learn` parancsot
+indítja: a stabil példányt, ha telepítve van, különben ezt a példányt.
+
+## Stabil csatorna és gyakorlómásolatok
+
+A tanuláshoz használt példány kiadott verzióról fut, a fejlesztői repó
+mellett. A gyakorlómásolat a repó klónja kísérletezéshez. Mindkettő a
+tanulói adatok helyén van, és egyikből sem lehet pusholni. A kimenetek egy
+próbamappából valók (`<userdata>`); a v0.3.0 kiadás előtt a stabil
+csatorna még nem telepíthető:
+
+```console
+> uv run tanoda stable status
+stable: installed none, newest release none (<userdata>\stable\repo)
+
+> uv run tanoda stable update
+stable: no release with the stable channel yet (it needs v0.3.0 or later)
+
+> uv run tanoda lab create gyakorlas --at v0.2.0
+lab: created gyakorlas at v0.2.0 (a10d2ef4548b) in <userdata>\labs\gyakorlas\repo
+     run it:  uv run --project <userdata>\labs\gyakorlas\repo tanoda serve --port 8790
+
+> uv run tanoda lab list
+gyakorlas            a10d2ef4548b  0 changed file(s)  <userdata>\labs\gyakorlas\repo
+lab: 1 practice copy
+
+> uv run tanoda lab reset gyakorlas
+lab: gyakorlas is back at a10d2ef4548b
+
+> uv run tanoda lab remove gyakorlas
+lab remove: this deletes the copy and its data; repeat with --yes to confirm
+
+> uv run tanoda lab remove gyakorlas --yes
+lab: removed <userdata>\labs\gyakorlas
+```
+
+A `lab diff <név>` mindent mutat, ami a kiindulás óta változott, az új
+fájlokat is. A stabil példány sosem lép vissza régebbi kiadásra, és nem
+szerkeszthető: ha helyi változás van benne, a frissítés megáll.
 
 ## Tanulói adatok mentése
 

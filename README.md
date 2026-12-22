@@ -114,12 +114,16 @@ A fejezetenkénti készültséget a generált
   értékelést. A becslés klasszikus, magyarázható módszer (Bayes-féle
   tudáskövetés), a tanuló gépén, AI nélkül.
 
+- **Stabil tanulási csatorna:** a tanuláshoz használt példány a legújabb
+  kiadott verzióról fut, a fejlesztés alatt álló kód nem éri el. A
+  `Tanoda.cmd` ezt indítja, ha telepítve van (`tanoda stable update`, az
+  első ilyen kiadás a v0.3.0).
+- **Gyakorlómásolat (`tanoda lab`):** a Tanoda elkülönített klónja
+  kísérletezéshez, például egy javítás előtti állapotban, saját
+  adatmappával; a tanulói adatokhoz és az eredeti repóhoz nem nyúl.
+
 ## Fejlesztés alatt (v0.3)
 
-- **Stabil tanulási csatorna:** a tanuláshoz használt példány csak kiadott
-  verzióról frissül.
-- **`tanoda lab`:** a Tanoda elkülönített másolata kísérletezéshez,
-  miközben az eredeti működik.
 
 ## Tervezett
 
@@ -153,12 +157,19 @@ npm --prefix web run build
 ```
 
 Indítás: dupla kattintás a repó gyökerében lévő `Tanoda.cmd` fájlra. Ez
-megnyitja az alkalmazást a böngészőben. Parancssorból ugyanez:
+megnyitja az alkalmazást a böngészőben (`tanoda learn`): a stabil
+példányt, ha telepítve van, különben a repó mostani állapotát. A
+fejlesztői példány parancssorból:
 
 ```console
 > uv run tanoda serve --open
 Tanoda: http://127.0.0.1:8765/  (stop with Ctrl+C)
 ```
+
+A stabil példány telepítése és frissítése kiadásonként egyszer
+(`tanoda stable update`): a tanulói adatok helyén, a `stable` mappában
+készül egy klón a legújabb kiadási címkéről, és a helyi
+csomaggyorsítótárakból települ.
 
 A `uv run` csak a repó mappájából találja meg a projektet; máshonnan ezt a
 hibát adja: `error: Failed to spawn: tanoda`. Bármelyik mappából működik:

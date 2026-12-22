@@ -25,6 +25,7 @@ introduces:
        mod:collections]
   F2: [bi:bin, bi:hex, bi:oct, bitwise]
   F3: [bytes, bi:bytes, bi:ascii, bi:ord, bi:chr, meth:encode, meth:decode, mod:unicodedata]
+  D2: [assert]
   P8: [bi:open, with, attribute, mod:pathlib, mod:os, mod:datetime, meth:read, meth:readline, meth:write,
        meth:read_text, meth:write_text, meth:splitlines, meth:exists, meth:glob, meth:iterdir, meth:strftime]
   P9: [try, finally, try-else, raise, bi:Exception, bi:ValueError, bi:TypeError, bi:KeyError, bi:IndexError,
@@ -32,16 +33,18 @@ introduces:
   P10: [mod:json, mod:csv, mod:tomllib, meth:writerow, meth:writeheader]
   P11: [mod:re, meth:match, meth:search, meth:fullmatch, meth:findall, meth:finditer, meth:sub, meth:group,
         meth:groups, meth:groupdict, walrus]
-  U1: [meth:raw_decode, meth:choices]
-  P12: [bi:__name__, mod:sys, mod:importlib]
-  P13: [mod:argparse, mod:subprocess, mod:shutil, mod:time, mod:logging, mod:platform, match, meth:add_argument,
-        meth:parse_args]
-  P14: [class, decorator, mod:dataclasses, bi:super, bi:property, bi:staticmethod, bi:classmethod, bi:hasattr,
+  P12a: [bi:__name__, mod:sys, mod:importlib]
+  P13a: [mod:argparse, mod:shutil, mod:platform, match, meth:add_argument, meth:parse_args]
+  P13b: [mod:subprocess, mod:time, mod:logging]
+  P14a: [class, decorator, mod:dataclasses, bi:property, bi:staticmethod, bi:classmethod, bi:hasattr,
         bi:getattr, bi:setattr, bi:object]
+  P14b: [bi:super]
   P15: [annotations, mod:typing, mod:__future__]
-  P16: [assert, mod:pytest, mod:unittest, mod:pdb, mod:tempfile]
-  F6: [yield, bi:iter, bi:next, mod:heapq, mod:bisect, mod:timeit]
-  P17: [mod:sqlite3, meth:execute, meth:executemany, meth:fetchone, meth:fetchall, meth:commit, meth:cursor,
+  P16a: [mod:pytest, mod:tempfile]
+  P16b: [mod:unittest, mod:pdb]
+  F6b: [yield, bi:iter, bi:next, mod:heapq]
+  F6a: [mod:bisect, mod:timeit]
+  P17a: [mod:sqlite3, meth:execute, meth:executemany, meth:fetchone, meth:fetchall, meth:commit, meth:cursor,
         meth:close]
   P18: [mod:urllib, mod:http, mod:socket, mod:ssl]
   P19: [async, mod:asyncio]

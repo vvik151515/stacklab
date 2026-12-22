@@ -77,7 +77,7 @@ def test_foreign_host_is_refused(client: TestClient) -> None:
 def test_library_lists_every_registered_chapter(client: TestClient) -> None:
     data = client.get("/api/library").json()
     ids = [c["id"] for p in data["packs"] for c in p["chapters"]]
-    assert len(ids) == 103
+    assert len(ids) == len(set(ids)) == 186
     p1 = next(c for p in data["packs"] for c in p["chapters"] if c["id"] == "P1")
     assert p1["available"] is True
 

@@ -15,6 +15,10 @@ Completion is computed, never hand-edited:
 A milestone gate requires ``done`` for every chapter targeted at or before
 that milestone, in every dimension available at that milestone. The v1.0
 gate therefore requires every chapter in every dimension.
+
+A private pack brings its own ``registry.yaml`` (ADR 0028). Its chapters are
+inserts: they have a place in the learning path but no number, so the public
+path has no gaps without them, and no public chapter may depend on one.
 """
 
 from __future__ import annotations
@@ -23,7 +27,7 @@ import hashlib
 import json
 import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
@@ -82,6 +86,9 @@ class Chapter:
     prerequisites: tuple[str, ...]
     competencies: tuple[str, ...]
     cases: tuple[str, ...] = ()  # case-study chapters that illustrate this one (ADR 0007)
+    origin: str | None = None  # the chapter of the first plan this one was split from (ADR 0028)
+    insert: bool = False  # from a private pack: placed in the path, not numbered
+    twins: tuple[str, ...] = ()  # an insert's public chapters that teach the same knowledge
 
 
 @dataclass(frozen=True)
@@ -90,6 +97,23 @@ class Stage:
     hu: str
     en: str
     chapters: tuple[str, ...]
+    goal: str = ""
+    outcomes: dict[str, str] = field(default_factory=dict)  # what the learner can do alone at the end
+    project: str | None = None  # the chapter that closes the stage and proves the outcomes
+
+
+OUTCOMES = ("plan", "build", "check", "operate")
+
+
+@dataclass(frozen=True)
+class Station:
+    """A stop on the shorter route: its chapters are its goals and what they depend on (ADR 0028)."""
+
+    id: str
+    hu: str
+    en: str
+    goal: str
+    goals: tuple[str, ...]
 
 
 THREAD_FORMS = ("python", "files")
@@ -114,6 +138,8 @@ class Registry:
     competencies: set[str]
     stages: list[Stage] = field(default_factory=list)
     threads: list[Thread] = field(default_factory=list)
+    route: list[Station] = field(default_factory=list)
+    introduces: dict[str, tuple[str, ...]] = field(default_factory=dict)  # the syllabus of the private packs
 
     def chapter(self, cid: str) -> Chapter:
         for c in self.chapters:
@@ -128,9 +154,20 @@ class Registry:
             return [c.id for c in self.chapters]
         return [cid for s in self.stages for cid in s.chapters]
 
-    def number(self, cid: str) -> int:
-        """The chapter's number: its 1-based position in the learning path."""
-        return self.path.index(cid) + 1
+    def number(self, cid: str) -> int | None:
+        """The chapter's number: its 1-based position in the learning path. An insert has none."""
+        inserts = {c.id for c in self.chapters if c.insert}
+        numbered = [c for c in self.path if c not in inserts]
+        return numbered.index(cid) + 1 if cid in numbered else None
+
+    def stations(self) -> dict[str, str]:
+        """Chapter -> the first station of the shorter route that needs it."""
+        out: dict[str, str] = {}
+        for s in self.route:
+            for goal in s.goals:
+                for cid in (goal, *self.ancestors(goal)):
+                    out.setdefault(cid, s.id)
+        return out
 
     def stage_of(self, cid: str) -> Stage | None:
         return next((s for s in self.stages if cid in s.chapters), None)
@@ -156,10 +193,12 @@ class Registry:
         return None
 
     def closes_stage(self, cid: str) -> Stage | None:
-        """The stage in which this is the last chapter of a Python program thread, if there is one."""
+        """The stage this chapter closes: its project, or its last chapter in a Python program thread."""
         stage = self.stage_of(cid)
         if stage is None:
             return None
+        if stage.project:
+            return stage if stage.project == cid else None
         programs = [c for c in stage.chapters if (t := self.thread_of(c)) and t[0].form == "python"]
         return stage if programs and programs[-1] == cid else None
 
@@ -170,7 +209,50 @@ class Problem:
     message: str
 
 
-def load(content_root: Path) -> Registry:
+def _chapter(c: dict[str, Any], pack: str, insert: bool = False) -> Chapter:
+    return Chapter(
+        id=c["id"],
+        pack=pack,
+        target=c["target"],
+        hu=c["hu"],
+        en=c["en"],
+        prerequisites=tuple(c.get("prerequisites", [])),
+        competencies=tuple(c.get("competencies", [])),
+        cases=tuple(c.get("cases", [])),
+        origin=c.get("origin"),
+        insert=insert,
+        twins=tuple(c.get("twins", [])),
+    )
+
+
+def _add_pack(reg: Registry, file: Path) -> None:
+    """Add a private pack's chapters, each at its place after another chapter."""
+    data = yaml.safe_load(file.read_text(encoding="utf-8"))
+    if data.get("schema") != 1:
+        raise ValueError(f"{file}: unsupported pack registry schema")
+    pack = dict(data["pack"])
+    pid = str(pack.pop("id"))
+    if pid in reg.packs:
+        raise ValueError(f"{file}: pack {pid} is already in the registry")
+    reg.packs[pid] = pack
+    for c in data["chapters"]:
+        reg.chapters.append(_chapter(c, pid, insert=True))
+        place = next((i for i, s in enumerate(reg.stages) if c["after"] in s.chapters), None)
+        if place is None:
+            raise ValueError(f"{file}: {c['id']} comes after {c['after']}, which is not in the learning path")
+        chapters = list(reg.stages[place].chapters)
+        chapters.insert(chapters.index(c["after"]) + 1, c["id"])
+        reg.stages[place] = replace(reg.stages[place], chapters=tuple(chapters))
+    for sid, goals in (data.get("route") or {}).items():
+        at = next((i for i, s in enumerate(reg.route) if s.id == sid), None)
+        if at is None:
+            raise ValueError(f"{file}: unknown station {sid}")
+        reg.route[at] = replace(reg.route[at], goals=(*reg.route[at].goals, *goals))
+    reg.introduces.update({k: tuple(v or ()) for k, v in (data.get("introduces") or {}).items()})
+
+
+def load(content_root: Path, pack_roots: dict[str, Path] | None = None) -> Registry:
+    """The public registry; with ``pack_roots``, also the chapters of the private packs that are installed."""
     data = yaml.safe_load((content_root / "registry.yaml").read_text(encoding="utf-8"))
     comp = yaml.safe_load((content_root / "competencies.yaml").read_text(encoding="utf-8"))
     if data.get("schema") != 1:
@@ -179,25 +261,29 @@ def load(content_root: Path) -> Registry:
         Dimension(d["id"], d["hu"], d["en"], d["required_from"], bool(d.get("blocking", True)))
         for d in data["dimensions"]
     ]
-    chapters = [
-        Chapter(
-            id=c["id"],
-            pack=c["pack"],
-            target=c["target"],
-            hu=c["hu"],
-            en=c["en"],
-            prerequisites=tuple(c.get("prerequisites", [])),
-            competencies=tuple(c.get("competencies", [])),
-            cases=tuple(c.get("cases", [])),
+    chapters = [_chapter(c, c["pack"]) for c in data["chapters"]]
+    stages = [
+        Stage(
+            s["id"],
+            s["hu"],
+            s["en"],
+            tuple(s.get("chapters", [])),
+            s.get("goal", ""),
+            dict(s.get("outcomes") or {}),
+            s.get("project"),
         )
-        for c in data["chapters"]
+        for s in data.get("stages", [])
     ]
-    stages = [Stage(s["id"], s["hu"], s["en"], tuple(s.get("chapters", []))) for s in data.get("stages", [])]
     threads = [
         Thread(t["id"], t["hu"], t["en"], tuple(t.get("chapters", [])), t.get("form", "python"))
         for t in data.get("threads", [])
     ]
-    return Registry(dims, data["packs"], chapters, set(comp["competencies"]), stages, threads)
+    route = [Station(s["id"], s["hu"], s["en"], s["goal"], tuple(s["goals"])) for s in data.get("route", [])]
+    reg = Registry(dims, data["packs"], chapters, set(comp["competencies"]), stages, threads, route)
+    for root in (pack_roots or {}).values():
+        if (root / "registry.yaml").is_file():
+            _add_pack(reg, root / "registry.yaml")
+    return reg
 
 
 def validate(reg: Registry) -> list[Problem]:
@@ -254,11 +340,28 @@ def validate(reg: Registry) -> list[Problem]:
             elif not reg.packs.get(reg.chapter(case).pack, {}).get("case_study"):
                 err(f"{c.id}: case {case} is not in a case-study pack")
 
+    _validate_inserts(reg, err)
     cycle = _find_cycle(reg)
     if cycle:
         err("prerequisite cycle: " + " -> ".join(cycle))
     _validate_path(reg, known, err)
     return problems
+
+
+def _validate_inserts(reg: Registry, err: Callable[[str], None]) -> None:
+    """The public course is complete without the private packs (ADR 0028)."""
+    inserts = {c.id for c in reg.chapters if c.insert}
+    public = {c.id for c in reg.chapters} - inserts
+    for c in reg.chapters:
+        if c.id in public:
+            for other in {*c.prerequisites, *c.cases} & inserts:
+                err(f"{c.id}: a public chapter must not need {other}, which is in a private pack")
+            continue
+        if not c.twins:
+            err(f"{c.id}: a private chapter needs twins, the public chapters that teach the same knowledge")
+        for t in c.twins:
+            if t not in public:
+                err(f"{c.id}: twin {t} is not a public chapter")
 
 
 def _validate_path(reg: Registry, known: set[str], err: Callable[[str], None]) -> None:
@@ -279,6 +382,15 @@ def _validate_path(reg: Registry, known: set[str], err: Callable[[str], None]) -
             for p in c.prerequisites:
                 if p in path and path.index(p) > path.index(c.id):
                     err(f"{c.id} (number {reg.number(c.id)}) depends on {p}, which comes later in the path")
+        for s in reg.stages:
+            if s.project and s.project not in s.chapters:
+                err(f"stage {s.id}: its project {s.project} is not one of its chapters")
+            if s.outcomes and set(s.outcomes) != set(OUTCOMES):
+                err(f"stage {s.id}: outcomes must say {', '.join(OUTCOMES)}")
+    for st in reg.route:
+        for goal in st.goals:
+            if goal not in known:
+                err(f"station {st.id}: unknown chapter {goal}")
     for t in reg.threads:
         for cid in t.chapters:
             if cid not in known:
@@ -456,7 +568,7 @@ def render_markdown(reg: Registry, statuses: list[ChapterStatus], level: str = F
     for st in sorted(statuses, key=lambda st: path.index(st.chapter.id) if st.chapter.id in path else len(path)):
         c = st.chapter
         cells = " | ".join(SYMBOL[st.states[d.id]] for d in reg.dimensions)
-        num = reg.number(c.id) if c.id in path else "–"
+        num = reg.number(c.id) or "–"
         lines.append(f"| {num} | {c.id} | {c.hu} / {c.en} | {c.pack} | {c.target} | {cells} |")
     lines.append("")
     lines.append(
@@ -475,8 +587,18 @@ def render_markdown(reg: Registry, statuses: list[ChapterStatus], level: str = F
     if reg.stages:
         lines += ["## Learning path", "", "| Stage | Chapters |", "|---|---|"]
         lines += [
-            f"| {s.hu} / {s.en} | " + ", ".join(f"{reg.number(c)} {c}" for c in s.chapters) + " |" for s in reg.stages
+            f"| {i}. {s.hu} / {s.en} | " + ", ".join(f"{reg.number(c)} {c}" for c in s.chapters) + " |"
+            for i, s in enumerate(reg.stages, 1)
         ]
+        lines.append("")
+    if reg.route:
+        station = reg.stations()
+        lines += ["## Shorter route", "", "| Station | New chapters | Together |", "|---|---|---|"]
+        together = 0
+        for r in reg.route:
+            new = [c for c in path if station.get(c) == r.id]
+            together += len(new)
+            lines.append(f"| {r.hu} / {r.en} | {', '.join(new)} | {together} |")
         lines.append("")
     if reg.threads:
         lines += ["## Programs that grow across chapters", "", "| Program | Chapters |", "|---|---|"]

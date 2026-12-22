@@ -321,7 +321,7 @@ def problems(
 ) -> list[str]:
     """Everything that would make a situation unfair, for the first ``seeds`` variants of each."""
     out: list[str] = []
-    syl = syllabus.load(content_root)
+    syl = syllabus.load(content_root, reg)
     files = [f for root in pack_roots.values() for f in sorted((root / folder).glob("*.py"))]
     with ThreadPoolExecutor(max_workers=4) as pool:  # each variant is a process of its own; the loop reads the cache
         list(pool.map(lambda job: _quietly(*job), [(f, s) for f in files for s in range(seeds)]))

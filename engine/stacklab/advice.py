@@ -24,7 +24,7 @@ MAX_GAPS = 2
 @dataclass(frozen=True)
 class ChapterState:
     id: str
-    number: int
+    number: int | None  # an insert from a private pack has none
     hu: str
     objectives: list[dict[str, Any]]  # the ``objectives`` of ``assess.assessment``
     started: bool = False
@@ -34,7 +34,7 @@ class ChapterState:
     anchors: dict[str, str] = field(default_factory=dict)  # item -> anchor in the reader
 
 
-def state(cid: str, number: int, hu: str, chapter: dict[str, Any], events: list[dict[str, Any]]) -> ChapterState:
+def state(cid: str, number: int | None, hu: str, chapter: dict[str, Any], events: list[dict[str, Any]]) -> ChapterState:
     """The learner's state in one chapter. ``chapter`` holds ``items`` (assess.Item) and ``assessment``."""
     items, assessment, obs = chapter["items"], chapter["assessment"], chapter["observations"]
     exercises = [i.id for i in items if i.kind == "exercise" and i.checked]
@@ -75,7 +75,10 @@ def _gap(c: ChapterState, builds_on: bool, following: ChapterState | None) -> di
     what, how = ("kérdésekből", "sikerült elsőre") if side == "theory" else ("feladatokból", "sikerült")
     n, right = o[side]["n"], o[side]["right"]
     counted = f"Az ide tartozó {what} " + (f"még egyik sem {how}." if right == 0 else f"{n} közül {right} {how}.")
-    why = f" {_article(following.number)} {following.number}. fejezet erre épül." if builds_on and following else ""
+    why = ""
+    if builds_on and following:
+        n = following.number
+        why = f" {_article(n)} {n}. fejezet erre épül." if n else f" Erre épül: {following.hu}."
     return {
         "kind": "repeat",
         "chapter": c.id,
@@ -121,7 +124,9 @@ def next_steps(
         )
     practised = [c for c in chapters if c.practised]
     gaps = [
-        (c.id not in needed, c.number, g) for c in practised if (g := _gap(c, c.id in needed, following)) is not None
+        (c.id not in needed, chapters.index(c), g)
+        for c in practised
+        if (g := _gap(c, c.id in needed, following)) is not None
     ]
     steps.extend(g for _, _, g in sorted(gaps, key=lambda x: x[:2])[:MAX_GAPS])
     if fresh and not unfinished:
@@ -151,7 +156,7 @@ def next_steps(
             {
                 "kind": "chapter",
                 "chapter": following.id,
-                "title": f"{following.number}. {following.hu}",
+                "title": f"{following.number}. {following.hu}" if following.number else following.hu,
                 "reason": "Itt tartasz a tanulási úton." if following.started else "Ez a következő a tanulási úton.",
                 "link": f"/olvaso/{following.id}",
             }

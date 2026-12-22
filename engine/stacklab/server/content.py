@@ -27,7 +27,7 @@ class Library:
 
     @classmethod
     def load(cls, root: Path, config: Config) -> Library:
-        return cls(root, config, registry.load(root / "content"))
+        return cls(root, config, registry.load(root / "content", config.pack_roots))
 
     def sources(self) -> dict[str, loader.ChapterSource]:
         return {s.chapter.id: s for s in loader.find_chapters(self.reg, self.config.pack_roots)}
@@ -36,6 +36,7 @@ class Library:
         sources = self.sources()
         statuses = {s.chapter.id: s for s in registry.compute(self.reg, self.config.pack_roots, level="v0.2")}
         packs: list[dict[str, Any]] = []
+        stations = self.reg.stations()
         for pack_id, pack in self.reg.packs.items():
             chapters = []
             for c in (c for c in self.reg.chapters if c.pack == pack_id):
@@ -45,6 +46,7 @@ class Library:
                         "id": c.id,
                         "number": self._number(c.id),
                         "stage": self._stage_id(c.id),
+                        "station": stations.get(c.id),
                         "hu": c.hu,
                         "en": c.en,
                         "target": c.target,
@@ -63,20 +65,32 @@ class Library:
                 }
             )
         dims = [{"id": d.id, "hu": d.hu, "en": d.en, "required_from": d.required_from} for d in self.reg.dimensions]
-        stages = [{"id": s.id, "hu": s.hu, "en": s.en, "chapters": list(s.chapters)} for s in self.reg.stages]
+        stages = [
+            {
+                "id": s.id,
+                "hu": s.hu,
+                "en": s.en,
+                "goal": s.goal,
+                "outcomes": s.outcomes,
+                "project": s.project,
+                "chapters": list(s.chapters),
+            }
+            for s in self.reg.stages
+        ]
+        route = [{"id": r.id, "hu": r.hu, "en": r.en, "goal": r.goal} for r in self.reg.route]
         threads = [{"id": t.id, "hu": t.hu, "en": t.en, "chapters": list(t.chapters)} for t in self.reg.threads]
-        return {"packs": packs, "dimensions": dims, "stages": stages, "threads": threads}
+        return {"packs": packs, "dimensions": dims, "stages": stages, "threads": threads, "route": route}
 
     def _stage_id(self, cid: str) -> str | None:
         stage = self.reg.stage_of(cid)
         return stage.id if stage else None
 
     def _number(self, cid: str) -> int | None:
-        return self.reg.number(cid) if cid in self.reg.path else None
+        return self.reg.number(cid)
 
     def _path_info(self, cid: str, sources: dict[str, loader.ChapterSource]) -> dict[str, Any]:
         """Number, stage, what the chapter teaches, its prerequisites and its place in a program thread."""
-        syl = syllabus.load(self.root / "content")
+        syl = syllabus.load(self.root / "content", self.reg)
         stage = self.reg.stage_of(cid)
         known = {c.id: c for c in self.reg.chapters}
         out: dict[str, Any] = {

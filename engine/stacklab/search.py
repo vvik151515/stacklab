@@ -251,11 +251,10 @@ class Search:
         asked = assess.slug(query)
         found.sort(key=lambda h: _is_not_about(h, asked))  # stable: the rest stays in the order of relevance
         chapters = {c.id: c.hu for c in self._library.reg.chapters}
-        path = self._library.reg.path
         hits = mine + found
         for h in hits:
             cid = h["chapter"]
-            h["number"] = self._library.reg.number(cid) if cid in path else None
+            h["number"] = self._library.reg.number(cid)
             h["chapter_hu"] = chapters.get(cid, cid)
         return {"hits": hits, "loose": loose and bool(found)}
 

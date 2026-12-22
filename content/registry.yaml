@@ -8,6 +8,10 @@
 #   it stays in the learner database, never in the repository.
 # - `target` may be reordered; the v1.0 gate requires every chapter.
 # - `cases` lists case-study chapters (packs U, T) that illustrate a chapter (ADR 0007).
+# - `origin` names the chapter of the first plan that a split chapter comes from;
+#   every topic of that plan must still be here (ADR 0028).
+# - A private pack brings its own registry.yaml with its chapters. This file
+#   never names them, and no chapter here may depend on one.
 # - Removing a chapter needs the owner's approval and a CHANGELOG entry.
 schema: 1
 
@@ -31,7 +35,7 @@ dimensions:
   - {id: quiz_exam, hu: "Kvíz és vizsga", en: "Quiz and exam", required_from: v0.3}
   - {id: solutions, hu: "Részletes megoldások", en: "Detailed solutions", required_from: v0.2}
   - {id: self_study, hu: "AI nélkül is tanulható", en: "Learnable without an AI assistant", required_from: v0.2}
-  - {id: output_pdf_slides, hu: "PDF és diasor", en: "PDF and slides", required_from: v0.4}
+  - {id: output_pdf_slides, hu: "PDF és diasor", en: "PDF and slides", required_from: v1.0}
   - {id: visualizations, hu: "Vizualizációk", en: "Visualizations", required_from: v0.5}
   - {id: projects, hu: "Összetett projektek", en: "Projects building on earlier chapters", required_from: v0.10}
 
@@ -40,16 +44,22 @@ packs:
   A: {hu: "AI alapok", en: "AI foundations", visibility: public}
   O: {hu: "Üzemeltetés és platform", en: "Operations and platform", visibility: public}
   E: {hu: "Mérnöki gyakorlat", en: "Engineering practice", visibility: public}
-  U: {hu: "Ügynök-esettanulmány", en: "Agent case study", visibility: private, public_twin: "MiniAgent", case_study: true}
   T: {hu: "A StackLab mint esettanulmány", en: "StackLab as a case study", visibility: public, case_study: true}
   F: {hu: "Számítástechnikai alapok", en: "Computing foundations", visibility: public}
   W: {hu: "Webes frontend", en: "Web frontend", visibility: public}
   S: {hu: "Biztonság és megbízhatóság", en: "Security and reliability", visibility: public}
   X: {hu: "Záróprojektek", en: "Capstone projects", visibility: public}
   I: {hu: "Szakmai kommunikáció és karrier", en: "Professional communication and career", visibility: public}
+  D: {hu: "Fejlesztői gyakorlat", en: "Developer practice", visibility: public}
+  M: {hu: "Első modell", en: "First model", visibility: public}
+  G: {hu: "MiniAgent", en: "MiniAgent", visibility: public}
+  R: {hu: "Idegen kód olvasása", en: "Reading unfamiliar code", visibility: public}
+  K: {hu: "Szakaszprojektek", en: "Stage projects", visibility: public}
+  L: {hu: "Üzemeltetési gyakorlatok", en: "Operations practice", visibility: public}
+  N: {hu: "Önálló próbák", en: "On your own", visibility: public}
 
 chapters:
-  # --- P: programming foundations (ADR 0012: from zero, in learning order) ----
+  # --- P: Programming foundations -------------------------------------------
   - {id: P1, pack: P, target: v0.3, hu: "Az első program: kifejezések, változók, kiírás", en: "Your first program: expressions, variables, output", prerequisites: [], competencies: [python]}
   - {id: P2, pack: P, target: v0.3, hu: "Típusok, szövegek, bemenet és átalakítás", en: "Types, text, input and conversion", prerequisites: [P1], competencies: [python]}
   - {id: P3, pack: P, target: v0.3, hu: "Döntések: feltételek és logikai kifejezések", en: "Decisions: conditions and Boolean expressions", prerequisites: [P2], competencies: [python]}
@@ -57,142 +67,443 @@ chapters:
   - {id: P5, pack: P, target: v0.4, hu: "Függvények", en: "Functions", prerequisites: [P4], competencies: [python]}
   - {id: P6, pack: P, target: v0.4, hu: "Listák és tuple-ök", en: "Lists and tuples", prerequisites: [P5], competencies: [python]}
   - {id: P7, pack: P, target: v0.4, hu: "Szótárak és halmazok", en: "Dictionaries and sets", prerequisites: [P6], competencies: [python]}
-  - {id: P8, pack: P, target: v0.4, hu: "Fájlok és szövegfeldolgozás", en: "Files and text processing", prerequisites: [P7, F3], competencies: [python, linux-cli]}
-  - {id: P9, pack: P, target: v0.4, hu: "Kivételek és hibakezelés", en: "Exceptions and error handling", prerequisites: [P8], competencies: [python, debugging]}
-  - {id: P10, pack: P, target: v0.4, hu: "JSON, CSV és konfigurációs fájlok", en: "JSON, CSV and configuration files", prerequisites: [P9], competencies: [python]}
+  - {id: P8, pack: P, target: v0.5, hu: "Fájlok és szövegfeldolgozás", en: "Files and text processing", prerequisites: [P7, F3, D1], competencies: [python, linux-cli]}
+  - {id: P9, pack: P, target: v0.5, hu: "Kivételek és hibakezelés", en: "Exceptions and error handling", prerequisites: [P8], competencies: [python, debugging]}
+  - {id: P10, pack: P, target: v0.5, hu: "JSON, CSV és konfigurációs fájlok", en: "JSON, CSV and configuration files", prerequisites: [P9], competencies: [python]}
   - {id: P11, pack: P, target: v0.5, hu: "Reguláris kifejezések", en: "Regular expressions", prerequisites: [P9], competencies: [python]}
-  - {id: P12, pack: P, target: v0.5, hu: "Modulok, csomagok, venv, függőségek", en: "Modules, packages, venv, dependencies", prerequisites: [P10], competencies: [python], cases: [T1, T12]}
-  - {id: P13, pack: P, target: v0.5, hu: "Parancssori programok és automatizálás", en: "Command-line programs and automation", prerequisites: [P12, O1], competencies: [python, linux-cli, bash]}
-  - {id: P14, pack: P, target: v0.5, hu: "Objektumorientált programozás", en: "Object-oriented programming", prerequisites: [P12], competencies: [python]}
-  - {id: P15, pack: P, target: v0.8, hu: "Típusjelölések", en: "Type hints", prerequisites: [P14], competencies: [python]}
-  - {id: P16, pack: P, target: v0.8, hu: "Tesztelés és hibakeresés", en: "Testing and debugging", prerequisites: [P14, P13], competencies: [software-testing, debugging], cases: [T8, T15]}
-  - {id: P17, pack: P, target: v0.8, hu: "Adatbázisok: SQL és sqlite3", en: "Databases: SQL and sqlite3", prerequisites: [P16], competencies: [sql-databases, python], cases: [T5, U4]}
-  - {id: P18, pack: P, target: v0.8, hu: "HTTP és API-hívások", en: "HTTP and API calls", prerequisites: [P16, O3], competencies: [http-rest, python], cases: [T2, T4, U2]}
-  - {id: P19, pack: P, target: v0.10, hu: "Aszinkron működés (asyncio)", en: "Asynchronous code (asyncio)", prerequisites: [P18], competencies: [python]}
+  - {id: P12a, pack: P, target: v0.6, hu: "Modulok és csomagok", en: "Modules and packages", prerequisites: [P10], competencies: [python], cases: [T1], origin: P12}
+  - {id: P12b, pack: P, target: v0.6, hu: "Virtuális környezet és függőségek", en: "Virtual environments and dependencies", prerequisites: [P12a, O1a], competencies: [python], cases: [T12], origin: P12}
+  - {id: P13a, pack: P, target: v0.6, hu: "Parancssori programok", en: "Command-line programs", prerequisites: [P12a, O1a], competencies: [python, linux-cli], origin: P13}
+  - {id: P13b, pack: P, target: v0.6, hu: "Automatizálás és naplózás", en: "Automation and logging", prerequisites: [P13a, O1c], competencies: [python, bash], origin: P13}
+  - {id: P14a, pack: P, target: v0.7, hu: "Objektumorientált programozás I: osztályok", en: "Object-oriented programming I: classes", prerequisites: [P12a], competencies: [python], origin: P14}
+  - {id: P14b, pack: P, target: v0.7, hu: "Objektumorientált programozás II: összetétel, öröklés, felületek", en: "Object-oriented programming II: composition, inheritance, interfaces", prerequisites: [P14a, D4], competencies: [python], origin: P14}
+  - {id: P15, pack: P, target: v0.7, hu: "Típusjelölések", en: "Type hints", prerequisites: [P14b], competencies: [python]}
+  - {id: P16a, pack: P, target: v0.7, hu: "Tesztelés I: pytest", en: "Testing I: pytest", prerequisites: [P14a, P13a, D2], competencies: [software-testing], cases: [T8], origin: P16}
+  - {id: P16b, pack: P, target: v0.7, hu: "Tesztelés II: hibakereső és helyettesítő objektumok", en: "Testing II: debugger and test doubles", prerequisites: [P16a, P15], competencies: [software-testing, debugging], cases: [T8], origin: P16}
+  - {id: P17a, pack: P, target: v0.9, hu: "SQL I: lekérdezés és módosítás", en: "SQL I: querying and changing data", prerequisites: [P16a], competencies: [sql-databases, python], origin: P17}
+  - {id: P17b, pack: P, target: v0.9, hu: "SQL II: táblatervezés, kapcsolás, tranzakció, index", en: "SQL II: table design, joins, transactions, indexes", prerequisites: [P17a], competencies: [sql-databases, python], cases: [T5], origin: P17}
+  - {id: P18, pack: P, target: v0.9, hu: "HTTP és API-hívások", en: "HTTP and API calls", prerequisites: [P16b, O3], competencies: [http-rest, python], cases: [T2, T4]}
+  - {id: P19, pack: P, target: v1.0, hu: "Aszinkron működés (asyncio)", en: "Asynchronous code (asyncio)", prerequisites: [P18, P20], competencies: [python]}
+  - {id: P20, pack: P, target: v0.10, hu: "Párhuzamosság: szálak, folyamatok, zárolás", en: "Concurrency: threads, processes, locking", prerequisites: [P16b, F1], competencies: [python]}
 
-  # --- A: AI foundations ------------------------------------------------------
-  - {id: A1, pack: A, target: v0.7, hu: "Neurális hálók alapjai", en: "Neural network basics", prerequisites: [P7, F4], competencies: [llm-fundamentals]}
-  - {id: A2, pack: A, target: v0.7, hu: "Tokenizálás és embedding", en: "Tokenization and embeddings", prerequisites: [A1], competencies: [llm-fundamentals]}
-  - {id: A3, pack: A, target: v0.7, hu: "Transformer és attention", en: "Transformers and attention", prerequisites: [A2], competencies: [llm-fundamentals]}
-  - {id: A4, pack: A, target: v0.7, hu: "Generálás és mintavétel", en: "Generation and sampling", prerequisites: [A3, F5], competencies: [llm-fundamentals, llm-inference]}
-  - {id: A5, pack: A, target: v0.7, hu: "Kontextusablak és KV cache", en: "Context window and KV cache", prerequisites: [A4], competencies: [llm-inference, hardware-sizing]}
-  - {id: A6, pack: A, target: v0.7, hu: "Kvantálás, modellméret, dense és MoE", en: "Quantization, model size, dense and MoE", prerequisites: [A5], competencies: [hardware-sizing]}
-  - {id: A7, pack: A, target: v1.0, hu: "Hardver: GPU, CPU, VRAM, RAM", en: "Hardware: GPU, CPU, VRAM, RAM", prerequisites: [A6], competencies: [hardware-sizing, llm-inference]}
-  - {id: A8, pack: A, target: v1.0, hu: "Strukturált kimenet és grammatika", en: "Structured output and grammars", prerequisites: [A4, P10], competencies: [llm-inference]}
-  - {id: A9, pack: A, target: v1.0, hu: "RAG és vektoros keresés", en: "RAG and vector search", prerequisites: [A2], competencies: [rag-agents]}
-  - {id: A10, pack: A, target: v1.0, hu: "Agentek", en: "Agents", prerequisites: [A8, A9], competencies: [rag-agents]}
-  - {id: A11, pack: A, target: v1.0, hu: "Reasoning modellek", en: "Reasoning models", prerequisites: [A4], competencies: [llm-fundamentals]}
-  - {id: A12, pack: A, target: v1.0, hu: "Prompt- és tokenoptimalizálás", en: "Prompt and token optimization", prerequisites: [A5], competencies: [prompt-token-optimization]}
-  - {id: A13, pack: A, target: v1.0, hu: "Helyi és felhős modellek, modellválasztás, költség", en: "Local vs cloud models, model choice, cost", prerequisites: [A7, A12], competencies: [model-evaluation, finops, hardware-sizing]}
-
-  # --- O: operations and platform --------------------------------------------
-  - {id: O1, pack: O, target: v0.5, hu: "Linux, Bash, folyamatok", en: "Linux, Bash, processes", prerequisites: [], competencies: [linux-cli, bash]}
-  - {id: O2, pack: O, target: v0.8, hu: "Hálózat: TCP/IP, DNS, portok", en: "Networking: TCP/IP, DNS, ports", prerequisites: [O1], competencies: [networking]}
-  - {id: O3, pack: O, target: v0.8, hu: "HTTP, HTTPS, TLS", en: "HTTP, HTTPS, TLS", prerequisites: [O2], competencies: [networking, http-rest], cases: [T4, U2]}
-  - {id: O4, pack: O, target: v0.9, hu: "REST API-k és szolgáltatások", en: "REST APIs and services", prerequisites: [O3, P18], competencies: [http-rest], cases: [T2, U2]}
-  - {id: O5, pack: O, target: v0.9, hu: "Naplózás, monitoring, megfigyelhetőség", en: "Logging, monitoring, observability", prerequisites: [O1], competencies: [observability]}
-  - {id: O6, pack: O, target: v0.9, hu: "Jogosultságok", en: "Permissions", prerequisites: [O1], competencies: [linux-cli], cases: [T12]}
-  - {id: O7, pack: O, target: v0.9, hu: "Git és GitHub", en: "Git and GitHub", prerequisites: [], competencies: [git-github], cases: [T11]}
-  - {id: O8, pack: O, target: v0.9, hu: "Docker", en: "Docker", prerequisites: [O1, O2], competencies: [docker], cases: [T6, T10]}
-  - {id: O9, pack: O, target: v0.11, hu: "CI/CD", en: "CI/CD", prerequisites: [O7, O8], competencies: [ci-cd], cases: [T9, T13]}
-  - {id: O10, pack: O, target: v0.11, hu: "Kubernetes", en: "Kubernetes", prerequisites: [O8], competencies: [kubernetes]}
-  - {id: O11, pack: O, target: v0.11, hu: "Terraform és IaC", en: "Terraform and IaC", prerequisites: [O8], competencies: [terraform-iac]}
-  - {id: O12, pack: O, target: v0.11, hu: "Felhő és GCP", en: "Cloud and GCP", prerequisites: [O4, O8], competencies: [cloud-basics, gcp]}
-  - {id: O13, pack: O, target: v1.0, hu: "AI Gateway és modellkiszolgálás", en: "AI gateway and model serving", prerequisites: [O4, A5], competencies: [ai-gateway, llm-inference]}
-  - {id: O14, pack: O, target: v1.0, hu: "Skálázás", en: "Scaling", prerequisites: [O10, O13], competencies: [system-design, kubernetes]}
-  - {id: O15, pack: O, target: v1.0, hu: "FinOps", en: "FinOps", prerequisites: [O12, O13], competencies: [finops], cases: [T13]}
-
-  # --- E: engineering practice ------------------------------------------------
-  - {id: E1, pack: E, target: v0.8, hu: "Hibakeresési módszertan", en: "Troubleshooting method", prerequisites: [P9], competencies: [debugging], cases: [T15]}
-  - {id: E2, pack: E, target: v0.8, hu: "AI által generált kód felülvizsgálata", en: "Reviewing AI-generated code", prerequisites: [P9, P16], competencies: [code-review, software-testing], cases: [T14]}
-  - {id: E3, pack: E, target: v1.0, hu: "Tesztstratégia és regresszió", en: "Test strategy and regression", prerequisites: [P16], competencies: [software-testing], cases: [T8]}
-  - {id: E4, pack: E, target: v1.0, hu: "Mérés és kísérlettervezés", en: "Measurement and experiment design", prerequisites: [P10], competencies: [model-evaluation]}
-  - {id: E5, pack: E, target: v0.10, hu: "Rendszertervezés és kompromisszumok", en: "System design and trade-offs", prerequisites: [O4, O8], competencies: [system-design]}
-  - {id: E6, pack: E, target: v0.10, hu: "Dokumentáció, ADR, workshop", en: "Documentation, ADRs, workshops", prerequisites: [], competencies: [documentation-workshops, english-technical], cases: [T14]}
-
-  # --- U: agent case study (private pack; public twin uses the MiniAgent) -------
-  - {id: U1, pack: U, target: v0.5, hu: "A nyelvi modell és a megbízható program", en: "The language model and the reliable program", prerequisites: [P11, P10, F3], competencies: [llm-fundamentals, llm-inference, python]}
-  - {id: U2, pack: U, target: v0.8, hu: "Modellszerver, folyamatok, HTTP és SSE", en: "Model server, processes, HTTP and SSE", prerequisites: [U1, P13, P18], competencies: [llm-inference, http-rest]}
-  - {id: U3, pack: U, target: v0.8, hu: "Egy kérés útja a vezérlőcikluson", en: "A request's path through the control loop", prerequisites: [U2], competencies: [rag-agents]}
-  - {id: U4, pack: U, target: v0.8, hu: "Memória és adatbázis", en: "Memory and database", prerequisites: [U3, P17], competencies: [sql-databases, rag-agents]}
-  - {id: U5, pack: U, target: v0.10, hu: "Tudás, szabályok és háromértékű logika", en: "Knowledge, rules and three-valued logic", prerequisites: [U4], competencies: [rag-agents]}
-  - {id: U6, pack: U, target: v1.0, hu: "Tapasztalat és tanulás a tévedésekből", en: "Experience and learning from mistakes", prerequisites: [U5], competencies: [rag-agents, model-evaluation]}
-  - {id: U7, pack: U, target: v1.0, hu: "Modellek, hardver, VRAM és modellfüggetlenség", en: "Models, hardware, VRAM and model independence", prerequisites: [U3, A7], competencies: [hardware-sizing, model-evaluation]}
-  - {id: U8, pack: U, target: v1.0, hu: "Mérés, teljesítményértékelés, kísérlettervezés", en: "Measurement, benchmarking, experiment design", prerequisites: [U7, E4], competencies: [model-evaluation]}
-  - {id: U9, pack: U, target: v1.0, hu: "Rendszertervezés, felhő és Kubernetes", en: "System design, cloud and Kubernetes", prerequisites: [U8, O10, O12], competencies: [system-design, kubernetes, cloud-basics]}
-
-  # --- T: StackLab itself as course material ------------------------------------
-  - {id: T1, pack: T, target: v0.5, hu: "A StackLab architektúrája", en: "StackLab architecture", prerequisites: [P12], competencies: [system-design]}
-  - {id: T2, pack: T, target: v0.8, hu: "Backend és REST", en: "Backend and REST", prerequisites: [T1, P18], competencies: [http-rest, python]}
-  - {id: T3, pack: T, target: v0.8, hu: "Frontend", en: "Frontend", prerequisites: [T1, W4], competencies: [http-rest, web-frontend]}
-  - {id: T4, pack: T, target: v0.8, hu: "A frontend és a backend kommunikációja", en: "Frontend-backend communication", prerequisites: [T2, T3], competencies: [http-rest]}
-  - {id: T5, pack: T, target: v0.8, hu: "Adatbázis és migrációk", en: "Database and migrations", prerequisites: [T1, P17], competencies: [sql-databases]}
-  - {id: T6, pack: T, target: v0.9, hu: "Kódfuttató és elkülönítés", en: "Code runner and isolation", prerequisites: [T1, O8], competencies: [docker, linux-cli]}
-  - {id: T7, pack: T, target: v0.9, hu: "Automatikus ellenőrzés", en: "Automatic checking", prerequisites: [T6, P16], competencies: [software-testing]}
-  - {id: T8, pack: T, target: v0.8, hu: "Tesztelés", en: "Testing", prerequisites: [P16], competencies: [software-testing]}
-  - {id: T9, pack: T, target: v0.11, hu: "GitHub Actions", en: "GitHub Actions", prerequisites: [O9], competencies: [ci-cd, git-github]}
-  - {id: T10, pack: T, target: v0.11, hu: "Konténerizálás és felhős üzemeltetés", en: "Containerization and cloud hosting", prerequisites: [O8, O12], competencies: [docker, cloud-basics]}
-  - {id: T11, pack: T, target: v0.9, hu: "Git-előzmények, hookok és pull requestek a StackLabban", en: "Git history, hooks and pull requests in StackLab", prerequisites: [O7, T1], competencies: [git-github]}
-  - {id: T12, pack: T, target: v0.9, hu: "Függőségek és alkalmazásbiztonság", en: "Dependencies and application security", prerequisites: [P12, O7, T1], competencies: [app-security]}
-  - {id: T13, pack: T, target: v0.11, hu: "Erőforrás és költség: takarékos CI és helyi kapu", en: "Resources and cost: economical CI and the local gate", prerequisites: [T9], competencies: [finops, ci-cd]}
-  - {id: T14, pack: T, target: v0.8, hu: "Fejlesztés AI-asszisztenssel: bizonyíték és felülvizsgálat", en: "Building with an AI assistant: evidence and review", prerequisites: [E2, T1], competencies: [code-review]}
-  - {id: T15, pack: T, target: v0.8, hu: "Hibakeresés a StackLabban: hiba-visszajátszások", en: "Debugging StackLab: bug replays", prerequisites: [E1, P16, T1], competencies: [debugging]}
-
-  # --- F: computing foundations (ADR 0010 review) ----------------------------
+  # --- F: Computing foundations ---------------------------------------------
   - {id: F1, pack: F, target: v0.4, hu: "Hogyan működik a számítógép: processzor, memória, tár, operációs rendszer", en: "How a computer works: processor, memory, storage, operating system", prerequisites: [P7], competencies: [computing-fundamentals]}
   - {id: F2, pack: F, target: v0.4, hu: "Számrendszerek és adatábrázolás", en: "Number systems and data representation", prerequisites: [F1], competencies: [computing-fundamentals]}
   - {id: F3, pack: F, target: v0.4, hu: "Szövegkódolás: ASCII, Unicode, UTF-8", en: "Text encoding: ASCII, Unicode, UTF-8", prerequisites: [F2], competencies: [computing-fundamentals]}
-  - {id: F4, pack: F, target: v0.6, hu: "Matematika az AI-hoz I: vektorok, mátrixok, függvények", en: "Maths for AI I: vectors, matrices, functions", prerequisites: [P7], competencies: [math-for-ai]}
-  - {id: F5, pack: F, target: v0.6, hu: "Matematika az AI-hoz II: valószínűség és statisztika", en: "Maths for AI II: probability and statistics", prerequisites: [F4], competencies: [math-for-ai]}
-  - {id: F6, pack: F, target: v0.5, hu: "Algoritmusok, adatszerkezetek, bonyolultság", en: "Algorithms, data structures, complexity", prerequisites: [P7], competencies: [algorithms]}
-  - {id: F7, pack: F, target: v0.4, hu: "Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása", en: "Learning on your own: reading documentation, standards and RFCs", prerequisites: [], competencies: [self-directed-learning, english-technical]}
+  - {id: F4a, pack: F, target: v0.6, hu: "Matematika az AI-hoz: vektorok és hasonlóság", en: "Maths for AI: vectors and similarity", prerequisites: [P7], competencies: [math-for-ai], origin: F4}
+  - {id: F4b, pack: F, target: v1.0, hu: "Matematika az AI-hoz: mátrixok és függvények", en: "Maths for AI: matrices and functions", prerequisites: [F4a], competencies: [math-for-ai], origin: F4}
+  - {id: F5a, pack: F, target: v0.8, hu: "Matematika az AI-hoz: valószínűség", en: "Maths for AI: probability", prerequisites: [F4a], competencies: [math-for-ai], origin: F5}
+  - {id: F5b, pack: F, target: v0.11, hu: "Matematika az AI-hoz: statisztika és bizonytalanság", en: "Maths for AI: statistics and uncertainty", prerequisites: [F5a], competencies: [math-for-ai], origin: F5}
+  - {id: F6a, pack: F, target: v0.8, hu: "Algoritmusok I: bonyolultság, keresés, rendezés", en: "Algorithms I: complexity, searching, sorting", prerequisites: [P7], competencies: [algorithms], origin: F6}
+  - {id: F6b, pack: F, target: v1.0, hu: "Algoritmusok II: sor, kupac, fa, gráf, generátorok", en: "Algorithms II: queues, heaps, trees, graphs, generators", prerequisites: [F6a, P14a], competencies: [algorithms], origin: F6}
+  - {id: F7, pack: F, target: v0.4, hu: "Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása", en: "Learning on your own: reading documentation, standards and RFCs", prerequisites: [P7], competencies: [self-directed-learning, english-technical]}
+  - {id: F8, pack: F, target: v1.0, hu: "Elemzők: szövegből szerkezet", en: "Parsers: from text to structure", prerequisites: [F6b, P11, P14a], competencies: [algorithms, python]}
 
-  # --- W: web frontend ---------------------------------------------------------
-  - {id: W1, pack: W, target: v0.8, hu: "HTML és CSS", en: "HTML and CSS", prerequisites: [], competencies: [web-frontend]}
-  - {id: W2, pack: W, target: v0.8, hu: "JavaScript alapok", en: "JavaScript basics", prerequisites: [W1, P5], competencies: [web-frontend]}
-  - {id: W3, pack: W, target: v0.8, hu: "TypeScript", en: "TypeScript", prerequisites: [W2, P15], competencies: [web-frontend]}
-  - {id: W4, pack: W, target: v0.8, hu: "React", en: "React", prerequisites: [W3, P18], competencies: [web-frontend]}
+  # --- M: First model -------------------------------------------------------
+  - {id: M1, pack: M, target: v0.4, hu: "Az első nyelvi modell: a következő szó megszámolva", en: "A first language model: counting the next word", prerequisites: [P7, F3], competencies: [llm-fundamentals, python]}
 
-  # --- S: security and reliability ---------------------------------------------
-  - {id: S1, pack: S, target: v0.9, hu: "Fenyegetésmodellezés és az OWASP Top 10", en: "Threat modelling and the OWASP Top 10", prerequisites: [O4], competencies: [app-security]}
-  - {id: S2, pack: S, target: v0.9, hu: "Hitelesítés és jogosultságkezelés", en: "Authentication and authorization", prerequisites: [S1], competencies: [app-security]}
-  - {id: S3, pack: S, target: v0.9, hu: "Kriptográfia alapjai, TLS és titokkezelés", en: "Cryptography basics, TLS and secrets management", prerequisites: [O3, F2], competencies: [app-security, networking], cases: [T12]}
-  - {id: S4, pack: S, target: v0.9, hu: "SRE: SLI, SLO, hibakeret", en: "SRE: SLIs, SLOs and error budgets", prerequisites: [O5], competencies: [sre, observability]}
-  - {id: S5, pack: S, target: v0.9, hu: "Incidenskezelés, postmortem, mentés és helyreállítás", en: "Incident response, postmortems, backup and recovery", prerequisites: [S4, E1], competencies: [sre]}
+  # --- D: Developer practice ------------------------------------------------
+  - {id: D1, pack: D, target: v0.4, hu: "Saját szerkesztő, terminál és projektmappa", en: "Your own editor, terminal and project folder", prerequisites: [F1, P7], competencies: [developer-tools]}
+  - {id: D2, pack: D, target: v0.4, hu: "Első saját tesztek: assert, határértékek, regresszió", en: "Your first tests: assert, boundaries, regression", prerequisites: [D1], competencies: [software-testing, python]}
+  - {id: D3, pack: D, target: v0.5, hu: "Idő, időzóna, időbélyeg", en: "Time, time zones and timestamps", prerequisites: [P8], competencies: [python]}
+  - {id: D4, pack: D, target: v0.7, hu: "Moduláris tervezés: hol legyenek a határok?", en: "Modular design: where should the boundaries be?", prerequisites: [P12b, P13a], competencies: [system-design]}
+  - {id: D5, pack: D, target: v0.7, hu: "Átalakítás tesztek védelmében", en: "Refactoring under the protection of tests", prerequisites: [P16a, D4, O7a], competencies: [software-testing, python]}
+  - {id: D6, pack: D, target: v1.0, hu: "Teljesítmény: mérés, profilozás, gyorsítótár", en: "Performance: measuring, profiling, caching", prerequisites: [F6a, P16a], competencies: [python, algorithms]}
+  - {id: D7a, pack: D, target: v0.13, hu: "Asztali alkalmazás I: ablakok, események, modellek (Qt)", en: "Desktop applications I: windows, events, models (Qt)", prerequisites: [P14b, P15], competencies: [desktop-ui, python]}
+  - {id: D7b, pack: D, target: v0.13, hu: "Asztali alkalmazás II: háttérmunka, tesztelés, rendszerhívások", en: "Desktop applications II: background work, testing, system calls", prerequisites: [D7a, P20, P16b], competencies: [desktop-ui, python]}
 
-  # --- X: capstone projects (design, build, test, operate) ---------------------
-  - {id: X1, pack: X, target: v0.8, hu: "Parancssori naplóelemző eszköz tesztekkel", en: "A tested command-line log analyser", prerequisites: [P11, P13, P16], competencies: [python, software-testing, linux-cli]}
-  - {id: X2, pack: X, target: v0.9, hu: "REST API-szolgáltatás adatbázissal, konténerben", en: "A containerised REST API service with a database", prerequisites: [P17, O4, O8, X1], competencies: [http-rest, sql-databases, docker]}
-  - {id: X3, pack: X, target: v0.11, hu: "CI/CD-vel szállított, megfigyelt szolgáltatás", en: "An observed service delivered through CI/CD", prerequisites: [X2, O9, S4], competencies: [ci-cd, observability, sre]}
-  - {id: X4, pack: X, target: v0.11, hu: "Saját mini-oktatórendszer", en: "Your own small learning system", prerequisites: [X2, W4, T1], competencies: [system-design, web-frontend]}
-  - {id: X5, pack: X, target: v1.0, hu: "Megbízható agent-host rögzített modellválaszokkal", en: "A reliable agent host on recorded model responses", prerequisites: [A10, X2], competencies: [rag-agents, software-testing]}
+  # --- A: AI foundations ----------------------------------------------------
+  - {id: A1a, pack: A, target: v1.0, hu: "Neurális hálók I: neuron, réteg, számítás", en: "Neural networks I: neurons, layers, computation", prerequisites: [F4b, P7], competencies: [llm-fundamentals], origin: A1}
+  - {id: A1b, pack: A, target: v1.0, hu: "Neurális hálók II: hogyan tanul?", en: "Neural networks II: how do they learn?", prerequisites: [A1a], competencies: [llm-fundamentals], origin: A1}
+  - {id: A2a, pack: A, target: v0.5, hu: "Tokenizálás: hogyan lesz a szövegből szám?", en: "Tokenization: how text becomes numbers", prerequisites: [F3, P8, M1], competencies: [llm-fundamentals], origin: A2}
+  - {id: A2b, pack: A, target: v0.11, hu: "Embedding: jelentés számokban", en: "Embeddings: meaning as numbers", prerequisites: [A2a, F4a], competencies: [llm-fundamentals], origin: A2}
+  - {id: A3a, pack: A, target: v1.0, hu: "Transformer I: attention", en: "Transformers I: attention", prerequisites: [A2b, F4b], competencies: [llm-fundamentals], origin: A3}
+  - {id: A3b, pack: A, target: v1.0, hu: "Transformer II: a teljes modell", en: "Transformers II: the whole model", prerequisites: [A3a, A1b], competencies: [llm-fundamentals], origin: A3}
+  - {id: A4a, pack: A, target: v0.8, hu: "Mintavétel: hőmérséklet, top-k, top-p", en: "Sampling: temperature, top-k, top-p", prerequisites: [F5a, M1], competencies: [llm-fundamentals, llm-inference], origin: A4}
+  - {id: A4b, pack: A, target: v1.0, hu: "Generálás: tokenről tokenre", en: "Generation: token by token", prerequisites: [A3b, A4a], competencies: [llm-fundamentals, llm-inference], origin: A4}
+  - {id: A5, pack: A, target: v1.0, hu: "Kontextusablak és KV cache", en: "Context window and KV cache", prerequisites: [A4b], competencies: [llm-inference, hardware-sizing]}
+  - {id: A6, pack: A, target: v1.0, hu: "Kvantálás, modellméret, dense és MoE", en: "Quantization, model size, dense and MoE", prerequisites: [A5, F2], competencies: [hardware-sizing]}
+  - {id: A7, pack: A, target: v1.0, hu: "Hardver: GPU, CPU, VRAM, RAM", en: "Hardware: GPU, CPU, VRAM, RAM", prerequisites: [A6], competencies: [hardware-sizing, llm-inference]}
+  - {id: A8a, pack: A, target: v0.10, hu: "Strukturált kimenet I: séma és ellenőrzés", en: "Structured output I: schemas and validation", prerequisites: [A4a, P10], competencies: [llm-inference], origin: A8}
+  - {id: A8b, pack: A, target: v1.0, hu: "Strukturált kimenet II: grammatika", en: "Structured output II: grammars", prerequisites: [A8a, A4b], competencies: [llm-inference], origin: A8}
+  - {id: A9a, pack: A, target: v0.15, hu: "Keresés I: kulcsszavas keresés", en: "Search I: keyword search", prerequisites: [F6a, P17b], competencies: [rag-agents, algorithms], origin: A9}
+  - {id: A9b, pack: A, target: v0.15, hu: "Keresés II: vektoros keresés", en: "Search II: vector search", prerequisites: [A9a, A2b], competencies: [rag-agents], origin: A9}
+  - {id: A9c, pack: A, target: v0.15, hu: "RAG: válasz saját dokumentumokból", en: "RAG: answers from your own documents", prerequisites: [A9b, A15], competencies: [rag-agents], origin: A9}
+  - {id: A10a, pack: A, target: v0.15, hu: "Ügynökök I: vezérlőciklus, korlátok, leállás", en: "Agents I: control loop, limits, stopping", prerequisites: [A8a, A9c, G4], competencies: [rag-agents], origin: A10}
+  - {id: A10b, pack: A, target: v1.0, hu: "Ügynökök II: eszközprotokollok, több ügynök, emberi döntés", en: "Agents II: tool protocols, several agents, human decisions", prerequisites: [A10a, P19], competencies: [rag-agents], origin: A10}
+  - {id: A11, pack: A, target: v1.0, hu: "Reasoning modellek", en: "Reasoning models", prerequisites: [A4b], competencies: [llm-fundamentals]}
+  - {id: A12, pack: A, target: v1.0, hu: "Prompt- és tokenoptimalizálás", en: "Prompt and token optimization", prerequisites: [A5, A15], competencies: [prompt-token-optimization]}
+  - {id: A13, pack: A, target: v1.0, hu: "Helyi és felhős modellek, modellválasztás, költség", en: "Local vs cloud models, model choice, cost", prerequisites: [A7, A12, A15], competencies: [model-evaluation, finops, hardware-sizing]}
+  - {id: A14, pack: A, target: v1.0, hu: "Finomhangolás és LoRA: mikor kell, és mikor nem?", en: "Fine-tuning and LoRA: when to use them and when not", prerequisites: [A1b, A3b], competencies: [llm-fundamentals, model-evaluation]}
+  - {id: A15, pack: A, target: v0.15, hu: "AI-rendszerek értékelése", en: "Evaluating AI systems", prerequisites: [E4, G4], competencies: [model-evaluation]}
+  - {id: A16, pack: A, target: v0.10, hu: "Modellszerver kliense: HTTP és folyamatos válasz (SSE)", en: "A model server's client: HTTP and streamed answers (SSE)", prerequisites: [P18, P10], competencies: [llm-inference, http-rest]}
+  - {id: A17, pack: A, target: v1.0, hu: "Tudás és szabályok: igaz, hamis, nem tudható", en: "Knowledge and rules: true, false, cannot be known", prerequisites: [G4, A10a], competencies: [rag-agents]}
+  - {id: A18, pack: A, target: v1.0, hu: "Tanulás a visszajelzésből", en: "Learning from feedback", prerequisites: [A17, A15], competencies: [rag-agents, model-evaluation]}
+  - {id: A19, pack: A, target: v1.0, hu: "Képek a modell bemenetén", en: "Images as model input", prerequisites: [A5, E4], competencies: [llm-inference]}
 
-  # --- I: professional communication and career ------------------------------
-  - {id: I1, pack: I, target: v0.10, hu: "Technikai kérdésbank (HU/EN)", en: "Technical question bank (HU/EN)", prerequisites: [], competencies: [english-technical]}
-  - {id: I2, pack: I, target: v0.10, hu: "Rendszertervezési feladatok", en: "System design exercises", prerequisites: [E5], competencies: [system-design]}
-  - {id: I3, pack: I, target: v0.10, hu: "STAR-történetek hibakeresési esetekből", en: "STAR stories from debugging cases", prerequisites: [E1], competencies: [debugging, english-technical]}
-  - {id: I4, pack: I, target: v0.10, hu: "Projektbemutatás és döntések indoklása", en: "Project presentation and justifying decisions", prerequisites: [E6], competencies: [documentation-workshops, english-technical]}
-  - {id: I5, pack: I, target: v0.10, hu: "Műszaki angol szókincs", en: "Technical English vocabulary", prerequisites: [], competencies: [english-technical]}
+  # --- G: MiniAgent ---------------------------------------------------------
+  - {id: G1, pack: G, target: v0.5, hu: "MiniAgent 1: gazdaprogram rögzített modellválaszokkal", en: "MiniAgent 1: a host program on recorded model answers", prerequisites: [P10, P11, M1], competencies: [rag-agents, python]}
+  - {id: G2, pack: G, target: v0.7, hu: "MiniAgent 2: modulok, cserélhető modell, tesztek", en: "MiniAgent 2: modules, a replaceable model and tests", prerequisites: [G1, P16b, D4], competencies: [rag-agents, software-testing]}
+  - {id: G3, pack: G, target: v0.10, hu: "MiniAgent 3: eszközhívás, jogosultság, jóváhagyás", en: "MiniAgent 3: tool calls, permissions, approval", prerequisites: [G2, A8a, S1], competencies: [rag-agents, app-security]}
+  - {id: G4, pack: G, target: v0.10, hu: "MiniAgent 4: memória adatbázisban, folyamatos válasz", en: "MiniAgent 4: memory in a database, streamed answers", prerequisites: [G3, P17b, P18, A16], competencies: [rag-agents, sql-databases]}
+  - {id: G5, pack: G, target: v1.0, hu: "MiniAgent 5: beszélgetőfelület", en: "MiniAgent 5: a chat interface", prerequisites: [G4, W4b], competencies: [rag-agents, web-frontend]}
+  - {id: G6, pack: G, target: v0.15, hu: "MiniAgent 6: tudásbázis hivatkozásokkal", en: "MiniAgent 6: a knowledge base with citations", prerequisites: [G4, A9c], competencies: [rag-agents]}
+  - {id: G7, pack: G, target: v0.15, hu: "MiniAgent 7: teljes vezérlőciklus méréssel", en: "MiniAgent 7: the full control loop, measured", prerequisites: [G6, A10a, A15, S6], competencies: [rag-agents, model-evaluation]}
+  - {id: G8, pack: G, target: v1.0, hu: "MiniAgent 8: üzemeltetett ügynök", en: "MiniAgent 8: an agent in operation", prerequisites: [G7, O13a, O5b], competencies: [rag-agents, observability]}
 
-# --- the learning path (ADR 0012) ---------------------------------------------
+  # --- O: Operations and platform -------------------------------------------
+  - {id: O1a, pack: O, target: v0.6, hu: "Linux I: fájlrendszer, parancsok, csővezeték", en: "Linux I: file system, commands and pipes", prerequisites: [D1, F1], competencies: [linux-cli], origin: O1}
+  - {id: O1b, pack: O, target: v0.6, hu: "Linux II: Bash-szkriptek", en: "Linux II: Bash scripts", prerequisites: [O1a, P4], competencies: [bash, linux-cli], origin: O1}
+  - {id: O1c, pack: O, target: v0.6, hu: "Linux III: folyamatok, szolgáltatások, ütemezés", en: "Linux III: processes, services and scheduling", prerequisites: [O1b, O6], competencies: [linux-cli], origin: O1}
+  - {id: O2, pack: O, target: v0.9, hu: "Hálózat: TCP/IP, DNS, portok", en: "Networking: TCP/IP, DNS, ports", prerequisites: [O1c], competencies: [networking]}
+  - {id: O3, pack: O, target: v0.9, hu: "HTTP, HTTPS, TLS", en: "HTTP, HTTPS, TLS", prerequisites: [O2], competencies: [networking, http-rest], cases: [T4]}
+  - {id: O4a, pack: O, target: v0.9, hu: "REST API I: tervezés és első szolgáltatás", en: "REST APIs I: design and a first service", prerequisites: [O3, P18, P17b], competencies: [http-rest], cases: [T2], origin: O4}
+  - {id: O4b, pack: O, target: v0.9, hu: "REST API II: hibák, verziók, ismételhető kérések", en: "REST APIs II: errors, versions, repeatable requests", prerequisites: [O4a], competencies: [http-rest], origin: O4}
+  - {id: O5a, pack: O, target: v0.10, hu: "Megfigyelhetőség I: strukturált napló és mérőszámok", en: "Observability I: structured logs and metrics", prerequisites: [O1c, P13b, O4a], competencies: [observability], origin: O5}
+  - {id: O5b, pack: O, target: v0.14, hu: "Megfigyelhetőség II: nyomkövetés, műszerfal, riasztás", en: "Observability II: tracing, dashboards, alerts", prerequisites: [O5a, O8b], competencies: [observability], origin: O5}
+  - {id: O6, pack: O, target: v0.6, hu: "Jogosultságok", en: "Permissions", prerequisites: [O1a], competencies: [linux-cli], cases: [T12]}
+  - {id: O7a, pack: O, target: v0.4, hu: "Git I: saját előzmények a gépen", en: "Git I: a history of your own on your machine", prerequisites: [D1], competencies: [git-github], origin: O7}
+  - {id: O7b, pack: O, target: v0.7, hu: "Git II: ágak, összevonás, ütközés, GitHub", en: "Git II: branches, merging, conflicts and GitHub", prerequisites: [O7a], competencies: [git-github], cases: [T11], origin: O7}
+  - {id: O8a, pack: O, target: v0.12, hu: "Docker I: kép, konténer, rétegek", en: "Docker I: images, containers, layers", prerequisites: [O1c, O2], competencies: [docker], cases: [T6], origin: O8}
+  - {id: O8b, pack: O, target: v0.12, hu: "Docker II: hálózat, kötetek, compose", en: "Docker II: networks, volumes, compose", prerequisites: [O8a], competencies: [docker], cases: [T10], origin: O8}
+  - {id: O9, pack: O, target: v0.12, hu: "CI/CD", en: "CI/CD", prerequisites: [O7b, O8a, P16a], competencies: [ci-cd], cases: [T9, T13]}
+  - {id: O10a, pack: O, target: v1.0, hu: "Kubernetes I: alapfogalmak és első telepítés", en: "Kubernetes I: concepts and a first deployment", prerequisites: [O8b], competencies: [kubernetes], origin: O10}
+  - {id: O10b, pack: O, target: v1.0, hu: "Kubernetes II: beállítás, frissítés, hibakeresés", en: "Kubernetes II: configuration, updates, troubleshooting", prerequisites: [O10a, O5b], competencies: [kubernetes], origin: O10}
+  - {id: O11, pack: O, target: v1.0, hu: "Terraform és IaC", en: "Terraform and IaC", prerequisites: [O8b], competencies: [terraform-iac]}
+  - {id: O12a, pack: O, target: v1.0, hu: "Felhő I: alapfogalmak, felelősség, hálózat", en: "Cloud I: concepts, responsibility, networking", prerequisites: [O4b, O8b], competencies: [cloud-basics], origin: O12}
+  - {id: O12b, pack: O, target: v1.0, hu: "Felhő II: Google Cloud", en: "Cloud II: Google Cloud", prerequisites: [O12a, S3], competencies: [gcp, cloud-basics], origin: O12}
+  - {id: O13a, pack: O, target: v1.0, hu: "AI Gateway: útvonal, kulcs, korlát, elszámolás", en: "AI gateway: routing, keys, limits, accounting", prerequisites: [O4b, A5, S2], competencies: [ai-gateway], origin: O13}
+  - {id: O13b, pack: O, target: v1.0, hu: "Modellkiszolgálás: sor, kötegelés, terhelés", en: "Model serving: queues, batching, load", prerequisites: [O13a, A7, O16], competencies: [llm-inference, ai-gateway], origin: O13}
+  - {id: O14, pack: O, target: v1.0, hu: "Skálázás", en: "Scaling", prerequisites: [O10b, O13b], competencies: [system-design, kubernetes]}
+  - {id: O15, pack: O, target: v1.0, hu: "FinOps", en: "FinOps", prerequisites: [O12b, O13b], competencies: [finops], cases: [T13]}
+  - {id: O16, pack: O, target: v1.0, hu: "Háttérfeladatok, sorok, ismételhető műveletek", en: "Background jobs, queues, repeatable operations", prerequisites: [P20, O4b, O17], competencies: [system-design]}
+  - {id: O17, pack: O, target: v0.12, hu: "Adatbázis-kiszolgáló üzemeltetése: PostgreSQL", en: "Running a database server: PostgreSQL", prerequisites: [P17b, O8b], competencies: [sql-databases, docker]}
+
+  # --- E: Engineering practice ----------------------------------------------
+  - {id: E1a, pack: E, target: v0.4, hu: "Hibakeresés I: előidézés, szűkítés, nyomkövetés", en: "Debugging I: reproduce, narrow down, trace", prerequisites: [D2], competencies: [debugging], origin: E1}
+  - {id: E1b, pack: E, target: v0.8, hu: "Hibakeresés II: feltevések, felezés, git bisect", en: "Debugging II: hypotheses, bisection and git bisect", prerequisites: [E1a, P16b, P9, O7b], competencies: [debugging], cases: [T15a], origin: E1}
+  - {id: E1c, pack: E, target: v0.14, hu: "Hibakeresés III: több együttműködő rendszer", en: "Debugging III: several systems working together", prerequisites: [E1b, O5b, T4], competencies: [debugging, observability], cases: [T15b], origin: E1}
+  - {id: E2a, pack: E, target: v0.4, hu: "AI által írt kód ellenőrzése I: egyetlen függvény", en: "Checking AI-written code I: a single function", prerequisites: [D2, M1], competencies: [code-review, software-testing], origin: E2}
+  - {id: E2b, pack: E, target: v1.0, hu: "AI által generált kód felülvizsgálata II: nagyobb változtatás", en: "Reviewing AI-generated code II: a larger change", prerequisites: [E2a, P16b, S1, P9], competencies: [code-review, software-testing], cases: [T14], origin: E2}
+  - {id: E3, pack: E, target: v0.14, hu: "Tesztstratégia és regresszió", en: "Test strategy and regression", prerequisites: [P16b, O9], competencies: [software-testing], cases: [T8]}
+  - {id: E4, pack: E, target: v0.15, hu: "Mérés és kísérlettervezés", en: "Measurement and experiment design", prerequisites: [P10, F5b], competencies: [model-evaluation]}
+  - {id: E5a, pack: E, target: v0.14, hu: "Rendszertervezés I: igényből terv", en: "System design I: from a need to a plan", prerequisites: [O4b, O8b, E6a], competencies: [system-design], origin: E5}
+  - {id: E5b, pack: E, target: v0.14, hu: "Rendszertervezés II: kompromisszumok és hibatűrés", en: "System design II: trade-offs and fault tolerance", prerequisites: [E5a, P20], competencies: [system-design], origin: E5}
+  - {id: E6a, pack: E, target: v0.7, hu: "Dokumentáció és döntési napló", en: "Documentation and decision records", prerequisites: [O7a], competencies: [documentation-workshops], cases: [T14], origin: E6}
+  - {id: E6b, pack: E, target: v1.0, hu: "Tudásátadás és workshop", en: "Sharing knowledge and workshops", prerequisites: [E6a], competencies: [documentation-workshops], origin: E6}
+  - {id: E7, pack: E, target: v1.0, hu: "Adatvédelem, licencek, felelősség", en: "Privacy, licences, responsibility", prerequisites: [S1], competencies: [app-security]}
+
+  # --- T: StackLab as a case study ------------------------------------------
+  - {id: T1, pack: T, target: v0.8, hu: "A StackLab architektúrája", en: "StackLab architecture", prerequisites: [D4], competencies: [system-design]}
+  - {id: T2, pack: T, target: v0.9, hu: "Backend és REST a StackLabban", en: "Backend and REST in StackLab", prerequisites: [T1, P18, O4a], competencies: [http-rest, python]}
+  - {id: T3, pack: T, target: v0.13, hu: "Frontend a StackLabban", en: "Frontend in StackLab", prerequisites: [T1, W4b, W1b], competencies: [http-rest, web-frontend]}
+  - {id: T4, pack: T, target: v0.13, hu: "A frontend és a backend kommunikációja", en: "Frontend-backend communication", prerequisites: [T2, T3], competencies: [http-rest]}
+  - {id: T5, pack: T, target: v0.9, hu: "Adatbázis és migrációk a StackLabban", en: "Database and migrations in StackLab", prerequisites: [T1, P17b], competencies: [sql-databases]}
+  - {id: T6, pack: T, target: v0.12, hu: "Kódfuttató és elkülönítés a StackLabban", en: "Code runner and isolation", prerequisites: [T1, O8a], competencies: [docker, linux-cli]}
+  - {id: T7, pack: T, target: v1.0, hu: "Automatikus ellenőrzés a StackLabban", en: "Automatic checking in StackLab", prerequisites: [T6, P16b], competencies: [software-testing]}
+  - {id: T8, pack: T, target: v0.8, hu: "Tesztelés a StackLabban", en: "Testing in StackLab", prerequisites: [P16b, T1], competencies: [software-testing]}
+  - {id: T9, pack: T, target: v1.0, hu: "GitHub Actions", en: "GitHub Actions", prerequisites: [O9], competencies: [ci-cd, git-github]}
+  - {id: T10, pack: T, target: v1.0, hu: "Konténerizálás és felhős üzemeltetés", en: "Containerization and cloud hosting", prerequisites: [O8b, O12b], competencies: [docker, cloud-basics]}
+  - {id: T11, pack: T, target: v0.12, hu: "Git-előzmények, hookok és pull requestek a StackLabban", en: "Git history, hooks and pull requests in StackLab", prerequisites: [O7b, T1], competencies: [git-github]}
+  - {id: T12, pack: T, target: v1.0, hu: "Függőségek és alkalmazásbiztonság", en: "Dependencies and application security", prerequisites: [P12b, O7b, T1], competencies: [app-security]}
+  - {id: T13, pack: T, target: v1.0, hu: "Erőforrás és költség: takarékos CI és helyi kapu", en: "Resources and cost: economical CI and the local gate", prerequisites: [T9], competencies: [finops, ci-cd]}
+  - {id: T14, pack: T, target: v1.0, hu: "Fejlesztés AI-asszisztenssel: bizonyíték és felülvizsgálat", en: "Building with an AI assistant: evidence and review", prerequisites: [E2b, T1], competencies: [code-review]}
+  - {id: T15a, pack: T, target: v0.8, hu: "Hiba-visszajátszások I: Python-kód", en: "Bug replays I: Python code", prerequisites: [E1b, T1], competencies: [debugging], origin: T15}
+  - {id: T15b, pack: T, target: v0.14, hu: "Hiba-visszajátszások II: a teljes rendszer", en: "Bug replays II: the whole system", prerequisites: [E1c, T4, T6, T15a], competencies: [debugging], origin: T15}
+  - {id: T16, pack: T, target: v0.14, hu: "Saját funkció a StackLabban: igénytől kiadásig", en: "A feature of your own in StackLab: from need to release", prerequisites: [R3, T4, T5, T15b, E5a, E6a, E3], competencies: [system-design, python]}
+  - {id: T17, pack: T, target: v1.0, hu: "Karbantartói gyakorlat: a StackLab egy hónapja", en: "Maintainer practice: a month of StackLab", prerequisites: [T16, L4, T12], competencies: [sre, software-testing]}
+
+  # --- W: Web frontend ------------------------------------------------------
+  - {id: W1a, pack: W, target: v0.13, hu: "HTML: szerkezet és űrlapok", en: "HTML: structure and forms", prerequisites: [O3], competencies: [web-frontend], origin: W1}
+  - {id: W1b, pack: W, target: v0.13, hu: "CSS: elrendezés és méretezés", en: "CSS: layout and sizing", prerequisites: [W1a], competencies: [web-frontend], origin: W1}
+  - {id: W2a, pack: W, target: v0.13, hu: "JavaScript I: a nyelv, Python felől nézve", en: "JavaScript I: the language, seen from Python", prerequisites: [W1a, P7], competencies: [web-frontend], origin: W2}
+  - {id: W2b, pack: W, target: v0.13, hu: "JavaScript II: böngésző, események, fetch", en: "JavaScript II: browser, events, fetch", prerequisites: [W2a, O4a], competencies: [web-frontend], origin: W2}
+  - {id: W3, pack: W, target: v0.13, hu: "TypeScript", en: "TypeScript", prerequisites: [W2b, P15], competencies: [web-frontend]}
+  - {id: W4a, pack: W, target: v0.13, hu: "React I: komponensek és állapot", en: "React I: components and state", prerequisites: [W3], competencies: [web-frontend], origin: W4}
+  - {id: W4b, pack: W, target: v0.13, hu: "React II: adatlekérés, tesztek, akadálymentesség", en: "React II: fetching data, tests, accessibility", prerequisites: [W4a, P18], competencies: [web-frontend], origin: W4}
+
+  # --- S: Security and reliability ------------------------------------------
+  - {id: S1, pack: S, target: v0.10, hu: "Fenyegetésmodellezés és az OWASP Top 10", en: "Threat modelling and the OWASP Top 10", prerequisites: [O4b], competencies: [app-security]}
+  - {id: S2, pack: S, target: v1.0, hu: "Hitelesítés és jogosultságkezelés", en: "Authentication and authorization", prerequisites: [S1, W2b], competencies: [app-security]}
+  - {id: S3, pack: S, target: v1.0, hu: "Kriptográfia alapjai, TLS és titokkezelés", en: "Cryptography basics, TLS and secrets management", prerequisites: [O3, F2], competencies: [app-security, networking], cases: [T12]}
+  - {id: S4, pack: S, target: v1.0, hu: "SRE: SLI, SLO, hibakeret", en: "SRE: SLIs, SLOs and error budgets", prerequisites: [O5b], competencies: [sre, observability]}
+  - {id: S5, pack: S, target: v1.0, hu: "Incidenskezelés, postmortem, mentés és helyreállítás", en: "Incident response, postmortems, backup and recovery", prerequisites: [S4, E1b, L2], competencies: [sre]}
+  - {id: S6, pack: S, target: v0.15, hu: "AI-rendszerek biztonsága", en: "Security of AI systems", prerequisites: [S1, A10a], competencies: [app-security, rag-agents]}
+
+  # --- R: Reading unfamiliar code -------------------------------------------
+  - {id: R1, pack: R, target: v0.5, hu: "Idegen program olvasása I: egyetlen fájl", en: "Reading an unfamiliar program I: a single file", prerequisites: [P10, E1a], competencies: [code-reading]}
+  - {id: R2, pack: R, target: v0.8, hu: "Idegen kód olvasása II: több modul", en: "Reading unfamiliar code II: several modules", prerequisites: [P15, T1, R1], competencies: [code-reading]}
+  - {id: R3, pack: R, target: v0.12, hu: "Idegen kód III: változtatás egy élő rendszerben", en: "Unfamiliar code III: a change in a living system", prerequisites: [R2, T11, T8, T2], competencies: [code-reading, python]}
+  - {id: R4, pack: R, target: v1.0, hu: "Idegen kód IV: nagy nyílt forráskódú projekt", en: "Unfamiliar code IV: a large open-source project", prerequisites: [R3, E1c], competencies: [code-reading]}
+  - {id: R5, pack: R, target: v1.0, hu: "Idegen kód V: javítás a nagy projektben", en: "Unfamiliar code V: a fix in the large project", prerequisites: [R4, E3, T15b], competencies: [code-reading, debugging]}
+
+  # --- K: Stage projects ----------------------------------------------------
+  - {id: K4, pack: K, target: v0.4, hu: "Projektszakasz: két régi program saját repóban", en: "Stage project: two earlier programs in a repository of their own", prerequisites: [D2, O7a, E1a, E2a], competencies: [developer-tools, git-github, software-testing]}
+  - {id: K5, pack: K, target: v0.5, hu: "Projektszakasz: ismeretlen naplók feldolgozása", en: "Stage project: processing unfamiliar logs", prerequisites: [P11, D3, R1], competencies: [python, debugging]}
+  - {id: K6, pack: K, target: v0.6, hu: "Projektszakasz: telepíthető monitor több géphez", en: "Stage project: an installable monitor for several machines", prerequisites: [P12b, P13b, L1], competencies: [python, linux-cli]}
+  - {id: K7, pack: K, target: v0.7, hu: "Projektszakasz: átalakítás és kiadás", en: "Stage project: restructuring and a release", prerequisites: [D5, P16b, O7b, E6a, G2], competencies: [system-design, software-testing]}
+  - {id: K9, pack: K, target: v0.9, hu: "Projektszakasz: a mérőszolgáltatás első kiadása", en: "Stage project: first release of the measurement service", prerequisites: [O4b, T5, T2], competencies: [http-rest, sql-databases, system-design]}
+  - {id: K10, pack: K, target: v1.0, hu: "Projektszakasz: az ügynök és a szolgáltatás együtt", en: "Stage project: the agent and the service together", prerequisites: [K9, G4, L2, P19], competencies: [rag-agents, http-rest]}
+  - {id: K11, pack: K, target: v1.0, hu: "Projektszakasz: méretező eszköz", en: "Stage project: a sizing tool", prerequisites: [A7, P16b], competencies: [hardware-sizing, python]}
+  - {id: K13, pack: K, target: v1.0, hu: "Projektszakasz: a szolgáltatás állapotoldala", en: "Stage project: the service's status page", prerequisites: [W4b, K9], competencies: [web-frontend]}
+  - {id: K18, pack: K, target: v1.0, hu: "Projektszakasz: AI-platform kis méretben", en: "Stage project: a small AI platform", prerequisites: [O13b, O15, G8, X5], competencies: [ai-gateway, system-design]}
+
+  # --- L: Operations practice -----------------------------------------------
+  - {id: L1, pack: L, target: v0.6, hu: "Üzemeltetési gyakorlat I: egy program, amely hetekig fut", en: "Operations practice I: a program that runs for weeks", prerequisites: [P13b, O7a], competencies: [sre, linux-cli]}
+  - {id: L2, pack: L, target: v0.10, hu: "Üzemeltetési gyakorlat II: szolgáltatás adatbázissal", en: "Operations practice II: a service with a database", prerequisites: [O5a, T5, L1], competencies: [sre, sql-databases]}
+  - {id: L3, pack: L, target: v0.12, hu: "Üzemeltetési gyakorlat III: kiadás és visszaállás", en: "Operations practice III: release and rollback", prerequisites: [O9, L2, O17], competencies: [sre, ci-cd]}
+  - {id: L4, pack: L, target: v1.0, hu: "Üzemeltetési gyakorlat IV: üzemzavarok", en: "Operations practice IV: incidents", prerequisites: [S5, L3, O16], competencies: [sre]}
+  - {id: L5, pack: L, target: v1.0, hu: "Üzemeltetési gyakorlat V: AI-szolgáltatás", en: "Operations practice V: an AI service", prerequisites: [G8, L4, A13], competencies: [sre, ai-gateway]}
+
+  # --- N: On your own -------------------------------------------------------
+  - {id: N1, pack: N, target: v0.5, hu: "Önálló próba I: ismeretlen könyvtári modul", en: "On your own I: an unfamiliar library module", prerequisites: [F7, P10, D2], competencies: [self-directed-learning, python]}
+  - {id: N2, pack: N, target: v0.8, hu: "Önálló próba II: külső csomag kiválasztása", en: "On your own II: choosing an external package", prerequisites: [N1, P12b, P16a, I5a], competencies: [self-directed-learning, python]}
+  - {id: N3, pack: N, target: v0.12, hu: "Önálló próba III: ismeretlen szolgáltatás üzembe állítása", en: "On your own III: putting an unfamiliar service into operation", prerequisites: [N2, O8b, O5a], competencies: [self-directed-learning, docker]}
+  - {id: N4, pack: N, target: v0.14, hu: "Önálló próba IV: ismeretlen programnyelv", en: "On your own IV: an unfamiliar programming language", prerequisites: [N2, W3, P20], competencies: [self-directed-learning]}
+  - {id: N5, pack: N, target: v1.0, hu: "Önálló próba V: teljesen új technológia, saját tanulási tervvel", en: "On your own V: a brand-new technology with your own learning plan", prerequisites: [N3, N4, E5b], competencies: [self-directed-learning]}
+
+  # --- X: Capstone projects -------------------------------------------------
+  - {id: X1, pack: X, target: v0.8, hu: "Záróprojekt: parancssori naplóelemző tesztekkel", en: "A tested command-line log analyser", prerequisites: [P11, P13b, P16b, D5, O7b, E6a, E1b, D3], competencies: [python, software-testing, linux-cli]}
+  - {id: X2, pack: X, target: v0.12, hu: "Záróprojekt: REST API-szolgáltatás adatbázissal, konténerben", en: "A containerised REST API service with a database", prerequisites: [P17b, O4b, O8b, X1, O5a, S1, P15, O9, O17, K9, P20], competencies: [http-rest, sql-databases, docker]}
+  - {id: X3, pack: X, target: v1.0, hu: "Záróprojekt: CI/CD-vel szállított, megfigyelt szolgáltatás", en: "An observed service delivered through CI/CD", prerequisites: [X2, O9, S4, S5, O10b, O11], competencies: [ci-cd, observability, sre]}
+  - {id: X4, pack: X, target: v1.0, hu: "Záróprojekt: saját mini-oktatórendszer", en: "Your own small learning system", prerequisites: [X2, W4b, T1, T4], competencies: [system-design, web-frontend]}
+  - {id: X5, pack: X, target: v1.0, hu: "Záróprojekt: megbízható agent-host rögzített modellválaszokkal", en: "A reliable agent host on recorded model responses", prerequisites: [A10b, X2, S6, G7, A12], competencies: [rag-agents, software-testing]}
+  - {id: X6a, pack: X, target: v1.0, hu: "Saját alkalmazás I: igény, terv, első kiadás", en: "Your own application I: need, plan, first release", prerequisites: [E5a, X2, S2, E3], competencies: [system-design]}
+  - {id: X6b, pack: X, target: v1.0, hu: "Saját alkalmazás II: használók, változás, üzemeltetés", en: "Your own application II: users, change, operation", prerequisites: [X6a, L4, E1c], competencies: [sre, system-design]}
+
+  # --- I: Professional communication and career -----------------------------
+  - {id: I1, pack: I, target: v1.0, hu: "Technikai kérdésbank (HU/EN)", en: "Technical question bank (HU/EN)", prerequisites: [X2], competencies: [english-technical]}
+  - {id: I2, pack: I, target: v1.0, hu: "Rendszertervezési feladatok", en: "System design exercises", prerequisites: [E5b], competencies: [system-design]}
+  - {id: I3, pack: I, target: v1.0, hu: "STAR-történetek hibakeresési esetekből", en: "STAR stories from debugging cases", prerequisites: [E1c], competencies: [debugging, english-technical]}
+  - {id: I4, pack: I, target: v1.0, hu: "Projektbemutatás és döntések indoklása", en: "Project presentation and justifying decisions", prerequisites: [E6b], competencies: [documentation-workshops, english-technical]}
+  - {id: I5a, pack: I, target: v0.4, hu: "Műszaki angol I: hibaüzenetek és dokumentáció", en: "Technical English I: error messages and documentation", prerequisites: [F7], competencies: [english-technical], origin: I5}
+  - {id: I5b, pack: I, target: v1.0, hu: "Műszaki angol II: írás és megbeszélés", en: "Technical English II: writing and discussion", prerequisites: [I5a, E6a], competencies: [english-technical], origin: I5}
+
+# --- the learning path (ADR 0012, ADR 0028) -------------------------------------
 # The recommended order, from the foundations up. A chapter's number is its
 # position here, whatever order the chapters are written in. Every
-# prerequisite comes earlier in the path.
+# prerequisite comes earlier in the path. `outcomes` says what the learner can
+# do alone at the end; `project` is the chapter that proves it.
 stages:
-  - {id: first-steps, hu: "Első lépések a Pythonban", en: "First steps in Python", chapters: [P1, P2, P3, P4]}
-  - {id: building-blocks, hu: "Saját építőelemek: függvények és adatszerkezetek", en: "Building blocks: functions and data structures", chapters: [P5, P6, P7]}
-  - {id: computer, hu: "A számítógép és az adatok ábrázolása", en: "The computer and data representation", chapters: [F1, F2, F3, F7]}
-  - {id: data, hu: "Fájlok, hibák és adatformátumok", en: "Files, errors and data formats", chapters: [P8, P9, P10, P11, U1]}
-  - {id: tools, hu: "Eszközök, parancssor és automatizálás", en: "Tools, the command line and automation", chapters: [O1, O6, P12, P13, O7, T1]}
-  - {id: reliable, hu: "Megbízható programok", en: "Reliable programs", chapters: [P14, P15, P16, F6, E1, T8, T15, X1]}
-  - {id: network, hu: "Adatbázis, hálózat és API-k", en: "Databases, networks and APIs", chapters: [P17, T5, O2, O3, P18, O4, T2, O5, P19]}
-  - {id: web, hu: "Webes frontend", en: "Web frontend", chapters: [W1, W2, W3, W4, T3, T4]}
-  - {id: operations, hu: "Konténerek és üzemeltetés", en: "Containers and operations", chapters: [O8, T6, T7, T11, T12, E5, E6, X2]}
-  - {id: security, hu: "Biztonság és megbízhatóság", en: "Security and reliability", chapters: [S1, S2, S3, S4, S5, E2, T14, E3]}
-  - {id: ai, hu: "Az AI alapjai", en: "AI foundations", chapters: [F4, F5, E4, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12]}
-  - {id: agent, hu: "Az ügynök belülről", en: "The agent from the inside", chapters: [U2, U3, U4, U5, U6, U7, U8]}
-  - {id: platform, hu: "Platform és felhő", en: "Platform and cloud", chapters: [O9, T9, T13, O10, O11, O12, T10, O13, A13, O14, O15, U9, X3]}
-  - {id: practice, hu: "Szakmai munka és záróprojektek", en: "Professional practice and capstones", chapters: [I1, I2, I3, I4, I5, X4, X5]}
+  - id: first-steps
+    hu: "Első lépések a Pythonban"
+    en: "First steps in Python"
+    goal: "Rövid programot írsz, amely adatot kér, dönt és ismétel."
+    outcomes:
+      plan: "rövid, egyetlen fájlból álló programot, papíron vagy szavakkal"
+      build: "számoló, döntő és ismétlő programot"
+      check: "saját próbabemenetekkel, a határértékekkel együtt"
+      operate: "még semmit; a programot kézzel indítod"
+    project: P4
+    chapters: [P1, P2, P3, P4]
+  - id: building-blocks
+    hu: "Saját építőelemek: függvények és adatszerkezetek"
+    en: "Building blocks: functions and data structures"
+    goal: "A programot részekre bontod, és az adataidhoz illő szerkezetet választasz."
+    outcomes:
+      plan: "függvényekre bontott programot és az adatai szerkezetét"
+      build: "listát, szótárt és halmazt használó nyilvántartást"
+      check: "függvényenként, több bemenettel"
+      operate: "még semmit"
+    project: P7
+    chapters: [P5, P6, P7]
+  - id: computer
+    hu: "A számítógép, az adatok és az első nyelvi modell"
+    en: "The computer, data and a first language model"
+    goal: "Érted, mi van a program alatt, és saját kóddal látod, hogyan jósol szöveget egy egyszerű nyelvi modell."
+    outcomes:
+      plan: "bájtszintű vizsgálatot egy fájlhoz vagy szöveghez"
+      build: "adatvizsgáló programot és szópárokat számoló nyelvi modellt"
+      check: "kézzel kiszámolt értékekkel"
+      operate: "még semmit"
+    project: M1
+    chapters: [F1, F2, F3, M1]
+  - id: workshop
+    hu: "Fejlesztői munkahely és munkamódszer"
+    en: "The developer's workplace and method"
+    goal: "Saját gépen, saját eszközökkel dolgozol: szerkesztő, terminál, Git, tesztek, dokumentáció."
+    outcomes:
+      plan: "kis projektet: mappa, lépések, próbák"
+      build: "programot saját szerkesztőben, követhető commitokkal"
+      check: "saját tesztekkel, és egy AI által írt függvényt is így vizsgálsz meg"
+      operate: "olyan programot, amelynek a korábbi, jó változata bármikor visszaállítható"
+    project: K4
+    chapters: [D1, F7, I5a, O7a, D2, E1a, E2a, K4]
+  - id: data
+    hu: "Fájlok, hibák, adatformátumok és a megbízható gazdaprogram"
+    en: "Files, errors, data formats and the reliable host program"
+    goal: "Valós, hibás adatokkal is biztosan működő programot írsz, és egy nyelvi modell válaszát is megbízhatatlan adatként kezeled."
+    outcomes:
+      plan: "adatfolyamot: honnan jön az adat, mi lehet benne rossz, mi legyen ilyenkor"
+      build: "naplót, JSON-t és CSV-t feldolgozó programot"
+      check: "hiányos, csonka és hibás bemenettel"
+      operate: "konfigurációs fájllal beállítható programot"
+    project: K5
+    chapters: [P8, P9, D3, P10, P11, R1, N1, A2a, G1, K5]
+  - id: linux
+    hu: "Linux, parancssor és automatizálás"
+    en: "Linux, the command line and automation"
+    goal: "A programod magától fut egy Linux-rendszeren, és te tartod életben."
+    outcomes:
+      plan: "parancssori eszközt: kapcsolók, kimenet, kilépési kód"
+      build: "telepíthető, ütemezett eszközt"
+      check: "szkriptből, tiszta környezetben is"
+      operate: "hetekig futó, ütemezett programot naplóval"
+    project: K6
+    chapters: [O1a, O6, O1b, O1c, P12a, P12b, P13a, P13b, F4a, L1, K6]
+  - id: modules
+    hu: "Több modulból álló, tesztelt alkalmazások"
+    en: "Tested applications of several modules"
+    goal: "A saját, több fájlból álló alkalmazásod szerkezetét te tervezed, és bátran átalakítod, mert tesztek védik."
+    outcomes:
+      plan: "több modulos alkalmazást: felelősségek, felületek, függőségek iránya"
+      build: "bővíthető alkalmazást osztályokkal és típusokkal"
+      check: "automatikus tesztekkel, köztük regressziós tesztekkel"
+      operate: "verziózott kiadást, változásjegyzékkel és visszaállással"
+    project: K7
+    chapters: [D4, P14a, P14b, P15, O7b, P16a, P16b, D5, E6a, G2, K7]
+  - id: codebase
+    hu: "Nagyobb kódbázis, hibakeresés és algoritmusok"
+    en: "Larger codebases, debugging and algorithms"
+    goal: "Több ezer soros idegen kódban is eligazodsz, és bizonyítékokkal keresed meg a hibát."
+    outcomes:
+      plan: "vizsgálatot: feltevés, próba, következtetés; és egy önálló eszközt"
+      build: "hatékony adatszerkezetekre épülő, gyors programot"
+      check: "méréssel, regressziós teszttel, git bisect segítségével"
+      operate: "verziózott kiadást, változásjegyzékkel és visszaállással"
+    project: X1
+    chapters: [F6a, F6b, F8, D6, T1, R2, T8, N2, E1b, T15a, F5a, A4a, X1]
+  - id: network
+    hu: "Adatbázis, hálózat és API"
+    en: "Databases, networks and APIs"
+    goal: "A programodból olyan szolgáltatás lesz, amelyet más programok is használnak."
+    outcomes:
+      plan: "adatmodellt és API-t, a hibaesetekkel együtt"
+      build: "adatbázisra épülő szolgáltatást és hozzá klienst"
+      check: "integrációs tesztekkel, hibás kérésekkel és lassú hálózattal is"
+      operate: "helyben futó szolgáltatást, adatbázis-frissítéssel"
+    project: K9
+    chapters: [P17a, P17b, T5, O2, O3, P18, O4a, O4b, T2, K9]
+  - id: service
+    hu: "Üzembiztos szolgáltatás és eszközhasználó ügynök"
+    en: "A dependable service and a tool-using agent"
+    goal: "A szolgáltatásod terhelés és hiba alatt is kiszámítható, az ügynököd pedig csak azt teheti meg, amit a program megenged."
+    outcomes:
+      plan: "naplózást, védelmet és párhuzamos működést"
+      build: "egyszerre több kérést kiszolgáló rendszert, engedélyhez kötött eszközöket"
+      check: "terhelés, időtúllépés és rosszindulatú bemenet mellett"
+      operate: "szolgáltatást mentéssel és kipróbált visszaállítással"
+    project: K10
+    chapters: [O5a, S1, P20, P19, A8a, A16, G3, G4, L2, K10]
+  - id: models
+    hu: "A nyelvi modellek belülről"
+    en: "Language models from the inside"
+    goal: "Kis számokkal végigszámolod, mi történik egy nyelvi modellben, és meg tudod becsülni, mekkora gép kell hozzá."
+    outcomes:
+      plan: "hardvert egy adott modellhez és feladathoz"
+      build: "kis, átlátható modellszámítást és méretező kalkulátort"
+      check: "kézzel kiszámolt példákkal és rögzített mérésekkel"
+      operate: "még semmit; ehhez a valódi modelles labor kell"
+    project: K11
+    chapters: [F4b, F5b, A1a, A1b, A2b, A3a, A3b, A4b, A5, A6, A7, A11, A14, K11]
+  - id: containers
+    hu: "Konténerek és szállítás"
+    en: "Containers and delivery"
+    goal: "A szolgáltatásod bárhol ugyanúgy elindul, és a változtatásaid ellenőrzött úton jutnak el odáig."
+    outcomes:
+      plan: "konténeres rendszert és kiadási folyamatot"
+      build: "képet, több konténeres környezetet, automatikus ellenőrzést"
+      check: "tiszta környezetben, minden változtatásnál"
+      operate: "szolgáltatást frissítéssel és visszaállással, adatvesztés nélkül"
+    project: X2
+    chapters: [O8a, O8b, O17, T6, O9, T7, T9, T13, T11, T12, R3, L3, N3, X2]
+  - id: interfaces
+    hu: "Felületek: web és asztali alkalmazás"
+    en: "Interfaces: web and desktop applications"
+    goal: "A programjaidnak használható felülete lesz, böngészőben és asztali ablakban is."
+    outcomes:
+      plan: "képernyőket a felhasználó feladataiból kiindulva"
+      build: "webes felületet a saját API-dhoz, és kis asztali alkalmazást"
+      check: "felületi tesztekkel, billentyűzettel és telefonos méretben"
+      operate: "felületet és szolgáltatást, közös kiadásban"
+    project: K13
+    chapters: [W1a, W1b, W2a, W2b, W3, W4a, W4b, T3, T4, G5, D7a, D7b, K13]
+  - id: design
+    hu: "Rendszertervezés, biztonság és megbízhatóság"
+    en: "System design, security and reliability"
+    goal: "Hiányos igényből rendszert tervezel, megindoklod a döntéseidet, és üzemzavarnál módszeresen jársz el."
+    outcomes:
+      plan: "teljes rendszert: igény, korlátok, változatok, kockázatok"
+      build: "bejelentkezést, háttérfeladatokat, riasztást"
+      check: "tesztstratégiával, terheléssel és szándékos hibákkal"
+      operate: "célértékekkel mért szolgáltatást, incidenskezeléssel"
+    project: X6a
+    chapters: [E5a, E5b, O16, S2, S3, E7, N4, O5b, S4, S5, E1c, T15b, E3, E2b, T14, L4, X6a, T16]
+  - id: ai-systems
+    hu: "AI-rendszerek fejlesztése és mérése"
+    en: "Building and measuring AI systems"
+    goal: "Ügynököt és dokumentumkeresésre épülő rendszert fejlesztesz, és mérésekkel bizonyítod, mennyire jó."
+    outcomes:
+      plan: "AI-alkalmazást: mit dönt a modell, és mit a program"
+      build: "keresést, eszközhasználó ügynököt, korlátokat"
+      check: "tesztkészlettel, ismételt méréssel, hibatípusonként"
+      operate: "rendszert, amelyben a modell és a prompt mérés alapján cserélhető"
+    project: G7
+    chapters: [E4, A15, A8b, A9a, A9b, A9c, A19, G6, A10a, A10b, S6, A12, G7]
+  - id: agents
+    hu: "Nagy ügynökrendszerek belülről"
+    en: "Large agent systems from the inside"
+    goal: "Eligazodsz egy nagy, idegen rendszerben, javítani is tudsz benne, és felépíted a saját, megbízható ügynöködet."
+    outcomes:
+      plan: "megbízható ügynököt követelményből, mérési tervvel"
+      build: "gazdaprogramot memóriával, szabályokkal és ellenőrzött eszközökkel"
+      check: "rögzített futások visszajátszásával, modellcsere előtt és után"
+      operate: "cserélhető modellt, dokumentált döntésekkel"
+    project: X5
+    chapters: [A17, A18, R4, R5, X5]
+  - id: platform
+    hu: "Platform és felhő"
+    en: "Platform and cloud"
+    goal: "Az infrastruktúrát is kódként kezeled, és érted, mit vesz át tőled a platform."
+    outcomes:
+      plan: "telepítési környezetet és a költségkeretét"
+      build: "leíró fájlokat Kuberneteshez és Terraformhoz"
+      check: "tervkimenettel, próbakörnyezetben, bontással és újraépítéssel"
+      operate: "platformon futó szolgáltatást, fokozatos kiadással és visszaállással"
+    project: X3
+    chapters: [O10a, O10b, O11, O12a, O12b, T10, X3]
+  - id: ai-platform
+    hu: "AI-platform üzemeltetése"
+    en: "Operating an AI platform"
+    goal: "Több alkalmazást szolgálsz ki AI-képességgel, mérhető minőséggel, kerettel és tartalékmegoldással."
+    outcomes:
+      plan: "modellkiszolgálást: útvonal, keret, tartalék, költség"
+      build: "AI-átjárót több, egymást helyettesítő háttérrel"
+      check: "terheléssel, háttérhibával és minőségméréssel"
+      operate: "AI-szolgáltatást modellcserével, keretfigyeléssel és üzemzavar-kezeléssel"
+    project: K18
+    chapters: [O13a, O13b, A13, O14, O15, G8, L5, K18]
+  - id: practice
+    hu: "Szakmai munka és záróprojektek"
+    en: "Professional practice and capstones"
+    goal: "Teljes rendszert viszel végig az igénytől az üzemeltetésig, és szakmai közönség előtt is meg tudod védeni."
+    outcomes:
+      plan: "saját terméket, szakaszos kiadási tervvel"
+      build: "több részből álló rendszert, idegen könyvtárakkal"
+      check: "saját tesztstratégiával, külső átnézéssel"
+      operate: "olyan saját rendszert, amelyet másnak is át tudsz adni"
+    project: X6b
+    chapters: [I5b, E6b, I1, I2, I3, I4, N5, X4, X6b, T17]
+
+# --- the shorter route (ADR 0028) -----------------------------------------------
+# The same chapters in the same order, but only those a station's goals need.
+# The chapters of a station are computed from the prerequisites of its goals.
+route:
+  - {id: automation, hu: "Automatizálás", en: "Automation", goal: "Megbízható parancssori eszközt írsz, tesztelsz, telepítesz és ütemezel.", goals: [X1, K6, K4, K5, K7, F7, I5a, E2a, N1]}
+  - {id: service, hu: "Szolgáltatás", en: "Service", goal: "Adatbázisos API-szolgáltatást fejlesztesz, konténerben szállítasz és üzemeltetsz.", goals: [X2, L3, N2, N3]}
+  - {id: ai-application, hu: "AI-alkalmazás", en: "AI application", goal: "Dokumentumkeresésre épülő, eszközt használó ügynököt fejlesztesz és mérsz.", goals: [G7]}
+  - {id: own-features, hu: "Funkciók meglévő rendszerben", en: "Features in existing systems", goal: "Önálló funkciót készítesz egy meglévő rendszerben, igénytől kiadásig.", goals: [T16, N4]}
+  - {id: independent, hu: "Önálló fejlesztő", en: "Independent developer", goal: "Egyedül sajátítasz el egy teljesen új technológiát, saját tanulási tervvel.", goals: [D7b, N5]}
 
 # --- programs that grow across chapters (ADR 0012) ----------------------------
 # Each chapter in a thread ends with a version of the same program, and the
@@ -204,31 +515,40 @@ threads:
   - id: monitor
     hu: "Rendszerfigyelő: naplóelemző és erőforrás-figyelő parancssori eszköz"
     en: "System monitor: a command-line log analyser and resource watcher"
-    chapters: [P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16, X1]
+    chapters: [P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12a, P12b, P13a, P13b, K6, P14a, P14b, P15, P16a, P16b, K7, X1]
   - id: inspector
     hu: "Adatvizsgáló: megmutatja, mi van egy fájlban a bájtok szintjén"
     en: "Data inspector: shows what a file holds, byte by byte"
     chapters: [F1, F2, F3]
+  - id: model
+    hu: "Kis nyelvi modell rögzített számokkal: szópár-számlálótól a Transformer számításáig"
+    en: "A tiny language model with fixed numbers: from counting word pairs to a Transformer's arithmetic"
+    chapters: [M1, A2a, F4a, F5a, A4a, F4b, F5b, A1a, A1b, A2b, A3a, A3b, A4b, A5, A6, K11]
+  - id: miniagent
+    hu: "MiniAgent: válaszellenőrzőtől az üzemeltetett ügynökig, rögzített modellválaszokkal"
+    en: "MiniAgent: from checking answers to an agent in operation, on recorded model answers"
+    chapters: [G1, G2, G3, G4, K10, G5, G6, G7, X5, G8]
   - id: ops
     hu: "Üzemeltetési eszköztár a figyelőszolgáltatáshoz: szkriptek, konténer, szállítás, infrastruktúra"
     en: "Operations kit for the monitoring service: scripts, container, delivery, infrastructure"
     form: files
-    chapters: [O1, O6, O7, O2, O3, O4, O5, O8, O9, O10, O11, O12, O13, O14, O15]
+    chapters: [O1a, O6, O1b, O1c, L1, O2, O3, O4a, O4b, O5a, L2, O8a, O8b, O17, O9, L3, O16, O5b, L4, O10a, O10b, O11, O12a, O12b, O13a, O13b, O14, O15, L5]
   - id: service
     hu: "Figyelőszolgáltatás: adatbázis, HTTP-ellenőrzések, API és üzemeltetés"
     en: "Monitoring service: database, HTTP checks, an API and operations"
-    chapters: [P17, P18, P19, X2, X3]
+    chapters: [P17a, P17b, P18, K9, P19, X2, X3]
   - id: panel
     hu: "Webes állapotoldal a figyelőszolgáltatás adataiból"
     en: "Web status page for the monitoring service"
     form: files
-    chapters: [W1, W2, W3, W4]
+    chapters: [W1a, W1b, W2a, W2b, W3, W4a, W4b, K13]
   - id: defence
     hu: "Védett és helyreállítható szolgáltatás: fenyegetésmodell, belépés, titkok, célértékek, helyreállítás"
     en: "A defended, recoverable service: threat model, sign-in, secrets, objectives, recovery"
     form: files
-    chapters: [S1, S2, S3, S4, S5]
-  - id: model
-    hu: "Kis nyelvi modell és ügynök rögzített számokkal: vektoroktól az ellenőrzött eszközhívásig"
-    en: "A tiny language model and agent with fixed numbers: from vectors to checked tool calls"
-    chapters: [F4, F5, A1, A2, A3, A4, A5, A6, A8, A9, A10, X5]
+    chapters: [S1, S2, S3, S4, S5, S6]
+  - id: own
+    hu: "Saját alkalmazás: a tanuló ötlete, a tanuló követelményei"
+    en: "An application of the learner's own: their idea, their requirements"
+    form: files
+    chapters: [X6a, X6b]

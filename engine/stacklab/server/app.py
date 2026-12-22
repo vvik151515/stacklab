@@ -214,9 +214,7 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
             practised = max(p["chapters"], key=lambda c: p["chapters"][c]["last"], default=None)
             cid = (p["last_position"] or {}).get("chapter") or practised
             p["last_chapter"] = (
-                {"id": cid, "number": library.reg.number(cid) if cid in library.reg.path else None, "hu": names[cid]}
-                if cid in sources
-                else None
+                {"id": cid, "number": library.reg.number(cid), "hu": names[cid]} if cid in sources else None
             )
         first = next((c for c in library.reg.path if c in sources), None)
         return {"profiles": rows, "deleted": profiles.deleted(), "first_chapter": first}
@@ -551,7 +549,7 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         rows.sort(key=lambda n: (path.index(n["chapter"]) if n["chapter"] in path else len(path), n["chapter"]))
         names = {c.id: c.hu for c in library.reg.chapters}
         for n in rows:
-            n["number"] = library.reg.number(n["chapter"]) if n["chapter"] in path else None
+            n["number"] = library.reg.number(n["chapter"])
             n["chapter_hu"] = names.get(n["chapter"], n["chapter"])
         return {"notes": rows, "text": notes_text(rows)}
 
@@ -770,7 +768,7 @@ def feedback_text(rows: list[dict[str, Any]], library: Library) -> str:
         if r["chapter"] != chapter:
             chapter = r["chapter"]
             src = library.sources().get(chapter)
-            num = library.reg.number(chapter) if chapter in library.reg.path else None
+            num = library.reg.number(chapter)
             name = src.chapter.hu if src else chapter
             lines += ["", f"{num}. {name} ({chapter})" if num else f"{name} ({chapter})"]
         parts = [p for p in (CLARITY.get(r["clarity"] or ""), DIFFICULTY.get(r["difficulty"] or "")) if p]

@@ -78,8 +78,8 @@ def test_complete_fixture_meets_the_standard(tmp_path: Path) -> None:
             "[solutions]: check k1: the solution needs an explanation",
         ),
         (
-            (":::project id=pj1 thread=monitor", ':::project id=pj1 builds_on="P14" thread=monitor'),
-            "[projects]: project builds on P14, which comes later in the learning path",
+            (":::project id=pj1 thread=monitor", ':::project id=pj1 builds_on="P14a" thread=monitor'),
+            "[projects]: project builds on P14a, which comes later in the learning path",
         ),
         # standard 2 (ADR 0012)
         (

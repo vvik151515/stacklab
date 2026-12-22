@@ -231,13 +231,13 @@ def test_p4_totals_check_names_the_cause_of_each_known_wrong_solution() -> None:
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
-        ("A [13. fejezet](chapter:P9) tanítja.", None),
-        ("A [13. fejezetben](chapter:P9) jön.", None),
-        ("A [9. fejezet](chapter:P9) tanítja.", "P9 is chapter 13 of the learning path, not 9"),
+        ("A [21. fejezet](chapter:P9) tanítja.", None),
+        ("A [21. fejezetben](chapter:P9) jön.", None),
+        ("A [9. fejezet](chapter:P9) tanítja.", "P9 is chapter 21 of the learning path, not 9"),
         ("A 13. fejezet tanítja.", "must be a link that names the chapter"),
         ("A **13. fejezetben** jön.", "must be a link that names the chapter"),
         ("A [13. fejezet](chapter:P99) tanítja.", "no such chapter in the learning path"),
-        ("A [kivételek](chapter:P9) később jönnek.", "the text must name the chapter, such as '13. fejezet'"),
+        ("A [kivételek](chapter:P9) később jönnek.", "the text must name the chapter, such as '21. fejezet'"),
     ],
 )
 def test_chapter_references_follow_the_learning_path(tmp_path: Path, text: str, expected: str | None) -> None:
@@ -250,7 +250,7 @@ def test_chapter_references_follow_the_learning_path(tmp_path: Path, text: str, 
 
 
 def test_the_written_chapters_name_other_chapters_by_their_number() -> None:
-    """P2-P4 used to say "9. fejezet" for P9, which is the 13th chapter of the learning path."""
+    """P2-P4 used to say "9. fejezet" for P9, which was the 13th chapter of the learning path then."""
     ctx = Context(repo_root=REPO, registry=registry.load(REPO / "content"))
     for md in sorted((REPO / "content" / "packs").glob("*/*/chapter.md")):
         cid = md.parent.name

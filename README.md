@@ -78,7 +78,7 @@ amíg nincs ilyen, a fejezet nem minősül szakmailag jóváhagyottnak.
 
 A tanuló minden rész végén értékelheti az érthetőséget és a nehézséget,
 és megjelölheti, mi okozott gondot. Az értékelés csak a saját gépén, a
-tanulói adatbázisban tárolódik. Az áttekintő oldalon egy kattintással
+tanulói adatbázisban tárolódik. A profiloldalon egy kattintással
 kimásolható.
 
 ![Egy rész értékelése](docs/img/ertekeles.png)
@@ -97,6 +97,22 @@ tudáskövetés), a tanuló gépén, AI nélkül.
 ![Az utóteszt eredménye az előteszthez képest](docs/img/utoteszt.png)
 
 ![Célonkénti becslés, elmélet és gyakorlat külön](docs/img/megertes.png)
+
+### Tanulói profilok
+
+Indításkor az alkalmazás megkérdezi, ki tanul. Minden tanulónak külön
+haladása, tudásszintje, feladatmegoldása és projektje van, és ott
+folytatja, ahol abbahagyta. A profiloldalon:
+
+- **Mentés:** naponta automatikusan készül, kézzel bármikor. Egy korábbi
+  állapot visszaállítható, és a visszaállítás is visszavonható.
+- **Átvitel:** a profil egyetlen fájlba letölthető, és egy másik gép
+  kezdőképernyőjén betölthető.
+- **Újrakezdés:** egy feladat, egy fejezet, a teljes tudásprofil vagy
+  minden. Előtte mindig mentés készül.
+
+A profilok elkülönítik a tanulókat, de jelszó nem védi őket
+([ADR 0016](docs/adr/0016-learner-profiles.md)).
 
 ### Tananyag
 
@@ -122,11 +138,6 @@ A fejezetenkénti készültséget a generált
 - **Lejátszó** lépésenkénti bemutatókhoz.
 - **Világos és sötét téma.**
 - **Parancskereső:** Ctrl+K.
-- **Mentés és visszaállítás:** a tanulói adatokról naponta automatikus
-  mentés készül. Az áttekintő oldalon kézzel is lehet menteni, és egy
-  korábbi állapot visszaállítható; a visszaállítás is visszavonható.
-
-
 - **Stabil tanulási csatorna:** a tanuláshoz használt példány a legújabb
   kiadott verzióról fut, a fejlesztés alatt álló kód nem éri el. A
   `StackLab.cmd` ezt indítja, ha telepítve van (`stacklab stable update`, az

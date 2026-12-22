@@ -61,6 +61,13 @@ mutatja meg, és onnan lépésenként végig lehet nézni, mi történt
 
 ![Egy jóslás összevetése a valódi kimenettel](docs/img/josolas.png)
 
+A **fókusz mód** egyszerre egy részt mutat, menük nélkül; az alsó sávval
+lehet lapozni, az `Esc` lép ki belőle. A fejezet Word-fájlként letölthető, a
+böngésző nyomtatásával pedig PDF-be menthető: a példák mellett a kimenet is
+ott van, a segítségek és a megoldások kimaradnak belőle.
+
+![Fókusz mód: egyszerre egy rész](docs/img/fokusz.png)
+
 ### Keresés és jegyzetek
 
 A `Ctrl+K` vagy a Keresés gomb bármelyik oldalon megnyitja a keresőt.
@@ -465,5 +472,5 @@ nem kell AI-modell
 ## Állapot
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
-**v0.3.8** (jóslás a futtatás előtt, feladatok újraírása); a munka a **v0.4**-en folyik. A repó
+**v0.3.9** (fókusz mód, mentés PDF-be); a munka a **v0.4**-en folyik. A repó
 privát, licenc még nincs választva.

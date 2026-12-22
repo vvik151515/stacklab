@@ -12,7 +12,7 @@ használ. Ez az oldal felsorolja, mikor, mivel és miért.
 | Felület, betűtípusok, kódszerkesztő | a helyi szerver adja ki | nem kell |
 | Példák, feladatok, nyomkövetés, új helyzetek, ismétlés | helyi Python-folyamat | nem kell |
 | Haladás, értékelések, mentések | SQLite-fájlok a tanulói adatmappában | nem kell |
-| Word-export | saját gép | nem kell |
+| Word-export, mentés PDF-be | saját gép | nem kell |
 
 Nincs bejelentkezés, telemetria, hirdetés vagy felhőszinkron, és nem fut
 AI-modell. A források hivatkozásai külső oldalakra mutatnak; ezeket a

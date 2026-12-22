@@ -5,6 +5,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+## [0.3.9] - 2026-12-22
+
+Reading without distraction, and the chapter on paper. No chapter text
+changed. The feature level stays v0.3.
+
+### Added
+- Focus mode in the reader: one section at a time, without the menus. "Előző" and "Következő" turn the page, Esc leaves it. Links, search results and the bookmark open the section they lead to.
+- "Nyomtatás vagy mentés PDF-be": the browser's own printing, with a layout for paper. The examples are printed with their output; menus, hints, solutions and test results are not.
+
+### Fixed
+- The comparison of a prediction used the wrong Hungarian article before 1 and 5 ("a 1. sorban").
+
 ## [0.3.8] - 2026-12-22
 
 Think before running, and write it again a week later (ADR 0026). No chapter

@@ -1,0 +1,115 @@
+claims:
+- id: c-while
+  text: The while loop repeatedly tests the condition and runs the body while it is true; when it is false (even the first time), the loop ends.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 8.2 The while statement
+    url: https://docs.python.org/3.12/reference/compound_stmts.html#the-while-statement
+    excerpt: This repeatedly tests the expression and, if it is true, executes the first suite; if the expression is false (which may be the first time it is tested) the suite of the "else" clause, if present,
+      is executed and the loop terminates.
+    excerpt_sha256: c66fcf310b3cd2c423d197be24516cf2dfb4ff25eb6c7eb59090ece36fb695c9
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:while
+  - type: run
+    example: ex1
+- id: c-break
+  text: break terminates the nearest enclosing loop; continue continues with its next cycle.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 7.9 The break statement
+    url: https://docs.python.org/3.12/reference/simple_stmts.html#the-break-statement
+    excerpt: It terminates the nearest enclosing loop, skipping the optional "else" clause if the loop has one.
+    excerpt_sha256: 10fd4a9a8f727f540de83314dd17181f4c6fcf851482a0f54479a1ba4008fedc
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:break
+  - type: external-doc
+    source: Python Language Reference 3.12, 7.10 The continue statement
+    url: https://docs.python.org/3.12/reference/simple_stmts.html#the-continue-statement
+    excerpt: It continues with the next cycle of the nearest enclosing loop.
+    excerpt_sha256: e566b710ff9cf39360d491aaf20374dce963cea66b680baccd8725e10e73cb2d
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:continue
+  - type: run
+    example: ex3
+- id: c-range
+  text: range(start, stop, step) produces integers from start (inclusive) to stop (exclusive) by step; range(4) produces 0, 1, 2, 3.
+  evidence:
+  - type: external-doc
+    source: Python 3.12, built-in range (help(range))
+    url: https://docs.python.org/3.12/library/stdtypes.html#range
+    excerpt: Return an object that produces a sequence of integers from start (inclusive) to stop (exclusive) by step.
+    excerpt_sha256: 2cef8a23723fa40e8a6c252fb172548f6d825089431879475c62511aca08533e
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: builtin:range
+  - type: external-doc
+    source: Python 3.12, built-in range (help(range))
+    url: https://docs.python.org/3.12/library/stdtypes.html#range
+    excerpt: range(4) produces 0, 1, 2, 3.
+    excerpt_sha256: c9bbc4a117bb7c83d02ce2f4cf729114c9e6f2e6b4867c227dbabfd0a83dc5f9
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: builtin:range
+  - type: run
+    example: ex4
+- id: c-for
+  text: The for statement iterates over the elements of a sequence such as a string.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 8.3 The for statement
+    url: https://docs.python.org/3.12/reference/compound_stmts.html#the-for-statement
+    excerpt: 'The "for" statement is used to iterate over the elements of a sequence (such as a string, tuple or list) or other iterable object:'
+    excerpt_sha256: 4cf2d9019494411c78a37ae676cd272b5f46666df1705c587fca454e9723d621
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:for
+  - type: run
+    example: ex5
+- id: c-loop-else
+  text: The else clause of a for loop runs when the items are exhausted; a break in the body ends the loop without running it.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 8.3 The for statement
+    url: https://docs.python.org/3.12/reference/compound_stmts.html#the-for-statement
+    excerpt: When the iterator is exhausted, the suite in the "else" clause, if present, is executed, and the loop terminates.
+    excerpt_sha256: 5fe5e712c053d72d388821d609148f9f4fc18c9494188816fd53e433f36f544c
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:for
+  - type: external-doc
+    source: Python Language Reference 3.12, 8.3 The for statement
+    url: https://docs.python.org/3.12/reference/compound_stmts.html#the-for-statement
+    excerpt: A "break" statement executed in the first suite terminates the loop without executing the "else" clause’s suite.
+    excerpt_sha256: 563f7eef76d8a3b3f69025d075588a92e4c423b7f4072a6a3d19174076f7888d
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:for
+  - type: run
+    example: ex6
+- id: c-hostname
+  text: 'RFC 1035: labels start with a letter, end with a letter or digit, contain only letters, digits and hyphens, at most 63 characters; RFC 1123 allows a digit as the first character.'
+  evidence:
+  - type: external-doc
+    source: RFC 1035, 2.3.1 Preferred name syntax
+    url: https://www.rfc-editor.org/rfc/rfc1035.html#section-2.3.1
+    excerpt: and have as interior characters only letters, digits, and hyphen.
+    excerpt_sha256: 8dc63848ea332723bb13f18edbae638653a77e484fdebd1bd44ed86b7f02b468
+    checked: '2026-12-22'
+    version: RFC 1035
+  - type: external-doc
+    source: RFC 1035, 2.3.1 Preferred name syntax
+    url: https://www.rfc-editor.org/rfc/rfc1035.html#section-2.3.1
+    excerpt: Labels must be 63 characters or less.
+    excerpt_sha256: c0fdb4e0a55192aa3b648cf584924654b4425b21df375e38c0c2a37ea30b1b61
+    checked: '2026-12-22'
+    version: RFC 1035
+  - type: external-doc
+    source: RFC 1123, 2.1 Host Names and Numbers
+    url: https://www.rfc-editor.org/rfc/rfc1123.html#section-2.1
+    excerpt: to allow either a letter or a digit.
+    excerpt_sha256: 94c13990d1329fd8f5a5edcbaaf6debe5dde735e3e21673dd0145c39ed81bd88
+    checked: '2026-12-22'
+    version: RFC 1123

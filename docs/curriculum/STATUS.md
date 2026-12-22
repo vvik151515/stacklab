@@ -6,7 +6,7 @@ Engine feature level: **v0.2**. Chapters: **103**.
 
 Legend: · not_available · ○ planned · ◐ in_progress · ✗ failed · ↻ stale · ● done
 
-Totals (chapter × dimension): not_available 618, planned 1683, in_progress 12, done 56
+Totals (chapter × dimension): not_available 618, planned 1666, in_progress 15, done 70
 
 Chapters are listed in the recommended learning order; the number is the position in it.
 
@@ -15,7 +15,7 @@ Chapters are listed in the recommended learning order; the number is the positio
 | 1 | P1 | Az első program: kifejezések, változók, kiírás / Your first program: expressions, variables, output | P | v0.3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ◐ | ◐ | ● | · | · | · | ● | ● | · | · | · |
 | 2 | P2 | Típusok, szövegek, bemenet és átalakítás / Types, text, input and conversion | P | v0.3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ◐ | ◐ | ● | · | · | · | ● | ● | · | · | · |
 | 3 | P3 | Döntések: feltételek és logikai kifejezések / Decisions: conditions and Boolean expressions | P | v0.3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ◐ | ◐ | ● | · | · | · | ● | ● | · | · | · |
-| 4 | P4 | Ismétlés: ciklusok / Repetition: loops | P | v0.3 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · | ○ | ○ | · | · | · |
+| 4 | P4 | Ismétlés: ciklusok / Repetition: loops | P | v0.3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ◐ | ◐ | ● | · | · | · | ● | ● | · | · | · |
 | 5 | P5 | Függvények / Functions | P | v0.4 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · | ○ | ○ | · | · | · |
 | 6 | P6 | Listák és tuple-ök / Lists and tuples | P | v0.4 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · | ○ | ○ | · | · | · |
 | 7 | P7 | Szótárak és halmazok / Dictionaries and sets | P | v0.4 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · | ○ | ○ | · | · | · |

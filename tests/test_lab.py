@@ -90,6 +90,15 @@ def test_checks_pass_fail_and_explain() -> None:
     assert broken["explanation"]["title"] == "Szintaktikai hiba"
 
 
+def test_checks_run_in_the_order_of_the_file() -> None:
+    """They follow the steps of the task; alphabetical order mixed them up."""
+    first = 'def check_steps(solution, stdout):\n    """1. lépés"""\n'
+    second = 'def check_edge(solution, stdout):\n    """2. lépés"""\n'
+    source = first + second
+    r = checks.run_checks(source, "x = 1\n")
+    assert [c["title"] for c in r["checks"]] == ["1. lépés", "2. lépés"]
+
+
 def test_checks_time_out() -> None:
     slow = checks.run_checks(CHECK, "while True:\n    pass\n", timeout=1)
     assert slow["passed"] is False

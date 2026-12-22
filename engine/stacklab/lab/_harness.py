@@ -29,7 +29,7 @@ except BaseException as exc:
 result["stdout"] = buffer.getvalue()
 
 if result["loaded"]:
-    for name in sorted(n for n in dir(checks) if n.startswith("check_")):
+    for name in [n for n in vars(checks) if n.startswith("check_")]:  # in file order
         fn = getattr(checks, name)
         title = (fn.__doc__ or name).strip().splitlines()[0]
         entry: dict[str, Any] = {"name": name, "title": title, "passed": False, "message": ""}

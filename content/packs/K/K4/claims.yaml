@@ -1,0 +1,59 @@
+claims:
+- id: c-jellemzo
+  text: A characterization test documents the actual behaviour, not the wished one.
+  evidence:
+  - type: external-doc
+    source: Michael Feathers, Characterization Testing
+    url: https://michaelfeathers.silvrback.com/characterization-testing
+    excerpt: The purpose of characterization testing is to document your system’s actual behavior, not check for the behavior you wish your system had.
+    excerpt_sha256: 53c5de2572432b446c2c313bdb45423e8ba7896e1c5035e20766c97b1ddf2faa
+    checked: '2026-12-22'
+  - type: run
+    example: ex1
+- id: c-atalakitas
+  text: Refactoring changes the internal structure, not the external behaviour.
+  evidence:
+  - type: external-doc
+    source: Martin Fowler, refactoring.com
+    url: https://refactoring.com/
+    excerpt: Refactoring is a disciplined technique for restructuring an existing body of code, altering its internal structure without changing its external behavior.
+    excerpt_sha256: fdab942cf5496e127efc15150611bcd7396ed913c5aa140d03f96445f8447327
+    checked: '2026-12-22'
+  - type: run
+    example: ex2
+- id: c-kulon
+  text: Refactorings usually go into a change of their own.
+  evidence:
+  - type: external-doc
+    source: Google Engineering Practices, Small CLs
+    url: https://google.github.io/eng-practices/review/developer/small-cls.html
+    excerpt: It’s usually best to do refactorings in a separate CL from feature changes or bug fixes.
+    excerpt_sha256: 0e05bf4ca03023b53cb97c6c27965a8fb30a04e45d7503b6ea06a9d8cf9c0f16
+    checked: '2026-12-22'
+- id: c-tesztegyutt
+  text: A change of logic comes with new or updated tests.
+  evidence:
+  - type: external-doc
+    source: Google Engineering Practices, Small CLs
+    url: https://google.github.io/eng-practices/review/developer/small-cls.html
+    excerpt: A CL that adds or changes logic should be accompanied by new or updated tests for the new behavior.
+    excerpt_sha256: 1f5696d24f1cf13ab06a2000ba3ad1c966cb77aacacde59f184b49e22f493bc8
+    checked: '2026-12-22'
+- id: c-readme
+  text: A README tells what the project does, why it is useful and how to get started.
+  evidence:
+  - type: external-doc
+    source: GitHub Docs, About READMEs
+    url: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
+    excerpt: 'README files typically include information on: What the project does Why the project is useful How users can get started with the project'
+    excerpt_sha256: 3239e292be3314d6250c883a985cd832829e94f53a693f0f57441c0f1851844b
+    checked: '2026-12-22'
+- id: c-konnyu
+  text: Make the change easy, then make the easy change (Kent Beck).
+  evidence:
+  - type: external-doc
+    source: Martin Fowler, An example of preparatory refactoring
+    url: https://martinfowler.com/articles/preparatory-refactoring-example.html
+    excerpt: make the change easy, then make the easy change
+    excerpt_sha256: b89c41fb4f03edcd04371fab00e46cbc12252260b584624bfb24cf1ac611a434
+    checked: '2026-12-22'

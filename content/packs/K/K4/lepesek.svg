@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 196" width="780" height="196" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="780" height="196" fill="#FBFBF9"/>
+  <text x="16" y="104" text-anchor="start" fill="#5B6670" font-size="15" xml:space="preserve">viselkedés</text>
+  <text x="16" y="160" text-anchor="start" fill="#5B6670" font-size="15" xml:space="preserve">teszt</text>
+  <rect x="120" y="16" width="140" height="44" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="190" y="44" text-anchor="middle" fill="#1E242B" font-size="15" font-weight="700" xml:space="preserve">jellemző teszt</text>
+  <path d="M262 38H282" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <path d="M274 32l8 6l-8 6" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <text x="190" y="104" text-anchor="middle" fill="#5B6670" font-size="15" font-weight="700" xml:space="preserve">ugyanaz</text>
+  <text x="190" y="160" text-anchor="middle" fill="#0B5A73" font-size="15" font-weight="700" xml:space="preserve">létrejön</text>
+  <rect x="285" y="16" width="140" height="44" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="355" y="44" text-anchor="middle" fill="#1E242B" font-size="15" font-weight="700" xml:space="preserve">átalakítás</text>
+  <path d="M427 38H447" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <path d="M439 32l8 6l-8 6" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <text x="355" y="104" text-anchor="middle" fill="#5B6670" font-size="15" font-weight="700" xml:space="preserve">ugyanaz</text>
+  <text x="355" y="160" text-anchor="middle" fill="#5B6670" font-size="15" font-weight="700" xml:space="preserve">változatlan</text>
+  <rect x="450" y="16" width="140" height="44" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="520" y="44" text-anchor="middle" fill="#1E242B" font-size="15" font-weight="700" xml:space="preserve">új működés</text>
+  <path d="M592 38H612" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <path d="M604 32l8 6l-8 6" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <text x="520" y="104" text-anchor="middle" fill="#0B5A73" font-size="15" font-weight="700" xml:space="preserve">új</text>
+  <text x="520" y="160" text-anchor="middle" fill="#9A6B00" font-size="15" font-weight="700" xml:space="preserve">új eset</text>
+  <text x="520" y="180" text-anchor="middle" fill="#9A6B00" font-size="13" xml:space="preserve">előbb elbukik</text>
+  <rect x="615" y="16" width="140" height="44" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="685" y="44" text-anchor="middle" fill="#1E242B" font-size="15" font-weight="700" xml:space="preserve">javítás</text>
+  <text x="685" y="104" text-anchor="middle" fill="#0B5A73" font-size="15" font-weight="700" xml:space="preserve">javított</text>
+  <text x="685" y="160" text-anchor="middle" fill="#9A6B00" font-size="15" font-weight="700" xml:space="preserve">új eset</text>
+  <text x="685" y="180" text-anchor="middle" fill="#9A6B00" font-size="13" xml:space="preserve">előbb elbukik</text>
+  <path d="M16 76H764" fill="none" stroke="#5B6670" stroke-width="1"/>
+  <path d="M16 126H764" fill="none" stroke="#5B6670" stroke-width="1"/>
+</svg>

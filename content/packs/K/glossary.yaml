@@ -1,0 +1,25 @@
+terms:
+  jellemző teszt:
+    hu: jellemző teszt
+    en: "characterization test"
+    definition: "Teszt, amely a program mostani viselkedését rögzíti, hogy egy változtatás ne módosítsa észrevétlenül."
+  követelmény:
+    hu: követelmény
+    en: "requirement"
+    definition: "Megfogalmazott elvárás a program viselkedéséről, amelyről el lehet dönteni, teljesül-e."
+  átalakítás:
+    hu: átalakítás
+    en: "refactoring"
+    definition: "A kód szerkezetének változtatása úgy, hogy a külső viselkedése ugyanaz marad."
+  előkészítő átalakítás:
+    hu: előkészítő átalakítás
+    en: "preparatory refactoring"
+    definition: "Átalakítás, amely helyet készít egy következő változásnak, hogy az egyetlen helyen elférjen."
+  bizonyított javítás:
+    hu: bizonyított javítás
+    en: "proven fix"
+    definition: "Javítás a hozzá tartozó teszttel együtt; a teszt az előző programmal elbukik, a javítottal lefut."
+  átadás:
+    hu: átadás
+    en: "handover"
+    definition: "Az az állapot és lépés, amikor a programot más is el tudja indítani és ellenőrizni a leírás alapján."

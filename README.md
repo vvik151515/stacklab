@@ -101,8 +101,8 @@ nyomkövető táblázat mutatja papíron is követhető formában.
 
 ### Ellenőrzött feladatok
 
-Az első két fejezetben a magyarázatok között rövid próbák vannak: néhány
-sornyi kód kiegészítése vagy átírása, egy-két percre
+Az első két fejezetben és a 11.-től kezdve mindegyikben a magyarázatok
+között rövid próbák vannak: néhány sornyi kód kiegészítése vagy átírása, egy-két percre
 ([ADR 0022](docs/adr/0022-short-tries-between-explanations.md)). A fejezet
 végi feladatok vezetett, önálló és transzfer szinten épülnek egymásra. Az
 ellenőrzés más bemenetekkel is lefuttatja a megoldást, és minden elbukott
@@ -207,7 +207,7 @@ eszközt választ, és csak ezután nyílik meg a szerkesztő.
 
 Aki elakad, három fokozatban kérhet segítséget: egy kérdést, a részekre
 bontást, végül az eszközöket. Az eredmény külön mutatja, mi sikerült
-önállóan és mi segítséggel. Jelenleg hét ilyen feladat van, az első az 1–3.
+önállóan és mi segítséggel. Jelenleg nyolc ilyen feladat van, az első az 1–3.
 fejezet gyakorlása után nyílik meg
 ([ADR 0025](docs/adr/0025-problems-that-do-not-name-their-method.md)).
 
@@ -266,12 +266,12 @@ A profilok elkülönítik a tanulókat, de jelszó nem védi őket
 
 ### Tananyag
 
-A tanulási út első tizennyolc fejezete elkészült, és gépileg ellenőrzött: a
+A tanulási út első tizenkilenc fejezete elkészült, és gépileg ellenőrzött: a
 Python alapjai, az adatszerkezetek, az, hogyan tárol a gép számot és
 szöveget, egy megszámolt szópárokból álló, saját nyelvi modell, és a saját
 fejlesztői munkahely első része: szerkesztő és terminál, hivatalos leírások,
 műszaki angol, Git, saját tesztek,
-hibakeresés, AI által írt kód ellenőrzése.
+hibakeresés, AI által írt kód ellenőrzése, két régi program továbbfejlesztése.
 
 | # | Fejezet | Példák (lefuttatva) | Ellenőrzött feladatok |
 | --- | --- | --- | --- |
@@ -293,6 +293,7 @@ hibakeresés, AI által írt kód ellenőrzése.
 | 16 | Első saját tesztek: assert, határértékek, regresszió | 9 | 10 |
 | 17 | Hibakeresés I: előidézés, szűkítés, nyomkövetés | 8 | 10 |
 | 18 | AI által írt kód ellenőrzése I: egyetlen függvény | 7 | 9 |
+| 19 | Projektszakasz: két régi program saját repóban | 11 | 8 |
 
 A feladatok száma a rövid próbákat, a vizsgafeladatot és a fejezetzáró
 programokat is tartalmazza.
@@ -319,8 +320,8 @@ A fejezetenkénti készültséget a generált
 
 ## Fejlesztés alatt (v0.4)
 
-- **A tanulási út folytatása:** a fejlesztői munkahely záró projektje: két
-  régi program saját repóban (19. fejezet).
+- **A tanulási út folytatása:** az ötödik szakasz: fájlok, kivételek, dátumok,
+  naplófeldolgozás, idegen kód olvasása (20–29. fejezet).
 - **Offline forráspolc:** a Python-dokumentáció után a többi szabad licencű
   forrás, elsőként az RFC-k helyi példánya.
 - **Olvasó:** diák, tartalomtérkép, akadálymentesség.

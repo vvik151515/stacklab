@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" width="780" height="300" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<rect width="780" height="300" fill="#FBFBF9"/>
+<text x="20" y="30" font-weight="700" fill="#1E242B">nev = "web01.lan"</text>
+<text x="20" y="72" fill="#5B6670" font-size="12.5">index</text>
+<text x="20" y="178" fill="#5B6670" font-size="12.5">hátulról</text>
+<rect x="90" y="90" width="60" height="56" rx="4" fill="#E9ECF8" stroke="#1E242B"/>
+<text x="120.0" y="126" text-anchor="middle" font-family="Consolas, monospace" font-size="22" fill="#1E242B">w</text>
+<text x="120.0" y="76" text-anchor="middle" font-family="Consolas, monospace" fill="#2B44A8">0</text>
+<text x="120.0" y="174" text-anchor="middle" font-family="Consolas, monospace" fill="#8A949C">-9</text>
+<rect x="154" y="90" width="60" height="56" rx="4" fill="#E9ECF8" stroke="#1E242B"/>
+<text x="184.0" y="126" text-anchor="middle" font-family="Consolas, monospace" font-size="22" fill="#1E242B">e</text>
+<text x="184.0" y="76" text-anchor="middle" font-family="Consolas, monospace" fill="#2B44A8">1</text>
+<text x="184.0" y="174" text-anchor="middle" font-family="Consolas, monospace" fill="#8A949C">-8</text>
+<rect x="218" y="90" width="60" height="56" rx="4" fill="#E9ECF8" stroke="#1E242B"/>
+<text x="248.0" y="126" text-anchor="middle" font-family="Consolas, monospace" font-size="22" fill="#1E242B">b</text>
+<text x="248.0" y="76" text-anchor="middle" font-family="Consolas, monospace" fill="#2B44A8">2</text>
+<text x="248.0" y="174" text-anchor="middle" font-family="Consolas, monospace" fill="#8A949C">-7</text>
+<rect x="282" y="90" width="60" height="56" rx="4" fill="#E9ECF8" stroke="#1E242B"/>
+<text x="312.0" y="126" text-anchor="middle" font-family="Consolas, monospace" font-size="22" fill="#1E242B">0</text>
+<text x="312.0" y="76" text-anchor="middle" font-family="Consolas, monospace" fill="#2B44A8">3</text>
+<text x="312.0" y="174" text-anchor="middle" font-family="Consolas, monospace" fill="#8A949C">-6</text>
+<rect x="346" y="90" width="60" height="56" rx="4" fill="#E9ECF8" stroke="#1E242B"/>
+<text x="376.0" y="126" text-anchor="middle" font-family="Consolas, monospace" font-size="22" fill="#1E242B">1</text>
+<text x="376.0" y="76" text-anchor="middle" font-family="Consolas, monospace" fill="#2B44A8">4</text>
+<text x="376.0" y="174" text-anchor="middle" font-family="Consolas, monospace" fill="#8A949C">-5</text>
+<rect x="410" y="90" width="60" height="56" rx="4" fill="#FFFFFF" stroke="#1E242B"/>
+<text x="440.0" y="126" text-anchor="middle" font-family="Consolas, monospace" font-size="22" fill="#1E242B">.</text>
+<text x="440.0" y="76" text-anchor="middle" font-family="Consolas, monospace" fill="#2B44A8">5</text>
+<text x="440.0" y="174" text-anchor="middle" font-family="Consolas, monospace" fill="#8A949C">-4</text>
+<rect x="474" y="90" width="60" height="56" rx="4" fill="#FFF4E5" stroke="#1E242B"/>
+<text x="504.0" y="126" text-anchor="middle" font-family="Consolas, monospace" font-size="22" fill="#1E242B">l</text>
+<text x="504.0" y="76" text-anchor="middle" font-family="Consolas, monospace" fill="#2B44A8">6</text>
+<text x="504.0" y="174" text-anchor="middle" font-family="Consolas, monospace" fill="#8A949C">-3</text>
+<rect x="538" y="90" width="60" height="56" rx="4" fill="#FFF4E5" stroke="#1E242B"/>
+<text x="568.0" y="126" text-anchor="middle" font-family="Consolas, monospace" font-size="22" fill="#1E242B">a</text>
+<text x="568.0" y="76" text-anchor="middle" font-family="Consolas, monospace" fill="#2B44A8">7</text>
+<text x="568.0" y="174" text-anchor="middle" font-family="Consolas, monospace" fill="#8A949C">-2</text>
+<rect x="602" y="90" width="60" height="56" rx="4" fill="#FFF4E5" stroke="#1E242B"/>
+<text x="632.0" y="126" text-anchor="middle" font-family="Consolas, monospace" font-size="22" fill="#1E242B">n</text>
+<text x="632.0" y="76" text-anchor="middle" font-family="Consolas, monospace" fill="#2B44A8">8</text>
+<text x="632.0" y="174" text-anchor="middle" font-family="Consolas, monospace" fill="#8A949C">-1</text>
+<path d="M90 196 v10 H406 v-10" fill="none" stroke="#2B44A8" stroke-width="2"/><text x="248.0" y="228" text-anchor="middle" font-family="Consolas, monospace" fill="#2B44A8">nev[0:5] vagy nev[:5] → "web01"</text>
+<path d="M474 196 v10 H662 v-10" fill="none" stroke="#A15C00" stroke-width="2"/><text x="568.0" y="228" text-anchor="middle" font-family="Consolas, monospace" fill="#A15C00">nev[6:] vagy nev[-3:] → "lan"</text>
+<text x="20" y="284" fill="#5B6670" font-size="12.5">A szelet a kezdő indexet tartalmazza, a záró indexet nem: a [0:5] a 0., 1., 2., 3. és 4. karakter. A len(nev) értéke 9.</text>
+</svg>

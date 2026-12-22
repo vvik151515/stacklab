@@ -134,3 +134,16 @@ def test_cli_qa_run(pack: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.
     assert "examples: 3/3 passed" in out
     assert out.strip().endswith("qa P1: OK")
     assert not (pack / "P1" / "qa").exists()
+
+
+def test_offline_excerpt_is_checked_against_installed_docs() -> None:
+    ok = "Division of integers yields a float, while floor division of integers results in an integer;"
+    assert runner.offline_excerpt_problem("pydoc:binary", ok) is None
+    assert runner.offline_excerpt_problem("pydoc:binary", "Division   of integers\n yields a float") is None
+    assert "does not occur" in str(runner.offline_excerpt_problem("pydoc:binary", "Division of integers yields an int"))
+    assert "no topic" in str(runner.offline_excerpt_problem("pydoc:nope", ok))
+    assert "unknown offline source" in str(runner.offline_excerpt_problem("web:x", ok))
+    assert (
+        runner.offline_excerpt_problem("builtin:round", "The return value is an integer if ndigits is omitted") is None
+    )
+    assert "no built-in" in str(runner.offline_excerpt_problem("builtin:nope", ok))

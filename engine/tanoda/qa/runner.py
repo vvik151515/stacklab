@@ -161,6 +161,36 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
     return problems
 
 
+def offline_excerpt_problem(offline: str, excerpt: str) -> str | None:
+    """Check an excerpt against documentation installed with Python itself.
+
+    ``pydoc:<topic>`` names a topic of the Language Reference as shipped in
+    ``pydoc_data`` (what ``help("<topic>")`` shows); ``builtin:<name>`` is the
+    docstring of a built-in (what ``help(<name>)`` shows). The check needs no network
+    and no judgement: the excerpt must occur in that text, whitespace aside.
+    """
+    kind, _, name = offline.partition(":")
+    if kind == "pydoc":
+        import pydoc_data.topics
+
+        text = pydoc_data.topics.topics.get(name)
+        if text is None:
+            return f"pydoc has no topic {name!r}"
+        where = f"pydoc topic {name!r}"
+    elif kind == "builtin":
+        import builtins
+
+        text = getattr(getattr(builtins, name, None), "__doc__", None)
+        if not text:
+            return f"no built-in {name!r} with a docstring"
+        where = f"the docstring of {name}()"
+    else:
+        return f"unknown offline source {offline!r} (supported: pydoc:<topic>, builtin:<name>)"
+    if " ".join(excerpt.split()) not in " ".join(text.split()):
+        return f"the excerpt does not occur in {where} of Python {platform.python_version()}"
+    return None
+
+
 def check_evidence(
     claims: dict[str, Any],
     runs: list[ExampleRun],
@@ -217,6 +247,12 @@ def check_evidence(
                     problems.append("hand evidence needs by= and checked=")
             elif kind == "external-doc":
                 excerpt = str(ev.get("excerpt") or "")
+                offline = str(ev.get("offline") or "")
+                if offline:
+                    problem = offline_excerpt_problem(offline, excerpt)
+                    if problem:
+                        problems.append(f"external-doc: {problem}")
+                        continue
                 if excerpt and hashlib.sha256(excerpt.encode("utf-8")).hexdigest() == ev.get("excerpt_sha256"):
                     confirmed += 1  # the standard check reports the details otherwise
         if not confirmed:

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 330" width="780" height="330" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="780" height="330" fill="#FBFBF9"/>
+  <text x="20" y="30" font-weight="700" fill="#1E242B">Erősebb kötés: előbb számolódik</text>
+  <g font-size="14">
+    <rect x="20" y="48" width="380" height="36" fill="#2B44A8"/><text x="34" y="71" fill="#FFFFFF" font-family="Consolas, monospace">( )</text><text x="130" y="71" fill="#FFFFFF">zárójel: mindig előre</text>
+    <rect x="20" y="88" width="380" height="36" fill="#4A60B8"/><text x="34" y="111" fill="#FFFFFF" font-family="Consolas, monospace">**</text><text x="130" y="111" fill="#FFFFFF">hatványozás (jobbról balra)</text>
+    <rect x="20" y="128" width="380" height="36" fill="#6C7FC7"/><text x="34" y="151" fill="#FFFFFF" font-family="Consolas, monospace">-x</text><text x="130" y="151" fill="#FFFFFF">előjel</text>
+    <rect x="20" y="168" width="380" height="36" fill="#97A5D8"/><text x="34" y="191" fill="#1E242B" font-family="Consolas, monospace">* / // %</text><text x="130" y="191" fill="#1E242B">szorzás, osztások, maradék</text>
+    <rect x="20" y="208" width="380" height="36" fill="#C4CDEA"/><text x="34" y="231" fill="#1E242B" font-family="Consolas, monospace">+ -</text><text x="130" y="231" fill="#1E242B">összeadás, kivonás</text>
+    <rect x="20" y="248" width="380" height="36" fill="#F3F4F5" stroke="#B0B7BD" stroke-dasharray="4 3"/><text x="34" y="271" fill="#5B6670" font-family="Consolas, monospace">=</text><text x="130" y="271" fill="#5B6670">értékadás: a legvégén (utasítás)</text>
+  </g>
+  <text x="20" y="312" fill="#5B6670" font-size="12.5">Egy szinten belül balról jobbra haladunk, kivéve a ** jelet.</text>
+  <text x="440" y="30" font-weight="700" fill="#1E242B">Példa: x = 2 + 3 * 4 ** 2</text>
+  <g font-family="Consolas, monospace" font-size="15" fill="#1E242B">
+    <text x="440" y="80">2 + 3 * <tspan fill="#2B44A8" font-weight="700">4 ** 2</tspan></text>
+    <text x="440" y="130">2 + <tspan fill="#2B44A8" font-weight="700">3 * 16</tspan></text>
+    <text x="440" y="180"><tspan fill="#2B44A8" font-weight="700">2 + 48</tspan></text>
+    <text x="440" y="230">x = <tspan fill="#2B44A8" font-weight="700">50</tspan></text>
+  </g>
+  <g font-size="12.5" fill="#5B6670">
+    <text x="600" y="80">1. hatványozás</text><text x="600" y="130">2. szorzás</text><text x="600" y="180">3. összeadás</text><text x="600" y="230">4. értékadás</text>
+  </g>
+</svg>

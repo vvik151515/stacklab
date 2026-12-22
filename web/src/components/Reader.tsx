@@ -197,7 +197,7 @@ function PathPanel({ chapter }: { chapter: Chapter }) {
       {introduces.length > 0 && (
         <div>
           <h2>Új ebben a fejezetben</h2>
-          <ul className="construct-list">{introduces.map((c) => <li key={c.id}><code>{c.label}</code></li>)}</ul>
+          <ul className="construct-list">{introduces.map((c) => <li key={c.id}>{c.id.includes(":") ? <code>{c.label}</code> : <span>{c.label}</span>}</li>)}</ul>
         </div>
       )}
       {thread && (

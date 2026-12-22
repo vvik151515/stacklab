@@ -1,0 +1,164 @@
+claims:
+- id: c-print-sep
+  text: print separates its values with a space by default and ends with a newline.
+  evidence:
+  - type: external-doc
+    source: Python 3.12, built-in print() (help(print))
+    url: https://docs.python.org/3.12/library/functions.html#print
+    excerpt: string inserted between values, default a space.
+    excerpt_sha256: b4b2bac0bd11598402a5f3bab300af02b17f7a4d88142613941470c66900e4eb
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: builtin:print
+  - type: external-doc
+    source: Python 3.12, built-in print() (help(print))
+    url: https://docs.python.org/3.12/library/functions.html#print
+    excerpt: string appended after the last value, default a newline.
+    excerpt_sha256: e3a48e4dcd0ae3d85a7264a4e34d1b7970b560257a119f349c04ab6f455de17f
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: builtin:print
+  - type: run
+    example: ex4
+- id: c-int-unlimited
+  text: Integers have no length limit apart from available memory.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 2.4.5 Integer literals
+    url: https://docs.python.org/3.12/reference/lexical_analysis.html#integer-literals
+    excerpt: There is no limit for the length of integer literals apart from what can be stored in available memory.
+    excerpt_sha256: ef8583a8dd012d8e3e120f116ef7eec7d8d6ec320b6a9b80adb9a56369cdfaa2
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:integers
+  - type: run
+    example: ex3
+- id: c-float-double
+  text: float is a machine double precision floating-point number; 0.1 + 0.2 gives 0.30000000000000004.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 3.2 The standard type hierarchy
+    url: https://docs.python.org/3.12/reference/datamodel.html#numbers-real-float
+    excerpt: These represent machine-level double precision floating-point numbers.
+    excerpt_sha256: 06b22647d51476ce9c34d5fa65503b5ce9b4af97a83865cef194c84615332595
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:types
+  - type: run
+    example: ex2
+- id: c-power-unary
+  text: 'Power binds more tightly than a unary minus on its left: -1**2 is -1.'
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 6.5 The power operator
+    url: https://docs.python.org/3.12/reference/expressions.html#the-power-operator
+    excerpt: 'Thus, in an unparenthesized sequence of power and unary operators, the operators are evaluated from right to left (this does not constrain the evaluation order for the operands): "-1**2" results
+      in "-1".'
+    excerpt_sha256: 32316896d76b1b3937afb013372b5d2f90126b7dc49eef6b3513851af29168cc
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:power
+  - type: run
+    example: ex3
+- id: c-division
+  text: Dividing two integers with / gives a float; // gives an integer.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 6.7 Binary arithmetic operations
+    url: https://docs.python.org/3.12/reference/expressions.html#binary-arithmetic-operations
+    excerpt: Division of integers yields a float, while floor division of integers results in an integer;
+    excerpt_sha256: 4a2eeef6a124e3bbedac7324d04b6184fba722de7ea1f821ca5bb02f9b9e0842
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:binary
+  - type: run
+    example: ex3
+- id: c-floordiv-identity
+  text: Floor division and modulo satisfy x == (x//y)*y + (x%y).
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 6.7 Binary arithmetic operations
+    url: https://docs.python.org/3.12/reference/expressions.html#binary-arithmetic-operations
+    excerpt: 'The floor division and modulo operators are connected by the following identity: "x == (x//y)*y + (x%y)".'
+    excerpt_sha256: 6b011b5ae09d99f27165c9211b27f51149219fb36135e42fbdeb2f57f6571a98
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:binary
+  - type: run
+    example: ex6
+- id: c-assign
+  text: Assignment binds a name to a value; a new assignment rebinds the name.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 7.2 Assignment statements
+    url: https://docs.python.org/3.12/reference/simple_stmts.html#assignment-statements
+    excerpt: Assignment statements are used to (re)bind names to values
+    excerpt_sha256: e9668d5a233a7ef9d198c8cdfe2b980b621e512bd71eba219ac644958072dbfa
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:assignment
+  - type: run
+    example: ex5
+- id: c-identifiers
+  text: Variable names are case-sensitive.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 2.3 Identifiers and keywords
+    url: https://docs.python.org/3.12/reference/lexical_analysis.html#identifiers
+    excerpt: Identifiers are unlimited in length. Case is significant.
+    excerpt_sha256: 264e647af129fa71b0a295b507765f6d12224688a4d6b9d79029f873af5b6c51
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:identifiers
+  - type: run
+    example: ex8
+- id: c-augassign
+  text: Augmented assignment (e.g. +=) combines a binary operation and an assignment in one statement.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 7.2.1 Augmented assignment statements
+    url: https://docs.python.org/3.12/reference/simple_stmts.html#augmented-assignment-statements
+    excerpt: Augmented assignment is the combination, in a single statement, of a binary operation and an assignment statement
+    excerpt_sha256: 3cf2e9863287b627ee408440fafefdd1548010982c0bd618a39a77aa4a0224e8
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:augassign
+  - type: run
+    example: ex5
+- id: c-df-units
+  text: GNU df -h uses powers of 1024; --si uses powers of 1000.
+  evidence:
+  - type: external-doc
+    source: GNU Coreutils manual, df invocation (-h, --human-readable)
+    url: https://www.gnu.org/software/coreutils/manual/html_node/df-invocation.html
+    excerpt: Powers of 1024 are used, not 1000
+    excerpt_sha256: 8584aab5dab17fc6cdfd74d8f6fa78c4c4cc24395a68029a84fafd301a634f80
+    checked: '2026-12-22'
+    version: coreutils 9.12
+  - type: external-doc
+    source: GNU Coreutils manual, df invocation (--si)
+    url: https://www.gnu.org/software/coreutils/manual/html_node/df-invocation.html
+    excerpt: Powers of 1000 are used, not 1024
+    excerpt_sha256: f3e49c924b0a917318091458c621bd1c78df0d15053379774d34a39aa4939c37
+    checked: '2026-12-22'
+    version: coreutils 9.12
+  - type: run
+    example: ex7
+- id: c-round-int
+  text: round() without ndigits returns an integer.
+  evidence:
+  - type: external-doc
+    source: Python 3.12, built-in round() (help(round))
+    url: https://docs.python.org/3.12/library/functions.html#round
+    excerpt: The return value is an integer if ndigits is omitted or None.
+    excerpt_sha256: 314df5d01d65be0caf447eb1854ab8a8686b039b9077a8cdee7f6955874339eb
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: builtin:round
+  - type: run
+    example: ex7
+- id: c-round-even
+  text: 'round() takes an exact half to the even neighbour: round(2.5) is 2, round(3.5) is 4.'
+  evidence:
+  - type: run
+    example: ex7

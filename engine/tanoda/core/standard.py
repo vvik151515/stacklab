@@ -414,7 +414,9 @@ def _projects(rep: StandardReport, nodes: list[Node], chapter: registry.Chapter,
         rep.need("projects", "no :::project")
     for p in projects:
         builds = p.attrs["params"].get("builds_on", "").split()
-        if not builds:
+        found = reg.thread_of(chapter.id)
+        starts_thread = found is not None and found[1] is None and p.attrs["params"].get("thread") == found[0].id
+        if not builds and not starts_thread:
             rep.need("projects", f"project {p.attrs['params'].get('id')}: builds_on is required")
         for b in builds:
             other = known.get(b)

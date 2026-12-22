@@ -22,7 +22,7 @@ that every element is present and complete.
 | 3 | Textbook-level theory | headings and prose; claims marked `:::claim` | at least 3 sections (`##`); at least one claim | `theory` |
 | 4 | Terms in Hungarian and English | front matter `terms`; glossary entry with `hu`, `en`, `definition` | every listed term is in the glossary, complete, and used as `[[term]]` | `glossary` |
 | 5 | Figures | `:::figure id src alt` (static), `:::viz` (interactive) | at least one figure; file exists; `alt` text present | `figures` |
-| 6 | Graded, runnable examples | ` ```python id=… level=… ` | at least 3 runnable examples, at least 2 levels, levels never decrease | `code_examples` |
+| 6 | Graded, runnable examples | ` ```python id=… level=… ` or ` ```terminal … ` | at least 3 runnable examples, at least 2 levels, levels never decrease | `code_examples` |
 | 7 | Line-by-line explanation | `:::explain for=<example id>` with items `L3:` or `L3-5:` | every non-blank, non-comment line of every runnable example is covered | `line_explanations` |
 | 8 | Programming and debugging exercises | `:::exercise id kind=program\|debug\|predict\|parsons\|design` | at least one `program` and one `debug`; each has a hint and a solution | `exercises` |
 | 9 | Real sysadmin and enterprise examples | `:::practice id kind=sysadmin\|enterprise` | at least one | `practice_examples` |

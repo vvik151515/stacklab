@@ -1,0 +1,35 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    {
+      "claim": "c-relativ",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_path_syntax?view=powershell-5.1",
+      "excerpt_sha256": "66dfbead69d4b762c4ca67d2a15ddc563c6d2b824eb91e2a23ffaf8fc3269cdb",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-script",
+      "url": "https://docs.python.org/3.12/tutorial/interpreter.html",
+      "excerpt_sha256": "43d6e7b4a4a0c78667dd5e89420f8d082dbaef3968b31b7b3642fff63b3514b5",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-utf8",
+      "url": "https://docs.python.org/3.12/tutorial/interpreter.html#source-code-encoding",
+      "excerpt_sha256": "16a5689fae9057aae4aeadb2c5bca1c8a5758dd967e037d9bed6aaf9240b4e89",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-path",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_environment_variables?view=powershell-5.1",
+      "excerpt_sha256": "575afc01465631554b26fc8b958644580f0053c3d57d7b8e972d975b93a0be79",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-pontper",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_command_precedence?view=powershell-5.1",
+      "excerpt_sha256": "300c21c3ac885f19d544e93f53fe9f42e51797d47c28d78d814333106a4b4c3a",
+      "outcome": "in-section"
+    }
+  ]
+}

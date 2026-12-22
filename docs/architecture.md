@@ -131,6 +131,10 @@ learner's browser:
   Each `check_*` function gives a title and, when it fails, an explanation.
   QA requires that the reference solution passes and every known-wrong
   solution fails at least one check.
+- `folder`: checks an exercise done in the learner's own folder, on a copy,
+  with a Git configuration of its own ([ADR 0029](adr/0029-work-in-the-learners-own-folder.md)).
+- `terminal`: types the commands of a `terminal` block into Windows
+  PowerShell and compares the output. Only QA uses it.
 - `errors`: Hungarian explanations of common exceptions.
 
 **Visualisations** (`engine/stacklab/viz/`). The generators run on the server

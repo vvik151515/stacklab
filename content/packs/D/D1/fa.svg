@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 355" width="700" height="355" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="700" height="355" fill="#FBFBF9"/>
+  <text x="20" y="30" text-anchor="start" fill="#5B6670" font-size="14" xml:space="preserve">A terminál a regi mappában áll</text>
+  <rect x="60" y="60" width="130" height="38" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="125.0" y="85" text-anchor="middle" fill="#1E242B" font-size="15" font-family="Consolas, monospace" xml:space="preserve">tanulas</text>
+  <rect x="220" y="130" width="130" height="38" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="285.0" y="155" text-anchor="middle" fill="#1E242B" font-size="15" font-family="Consolas, monospace" xml:space="preserve">tura</text>
+  <rect x="220" y="270" width="130" height="38" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="285.0" y="295" text-anchor="middle" fill="#1E242B" font-size="15" font-family="Consolas, monospace" xml:space="preserve">zene</text>
+  <rect x="400" y="130" width="130" height="38" rx="6" fill="#9A6B00" fill-opacity="0.1" stroke="#9A6B00" stroke-width="1.4"/>
+  <text x="465.0" y="155" text-anchor="middle" fill="#1E242B" font-size="15" font-weight="700" font-family="Consolas, monospace" xml:space="preserve">regi</text>
+  <rect x="400" y="200" width="130" height="38" rx="6" fill="#5B6670" fill-opacity="0.1" stroke="#5B6670" stroke-width="1.4"/>
+  <text x="465.0" y="225" text-anchor="middle" fill="#1E242B" font-size="15" font-family="Consolas, monospace" xml:space="preserve">pakolas.py</text>
+  <path d="M125 98V289H220" fill="none" stroke="#5B6670" stroke-width="1.5"/>
+  <path d="M125 149H220" fill="none" stroke="#5B6670" stroke-width="1.5"/>
+  <path d="M350 149H400" fill="none" stroke="#5B6670" stroke-width="1.5"/>
+  <path d="M375 149V219H400" fill="none" stroke="#5B6670" stroke-width="1.5"/>
+  <text x="545" y="155" text-anchor="start" fill="#9A6B00" font-size="14" font-weight="700" xml:space="preserve">itt vagy</text>
+  <path d="M440 130C420 95 340 95 310 126" fill="none" stroke="#9A6B00" stroke-width="2"/>
+  <path d="M310 115v12h12" fill="none" stroke="#9A6B00" stroke-width="2"/>
+  <text x="376" y="92" text-anchor="middle" fill="#9A6B00" font-size="17" font-weight="700" font-family="Consolas, monospace" xml:space="preserve">..</text>
+  <path d="M500 130C560 40 260 20 196 66" fill="none" stroke="#0B5A73" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M206 54l-12 14l17 2" fill="none" stroke="#0B5A73" stroke-width="2"/>
+  <text x="470" y="50" text-anchor="start" fill="#0B5A73" font-size="17" font-weight="700" font-family="Consolas, monospace" xml:space="preserve">..\..</text>
+  <path d="M60 90C20 130 20 330 214 296" fill="none" stroke="#0B5A73" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M203 290l13 6l-9 10" fill="none" stroke="#0B5A73" stroke-width="2"/>
+  <text x="60" y="335" text-anchor="start" fill="#0B5A73" font-size="14" xml:space="preserve">aztán zene: az út végül ..\..\zene</text>
+</svg>

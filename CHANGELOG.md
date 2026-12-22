@@ -9,6 +9,8 @@ The learning path in smaller steps (ADR 0028). The first ten chapters keep
 their numbers; only their references to later chapters changed.
 
 ### Added
+- Chapter 12 (D1), the learner's own editor, terminal and project folder: 14 examples, half of them terminal sessions, and four new situations.
+- Exercises in the learner's own folder: the app checks a copy of it, and can make the faulty starting folder of a debugging task. QA replays every terminal session shown in a chapter (ADR 0029).
 - Chapter 11 (M1), the first language model: tokens, counted word pairs, weighted draw, why a fluent sentence can be false, and a measurement on held-out text. 14 examples, five new situations, a challenge, the first version of the learner's own model, and an independent program that breaks a cipher.
 - 186 chapters in 19 stages. Every stage says what the learner can plan, build, check and operate alone at its end, and closes with a project.
 - New kinds of chapters: developer practice, stage projects, operations practice, reading unfamiliar code, the MiniAgent, and five trials without help.

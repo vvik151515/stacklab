@@ -1,0 +1,49 @@
+terms:
+  terminál:
+    hu: terminál
+    en: "terminal"
+    definition: "Ablak, amelyben szöveges parancsokat adsz a gépnek, és szövegben kapod a választ."
+  parancs:
+    hu: parancs
+    en: "command"
+    definition: "Egy begépelt sor: az első szó egy program neve, a többi a neki szóló adat."
+  parancssor:
+    hu: parancssor
+    en: "command line"
+    definition: "A terminálnak az a sora, ahová a parancsot gépeled. Tágabban: a szöveges vezérlés egésze."
+  mappa:
+    hu: mappa
+    en: "folder, directory"
+    definition: "Fájlok és további mappák tárolóhelye. Angol szövegben gyakran directory a neve."
+  aktuális mappa:
+    hu: aktuális mappa
+    en: "current directory"
+    definition: "Az a mappa, amelyben egy futó program éppen „áll”. A relatív útvonalak innen indulnak."
+  útvonal:
+    hu: útvonal
+    en: "path"
+    definition: "Szöveg, amely megadja, hol van egy fájl vagy mappa."
+  teljes útvonal:
+    hu: teljes útvonal
+    en: "absolute path"
+    definition: "A meghajtótól induló útvonal. Bárhonnan nézve ugyanazt a helyet jelenti."
+  relatív útvonal:
+    hu: relatív útvonal
+    en: "relative path"
+    definition: "Az aktuális mappából induló útvonal. A . helyben marad, a .. eggyel kijjebb lép."
+  keresési útvonal:
+    hu: keresési útvonal
+    en: "search path, PATH"
+    definition: "Mappák listája, amelyen a rendszer végigmegy, ha egy parancsot csak a nevével adsz meg. Az első találat indul el."
+  szerkesztő:
+    hu: szerkesztő
+    en: "editor"
+    definition: "Program, amellyel a forráskódot írod, például a Visual Studio Code. Nem azonos a Pythonnal, amely futtatja."
+  kiterjesztés:
+    hu: kiterjesztés
+    en: "file extension"
+    definition: "A fájlnév utolsó pont utáni része, például .py vagy .txt. A Fájlkezelő alapból elrejti az ismerteket."
+  projektmappa:
+    hu: projektmappa
+    en: "project folder"
+    definition: "Egy projekt minden fájlját tartalmazó mappa: program, leírás, tesztek, adatok."

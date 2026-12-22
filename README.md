@@ -300,7 +300,7 @@ A fejezetenkénti készültséget a generált
   fejezet), majd fájlok, hibakezelés, JSON és CSV (12–14.).
 - **Offline forráspolc:** a Python-dokumentáció után a többi szabad licencű
   forrás, elsőként az RFC-k helyi példánya.
-- **Olvasó:** PDF-export, fókusz mód.
+- **Olvasó:** diák, tartalomtérkép, akadálymentesség.
 
 ## Tervezett
 

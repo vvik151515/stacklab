@@ -9,7 +9,7 @@ designed, with its milestone in the [roadmap](roadmap.md).
 <TANULAS_ROOT>/
 ├── python_training/        repository: engine, public packs, docs, tests
 ├── private/                private content packs, dev notes (not in git)
-├── userdata/               learner data: progress DB, notes, saved code (not in git)
+├── userdata/               learner data: one folder per profile (not in git)
 └── config.local.toml       paths to the two folders above (not in git)
 ```
 
@@ -23,7 +23,7 @@ designed, with its milestone in the [roadmap](roadmap.md).
 | Content parser, validator, chapter loader ([format](content-format.md)) | `engine/stacklab/core/` | built |
 | no-stub gate | `engine/stacklab/quality/no_stub.py` | built |
 | Local server and REST API (FastAPI, `127.0.0.1` only) | `engine/stacklab/server/` | built |
-| Learner database (SQLite, plain SQL) and backups | `engine/stacklab/store.py`, `engine/stacklab/backup.py` | built; full-text search planned |
+| Learner profiles, database (SQLite, plain SQL) and backups | `engine/stacklab/profiles.py`, `store.py`, `backup.py` | built; full-text search planned |
 | Verification pipeline (QA runs, claims, evidence, review sheets) | `engine/stacklab/qa/`, `engine/stacklab/review.py` | built |
 | Exporters | `engine/stacklab/export/` | Word built; PDF and slides planned (v0.4) |
 | Code runner, tracer, exercise checks | `engine/stacklab/lab/` | built |
@@ -124,8 +124,10 @@ learner's browser:
 and return data, and the web reader draws it. Each result states whether it
 is a real run, recorded data or a simulation.
 
-**Learner data** (`engine/stacklab/store.py`) is a SQLite file in the
-user-data folder, outside the repository. It holds the event log (answers,
+**Learner data** (`engine/stacklab/profiles.py`, `store.py`) is a folder per
+learner in the user-data folder, outside the repository
+([ADR 0016](adr/0016-learner-profiles.md)). Every request names its learner
+in the `X-StackLab-Profile` header. The learner's SQLite database holds the event log (answers,
 checks, hints, "I don't understand" flags), saved code and reading
 positions, written in plain SQL.
 

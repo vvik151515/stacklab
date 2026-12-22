@@ -54,27 +54,48 @@ A `lab diff <név>` mindent mutat, ami a kiindulás óta változott, az új
 fájlokat is. A stabil példány sosem lép vissza régebbi kiadásra, és nem
 szerkeszthető: ha helyi változás van benne, a frissítés megáll.
 
-## Tanulói adatok mentése
+## Tanulói profilok és mentések
 
-A haladás, a mentett kód és a saját értékelések a repón kívül, a tanulói
-adatbázisban vannak. Az alkalmazás indításkor naponta egyszer magától ment;
-az áttekintő oldal „Adataid” részében kézzel is lehet menteni és
-visszaállítani. Parancssorból (a kimenet egy próbaadatbázisból való):
+A haladás, a mentett kód és a saját értékelések a repón kívül vannak,
+tanulónként külön mappában. Mindez az alkalmazás profiloldalán is
+elérhető. Parancssorból (a kimenet próbaprofilokból való):
+
+```console
+> uv run stacklab profile list
+566e5f40d15e  Anna                     1 chapter(s), last used 2026-12-22T14:51:00Z
+profile: 1 profile(s) in <userdata>\profiles
+
+> uv run stacklab profile export anna.stacklab
+profile: wrote anna.stacklab (1316 B)
+
+> uv run stacklab profile import anna.stacklab
+profile: imported as Anna (2) (4172b5366b10) {'events': 1, 'code': 1, 'position': 0, 'feedback': 0}
+```
+
+Az `import` mindig új profilt készít, meglévőt nem ír felül. Mentésfájlt
+(`.sqlite`) is elfogad.
+
+Az alkalmazás naponta egyszer, a profil megnyitásakor magától ment. Ha több
+profil van, a `backup` parancsnak meg kell adni, melyikről van szó:
 
 ```console
 > uv run stacklab backup create
-backup: wrote <userdata>\backups\stacklab-2026-12-22T02-01-37Z-manual.sqlite ({'events': 1, 'code': 1, 'feedback': 1})
+backup: there are several profiles; name one with --profile (see `stacklab profile list`)
 
-> uv run stacklab backup list
-stacklab-2026-12-22T02-01-37Z-manual.sqlite      36864 B  {'events': 1, 'code': 1, 'feedback': 1}
-backup: 1 backup(s) in <userdata>\backups
+> uv run stacklab backup create --profile Anna
+backup: wrote <userdata>\profiles\566e5f40d15e\backups\stacklab-2026-12-22T14-51-01Z-manual.sqlite ({'events': 1, 'code': 1, 'feedback': 0})
 
-> uv run stacklab backup restore stacklab-2026-12-22T02-01-37Z-manual.sqlite
+> uv run stacklab backup list --profile Anna
+stacklab-2026-12-22T14-51-01Z-manual.sqlite      36864 B  {'events': 1, 'code': 1, 'feedback': 0}
+backup: 1 backup(s) in <userdata>\profiles\566e5f40d15e\backups
+
+> uv run stacklab backup restore stacklab-2026-12-22T14-51-01Z-manual.sqlite --profile Anna
 ```
 
-Visszaállítás előtt a mostani állapotról is mentés készül
-(`...-before-restore.sqlite`), így a visszaállítás is visszavonható. A
-legutóbbi 20 mentés marad meg; a visszaállítás előtti mentések mind.
+Visszaállítás és újrakezdés előtt a mostani állapotról is mentés készül
+(`...-before-restore.sqlite`, `...-before-reset.sqlite`), így mindkettő
+visszavonható. A legutóbbi 20 mentés marad meg; a visszaállítás előtti
+mentések mind.
 
 ## Tananyag-nyilvántartás
 

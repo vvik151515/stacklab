@@ -242,7 +242,8 @@ def test_items(measured: list[Item]) -> list[Item]:
 def tests(events: list[dict[str, Any]], measured: list[Item]) -> dict[str, Any]:
     order = [i.id for i in test_items(measured)]  # reading order
     pool = set(order)
-    out: dict[str, Any] = {"items": order}
+    # the learner may skip the pre-test; the reader then stops offering it
+    out: dict[str, Any] = {"items": order, "skipped": any(e["kind"] == "skip" for e in events)}
     for phase, kind in (("pre", "pretest"), ("post", "posttest")):
         first: dict[str, bool] = {}
         last_ts = None
@@ -303,6 +304,37 @@ def assessment(
         "sections": section_summary(chapter["body"], events, feedback),
         "tests": tests(events, measured),
         "model": {"p_init": P_INIT, "p_learn": P_LEARN, "p_slip": P_SLIP, "mastered": MASTERED},
+    }
+
+
+def knowledge(chapters: list[dict[str, Any]]) -> dict[str, Any]:
+    """The learner's level across chapters, from the ``assessment`` of each one."""
+    rows = []
+    for c in chapters:
+        objectives = c["assessment"]["objectives"]
+        sides = [o[s] for o in objectives for s in ("theory", "practice") if o[s]["items"]]
+        measured = [s for s in sides if s["n"]]
+        rows.append(
+            {
+                "id": c["id"],
+                "number": c["number"],
+                "hu": c["hu"],
+                "objectives": len(objectives),
+                "sides": len(sides),
+                "measured": len(measured),
+                "mastered": sum(1 for s in measured if s["level"] == "mastered"),
+                "weak": [
+                    o["text"]
+                    for o in objectives
+                    if any(o[s]["n"] and o[s]["level"] == "weak" for s in ("theory", "practice"))
+                ],
+            }
+        )
+    return {
+        "chapters": rows,
+        "sides": sum(r["sides"] for r in rows),
+        "measured": sum(r["measured"] for r in rows),
+        "mastered": sum(r["mastered"] for r in rows),
     }
 
 

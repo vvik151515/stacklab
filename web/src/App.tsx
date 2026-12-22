@@ -1,24 +1,63 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { api } from "./api";
 import { Dashboard } from "./components/Dashboard";
 import { Reader } from "./components/Reader";
 import { Workspace } from "./components/Workspace";
 import { Player } from "./components/Player";
-import { IconBench, IconBook, IconHome, IconMoon, IconPath, IconSun, Mark } from "./icons";
+import { ProfilePage } from "./components/ProfilePage";
+import { Welcome } from "./components/Welcome";
+import { IconBench, IconBook, IconHome, IconMoon, IconPath, IconSun, IconUser, Mark } from "./icons";
 import { usePrefs } from "./prefs";
-import { linkProps, usePath } from "./router";
+import { ProfileContext, chooseProfile, rememberedProfile } from "./profile";
+import { linkProps, navigate, usePath } from "./router";
+import type { ProfileInfo, ProfileList } from "./types";
 
-const FIRST = "U1";
-
+/** Asks who is learning, then shows the program for that learner. */
 export function App() {
-  const path = usePath();
   const prefs = usePrefs();
+  const [data, setData] = useState<ProfileList | null>(null);
+  const [pid, setPid] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const load = useCallback(async () => setData(await api.profiles()), []);
+
+  useEffect(() => {
+    load()
+      .then(() => { const id = rememberedProfile(); if (id) { chooseProfile(id); setPid(id); } })
+      .catch((e) => setError(String(e.message ?? e)));
+    const again = () => { chooseProfile(null); setPid(null); void load(); };
+    window.addEventListener("profile-needed", again);
+    return () => window.removeEventListener("profile-needed", again);
+  }, [load]);
+
+  const profile = data?.profiles.find((p) => p.id === pid);
+  const ctx = useMemo(
+    () => profile && { profile, refresh: () => void load(), leave: () => { chooseProfile(null); setPid(null); navigate("/"); void load(); } },
+    [profile, load],
+  );
+  if (error) return <div className="error-box">A program nem érhető el: {error}. Indítsd újra a StackLabot, és töltsd be újra az oldalt.</div>;
+  if (!data) return <div className="loading">Betöltés…</div>;
+  if (!ctx) return <Welcome data={data} reload={load} onChoose={(p) => { chooseProfile(p.id); setPid(p.id); }} />;
+  return (
+    <ProfileContext.Provider value={ctx}>
+      <Shell key={ctx.profile.id} profile={ctx.profile} first={data.first_chapter ?? "P1"} prefs={prefs} />
+    </ProfileContext.Provider>
+  );
+}
+
+function Shell({ profile, first, prefs }: { profile: ProfileInfo; first: string; prefs: ReturnType<typeof usePrefs> }) {
+  const path = usePath();
   const parts = path.split("/").filter(Boolean);
   const area = parts[0] ?? "";
-  const chapter = parts[1] ?? FIRST;
+  // the rail opens the chapter seen last: in this visit, or before it
+  const [seen, setSeen] = useState(profile.last_chapter?.id ?? first);
+  const chapter = parts[1] ?? seen;
+  useEffect(() => { if (parts[1]) setSeen(parts[1]); }, [parts[1]]);
 
   let view: React.ReactNode;
   if (area === "olvaso") view = <Reader id={chapter} prefs={prefs} />;
   else if (area === "munkafelulet") view = <Workspace id={chapter} item={parts[2]} />;
   else if (area === "lejatszo") view = <Player id={chapter} item={parts[2]} />;
+  else if (area === "profil") view = <ProfilePage />;
   else view = <Dashboard />;
 
   const dest = (to: string, label: string, icon: React.ReactNode, current: boolean) => (
@@ -39,6 +78,7 @@ export function App() {
         {dest(`/munkafelulet/${chapter}`, "Munka­felület", <IconBench />, area === "munkafelulet")}
         {dest(`/lejatszo/${chapter}`, "Lejátszó", <IconPath />, area === "lejatszo")}
         <span className="spacer" />
+        {dest("/profil", profile.name, <IconUser />, area === "profil")}
         <button
           className="dest"
           onClick={() => prefs.setTheme(prefs.theme === "dark" ? "light" : "dark")}

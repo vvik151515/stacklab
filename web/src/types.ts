@@ -122,7 +122,30 @@ export interface Library {
   summary: {
     chapters: Record<string, { items: number; last: string }>;
     last_position: { chapter: string; anchor: string; ts: string } | null;
+    projects: { chapter: string; item: string; ts: string }[];
   };
+}
+
+export interface ProfileInfo {
+  id: string;
+  name: string;
+  created: string;
+  last_used: string | null;
+  last_position?: { chapter: string; anchor: string; ts: string } | null;
+  last_chapter?: { id: string; number: number | null; hu: string } | null;
+}
+
+export interface ProfileList {
+  profiles: ProfileInfo[];
+  deleted: ProfileInfo[];
+  first_chapter: string | null;
+}
+
+export interface Knowledge {
+  chapters: { id: string; number: number | null; hu: string; objectives: number; sides: number; measured: number; mastered: number; weak: string[] }[];
+  sides: number;
+  measured: number;
+  mastered: number;
 }
 
 export interface Explanation {
@@ -209,6 +232,6 @@ export interface TestScore { done: boolean; answered: number; right: number; ts:
 export interface Assessment {
   objectives: { id: string; text: string; theory: MasterySide; practice: MasterySide }[];
   sections: { id: string; title: string; examples: number; tried: number; predictions: number; predicted_right: number; clarity: string | null; difficulty: string | null }[];
-  tests: { items: string[]; pre: TestScore | null; post: TestScore | null; gain?: { pre: number; post: number; normalized: number | null } };
+  tests: { items: string[]; skipped: boolean; pre: TestScore | null; post: TestScore | null; gain?: { pre: number; post: number; normalized: number | null } };
   model: { p_init: number; p_learn: number; p_slip: number; mastered: number };
 }

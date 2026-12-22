@@ -46,6 +46,7 @@ main.view { min-width: 0; }
   cursor: pointer; font-size: 0.875rem; line-height: 1.2; color: var(--ink);
   transition: background 120ms var(--ease), border-color 120ms var(--ease);
 }
+a.btn { text-decoration: none; }
 .btn:hover { border-color: var(--graphite); }
 .btn:disabled { opacity: 0.55; cursor: default; }
 .btn.primary { background: var(--petrol); border-color: var(--petrol); color: var(--on-petrol); }
@@ -72,6 +73,46 @@ main.view { min-width: 0; }
 .palette li[aria-selected="true"] { background: var(--petrol-soft); color: var(--petrol); }
 .palette-foot { padding: 0.45rem 1rem; border-top: 1px solid var(--rule); }
 kbd { font-size: 0.75rem; padding: 0.05rem 0.35rem; border: 1px solid var(--rule-strong); border-bottom-width: 2px; border-radius: 3px; background: var(--sheet); }
+
+/* --- who is learning ------------------------------------------------------ */
+.welcome { max-width: 34rem; margin: 0 auto; padding: 4.5rem 1.4rem 3rem; }
+.welcome h2 { font-size: 1.5rem; font-weight: 650; font-stretch: var(--head-stretch); letter-spacing: -0.01em; margin: 3rem 0 0.9rem; }
+.welcome-lede { font-family: var(--font-read); font-size: 1.1rem; line-height: 1.55; color: var(--graphite); margin: 0 0 1.6rem; }
+.learners { list-style: none; margin: 0 0 2rem; padding: 0 0 0.6rem; display: grid; gap: 4px; border-bottom: 3px solid var(--ink); }
+.learners button { display: grid; gap: 0.1rem; width: 100%; text-align: left; padding: 0.8rem 1.1rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); cursor: pointer; }
+.learners button:hover { border-color: var(--petrol); }
+.learners li:first-child button { background: var(--amber); border-color: var(--amber); color: var(--on-amber); }
+.learner-name { font-size: 1.15rem; font-weight: 650; font-stretch: var(--head-stretch); overflow-wrap: anywhere; }
+.learner-at { font-size: 0.86rem; color: var(--graphite); }
+.learners li:first-child .learner-at { color: inherit; opacity: 0.82; }
+.new-learner { margin: 0 0 0.9rem; }
+.new-learner label { display: block; font-weight: 600; margin-bottom: 0.4rem; }
+.new-learner input, .profile-page form input { flex: 1 1 13rem; max-width: 20rem; padding: 0.45rem 0.7rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); }
+.welcome-status { min-height: 1.5rem; margin: 0.8rem 0; }
+.welcome-status .bad { color: var(--red); }
+.welcome-foot { margin-top: 2.5rem; }
+
+/* --- the learner's page ----------------------------------------------------- */
+.profile-page { max-width: 54rem; }
+.profile-head { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 2.6rem; }
+.profile-head h1 { font-size: 2.3rem; font-weight: 700; font-stretch: 116%; letter-spacing: -0.02em; line-height: 1.1; margin: 0; overflow-wrap: anywhere; }
+.profile-page .pack > p { max-width: 42rem; }
+.knowledge { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.knowledge > li { display: grid; grid-template-columns: minmax(0, 1fr) 12rem 3.5rem; gap: 0.2rem 1rem; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+.knowledge > li > .small.muted { text-align: right; font-variant-numeric: tabular-nums; }
+.knowledge > li > .know-weak { grid-column: 1 / -1; color: var(--graphite); }
+.know-weak ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
+.know-bar { display: flex; height: 0.6rem; border-radius: 2px; overflow: hidden; background: var(--rule); }
+.know-bar i { flex: 0 1 0; }
+.know-bar .k-mastered { background: var(--green); }
+.know-bar .k-measured { background: var(--petrol); opacity: 0.55; }
+.again-list { margin: 0; border-top: 1px solid var(--rule); }
+.again-list > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--rule); }
+.again-list dt { font-weight: 600; }
+.again-list dd { margin: 0; }
+.again-list p { margin: 0 0 0.6rem; }
+.btn.danger { color: var(--red); }
+.rail a.dest span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
 /* --- dashboard ----------------------------------------------------------- */
 .dash { max-width: 72rem; padding: 2.6rem 3rem 6rem 3.5rem; }
@@ -118,6 +159,9 @@ kbd { font-size: 0.75rem; padding: 0.05rem 0.35rem; border: 1px solid var(--rule
 .unit-bar i.st-in_progress { background: var(--ochre); }
 .unit-bar i.st-stale, .unit-bar i.st-failed { background: var(--red); }
 @media (max-width: 900px) {
+  .welcome { padding-top: 2.2rem; }
+  .knowledge > li, .again-list > div { grid-template-columns: 1fr; }
+  .knowledge > li > .small.muted { text-align: left; }
   .dash { padding: 1.6rem 1.1rem 4rem; }
   .dash-head { grid-template-columns: 1fr; }
   .unit > a, .unit > div { grid-template-columns: 2.6rem 1fr; }

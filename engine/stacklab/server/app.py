@@ -11,9 +11,13 @@ learner's browser:
 
 from __future__ import annotations
 
+import re
 import secrets
+from collections.abc import Callable
+from datetime import date
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
@@ -22,14 +26,16 @@ from pydantic import BaseModel, Field
 from stacklab import assess, backup, registry
 from stacklab.config import Config
 from stacklab.lab import checks, errors, sandbox, trace
+from stacklab.profiles import MAX_IMPORT, SUFFIX, ProfileError, Profiles
 from stacklab.server.content import Library
-from stacklab.store import CLARITY, DB_NAME, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, Store
+from stacklab.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, Store
 from stacklab.viz import jsonscan, sampling, tokenizer
 
 TOKEN_HEADER = "x-stacklab-token"  # noqa: S105 - a header name, not a secret
 TOKEN_PLACEHOLDER = "__STACKLAB_TOKEN__"  # noqa: S105 - replaced by the per-start token
 MAX_CODE = 50_000
-LINKABLE = ("/api/assets/", "/api/export/")
+LINKABLE = ("/api/assets/", "/api/export/", "/api/profile-export/")
+PROFILE_HEADER = "x-stacklab-profile"
 
 
 class RunIn(BaseModel):
@@ -77,6 +83,16 @@ class FeedbackIn(BaseModel):
     note: str = Field(default="", max_length=NOTE_MAX)
 
 
+class NameIn(BaseModel):
+    name: str = Field(max_length=200)
+
+
+class ResetIn(BaseModel):
+    scope: str = Field(max_length=20)
+    chapter: str | None = Field(default=None, max_length=20)
+    items: list[str] = Field(default_factory=list, max_length=5)
+
+
 class SamplingIn(BaseModel):
     tokens: list[str] = Field(min_length=1, max_length=20)
     logits: list[float] = Field(min_length=1, max_length=20)
@@ -101,12 +117,10 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     token = token or secrets.token_urlsafe(24)
     library = Library.load(root, config)
     userdata = config.userdata or (root.parent / "userdata")
-    db_path = userdata / DB_NAME
-    store = Store(db_path)
-    try:
-        backup.auto(db_path)  # one copy a day at start-up, so a bad day can be undone
-    except (backup.BackupError, OSError) as exc:
-        print(f"StackLab: automatic backup skipped: {exc}")
+    profiles = Profiles(userdata)
+    adopted = profiles.adopt_legacy()
+    if adopted:
+        print(f'StackLab: your data so far is now the profile "{adopted["name"]}" (the old file is unchanged)')
     allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
     app = FastAPI(title="StackLab", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.token = token
@@ -127,21 +141,116 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         response.headers["Referrer-Policy"] = "no-referrer"
         return response
 
+    def profile_id(request: Request) -> str:
+        """The learner the page works for. Each page names its own, so two tabs can serve two learners."""
+        pid = request.headers.get(PROFILE_HEADER, "")
+        if not profiles.exists(pid):
+            raise HTTPException(428, "válassz profilt")
+        return pid
+
+    def me(request: Request) -> Store:
+        return profiles.store(profile_id(request))
+
+    @app.get("/api/profiles")
+    def profile_list() -> dict[str, Any]:
+        rows, sources, names = profiles.all(), library.sources(), {c.id: c.hu for c in library.reg.chapters}
+        for p in rows:
+            # the bookmark; without one, the chapter practised last
+            practised = max(p["chapters"], key=lambda c: p["chapters"][c]["last"], default=None)
+            cid = (p["last_position"] or {}).get("chapter") or practised
+            p["last_chapter"] = (
+                {"id": cid, "number": library.reg.number(cid) if cid in library.reg.path else None, "hu": names[cid]}
+                if cid in sources
+                else None
+            )
+        first = next((c for c in library.reg.path if c in sources), None)
+        return {"profiles": rows, "deleted": profiles.deleted(), "first_chapter": first}
+
+    @app.post("/api/profiles")
+    def profile_create(body: NameIn) -> dict[str, Any]:
+        return answer(lambda: profiles.create(body.name))
+
+    @app.post("/api/profiles/import")
+    async def profile_import(request: Request) -> dict[str, Any]:
+        blob = bytearray()
+        async for chunk in request.stream():
+            blob += chunk
+            if len(blob) > MAX_IMPORT:
+                raise HTTPException(413, "a fájl túl nagy")
+        return answer(lambda: profiles.import_file(bytes(blob)))
+
+    @app.post("/api/profiles/{pid}/open")
+    def profile_open(pid: str) -> dict[str, Any]:
+        return answer(lambda: profiles.open(pid))
+
+    @app.put("/api/profiles/{pid}")
+    def profile_rename(pid: str, body: NameIn) -> dict[str, Any]:
+        return answer(lambda: profiles.rename(pid, body.name))
+
+    @app.delete("/api/profiles/{pid}")
+    def profile_delete(pid: str) -> dict[str, Any]:
+        return answer(lambda: profiles.delete(pid))
+
+    @app.post("/api/profiles-deleted/{pid}/restore")
+    def profile_undelete(pid: str) -> dict[str, Any]:
+        return answer(lambda: profiles.undelete(pid))
+
+    @app.delete("/api/profiles-deleted/{pid}")
+    def profile_purge(pid: str) -> dict[str, Any]:
+        answer(lambda: profiles.purge(pid))
+        return {"status": "ok"}
+
+    @app.get("/api/profile-export/{pid}")
+    def profile_export(pid: str) -> Response:
+        name = answer(lambda: profiles.get(pid))["name"]
+        blob = answer(lambda: profiles.export(pid))
+        stem = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", name)
+        return Response(
+            blob,
+            media_type="application/octet-stream",
+            headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(f'{stem} {date.today()}{SUFFIX}')}"},
+        )
+
+    @app.post("/api/reset")
+    def reset(request: Request, body: ResetIn) -> dict[str, Any]:
+        """Forget an exercise, a chapter, the knowledge profile or everything, after a backup."""
+        pid = profile_id(request)
+        try:
+            before = backup.create(profiles.db(pid), "before-reset")
+            removed = me(request).reset(body.scope, body.chapter, body.items)
+        except (ValueError, OSError) as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return {"removed": removed, "before": before["name"]}
+
+    @app.get("/api/knowledge")
+    def knowledge(request: Request) -> dict[str, Any]:
+        """The learner's level in every chapter that can be opened."""
+        store = me(request)
+        rows = []
+        for cid in (c for c in library.reg.path if c in library.sources()):
+            data = library.chapter(cid)
+            if data is not None:
+                result = assess.assessment(data, assess.parse_events(store.events(cid)), {})
+                rows.append(
+                    {"id": cid, "number": library.reg.number(cid), "hu": data["registry"]["hu"], "assessment": result}
+                )
+        return assess.knowledge(rows)
+
     @app.get("/api/library")
-    def library_overview() -> dict[str, Any]:
+    def library_overview(request: Request) -> dict[str, Any]:
         library.reg = Library.load(root, config).reg  # pick up registry edits without a restart
-        return {**library.overview(), "summary": store.summary()}
+        return {**library.overview(), "summary": me(request).summary()}
 
     @app.get("/api/chapters/{cid}")
-    def chapter(cid: str) -> dict[str, Any]:
+    def chapter(request: Request, cid: str) -> dict[str, Any]:
         data = library.chapter(cid)
         if data is None:
             raise HTTPException(404, f"no chapter {cid}")
-        data["progress"] = store.progress(cid)
+        data["progress"] = me(request).progress(cid)
         thread = data["path"]["thread"]
         if thread and thread["previous"]:
             # the learner continues their own program from the previous chapter, if they wrote one
-            own = store.progress(thread["previous"])["code"].get(thread["item"])
+            own = me(request).progress(thread["previous"])["code"].get(thread["item"])
             thread["own_start"] = own
         return data
 
@@ -181,12 +290,12 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         return trace.trace(body.code, stdin=body.stdin)
 
     @app.post("/api/check/{cid}/{exercise}")
-    def check(cid: str, exercise: str, body: CodeIn) -> dict[str, Any]:
+    def check(request: Request, cid: str, exercise: str, body: CodeIn) -> dict[str, Any]:
         source = library.check_source(cid, exercise)
         if source is None:
             raise HTTPException(404, f"no automatic check for {cid}/{exercise}")
         result = checks.run_checks(source, body.code, data=data_files(cid, body.data))
-        store.add_event(cid, exercise, "check", {"passed": result["passed"]})
+        me(request).add_event(cid, exercise, "check", {"passed": result["passed"]})
         return result
 
     @app.post("/api/viz/sampling")
@@ -215,26 +324,26 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         return jsonscan.scan(body.text)
 
     @app.post("/api/events")
-    def event(body: EventIn) -> dict[str, str]:
+    def event(request: Request, body: EventIn) -> dict[str, str]:
         if body.kind not in KINDS:
             raise HTTPException(422, f"unknown event kind {body.kind}")
-        store.add_event(body.chapter, body.item, body.kind, body.payload)
+        me(request).add_event(body.chapter, body.item, body.kind, body.payload)
         return {"status": "ok"}
 
     @app.put("/api/code")
-    def save_code(body: SaveCodeIn) -> dict[str, str]:
-        store.save_code(body.chapter, body.item, body.source)
+    def save_code(request: Request, body: SaveCodeIn) -> dict[str, str]:
+        me(request).save_code(body.chapter, body.item, body.source)
         return {"status": "ok"}
 
     @app.put("/api/position")
-    def save_position(body: PositionIn) -> dict[str, str]:
-        store.save_position(body.chapter, body.anchor)
+    def save_position(request: Request, body: PositionIn) -> dict[str, str]:
+        me(request).save_position(body.chapter, body.anchor)
         return {"status": "ok"}
 
     @app.get("/api/feedback")
-    def feedback_all() -> dict[str, Any]:
+    def feedback_all(request: Request) -> dict[str, Any]:
         """Every section the learner assessed, and the same as plain text to copy and share."""
-        rows = store.feedback()
+        rows = me(request).feedback()
         hashes: dict[str, str | None] = {}
         for r in rows:
             if r["chapter"] not in hashes:
@@ -244,23 +353,23 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         return {"sections": rows, "text": feedback_text(rows, library)}
 
     @app.get("/api/feedback/{cid}")
-    def feedback_of(cid: str) -> dict[str, Any]:
+    def feedback_of(request: Request, cid: str) -> dict[str, Any]:
         src = library.sources().get(cid)
         if src is None:
             raise HTTPException(404, f"no chapter {cid}")
         current = registry.content_hash(src.dir)
-        rows = store.feedback(cid)
+        rows = me(request).feedback(cid)
         for r in rows:
             r["outdated"] = r["content_hash"] != current
         return {"sections": {r["section"]: r for r in rows}}
 
     @app.put("/api/feedback")
-    def save_feedback(body: FeedbackIn) -> dict[str, Any]:
+    def save_feedback(request: Request, body: FeedbackIn) -> dict[str, Any]:
         src = library.sources().get(body.chapter)
         if src is None:
             raise HTTPException(404, f"no chapter {body.chapter}")
         try:
-            row = store.save_feedback(
+            row = me(request).save_feedback(
                 body.chapter,
                 body.section,
                 body.title,
@@ -275,15 +384,15 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         return {**row, "outdated": False}
 
     @app.get("/api/assessment/{cid}")
-    def assessment(cid: str) -> dict[str, Any]:
+    def assessment(request: Request, cid: str) -> dict[str, Any]:
         data = library.chapter(cid)
         if data is None:
             raise HTTPException(404, f"no chapter {cid}")
-        feedback = {f["section"]: f for f in store.feedback(cid)}
-        return assess.assessment(data, assess.parse_events(store.events(cid)), feedback)
+        feedback = {f["section"]: f for f in me(request).feedback(cid)}
+        return assess.assessment(data, assess.parse_events(me(request).events(cid)), feedback)
 
     @app.post("/api/tests/{cid}/{phase}")
-    def take_test(cid: str, phase: str, body: TestIn) -> dict[str, Any]:
+    def take_test(request: Request, cid: str, phase: str, body: TestIn) -> dict[str, Any]:
         """Grades a pre- or post-test on the server, from the chapter's own answer key."""
         if phase not in ("pre", "post"):
             raise HTTPException(404, "phase is pre or post")
@@ -297,23 +406,26 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         results = {}
         for iid, choice in body.answers.items():
             correct = assess.grade(pool[iid], choice)
-            store.add_event(cid, iid, f"{phase}test", {"choice": choice, "correct": correct})
+            me(request).add_event(cid, iid, f"{phase}test", {"choice": choice, "correct": correct})
             results[iid] = correct
         return {"phase": phase, "right": sum(results.values()), "total": len(results), "results": results}
 
     @app.get("/api/backups")
-    def backups() -> dict[str, Any]:
+    def backups(request: Request) -> dict[str, Any]:
+        db_path = profiles.db(profile_id(request))
         return {"backups": backup.list_backups(db_path), "folder": str(backup.folder(db_path))}
 
     @app.post("/api/backups")
-    def make_backup() -> dict[str, Any]:
+    def make_backup(request: Request) -> dict[str, Any]:
+        db_path = profiles.db(profile_id(request))
         try:
             return backup.create(db_path, "manual")
         except backup.BackupError as exc:
             raise HTTPException(409, str(exc)) from exc
 
     @app.post("/api/backups/{name}/restore")
-    def restore_backup(name: str) -> dict[str, Any]:
+    def restore_backup(request: Request, name: str) -> dict[str, Any]:
+        db_path = profiles.db(profile_id(request))
         try:
             return backup.restore(db_path, name)
         except backup.BackupError as exc:
@@ -348,6 +460,14 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
             return HTMLResponse(index)  # client-side routes
 
     return app
+
+
+def answer[T](action: Callable[[], T]) -> T:
+    """Run a profile action; what it refuses is the learner's message, not a server error."""
+    try:
+        return action()
+    except ProfileError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 def feedback_text(rows: list[dict[str, Any]], library: Library) -> str:

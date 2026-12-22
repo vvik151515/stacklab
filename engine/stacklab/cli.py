@@ -7,9 +7,13 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from stacklab import FEATURE_LEVEL, __version__, registry
 from stacklab.config import load_config
+
+if TYPE_CHECKING:
+    from stacklab.profiles import Profiles
 
 
 def _is_stacklab_repo(path: Path) -> bool:
@@ -212,14 +216,63 @@ def cmd_lab(args: argparse.Namespace) -> int:
     return 0
 
 
+def _profiles(root: Path) -> Profiles:
+    from stacklab.profiles import Profiles
+
+    cfg = load_config(root)
+    return Profiles(cfg.userdata or (root.parent / "userdata"))
+
+
+def _pick_profile(profiles: Profiles, wanted: str | None) -> str:
+    """The profile meant by a name or id; without one, the only profile there is."""
+    from stacklab.profiles import ProfileError
+
+    found = [p for p in profiles.all() if wanted is None or wanted in (p["id"], p["name"])]
+    if len(found) == 1:
+        return str(found[0]["id"])
+    if wanted is None and found:
+        raise ProfileError("there are several profiles; name one with --profile (see `stacklab profile list`)")
+    raise ProfileError(f"no profile called {wanted}" if wanted else "no profile yet; start the app and make one")
+
+
+def cmd_profile(args: argparse.Namespace) -> int:
+    from stacklab.profiles import SUFFIX, ProfileError
+
+    profiles = _profiles(_repo_root())
+    try:
+        if args.action == "list":
+            rows = profiles.all()
+            for p in rows:
+                print(
+                    f"{p['id']}  {p['name']:<24} {len(p['chapters'])} chapter(s), last used {p['last_used'] or 'never'}"
+                )
+            print(f"profile: {len(rows)} profile(s) in {profiles.root}")
+        elif args.action == "export":
+            pid = _pick_profile(profiles, args.profile)
+            out = Path(args.file or f"{pid}{SUFFIX}")
+            if out.exists():
+                raise ProfileError(f"{out} already exists")
+            out.write_bytes(profiles.export(pid))
+            print(f"profile: wrote {out} ({out.stat().st_size} B)")
+        else:
+            if not args.file:
+                print("profile import: give the exported file")
+                return 2
+            info = profiles.import_file(Path(args.file).read_bytes(), args.profile)
+            print(f"profile: imported as {info['name']} ({info['id']}) {info['counts']}")
+    except (ProfileError, OSError) as exc:
+        print(f"profile: {exc}")
+        return 1
+    return 0
+
+
 def cmd_backup(args: argparse.Namespace) -> int:
     from stacklab import backup
-    from stacklab.store import DB_NAME
+    from stacklab.profiles import ProfileError
 
-    root = _repo_root()
-    cfg = load_config(root)
-    db = (cfg.userdata or (root.parent / "userdata")) / DB_NAME
+    profiles = _profiles(_repo_root())
     try:
+        db = profiles.db(_pick_profile(profiles, args.profile))
         if args.action == "create":
             b = backup.create(db, "manual")
             print(f"backup: wrote {backup.folder(db) / b['name']} ({b['counts']})")
@@ -234,7 +287,7 @@ def cmd_backup(args: argparse.Namespace) -> int:
                 return 2
             r = backup.restore(db, args.name)
             print(f"backup: restored {r['restored']} {r['counts']}; the previous state is in {r['before']}")
-    except backup.BackupError as exc:
+    except (backup.BackupError, ProfileError) as exc:
         print(f"backup: {exc}")
         return 1
     return 0
@@ -409,7 +462,14 @@ def main(argv: list[str] | None = None) -> int:
     p_bk = sub.add_parser("backup", help="learner data: back up, list, restore (outside the repository)")
     p_bk.add_argument("action", choices=["create", "list", "restore"])
     p_bk.add_argument("name", nargs="?", help="with restore: the backup's file name")
+    p_bk.add_argument("--profile", help="the learner's name or id; not needed when there is only one")
     p_bk.set_defaults(func=cmd_backup)
+
+    p_pf = sub.add_parser("profile", help="learner profiles: list, export to a file, import on another computer")
+    p_pf.add_argument("action", choices=["list", "export", "import"])
+    p_pf.add_argument("file", nargs="?", help="export: where to write; import: the exported file")
+    p_pf.add_argument("--profile", help="export: which learner; import: the name to give")
+    p_pf.set_defaults(func=cmd_profile)
 
     p_srv = sub.add_parser("serve", help="start the local web reader on 127.0.0.1")
     p_srv.add_argument("--port", type=int, default=8765)

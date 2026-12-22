@@ -13,8 +13,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-# The file name predates the rename to StackLab (ADR 0015); learner profiles replace it.
-DB_NAME = "tanoda.sqlite"
+DB_NAME = "learner.sqlite"  # one in each profile folder (stacklab.profiles)
+LEGACY_DB_NAME = "tanoda.sqlite"  # the single learner's database until v0.3.0
+TABLES = ("events", "code", "position", "feedback")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS events (
@@ -57,7 +58,10 @@ CREATE TABLE IF NOT EXISTS feedback (
 CREATE INDEX IF NOT EXISTS feedback_by_section ON feedback (chapter, section, id);
 """
 
-KINDS = frozenset({"answer", "check", "run", "flag", "unflag", "hint", "reveal", "visit", "pretest", "posttest"})
+KINDS = frozenset(
+    {"answer", "check", "run", "flag", "unflag", "hint", "reveal", "visit", "pretest", "posttest", "skip"}
+)
+RESETS = ("item", "chapter", "knowledge", "everything")
 
 CLARITY = {"clear": "érthető", "partly": "részben érthető", "unclear": "nem érthető"}
 DIFFICULTY = {"easy": "könnyű", "right": "megfelelő", "hard": "nehéz"}
@@ -108,7 +112,7 @@ class Store:
         items: dict[str, dict[str, Any]] = {}
         flags: set[str] = set()
         for r in rows:
-            if r["kind"] in ("pretest", "posttest"):
+            if r["kind"] in ("pretest", "posttest", "skip"):
                 continue  # test answers stay out of the reader, so the post-test is not answered in advance
             entry = items.setdefault(r["item"], {"attempts": 0})
             data = json.loads(r["payload"])
@@ -221,13 +225,46 @@ class Store:
             out.append(d)
         return out
 
+    def reset(self, scope: str, chapter: str | None = None, items: list[str] | None = None) -> dict[str, int]:
+        """Forget what the scope covers. The caller makes the backup first.
+
+        - ``item``: the events and the code of the given exercise in a chapter;
+        - ``chapter``: the events, the code and the position in a chapter;
+        - ``knowledge``: every event, so nothing is known about what the learner knows; code and position stay;
+        - ``everything``: all of it.
+
+        The learner's own assessments say something about the material, not
+        about their knowledge, so only ``everything`` removes them.
+        """
+        if scope not in RESETS:
+            raise ValueError(f"unknown reset {scope!r}")
+        if scope in ("item", "chapter") and not chapter:
+            raise ValueError("name the chapter")
+        if scope == "item" and not items:
+            raise ValueError("name the exercise")
+        tables = {"item": ("events", "code"), "chapter": ("events", "code", "position"), "knowledge": ("events",)}
+        where, rows = "", [()]  # type: tuple[str, list[tuple[str, ...]]]
+        if scope == "item":
+            where, rows = " WHERE chapter = ? AND item = ?", [(str(chapter), i) for i in items or []]
+        elif scope == "chapter":
+            where, rows = " WHERE chapter = ?", [(str(chapter),)]
+        removed = {}
+        with closing(self._connect()) as db, db:
+            for table in tables.get(scope, TABLES):
+                sql = f"DELETE FROM {table}{where}"  # noqa: S608 - fixed names
+                removed[table] = sum(db.execute(sql, args).rowcount for args in rows)
+        return removed
+
     def summary(self) -> dict[str, Any]:
         with closing(self._connect()) as db:
             rows = db.execute(
-                "SELECT chapter, COUNT(DISTINCT item) AS items, MAX(ts) AS last FROM events GROUP BY chapter"
+                "SELECT chapter, COUNT(DISTINCT item) AS items, MAX(ts) AS last FROM events "
+                "WHERE kind NOT IN ('visit', 'skip') GROUP BY chapter"
             ).fetchall()
             pos = db.execute("SELECT chapter, anchor, ts FROM position ORDER BY ts DESC LIMIT 1").fetchone()
+            projects = db.execute("SELECT chapter, item, ts FROM code WHERE item LIKE 'project-%'").fetchall()
         return {
             "chapters": {r["chapter"]: {"items": r["items"], "last": r["last"]} for r in rows},
             "last_position": dict(pos) if pos else None,
+            "projects": [dict(r) for r in projects],
         }

@@ -43,12 +43,25 @@ export function Exercise({ n }: { n: AstNode }) {
   const [shown, setShown] = useState(progress?.hints ?? 0);
   const [revealed, setRevealed] = useState(Boolean(progress?.revealed));
   const timer = useRef<number>(0);
+  const saved = useRef(chapter.progress.code[saveId] ?? starter ?? "");
 
   useEffect(() => {
     window.clearTimeout(timer.current);
-    if (!hasCode || code === (chapter.progress.code[saveId] ?? starter ?? "")) return;
-    timer.current = window.setTimeout(() => api.saveCode(chapter.id, saveId, code), 600);
-  }, [code, hasCode, chapter, saveId, starter]);
+    if (!hasCode || code === saved.current) return;
+    timer.current = window.setTimeout(() => {
+      saved.current = code;
+      api.saveCode(chapter.id, saveId, code).catch(() => { saved.current = ""; });
+    }, 600);
+  }, [code, hasCode, chapter, saveId]);
+
+  const touched = Boolean(progress) || chapter.progress.code[saveId] !== undefined;
+  const restart = async () => {
+    if (!window.confirm("Elölről kezded ezt a feladatot? A megírt kódod, a próbálkozásaid és a kért segítségek törlődnek; előtte mentés készül.")) return;
+    window.clearTimeout(timer.current);
+    await api.reset({ scope: "item", chapter: chapter.id, items: [...new Set([id, saveId])] });
+    location.hash = `feladat-${id}`;
+    location.reload();
+  };
 
   const check = async () => {
     setBusy(true);
@@ -89,6 +102,7 @@ export function Exercise({ n }: { n: AstNode }) {
   const title = name === "exam" ? "Vizsgafeladat" : name === "project" ? "Projekt" : "Feladat";
   return (
     <section className="task" id={`feladat-${id}`} aria-label={`${title} ${id}`}>
+      {thread && <span id={`projekt-${thread.id}`} />}
       <div className="task-head">
         <h4>
           {title} <span className="muted" style={{ fontWeight: 400 }}>{id}</span>
@@ -97,6 +111,7 @@ export function Exercise({ n }: { n: AstNode }) {
           {p.ladder && LADDER[p.ladder] && <span className={`rung rung-${p.ladder}`} title={LADDER[p.ladder].tip}>{LADDER[p.ladder].label}</span>}
           {p.kind && <span className="tag">{KIND[p.kind] ?? p.kind}</span>}
           {p.level && <Level n={Number(p.level)} />}
+          {touched && <button className="btn quiet small" onClick={restart}><IconReset /> Elölről</button>}
           {status && <span className={`status ${progress?.solved ? "solved" : ""}`}>{status}</span>}
         </span>
       </div>

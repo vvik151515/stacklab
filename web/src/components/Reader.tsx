@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { ChapterContext, article, params, slug, textOf } from "../chapter";
-import { IconDoc } from "../icons";
+import { IconDoc, IconReset } from "../icons";
 import type { Size, Theme } from "../prefs";
 import { linkProps, navigate } from "../router";
 import type { AstNode, Chapter, GlossaryEntry } from "../types";
@@ -83,6 +83,13 @@ export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
   if (!ctx) return <div className="loading">A fejezet betöltése…</div>;
   const { chapter } = ctx;
   const meta = chapter.meta;
+  const restart = async () => {
+    if (!window.confirm("Elölről kezded ezt a fejezetet? A válaszaid, a kódjaid és a könyvjelződ ebben a fejezetben törlődnek; előtte mentés készül.")) return;
+    await api.reset({ scope: "chapter", chapter: chapter.id });
+    history.replaceState(null, "", location.pathname);
+    window.scrollTo(0, 0);
+    location.reload();
+  };
   const dims = Object.entries(chapter.qa?.dimensions ?? {});
 
   return (
@@ -114,6 +121,7 @@ export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
             </div>
             <a className="btn quiet" href={api.exportUrl(chapter.id)} download><IconDoc /> Letöltés Word-fájlként</a>
             <a className="btn quiet" {...linkProps(`/munkafelulet/${chapter.id}`)}>Gyakorlás a munkafelületen</a>
+            <button className="btn quiet" onClick={restart}><IconReset /> Fejezet elölről</button>
             <span className="small muted">Ugrás bárhová: <kbd>Ctrl</kbd> + <kbd>K</kbd></span>
           </div>
         </nav>

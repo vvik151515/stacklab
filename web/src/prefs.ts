@@ -4,7 +4,7 @@ export type Theme = "light" | "dark";
 export type Size = "s" | "m" | "l";
 
 /** A setting saved in this browser; "tanoda." is the key prefix from before the rename. */
-export function stored(key: string): string | null {
+function stored(key: string): string | null {
   return localStorage.getItem(`stacklab.${key}`) ?? localStorage.getItem(`tanoda.${key}`);
 }
 

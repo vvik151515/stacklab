@@ -9,8 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from stacklab.config import Config
-from stacklab.server.app import TOKEN_HEADER, create_app
-from stacklab.store import DB_NAME
+from stacklab.server.app import PROFILE_HEADER, TOKEN_HEADER, create_app
 
 REPO = Path(__file__).resolve().parents[1]
 FIXTURE = Path(__file__).parent / "fixtures" / "standard" / "P"
@@ -42,6 +41,7 @@ def client(tmp_path: Path) -> TestClient:
     app = create_app(REPO, cfg, dist, PORT, token=TOKEN)
     c = TestClient(app, base_url=f"http://127.0.0.1:{PORT}")
     c.headers[TOKEN_HEADER] = TOKEN
+    c.headers[PROFILE_HEADER] = c.post("/api/profiles", json={"name": "Teszt"}).json()["id"]
     return c
 
 
@@ -223,7 +223,7 @@ def test_learner_feedback_per_section(client: TestClient, tmp_path: Path) -> Non
     every = client.get("/api/feedback").json()
     assert "- Változók: érthető; nehéz" in every["text"]
     # learner data, never in the content folder
-    assert (tmp_path / "userdata" / DB_NAME).is_file()
+    assert len(list((tmp_path / "userdata").glob("profiles/*/learner.sqlite"))) == 1
     assert not any(p.suffix in (".sqlite", ".json") for p in (tmp_path / "P" / "P1").glob("feedback*"))
 
 

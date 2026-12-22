@@ -1,0 +1,7 @@
+# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+- program: gy-parkolo
+  change: "perc <= 30 -> perc < 30"
+  why: 30 percnél nulla fizetendő óra marad, így a díj akkor is nulla, ha a külön ág nem fut le
+- program: v-kolcsonzo
+  change: "ar < 5000 -> ar <= 5000"
+  why: az ár 900 vagy 720 többszöröse, tehát pontosan 5000 forint nem fordulhat elő

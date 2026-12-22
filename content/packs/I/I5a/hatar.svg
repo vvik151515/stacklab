@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 280" width="720" height="280" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="720" height="280" fill="#FBFBF9"/>
+  <text x="20" y="55" text-anchor="start" fill="#1E242B" font-size="16" font-weight="600" xml:space="preserve">at least 3</text>
+  <text x="620" y="55" text-anchor="start" fill="#0B5A73" font-size="16" font-family="Consolas, monospace" xml:space="preserve">n >= 3</text>
+  <path d="M174 50H578" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <path d="M190 45v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="190" y="76" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">1</text>
+  <path d="M252 45v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="252" y="76" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">2</text>
+  <path d="M314 45v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="314" y="76" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">3</text>
+  <path d="M376 45v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="376" y="76" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">4</text>
+  <path d="M438 45v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="438" y="76" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">5</text>
+  <path d="M500 45v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="500" y="76" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">6</text>
+  <path d="M562 45v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="562" y="76" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">7</text>
+  <path d="M314 50H578" fill="none" stroke="#0B5A73" stroke-width="5"/>
+  <circle cx="314" cy="50" r="8" fill="#0B5A73" stroke="#0B5A73" stroke-width="3"/>
+  <text x="20" y="117" text-anchor="start" fill="#1E242B" font-size="16" font-weight="600" xml:space="preserve">more than 3</text>
+  <text x="620" y="117" text-anchor="start" fill="#0B5A73" font-size="16" font-family="Consolas, monospace" xml:space="preserve">n > 3</text>
+  <path d="M174 112H578" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <path d="M190 107v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="190" y="138" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">1</text>
+  <path d="M252 107v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="252" y="138" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">2</text>
+  <path d="M314 107v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="314" y="138" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">3</text>
+  <path d="M376 107v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="376" y="138" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">4</text>
+  <path d="M438 107v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="438" y="138" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">5</text>
+  <path d="M500 107v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="500" y="138" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">6</text>
+  <path d="M562 107v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="562" y="138" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">7</text>
+  <path d="M314 112H578" fill="none" stroke="#0B5A73" stroke-width="5"/>
+  <circle cx="314" cy="112" r="8" fill="#FBFBF9" stroke="#0B5A73" stroke-width="3"/>
+  <text x="20" y="179" text-anchor="start" fill="#1E242B" font-size="16" font-weight="600" xml:space="preserve">up to 5</text>
+  <text x="620" y="179" text-anchor="start" fill="#0B5A73" font-size="16" font-family="Consolas, monospace" xml:space="preserve">n &lt;= 5</text>
+  <path d="M174 174H578" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <path d="M190 169v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="190" y="200" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">1</text>
+  <path d="M252 169v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="252" y="200" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">2</text>
+  <path d="M314 169v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="314" y="200" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">3</text>
+  <path d="M376 169v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="376" y="200" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">4</text>
+  <path d="M438 169v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="438" y="200" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">5</text>
+  <path d="M500 169v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="500" y="200" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">6</text>
+  <path d="M562 169v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="562" y="200" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">7</text>
+  <path d="M438 174H174" fill="none" stroke="#0B5A73" stroke-width="5"/>
+  <circle cx="438" cy="174" r="8" fill="#0B5A73" stroke="#0B5A73" stroke-width="3"/>
+  <text x="20" y="241" text-anchor="start" fill="#1E242B" font-size="16" font-weight="600" xml:space="preserve">fewer than 5</text>
+  <text x="620" y="241" text-anchor="start" fill="#0B5A73" font-size="16" font-family="Consolas, monospace" xml:space="preserve">n &lt; 5</text>
+  <path d="M174 236H578" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <path d="M190 231v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="190" y="262" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">1</text>
+  <path d="M252 231v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="252" y="262" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">2</text>
+  <path d="M314 231v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="314" y="262" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">3</text>
+  <path d="M376 231v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="376" y="262" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">4</text>
+  <path d="M438 231v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="438" y="262" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">5</text>
+  <path d="M500 231v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="500" y="262" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">6</text>
+  <path d="M562 231v10" fill="none" stroke="#5B6670" stroke-width="1.2"/>
+  <text x="562" y="262" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">7</text>
+  <path d="M438 236H174" fill="none" stroke="#0B5A73" stroke-width="5"/>
+  <circle cx="438" cy="236" r="8" fill="#FBFBF9" stroke="#0B5A73" stroke-width="3"/>
+</svg>

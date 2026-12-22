@@ -1,0 +1,55 @@
+claims:
+- id: c-utolso
+  text: The last line of the error message indicates what happened.
+  evidence:
+  - type: external-doc
+    source: Python 3.12 Tutorial, Errors and Exceptions
+    url: https://docs.python.org/3.12/tutorial/errors.html
+    excerpt: The last line of the error message indicates what happened.
+    excerpt_sha256: 0eab631993e1b06b380fcc0c457e849fa3d86465e4bb388e57240199ed5e032b
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: t1
+- id: c-value
+  text: 'ValueError: right type, inappropriate value.'
+  evidence:
+  - type: external-doc
+    source: Python 3.12 Library Reference, ValueError
+    url: https://docs.python.org/3.12/library/exceptions.html#ValueError
+    excerpt: Raised when an operation or function receives an argument that has the right type but an inappropriate value
+    excerpt_sha256: 86c62272a92491073d41d429259b2d00211ad6f2c0249a0fa7b1caa5173ae5eb
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: t1
+- id: c-range
+  text: The end point of range is never part of the sequence.
+  evidence:
+  - type: external-doc
+    source: Python 3.12 Tutorial, The range() Function
+    url: https://docs.python.org/3.12/tutorial/controlflow.html#the-range-function
+    excerpt: The given end point is never part of the generated sequence
+    excerpt_sha256: acda89fd4080dfdaf65b7c9508dd8f98642d418dad83d27867fce3c45fb25350
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex2
+- id: c-jelenido
+  text: Present tense for statements that describe general behavior.
+  evidence:
+  - type: external-doc
+    source: Google developer documentation style guide, Present tense
+    url: https://developers.google.com/style/tense
+    excerpt: Use present tense for statements that describe general behavior that's not associated with a particular time.
+    excerpt_sha256: 30e3804234a92d198bf9a9919db7e898ec10c0244d7a030dd9ce808a4f313ab3
+    checked: '2026-12-22'
+- id: c-felszolito
+  text: The Git project asks for changes described in imperative mood.
+  evidence:
+  - type: external-doc
+    source: Git, SubmittingPatches
+    url: https://git-scm.com/docs/SubmittingPatches
+    excerpt: Describe your changes in imperative mood
+    excerpt_sha256: ff1ede069ee6b7c45719fb12ddc6bc1411c3a27ddb95aaf221ab8895bab67553
+    checked: '2026-12-22'

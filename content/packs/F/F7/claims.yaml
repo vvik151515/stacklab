@@ -1,0 +1,74 @@
+claims:
+- id: c-konyvtar
+  text: The library reference describes the standard library distributed with Python.
+  evidence:
+  - type: external-doc
+    source: Python 3.12 Library Reference
+    url: https://docs.python.org/3.12/library/index.html
+    excerpt: this library reference manual describes the standard library that is distributed with Python.
+    excerpt_sha256: d039adc279f06fa70dca7ab65efa6914788df5db7c49b8912e2cda7e0ae2eb99
+    checked: '2026-12-22'
+    version: '3.12'
+- id: c-kulcsszo
+  text: sorted has two optional arguments that must be given as keyword arguments.
+  evidence:
+  - type: external-doc
+    source: Python 3.12 Library Reference, sorted
+    url: https://docs.python.org/3.12/library/functions.html#sorted
+    excerpt: Has two optional arguments which must be specified as keyword arguments.
+    excerpt_sha256: ccd7a36c08f7825c2b9b1f7445ad6bca154dbff21926af3fe46ba0ecc2ea38ce
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex2
+- id: c-lstrip
+  text: The argument of lstrip is a set of characters, not a prefix.
+  evidence:
+  - type: external-doc
+    source: Python 3.12 Library Reference, str.lstrip
+    url: https://docs.python.org/3.12/library/stdtypes.html#str.lstrip
+    excerpt: argument is not a prefix; rather, all combinations of its values are stripped
+    excerpt_sha256: 19cdde2342f6aa09b6030111e95a99396f0a28f2650313d1ca4c0bdb636143ed
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex3
+- id: c-rfcsorozat
+  text: The RFC series is the official publication channel for Internet standards documents.
+  evidence:
+  - type: external-doc
+    source: RFC 2026, 2.1
+    url: https://www.rfc-editor.org/rfc/rfc2026
+    excerpt: archival series is the official publication channel for Internet standards documents
+    excerpt_sha256: 260d9b044a24ac769125c39218859eedd4c4fd98ef09e76dcd66bf02f2a15d07
+    checked: '2026-12-22'
+- id: c-must
+  text: MUST marks an absolute requirement of the specification.
+  evidence:
+  - type: external-doc
+    source: RFC 2119, 1
+    url: https://www.rfc-editor.org/rfc/rfc2119
+    excerpt: mean that the definition is an absolute requirement of the specification.
+    excerpt_sha256: 4b6fd4fcb28fe96fa9da2f654575b1b2ac4bc00e2ec69ed49ae0b18b67142d00
+    checked: '2026-12-22'
+- id: c-should
+  text: SHOULD allows valid reasons to ignore an item in particular circumstances.
+  evidence:
+  - type: external-doc
+    source: RFC 2119, 3
+    url: https://www.rfc-editor.org/rfc/rfc2119
+    excerpt: mean that there may exist valid reasons in particular circumstances to ignore a particular item
+    excerpt_sha256: c2f93ab8313185e5fc4f069d4ffb2d353231a6eb593d20bbc9b2bf7748a125af
+    checked: '2026-12-22'
+- id: c-szokoev
+  text: Leap years are divisible by four; centennial years only when divisible by 400.
+  evidence:
+  - type: external-doc
+    source: RFC 3339, 2
+    url: https://www.rfc-editor.org/rfc/rfc3339
+    excerpt: A leap year is a year whose number is divisible by four an integral number of times, except that if it is a centennial year (i.e. divisible by one hundred) it shall also be divisible by four
+      hundred an integral number of times.
+    excerpt_sha256: ff83b4984181738eae99c1139f5394362846d2cb1b4f9dc25c96920d1a0c05cc
+    checked: '2026-12-22'
+  - type: run
+    example: ex6

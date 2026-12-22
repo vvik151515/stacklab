@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 300" width="660" height="300" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="660" height="300" fill="#FBFBF9"/>
+  <text x="20" y="94" text-anchor="start" fill="#5B6670" font-size="22" font-family="Consolas, monospace" xml:space="preserve">sorted(</text>
+  <text x="104.7" y="94" text-anchor="start" fill="#0B5A73" font-size="22" font-weight="700" font-family="Consolas, monospace" xml:space="preserve">iterable</text>
+  <text x="201.5" y="94" text-anchor="start" fill="#5B6670" font-size="22" font-family="Consolas, monospace" xml:space="preserve">, </text>
+  <text x="225.7" y="94" text-anchor="start" fill="#9A6B00" font-size="22" font-weight="700" font-family="Consolas, monospace" xml:space="preserve">/</text>
+  <text x="237.79999999999998" y="94" text-anchor="start" fill="#5B6670" font-size="22" font-family="Consolas, monospace" xml:space="preserve">, </text>
+  <text x="262.0" y="94" text-anchor="start" fill="#9A6B00" font-size="22" font-weight="700" font-family="Consolas, monospace" xml:space="preserve">*</text>
+  <text x="274.1" y="94" text-anchor="start" fill="#5B6670" font-size="22" font-family="Consolas, monospace" xml:space="preserve">, </text>
+  <text x="298.3" y="94" text-anchor="start" fill="#0B5A73" font-size="22" font-weight="700" font-family="Consolas, monospace" xml:space="preserve">key=None</text>
+  <text x="395.1" y="94" text-anchor="start" fill="#5B6670" font-size="22" font-family="Consolas, monospace" xml:space="preserve">, </text>
+  <text x="419.3" y="94" text-anchor="start" fill="#0B5A73" font-size="22" font-weight="700" font-family="Consolas, monospace" xml:space="preserve">reverse=False</text>
+  <text x="576.6" y="94" text-anchor="start" fill="#5B6670" font-size="22" font-family="Consolas, monospace" xml:space="preserve">)</text>
+  <path d="M104.7 112v10H200.7v-10" fill="none" stroke="#0B5A73" stroke-width="1.6"/>
+  <text x="152.7" y="146" text-anchor="middle" fill="#1E242B" font-size="14" xml:space="preserve">kötelező,</text>
+  <text x="152.7" y="166" text-anchor="middle" fill="#1E242B" font-size="14" xml:space="preserve">csak hely szerint</text>
+  <path d="M298.3 112v10H575.3v-10" fill="none" stroke="#0B5A73" stroke-width="1.6"/>
+  <text x="436.8" y="146" text-anchor="middle" fill="#1E242B" font-size="14" xml:space="preserve">elhagyható, csak név szerint</text>
+  <text x="436.8" y="166" text-anchor="middle" fill="#5B6670" font-size="14" xml:space="preserve">az = után az alapérték áll</text>
+  <path d="M231.7 72V50" fill="none" stroke="#9A6B00" stroke-width="1.5"/>
+  <text x="231.7" y="44" text-anchor="end" fill="#9A6B00" font-size="13" xml:space="preserve">előtte: hely</text>
+  <path d="M268.0 72V50" fill="none" stroke="#9A6B00" stroke-width="1.5"/>
+  <text x="268.0" y="44" text-anchor="start" fill="#9A6B00" font-size="13" xml:space="preserve">utána: név</text>
+  <rect x="20" y="195" width="300" height="40" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="170" y="221" text-anchor="middle" fill="#1E242B" font-size="15" font-family="Consolas, monospace" xml:space="preserve">sorted(pontok, reverse=True)</text>
+  <text x="335" y="221" text-anchor="start" fill="#0B5A73" font-size="15" font-weight="700" xml:space="preserve">jó</text>
+  <rect x="20" y="245" width="300" height="40" rx="6" fill="#5B6670" fill-opacity="0.1" stroke="#5B6670" stroke-width="1.4"/>
+  <text x="170" y="271" text-anchor="middle" fill="#1E242B" font-size="15" font-family="Consolas, monospace" xml:space="preserve">sorted(pontok, True)</text>
+  <text x="335" y="271" text-anchor="start" fill="#9A6B00" font-size="14" font-weight="700" xml:space="preserve">TypeError: 1 argumentumot várt, 2-t kapott</text>
+</svg>

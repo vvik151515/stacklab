@@ -1,0 +1,47 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    {
+      "claim": "c-konyvtar",
+      "url": "https://docs.python.org/3.12/library/index.html",
+      "excerpt_sha256": "d039adc279f06fa70dca7ab65efa6914788df5db7c49b8912e2cda7e0ae2eb99",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-kulcsszo",
+      "url": "https://docs.python.org/3.12/library/functions.html#sorted",
+      "excerpt_sha256": "ccd7a36c08f7825c2b9b1f7445ad6bca154dbff21926af3fe46ba0ecc2ea38ce",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-lstrip",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#str.lstrip",
+      "excerpt_sha256": "19cdde2342f6aa09b6030111e95a99396f0a28f2650313d1ca4c0bdb636143ed",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-rfcsorozat",
+      "url": "https://www.rfc-editor.org/rfc/rfc2026",
+      "excerpt_sha256": "260d9b044a24ac769125c39218859eedd4c4fd98ef09e76dcd66bf02f2a15d07",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-must",
+      "url": "https://www.rfc-editor.org/rfc/rfc2119",
+      "excerpt_sha256": "4b6fd4fcb28fe96fa9da2f654575b1b2ac4bc00e2ec69ed49ae0b18b67142d00",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-should",
+      "url": "https://www.rfc-editor.org/rfc/rfc2119",
+      "excerpt_sha256": "c2f93ab8313185e5fc4f069d4ffb2d353231a6eb593d20bbc9b2bf7748a125af",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-szokoev",
+      "url": "https://www.rfc-editor.org/rfc/rfc3339",
+      "excerpt_sha256": "ff83b4984181738eae99c1139f5394362846d2cb1b4f9dc25c96920d1a0c05cc",
+      "outcome": "in-section"
+    }
+  ]
+}

@@ -171,3 +171,43 @@ terms:
     hu: BOM
     en: "byte order mark"
     definition: "Az U+FEFF karakter a fájl elején. UTF-16-nál a bájtsorrendet, UTF-8-nál a kódolást jelzi."
+  dokumentáció:
+    hu: dokumentáció
+    en: "documentation"
+    definition: "A leírások összessége egy programról vagy nyelvről: bevezető, útmutató, referencia és háttéranyag."
+  referencia:
+    hu: referencia
+    en: "reference"
+    definition: "Tömör, teljes, kereshető leírás minden függvényről és elemről. Nem tanít, hanem pontosan megmondja, mi mit csinál."
+  szignatúra:
+    hu: szignatúra
+    en: "signature"
+    definition: "Egy függvény fejléce: a neve, az argumentumai, azok sorrendje és alapértékei."
+  kulcsszavas argumentum:
+    hu: kulcsszavas argumentum
+    en: "keyword-only argument"
+    definition: "Argumentum, amelyet a hívásnál a nevével együtt kell megadni, például reverse=True."
+  kísérlet:
+    hu: kísérlet
+    en: "experiment"
+    definition: "Rövid próba előre kimondott várakozással, amely megmutatja, jól értettük-e a leírást."
+  elsődleges forrás:
+    hu: elsődleges forrás
+    en: "primary source"
+    definition: "A leírt dolog készítőjétől származó, általa karbantartott leírás."
+  szabvány:
+    hu: szabvány
+    en: "standard"
+    definition: "Közös megállapodás, amely pontosan rögzíti, minek hogyan kell kinéznie vagy működnie."
+  RFC:
+    hu: RFC
+    en: "Request for Comments"
+    definition: "Az internet szabványait és ajánlásait közlő, sorszámozott dokumentumok sorozata. Egy megjelent RFC szövege nem változik."
+  követelmény:
+    hu: követelmény
+    en: "requirement"
+    definition: "Egyetlen, ellenőrizhető állítás arról, mit kell teljesíteni."
+  nyelvtan:
+    hu: nyelvtan
+    en: "grammar"
+    definition: "Szabályok, amelyek pontosan megadják, milyen részekből és milyen sorrendben állhat egy szöveg."

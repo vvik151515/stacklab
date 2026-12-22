@@ -72,9 +72,9 @@ def _normalise(text: str) -> str:
 
 
 def run_example(
-    code: str, timeout: float = DEFAULT_TIMEOUT, data: dict[str, str] | None = None
+    code: str, timeout: float = DEFAULT_TIMEOUT, data: dict[str, str] | None = None, stdin: str = ""
 ) -> tuple[int | None, str, str, float]:
-    run = sandbox.run_code(code, timeout, data=data)
+    run = sandbox.run_code(code, timeout, stdin=stdin, data=data)
     return run.exit_code, run.stdout, run.stderr, run.seconds
 
 
@@ -85,6 +85,11 @@ def run_examples(
         n.attrs["params"]["for"]: n.text or ""
         for n in nodes
         if n.type == "code" and n.attrs["lang"] == "output" and n.attrs["params"].get("for")
+    }
+    stdins = {
+        n.attrs["params"]["for"]: n.text or ""
+        for n in nodes
+        if n.type == "code" and n.attrs["lang"] == "stdin" and n.attrs["params"].get("for")
     }
     runs = []
     for n in nodes:
@@ -101,7 +106,7 @@ def run_examples(
             run.passed, run.problem = False, str(exc)
             runs.append(run)
             continue
-        code, out, err, secs = run_example(n.text or "", timeout, data)
+        code, out, err, secs = run_example(n.text or "", timeout, data, stdins.get(str(eid), ""))
         run = ExampleRun(eid, n.line, expect, code, round(secs, 3), hashlib.sha256(out.encode()).hexdigest(), True)
         run.stdout = out
         if code is None:
@@ -166,8 +171,9 @@ def offline_excerpt_problem(offline: str, excerpt: str) -> str | None:
 
     ``pydoc:<topic>`` names a topic of the Language Reference as shipped in
     ``pydoc_data`` (what ``help("<topic>")`` shows); ``builtin:<name>`` is the
-    docstring of a built-in (what ``help(<name>)`` shows). The check needs no network
-    and no judgement: the excerpt must occur in that text, whitespace aside.
+    docstring of a built-in or of its method, e.g. ``builtin:str.find`` (what
+    ``help(<name>)`` shows). The check needs no network and no judgement: the
+    excerpt must occur in that text, whitespace aside.
     """
     kind, _, name = offline.partition(":")
     if kind == "pydoc":
@@ -180,7 +186,10 @@ def offline_excerpt_problem(offline: str, excerpt: str) -> str | None:
     elif kind == "builtin":
         import builtins
 
-        text = getattr(getattr(builtins, name, None), "__doc__", None)
+        obj: Any = builtins
+        for part in name.split("."):  # str.find: a method of a built-in type
+            obj = getattr(obj, part, None)
+        text = getattr(obj, "__doc__", None) if obj is not None else None
         if not text:
             return f"no built-in {name!r} with a docstring"
         where = f"the docstring of {name}()"

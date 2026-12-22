@@ -106,20 +106,22 @@ def example_ids(nodes: list[Node]) -> set[str]:
 
 
 def _check_outputs(nodes: list[Node], add: Any) -> None:
-    """```output for=ID``` holds the expected output of example ID (checked by `tanoda qa run`)."""
+    """```output for=ID``` holds the expected output of example ID, ```stdin for=ID``` what it
+    reads with input() (both used by `tanoda qa run`)."""
     ids = example_ids(nodes)
-    seen: set[str] = set()
+    seen: set[tuple[str, str]] = set()
     for n in nodes:
-        if n.type == "code" and n.attrs["lang"] == "output":
+        lang = n.attrs.get("lang") if n.type == "code" else None
+        if lang in ("output", "stdin"):
             target = n.attrs["params"].get("for")
             if not target:
-                add("error", n.line, "output block needs for=<example id>")
+                add("error", n.line, f"{lang} block needs for=<example id>")
             elif target not in ids:
-                add("error", n.line, f"output for={target}: no python example with that id")
-            elif target in seen:
-                add("error", n.line, f"output for={target}: more than one output block")
+                add("error", n.line, f"{lang} for={target}: no python example with that id")
+            elif (lang, target) in seen:
+                add("error", n.line, f"{lang} for={target}: more than one {lang} block")
             else:
-                seen.add(target)
+                seen.add((lang, target))
         if n.type == "code" and n.attrs["lang"] == "python":
             expect = n.attrs["params"].get("expect")
             if expect not in (None, "ok", "error"):

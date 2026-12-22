@@ -147,3 +147,20 @@ def test_offline_excerpt_is_checked_against_installed_docs() -> None:
         runner.offline_excerpt_problem("builtin:round", "The return value is an integer if ndigits is omitted") is None
     )
     assert "no built-in" in str(runner.offline_excerpt_problem("builtin:nope", ok))
+    assert runner.offline_excerpt_problem("builtin:str.find", "Return -1 on failure.") is None
+    assert "no built-in" in str(runner.offline_excerpt_problem("builtin:str.nope", ok))
+
+
+def test_stdin_block_feeds_input() -> None:
+    md = (
+        "# t\n\ntext\n\n```python id=ex1 level=1\nnev = input('Szerver: ')\nprint(nev.upper())\n```\n\n"
+        "```stdin for=ex1\nweb01\n```\n\n```output for=ex1\nSzerver: WEB01\n```\n"
+    )
+    runs = _runs(md)
+    assert [(r.id, r.passed, r.problem) for r in runs] == [("ex1", True, "")]
+
+
+def test_stdin_block_must_name_an_example(tmp_path: Path) -> None:
+    md = "---\nid: P1\ntitle: a\ntitle_en: a\n---\n# t\n\ntext\n\n```stdin for=nope\n1\n```\n"
+    found = [str(p) for p in validate_chapter(parse_chapter(md), "P1", tmp_path / "P1", Context(repo_root=REPO))]
+    assert any("stdin for=nope: no python example with that id" in f for f in found)

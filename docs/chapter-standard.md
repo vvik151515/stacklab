@@ -69,7 +69,8 @@ claims:
 - **`offline`** (optional, on `external-doc`) names a copy of the source that
   ships with Python itself: `pydoc:<topic>` for a Language Reference topic
   (what `help("<topic>")` shows) or `builtin:<name>` for the docstring of a
-  built-in (`help(<name>)`). `tanoda qa run` then checks that the excerpt
+  built-in or of its method, such as `builtin:str.find` (`help(<name>)`).
+  `tanoda qa run` then checks that the excerpt
   occurs in that text, whitespace aside. The learner can check the same
   source without a network connection.
 

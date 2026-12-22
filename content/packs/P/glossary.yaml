@@ -56,8 +56,53 @@ terms:
   megjegyzés:
     hu: megjegyzés
     en: comment
-    definition: A # jeltől a sor végéig tartó szöveg, amelyet a Python nem hajt végre. A kód olvasójának szól, főleg arról, miért úgy működik a program.
+    definition: "A # jeltől a sor végéig tartó szöveg, amelyet a Python nem hajt végre. A kód olvasójának szól, főleg arról, miért úgy működik a program."
   hibaüzenet:
     hu: hibaüzenet
     en: traceback (error message)
     definition: A Python üzenete, amikor nem tud végrehajtani egy utasítást. Az utolsó sora a hiba fajtája és oka, fölötte a fájl és a sor száma.
+  beépített függvény:
+    hu: beépített függvény
+    en: built-in function
+    definition: A Python által eleve ismert, névvel hívható művelet, például print, type, len vagy input. A neve után zárójelben adod meg, min dolgozzon.
+  típusátalakítás:
+    hu: típusátalakítás
+    en: type conversion
+    definition: Egy érték átalakítása másik típusúvá, például az int("42") a "42" szövegből a 42 egész számot készíti. Ha az érték nem alakítható át, ValueError hiba keletkezik.
+  bemenet:
+    hu: bemenet
+    en: input
+    definition: Az az adat, amelyet a program kívülről kap, például a felhasználó által begépelt szöveg. Az input() függvény mindig szövegként adja vissza.
+  index:
+    hu: index
+    en: index
+    definition: Egy sorozat (például egy szöveg) elemének sorszáma, 0-tól számolva. A negatív index a sorozat végétől számol, a −1 az utolsó elem.
+    example: "A \"web01\"[1] értéke \"e\"."
+  szeletelés:
+    hu: szeletelés
+    en: slicing
+    definition: "Egy sorozat összefüggő részének kivágása s[i:j] alakban: az i indexű elemtől a j indexű előttiig. Az elhagyott i az elejét, az elhagyott j a végét jelenti."
+  metódus:
+    hu: metódus
+    en: method
+    definition: Egy értékhez tartozó függvény, amelyet ponttal hívunk az értéken, például nev.strip() vagy sor.find("ERROR").
+  megváltoztathatatlan:
+    hu: megváltoztathatatlan
+    en: immutable
+    definition: "Olyan érték, amely létrehozása után nem változhat. A szöveg ilyen: a metódusai nem írják át, hanem új szöveget adnak vissza."
+  f-string:
+    hu: f-string (formázott szöveg)
+    en: f-string (formatted string literal)
+    definition: "Idézőjel előtti f betűvel jelölt szöveg, amelyben a kapcsos zárójelek közé írt kifejezések értéke beíródik a szövegbe, például f\"Szabad: {szabad} GB\"."
+  formátumleíró:
+    hu: formátumleíró
+    en: format specifier
+    definition: Az f-string kapcsos zárójelében a kettőspont utáni rész, amely megadja, hogyan jelenjen meg az érték, például .1f (egy tizedesjegy), , (ezres tagolás) vagy >8 (jobbra igazítva 8 karakter szélesen).
+  kulcsszavas argumentum:
+    hu: kulcsszavas argumentum
+    en: keyword argument
+    definition: Egy függvénynek név=érték alakban átadott beállítás, például a print(..., sep=", ") hívásban a sep. A függvény a név alapján ismeri fel.
+  abszolút érték:
+    hu: abszolút érték
+    en: absolute value
+    definition: Egy szám nagysága előjel nélkül; a Pythonban abs(x). A −47 és a 47 abszolút értéke egyaránt 47.

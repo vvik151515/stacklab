@@ -107,3 +107,19 @@ def test_error_catalogue_reads_tracebacks() -> None:
     assert errors.explain_stderr("no exception here") is None
     for entry in errors.CATALOGUE.values():
         assert entry["title"] and entry["meaning"] and entry["causes"] and entry["check"]
+
+
+def test_check_file_gives_the_program_its_input() -> None:
+    check = (
+        'STDIN = "500\\n365\\n"\n\n\n'
+        "def check_free(solution, stdout):\n"
+        '    """szabad hely"""\n'
+        "    assert solution.szabad == 135, solution.szabad\n"
+    )
+    ok = checks.run_checks(check, "meret = int(input())\nfoglalt = int(input())\nszabad = meret - foglalt\n")
+    assert ok["passed"] is True, ok
+
+
+def test_trace_reads_stdin() -> None:
+    data = trace.trace("x = input()\nprint(x * 2)\n", stdin="ab\n")
+    assert data["stdout"] == "abab\n"

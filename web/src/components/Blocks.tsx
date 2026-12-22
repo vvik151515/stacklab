@@ -89,6 +89,7 @@ function Block({ n }: { n: AstNode }) {
     case "ordered_list":
       return <ol start={Number(n.attrs?.start ?? 1)}>{kids.map((li, i) => <li key={i}><ListItem n={li} /></li>)}</ol>;
     case "code":
+      if (n.attrs?.lang === "stdin") return null; // shown in the example's input box
       return n.attrs?.lang === "python" && params(n).id ? <CodeCell node={n} /> : <StaticCode n={n} />;
     case "table":
       return <Table n={n} />;
@@ -109,11 +110,13 @@ function ListItem({ n }: { n: AstNode }) {
   return <Blocks nodes={kids} />;
 }
 
+const LANG_LABEL: Record<string, string> = { output: "Várt kimenet", stdin: "Bemenet (amit begépelsz)" };
+
 function StaticCode({ n }: { n: AstNode }) {
   const lang = String(n.attrs?.lang ?? "");
   return (
     <div className="cell">
-      {lang && lang !== "python" && <div className="cell-head"><span className="label">{lang}</span></div>}
+      {lang && lang !== "python" && <div className="cell-head"><span className="label">{LANG_LABEL[lang] ?? lang}</span></div>}
       <CodeLines code={n.text ?? ""} lang={lang} />
     </div>
   );

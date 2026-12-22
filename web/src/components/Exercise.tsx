@@ -8,6 +8,7 @@ import { Blocks } from "./Blocks";
 import { Level } from "./CodeCell";
 import { Editor } from "./Editor";
 import { ErrorExplanation, RunOutput } from "./Output";
+import { StdinBox, usesInput } from "./Stdin";
 
 const KIND: Record<string, string> = { program: "program", fix: "javítás", read: "kódolvasás", design: "tervezés", debug: "hibakeresés", predict: "jóslás", parsons: "sorrendbe rakás" };
 /** The practice ladder (ADR 0012): guided, then independent, then a problem the chapter has not shown. */
@@ -37,6 +38,7 @@ export function Exercise({ n }: { n: AstNode }) {
   const [result, setResult] = useState<CheckResult | null>(null);
   const [run, setRun] = useState<RunResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [stdin, setStdin] = useState("");
   const [shown, setShown] = useState(progress?.hints ?? 0);
   const [revealed, setRevealed] = useState(Boolean(progress?.revealed));
   const timer = useRef<number>(0);
@@ -62,7 +64,7 @@ export function Exercise({ n }: { n: AstNode }) {
     setBusy(true);
     setResult(null);
     try {
-      const r = await api.run(code, { chapter: chapter.id, data: p.data });
+      const r = await api.run(code, { chapter: chapter.id, data: p.data, stdin });
       setRun(r);
       record(id, "run", { exit_code: r.exit_code });
     } finally {
@@ -110,6 +112,7 @@ export function Exercise({ n }: { n: AstNode }) {
       {hasCode && (
         <div className="cell">
           <Editor value={code} onChange={setCode} onRun={checkable ? check : tryRun} label={`${id} megoldása`} minLines={6} />
+          {usesInput(code) && <StdinBox value={stdin} onChange={setStdin} />}
           <div className="cell-foot">
             {checkable && (
               <button className="btn primary" onClick={check} disabled={busy}><IconCheck /> {busy ? "Ellenőrzés…" : "Ellenőrzés"}</button>

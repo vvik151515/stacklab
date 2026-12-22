@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 770 275" width="770" height="275" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="770" height="275" fill="#FBFBF9"/>
+  <text x="20" y="30" text-anchor="start" fill="#A3341F" font-size="17" font-weight="700" xml:space="preserve">Körkörös</text>
+  <text x="410" y="30" text-anchor="start" fill="#0B5A73" font-size="17" font-weight="700" xml:space="preserve">Független</text>
+  <rect x="90" y="50" width="190" height="54" rx="6" fill="#5B6670" fill-opacity="0.1" stroke="#5B6670" stroke-width="1.4"/>
+  <text x="185.0" y="83" text-anchor="middle" fill="#1E242B" font-size="16" font-weight="700" xml:space="preserve">a kérés</text>
+  <rect x="20" y="150" width="150" height="54" rx="6" fill="#A3341F" fill-opacity="0.1" stroke="#A3341F" stroke-width="1.4"/>
+  <text x="95.0" y="175" text-anchor="middle" fill="#1E242B" font-size="16" font-weight="700" xml:space="preserve">kód</text>
+  <text x="95.0" y="194" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">az AI írta</text>
+  <rect x="200" y="150" width="150" height="54" rx="6" fill="#A3341F" fill-opacity="0.1" stroke="#A3341F" stroke-width="1.4"/>
+  <text x="275.0" y="175" text-anchor="middle" fill="#1E242B" font-size="16" font-weight="700" xml:space="preserve">teszt</text>
+  <text x="275.0" y="194" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">az AI írta</text>
+  <path d="M150 106L102 146" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <path d="M111.8 144.1L102 146L105.7 136.7" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <path d="M220 106L268 146" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <path d="M264.3 136.7L268 146L258.2 144.1" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <path d="M95 206V232H275V206" fill="none" stroke="#A3341F" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="185" y="254" text-anchor="middle" fill="#A3341F" font-size="15" font-weight="700" xml:space="preserve">egymást igazolják</text>
+  <path d="M380 20V262" fill="none" stroke="#5B6670" stroke-width="1"/>
+  <rect x="490" y="50" width="190" height="54" rx="6" fill="#5B6670" fill-opacity="0.1" stroke="#5B6670" stroke-width="1.4"/>
+  <text x="585.0" y="75" text-anchor="middle" fill="#1E242B" font-size="16" font-weight="700" xml:space="preserve">a leírás</text>
+  <text x="585.0" y="94" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">te írtad</text>
+  <rect x="420" y="150" width="150" height="54" rx="6" fill="#9A6B00" fill-opacity="0.1" stroke="#9A6B00" stroke-width="1.4"/>
+  <text x="495.0" y="175" text-anchor="middle" fill="#1E242B" font-size="16" font-weight="700" xml:space="preserve">kód</text>
+  <text x="495.0" y="194" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">az AI írta</text>
+  <rect x="600" y="150" width="150" height="54" rx="6" fill="#0B5A73" fill-opacity="0.1" stroke="#0B5A73" stroke-width="1.4"/>
+  <text x="675.0" y="175" text-anchor="middle" fill="#1E242B" font-size="16" font-weight="700" xml:space="preserve">teszt</text>
+  <text x="675.0" y="194" text-anchor="middle" fill="#5B6670" font-size="13" xml:space="preserve">te írtad</text>
+  <path d="M550 106L502 146" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <path d="M511.8 144.1L502 146L505.7 136.7" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <path d="M620 106L668 146" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <path d="M664.3 136.7L668 146L658.2 144.1" fill="none" stroke="#5B6670" stroke-width="2"/>
+  <path d="M495 206V232H675V206" fill="none" stroke="#0B5A73" stroke-width="2"/>
+  <text x="585" y="254" text-anchor="middle" fill="#0B5A73" font-size="15" font-weight="700" xml:space="preserve">ha eltérnek, valamelyik téved</text>
+</svg>

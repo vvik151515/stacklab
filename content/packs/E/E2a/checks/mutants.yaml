@@ -1,0 +1,3 @@
+- program: gy-harom
+  change: "szal >= 4 -> szal > 4"
+  why: "Ez a három mintaválasz egyike, nem a tanuló függvénye. Egyszer ad kedvezményt, ezért így is, úgy is elutasítandó."

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "runs": [
+    {
+      "id": "ex1",
+      "line": 38,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.069,
+      "stdout_sha256": "8ec05c5495e1405d27c54f414ef2980785ff82c629403324b7e69fd6826382df",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex2",
+      "line": 84,
+      "expect": "error",
+      "exit_code": 1,
+      "seconds": 0.135,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex3",
+      "line": 201,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.064,
+      "stdout_sha256": "e4635a8e09915af0b300a391d189dfae6efe80078c3af340e6ceec2249786e21",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex4",
+      "line": 282,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.069,
+      "stdout_sha256": "60a6126c30d302ad1796317438314922a22b3d6b4fbac83904d6c439cf639f2f",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex5",
+      "line": 321,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.077,
+      "stdout_sha256": "e1cf8bdb34e6d9fc20258b96b2d47bbb7afee44525e7a560787f78e0550d5dc9",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex6",
+      "line": 448,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.061,
+      "stdout_sha256": "e25cc87593d33baf3d7cc753487353d432ec16b79f3d23ea490a56276b018689",
+      "passed": true,
+      "problem": ""
+    },
+    {
+      "id": "ex7",
+      "line": 867,
+      "expect": "ok",
+      "exit_code": 0,
+      "seconds": 0.066,
+      "stdout_sha256": "127ef2b370e2697907538f2ae066db8309a86efd64a94e99e01fc34ef4735ade",
+      "passed": true,
+      "problem": ""
+    }
+  ]
+}

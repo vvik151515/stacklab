@@ -1,0 +1,40 @@
+claims:
+- id: c-latszat
+  text: An assistant may generate code that appears valid but is not correct or not what the developer meant.
+  evidence:
+  - type: external-doc
+    source: GitHub Docs, Responsible use of GitHub Copilot Chat in GitHub
+    url: https://docs.github.com/en/copilot/responsible-use/chat-in-github
+    excerpt: GitHub Copilot Chat may generate code that appears valid but is not semantically or syntactically correct, or does not accurately reflect the intent of the developer.
+    excerpt_sha256: 6880c9fb9436609786b2e8cc2ca06bebaecbc41be4032ef98b6f40770fa501b8
+    checked: '2026-12-22'
+- id: c-majdnem
+  text: 66% of developers name almost-right AI solutions as a frustration.
+  evidence:
+  - type: external-doc
+    source: Stack Overflow Developer Survey 2025, AI
+    url: https://survey.stackoverflow.co/2025/ai
+    excerpt: The biggest single frustration, cited by 66% of developers, is dealing with "AI solutions that are almost right, but not quite,"
+    excerpt_sha256: d7e3daa8dd58dfcf03e800072b677342969d8dc007e3342b51b88550f9a3bfe8
+    checked: '2026-12-22'
+- id: c-helyben
+  text: list.sort() modifies the list in place; sorted() builds a new list.
+  evidence:
+  - type: external-doc
+    source: Python 3.12, Sorting Techniques
+    url: https://docs.python.org/3.12/howto/sorting.html
+    excerpt: Python lists have a built-in list.sort() method that modifies the list in-place. There is also a sorted() built-in function that builds a new sorted list from an iterable.
+    excerpt_sha256: 23647aada73ae99f732a9431614023413d778560148bd338ac7defe73825dc63
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex3
+- id: c-atnezes
+  text: The user is responsible for reviewing and validating suggestions before accepting them.
+  evidence:
+  - type: external-doc
+    source: GitHub Docs, Responsible use of Copilot code completion
+    url: https://docs.github.com/en/copilot/responsible-use/copilot-code-completion
+    excerpt: Users are responsible for reviewing and validating suggestions before accepting them to ensure they are accurate and appropriate.
+    excerpt_sha256: ec173f7c4e1b49d51d7548038534373c5db3100140d2422f22e6eb23abdd38fc
+    checked: '2026-12-22'

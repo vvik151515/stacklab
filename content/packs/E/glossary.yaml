@@ -43,3 +43,35 @@ terms:
     hu: hibanapló
     en: "debugging log"
     definition: "Jegyzet egyetlen hibáról: tünet, előidézés, feltevések és próbák, ok, javítás."
+  kódátnézés:
+    hu: kódátnézés
+    en: "code review"
+    definition: "Mások által írt kód elolvasása és értékelése, mielőtt bekerül a programba."
+  hihető hiba:
+    hu: hihető hiba
+    en: "plausible error"
+    definition: "Olyan hiba, amely mellett a kód és a magyarázat is rendezettnek és logikusnak látszik."
+  kitalált függvény:
+    hu: kitalált függvény
+    en: "hallucinated function"
+    definition: "Név, amelyet az AI létezőként használ, de a megadott modulban nincs ilyen."
+  leírás:
+    hu: leírás
+    en: "specification"
+    definition: "Pontos megfogalmazása annak, mit kell tennie a kódnak: bemenet, kimenet, határok, különleges esetek."
+  mellékhatás:
+    hu: mellékhatás
+    en: "side effect"
+    definition: "Változás, amelyet egy függvény a visszatérési értékén kívül okoz: átrendezett lista, kiírás, törölt fájl."
+  ellenpélda:
+    hu: ellenpélda
+    en: "counterexample"
+    definition: "Egyetlen bemenet, amelyre a kód mást ad, mint amit a leírás kér. Elég a cáfolathoz."
+  körkörös teszt:
+    hu: körkörös teszt
+    en: "circular test"
+    definition: "Teszt, amelynek a várt értékei a vizsgált kódból vagy ugyanabból a félreértésből származnak."
+  összehasonlító próba:
+    hu: összehasonlító próba
+    en: "differential testing"
+    definition: "Két független megoldás futtatása sok közös bemeneten, az eltéréseket keresve."

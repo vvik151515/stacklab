@@ -1,0 +1,29 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    {
+      "claim": "c-latszat",
+      "url": "https://docs.github.com/en/copilot/responsible-use/chat-in-github",
+      "excerpt_sha256": "6880c9fb9436609786b2e8cc2ca06bebaecbc41be4032ef98b6f40770fa501b8",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-majdnem",
+      "url": "https://survey.stackoverflow.co/2025/ai",
+      "excerpt_sha256": "d7e3daa8dd58dfcf03e800072b677342969d8dc007e3342b51b88550f9a3bfe8",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-helyben",
+      "url": "https://docs.python.org/3.12/howto/sorting.html",
+      "excerpt_sha256": "23647aada73ae99f732a9431614023413d778560148bd338ac7defe73825dc63",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-atnezes",
+      "url": "https://docs.github.com/en/copilot/responsible-use/copilot-code-completion",
+      "excerpt_sha256": "ec173f7c4e1b49d51d7548038534373c5db3100140d2422f22e6eb23abdd38fc",
+      "outcome": "in-section"
+    }
+  ]
+}

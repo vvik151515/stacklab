@@ -23,10 +23,11 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from stacklab import assess, backup, registry
+from stacklab import assess, backup, registry, situations
 from stacklab.config import Config
 from stacklab.lab import checks, errors, sandbox, trace
 from stacklab.profiles import MAX_IMPORT, SUFFIX, ProfileError, Profiles
+from stacklab.server.coach import Coach
 from stacklab.server.content import Library
 from stacklab.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, Store
 from stacklab.viz import jsonscan, sampling, tokenizer
@@ -225,16 +226,44 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     @app.get("/api/knowledge")
     def knowledge(request: Request) -> dict[str, Any]:
         """The learner's level in every chapter that can be opened."""
-        store = me(request)
-        rows = []
-        for cid in (c for c in library.reg.path if c in library.sources()):
-            data = library.chapter(cid)
-            if data is not None:
-                result = assess.assessment(data, assess.parse_events(store.events(cid)), {})
-                rows.append(
-                    {"id": cid, "number": library.reg.number(cid), "hu": data["registry"]["hu"], "assessment": result}
-                )
-        return assess.knowledge(rows)
+        return Coach(library, me(request)).knowledge()
+
+    @app.get("/api/next")
+    def next_steps(request: Request) -> dict[str, Any]:
+        """What to do next, each step with its reason, and the state of the new situations."""
+        return Coach(library, me(request)).overview()
+
+    @app.post("/api/situations/draw")
+    def situation_draw(request: Request) -> dict[str, Any]:
+        drawn = Coach(library, me(request)).draw()
+        if drawn is None:
+            raise HTTPException(409, "előbb oldj meg legalább egy feladatot egy fejezetben")
+        return drawn
+
+    def attempt(request: Request, sid: str, seed: int) -> tuple[Coach, situations.Attempt]:
+        coach = Coach(library, me(request))
+        found = coach.attempt(sid, seed)
+        if found is None:
+            raise HTTPException(404, "ezt a helyzetet még nem kaptad meg")
+        return coach, found
+
+    @app.get("/api/situations/{sid}/{seed}")
+    def situation(request: Request, sid: str, seed: int) -> dict[str, Any]:
+        coach, found = attempt(request, sid, seed)
+        return coach.view(found)
+
+    @app.post("/api/situations/{sid}/{seed}/check")
+    def situation_check(request: Request, sid: str, seed: int, body: CodeIn) -> dict[str, Any]:
+        coach, found = attempt(request, sid, seed)
+        result = situations.check(coach.known[sid], seed, body.code)
+        me(request).add_event(found.chapter, situations.item_id(sid, seed), "check", {"passed": result["passed"]})
+        return result
+
+    @app.post("/api/situations/{sid}/{seed}/reveal")
+    def situation_reveal(request: Request, sid: str, seed: int) -> dict[str, Any]:
+        _, found = attempt(request, sid, seed)
+        me(request).add_event(found.chapter, situations.item_id(sid, seed), "reveal", {})
+        return situation(request, sid, seed)
 
     @app.get("/api/library")
     def library_overview(request: Request) -> dict[str, Any]:
@@ -385,11 +414,11 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
 
     @app.get("/api/assessment/{cid}")
     def assessment(request: Request, cid: str) -> dict[str, Any]:
-        data = library.chapter(cid)
-        if data is None:
+        found = Coach(library, me(request)).chapter(cid)
+        if found is None:
             raise HTTPException(404, f"no chapter {cid}")
-        feedback = {f["section"]: f for f in me(request).feedback(cid)}
-        return assess.assessment(data, assess.parse_events(me(request).events(cid)), feedback)
+        result: dict[str, Any] = found["assessment"]
+        return result
 
     @app.post("/api/tests/{cid}/{phase}")
     def take_test(request: Request, cid: str, phase: str, body: TestIn) -> dict[str, Any]:

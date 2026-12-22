@@ -14,7 +14,10 @@ events, so each number shown to the learner can be recomputed and explained.
   the solution was revealed first, or if the check failed and never passed.
 
 Check questions and predictions are *theory* evidence, exercises are
-*practice* evidence, and the two are estimated separately.
+*practice* evidence, and the two are estimated separately. A situation the
+learner has not met before (ADR 0017) is *transfer* evidence, a third
+estimate. Another variant of a situation already met is practice. A situation
+counts like an exercise, once its outcome is settled.
 
 **Model.** Bayesian Knowledge Tracing (Corbett and Anderson, 1995) per
 objective, with fixed, documented parameters. An item linked to several
@@ -26,6 +29,7 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -37,6 +41,7 @@ GUESS_FLOOR = 0.05  # a free answer (prediction, program) is hard to guess
 MASTERED = 0.85
 LEVELS = (("mastered", MASTERED), ("progressing", 0.5), ("weak", 0.0))
 PHASES = ("pre", "learn", "post")
+SIDES = ("theory", "practice", "transfer")
 
 
 @dataclass(frozen=True)
@@ -142,6 +147,17 @@ def grade(item: Item, choice: list[int]) -> bool:
     return bool(item.options) and all(right == (k in choice) for k, right in enumerate(item.options))
 
 
+@dataclass(frozen=True)
+class Settled:
+    """The outcome of a situation, as evidence for its objectives ("P2.o3")."""
+
+    situation: str
+    objectives: tuple[str, ...]
+    correct: bool
+    new: bool  # the learner had not met this situation before
+    ts: str
+
+
 # --- evidence and the model -----------------------------------------------------------
 
 
@@ -206,27 +222,48 @@ def level(p: float, n: int) -> str:
     return next(name for name, low in LEVELS if p >= low)
 
 
-def mastery(meta: dict[str, Any], measured: list[Item], obs: dict[str, list[Observation]]) -> list[dict[str, Any]]:
+def _side(ev: list[tuple[bool, float]], covering: set[str]) -> dict[str, Any]:
+    p = bkt(ev)
+    return {
+        "p": round(p, 3),
+        "n": len(ev),
+        "right": sum(1 for c, _ in ev if c),
+        "level": level(p, len(ev)),
+        "items": sorted(covering),
+    }
+
+
+def mastery(
+    meta: dict[str, Any],
+    measured: list[Item],
+    obs: dict[str, list[Observation]],
+    settled: Sequence[Settled] = (),
+    covered: Mapping[str, set[str]] | None = None,
+) -> list[dict[str, Any]]:
+    """Per objective, one estimate for each of ``SIDES``.
+
+    ``settled`` are the outcomes of situations, ``covered`` the situations
+    that exist for each objective, both by full id (``P2.o3``).
+    """
     by_id = {i.id: i for i in measured}
     timeline = sorted((o for os in obs.values() for o in os), key=lambda o: o.ts)
     out = []
     for o in meta.get("objectives") or []:
         oid = str(o.get("id"))
         row: dict[str, Any] = {"id": oid, "text": o.get("text", "")}
+        full = f"{meta.get('id')}.{oid}"
         for side, kinds in (("theory", ("check", "prediction")), ("practice", ("exercise",))):
-            ev = [
-                (ob.correct, by_id[ob.item].guess)
+            timed = [
+                (ob.ts, ob.correct, by_id[ob.item].guess)
                 for ob in timeline
                 if by_id[ob.item].kind in kinds and oid in by_id[ob.item].objectives
             ]
-            p = bkt(ev)
-            row[side] = {
-                "p": round(p, 3),
-                "n": len(ev),
-                "right": sum(1 for c, _ in ev if c),
-                "level": level(p, len(ev)),
-                "items": sorted({i.id for i in measured if i.kind in kinds and oid in i.objectives}),
-            }
+            if side == "practice":
+                timed += [(s.ts, s.correct, GUESS_FLOOR) for s in settled if full in s.objectives and not s.new]
+            ev = [(correct, guess) for _, correct, guess in sorted(timed, key=lambda x: x[0])]
+            row[side] = _side(ev, {i.id for i in measured if i.kind in kinds and oid in i.objectives})
+        new = sorted((s for s in settled if full in s.objectives and s.new), key=lambda s: s.ts)
+        row["transfer"] = _side([(s.correct, GUESS_FLOOR) for s in new], (covered or {}).get(full, set()))
         out.append(row)
     return out
 
@@ -295,12 +332,16 @@ def section_summary(
 
 
 def assessment(
-    chapter: dict[str, Any], events: list[dict[str, Any]], feedback: dict[str, dict[str, Any]]
+    chapter: dict[str, Any],
+    events: list[dict[str, Any]],
+    feedback: dict[str, dict[str, Any]],
+    settled: Sequence[Settled] = (),
+    covered: Mapping[str, set[str]] | None = None,
 ) -> dict[str, Any]:
     measured = items(chapter["body"])
     obs = observations(events, measured)
     return {
-        "objectives": mastery(chapter.get("meta", {}), measured, obs),
+        "objectives": mastery({**chapter.get("meta", {}), "id": chapter.get("id")}, measured, obs, settled, covered),
         "sections": section_summary(chapter["body"], events, feedback),
         "tests": tests(events, measured),
         "model": {"p_init": P_INIT, "p_learn": P_LEARN, "p_slip": P_SLIP, "mastered": MASTERED},
@@ -312,7 +353,7 @@ def knowledge(chapters: list[dict[str, Any]]) -> dict[str, Any]:
     rows = []
     for c in chapters:
         objectives = c["assessment"]["objectives"]
-        sides = [o[s] for o in objectives for s in ("theory", "practice") if o[s]["items"]]
+        sides = [o[s] for o in objectives for s in SIDES if o[s]["items"]]
         measured = [s for s in sides if s["n"]]
         rows.append(
             {
@@ -323,11 +364,7 @@ def knowledge(chapters: list[dict[str, Any]]) -> dict[str, Any]:
                 "sides": len(sides),
                 "measured": len(measured),
                 "mastered": sum(1 for s in measured if s["level"] == "mastered"),
-                "weak": [
-                    o["text"]
-                    for o in objectives
-                    if any(o[s]["n"] and o[s]["level"] == "weak" for s in ("theory", "practice"))
-                ],
+                "weak": [o["text"] for o in objectives if any(o[s]["n"] and o[s]["level"] == "weak" for s in SIDES)],
             }
         )
     return {

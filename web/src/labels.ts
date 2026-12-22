@@ -15,3 +15,15 @@ export function jumpLabel(n: AstNode): string {
   const shown = n.attrs?.name === "check" ? { ...n, children: n.children?.filter((c) => c.type === "paragraph") } : n;
   return `${id(n)}: ${textOf(shown).slice(0, 60)}`;
 }
+
+/** The Hungarian definite article before a number: "az 5.", "az 1.", but "a 10.". */
+export function article(n: number | null | undefined): string {
+  if (n == null) return "a";
+  const s = String(n);
+  return n === 1 || s[0] === "5" || (n >= 1000 && n < 2000) ? "az" : "a";
+}
+
+/** What the comparison of a prediction says about the first line that differs. */
+export function firstDifference(line: number, spaces: boolean): string {
+  return spaces ? `Majdnem: ${article(line)} ${line}. sorban csak a szóközök térnek el` : `✗ Az első eltérés ${article(line)} ${line}. sorban van`;
+}

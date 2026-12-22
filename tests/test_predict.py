@@ -14,9 +14,9 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is ne
 MODULE = (Path(__file__).resolve().parents[1] / "web" / "src" / "predict.ts").as_uri()
 
 
-def node(function: str, *calls: list[str]) -> Any:
+def node(function: str, *calls: list[Any], module: str = MODULE) -> Any:
     script = f"""
-import * as m from "{MODULE}";
+import * as m from "{module}";
 let text = "";
 for await (const part of process.stdin) text += part;
 console.log(JSON.stringify(JSON.parse(text).map((a) => m.{function}(...a))));
@@ -75,3 +75,13 @@ def test_the_error_is_found_by_its_name() -> None:
         "sameError", ["valueerror ", "ValueError"], ["ValueError: rossz", "ValueError"], ["Type", "TypeError"], ["", ""]
     )
     assert same == [True, True, False, False]
+
+
+def test_the_line_number_gets_the_right_article() -> None:
+    calls = [[1, False], [2, False], [5, True], [10, True]]
+    assert node("firstDifference", *calls, module=MODULE.replace("predict.ts", "labels.ts")) == [
+        "✗ Az első eltérés az 1. sorban van",
+        "✗ Az első eltérés a 2. sorban van",
+        "Majdnem: az 5. sorban csak a szóközök térnek el",
+        "Majdnem: a 10. sorban csak a szóközök térnek el",
+    ]

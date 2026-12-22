@@ -1,4 +1,4 @@
-import { textOf } from "./labels";
+import { article, textOf } from "./labels";
 import { createContext, useContext } from "react";
 import type { AstNode, Chapter, ItemProgress } from "./types";
 
@@ -33,7 +33,7 @@ export function useChapter(): ChapterCtx {
 
 export const params = (n: AstNode): Record<string, string> => (n.attrs?.params as Record<string, string>) ?? {};
 
-export { textOf };
+export { article, textOf };
 
 export function slug(s: string): string {
   return s
@@ -78,11 +78,4 @@ export function isAttached(n: AstNode): boolean {
     return n.attrs?.lang === "output" || Boolean(p.starter) || Boolean(p.solves);
   }
   return false;
-}
-
-/** The Hungarian definite article before a number: "az 5.", "az 1.", but "a 10.". */
-export function article(n: number | null | undefined): string {
-  if (n == null) return "a";
-  const s = String(n);
-  return n === 1 || s[0] === "5" || (n >= 1000 && n < 2000) ? "az" : "a";
 }

@@ -233,7 +233,7 @@ Lebegőpontos ábrázolást használ.
 A jobb oldal előbb kiértékelődik, utána történik a kötés.
 :::
 
-:::project id=pj1 builds_on="P1" thread=monitor
+:::project id=pj1 thread=monitor
 Egységátváltó program bájtról gigabájtra.
 :::
 

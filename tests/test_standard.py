@@ -77,7 +77,7 @@ def test_complete_fixture_meets_the_standard(tmp_path: Path) -> None:
             "[solutions]: check k1: the solution needs an explanation",
         ),
         (
-            ('builds_on="P1"', 'builds_on="P14"'),
+            (":::project id=pj1 thread=monitor", ':::project id=pj1 builds_on="P14" thread=monitor'),
             "[projects]: project builds on P14, which comes later in the learning path",
         ),
         # standard 2 (ADR 0012)
@@ -94,6 +94,10 @@ def test_complete_fixture_meets_the_standard(tmp_path: Path) -> None:
         (("kind=debug ladder=independent", "kind=debug ladder=transfer"), "[ladder]: no independent exercise"),
         (("**Terv** Osztás", "Osztás"), "[ladder]: worked mo1: missing the part **Terv**"),
         ((" thread=monitor", ""), "[projects]: the chapter is part of the monitor program"),
+        (
+            (":::project id=pj1 thread=monitor", ":::project id=pj1 thread=monitor"),
+            "",
+        ),  # a thread's first project needs no builds_on
         (("Egységátváltó", "Kérdezd meg a Claude-ot, és egységátváltó"), "[self_study]: line"),
     ],
 )

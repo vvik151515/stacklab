@@ -33,6 +33,7 @@ import yaml
 
 from stacklab import registry
 from stacklab.core.parse import Node, parse_chapter
+from stacklab.qa import sources
 
 REVIEW_FILE = "review.yaml"
 SHEET_FILE = "REVIEW.md"
@@ -159,6 +160,7 @@ def verification(chapter_dir: Path) -> dict[str, Any]:
             "offline": sum(1 for e in docs if e.get("offline")),
             "web": sum(1 for e in docs if not e.get("offline")),
             "runs": sum(1 for e in evidence if e.get("type") == "run"),
+            "live": sources.recorded(chapter_dir, {str(c.get("id")): c for c in claims}),
         },
         "independent": {
             "state": state(reviews, "independent", current).value,
@@ -177,6 +179,21 @@ STATE_HU = {
     "in_progress": "nincs még",
     "todo": "nincs még",
 }
+
+
+def _live(chapter_dir: Path, claims: dict[str, Any]) -> str:
+    """One sentence on the last comparison with the live pages (``stacklab sources check``)."""
+    r = sources.recorded(chapter_dir, claims)
+    if not r["total"]:
+        return "A fejezet nem idéz külső dokumentumot."
+    if r["checked"] is None:
+        return "Az idézetek és az élő oldalak összevetése még nem futott le (`stacklab sources check`)."
+    text = f"Összevetés az élő oldalakkal ({r['checked']}): {r['total']} idézetből {r['found']} a megjelölt helyen áll"
+    if r["problems"]:
+        text += f", {r['problems']} nem"
+    if r["not_compared"]:
+        text += f", {r['not_compared']} azóta változott vagy új"
+    return text + "."
 
 
 def _qa(chapter_dir: Path) -> dict[str, Any] | None:
@@ -312,16 +329,15 @@ def sheet(chapter: registry.Chapter, chapter_dir: Path, number: int | None = Non
         out.append("")
         out.append(
             "Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával."
-            + (
-                f" A webes kivonatoknál ({online_docs}) a gép csak a kivonat hash-ét ellenőrzi; hogy a szöveg "
-                "valóban az oldalon áll, azt az olvasás napján egy letöltés igazolta. Ezeket érdemes "
-                "szúrópróbaszerűen újra megnézni."
-                if online_docs
-                else ""
-            )
+            + (f" A webes kivonatoknál ({online_docs}) csak a kivonat hash-ét ellenőrzi." if online_docs else "")
         )
         out.append("")
     out += [
+        _live(chapter_dir, {str(c.get("id")): c for c in claims}),
+        "",
+        "Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett "
+        "kell elolvasni.",
+        "",
         "A forrás csak azt igazolja, amit az állítás mond. A magyarázó szöveg többi része, és a fejezet "
         "által jelölt következtetések és egyszerűsítések nem forrásból jönnek; ezeket a független "
         "felülvizsgálat olvassa el (3. rész).",

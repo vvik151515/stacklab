@@ -197,7 +197,7 @@ export interface CheckResult {
 
 export interface Verification {
   automatic: { state: string; checked?: string | null; examples: [number, number]; standard: [number, number] };
-  sources: { state: string; claims: number; offline: number; web: number; runs: number };
+  sources: { state: string; claims: number; offline: number; web: number; runs: number; live: { checked: string | null; total: number; found: number; problems: number; not_compared: number } };
   independent: { state: string; latest: { date: string; by: string; verdict: string } | null };
   content_hash: string;
 }

@@ -5,8 +5,9 @@ import { Reader } from "./components/Reader";
 import { Workspace } from "./components/Workspace";
 import { Player } from "./components/Player";
 import { ProfilePage } from "./components/ProfilePage";
+import { SituationPage, Situations } from "./components/Situations";
 import { Welcome } from "./components/Welcome";
-import { IconBench, IconBook, IconHome, IconMoon, IconPath, IconSun, IconUser, Mark } from "./icons";
+import { IconBench, IconBook, IconHome, IconMoon, IconPath, IconPuzzle, IconSun, IconUser, Mark } from "./icons";
 import { usePrefs } from "./prefs";
 import { ProfileContext, chooseProfile, rememberedProfile } from "./profile";
 import { linkProps, navigate, usePath } from "./router";
@@ -50,13 +51,15 @@ function Shell({ profile, first, prefs }: { profile: ProfileInfo; first: string;
   const area = parts[0] ?? "";
   // the rail opens the chapter seen last: in this visit, or before it
   const [seen, setSeen] = useState(profile.last_chapter?.id ?? first);
-  const chapter = parts[1] ?? seen;
-  useEffect(() => { if (parts[1]) setSeen(parts[1]); }, [parts[1]]);
+  const reading = area === "helyzetek" ? undefined : parts[1];
+  const chapter = reading ?? seen;
+  useEffect(() => { if (reading) setSeen(reading); }, [reading]);
 
   let view: React.ReactNode;
   if (area === "olvaso") view = <Reader id={chapter} prefs={prefs} />;
   else if (area === "munkafelulet") view = <Workspace id={chapter} item={parts[2]} />;
   else if (area === "lejatszo") view = <Player id={chapter} item={parts[2]} />;
+  else if (area === "helyzetek") view = parts[1] && parts[2] ? <SituationPage key={path} sid={parts[1]} seed={parts[2]} /> : <Situations />;
   else if (area === "profil") view = <ProfilePage />;
   else view = <Dashboard />;
 
@@ -76,6 +79,7 @@ function Shell({ profile, first, prefs }: { profile: ProfileInfo; first: string;
         {dest("/", "Áttekintés", <IconHome />, area === "")}
         {dest(`/olvaso/${chapter}`, "Olvasó", <IconBook />, area === "olvaso")}
         {dest(`/munkafelulet/${chapter}`, "Munka­felület", <IconBench />, area === "munkafelulet")}
+        {dest("/helyzetek", "Új helyzetek", <IconPuzzle />, area === "helyzetek")}
         {dest(`/lejatszo/${chapter}`, "Lejátszó", <IconPath />, area === "lejatszo")}
         <span className="spacer" />
         {dest("/profil", profile.name, <IconUser />, area === "profil")}

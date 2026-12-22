@@ -45,7 +45,7 @@ def _counts(db: Path) -> dict[str, int]:
 def test_each_learner_has_their_own_data(profiles: Profiles) -> None:
     a, b = profiles.create("Anna")["id"], profiles.create("Béla")["id"]
     _fill(profiles.store(a))
-    assert profiles.store(b).summary() == {"chapters": {}, "last_position": None}
+    assert profiles.store(b).summary() == {"chapters": {}, "last_position": None, "projects": []}
     assert profiles.store(a).progress("P1")["code"] == {"gy1": "print(1)"}
     profiles.open(b)
     assert [p["name"] for p in profiles.all()] == ["Béla", "Anna"]  # last used first
@@ -218,6 +218,14 @@ def test_two_tabs_serve_two_learners(client: TestClient) -> None:
     client.put("/api/code", json={"chapter": "P1", "item": "gy1", "source": "b = 1"}, headers=_as(b))
     for pid, code in ((a, "a = 1"), (b, "b = 1")):
         assert client.get("/api/chapters/P1", headers=_as(pid)).json()["progress"]["code"]["gy1"] == code
+
+
+def test_the_list_says_where_each_learner_is(client: TestClient) -> None:
+    pid = client.post("/api/profiles", json={"name": "Anna"}).json()["id"]
+    assert client.get("/api/profiles").json()["profiles"][0]["last_chapter"] is None
+    client.post("/api/events", json={"chapter": "P1", "item": "k1", "kind": "run"}, headers=_as(pid))
+    listed = client.get("/api/profiles").json()
+    assert listed["profiles"][0]["last_chapter"]["id"] == "P1" and listed["first_chapter"] == "P1"
 
 
 def test_reset_can_be_undone_from_its_backup(client: TestClient) -> None:

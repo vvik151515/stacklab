@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { ChapterContext, params, textOf, useChapter as useChapterCtx } from "../chapter";
 import { IconCheck, IconPlay, IconReset, IconStep } from "../icons";
@@ -60,13 +60,17 @@ function Bench({ item }: { item: Item }) {
   const [check, setCheck] = useState<CheckResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [stdin, setStdin] = useState(index.inputs[item.id] ?? "");
+  const saved = useRef(chapter.progress.code[item.id] ?? original);
   const checkable = item.kind === "exercise" && Boolean(p.check) && chapter.checks.includes(p.check);
 
   useEffect(() => {
-    if (code === (chapter.progress.code[item.id] ?? original)) return;
-    const t = window.setTimeout(() => api.saveCode(chapter.id, item.id, code), 600);
+    if (code === saved.current) return;
+    const t = window.setTimeout(() => {
+      saved.current = code;
+      api.saveCode(chapter.id, item.id, code).catch(() => { saved.current = ""; });
+    }, 600);
     return () => window.clearTimeout(t);
-  }, [code, chapter, item.id, original]);
+  }, [code, chapter, item.id]);
 
   const act = async (what: "run" | "trace" | "check") => {
     setBusy(true);

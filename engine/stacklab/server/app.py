@@ -153,7 +153,18 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
 
     @app.get("/api/profiles")
     def profile_list() -> dict[str, Any]:
-        return {"profiles": profiles.all(), "deleted": profiles.deleted(), "folder": str(profiles.root)}
+        rows, sources, names = profiles.all(), library.sources(), {c.id: c.hu for c in library.reg.chapters}
+        for p in rows:
+            # the bookmark; without one, the chapter practised last
+            practised = max(p["chapters"], key=lambda c: p["chapters"][c]["last"], default=None)
+            cid = (p["last_position"] or {}).get("chapter") or practised
+            p["last_chapter"] = (
+                {"id": cid, "number": library.reg.number(cid) if cid in library.reg.path else None, "hu": names[cid]}
+                if cid in sources
+                else None
+            )
+        first = next((c for c in library.reg.path if c in sources), None)
+        return {"profiles": rows, "deleted": profiles.deleted(), "first_chapter": first}
 
     @app.post("/api/profiles")
     def profile_create(body: NameIn) -> dict[str, Any]:

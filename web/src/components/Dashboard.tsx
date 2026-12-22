@@ -3,8 +3,6 @@ import { api } from "../api";
 import { Mark } from "../icons";
 import { linkProps } from "../router";
 import type { Library, LibraryChapter } from "../types";
-import { DataPanel } from "./DataPanel";
-import { FeedbackOverview } from "./Feedback";
 
 // done first, so the bar fills from the left as a chapter is verified
 const STATE_ORDER = ["done", "stale", "in_progress", "failed", "planned", "not_available"];
@@ -78,7 +76,7 @@ export function Dashboard() {
         <p className="dash-lede">Programozás az alapoktól a megbízható AI-rendszerekig. A fejezetek egymásra épülnek: mindegyik csak arra támaszkodik, amit előtte megtanultál.</p>
         {lastChapter && (
           <a className="continue" {...linkProps(`/olvaso/${lastChapter.id}${last ? `#${last.anchor}` : ""}`)}>
-            <span className="small muted">{last ? "Folytatás innen" : "Kezdés"}</span>
+            <span className="small muted">{last ? "Itt tartasz, folytasd" : "Kezdés"}</span>
             <span className="continue-title">{lastChapter.number}. {lastChapter.hu}</span>
             <span className="small muted">{lastChapter.en}</span>
           </a>
@@ -94,8 +92,6 @@ export function Dashboard() {
           </ol>
         </section>
       )}
-      <FeedbackOverview />
-      <DataPanel />
       <h2 className="dash-plan">A tanulási út</h2>
       <p className="muted dash-note">A számozás az ajánlott tanulási sorrend. Egy fejezet akkor nyílik meg, amikor elkészült és átment az ellenőrzésen; az elkészülés sorrendje ettől eltérhet.</p>
       {lib.stages.map((s, k) => (

@@ -1,12 +1,17 @@
-import type { Assessment, Backup, Chapter, CheckResult, Feedback, FeedbackIn, Library, RunResult, TraceResult } from "./types";
+import type { Assessment, Backup, Chapter, CheckResult, Feedback, FeedbackIn, Knowledge, Library, ProfileInfo, ProfileList, RunResult, TraceResult } from "./types";
 
 const token = document.querySelector<HTMLMetaElement>('meta[name="stacklab-token"]')?.content ?? "";
+
+// The learner this page works for; every request names them, so two tabs can serve two learners.
+let profile = "";
+export function setProfile(id: string) { profile = id; }
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`/api/${path}`, {
     ...init,
-    headers: { "Content-Type": "application/json", "X-StackLab-Token": token, ...(init.headers ?? {}) },
+    headers: { "Content-Type": "application/json", "X-StackLab-Token": token, "X-StackLab-Profile": profile, ...(init.headers ?? {}) },
   });
+  if (res.status === 428) window.dispatchEvent(new Event("profile-needed"));
   if (!res.ok) {
     const detail = await res.json().catch(() => ({ detail: res.statusText }));
     throw new Error(typeof detail.detail === "string" ? detail.detail : `HTTP ${res.status}`);
@@ -18,6 +23,17 @@ const post = <T>(path: string, body: unknown) => call<T>(path, { method: "POST",
 const put = <T>(path: string, body: unknown) => call<T>(path, { method: "PUT", body: JSON.stringify(body) });
 
 export const api = {
+  profiles: () => call<ProfileList>("profiles"),
+  createProfile: (name: string) => post<ProfileInfo>("profiles", { name }),
+  openProfile: (id: string) => post<ProfileInfo>(`profiles/${id}/open`, {}),
+  renameProfile: (id: string, name: string) => put<ProfileInfo>(`profiles/${id}`, { name }),
+  deleteProfile: (id: string) => call<ProfileInfo>(`profiles/${id}`, { method: "DELETE" }),
+  undeleteProfile: (id: string) => post<ProfileInfo>(`profiles-deleted/${id}/restore`, {}),
+  purgeProfile: (id: string) => call<{ status: string }>(`profiles-deleted/${id}`, { method: "DELETE" }),
+  importProfile: (file: File) => call<ProfileInfo>("profiles/import", { method: "POST", body: file, headers: { "Content-Type": "application/octet-stream" } }),
+  profileExportUrl: (id: string) => `/api/profile-export/${id}?t=${token}`,
+  reset: (body: { scope: "item" | "chapter" | "knowledge" | "everything"; chapter?: string; items?: string[] }) => post<{ before: string }>("reset", body),
+  knowledge: () => call<Knowledge>("knowledge"),
   library: () => call<Library>("library"),
   chapter: (id: string) => call<Chapter>(`chapters/${encodeURIComponent(id)}`),
   run: (code: string, opts: { chapter?: string; data?: string; stdin?: string } = {}) => post<RunResult>("run", { code, ...opts }),

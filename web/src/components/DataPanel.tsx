@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { Backup } from "../types";
 
-const REASON: Record<string, string> = { manual: "kézi mentés", auto: "napi automatikus mentés", "before-restore": "visszaállítás előtti állapot" };
+const REASON: Record<string, string> = { manual: "kézi mentés", auto: "napi automatikus mentés", "before-restore": "visszaállítás előtti állapot", "before-reset": "újrakezdés előtti állapot" };
 
 function when(iso: string): string {
   return new Date(iso).toLocaleString("hu-HU", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -45,7 +45,7 @@ export function DataPanel() {
 
   return (
     <section className="pack data-panel" aria-labelledby="data-panel">
-      <h2 id="data-panel">Adataid</h2>
+      <h2 id="data-panel">Mentések</h2>
       <p className="muted small">A haladásod, a mentett kódjaid és az értékeléseid csak ezen a gépen vannak. Naponta egyszer automatikus mentés készül; bármikor menthetsz kézzel is, és egy korábbi állapot visszaállítható.</p>
       <div className="btn-row">
         <button className="btn" onClick={make} disabled={busy}>Mentés most</button>

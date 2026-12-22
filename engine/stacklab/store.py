@@ -262,7 +262,9 @@ class Store:
                 "WHERE kind NOT IN ('visit', 'skip') GROUP BY chapter"
             ).fetchall()
             pos = db.execute("SELECT chapter, anchor, ts FROM position ORDER BY ts DESC LIMIT 1").fetchone()
+            projects = db.execute("SELECT chapter, item, ts FROM code WHERE item LIKE 'project-%'").fetchall()
         return {
             "chapters": {r["chapter"]: {"items": r["items"], "last": r["last"]} for r in rows},
             "last_position": dict(pos) if pos else None,
+            "projects": [dict(r) for r in projects],
         }

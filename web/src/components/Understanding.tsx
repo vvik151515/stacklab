@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { params } from "../chapter";
-import { stored } from "../prefs";
 import type { Assessment, AstNode, Chapter, MasterySide } from "../types";
 import { Blocks, Inline } from "./Blocks";
 import { readOptions } from "./Quiz";
@@ -35,9 +34,8 @@ function checkNodes(body: AstNode, ids: string[]): AstNode[] {
 export function ChapterTest({ chapter, phase, assessment, onDone }: { chapter: Chapter; phase: "pre" | "post"; assessment: Assessment; onDone: () => void }) {
   const t = assessment.tests;
   const nodes = useMemo(() => checkNodes(chapter.body, t.items), [chapter.body, t.items]);
-  const skipKey = `pretest.skip.${chapter.id}`;
   const [open, setOpen] = useState(false);
-  const [skipped, setSkipped] = useState(() => stored(skipKey) === "1");
+  const [skipped, setSkipped] = useState(t.skipped);
   const [answers, setAnswers] = useState<Record<string, number[]>>({});
   const [result, setResult] = useState<{ right: number; total: number; results: Record<string, boolean> } | null>(null);
   const [error, setError] = useState("");
@@ -79,7 +77,7 @@ export function ChapterTest({ chapter, phase, assessment, onDone }: { chapter: C
           </p>
           <div className="btn-row">
             <button className="btn primary" onClick={() => setOpen(true)}>{title} kitöltése</button>
-            {phase === "pre" && <button className="btn quiet" onClick={() => { localStorage.setItem(`stacklab.${skipKey}`, "1"); setSkipped(true); }}>Kihagyom</button>}
+            {phase === "pre" && <button className="btn quiet" onClick={() => { setSkipped(true); api.event(chapter.id, "pretest", "skip").catch(() => undefined); }}>Kihagyom</button>}
           </div>
         </>
       ) : (

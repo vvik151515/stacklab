@@ -103,7 +103,7 @@ class Profiles:
         for d in self.root.iterdir() if self.root.is_dir() else []:
             if self.exists(d.name):
                 out.append({**self.get(d.name), **self.store(d.name).summary()})
-        return sorted(out, key=lambda p: p["last_used"] or p["created"], reverse=True)
+        return sorted(out, key=lambda p: (p["last_used"] or "", p["created"]), reverse=True)
 
     def _names(self) -> set[str]:
         return {self.get(d.name)["name"].casefold() for d in self.root.iterdir() if self.exists(d.name)}

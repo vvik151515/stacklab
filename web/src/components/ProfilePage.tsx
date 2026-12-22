@@ -4,6 +4,7 @@ import { useProfile } from "../profile";
 import { linkProps } from "../router";
 import type { Knowledge, Library } from "../types";
 import { DataPanel } from "./DataPanel";
+import { DocsPanel } from "./DocsPanel";
 import { FeedbackOverview } from "./Feedback";
 
 /** Everything the program keeps about one learner, and every way to save, move or forget it. */
@@ -37,6 +38,7 @@ export function ProfilePage() {
       <Projects lib={lib} />
       <FeedbackOverview />
       <DataPanel />
+      <DocsPanel />
       <section className="pack" aria-labelledby="move">
         <h2 id="move">Átvitel másik gépre</h2>
         <p className="muted small">A letöltött fájlban minden benne van, amit a profil őriz. A másik gépen a kezdőképernyőn a „Profil betöltése fájlból” gombbal veheted elő; ott új profil lesz belőle, meglévőt nem ír felül.</p>

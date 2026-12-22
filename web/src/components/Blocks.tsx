@@ -259,7 +259,7 @@ function Claim({ n }: { n: AstNode }) {
               <div className="small muted">{EV_LABEL[e.type] ?? e.type}{e.checked && `, ellenőrizve: ${e.checked}`}{e.version && `, verzió: ${e.version}`}</div>
               {e.excerpt && <div>„{e.excerpt}”</div>}
               {e.note && <div>{e.note}</div>}
-              {e.url && <a className="small" href={e.url} target="_blank" rel="noreferrer">{e.url}</a>}
+              {e.url && <SourceLink url={e.url} />}
               {e.example && <div className="small">A példa: <a href={`#kod-${e.example}`}>{e.example}</a></div>}
               {e.path && <div className="small"><code>{e.path}</code></div>}
             </div>
@@ -268,6 +268,14 @@ function Claim({ n }: { n: AstNode }) {
       )}
     </div>
   );
+}
+
+/** Opens the downloaded copy if the page is in it; the address on the web stays one click away. */
+function SourceLink({ url }: { url: string }) {
+  const shelf = useChapter().chapter.shelf;
+  const web = <a className="small" href={url} target="_blank" rel="noreferrer">{url}</a>;
+  if (!shelf || !url.startsWith(shelf.source)) return web;
+  return <><a className="small" href={shelf.pages + url.slice(shelf.source.length)} target="_blank" rel="noreferrer">Megnyitás a letöltött dokumentációban</a><br />{web}</>;
 }
 
 function Figure({ n }: { n: AstNode }) {

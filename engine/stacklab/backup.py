@@ -2,8 +2,8 @@
 
 A backup is a consistent copy made with SQLite's online backup API, so it can
 be taken while the app runs. Backups live next to the database, in the
-user-data folder, never in the repository. Restoring first backs up the
-current state, so a restore can itself be undone.
+user-data folder, never in the repository. Restoring and
+resetting first back up the current state, so both can be undone.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ REQUIRED_TABLES = ("events", "code", "position")
 COUNTED = ("events", "code", "feedback")
 # "tanoda-" backups were made before the rename (ADR 0015) and stay restorable.
 NAME = re.compile(
-    r"^(?:stacklab|tanoda)-(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z)-(manual|auto|before-restore)(?:-(\d+))?\.sqlite$"
+    r"^(?:stacklab|tanoda)-(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z)-(manual|auto|before-restore|before-reset)(?:-(\d+))?\.sqlite$"
 )
 
 
@@ -34,7 +34,8 @@ def folder(db: Path) -> Path:
     return db.parent / BACKUP_DIR
 
 
-def _copy(src: Path, dest: Path) -> None:
+def copy_database(src: Path, dest: Path) -> None:
+    """A consistent copy, also while the source is in use (SQLite's online backup API)."""
     with closing(sqlite3.connect(src)) as a, closing(sqlite3.connect(dest)) as b:
         a.backup(b)
 
@@ -58,7 +59,7 @@ def _describe(path: Path) -> dict[str, Any]:
 
 
 def create(db: Path, reason: str = "manual") -> dict[str, Any]:
-    if reason not in ("manual", "auto", "before-restore"):
+    if reason not in ("manual", "auto", "before-restore", "before-reset"):
         raise BackupError(f"unknown reason {reason!r}")
     if not db.is_file():
         raise BackupError("there is no learner database yet")
@@ -70,7 +71,7 @@ def create(db: Path, reason: str = "manual") -> dict[str, Any]:
     while dest.exists():  # two backups within the same second
         n += 1
         dest = out / f"stacklab-{stamp}-{reason}-{n}.sqlite"
-    _copy(db, dest)
+    copy_database(db, dest)
     prune(db)
     info = _describe(dest)
     info["sha256"] = hashlib.sha256(dest.read_bytes()).hexdigest()
@@ -124,7 +125,7 @@ def restore(db: Path, name: str) -> dict[str, Any]:
         raise BackupError(f"no backup called {name}")
     _check(src)
     before = create(db, "before-restore") if db.is_file() else None
-    _copy(src, db)
+    copy_database(src, db)
     return {"restored": name, "counts": _counts(db), "before": before["name"] if before else None}
 
 

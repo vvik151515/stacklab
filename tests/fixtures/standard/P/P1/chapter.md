@@ -250,8 +250,20 @@ Lebegőpontos ábrázolást használ.
 A jobb oldal előbb kiértékelődik, utána történik a kötés.
 :::
 
-:::project id=pj1 thread=monitor
+:::project id=pj1 thread=monitor check=pj1
 Egységátváltó program bájtról gigabájtra.
+:::
+
+:::hint for=pj1 level=1
+Milyen adat kell hozzá?
+:::
+
+:::hint for=pj1 level=2
+Egy változó, egy osztás, egy kiírás.
+:::
+
+:::solution for=pj1
+Az adat, a számítás és a kiírás három külön sor.
 :::
 
 :::summary

@@ -1,0 +1,69 @@
+"""P4 pj-monitor: több szerver, ismételt kérdés, összesítés."""
+
+import re
+
+STATES = ("KRITIKUS", "FIGYELEM", "OK")
+
+
+def _lines(out):
+    return [line.strip() for line in out.splitlines() if line.strip()]
+
+
+def _run(*answers):
+    return run_program("".join(f"{a}\n" for a in answers))  # noqa: F821 - the check runner provides it
+
+
+def _numbers(text):
+    return re.findall(r"\d+(?:\.\d+)?", text.replace(",", "."))
+
+
+def _state(text):
+    return next((s for s in STATES if re.search(rf"\b{s}\b", text)), None)
+
+
+def _server(out, name):
+    """A szerver sora: a neve és egy állapot is benne van."""
+    return [line for line in _lines(out) if name in line and _state(line)]
+
+
+def _summary(out):
+    found = re.search(r"OK:\s*(\d+),\s*FIGYELEM:\s*(\d+),\s*KRITIKUS:\s*(\d+)", out)
+    return tuple(int(x) for x in found.groups()) if found else None
+
+
+STDIN = "web01\n500\n365\n16384\n12288\ndb01\n1000\n500\n100\n96\nmail01\n100\n84\n100\n12\n\n"
+
+
+def check_states(solution, stdout):
+    """minden szerver sora a helyes állapottal"""
+    for name, state in (("WEB01", "OK"), ("DB01", "KRITIKUS"), ("MAIL01", "FIGYELEM")):
+        rows = _server(stdout, name)
+        assert rows, f"nincs olyan sor, amelyben a {name} és az állapota is szerepel"
+        assert _state(rows[0]) == state, f"a {name} állapota {state} kellene: {rows[0]!r}"
+
+
+def check_summary(solution, stdout):
+    """összesítés: OK: 1, FIGYELEM: 1, KRITIKUS: 1"""
+    assert _summary(stdout) == (1, 1, 1), "az összesítés alakja: 'OK: 1, FIGYELEM: 1, KRITIKUS: 1'"
+    out = _run("a1", 100, 10, 100, 10, "a2", 100, 20, 100, 10, "a3", 100, 80, 100, 10, "")
+    assert _summary(out) == (2, 1, 0), f"két OK és egy FIGYELEM szervernél (2, 1, 0) kellene, de ez lett: {_summary(out)}"
+
+
+def check_retry(solution, stdout):
+    """hibás szám után újra ugyanazt kérdezi"""
+    out = _run("web01", "sok", 100, "-5", "", 85, 100, "x", 10, "")
+    assert _summary(out) == (0, 1, 0), "a 'sok', a '-5' és az üres válasz után ugyanazt a számot kell újra kérni"
+
+
+def check_nothing(solution, stdout):
+    """szerver nélkül sem áll le hibával"""
+    try:
+        _run("")
+    except Exception as exc:
+        raise AssertionError(f"üres bevitelnél a program leáll: {type(exc).__name__}: {exc}") from None
+
+
+def check_fullest(solution, stdout):
+    """a legtelibb lemez neve"""
+    row = next((line for line in reversed(_lines(stdout)) if "legtelibb" in line.lower()), "")
+    assert "MAIL01" in row, f"a legtelibb lemez a MAIL01 (84%); a 'legtelibb' szót tartalmazó sor: {row!r}"

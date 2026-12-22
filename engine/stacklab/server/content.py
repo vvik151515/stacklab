@@ -187,7 +187,11 @@ class Library:
             return None
         parsed = parse_chapter(src.file.read_text(encoding="utf-8"))
         for n in parsed.body.walk():
-            if n.type == "directive" and n.attrs["name"] == "exercise" and n.attrs["params"].get("id") == exercise:
+            if (
+                n.type == "directive"
+                and n.attrs["name"] in ("exercise", "project")
+                and n.attrs["params"].get("id") == exercise
+            ):
                 name = n.attrs["params"].get("check")
                 f = src.dir / "checks" / f"{name}.py"
                 return f.read_text(encoding="utf-8") if name and f.is_file() else None

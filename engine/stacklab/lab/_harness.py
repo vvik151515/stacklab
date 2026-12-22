@@ -16,6 +16,29 @@ checks = importlib.import_module("checks")
 # A check file may give the program its keyboard input: STDIN = "500\n365\n".
 sys.stdin = io.StringIO(getattr(checks, "STDIN", ""))
 buffer = io.StringIO()
+
+
+def run_program(stdin: str = "") -> str:
+    """The learner's whole program once more, with other keyboard input. Returns what it prints."""
+    folder = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(folder, "solution.py"), encoding="utf-8") as f:
+        code = compile(f.read(), "solution.py", "exec")
+    old, out = sys.stdin, io.StringIO()
+    sys.stdin = io.StringIO(stdin)
+    try:
+        with contextlib.redirect_stdout(out):
+            exec(code, {"__name__": "__main__"})  # noqa: S102 - running the learner's code is the point
+    except EOFError:
+        raise AssertionError(
+            "a program több bemenetet kért, mint amennyi a leírás szerint kell. Bemenet: "
+            + ", ".join(stdin.split("\n")[:-1])
+        ) from None
+    finally:
+        sys.stdin = old
+    return out.getvalue()
+
+
+vars(checks)["run_program"] = run_program
 try:
     with contextlib.redirect_stdout(buffer):
         solution = importlib.import_module("solution")

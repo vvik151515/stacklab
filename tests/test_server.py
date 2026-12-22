@@ -21,7 +21,7 @@ TOKEN = "test-token"  # noqa: S105 - a fixed token for the test server
 def client(tmp_path: Path) -> TestClient:
     shutil.copytree(FIXTURE, tmp_path / "P")
     checks = tmp_path / "P" / "P1" / "checks"
-    checks.mkdir()
+    checks.mkdir(exist_ok=True)
     (checks / "power_check.py").write_text(  # named unlike the exercise: the API takes the exercise id
         'def check_prints(solution, stdout):\n    """kiírja 2**64-et"""\n'
         '    assert stdout.strip() == "18446744073709551616", "a kimenet 2**64 értéke legyen"\n',
@@ -88,7 +88,7 @@ def test_chapter_payload(client: TestClient) -> None:
     assert data["body"]["type"] == "document"
     assert set(data["glossary"]) == {"változó", "típus"}
     assert data["claims"]["c-int"]["evidence"][0]["type"] == "external-doc"
-    assert data["checks"] == ["power_check"]
+    assert data["checks"] == ["pj1", "power_check"]
     assert client.get("/api/chapters/X9").status_code == 404
 
 
@@ -212,6 +212,17 @@ def test_a_skipped_chapter_does_not_lose_the_learners_program(client: TestClient
     client.put("/api/code", json={"chapter": "P1", "item": "project-monitor", "source": "print('saját')\n"})
     thread = client.get("/api/chapters/P3").json()["path"]["thread"]
     assert (thread["own_start"], thread["own_number"], thread["skipped"]) == ("print('saját')\n", 1, [2])
+
+
+def test_a_project_is_checked_by_what_the_program_does(client: TestClient) -> None:
+    own_names = "b = 365\nprint('Foglalt:', 100 * b / 500, '%')\n"
+    assert client.post("/api/check/P1/pj1", json={"code": own_names}).json()["passed"]
+    assert not client.post("/api/check/P1/pj1", json={"code": "print('semmi')"}).json()["passed"]
+
+    lib = client.get("/api/library").json()
+    assert lib["stages"][0]["chapters"][:2] == ["P1", "P2"]
+    p2_entry = next(c for p in lib["packs"] for c in p["chapters"] if c["id"] == "P2")
+    assert (p2_entry["number"], p2_entry["stage"]) == (2, "first-steps")
 
 
 def test_learner_feedback_per_section(client: TestClient, tmp_path: Path) -> None:

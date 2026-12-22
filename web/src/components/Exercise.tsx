@@ -8,6 +8,7 @@ import { Blocks } from "./Blocks";
 import { Level } from "./CodeCell";
 import { Editor } from "./Editor";
 import { ErrorExplanation, RunOutput } from "./Output";
+import { ProjectPlan, ProjectReview, usePlan } from "./ProjectPlan";
 import { StdinBox, usesInput } from "./Stdin";
 
 const KIND: Record<string, string> = { program: "program", fix: "javítás", read: "kódolvasás", design: "tervezés", debug: "hibakeresés", predict: "jóslás", parsons: "sorrendbe rakás" };
@@ -42,6 +43,8 @@ export function Exercise({ n }: { n: AstNode }) {
   const [stdin, setStdin] = useState(p.check ? chapter.check_inputs?.[p.check] ?? "" : "");
   const [shown, setShown] = useState(progress?.hints ?? 0);
   const [revealed, setRevealed] = useState(Boolean(progress?.revealed));
+  const plan = usePlan(thread ? `plan-${thread.id}` : null);
+  const [unplanned, setUnplanned] = useState(chapter.progress.code[saveId] !== undefined);
   const timer = useRef<number>(0);
   const saved = useRef(chapter.progress.code[saveId] ?? starter ?? "");
 
@@ -58,7 +61,7 @@ export function Exercise({ n }: { n: AstNode }) {
   const restart = async () => {
     if (!window.confirm("Elölről kezded ezt a feladatot? A megírt kódod, a próbálkozásaid és a kért segítségek törlődnek; előtte mentés készül.")) return;
     window.clearTimeout(timer.current);
-    await api.reset({ scope: "item", chapter: chapter.id, items: [...new Set([id, saveId])] });
+    await api.reset({ scope: "item", chapter: chapter.id, items: [...new Set([id, saveId, ...(thread ? [`plan-${thread.id}`] : [])])] });
     location.hash = `feladat-${id}`;
     location.reload();
   };
@@ -119,13 +122,18 @@ export function Exercise({ n }: { n: AstNode }) {
       {thread && (
         <p className="thread-start small">
           {thread.own_start
-            ? `Kiindulás: a saját programod ${article(thread.previous_number)} ${thread.previous_number}. fejezetből.`
+            ? `Kiindulás: a saját programod ${article(thread.own_number ?? null)} ${thread.own_number}. fejezetből.`
             : thread.start
               ? `Kiindulás: a program ${article(thread.previous_number)} ${thread.previous_number}. fejezet végi mintaváltozata (a sajátod akkor jelenik meg itt, ha ott megírtad).`
               : "Itt kezdődik a program; a következő fejezetek ebből a kódból indulnak."}
+          {Boolean(thread.skipped?.length) && ` Kimaradt: ${thread.skipped!.map((k) => `${k}.`).join(", ")} fejezet. Az ottani újdonságok hiányoznak belőle; pótold őket előbb ott, vagy folytasd az előző fejezet mintájával.`}
+          {Boolean(thread.skipped?.length) && thread.start && (
+            <> <button className="btn quiet small" onClick={() => (code === starter || window.confirm("A minta felülírja, amit ebben a fejezetben írtál. A korábbi fejezetek programja megmarad.")) && setCode(thread.start!)}>Az előző fejezet mintájának betöltése</button></>
+          )}
         </p>
       )}
-      {hasCode && (
+      {thread && <ProjectPlan plan={plan} skipped={unplanned} onSkip={() => setUnplanned(true)} />}
+      {hasCode && (!thread || unplanned || plan.ready) && (
         <div className="cell">
           <Editor value={code} onChange={setCode} onRun={checkable ? check : tryRun} label={`${id} megoldása`} minLines={6} />
           {usesInput(code) && <StdinBox value={stdin} onChange={setStdin} />}
@@ -140,6 +148,7 @@ export function Exercise({ n }: { n: AstNode }) {
           </div>
           {run && <RunOutput result={run} />}
           {result && <CheckList r={result} />}
+          {thread && (result?.passed || progress?.solved) && <ProjectReview plan={plan} />}
         </div>
       )}
       {(hints.length > 0 || solution) && (
@@ -168,9 +177,9 @@ export function Exercise({ n }: { n: AstNode }) {
               <Blocks nodes={solution.children ?? []} />
               {reference !== undefined && (
                 <>
-                  <p className="small muted" style={{ margin: "0.8rem 0 0.3rem" }}>{thread ? "A program fejezet végi mintaváltozata (a következő fejezet ebből indul, ha nem írod meg a sajátodat):" : "A mintamegoldás, amelyen az ellenőrzések átmennek:"}</p>
+                  <p className="small muted" style={{ margin: "0.8rem 0 0.3rem" }}>{thread ? "Egy lehetséges megvalósítás. A tiéd felépítése ettől eltérhet; az számít, hogy az ellenőrzések átmennek rajta, és el tudod magyarázni:" : "A mintamegoldás, amelyen az ellenőrzések átmennek:"}</p>
                   <div className="cell" style={{ margin: 0 }}><CodeLines code={reference} /></div>
-                  {hasCode && <button className="btn quiet" style={{ marginTop: "0.5rem" }} onClick={() => setCode(reference)}>Betöltés a szerkesztőbe</button>}
+                  {hasCode && !thread && <button className="btn quiet" style={{ marginTop: "0.5rem" }} onClick={() => setCode(reference)}>Betöltés a szerkesztőbe</button>}
                 </>
               )}
             </aside>

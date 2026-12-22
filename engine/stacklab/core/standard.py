@@ -411,7 +411,7 @@ def _hint_ladder(rep: StandardReport, nodes: list[Node]) -> None:
     for h in _directives(nodes, "hint"):
         p = h.attrs["params"]
         levels.setdefault(p.get("for", ""), []).append(int(p["level"]) if p.get("level", "").isdigit() else 0)
-    for e in _directives(nodes, "exercise"):
+    for e in _directives(nodes, "exercise") + _directives(nodes, "project"):
         eid = e.attrs["params"].get("id", "")
         got = levels.get(eid, [])
         if 0 < len(got) < MIN_HINTS:
@@ -452,7 +452,18 @@ def _projects(rep: StandardReport, nodes: list[Node], chapter: registry.Chapter,
     projects = _directives(nodes, "project")
     if not projects:
         rep.need("projects", "no :::project")
+    hinted = {h.attrs["params"].get("for") for h in _directives(nodes, "hint")}
+    solved = {s.attrs["params"].get("for") for s in _directives(nodes, "solution")}
     for p in projects:
+        pid = p.attrs["params"].get("id")
+        if p.attrs["params"].get("thread"):
+            # the text says what the program must do; how to split it up is in the hints (ADR 0018)
+            if not p.attrs["params"].get("check"):
+                rep.need(
+                    "projects", f"project {pid}: check=<file> is required, so the learner can verify their own program"
+                )
+            if pid not in hinted or pid not in solved:
+                rep.need("projects", f"project {pid}: needs :::hint and :::solution with a possible design")
         builds = p.attrs["params"].get("builds_on", "").split()
         found = reg.thread_of(chapter.id)
         starts_thread = found is not None and found[1] is None and p.attrs["params"].get("thread") == found[0].id

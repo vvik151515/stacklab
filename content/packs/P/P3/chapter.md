@@ -1001,17 +1001,34 @@ Naplósor: RIASZTÁS 03:14:07: ERROR disk full on /var
 - L9: nincs teendő.
 :::
 
-:::project id=pj-monitor builds_on="P2" thread=monitor
-**A szervermonitor, 3. változat.** Indulj a [2. fejezetben](chapter:P2) írt programodból (a StackLab a projektszerkesztőben azzal nyitja meg). Bővítsd így:
+## A saját programod
 
-- két küszöb: figyelmeztetés 80%-tól, kritikus 90%-tól; a küszöböket a program elején egy-egy változóban add meg, hogy egy helyen lehessen módosítani őket;
-- a lemez és a memória foglaltsága mellé kerüljön az állapotuk (OK, FIGYELEM, KRITIKUS);
-- egy összesített állapot: KRITIKUS, ha bármelyik kritikus; FIGYELEM, ha bármelyik figyelmeztető; különben OK;
-- üres szervernévre a fejlécben `ISMERETLEN` álljon;
-- ha a lemez vagy a memória mérete 0, a foglaltság 0.0 legyen, és a program ne álljon le nullával osztás miatt;
-- ha az üzemidő 10 percnél rövidebb, jelenjen meg egy megjegyzés, hogy a szerver nemrég újraindult.
+:::project id=pj-monitor builds_on="P2" thread=monitor check=pj_monitor
+**A szervermonitor, 3. változat.** A [2. fejezet](chapter:P2) programja számokat mutat, de a döntést rád hagyja. Mostantól a program mondja meg, van-e baj.
 
-A fejezet végi minta a `projects/monitor.py` fájlban van. A [4. fejezetben](chapter:P4) a program több szervert ellenőriz egymás után, és addig kérdez, amíg érvényes adatot nem kap.
+**Mit tudjon a program?** A kérdések és a sorrendjük nem változnak.
+
+- 80%-tól `FIGYELEM`, 90%-tól `KRITIKUS`, alatta `OK`. A lemez sorában és a memória sorában is jelenjen meg a saját állapota.
+- Egy `Állapot:` kezdetű sor adja meg a szerver összesített állapotát: a kettő közül a súlyosabbat.
+- Ha a név üres, `ISMERETLEN` jelenjen meg helyette.
+- Ha a lemez vagy a memória mérete 0, a foglaltsága 0.0 legyen, és a program ne álljon le.
+- Ha az üzemidő 10 percnél rövidebb, jelenjen meg egy megjegyzés az `újraindult` szóval.
+
+**Amit te döntesz el:** a vizsgálatok sorrendje, és hogy hol tárolod a küszöböket. Jó kérdés a tervhez: hány helyen kellene javítani, ha a 80 holnap 75 lesz? A próbaadatok közé a küszöbök két oldala is kerüljön be.
+:::
+
+:::hint for=pj-monitor level=1
+Haladj egyesével: előbb csak a lemez állapota, futtatással kipróbálva; utána ugyanez a memóriára; végül az összesített állapot. Az összesítéshez már nem a százalékok kellenek, hanem a két kész állapot. A nullával osztást az osztás előtt kell kivédeni.
+:::
+
+:::hint for=pj-monitor level=2
+A küszöbök két változóban a program elején: `FIGYELMEZTETES = 80`, `KRITIKUS = 90`. Egy állapot: `if … >= KRITIKUS`, `elif … >= FIGYELMEZTETES`, `else`. Az összesített: `if lemez_allapot == "KRITIKUS" or memoria_allapot == "KRITIKUS"`, és így tovább. A nulla méret: `foglalt / meret * 100 if meret > 0 else 0.0`.
+:::
+
+:::solution for=pj-monitor
+A program négy részre tagolódik: bekérés, számítás, döntés, kiírás. A döntés eredménye szövegként változókba kerül, ezért a kiíró részben nincs elágazás. A súlyosabb esetet vizsgáljuk előbb, így az `elif` ágban már biztosan 90 alatti az érték.
+
+Észrevehetted, hogy a lemez és a memória vizsgálata szinte ugyanaz a hat sor. Ez egyelőre így jó; az [5. fejezet](chapter:P5) függvényei szüntetik meg az ismétlést.
 :::
 
 :::summary

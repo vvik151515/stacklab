@@ -328,6 +328,19 @@ later variant cannot be answered from memory.
 
 `stacklab situations check` runs every situation with several seeds.
 
+## `challenges/<name>.py`
+
+A challenge ([ADR 0025](adr/0025-problems-that-do-not-name-their-method.md)):
+a problem that combines several chapters. The format is that of a situation,
+with these differences:
+
+- `OBJECTIVES` come from at least three chapters; `CHAPTER` is the last one;
+- it has no `STARTER` and no `KIND`, and every case is a `stdin`;
+- `MISTAKES` holds at least three programs;
+- `HELP` is a list of three texts: a question, the parts, the tools;
+- `TITLE` and `TASK` do not name a tool or a function;
+- `WHY` contains "Miről ismerhető fel": how to recognise such a problem.
+
 ## The AST
 
 Each node has these fields:

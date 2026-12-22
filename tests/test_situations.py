@@ -108,6 +108,15 @@ def test_a_known_mistake_is_named(pack: Path) -> None:
     assert other["mistake"] is None and not other["passed"]
 
 
+def test_the_named_mistake_holds_the_drawn_values(pack: Path) -> None:
+    file = pack / "situations" / "sum.py"
+    file.write_text(SUM.replace('"Kivonás."', '"Kivonás: $a - $b."'), encoding="utf-8")
+    a, b = (situations.public(_sum(pack), 7)["starter"].split()[k] for k in (2, 5))
+    named = situations.check(_sum(pack), 7, f'print("Összeg:", {a} - {b})')["mistake"]
+    whys = [m["why"] for m in situations.variant(file, 7)["mistakes"]]
+    assert whys[1] == f"Kivonás: {a} - {b}." and named in (None, whys[1])
+
+
 @pytest.mark.parametrize(
     ("program", "kind"), [("print(x)", "NameError"), ("print(", "SyntaxError"), ("b = input()", "EOFError")]
 )

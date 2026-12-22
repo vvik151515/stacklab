@@ -21,7 +21,7 @@ import ast
 import contextlib
 import json
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import lru_cache
@@ -54,6 +54,11 @@ class Situation:
     chapter: str
     objectives: tuple[str, ...]  # "P2.o3": the objective of the chapter that teaches it
     title: str
+
+
+def run_job(job: dict[str, Any], timeout: float) -> tuple[Any, sandbox.RunResult]:
+    """One job of ``lab/_situation.py``; ``None`` if it gave no result."""
+    return _run({"job.json": json.dumps(job, ensure_ascii=False)}, timeout)
 
 
 def _run(files: dict[str, str], timeout: float) -> tuple[Any, sandbox.RunResult]:
@@ -92,10 +97,10 @@ def _heading(file: Path, mtime: int) -> dict[str, str]:
     return found
 
 
-def find(pack_roots: dict[str, Path]) -> dict[str, Situation]:
+def find(pack_roots: dict[str, Path], folder: str = FOLDER) -> dict[str, Situation]:
     out: dict[str, Situation] = {}
     for root in pack_roots.values():
-        for file in sorted((root / FOLDER).glob("*.py")):
+        for file in sorted((root / folder).glob("*.py")):
             head = _heading(file, file.stat().st_mtime_ns)
             sid = file.stem.replace("_", "-")
             out[sid] = Situation(sid, file, head["CHAPTER"], tuple(head["OBJECTIVES"].split()), head["TITLE"])
@@ -149,7 +154,7 @@ def same(a: dict[str, Any], b: dict[str, Any]) -> bool:
     return _lines(a["out"]) == _lines(b["out"])
 
 
-def _alike(a: str, b: str) -> bool:
+def alike(a: str, b: str) -> bool:
     def squash(t: str) -> str:
         return re.sub(r"\s+", "", t).lower()
 
@@ -164,7 +169,7 @@ def _read_check(v: dict[str, Any], answer: str) -> dict[str, Any]:
     """The learner's answer to "what does this program print?". A slip in spaces or letter case is not an answer yet."""
     expected, given = _lines(v["cases"][0]["expected"]["out"]), _lines(answer)
     passed = given == expected
-    almost = not passed and _alike("\n".join(expected), "\n".join(given))
+    almost = not passed and alike("\n".join(expected), "\n".join(given))
     mistake = next((m["why"] for m in v["mistakes"] if _lines(m["outputs"][0]["out"]) == given), None)
     return {
         "passed": passed,
@@ -182,8 +187,7 @@ def check(s: Situation, seed: int, program: str, timeout: float = 10.0) -> dict[
     if v["kind"] == "read":
         return _read_check(v, program)
     asked = [_described(c) for c in v["cases"]]
-    job = json.dumps({"mode": "run", "program": program, "cases": asked}, ensure_ascii=False)
-    got, run = _run({"job.json": job}, timeout)
+    got, run = run_job({"mode": "run", "program": program, "cases": asked}, timeout)
     total = len(v["cases"])
     if got is None:
         kind = "Timeout" if run.timed_out else "HarnessError"
@@ -204,7 +208,7 @@ def check(s: Situation, seed: int, program: str, timeout: float = 10.0) -> dict[
         "actual": actual,
         "error": mine["error"],
         "explanation": errors.explain_type(mine["error"]["type"]) if mine["error"] else None,
-        "almost": not mine["error"] and _alike(expected, actual),
+        "almost": not mine["error"] and alike(expected, actual),
     }
     result["mistake"] = next(
         (m["why"] for m in v["mistakes"] if all(same(o, g) for o, g in zip(m["outputs"], got, strict=True))), None
@@ -217,13 +221,13 @@ def check(s: Situation, seed: int, program: str, timeout: float = 10.0) -> dict[
 # --- which one comes next --------------------------------------------------------------
 
 
-def item_id(sid: str, seed: int) -> str:
-    return f"{PREFIX}:{sid}:{seed}"
+def item_id(sid: str, seed: int, prefix: str = PREFIX) -> str:
+    return f"{prefix}:{sid}:{seed}"
 
 
-def parse_item(item: str) -> tuple[str, int] | None:
+def parse_item(item: str, prefix: str = PREFIX) -> tuple[str, int] | None:
     parts = item.split(":")
-    return (parts[1], int(parts[2])) if len(parts) == 3 and parts[0] == PREFIX and parts[2].isdigit() else None
+    return (parts[1], int(parts[2])) if len(parts) == 3 and parts[0] == prefix and parts[2].isdigit() else None
 
 
 @dataclass(frozen=True)
@@ -240,14 +244,14 @@ class Attempt:
     repair: bool = False  # new data for a situation that failed before, drawn days after the solution was shown
 
 
-def attempts(events: Iterable[dict[str, Any]]) -> list[Attempt]:
+def attempts(events: Iterable[dict[str, Any]], prefix: str = PREFIX) -> list[Attempt]:
     """The drawn variants in the order they were started."""
     state: dict[str, dict[str, Any]] = {}
     met: set[str] = set()
     shown: dict[str, str] = {}  # when the learner last saw the solution
     known: set[str] = set()  # solved at first sight, or repaired
     for e in events:
-        key = parse_item(e["item"])
+        key = parse_item(e["item"], prefix)
         if key is None:
             continue
         a = state.get(e["item"])
@@ -307,11 +311,18 @@ def choose(
 # --- quality check --------------------------------------------------------------------
 
 
-def problems(reg: registry.Registry, pack_roots: dict[str, Path], content_root: Path, seeds: int = 4) -> list[str]:
+def problems(
+    reg: registry.Registry,
+    pack_roots: dict[str, Path],
+    content_root: Path,
+    seeds: int = 4,
+    folder: str = FOLDER,
+    extra: Callable[[dict[str, Any]], list[str]] = lambda v: [],
+) -> list[str]:
     """Everything that would make a situation unfair, for the first ``seeds`` variants of each."""
     out: list[str] = []
     syl = syllabus.load(content_root)
-    files = [f for root in pack_roots.values() for f in sorted((root / FOLDER).glob("*.py"))]
+    files = [f for root in pack_roots.values() for f in sorted((root / folder).glob("*.py"))]
     with ThreadPoolExecutor(max_workers=4) as pool:  # each variant is a process of its own; the loop reads the cache
         list(pool.map(lambda job: _quietly(*job), [(f, s) for f in files for s in range(seeds)]))
     for file in files:
@@ -325,7 +336,7 @@ def problems(reg: registry.Registry, pack_roots: dict[str, Path], content_root: 
             # the output is the answer of a reading task: a later variant must not be answered from memory
             drawn = [v["cases"]] if v["kind"] == "read" else [v["task"], v["starter"], v["cases"]]
             tasks.add(json.dumps(drawn, sort_keys=True))
-            out.extend(f"{file.name}, seed {seed}: {p}" for p in _variant_problems(v, reg, pack_roots, syl))
+            out.extend(f"{file.name}, seed {seed}: {p}" for p in _variant_problems(v, reg, pack_roots, syl) + extra(v))
         else:
             if len(tasks) < (seeds if v["kind"] != "read" else seeds // 2):
                 out.append(f"{file.name}: {seeds} seeds give only {len(tasks)} different variants")

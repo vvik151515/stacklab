@@ -1,6 +1,7 @@
-# Runs inside the sandbox, in one of two modes (job.json):
+# Runs inside the sandbox, in one of three modes (job.json):
 #   make: load situation.py, draw the variant of a seed, and run its programs on its cases;
-#   run:  run the learner's program on the cases of a variant.
+#   run:  run the learner's program on the cases of a variant;
+#   each: run several programs on one case.
 # Prints one JSON document.
 import ast
 import builtins
@@ -91,9 +92,10 @@ def make(seed: int) -> dict[str, Any]:
         "starter": fill(ns.get("STARTER", "")),
         "solution": solution,
         "why": fill(ns["WHY"]),
+        "help": [fill(h) for h in ns.get("HELP", [])],
         "cases": [{**c, "expected": run_program(solution, c)} for c in cases],
         "mistakes": [
-            {"why": why, "program": fill(program), "outputs": [run_program(fill(program), c) for c in cases]}
+            {"why": fill(why), "program": fill(program), "outputs": [run_program(fill(program), c) for c in cases]}
             for why, program in ns["MISTAKES"]
         ],
     }
@@ -103,6 +105,8 @@ with open(os.path.join(HERE, "job.json"), encoding="utf-8") as f:
     job = json.load(f)
 if job["mode"] == "make":
     result: Any = make(job["seed"])
+elif job["mode"] == "each":
+    result = [run_program(program, job["case"]) for program in job["programs"]]
 else:
     result = [run_program(job["program"], c) for c in job["cases"]]
 builtins.print(json.dumps(result, ensure_ascii=False))

@@ -23,7 +23,7 @@ from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from stacklab import assess, backup, registry, situations
+from stacklab import assess, backup, challenges, registry, situations
 from stacklab.config import Config
 from stacklab.lab import checks, errors, sandbox, trace
 from stacklab.profiles import MAX_IMPORT, SUFFIX, ProfileError, Profiles
@@ -51,6 +51,11 @@ class CodeIn(BaseModel):
     code: str = Field(max_length=MAX_CODE)
     data: str | None = Field(default=None, max_length=500)
     stdin: str = Field(default="", max_length=10_000)
+
+
+class TrialIn(BaseModel):
+    stdin: str = Field(max_length=4000)
+    expected: str = Field(min_length=1, max_length=4000)
 
 
 class EventIn(BaseModel):
@@ -331,6 +336,69 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         _, found = attempt(request, sid, seed)
         me(request).add_event(found.chapter, situations.item_id(sid, seed), "reveal", {})
         return situation(request, sid, seed)
+
+    @app.get("/api/challenges")
+    def challenge_list(request: Request) -> dict[str, Any]:
+        """The problems that combine several chapters, and how the learner did (ADR 0025)."""
+        return Coach(library, me(request)).challenge_overview()
+
+    @app.post("/api/challenges/draw")
+    def challenge_draw(request: Request) -> dict[str, Any]:
+        drawn = Coach(library, me(request)).draw_challenge()
+        if drawn is None:
+            raise HTTPException(409, "ehhez még több fejezetet kell gyakorolnod")
+        return drawn
+
+    def record(request: Request, cid: str, seed: int) -> tuple[Coach, challenges.Record]:
+        coach = Coach(library, me(request))
+        found = coach.record(cid, seed)
+        if found is None:
+            raise HTTPException(404, "ezt a feladatot még nem kaptad meg")
+        return coach, found
+
+    def log(request: Request, r: challenges.Record, kind: str, payload: dict[str, Any]) -> None:
+        a = r.attempt
+        me(request).add_event(a.chapter, challenges.item_id(a.situation, a.seed), kind, payload)
+
+    @app.get("/api/challenges/{cid}/{seed}")
+    def challenge(request: Request, cid: str, seed: int) -> dict[str, Any]:
+        coach, found = record(request, cid, seed)
+        return coach.challenge_view(found)
+
+    @app.post("/api/challenges/{cid}/{seed}/trial")
+    def challenge_trial(request: Request, cid: str, seed: int, body: TrialIn) -> dict[str, Any]:
+        """Is the output the learner expects for their own input right?"""
+        coach, found = record(request, cid, seed)
+        result = challenges.try_out(coach.challenges[cid], seed, body.stdin, body.expected)
+        if result["verdict"] in ("right", "wrong", "undefined"):
+            log(request, found, "trial", {"stdin": body.stdin, "expected": body.expected, **result})
+        return {"verdict": result["verdict"], "catches": len(result["catches"])}
+
+    @app.post("/api/challenges/{cid}/{seed}/trials")
+    def challenge_trials(request: Request, cid: str, seed: int, body: CodeIn) -> list[dict[str, Any]]:
+        """The learner's program on the learner's own trials; it does not count as a check."""
+        _, found = record(request, cid, seed)
+        return challenges.run_trials(body.code, found.trials)
+
+    @app.post("/api/challenges/{cid}/{seed}/hint")
+    def challenge_hint(request: Request, cid: str, seed: int) -> dict[str, Any]:
+        _, found = record(request, cid, seed)
+        if found.hints < challenges.HELP_STEPS:
+            log(request, found, "hint", {"level": found.hints + 1})
+        return challenge(request, cid, seed)
+
+    @app.post("/api/challenges/{cid}/{seed}/check")
+    def challenge_check(request: Request, cid: str, seed: int, body: CodeIn) -> dict[str, Any]:
+        coach, found = record(request, cid, seed)
+        result = situations.check(coach.challenges[cid], seed, body.code)
+        log(request, found, "check", {"passed": result["passed"], "failed": [result["mistake"] or ""]})
+        return result
+
+    @app.post("/api/challenges/{cid}/{seed}/reveal")
+    def challenge_reveal(request: Request, cid: str, seed: int) -> dict[str, Any]:
+        _, found = record(request, cid, seed)
+        log(request, found, "reveal", {})
+        return challenge(request, cid, seed)
 
     @app.get("/api/library")
     def library_overview(request: Request) -> dict[str, Any]:

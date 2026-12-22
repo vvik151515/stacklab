@@ -163,6 +163,24 @@ Az áttekintő oldal ezekből az eredményekből ajánl következő lépést, é
 mindegyiknél megmondja, miért
 ([ADR 0017](docs/adr/0017-new-situations.md)).
 
+### Összetett feladatok
+
+Egy ismerős feladatot meg lehet oldani egy megjegyzett mintával is. Az
+összetett feladatok ezért legalább három fejezet tudását kapcsolják össze,
+és nem mondják meg, melyikét, sem azt, milyen eszköz kell hozzájuk. A
+tanuló először saját próbaeseteket ír: egy bemenetet, és azt, mit kell rá
+kiírnia a programnak. Az alkalmazás megmondja, jól gondolja-e, és azt is,
+hány gyakori hibát buktatna le ezzel. Utána lépésekre bontja a feladatot,
+eszközt választ, és csak ezután nyílik meg a szerkesztő.
+
+Aki elakad, három fokozatban kérhet segítséget: egy kérdést, a részekre
+bontást, végül az eszközöket. Az eredmény külön mutatja, mi sikerült
+önállóan és mi segítséggel. Jelenleg hat ilyen feladat van, az első az 1–3.
+fejezet gyakorlása után nyílik meg
+([ADR 0025](docs/adr/0025-problems-that-do-not-name-their-method.md)).
+
+![Egy összetett feladat: saját próbaesetek és terv a kód előtt](docs/img/osszetett.png)
+
 ### Időzített ismétlés
 
 A megtanult célok 1, 3, 7, 16, 35, majd 90 nap múlva térnek vissza: az
@@ -432,5 +450,5 @@ nem kell AI-modell
 ## Állapot
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
-**v0.3.6** (tanulás a hibákból, minden célhoz mérés); a munka a **v0.4**-en folyik. A repó
+**v0.3.7** (összetett feladatok, tanulás a hibákból); a munka a **v0.4**-en folyik. A repó
 privát, licenc még nincs választva.

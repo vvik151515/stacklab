@@ -27,6 +27,7 @@ export function Situations() {
       <header>
         <h1>Új helyzetek</h1>
         <p className="dash-lede">Gyakorlati feladatok, amelyek egyik fejezetben sem szerepelnek. Itt derül ki, hogy akkor is boldogulsz, ha nem a tanult példát kapod vissza.</p>
+        <p>Ha már több fejezetet gyakoroltál, próbáld ki az <a {...linkProps("/osszetett")}>összetett feladatokat</a> is: azok nem mondják meg, melyik tudásra van szükség.</p>
       </header>
       {data.ready === 0 ? (
         <p>Az első helyzet akkor nyílik meg, amikor egy fejezetben legalább egy feladatot megoldottál. {data.steps[0] && <a {...linkProps(data.steps[0].link)}>{data.steps[0].title}</a>}</p>
@@ -208,7 +209,7 @@ function Settled({ view }: { view: SituationView }) {
   );
 }
 
-function Verdict({ r }: { r: SituationResult }) {
+export function Verdict({ r }: { r: SituationResult }) {
   if (r.error === "Timeout") return <div className="output"><div className="verdict bad">✗ A program nem állt le időben</div><p>Nézd meg a ciklusok feltételét: mitől lesz hamis?</p></div>;
   if (r.error) return <div className="output"><div className="verdict bad">✗ Az ellenőrzés nem futott le</div></div>;
   if (r.passed) return <div className="output" aria-live="polite"><span className="verdict ok">✓ Jó megoldás: mind a {r.total} esetben helyes</span></div>;
@@ -241,7 +242,7 @@ function Verdict({ r }: { r: SituationResult }) {
 }
 
 /** Short texts from the engine may hold `code` spans. */
-function Marked({ text }: { text: string }) {
+export function Marked({ text }: { text: string }) {
   return <>{text.split("`").map((part, k) => (k % 2 ? <code key={k}>{part}</code> : part))}</>;
 }
 

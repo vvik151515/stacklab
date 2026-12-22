@@ -65,16 +65,19 @@ def _sources(args: argparse.Namespace) -> int:
 
 
 def _situations(args: argparse.Namespace) -> int:
-    from stacklab import situations
+    from stacklab import challenges, situations
 
     root = _repo_root()
-    roots = load_config(root).pack_roots
-    found = situations.problems(registry.load(root / "content"), roots, root / "content", args.seeds)
-    for p in found:
-        print(f"error: {p}")
-    total = sum(1 for r in roots.values() for _ in (r / situations.FOLDER).glob("*.py"))
-    print(f"situations: {total} checked with {args.seeds} variant(s) each, {len(found)} problem(s)")
-    return 1 if found else 0
+    roots, reg = load_config(root).pack_roots, registry.load(root / "content")
+    bad = 0
+    for module in (situations, challenges):
+        found = module.problems(reg, roots, root / "content", args.seeds)
+        for p in found:
+            print(f"error: {p}")
+        total = sum(1 for r in roots.values() for _ in (r / module.FOLDER).glob("*.py"))
+        print(f"{module.FOLDER}: {total} checked with {args.seeds} variant(s) each, {len(found)} problem(s)")
+        bad += len(found)
+    return 1 if bad else 0
 
 
 def cmd_registry(args: argparse.Namespace) -> int:

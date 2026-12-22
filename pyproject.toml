@@ -1,6 +1,6 @@
 [project]
 name = "stacklab"
-version = "0.3.6"
+version = "0.3.7"
 description = "Modular, verified, local learning framework with interactive code labs and evidence-backed content."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"

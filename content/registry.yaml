@@ -1,8 +1,11 @@
 # Curriculum registry: every planned chapter.
 #
 # - Completion is computed by `tanoda registry` from content and QA results,
-#   never edited here. Only `human_review` is set by hand, by the owner.
+#   never edited here. `independent_review` comes from the chapter's review.yaml.
 # - A gate requires a dimension only from its `required_from` milestone on.
+# - `blocking: false`: the dimension is reported (the gap stays visible) but no
+#   gate waits for it (ADR 0014). The learner's own feedback is not a dimension:
+#   it stays in the learner database, never in the repository.
 # - `target` may be reordered; the v1.0 gate requires every chapter.
 # - `cases` lists case-study chapters (packs U, T) that illustrate a chapter (ADR 0007).
 # - Removing a chapter needs the owner's approval and a CHANGELOG entry.
@@ -19,9 +22,8 @@ dimensions:
   - {id: case_analysis, hu: "Esettanulmány-elemzés", en: "Case-study analysis", required_from: v0.2}
   - {id: alternatives, hu: "Alternatívák", en: "Alternatives and trade-offs", required_from: v0.2}
   - {id: misconceptions, hu: "Tipikus hibák és tévhitek", en: "Typical errors and misconceptions", required_from: v0.2}
-  - {id: source_verification, hu: "Forrásellenőrzés", en: "Source verification", required_from: v0.2}
-  - {id: independent_review, hu: "Független felülvizsgálat", en: "Independent review", required_from: v0.2}
-  - {id: human_review, hu: "Emberi átnézés", en: "Human review", required_from: v0.2}
+  - {id: source_verification, hu: "Forrásokkal alátámasztott szakmai ellenőrzés", en: "Source-backed verification", required_from: v0.2}
+  - {id: independent_review, hu: "Független szakmai felülvizsgálat", en: "Independent expert review", required_from: v0.2, blocking: false}
   - {id: output_word, hu: "Word-kimenet", en: "Word output", required_from: v0.2}
   - {id: qa_report, hu: "QA-jelentés", en: "QA report", required_from: v0.2}
   - {id: ladder, hu: "Gyakorlósor", en: "Practice ladder", required_from: v0.3}

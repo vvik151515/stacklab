@@ -1,6 +1,6 @@
 # ADR 0013: Review records kept apart from machine verification
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR 0014](0014-four-kinds-of-verification.md) (no `human` kind, the learner's feedback stays in the app)
 - Date: 2026-12-22
 
 ## Context

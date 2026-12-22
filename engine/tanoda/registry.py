@@ -69,6 +69,7 @@ class Dimension:
     hu: str
     en: str
     required_from: str
+    blocking: bool = True
 
 
 @dataclass(frozen=True)
@@ -162,7 +163,10 @@ def load(content_root: Path) -> Registry:
     comp = yaml.safe_load((content_root / "competencies.yaml").read_text(encoding="utf-8"))
     if data.get("schema") != 1:
         raise ValueError("unsupported registry schema")
-    dims = [Dimension(d["id"], d["hu"], d["en"], d["required_from"]) for d in data["dimensions"]]
+    dims = [
+        Dimension(d["id"], d["hu"], d["en"], d["required_from"], bool(d.get("blocking", True)))
+        for d in data["dimensions"]
+    ]
     chapters = [
         Chapter(
             id=c["id"],
@@ -382,21 +386,27 @@ class GateResult:
     milestone: str
     ok: bool
     missing: list[str]
+    open: list[str] = field(default_factory=list)  # non-blocking dimensions not done: visible, not failing
 
 
 def gate(reg: Registry, statuses: list[ChapterStatus], milestone: str) -> GateResult:
     mk = milestone_key(milestone)
     required_dims = [d for d in reg.dimensions if milestone_key(d.required_from) <= mk]
     missing: list[str] = []
+    open_items: list[str] = []
     for st in statuses:
         if milestone_key(st.chapter.target) > mk:
             continue
         for d in required_dims:
+            if not d.blocking:
+                if st.states.get(d.id) is not State.DONE:
+                    open_items.append(f"{st.chapter.id}/{d.id}: {st.states.get(d.id)}")
+                continue
             if milestone_key(d.required_from) > milestone_key(FEATURE_LEVEL):
                 missing.append(f"{st.chapter.id}/{d.id}: feature not implemented yet (needs {d.required_from})")
             elif st.states.get(d.id) is not State.DONE:
                 missing.append(f"{st.chapter.id}/{d.id}: {st.states.get(d.id)}")
-    return GateResult(milestone, not missing, missing)
+    return GateResult(milestone, not missing, missing, open_items)
 
 
 def render_markdown(reg: Registry, statuses: list[ChapterStatus], level: str = FEATURE_LEVEL) -> str:
@@ -429,7 +439,18 @@ def render_markdown(reg: Registry, statuses: list[ChapterStatus], level: str = F
         num = reg.number(c.id) if c.id in path else "–"
         lines.append(f"| {num} | {c.id} | {c.hu} / {c.en} | {c.pack} | {c.target} | {cells} |")
     lines.append("")
-    lines.append("Dimensions: " + "; ".join(f"`{d.id}` = {d.hu} (from {d.required_from})" for d in reg.dimensions))
+    lines.append(
+        "Dimensions: "
+        + "; ".join(
+            f"`{d.id}` = {d.hu} (from {d.required_from}{'' if d.blocking else ', visible but not blocking'})"
+            for d in reg.dimensions
+        )
+    )
+    lines.append("")
+    lines.append(
+        "The learner's own feedback (clarity, usability, difficulty) is given in the app and stays in the "
+        "learner database; it is not a dimension and never counts as approval (ADR 0014)."
+    )
     lines.append("")
     if reg.stages:
         lines += ["## Learning path", "", "| Stage | Chapters |", "|---|---|"]

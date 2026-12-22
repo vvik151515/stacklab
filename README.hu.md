@@ -51,7 +51,7 @@ Parancssorból bármelyik mappából: `scripts\tanoda.ps1 serve --open`. A `uv r
 
 ```console
 > uv run tanoda registry check
-registry: OK - 103 chapters in 14 stages, 23 dimensions (feature level v0.1)
+registry: OK - 103 chapters in 14 stages, 22 dimensions (feature level v0.2)
 
 > uv run tanoda registry gate --milestone v0.3 --limit 3
 gate v0.3: FAIL (60 missing)

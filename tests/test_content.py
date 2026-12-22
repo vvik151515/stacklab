@@ -207,3 +207,19 @@ def test_loader_finds_registered_and_stray_folders(tmp_path: Path) -> None:
     roots = {"P": tmp_path / "P"}
     assert [s.chapter.id for s in loader.find_chapters(reg, roots)] == ["P1"]
     assert [d.name for d in loader.unregistered_folders(reg, roots)] == ["P99"]
+
+
+def test_p4_totals_check_names_the_cause_of_each_known_wrong_solution() -> None:
+    """A failure message must point at the real bug, not at a generic one (C031)."""
+    from tanoda.lab import checks
+
+    folder = REPO / "content" / "packs" / "P" / "P4" / "checks"
+    source = (folder / "gy_osszeg.py").read_text(encoding="utf-8")
+
+    def totals(name: str) -> str:
+        result = checks.run_checks(source, (folder / f"{name}.py").read_text(encoding="utf-8"))
+        return next(c["message"] for c in result["checks"] if c["name"] == "check_totals")
+
+    assert "kezdőérték" not in totals("gy_osszeg_wrong_last")
+    assert "nagyobb" in totals("gy_osszeg_wrong_last")
+    assert "kezdőérték" in totals("gy_osszeg_wrong_reset")

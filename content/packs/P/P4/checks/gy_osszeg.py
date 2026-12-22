@@ -23,10 +23,14 @@ def _rerun(solution, text):
 
 def check_totals(solution, stdout):
     """500, 600, abc, 250: 3 lemez, 1350 GB, legnagyobb 600"""
-    got = (solution.darab, solution.osszeg, solution.legnagyobb)
-    assert got == (3, 1350, 600), (
-        f"(darab, osszeg, legnagyobb) = (3, 1350, 600) kellene, de {got} lett; "
-        "a gyűjtőváltozók a ciklus előtt kapjanak kezdőértéket"
+    darab_osszeg = (solution.darab, solution.osszeg)
+    assert darab_osszeg == (3, 1350), (
+        f"(darab, osszeg) = (3, 1350) kellene, de {darab_osszeg} lett; "
+        "a gyűjtőváltozók a ciklus előtt kapjanak kezdőértéket, és csak az érvényes számok számítsanak"
+    )
+    assert solution.legnagyobb == 600, (
+        f"a legnagyobb 600 kellene, de {solution.legnagyobb!r} lett: "
+        "csak akkor írd felül, ha az új szám nagyobb az eddigi legnagyobbnál"
     )
     want = "3 lemez, összesen 1350 GB, a legnagyobb 600 GB"
     assert want in stdout, f"ezt a sort vártam: {want!r}; ez jött: {stdout.strip()!r}"

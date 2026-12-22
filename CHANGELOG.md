@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ## [Unreleased]
 
 ### Added
+- Chapter P1, "Your first program", the first public chapter. It is written for a learner with no programming background, is verified by `tanoda qa run` (13 examples), and starts the monitor program that later chapters extend.
+- Claim evidence can name an offline copy of its source (`offline: pydoc:<topic>` or `builtin:<name>`). QA checks the excerpt against the documentation installed with Python.
 - ADR 0012 and chapter standard 2. Chapters are numbered by the recommended learning order (registry `stages`). Every chapter uses only Python constructs that it or its prerequisites teach (`content/syllabus.yaml`, checked with `ast`). New concepts get four-part concept blocks, and each chapter has a worked example and a guided, independent and transfer exercise. Programs grow across chapters (`threads`, `projects/<thread>.py`).
 - The reader shows the chapter number and stage, what the chapter builds on, what is new in it and its place in the growing program. The project editor continues the learner's own program from the previous chapter. The dashboard follows the learning path.
 - ADR 0010: Tanoda is a general-purpose system with anonymous content that runs without any AI model. The maintainer's own identity is not hidden. The AI tutor is removed from the plan.

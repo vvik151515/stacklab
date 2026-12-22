@@ -1,0 +1,63 @@
+terms:
+  program:
+    hu: program
+    en: program
+    definition: Utasítások sorozata, amelyet a számítógép sorban végrehajt. A Python-program egy szöveges fájl, amelyet az értelmező olvas be és futtat.
+  értelmező:
+    hu: értelmező
+    en: interpreter
+    definition: Program, amely egy másik program forrásszövegét beolvassa és végrehajtja. A Python értelmezője a python (Windowson py) parancs.
+  utasítás:
+    hu: utasítás
+    en: statement
+    definition: A program egy végrehajtandó lépése, például egy kiírás vagy egy értékadás. A Pythonban általában egy sor egy utasítás.
+  kifejezés:
+    hu: kifejezés
+    en: expression
+    definition: Értékekből, változókból és operátorokból álló leírás, amelynek a Python kiszámolja az értékét, például 2 + 3 * 4 vagy foglalt / meret * 100.
+    example: "A 365 / 500 * 100 kifejezés értéke 73.0."
+  érték:
+    hu: érték
+    en: value
+    definition: Egy adat, amellyel a program dolgozik, például 365, 3.5 vagy "web01". Minden értéknek van típusa.
+  típus:
+    hu: típus
+    en: type
+    definition: Megmondja, milyen fajta adat egy érték, és milyen műveletek végezhetők vele. Az első három típus az int, a float és a str.
+  egész szám:
+    hu: egész szám
+    en: integer (int)
+    definition: Tört rész nélküli szám, a Pythonban int típus. Pontos, és bármekkora lehet, amíg a memória elég.
+  lebegőpontos szám:
+    hu: lebegőpontos szám
+    en: floating-point number (float)
+    definition: Tizedesponttal írt tört szám, a Pythonban float típus. A gép kettes számrendszerben, kerekítve tárolja, ezért körülbelül 15–17 értékes jegyig pontos.
+    example: "0.1 + 0.2 értéke 0.30000000000000004."
+  karakterlánc:
+    hu: karakterlánc (szöveg)
+    en: string (str)
+    definition: Karakterek sorozata, a Pythonban str típus, idézőjelek között írva, például "web01" vagy 'GB'.
+  operátor:
+    hu: operátor
+    en: operator
+    definition: Műveleti jel, amely egy vagy két értékből újat számol, például +, -, *, /, //, % vagy **.
+  műveleti sorrend:
+    hu: műveleti sorrend
+    en: operator precedence
+    definition: Az a szabály, amely megmondja, egy kifejezésben melyik művelet számolódik előbb. A Pythonban zárójel, hatványozás, előjel, szorzás és osztások, végül összeadás és kivonás.
+  változó:
+    hu: változó
+    en: variable
+    definition: Név, amely egy értékre mutat. Értékadással jön létre, és egy újabb értékadással másik értékre mutathat.
+  értékadás:
+    hu: értékadás
+    en: assignment
+    definition: Utasítás, amely kiszámolja az = jobb oldalán álló kifejezést, és az eredményt a bal oldali névhez köti, például szabad = meret - foglalt.
+  megjegyzés:
+    hu: megjegyzés
+    en: comment
+    definition: A # jeltől a sor végéig tartó szöveg, amelyet a Python nem hajt végre. A kód olvasójának szól, főleg arról, miért úgy működik a program.
+  hibaüzenet:
+    hu: hibaüzenet
+    en: traceback (error message)
+    definition: A Python üzenete, amikor nem tud végrehajtani egy utasítást. Az utolsó sora a hiba fajtája és oka, fölötte a fájl és a sor száma.

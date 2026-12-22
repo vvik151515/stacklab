@@ -24,7 +24,7 @@ def _signatures(commands: list[str]) -> set[str]:
 
 def test_workflow_matches_local_gate() -> None:
     gate = (REPO / "scripts" / "check.ps1").read_text(encoding="utf-8")
-    local = _signatures(re.findall(r"Invoke-Step '[^']+'\s+\{([^}]*)\}", gate))
+    local = _signatures(re.findall(r"Invoke-Step ['\"].+?['\"]\s+\{([^}]*)\}", gate))
     wf = yaml.safe_load((REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
     runs = [line for s in wf["jobs"]["checks"]["steps"] for line in str(s.get("run", "")).splitlines()]
     assert len(local) >= 8

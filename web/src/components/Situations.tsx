@@ -109,9 +109,9 @@ function Situation({ view, onChange }: { view: SituationView; onChange: (v: Situ
       <div className="situation-task prose"><Blocks nodes={view.body.children ?? []} /></div>
       <div className="example-io">
         {view.example.stdin !== null && view.example.stdin !== undefined && <div><div className="small muted">Ha a bemenet ez:</div><pre>{view.example.stdin || "(üres sor)"}</pre></div>}
-        <div><div className="small muted">{view.example.stdin != null ? "a program ezt írja ki:" : "A program kimenete ezekkel az adatokkal:"}</div><pre>{view.example.output}</pre></div>
+        <div><div className="small muted">{view.example.call ? <>A <code>{view.example.call}</code> hívás értéke:</> : view.example.stdin != null ? "a program ezt írja ki:" : "A program kimenete ezekkel az adatokkal:"}</div><pre>{view.example.output}</pre></div>
       </div>
-      <p className="small muted">A kiírt soroknak pontosan így kell kinézniük.{view.example.stdin != null && <> Az <code>input()</code> kérdései nem számítanak a kimenetbe, azokat szabadon fogalmazhatod.</>}</p>
+      <p className="small muted">{view.example.call ? "Az ellenőrzés meghívja a függvényedet, és a visszaadott értéket nézi, nem a kiírást. A függvény neve és a paraméterei pontosan a feladat szerintiek legyenek." : "A kiírt soroknak pontosan így kell kinézniük."}{view.example.stdin != null && <> Az <code>input()</code> kérdései nem számítanak a kimenetbe, azokat szabadon fogalmazhatod.</>}</p>
       <div className="cell">
         <Editor value={code} onChange={setCode} onRun={check} label="A megoldásod" minLines={8} />
         {usesInput(code) && <StdinBox value={stdin} onChange={setStdin} />}
@@ -166,8 +166,8 @@ function Verdict({ r }: { r: SituationResult }) {
             </>
           ) : (
             <div className="compare">
-              <div><div className="small muted">Kimenet</div><pre>{f.actual || "(üres)"}</pre></div>
-              <div><div className="small muted">Várt kimenet</div><pre>{f.expected}</pre></div>
+              <div><div className="small muted">{f.call ? "A te függvényed értéke" : "Kimenet"}</div><pre>{f.actual || "(üres)"}</pre></div>
+              <div><div className="small muted">{f.call ? "Várt érték" : "Várt kimenet"}</div><pre>{f.expected}</pre></div>
             </div>
           )}
           {f.almost && <p className="small">Csak a szóközökben vagy a kis- és nagybetűkben tér el.</p>}

@@ -146,6 +146,72 @@ def cmd_review(args: argparse.Namespace) -> int:
     return 1 if stale else 0
 
 
+def cmd_stable(args: argparse.Namespace) -> int:
+    from tanoda import copies
+
+    root = _repo_root()
+    cfg = load_config(root)
+    try:
+        if args.action == "update":
+            r = copies.update_stable(cfg, root, build=not args.no_build)
+            moved = f"{r['before']} -> {r['tag']}" if r["before"] and r["before"] != r["tag"] else r["tag"]
+            print(f"stable: {moved} in {r['path']}")
+        else:
+            st = copies.stable_status(cfg, root)
+            print(
+                f"stable: installed {st['installed'] or 'none'}, newest release {st['newest'] or 'none'} ({st['path']})"
+            )
+    except copies.CopyError as exc:
+        print(f"stable: {exc}")
+        return 1
+    return 0
+
+
+def cmd_learn(args: argparse.Namespace) -> int:
+    import subprocess
+
+    from tanoda import copies
+
+    root = _repo_root()
+    cmd, cwd, what = copies.learn_command(load_config(root), root)
+    print(f"Tanoda: starting from the {what}")
+    return subprocess.run(cmd, cwd=cwd, check=False).returncode
+
+
+def cmd_lab(args: argparse.Namespace) -> int:
+    from tanoda import copies
+
+    root = _repo_root()
+    cfg = load_config(root)
+    if args.action != "list" and not args.name:
+        print(f"lab {args.action}: give the lab's name (see `tanoda lab list`)")
+        return 2
+    try:
+        if args.action == "create":
+            r = copies.create_lab(cfg, root, args.name, args.at)
+            print(f"lab: created {r['name']} at {r['at']} ({r['commit']}) in {r['path']}")
+            print(f"     run it:  uv run --project {r['path']} tanoda serve --port 8790")
+        elif args.action == "list":
+            labs = copies.list_labs(cfg, root)
+            for lab in labs:
+                print(f"{lab['name']:<20} {lab['commit']}  {lab['changed_files']} changed file(s)  {lab['path']}")
+            print(f"lab: {len(labs)} practice cop{'y' if len(labs) == 1 else 'ies'}")
+        elif args.action == "diff":
+            print(copies.diff_lab(cfg, root, args.name) or "lab: no changes since the start")
+        elif args.action == "reset":
+            r = copies.reset_lab(cfg, root, args.name)
+            print(f"lab: {r['name']} is back at {r['commit']}")
+        elif args.action == "remove":
+            if not args.yes:
+                print("lab remove: this deletes the copy and its data; repeat with --yes to confirm")
+                return 2
+            print(f"lab: removed {copies.remove_lab(cfg, root, args.name)}")
+    except copies.CopyError as exc:
+        print(f"lab: {exc}")
+        return 1
+    return 0
+
+
 def cmd_backup(args: argparse.Namespace) -> int:
     from tanoda import backup
 
@@ -323,6 +389,21 @@ def main(argv: list[str] | None = None) -> int:
     p_rv.add_argument("--notes")
     p_rv.add_argument("--check", action="store_true", help="with sheet: fail if a REVIEW.md is out of date")
     p_rv.set_defaults(func=cmd_review)
+
+    p_learn = sub.add_parser("learn", help="start the learning app: the stable copy if installed, else this checkout")
+    p_learn.set_defaults(func=cmd_learn)
+
+    p_st = sub.add_parser("stable", help="the stable learning copy, at the newest release tag")
+    p_st.add_argument("action", choices=["status", "update"])
+    p_st.add_argument("--no-build", action="store_true", help="update: skip the Python and web install")
+    p_st.set_defaults(func=cmd_stable)
+
+    p_lab = sub.add_parser("lab", help="practice copies of this repository, outside it")
+    p_lab.add_argument("action", choices=["create", "list", "diff", "reset", "remove"])
+    p_lab.add_argument("name", nargs="?")
+    p_lab.add_argument("--at", default="HEAD", help="create: the commit, tag or branch to start from")
+    p_lab.add_argument("--yes", action="store_true", help="remove: confirm")
+    p_lab.set_defaults(func=cmd_lab)
 
     p_bk = sub.add_parser("backup", help="learner data: back up, list, restore (outside the repository)")
     p_bk.add_argument("action", choices=["create", "list", "restore"])

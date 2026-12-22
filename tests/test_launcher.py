@@ -35,7 +35,7 @@ def test_ps1_launcher_works_outside_the_repository(tmp_path: Path) -> None:
 def test_cmd_launcher_names_the_project_folder() -> None:
     text = (ROOT / "Tanoda.cmd").read_text(encoding="utf-8")
     assert '--project "%~dp0."' in text
-    assert "tanoda serve --open" in text
+    assert "tanoda learn" in text
 
 
 def test_repo_root_outside_any_repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

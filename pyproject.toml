@@ -53,6 +53,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # Hungarian text uses typographic quote
 "engine/tanoda/gh/repo_check.py" = ["S603", "S607"]
 "engine/tanoda/privacy/scan.py" = ["S603", "S607"]
 "engine/tanoda/cli.py" = ["S603", "S607"]
+"engine/tanoda/copies.py" = ["S603", "S607"]  # fixed commands: git, uv, npm; no shell
 
 [tool.mypy]
 python_version = "3.12"

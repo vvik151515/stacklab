@@ -1,0 +1,121 @@
+"""Stable channel and practice copies: clones outside the repository, push disabled, never touching the original."""
+
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from tanoda import copies
+from tanoda.config import Config
+
+
+def _git(cwd: Path, *args: str) -> str:
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+@pytest.fixture
+def origin(tmp_path: Path) -> Path:
+    """A small repository standing in for the development checkout."""
+    repo = tmp_path / "dev" / "repo"
+    repo.mkdir(parents=True)
+    _git(repo, "init", "-q", "-b", "main")
+    _git(repo, "config", "user.email", "tanoda-test")
+    _git(repo, "config", "user.name", "test")
+    for version in ("0.2.0", "0.3.0", "0.3.1"):
+        (repo / "VERSION").write_text(version, encoding="utf-8")
+        _git(repo, "add", "VERSION")
+        _git(repo, "commit", "-qm", f"release {version}")
+        _git(repo, "tag", "-a", f"v{version}", "-m", version)
+    (repo / "VERSION").write_text("0.4.0.dev0", encoding="utf-8")
+    _git(repo, "commit", "-qam", "work in progress")
+    return repo
+
+
+@pytest.fixture
+def cfg(origin: Path, tmp_path: Path) -> Config:
+    private = tmp_path / "private" / "U"
+    private.mkdir(parents=True)
+    return Config(
+        repo_root=origin,
+        config_file=None,
+        pack_roots={"P": origin / "content" / "packs" / "P", "U": private},
+        userdata=tmp_path / "dev" / "userdata",
+    )
+
+
+def test_stable_copy_runs_the_newest_release_not_the_work_in_progress(origin: Path, cfg: Config) -> None:
+    r = copies.update_stable(cfg, origin, build=False)
+    repo = Path(r["path"])
+    assert r["tag"] == "v0.3.1"
+    assert (repo / "VERSION").read_text(encoding="utf-8") == "0.3.1"
+    assert _git(repo, "remote", "get-url", "--push", "origin") == "DISABLED"
+    conf = (repo.parent / "config.local.toml").read_text(encoding="utf-8")
+    assert "U = " in conf and "P = " not in conf  # public packs come from the clone itself
+    assert (cfg.userdata or Path()).resolve().as_posix() in conf  # the same learner data
+    assert copies.stable_status(cfg, origin) == {"path": str(repo), "installed": "v0.3.1", "newest": "v0.3.1"}
+
+
+def test_stable_copy_follows_a_new_release_and_never_goes_back(origin: Path, cfg: Config) -> None:
+    copies.update_stable(cfg, origin, build=False)
+    _git(origin, "tag", "-a", "v0.4.0", "-m", "0.4.0")
+    r = copies.update_stable(cfg, origin, build=False)
+    assert (r["before"], r["tag"]) == ("v0.3.1", "v0.4.0")
+    _git(origin, "tag", "-d", "v0.4.0")  # the newest release disappears from the source
+    with pytest.raises(copies.CopyError, match="never moves backwards"):
+        copies.update_stable(cfg, origin, build=False)
+
+
+def test_no_stable_copy_before_the_first_release_that_has_it(tmp_path: Path, origin: Path, cfg: Config) -> None:
+    for t in ("v0.3.0", "v0.3.1"):
+        _git(origin, "tag", "-d", t)
+    with pytest.raises(copies.CopyError, match=r"needs v0\.3\.0 or later"):
+        copies.update_stable(cfg, origin, build=False)
+
+
+def test_learn_uses_the_checkout_until_the_stable_copy_is_built(origin: Path, cfg: Config) -> None:
+    assert copies.learn_command(cfg, origin)[1] == origin
+    repo = Path(copies.update_stable(cfg, origin, build=False)["path"])
+    assert copies.learn_command(cfg, origin)[1] == origin  # not built yet
+    (repo / "web" / "dist").mkdir(parents=True)
+    (repo / "web" / "dist" / "index.html").write_text("<!doctype html>", encoding="utf-8")
+    cmd, cwd, what = copies.learn_command(cfg, origin)
+    assert cwd == repo and "v0.3.1" in what and cmd[-2:] == ["serve", "--open"]
+
+
+def test_a_lab_is_a_separate_clone_with_its_own_data(origin: Path, cfg: Config) -> None:
+    r = copies.create_lab(cfg, origin, "replay", at="v0.2.0")
+    repo = Path(r["path"])
+    assert (repo / "VERSION").read_text(encoding="utf-8") == "0.2.0"
+    assert _git(repo, "remote", "get-url", "--push", "origin") == "DISABLED"
+    assert f"userdata = {copies._toml_path(repo.parent / 'userdata')}" in (repo.parent / "config.local.toml").read_text(
+        encoding="utf-8"
+    )
+    # what the learner does in the lab stays there
+    (repo / "VERSION").write_text("broken", encoding="utf-8")
+    (repo / "new.txt").write_text("x", encoding="utf-8")
+    _git(repo, "branch", "-D", "main")
+    assert "broken" in copies.diff_lab(cfg, origin, "replay") and "new.txt" in copies.diff_lab(cfg, origin, "replay")
+    assert _git(origin, "rev-parse", "--verify", "main")
+    assert (origin / "VERSION").read_text(encoding="utf-8") == "0.4.0.dev0"
+    assert copies.list_labs(cfg, origin)[0]["changed_files"] == 2
+    copies.reset_lab(cfg, origin, "replay")
+    assert (repo / "VERSION").read_text(encoding="utf-8") == "0.2.0" and not (repo / "new.txt").exists()
+    copies.remove_lab(cfg, origin, "replay")
+    assert copies.list_labs(cfg, origin) == []
+
+
+@pytest.mark.parametrize("name", ["../x", "Big", "", "a" * 41, "a/b"])
+def test_lab_names_cannot_leave_the_labs_folder(origin: Path, cfg: Config, name: str) -> None:
+    with pytest.raises(copies.CopyError):
+        copies.create_lab(cfg, origin, name)
+
+
+def test_lab_create_refuses_an_existing_name_and_a_bad_start(origin: Path, cfg: Config) -> None:
+    copies.create_lab(cfg, origin, "a")
+    with pytest.raises(copies.CopyError, match="already exists"):
+        copies.create_lab(cfg, origin, "a")
+    with pytest.raises(copies.CopyError):
+        copies.create_lab(cfg, origin, "b", at="nincs-ilyen")
+    assert not (copies.labs_dir(cfg, origin) / "b").exists()

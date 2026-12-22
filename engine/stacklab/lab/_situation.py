@@ -93,7 +93,7 @@ def make(seed: int) -> dict[str, Any]:
         "why": fill(ns["WHY"]),
         "cases": [{**c, "expected": run_program(solution, c)} for c in cases],
         "mistakes": [
-            {"why": why, "program": fill(program), "outputs": [run_program(fill(program), c) for c in cases]}
+            {"why": fill(why), "program": fill(program), "outputs": [run_program(fill(program), c) for c in cases]}
             for why, program in ns["MISTAKES"]
         ],
     }

@@ -25,6 +25,8 @@ DIRECTIVES = frozenset(
         # chapter standard 1 (docs/chapter-standard.md)
         "prereq", "figure", "explain", "hint", "solution", "practice", "alternatives",
         "misconception", "check", "exam", "project", "summary",
+        # chapter standard 2 (ADR 0012)
+        "concept", "worked",
     }
 )  # fmt: skip
 NEEDS_FOR = frozenset({"explain", "hint", "solution"})

@@ -1,0 +1,46 @@
+# Which chapter teaches which Python construct (ADR 0012).
+#
+# `tanoda content check` reads every code block of a chapter with Python's
+# `ast` module (engine/tanoda/core/constructs.py). A construct the code uses
+# must be taught in this chapter or in one of its prerequisites, directly or
+# indirectly. Each construct a chapter introduces needs a :::concept block
+# that covers it (why it exists, how it works, what it is for, what to watch).
+#
+# Ids: syntax (`for`, `fstring`), `bi:<built-in>`, `meth:<method>`,
+# `mod:<module>`. A construct is introduced once.
+schema: 1
+introduces:
+  P1: [bi:print, int, float, str, arith, floordiv-mod, pow, assign, augassign, bi:round]
+  P2: [bi:type, bi:int, bi:float, bi:str, bi:input, bi:len, bi:abs, bi:repr, fstring, fstring-format, keyword-args,
+       index, slice, meth:upper, meth:lower, meth:strip, meth:replace, meth:startswith, meth:endswith, meth:count,
+       meth:find, meth:rfind, meth:isdigit]
+  P3: [bool, compare, compare-chain, bool-ops, if, ifexp, in, pass, bi:bool]
+  P4: [while, for, bi:range, break-continue, loop-else]
+  P5: [def, default-args, none, is, global, star-args, import, mod:math, mod:random]
+  P6: [list, tuple, unpack, star-expr, del, meth:append, meth:extend, meth:insert, meth:pop, meth:remove, meth:sort,
+       meth:index, meth:split, meth:join, bi:list, bi:tuple, bi:sorted, bi:min, bi:max, bi:sum, bi:enumerate, bi:zip,
+       bi:reversed, bi:any, bi:all, comprehension, genexp, lambda, mod:statistics]
+  P7: [dict, set, bi:dict, bi:set, meth:get, meth:items, meth:keys, meth:values, meth:setdefault, meth:update,
+       meth:add, meth:most_common, mod:collections]
+  F2: [bi:bin, bi:hex, bi:oct, bitwise]
+  F3: [bytes, bi:ord, bi:chr, meth:encode, meth:decode, mod:unicodedata]
+  P8: [bi:open, with, attribute, mod:pathlib, mod:os, mod:datetime, meth:read, meth:readline, meth:write,
+       meth:read_text, meth:write_text, meth:splitlines, meth:exists, meth:glob, meth:iterdir, meth:strftime]
+  P9: [try, finally, try-else, raise, bi:Exception, bi:ValueError, bi:TypeError, bi:KeyError, bi:IndexError,
+       bi:ZeroDivisionError, bi:FileNotFoundError, bi:OSError, bi:isinstance]
+  P10: [mod:json, mod:csv, mod:tomllib, meth:writerow, meth:writeheader]
+  P11: [mod:re, meth:match, meth:search, meth:fullmatch, meth:findall, meth:finditer, meth:sub, meth:group,
+        meth:groups, meth:groupdict, walrus]
+  U1: [meth:raw_decode, meth:choices]
+  P12: [bi:__name__, mod:sys, mod:importlib]
+  P13: [mod:argparse, mod:subprocess, mod:shutil, mod:time, mod:logging, mod:platform, match, meth:add_argument,
+        meth:parse_args]
+  P14: [class, decorator, mod:dataclasses, bi:super, bi:property, bi:staticmethod, bi:classmethod, bi:hasattr,
+        bi:getattr, bi:setattr, bi:object]
+  P15: [annotations, mod:typing, mod:__future__]
+  P16: [assert, mod:pytest, mod:unittest, mod:pdb, mod:tempfile]
+  F6: [yield, bi:iter, bi:next, mod:heapq, mod:bisect, mod:timeit]
+  P17: [mod:sqlite3, meth:execute, meth:executemany, meth:fetchone, meth:fetchall, meth:commit, meth:cursor,
+        meth:close]
+  P18: [mod:urllib, mod:http, mod:socket, mod:ssl]
+  P19: [async, mod:asyncio]

@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any
 
 from tanoda import registry
-from tanoda.core import coderef, standard
+from tanoda.core import coderef, standard, syllabus
 from tanoda.core.parse import Node, parse_chapter
 from tanoda.core.validate import Context, load_claims, load_glossary, validate_chapter
 from tanoda.lab import sandbox
@@ -249,12 +249,13 @@ def verify(
     claim_errors: list[str] = []
     claims = load_claims(chapter_dir, lambda *a: claim_errors.append(str(a[-1])))
     evidence = check_evidence(claims or {}, runs, chapter_dir, repo_root, repos)
-    rep = standard.check(parsed, chapter, reg, chapter_dir, load_glossary(chapter_dir.parent), claims)
+    syl = syllabus.load(repo_root / "content")
+    rep = standard.check(parsed, chapter, reg, chapter_dir, load_glossary(chapter_dir.parent), claims, syl)
 
     reasons: dict[str, list[str]] = {d: [] for d in sorted(DECIDES)}
-    if parsed.meta.get("standard") != 1:
+    if parsed.meta.get("standard") != 2:
         for d in standard.DIMENSIONS:
-            reasons[d].append("chapter does not declare standard: 1")
+            reasons[d].append("chapter does not declare standard: 2 (ADR 0012)")
     for d, rs in rep.unmet().items():
         reasons[d].extend(rs)
     for r in runs:

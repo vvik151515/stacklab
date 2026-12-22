@@ -2,7 +2,7 @@
 id: P1
 title: Értékek és változók
 title_en: Values and variables
-standard: 1
+standard: 2
 status: complete
 objectives:
   - {id: o1, text: "Értéket adsz egy változónak, és megmondod a típusát.", competency: python}
@@ -30,16 +30,36 @@ A [[változó]] egy név, amely egy értékre mutat.
 
 ```python id=ex1 level=1
 x = 5
-print(type(x))
+print(x * 2)
 ```
 
 ```output for=ex1
-<class 'int'>
+10
 ```
 
 :::explain for=ex1
 - L1: az `x` név az 5 értékre mutat.
-- L2: kiírja az érték típusát.
+- L2: kiírja a kétszeresét.
+:::
+
+:::concept id=fo-ertek covers="int float str bi:print bi:round arith floordiv-mod pow"
+**Milyen problémát old meg?** A programnak számolnia kell, és meg kell mutatnia az eredményt.
+
+**Hogyan működik?** A Python kiértékeli a kifejezést, és a `print()` kiírja az értéket.
+
+**Mire használjuk?** Méretek, arányok és üzenetek kiszámolására.
+
+**Mire figyelj?** A `/` mindig lebegőpontos számot ad.
+:::
+
+:::concept id=fo-valtozo covers="assign augassign"
+**Milyen problémát old meg?** Egy értéket többször is fel akarunk használni.
+
+**Hogyan működik?** Az értékadás egy nevet köt az értékhez.
+
+**Mire használjuk?** Részeredmények tárolására.
+
+**Mire figyelj?** Az `=` nem egyenlőség, hanem kötés.
 :::
 
 ```python id=ex2 level=1
@@ -94,8 +114,21 @@ Egy naplófájl bájtméretét egész számként tároljuk; terabájtos fájlná
 
 ## Feladatok
 
-:::exercise id=gy1 kind=program
+:::worked id=mo1
+**A feladat** Hány százalékon áll egy 500 GB-os lemez, ha 365 GB foglalt?
+
+**Terv** Osztás, szorzás százzal, kerekítés.
+
+**Megvalósítás** `print(round(365 / 500 * 100, 1))`
+
+**Ellenőrzés** 365 / 500 = 0,73, tehát 73,0 a várt érték.
+:::
+
+:::exercise id=gy1 kind=program ladder=guided
 Írj programot, amely kiírja a `2 ** 64` értékét.
+
+1. Írd le a hatványt.
+2. Tedd a `print()` zárójelébe.
 :::
 
 :::hint for=gy1 level=1
@@ -108,7 +141,7 @@ A megoldás egyetlen sor: `print(2 ** 64)`.
 Az eredmény 18446744073709551616, pontosan, kerekítés nélkül.
 :::
 
-:::exercise id=gy2 kind=debug
+:::exercise id=gy2 kind=debug ladder=independent
 A `print(Type(5))` hibát ad. Javítsd.
 :::
 
@@ -120,6 +153,20 @@ Nézd meg a beépített függvény nevének betűit.
 A hibaüzenet `NameError: name 'Type' is not defined`.
 
 A Python megkülönbözteti a kis- és nagybetűt; a helyes név `type`.
+:::
+
+:::exercise id=gy3 kind=program ladder=transfer
+Egy 2 TB-os lemez 1,5 TB-ja foglalt. Írd ki a szabad helyet gigabájtban.
+:::
+
+:::hint for=gy3 level=1
+1 TB = 1000 GB.
+:::
+
+:::solution for=gy3
+`print((2 - 1.5) * 1000)`.
+
+A szabad hely 0,5 TB, ami 500 GB.
 :::
 
 ## Ellenőrző kérdések
@@ -186,7 +233,7 @@ Lebegőpontos ábrázolást használ.
 A jobb oldal előbb kiértékelődik, utána történik a kötés.
 :::
 
-:::project id=pj1 builds_on="P1"
+:::project id=pj1 builds_on="P1" thread=monitor
 Egységátváltó program bájtról gigabájtra.
 :::
 

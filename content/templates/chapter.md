@@ -1,9 +1,9 @@
 ---
-# Chapter standard 1 template (docs/chapter-standard.md). Copy to <pack>/<ID>/chapter.md.
+# Chapter standard 2 template (docs/chapter-standard.md). Copy to <pack>/<ID>/chapter.md.
 id: X0
 title: <a fejezet címe magyarul>
 title_en: <chapter title in English>
-standard: 1
+standard: 2
 status: draft              # draft: a hiányok figyelmeztetések; complete: hibák
 objectives:                # mérhető célok: "A fejezet után képes leszel ..."
   - {id: o1, text: "<cél>", competency: python}
@@ -21,6 +21,16 @@ exempt: {}                 # pl. figures: "<indoklás>"
 ## <1. szakasz: a probléma és a fogalmak az alapoktól>
 
 <Tankönyvi magyarázat. Új fogalom első előfordulása: [[<fogalom>]].>
+
+:::concept id=fo1 covers="<a syllabus.yaml-ban ehhez a fejezethez rendelt elemek, pl. for bi:range>"
+**Milyen problémát old meg?** <Miért létezik: a probléma, amely nélküle megoldatlan vagy nehézkes.>
+
+**Hogyan működik?** <A működés lépésről lépésre, egy kis példán.>
+
+**Mire használjuk?** <Valós felhasználás: naplóelemzés, monitorozás, fájlfeldolgozás, automatizálás.>
+
+**Mire figyelj?** <Korlátok, gyakori hiba, mikor nem ez a jó eszköz.>
+:::
 
 :::claim id=c1
 <Ellenőrizhető szakmai állítás; bizonyítéka a claims.yaml-ban (ADR 0006).>
@@ -67,7 +77,19 @@ exempt: {}                 # pl. figures: "<indoklás>"
 
 ## Feladatok
 
-:::exercise id=gy1 kind=program
+:::worked id=mo1
+**A feladat** <A probléma a saját szavaiddal; bemenet, kimenet, egy kis példa.>
+
+**Terv** <A lépések szóban vagy pszeudokóddal, mielőtt kód születik.>
+
+**Megvalósítás** <A kód lépésenként, minden döntés indoklásával.>
+
+**Ellenőrzés** <Kipróbálás a példán és egy határesetre; mi a tanulság.>
+:::
+
+:::exercise id=gy1 kind=program ladder=guided
+<Vezetett feladat: számozott lépések vagy kiinduló kód (starter), a példák mintájára.>
+
 <Önálló programozási feladat, elfogadási feltételekkel.>
 :::
 
@@ -81,7 +103,7 @@ exempt: {}                 # pl. figures: "<indoklás>"
 <A teljes, futtatható kód és a tipikus hibás próbálkozások.>
 :::
 
-:::exercise id=gy2 kind=debug
+:::exercise id=gy2 kind=debug ladder=independent
 <Hibás program, tünettel; a feladat a hiba megtalálása és javítása.>
 :::
 
@@ -93,6 +115,20 @@ exempt: {}                 # pl. figures: "<indoklás>"
 <A hibakeresés menete: tünet, hipotézis, ellenőrzés, javítás.>
 
 <A javított kód.>
+:::
+
+:::exercise id=gy3 kind=program ladder=transfer
+<Új helyzet: olyan probléma, amelyet a fejezet nem mutatott meg, de a tanultakkal megoldható.>
+:::
+
+:::hint for=gy3 level=1
+<Melyik korábbi minta hasonlít rá?>
+:::
+
+:::solution for=gy3
+<A gondolatmenet: mi hasonlít egy ismert mintára, és mi új.>
+
+<A kód.>
 :::
 
 ## Ellenőrző kérdések
@@ -119,8 +155,9 @@ exempt: {}                 # pl. figures: "<indoklás>"
 <Értékelési szempontok.>
 :::
 
-:::project id=pj1 builds_on="<korábbi fejezetek>"
-<Korábbi ismeretekre épülő projekt (a v0.10-től kötelező).>
+:::project id=pj1 builds_on="<az előző fejezet a szálban>" thread=<szál, pl. monitor>
+<A fejezeteken átívelő program következő változata. Az előző fejezet programjából indul;
+a fejezet végi változata a projects/<szál>.py fájl.>
 :::
 
 :::summary

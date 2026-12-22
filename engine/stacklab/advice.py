@@ -3,10 +3,11 @@
 The rules are fixed and readable, in this order:
 
 1. a new situation that was started and not finished;
-2. a weak objective of a chapter already practised; one that the next chapter
+2. the spaced review, if something is due today (ADR 0019);
+3. a weak objective of a chapter already practised; one that the next chapter
    builds on comes first;
-3. a situation the learner has not met, from the chapters already practised;
-4. the chapter to read: the unfinished one, or the next one on the path.
+4. a situation the learner has not met, from the chapters already practised;
+5. the chapter to read: the unfinished one, or the next one on the path.
 """
 
 from __future__ import annotations
@@ -87,8 +88,12 @@ def next_steps(
     ancestors: Callable[[str], set[str]],
     unfinished: dict[str, str] | None,
     fresh: int,
+    review: int = 0,
 ) -> list[dict[str, Any]]:
-    """``unfinished``: item and title of an open situation. ``fresh``: how many situations are waiting unseen."""
+    """``unfinished``: item and title of an open situation. ``fresh``: how many situations are waiting unseen.
+
+    ``review``: how many learned objectives are due for a question or a task today.
+    """
     steps: list[dict[str, Any]] = []
     following = next((c for c in chapters if not c.finished), None)
     needed = ancestors(following.id) if following else set()
@@ -99,6 +104,15 @@ def next_steps(
                 "title": f"Félbehagyott helyzet: {unfinished['title']}",
                 "reason": "A megkezdett kódod megvan, ott folytathatod.",
                 "link": "/helyzetek",
+            }
+        )
+    if review:
+        steps.append(
+            {
+                "kind": "review",
+                "title": "Ismételd át, amit korábban tanultál",
+                "reason": f"{review} ismétlés esedékes ma. Ami nehezebben ment, hamarabb tér vissza.",
+                "link": "/ismetles",
             }
         )
     practised = [c for c in chapters if c.practised]

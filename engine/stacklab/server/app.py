@@ -63,6 +63,13 @@ class TestIn(BaseModel):
     answers: dict[str, list[int]] = Field(max_length=100)
 
 
+class ReviewIn(BaseModel):
+    chapter: str = Field(max_length=20)
+    item: str = Field(max_length=80)
+    choice: list[int] = Field(max_length=20)
+    confidence: str | None = Field(default=None, max_length=10)
+
+
 class SaveCodeIn(BaseModel):
     chapter: str = Field(max_length=20)
     item: str = Field(max_length=80)
@@ -233,9 +240,21 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         """What to do next, each step with its reason, and the state of the new situations."""
         return Coach(library, me(request)).overview()
 
+    @app.get("/api/review")
+    def review(request: Request) -> dict[str, Any]:
+        """The learned objectives that are due today (ADR 0019)."""
+        return Coach(library, me(request)).review()
+
+    @app.post("/api/review")
+    def review_answer(request: Request, body: ReviewIn) -> dict[str, Any]:
+        result = Coach(library, me(request)).answer_review(body.chapter, body.item, body.choice, body.confidence)
+        if result is None:
+            raise HTTPException(404, "ez a kérdés nem ismételhető")
+        return result
+
     @app.post("/api/situations/draw")
-    def situation_draw(request: Request) -> dict[str, Any]:
-        drawn = Coach(library, me(request)).draw()
+    def situation_draw(request: Request, objective: str | None = None) -> dict[str, Any]:
+        drawn = Coach(library, me(request)).draw(objective)
         if drawn is None:
             raise HTTPException(409, "előbb oldj meg legalább egy feladatot egy fejezetben")
         return drawn

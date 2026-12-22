@@ -238,9 +238,21 @@ export interface Backup {
   counts: Record<string, number>;
 }
 
-export interface Step { kind: "situation" | "repeat" | "chapter"; chapter?: string; title: string; reason: string; link: string }
+export interface Step { kind: "situation" | "review" | "repeat" | "chapter"; chapter?: string; title: string; reason: string; link: string }
 export interface SituationRow { situation: string; seed: number; title: string; chapter: string; number: number; new: boolean; tries: number; outcome: "open" | "solved" | "revealed"; ts: string }
 export interface Coaching { steps: Step[]; fresh: number; ready: number; total: number; open: SituationRow | null; attempts: SituationRow[] }
+export interface ReviewAbout { chapter: string; number: number; objective: string; text: string }
+export interface ReviewPlan {
+  questions: (ReviewAbout & { item: string; section: string | null; box: number })[];
+  waiting: number;
+  practice: ReviewAbout | null;
+  open: SituationRow | null;
+  reviewed: number;
+  next: string | null;
+  boxes: number[];
+  intervals: number[];
+}
+export interface ReviewResult { correct: boolean; due: string | null; box: number | null }
 export interface SituationView extends SituationRow {
   id: string;
   item: string;

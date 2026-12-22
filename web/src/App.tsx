@@ -5,9 +5,10 @@ import { Reader } from "./components/Reader";
 import { Workspace } from "./components/Workspace";
 import { Player } from "./components/Player";
 import { ProfilePage } from "./components/ProfilePage";
+import { Review } from "./components/Review";
 import { SituationPage, Situations } from "./components/Situations";
 import { Welcome } from "./components/Welcome";
-import { IconBench, IconBook, IconHome, IconMoon, IconPath, IconPuzzle, IconSun, IconUser, Mark } from "./icons";
+import { IconBench, IconBook, IconHome, IconMoon, IconPath, IconPuzzle, IconRepeat, IconSun, IconUser, Mark } from "./icons";
 import { usePrefs } from "./prefs";
 import { ProfileContext, chooseProfile, rememberedProfile } from "./profile";
 import { linkProps, navigate, usePath } from "./router";
@@ -60,6 +61,7 @@ function Shell({ profile, first, prefs }: { profile: ProfileInfo; first: string;
   else if (area === "munkafelulet") view = <Workspace id={chapter} item={parts[2]} />;
   else if (area === "lejatszo") view = <Player id={chapter} item={parts[2]} />;
   else if (area === "helyzetek") view = parts[1] && parts[2] ? <SituationPage key={path} sid={parts[1]} seed={parts[2]} /> : <Situations />;
+  else if (area === "ismetles") view = <Review />;
   else if (area === "profil") view = <ProfilePage />;
   else view = <Dashboard />;
 
@@ -80,6 +82,7 @@ function Shell({ profile, first, prefs }: { profile: ProfileInfo; first: string;
         {dest(`/olvaso/${chapter}`, "Olvasó", <IconBook />, area === "olvaso")}
         {dest(`/munkafelulet/${chapter}`, "Munka­felület", <IconBench />, area === "munkafelulet")}
         {dest("/helyzetek", "Új helyzetek", <IconPuzzle />, area === "helyzetek")}
+        {dest("/ismetles", "Ismétlés", <IconRepeat />, area === "ismetles")}
         {dest(`/lejatszo/${chapter}`, "Lejátszó", <IconPath />, area === "lejatszo")}
         <span className="spacer" />
         {dest("/profil", profile.name, <IconUser />, area === "profil")}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { api } from "../api";
 import { params, useChapter } from "../chapter";
 import type { AstNode } from "../types";
@@ -25,7 +25,8 @@ export function readOptions(n: AstNode): { stem: AstNode[]; options: Option[] } 
   return { stem: [...kids.slice(0, listAt)], options };
 }
 
-export function Quiz({ n }: { n: AstNode }) {
+/** With `review`, the answer goes to the spaced review, the options are in a new order, and there is no second try. */
+export function Quiz({ n, review }: { n: AstNode; review?: { answer: (choice: number[], confidence: string | null) => Promise<void>; after: React.ReactNode } }) {
   const { index, record, item, updateItem } = useChapter();
   const id = params(n).id ?? "";
   const solution = index.solutions[id];
@@ -46,8 +47,15 @@ export function Quiz({ n }: { n: AstNode }) {
     });
   };
   const correct = options.every((o, k) => o.right === chosen.has(k));
+  const order = useMemo(() => {
+    const ks = options.map((_, k) => k);
+    if (review) for (let k = ks.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [ks[k], ks[j]] = [ks[j], ks[k]]; }
+    return ks;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [n]);
   const submit = () => {
     setDone(true);
+    if (review) { void review.answer([...chosen], sure || null); return; }
     record(id, "answer", { choice: [...chosen], correct, confidence: sure || null });
     updateItem(id, { attempts: (progress?.attempts ?? 0) + 1, solved: progress?.solved || correct });
   };
@@ -55,13 +63,14 @@ export function Quiz({ n }: { n: AstNode }) {
   return (
     <section className="task" id={`kerdes-${id}`} aria-label={`Ellenőrző kérdés ${id}`}>
       <div className="task-head">
-        <h4>Ellenőrző kérdés <span className="muted" style={{ fontWeight: 400 }}>{id}</span></h4>
+        <h4>{review ? "Ismétlő kérdés" : "Ellenőrző kérdés"} <span className="muted" style={{ fontWeight: 400 }}>{id}</span></h4>
         <span className="status">{multi ? "több jó válasz is lehet" : "egy jó válasz"}</span>
       </div>
       <div className="task-body">
         <Blocks nodes={stem} />
         <ul className="options" role={multi ? "group" : "radiogroup"}>
-          {options.map((o, k) => {
+          {order.map((k) => {
+            const o = options[k];
             const isChosen = chosen.has(k);
             const cls = [done && isChosen ? "chosen" : "", done && isChosen ? (o.right ? "right" : "wrong") : "", done && o.right ? "is-right" : ""].join(" ");
             return (
@@ -99,7 +108,7 @@ export function Quiz({ n }: { n: AstNode }) {
             <span className={`verdict ${correct ? "ok" : "bad"}`}>{correct ? "✓ Jó válasz" : "✗ Ez most nem talált"}</span>
             {correct && sure === "tipp" && <span className="small muted">Jó tipp volt; érdemes átnézni, miért ez a helyes.</span>}
             {!correct && sure === "biztos" && <span className="small muted">Ez egy tévhit nyoma lehet; olvasd el a magyarázatot.</span>}
-            <button className="btn quiet" onClick={() => { setDone(false); setChosen(new Set()); setSure(""); }}>Újra</button>
+            {!review && <button className="btn quiet" onClick={() => { setDone(false); setChosen(new Set()); setSure(""); }}>Újra</button>}
           </div>
         )}
         {done && solution && (
@@ -108,6 +117,7 @@ export function Quiz({ n }: { n: AstNode }) {
             <div className="reveal-body"><Blocks nodes={solution.children ?? []} /></div>
           </details>
         )}
+        {done && review?.after}
       </div>
     </section>
   );

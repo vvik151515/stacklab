@@ -8,6 +8,8 @@ events, so each number shown to the learner can be recomputed and explained.
 - a check question: the first answer in the pre-test, the first answer while
   reading, and the first answer in the post-test (later answers come after the
   feedback, so they show what was read, not what was known);
+- a check question in a spaced review: once a day, because days have passed
+  since the feedback (ADR 0019);
 - a prediction: its first answer;
 - an exercise: one observation, made when the outcome is settled. It is
   correct if the check passed before the solution was revealed. It is wrong if
@@ -167,6 +169,7 @@ class Observation:
     correct: bool
     phase: str
     ts: str
+    guessed: bool = False  # the learner marked the answer as a guess
 
 
 def observations(events: list[dict[str, Any]], measured: list[Item]) -> dict[str, list[Observation]]:
@@ -180,12 +183,14 @@ def observations(events: list[dict[str, Any]], measured: list[Item]) -> dict[str
         item = by_id.get(iid)
         if item is None:
             continue
-        if item.kind in ("check", "prediction") and kind in ("answer", "pretest", "posttest"):
-            phase = {"pretest": "pre", "posttest": "post"}.get(kind, "learn")
-            if (iid, phase) in seen or (item.kind == "prediction" and (iid, "learn") in seen):
+        if item.kind in ("check", "prediction") and kind in ("answer", "pretest", "posttest", "review"):
+            phase = {"pretest": "pre", "posttest": "post", "review": "review"}.get(kind, "learn")
+            once = f"{phase} {e['ts'][:10]}" if phase == "review" else phase
+            if (iid, once) in seen or (item.kind == "prediction" and (iid, "learn") in seen):
                 continue
-            seen.add((iid, phase))
-            out.setdefault(iid, []).append(Observation(iid, bool(data.get("correct")), phase, e["ts"]))
+            seen.add((iid, once))
+            guessed = data.get("confidence") == "tipp"
+            out.setdefault(iid, []).append(Observation(iid, bool(data.get("correct")), phase, e["ts"], guessed))
         elif item.kind == "exercise":
             st = exercise.setdefault(iid, {"done": False, "failed": False})
             if st["done"]:

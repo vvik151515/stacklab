@@ -25,6 +25,9 @@ export const IconSun = () => (
 export const IconPuzzle = () => (
   <svg {...base}><path d="M4.500 8.500h4.200a2.300 2.300 0 1 1 4.600 0h4.200v4.200a2.300 2.300 0 1 1 0 4.600v2.200h-13z" /></svg>
 );
+export const IconRepeat = () => (
+  <svg {...base}><path d="M5 11a7 7 0 0 1 12.500-4.200L20 9M20 4.500V9h-4.500M19 13a7 7 0 0 1-12.500 4.200L4 15M4 19.500V15h4.500" /></svg>
+);
 export const IconUser = () => (
   <svg {...base}><circle cx="12" cy="8.5" r="3.7" /><path d="M4.8 20c.9-3.700 3.700-5.600 7.200-5.600s6.300 1.900 7.200 5.600" /></svg>
 );

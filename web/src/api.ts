@@ -1,4 +1,4 @@
-import type { Assessment, Backup, Chapter, CheckResult, Coaching, Feedback, FeedbackIn, Knowledge, Library, ProfileInfo, ProfileList, RunResult, SituationResult, SituationView, TraceResult } from "./types";
+import type { Assessment, Backup, Chapter, CheckResult, Coaching, Feedback, FeedbackIn, Knowledge, Library, ProfileInfo, ProfileList, ReviewPlan, ReviewResult, RunResult, SituationResult, SituationView, TraceResult } from "./types";
 
 const token = document.querySelector<HTMLMetaElement>('meta[name="stacklab-token"]')?.content ?? "";
 
@@ -35,7 +35,9 @@ export const api = {
   reset: (body: { scope: "item" | "chapter" | "knowledge" | "everything"; chapter?: string; items?: string[] }) => post<{ before: string }>("reset", body),
   knowledge: () => call<Knowledge>("knowledge"),
   next: () => call<Coaching>("next"),
-  drawSituation: () => post<{ situation: string; seed: number }>("situations/draw", {}),
+  review: () => call<ReviewPlan>("review"),
+  answerReview: (chapter: string, item: string, choice: number[], confidence: string | null) => post<ReviewResult>("review", { chapter, item, choice, confidence }),
+  drawSituation: (objective?: string) => post<{ situation: string; seed: number }>(`situations/draw${objective ? `?objective=${encodeURIComponent(objective)}` : ""}`, {}),
   situation: (id: string, seed: number | string) => call<SituationView>(`situations/${encodeURIComponent(id)}/${seed}`),
   checkSituation: (id: string, seed: number, code: string) => post<SituationResult>(`situations/${encodeURIComponent(id)}/${seed}/check`, { code }),
   revealSituation: (id: string, seed: number) => post<SituationView>(`situations/${encodeURIComponent(id)}/${seed}/reveal`, {}),

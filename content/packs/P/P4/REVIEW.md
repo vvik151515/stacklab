@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 4. Ismétlés: ciklusok (P4)
 
-A fejezet jelenlegi tartalom-hash-e: `c5ad5a460987`.
+A fejezet jelenlegi tartalom-hash-e: `0f4d39b7c433`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-22T14:29:54Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-22T15:06:01Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 11/11 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
@@ -27,7 +27,11 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 | `c-loop-else`: The else clause of a for loop runs when the items are exhausted; a break in the body ends the loop without running it. | Python Language Reference 3.12, 8.3 The for statement (2 kivonat, offline: `pydoc:for`); futtatás: `ex6` |
 | `c-hostname`: RFC 1035: labels start with a letter, end with a letter or digit, contain only letters, digits and hyphens, at most 63 characters; RFC 1123 allows a digit as the first character. | RFC 1035, 2.3.1 Preferred name syntax (2 kivonat, webes, olvasva 2026-12-22); RFC 1123, 2.1 Host Names and Numbers (kivonat, webes, olvasva 2026-12-22) |
 
-Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (2) a gép csak a kivonat hash-ét ellenőrzi; hogy a szöveg valóban az oldalon áll, azt az olvasás napján egy letöltés igazolta. Ezeket érdemes szúrópróbaszerűen újra megnézni.
+Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (2) csak a kivonat hash-ét ellenőrzi.
+
+Összevetés az élő oldalakkal (2026-12-22): 11 idézetből 11 a megjelölt helyen áll.
+
+Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 
 A forrás csak azt igazolja, amit az állítás mond. A magyarázó szöveg többi része, és a fejezet által jelölt következtetések és egyszerűsítések nem forrásból jönnek; ezeket a független felülvizsgálat olvassa el (3. rész).
 

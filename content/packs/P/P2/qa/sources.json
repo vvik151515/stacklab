@@ -1,0 +1,119 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    {
+      "claim": "c-int-truncate",
+      "url": "https://docs.python.org/3.12/library/functions.html#int",
+      "excerpt_sha256": "71fb0344d484f0ad4eb15a849966120c5bbdea4835c07aa11f70315a14e0c6bc",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-int-truncate",
+      "url": "https://docs.python.org/3.12/library/functions.html#int",
+      "excerpt_sha256": "1f09698d3adc7a9543b098f09f3c6c88b2c6f2095e9fe822256632259b905c90",
+      "outcome": "docstring"
+    },
+    {
+      "claim": "c-input-str",
+      "url": "https://docs.python.org/3.12/library/functions.html#input",
+      "excerpt_sha256": "29fa8bf956f7a8bf672e019760edca73784ab08e24a969825568796759feff72",
+      "outcome": "docstring"
+    },
+    {
+      "claim": "c-input-str",
+      "url": "https://docs.python.org/3.12/library/functions.html#input",
+      "excerpt_sha256": "6925d6a7a30668caae2f6e9901c61a9802be7516b190bf9e0465357be526611f",
+      "outcome": "docstring"
+    },
+    {
+      "claim": "c-slice",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#common-sequence-operations",
+      "excerpt_sha256": "e95023f41035c1515df43868d9703554976d33028433beb2340944d2256bcb7c",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-slice",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#common-sequence-operations",
+      "excerpt_sha256": "afad540db36c55cecdf8eb4af45e91466dbfaf361234f03b51a046f1acbb813b",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-index-zero",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#common-sequence-operations",
+      "excerpt_sha256": "641459aaf879bf5b5e43dc01f4dbf78dd6d3a7c295afb338f8e68035cec01dbb",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-immutable",
+      "url": "https://docs.python.org/3.12/reference/datamodel.html#immutable-sequences",
+      "excerpt_sha256": "5cad25ae8806e460dd0b8eb351e1584726f257dbd5a9ff2880cf62197e2abec7",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-immutable",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#str.upper",
+      "excerpt_sha256": "f487a7020b375cc09d1d8d93043c337201417bd3019d9d990c8dcd70c6a13cec",
+      "outcome": "docstring"
+    },
+    {
+      "claim": "c-find",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#str.find",
+      "excerpt_sha256": "9a4aa9cf49a2c7b7a60f686ba327d4bd24e1ae0fa6cef13fb72383c8d4d0fa23",
+      "outcome": "docstring"
+    },
+    {
+      "claim": "c-find",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#str.find",
+      "excerpt_sha256": "d3b985205a010af0508a15adcb7e4ad00294b0a95d2294c6735e425b842657ef",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-format-precision",
+      "url": "https://docs.python.org/3.12/library/string.html#format-specification-mini-language",
+      "excerpt_sha256": "e4b47a2248ae224247542e34f47a371c6f938f48a41ffee6a680c26f1b994fd7",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-format-align",
+      "url": "https://docs.python.org/3.12/library/string.html#format-specification-mini-language",
+      "excerpt_sha256": "0f7de88959055b6f0de9b69546d92ac44c6671db4dd94db72b09ee8f1413a51d",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-format-align",
+      "url": "https://docs.python.org/3.12/library/string.html#format-specification-mini-language",
+      "excerpt_sha256": "ae7889219053ea86010eb744a2ff5f9a7a621e43e6873d376d2e92ddab96eabe",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-print-keywords",
+      "url": "https://docs.python.org/3.12/library/functions.html#print",
+      "excerpt_sha256": "b4b2bac0bd11598402a5f3bab300af02b17f7a4d88142613941470c66900e4eb",
+      "outcome": "docstring"
+    },
+    {
+      "claim": "c-print-keywords",
+      "url": "https://docs.python.org/3.12/library/functions.html#print",
+      "excerpt_sha256": "e3a48e4dcd0ae3d85a7264a4e34d1b7970b560257a119f349c04ab6f455de17f",
+      "outcome": "docstring"
+    },
+    {
+      "claim": "c-abs",
+      "url": "https://docs.python.org/3.12/library/functions.html#abs",
+      "excerpt_sha256": "3c31450076a5bb1fe4b2cd55c48125c338bbce325dbddb49b09f6939b5140013",
+      "outcome": "docstring"
+    },
+    {
+      "claim": "c-kerberos-skew",
+      "url": "https://web.mit.edu/kerberos/krb5-latest/doc/admin/conf_files/krb5_conf.html",
+      "excerpt_sha256": "b7a1f7e32aef43485d34e1bfa4ae500f2ade3223dcb0213c53ee3c4149c66851",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-kerberos-skew",
+      "url": "https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/maximum-tolerance-for-computer-clock-synchronization",
+      "excerpt_sha256": "9442387ebfd5044030a27cfbd78683fc41a987eddfdc528732cc01492fe9fd99",
+      "outcome": "in-section"
+    }
+  ]
+}

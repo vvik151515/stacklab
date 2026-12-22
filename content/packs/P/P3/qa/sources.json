@@ -1,0 +1,143 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    {
+      "claim": "c-float-eq",
+      "url": "https://docs.python.org/3.12/tutorial/floatingpoint.html",
+      "excerpt_sha256": "9ba5e67f07be332e1a29770ed21d94b4c809b6ac7a5abda9323311fbac8c70ee",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-str-compare",
+      "url": "https://docs.python.org/3.12/reference/expressions.html#value-comparisons",
+      "excerpt_sha256": "c81fec15e9668a806fa81c2200cbe893c894dda34b982286a8d70122a0fc48e5",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-if",
+      "url": "https://docs.python.org/3.12/reference/compound_stmts.html#the-if-statement",
+      "excerpt_sha256": "2eb2c4855718d37c1ef044db2603f82dd0eee3a2347d6ae90dde23cd4deeb132",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-if",
+      "url": "https://docs.python.org/3.12/reference/compound_stmts.html#the-if-statement",
+      "excerpt_sha256": "13b47d55bb7730d6cecd28d78d82dd0fc9c544e4b14180786fcd6b91d3e68976",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-chain",
+      "url": "https://docs.python.org/3.12/reference/expressions.html#comparisons",
+      "excerpt_sha256": "b90ef066dc6f7cb16fe6ad7559457f02e5d6260853de9297e14e4eb86cc6a2b3",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-shortcircuit",
+      "url": "https://docs.python.org/3.12/reference/expressions.html#boolean-operations",
+      "excerpt_sha256": "1651b59ca78884b53ebdc41d487f12a97d49b2c2c77a6527352ef598aca257d2",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-shortcircuit",
+      "url": "https://docs.python.org/3.12/reference/expressions.html#boolean-operations",
+      "excerpt_sha256": "a164bfa74f8862cb056d15c8bc9a29fd893a3f14c84928214813c62c18b92ba3",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-truth",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#truth-value-testing",
+      "excerpt_sha256": "cee11b9fd0e0df97d792f1b693bcacd0ab86c40210ca779c87f669f2ae075dd9",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-truth",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#truth-value-testing",
+      "excerpt_sha256": "c033020f5f903954536aeac940a87a90a89b2e8ff260b4810ba9d323b8ce9e91",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-truth",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#truth-value-testing",
+      "excerpt_sha256": "88b0e3e56d785e1600e0be770a1dc1a994326602d4e6034c55de45d9c12b8d3e",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-truth",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#truth-value-testing",
+      "excerpt_sha256": "f8d51c95b1b6ac235c5bbdd436d5d4060260bc6a35d129511db8cea0d1a28f00",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-in",
+      "url": "https://docs.python.org/3.12/reference/expressions.html#membership-test-operations",
+      "excerpt_sha256": "f06838775efbb6d3ef516a68993d3d77f4eed3a2a962788a1038482b4eb3d595",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-in",
+      "url": "https://docs.python.org/3.12/reference/expressions.html#membership-test-operations",
+      "excerpt_sha256": "1ebb8aadee99eded38894a4bb4ca73868d9884c365e697e92ffe319ac3a9cad3",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-pass",
+      "url": "https://docs.python.org/3.12/reference/simple_stmts.html#the-pass-statement",
+      "excerpt_sha256": "9228dc0062aaf32fe3f3c0c0b51d8c522c8f8dea3e86301f7bf3f99e0ae5a40c",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-pass",
+      "url": "https://docs.python.org/3.12/reference/simple_stmts.html#the-pass-statement",
+      "excerpt_sha256": "9910c96b15c0117a4c260a40874b937f79096563af2a8b66425c2df83afa75a8",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-plugin-codes",
+      "url": "https://www.monitoring-plugins.org/doc/guidelines.html",
+      "excerpt_sha256": "d1a68caa8541802319b7d2a7e5316537a15bd955e428a30c050f5db636df0258",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-plugin-codes",
+      "url": "https://www.monitoring-plugins.org/doc/guidelines.html",
+      "excerpt_sha256": "f5be970cea308dc212fca61e604b48546758c85383da9b858fc9cd54d9694d9c",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-plugin-codes",
+      "url": "https://www.monitoring-plugins.org/doc/guidelines.html",
+      "excerpt_sha256": "6a4bbc730ff90d45fed517ecc4af35e02867f9112bebd4f1af6d7e05eb667f9b",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-plugin-codes",
+      "url": "https://www.monitoring-plugins.org/doc/guidelines.html",
+      "excerpt_sha256": "45685736bf68bde3c95df4e096a0fe38353492ac2c63d018ead5b5ea8976cb3b",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-plugin-codes",
+      "url": "https://www.monitoring-plugins.org/doc/guidelines.html",
+      "excerpt_sha256": "765846a5e12002bc8dcc5387efc7556b87140fd016b8096196796a355e0b6dc8",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-port-ranges",
+      "url": "https://www.rfc-editor.org/rfc/rfc6335.html#section-6",
+      "excerpt_sha256": "7d3471a0ea368858358ac12c06fdfa4dd48d5b3e33a9512bd51c392dcf7e6514",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-port-ranges",
+      "url": "https://www.rfc-editor.org/rfc/rfc6335.html#section-6",
+      "excerpt_sha256": "3c124603c7968925ad324642eb4c139c4450af546f971b5c16e49605b7747127",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-port-ranges",
+      "url": "https://www.rfc-editor.org/rfc/rfc6335.html#section-6",
+      "excerpt_sha256": "7446d0977f7e3420a96d403bcffa313a903cca304bcb64c28d2a4662731691b4",
+      "outcome": "in-section"
+    }
+  ]
+}

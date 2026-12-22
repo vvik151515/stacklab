@@ -57,6 +57,21 @@ def _sum(pack: Path) -> situations.Situation:
     return situations.find({"P": pack})["sum"]
 
 
+def test_listing_the_situations_runs_none_of_them(pack: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def refuse(*args: object) -> None:
+        raise AssertionError("a situation was run just to read its title")
+
+    monkeypatch.setattr(situations.sandbox, "run_files", refuse)
+    found = _sum(pack)
+    assert (found.title, found.chapter, found.objectives) == ("Összeg", "P1", ("P1.o2",))
+
+
+def test_a_situation_without_its_constants_is_named(pack: Path) -> None:
+    (pack / "situations" / "empty.py").write_text("TITLE = 'x'\n", encoding="utf-8")
+    with pytest.raises(situations.SituationError, match=r"empty\.py: CHAPTER, OBJECTIVES"):
+        situations.find({"P": pack})
+
+
 def test_the_shipped_situations_are_fair() -> None:
     reg = registry.load(ROOT / "content")
     assert situations.problems(reg, PACKS, ROOT / "content", seeds=3) == []

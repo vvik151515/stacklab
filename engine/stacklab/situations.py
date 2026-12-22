@@ -13,6 +13,7 @@ prints, the learner is told which mistake that is.
 
 from __future__ import annotations
 
+import ast
 import contextlib
 import json
 import re
@@ -72,13 +73,26 @@ def variant(file: Path, seed: int) -> dict[str, Any]:
     return _make(file, file.stat().st_mtime_ns, seed)
 
 
+@lru_cache(maxsize=512)
+def _heading(file: Path, mtime: int) -> dict[str, str]:
+    """TITLE, CHAPTER and OBJECTIVES, read without running the file: a list of all situations must be cheap."""
+    found: dict[str, str] = {}
+    for node in ast.parse(file.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+            found.update({t.id: node.value.value for t in node.targets if isinstance(t, ast.Name)})
+    missing = [name for name in ("TITLE", "CHAPTER", "OBJECTIVES") if name not in found]
+    if missing:
+        raise SituationError(f"{file.name}: {', '.join(missing)} must be a plain string at the top level")
+    return found
+
+
 def find(pack_roots: dict[str, Path]) -> dict[str, Situation]:
     out: dict[str, Situation] = {}
     for root in pack_roots.values():
         for file in sorted((root / FOLDER).glob("*.py")):
-            v = variant(file, 0)
+            head = _heading(file, file.stat().st_mtime_ns)
             sid = file.stem.replace("_", "-")
-            out[sid] = Situation(sid, file, v["chapter"], tuple(v["objectives"]), v["title"])
+            out[sid] = Situation(sid, file, head["CHAPTER"], tuple(head["OBJECTIVES"].split()), head["TITLE"])
     return out
 
 

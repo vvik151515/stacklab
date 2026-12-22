@@ -68,6 +68,22 @@ ellenőrzése látható.
 
 ![Egy hibás megoldás ellenőrzése](docs/img/feladat.png)
 
+### Saját program, saját tervvel
+
+Minden fejezet végén a tanuló továbbírja a saját szervermonitorát. A
+szerkesztő azzal a változattal nyílik meg, amelyet legutóbb ő írt. A leírás
+csak azt mondja meg, mit tudjon a program; a felbontás a tanuló dolga.
+Ezért a kód előtt rövid terv készül: mi a bemenet és a kimenet, milyen
+lépésekből áll, és mivel lehet kipróbálni. Az ellenőrzés a teljes programot
+futtatja több bemenettel, így bármilyen felépítés jó, amely helyesen
+működik.
+
+Egy-egy szakaszt önálló program zár, amelyhez nincs kiinduló kód:
+létszámfigyelő a 4., eszköznyilvántartó a 7. fejezet végén
+([ADR 0018](docs/adr/0018-the-learner-designs-the-program.md)).
+
+![Egy önálló program terve, mielőtt a szerkesztő megnyílik](docs/img/terv.png)
+
 ### Ellenőrzöttség és saját értékelés
 
 Minden fejezet fejléce külön mutatja a négyféle ellenőrzést: az
@@ -114,6 +130,15 @@ elmélet és a gyakorlat mellett. Ide csak az első találkozás számít.
 Az áttekintő oldal ezekből az eredményekből ajánl következő lépést, és
 mindegyiknél megmondja, miért
 ([ADR 0017](docs/adr/0017-new-situations.md)).
+
+### Időzített ismétlés
+
+A megtanult célok 1, 3, 7, 16, 35, majd 90 nap múlva térnek vissza: az
+elmélet kérdéssel, a gyakorlat új adatokkal kapott feladattal. Hibás válasz
+után a cél az első lépcsőre kerül vissza. Egy menet legfeljebb nyolc kérdés
+és egy feladat ([ADR 0019](docs/adr/0019-spaced-review.md)).
+
+![Egy ismétlő kérdés](docs/img/ismetles.png)
 
 ### Tanulói profilok
 
@@ -168,25 +193,6 @@ A fejezetenkénti készültséget a generált
   adatmappával; a tanulói adatokhoz és az eredeti repóhoz nem nyúl.
 
 ## Fejlesztés alatt (v0.4)
-
-Elkészült, és a következő kiadással jut el a stabil példányba:
-
-- **5–7. fejezet:** függvények; listák és tuple-ök; szótárak és halmazok.
-- **Saját program tervvel:** a szervermonitor leírása követelményeket ad, a
-  felbontás a tanuló dolga. A kód előtt rövid terv készül, az ellenőrzés
-  pedig a program viselkedését nézi, nem a felépítését
-  ([ADR 0018](docs/adr/0018-the-learner-designs-the-program.md)).
-- **Önálló programok:** egy-egy szakaszt olyan program zár, amelyhez nincs
-  kiinduló kód, csak követelmény: létszámfigyelő a 4., eszköznyilvántartó a
-  7. fejezet végén.
-- **Időzített ismétlés:** a megtanult célok egyre hosszabb szünetek után
-  térnek vissza, az elmélet kérdéssel, a gyakorlat új adatokkal kapott
-  feladattal. Egy menet legfeljebb nyolc kérdés és egy feladat
-  ([ADR 0019](docs/adr/0019-spaced-review.md)).
-- **Közös listák a nyomkövetőben:** látszik, ha két név ugyanarra a listára
-  mutat.
-
-Folyamatban:
 
 - **A tanulási út folytatása:** P8–P10 (fájlok, hibakezelés, JSON
   és CSV) és az F1–F3, F7 alapozó fejezetek.
@@ -365,5 +371,5 @@ nem kell AI-modell
 ## Állapot
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
-**v0.3.1** (a P1–P4 fejezet, tanulói profilok, új helyzetek); a munka a **v0.4**-en folyik. A repó
+**v0.3.2** (a P1–P7 fejezet, önálló programok, időzített ismétlés); a munka a **v0.4**-en folyik. A repó
 privát, licenc még nincs választva.

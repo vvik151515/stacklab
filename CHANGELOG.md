@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-22
+
+Three more chapters, and more independent work. The learner plans a program
+before writing it, closes a stage with one that has no starting code, and
+meets earlier material again at growing intervals. Chapters P1–P7 are
+complete; the feature level stays v0.3.
+
 ### Added
 - Five more programs that grow across chapters are planned in the registry (ADR 0020): a data inspector, an operations kit, a web status page, a defended service, and a tiny language model with fixed numbers. Three of them work on the learner's own monitoring service.
 - Chapter P7, "Dictionaries and sets": missing keys, iteration, counting and grouping, records and nested structures, sets, and choosing a structure. Seventeen examples (among them the difference of two configurations and costs per team), three exercises, three new situations, and version 7 of the server monitor, with roles and limits per role.

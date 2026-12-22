@@ -104,6 +104,15 @@ claims:
   shown, so the learner practises solving new problems, not just repeating
   examples.
 
+### Comparing with the live page
+
+`stacklab sources check` opens every cited page and looks for the excerpt in
+the section its link names. Run it when a chapter gets new claims and before
+a release. The result goes to `qa/sources.json`, and the review sheet shows
+it. It proves that the words are there. Whether they support the claim has to
+be read: quote the part that carries the statement, not a fragment near it,
+and give each part of a compound claim its own excerpt.
+
 ## New situations
 
 A chapter with programming exercises needs at least three situations in the

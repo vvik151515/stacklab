@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ### Added
 - New situations (ADR 0017): practical tasks that appear in no chapter, with data drawn for each attempt; twelve for chapters 1–4. The program runs on inputs the task does not show, and a known mistake is named. The result is a third estimate per objective, next to theory and practice; only a situation never met before counts there. `stacklab situations check` verifies the tasks in the gate.
+- `stacklab sources check` compares every quoted excerpt with the live page and the section it cites, and records the result for the review sheet and the app.
 - Next steps on the dashboard, each with its reason: a weak objective to go back to (first what the next chapter builds on), an unseen situation, an unfinished one.
 - Learner profiles (ADR 0016). At start the app asks who is learning: choose, create or load a profile. Each learner has their own progress, knowledge level, solutions, projects, bookmark, assessments and backups, and continues where they stopped. The profile page shows the knowledge level per chapter and the versions of the learner's projects, and saves, moves and resets the data. `stacklab profile list|export|import` does the same from the command line. The data of v0.3.0 is copied into the first profile; the old file stays.
 - Starting again: one exercise, one chapter, the whole knowledge profile, or everything. A backup is made first and can be restored from the profile page.
@@ -18,6 +19,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - The privacy scan of the Git history reads all objects through one git process instead of two per object, so it finishes in under a second instead of minutes. It scans the same files and messages.
 
 ### Fixed
+- Sources of chapters 1, 3 and 4, found by the live check and by reading each claim next to its quotes: a link to a section that does not exist, and excerpts that carried only part of a claim (exit codes, host names, truth values, rounding). Chapter 1 now says that Python prints integers only up to 4300 digits by default.
 - Going back to the starter code of an exercise is saved. Before, the previous version came back after a reload.
 - An open learning app no longer blocks updating the development environment: the launchers start the app with `python -m`, so a running `stacklab.exe` is not locked.
 

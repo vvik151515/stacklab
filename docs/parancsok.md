@@ -149,13 +149,26 @@ is kipróbálja (rövidítve):
 
 ```console
 > uv run stacklab qa run P4
-qa P4: content_hash c5ad5a460987
+qa P4: content_hash 0f4d39b7c433
   examples: 11/11 passed
   alternatives: done
   …
   source_verification: done
   theory: done
 qa P4: OK
+```
+
+Az idézetek összevetése az élő oldalakkal. Ehhez internet kell, ezért sem a
+kapu, sem a QA nem futtatja; az eredmény a dátummal együtt a fejezet
+`qa/sources.json` fájljába kerül:
+
+```console
+> uv run stacklab sources check P1 P2 P3 P4
+P1: 16 of 16 excerpt(s) confirmed on the live page
+P2: 19 of 19 excerpt(s) confirmed on the live page
+P3: 23 of 23 excerpt(s) confirmed on the live page
+P4: 11 of 11 excerpt(s) confirmed on the live page
+sources: OK
 ```
 
 Az ellenőrzési lap (`REVIEW.md`) a négyféle ellenőrzést külön mutatja

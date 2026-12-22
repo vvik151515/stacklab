@@ -176,6 +176,26 @@ def test_history_scan_checks_commit_messages_and_authors(repo: Path) -> None:
     assert "email-address" in ids(scan.scan_entries(scan.history_entries(repo), list(scan.GENERIC_RULES)))
 
 
+def test_history_entries_are_exact(repo: Path) -> None:
+    """Empty, binary and awkward files, and every commit, come out of the one git process unchanged."""
+    contents = {
+        "a.txt": b"",
+        "b.bin": bytes(range(256)) * 3,
+        "c.txt": b"no newline at end",
+        "docs/d e.md": b"x blob 5\n\n\n",
+    }
+    (repo / "docs").mkdir()
+    for name, data in contents.items():
+        (repo / name).write_bytes(data)
+    _git(repo, "-c", "core.autocrlf=false", "add", ".")
+    _git(repo, "commit", "-q", "-m", "first\n\nbody line")
+    _git(repo, "commit", "-q", "--allow-empty", "-m", "second")
+    entries = list(scan.history_entries(repo))
+    assert {n: d for n, d in entries if not n.startswith("commit ")} == contents
+    messages = [d.decode() for n, d in entries if n.startswith("commit ")]
+    assert len(messages) == 2 and messages[0].rstrip().endswith("second") and "body line" in messages[1]
+
+
 def test_history_scan_on_empty_repo_is_clean(repo: Path) -> None:
     assert scan.scan_entries(scan.history_entries(repo), list(scan.GENERIC_RULES)) == []
 

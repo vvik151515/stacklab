@@ -190,7 +190,7 @@ no-stub (engine/stacklab): 0 finding(s)
 scripts\check.ps1
 ```
 
-Sorban lefuttatja a ruffot, a mypy-t (strict), a pytestet, az adatvédelmi
+Egymás mellett lefuttatja a ruffot, a mypy-t (strict), a pytestet, az adatvédelmi
 szkennert, a nyilvántartás és a tartalom ellenőrzését, az ellenőrzési lapok
 frissességét, a `no-stub`-ot és a webes típusellenőrzést. A pre-push hook
 minden push előtt ezt futtatja.

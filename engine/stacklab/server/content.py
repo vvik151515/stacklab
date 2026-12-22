@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ast
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +22,7 @@ class Library:
     root: Path
     config: Config
     reg: registry.Registry
+    _texts: dict[str, tuple[Any, dict[str, Any]]] = field(default_factory=dict, repr=False)
 
     @classmethod
     def load(cls, root: Path, config: Config) -> Library:
@@ -109,6 +110,22 @@ class Library:
                 "chapters": [{"id": c, "number": self._number(c)} for c in thread.chapters],
             }
         return out
+
+    def text(self, cid: str) -> dict[str, Any] | None:
+        """The parsed text alone, which is all that measuring the learner needs.
+
+        It is kept until the file changes: every measurement reads all chapters.
+        """
+        src = self.sources().get(cid)
+        if src is None:
+            return None
+        stat = src.file.stat()
+        key = (src.file, stat.st_mtime_ns, stat.st_size)
+        if cid not in self._texts or self._texts[cid][0] != key:
+            parsed = parse_chapter(src.file.read_text(encoding="utf-8"))
+            text = {"id": cid, "meta": _jsonable(parsed.meta), "body": parsed.body.to_dict(), "hu": src.chapter.hu}
+            self._texts[cid] = (key, text)
+        return self._texts[cid][1]
 
     def chapter(self, cid: str) -> dict[str, Any] | None:
         src = self.sources().get(cid)

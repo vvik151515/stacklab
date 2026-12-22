@@ -23,7 +23,7 @@ def bajtban(szoveg):
     if len(reszek) != 2:
         return None
     szam, egyseg = reszek
-    if not szam.replace(".", "", 1).isdigit() or egyseg not in EZRES + KETTES:
+    if not szam.replace(".", "", 1).isdecimal() or egyseg not in EZRES + KETTES:
         return None
     return round(float(szam) * EGYSEG[egyseg.lower()])
 

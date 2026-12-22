@@ -638,7 +638,7 @@ web01 | 08:15:02 | /index.html
 :::concept id=fo-split covers="meth:split meth:join" title="split és join"
 **Milyen problémát old meg?** A `find` és a szeletelés egy-két mező kivételére jó, hét mezőnél már áttekinthetetlen. A `split` egy lépésben listát ad, ahonnan index vagy kicsomagolás szerint vehetők ki a mezők.
 
-**Hogyan működik?** A `szoveg.split()` a szóközök, tabulátorok és sorvégek mentén vág, és az üres darabokat elhagyja. A `szoveg.split(",")` pontosan a megadott jelnél vág, az üres mezőket is megtartja. A `split(":", 1)` legfeljebb egyszer vág. Az `elvalaszto.join(lista)` szövegek listájából egyetlen szöveget készít.
+**Hogyan működik?** A `szoveg.split()` a szóközök, tabulátorok és sorvégek mentén vág, és az üres darabokat elhagyja. A `szoveg.split(",")` pontosan a megadott jelnél vág, az üres mezőket is megtartja. A `split(":", 1)` legfeljebb egyszer vág; a `split(maxsplit=2)` szóközöknél legfeljebb kétszer, a maradék egyben marad. Az `elvalaszto.join(lista)` szövegek listájából egyetlen szöveget készít.
 
 **Mire használjuk?** Szóközzel igazított kimenethez (`df`, `ps`) argumentum nélkül, vesszős vagy kettőspontos adatnál elválasztóval. A `join` jelentéssorhoz, üzenethez, felsoroláshoz kell. Többsoros szöveget a `split("\n")` vág sorokra; a `\n` a sorvég jele.
 
@@ -1247,7 +1247,7 @@ A szövegek karakterenként hasonlítódnak össze, és már az első karakter d
 
 ## Vizsgafeladat
 
-:::exam id=v-megorzes objective="o1 o3 o4 o5 o6"
+:::exam id=v-megorzes objective="o1 o3 o4 o5 o6" check=v_megorzes
 **Melyik mentés törölhető?** Egy mentőszerveren csak a legfrissebb néhány teljes mentés maradhat. A lista soronként egy mentést tartalmaz: dátum, név, méret GB-ban, a sorrend tetszőleges. Írj három függvényt:
 
 1. `mentesek(szoveg)`: `(dátum, név, gb)` tuple-ök listája, a méret egész szám.

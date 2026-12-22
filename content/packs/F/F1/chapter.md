@@ -1394,7 +1394,7 @@ Nézd meg magonkénti bontásban is. A megoldás a program munkájának csökken
 
 ## Vizsgafeladat
 
-:::exam id=v-archivum objective="o2 o3 o5 o6"
+:::exam id=v-archivum objective="o2 o3 o5 o6" check=v_archivum
 **Költözik a képarchívum.** Kétmillió kis kép (egyenként 2000 bájt) egy merevlemezen van, és egy másik telephelyre kell átvinni 100 Mbit/s sebességű vonalon.
 
 1. Mennyi a tartalom, és mennyi helyet foglal a lemezen 4 KiB-os blokkokkal?
@@ -1403,7 +1403,7 @@ Nézd meg magonkénti bontásban is. A megoldás a program munkájának csökken
 4. Ha a két lépés egyszerre folyik, melyik a szűk keresztmetszet, és mennyi lesz a teljes idő?
 5. Valaki 1 Gbit/s vonalat javasol. Mennyit segít? Te mit javasolnál, ha a képek egyetlen nagy fájlba csomagolva is átvihetők, és a folyamatos olvasás 50 MB/s?
 
-Számolj előbb kézzel, aztán írj programot, amellyel más darabszámra és vonalra is megkapod a választ.
+Számolj előbb kézzel, aztán írj `koltozes(darab, meret, mbit, egyben=False)` függvényt, amely más darabszámra és vonalra is megadja a két lépés idejét másodpercben, `{"lemez": …, "hálózat": …}` alakban. Az `egyben=True` az egyetlen nagy fájlt jelenti. A program írja ki a szűk keresztmetszetet is.
 :::
 
 :::solution for=v-archivum
@@ -1495,7 +1495,7 @@ Három külön munka van: a szövegből bájtszám, a bájtszámból kiírandó 
 :::
 
 :::hint for=pj-vizsgalo level=2
-Beolvasás: `reszek = sor.replace(",", ".").split()`; egy rész esetén az egység `B`. A szótár kulcsa legyen kisbetűs (`"mib"`), és `egyseg.lower()`-rel keress benne. A szám ellenőrzéséhez vedd ki az egyetlen pontot, és nézd meg, csak számjegy maradt-e: `szam.replace(".", "", 1).isdigit()`. Kiírás: egy függvény kapja meg a bájtszámot, a lépést (1000 vagy 1024) és az egységek listáját, és addig oszt, amíg az érték legalább egy lépésnyi, és van nagyobb egység.
+Beolvasás: `reszek = sor.replace(",", ".").split()`; egy rész esetén az egység `B`. A szótár kulcsa legyen kisbetűs (`"mib"`), és `egyseg.lower()`-rel keress benne. A szám ellenőrzéséhez vedd ki az egyetlen pontot, és nézd meg, csak számjegy maradt-e: `szam.replace(".", "", 1).isdecimal()`. Kiírás: egy függvény kapja meg a bájtszámot, a lépést (1000 vagy 1024) és az egységek listáját, és addig oszt, amíg az érték legalább egy lépésnyi, és van nagyobb egység.
 :::
 
 :::solution for=pj-vizsgalo

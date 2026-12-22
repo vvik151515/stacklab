@@ -88,6 +88,9 @@ def check_sizes(solution, stdout):
     for entry, start, want in (
         ("4.7 GB", "Bájt:", "4700000000"),
         ("4,7 gb", "Méret:", "4.70 GB = 4.38 GiB"),
+        ("1000", "Méret:", "1.00 kB = 1000.00 B"),
+        ("1024", "Méret:", "1.02 kB = 1.00 KiB"),
+        ("5000 TB", "Méret:", "5000.00 TB = 4547.47 TiB"),
         ("4097", "Lemezen:", "2 blokk, 8192 bájt"),
         ("4.7 GB", "Átvitel 100 Mbit/s vonalon:", "376 s"),
     ):

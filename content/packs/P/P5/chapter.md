@@ -629,7 +629,7 @@ print(f"99,9%  évente:  {kieses_perc(99.9, napok=365):7.1f} perc")
 ```python runnable=false
 def egesz_bekeres(kerdes):
     szoveg = input(kerdes).strip()
-    if szoveg.isdigit():
+    if szoveg.isdecimal():
         ertek = int(szoveg)
 
 port = egesz_bekeres("Port: ")
@@ -643,7 +643,7 @@ def egesz_bekeres(kerdes, minimum=0, maximum=None):
     """Addig kérdez, amíg a határok közé eső egész számot nem kap."""
     while True:
         szoveg = input(kerdes).strip()
-        if not szoveg.isdigit():
+        if not szoveg.isdecimal():
             print("  Nem negatív egész számot adj meg.")
             continue
         ertek = int(szoveg)
@@ -776,7 +776,7 @@ kod = "NB-12"
 def szamjegyek(szoveg):
     darab = 0
     for karakter in szoveg:
-        if karakter.isdigit():
+        if karakter.isdecimal():
             darab += 1
         return darab
 
@@ -798,7 +798,7 @@ kod = "NB-12"
 def szamjegyek(szoveg):
     darab = 0
     for karakter in szoveg:
-        if karakter.isdigit():
+        if karakter.isdecimal():
             darab += 1
     return darab
 
@@ -830,7 +830,7 @@ A tanulság: a globális nevet olvasó függvény az első próbán jól működ
 :::
 
 :::exercise id=gy-ipv4 objective="o1 o4" kind=program ladder=transfer check=gy_ipv4
-**IPv4-cím ellenőrzése.** Egy beállítófájlba kerülő IPv4-címet ellenőrizni kell. A cím négy, ponttal elválasztott számból áll, mindegyik 0 és 255 között (`192.168.0.1`). Fölösleges kezdő nulla nem lehet benne (`192.168.01.1`), mert azt egyes programok nyolcas számrendszerbeli számnak olvassák. Írj egy `ervenyes_ipv4(cim)` függvényt, amely `True` vagy `False` értéket ad vissza. A megoldást bontsd legalább két függvényre: az egyik egyetlen számot ellenőrizzen, a másik járja be a címet, és hívja az elsőt. A fejezet ezt a feladatot így nem mutatta meg; a karakterenkénti bejárás a [4. fejezetből](chapter:P4) ismerős. Az ellenőrzés sok címmel hívja meg a függvényt, a szélső esetekkel együtt.
+**IPv4-cím ellenőrzése.** Egy beállítófájlba kerülő IPv4-címet ellenőrizni kell. A cím négy, ponttal elválasztott számból áll, mindegyik 0 és 255 között (`192.168.0.1`). Fölösleges kezdő nulla nem lehet benne (`192.168.01.1`), mert azt egyes programok nyolcas számrendszerbeli számnak olvassák. Számjegynek csak a `0`–`9` jelek számítanak; az `isdecimal` más írások számjegyeit is elfogadja, ezért itt nem elég. Írj egy `ervenyes_ipv4(cim)` függvényt, amely `True` vagy `False` értéket ad vissza. A megoldást bontsd legalább két függvényre: az egyik egyetlen számot ellenőrizzen, a másik járja be a címet, és hívja az elsőt. A fejezet ezt a feladatot így nem mutatta meg; a karakterenkénti bejárás a [4. fejezetből](chapter:P4) ismerős. Az ellenőrzés sok címmel hívja meg a függvényt, a szélső esetekkel együtt.
 :::
 
 ```python starter=gy-ipv4
@@ -846,8 +846,11 @@ print(ervenyes_ipv4("192.168.0.256"))
 ```python solves=gy-ipv4
 def ervenyes_szam(szoveg):
     """Igaz, ha a szöveg 0 és 255 közötti szám, fölösleges kezdő nulla nélkül."""
-    if not szoveg.isdigit():
+    if not szoveg:
         return False
+    for karakter in szoveg:
+        if karakter not in "0123456789":
+            return False
     if len(szoveg) > 1 and szoveg.startswith("0"):
         return False
     return int(szoveg) <= 255
@@ -881,7 +884,7 @@ A bejáró függvényben két gyűjtőváltozó kell: `resz = ""` és `pontok = 
 :::
 
 :::solution for=gy-ipv4
-A gondolatmenet: a feladat két kérdésből áll. Jó-e **egy** szám? És négy ilyen van-e, pontokkal elválasztva? Az elsőre az `ervenyes_szam` felel három vizsgálattal: csak számjegy, nincs fölösleges kezdő nulla (az egyetlen `0` viszont jó), és legfeljebb 255. A második a bejárás. A ciklus az első rossz résznél `return False`-szal kilép. A végén két feltétel marad: pontosan három pont volt, és az utolsó, pont nélkül záruló rész is jó.
+A gondolatmenet: a feladat két kérdésből áll. Jó-e **egy** szám? És négy ilyen van-e, pontokkal elválasztva? Az elsőre az `ervenyes_szam` felel három vizsgálattal: nem üres, és minden karaktere a `0`–`9` jelek egyike; nincs fölösleges kezdő nulla (az egyetlen `0` viszont jó), és legfeljebb 255. A második a bejárás. A ciklus az első rossz résznél `return False`-szal kilép. A végén két feltétel marad: pontosan három pont volt, és az utolsó, pont nélkül záruló rész is jó.
 
 Ellenőrzés: `0.0.0.0` és `255.255.255.255` érvényes; `1.2.3` (két pont), `1.2.3.4.5` (négy pont), `1..2.3` (üres rész), `1.2.3.` (üres utolsó rész), `1.2.3.256`, `01.2.3.4` és `1.2.3.a` érvénytelen.
 
@@ -1040,18 +1043,18 @@ A függvény csak az első karaktert nézi meg. A `return False` a ciklus után,
 :::
 
 :::check id=k-modul objective=o5
-Egy lemezen 135 GB szabad hely van, és naponta 20 GB telik meg. Hányadik napon fogy el a hely? Melyik kifejezés adja a választ?
+Egy lemezen 125 GB szabad hely van, és naponta 20 GB telik meg. Hányadik napon fogy el a hely? Melyik kifejezés adja a választ?
 
-- [ ] `135 // 20`
-  Ez 6: a 6. nap végén még van 15 GB.
-- [ ] `round(135 / 20)`
-  Itt véletlenül 7, de 125 GB-nál (6,25) 6-ot adna, pedig az is a 7. napon fogy el.
-- [x] `math.ceil(135 / 20)`
+- [ ] `125 // 20`
+  Ez 6: a 6. nap végén még van 5 GB.
+- [ ] `round(125 / 20)`
+  A 6,25 a 6-hoz van közelebb, ezért ez is 6. 135 GB-nál (6,75) már 7-et adna: a `round` a legközelebbi egészet keresi, nem a megkezdett napot számolja.
+- [x] `math.ceil(125 / 20)`
   Felfelé kerekít: a 7. napon.
 :::
 
 :::solution for=k-modul
-`math.ceil(135 / 20)`, vagyis 7.
+`math.ceil(125 / 20)`, vagyis 7.
 
 Ha egy megkezdett nap (doboz, oldal, szerver) is egésznek számít, felfelé kell kerekíteni. Előtte kell egy `import math` sor.
 :::
@@ -1075,7 +1078,7 @@ A `random` számai egy képletből jönnek, a mag a kiindulópont. Ez a hibakere
 
 ## Vizsgafeladat
 
-:::exam id=v-megtelik objective="o3 o4 o5"
+:::exam id=v-megtelik objective="o3 o4 o5" check=v_megtelik
 **Mikor telnek meg a lemezek?** Készíts előrejelzést három szerver lemezéről. A növekedés most egyenletes: naponta ugyanannyi GB. Írj két függvényt:
 
 1. `napok_megtelesig(foglalt, meret, naponta)`: visszaadja, hányadik napon telik meg a lemez (egész szám). Ha már tele van, 0-t ad vissza; ha a foglaltság nem nő, `None`-t.

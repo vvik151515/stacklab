@@ -1,5 +1,5 @@
 def ervenyes_szam(szoveg):
-    if not szoveg.isdigit():
+    if not szoveg.isdecimal():
         return False
     if szoveg.startswith("0"):
         return False

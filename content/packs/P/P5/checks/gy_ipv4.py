@@ -48,6 +48,8 @@ def check_parts(solution, stdout):
         ("1.2.x.4", "csak számjegy lehet benne"),
         ("1.2.-3.4", "csak számjegy lehet benne"),
         ("1.2. 3.4", "szóköz van benne"),
+        ("1.2.3.\uff14", "csak a 0-9 jelek számítanak számjegynek"),
+        ("1.2.\u00b2.4", "csak a 0-9 jelek számítanak számjegynek"),
     )
     for text, reason in cases:
         _compare(solution, text, reason)

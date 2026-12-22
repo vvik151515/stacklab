@@ -38,6 +38,13 @@ def check_first_try(solution, stdout):
     assert names.get("port") == 22 and "Elfogadva: 22" in out, f"a 22-re azonnal el kellene fogadnia: {out.strip()!r}"
 
 
+def check_edges(solution, stdout):
+    """a tartomány két széle is érvényes: 1 és 65535"""
+    for port in (1, 65535):
+        names, out = _rerun(solution, f"{port}\n")
+        assert names.get("port") == port and f"Elfogadva: {port}" in out, f"a {port} érvényes port, el kellene fogadnia"
+
+
 def check_three_bad(solution, stdout):
     """három rossz próba: port 0, és az üzenet pontosan egyszer"""
     names, out = _rerun(solution, "x\n0\n99999\n")

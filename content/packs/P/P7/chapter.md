@@ -354,7 +354,7 @@ Pécs: 2 szerver (db01, mail01)
 - L12: Ugyanaz a bejárás,
 - L13: de a `setdefault` elmarad.
 - L14: Ugyanaz a csoport.
-- L15: Itt a buktató: a puszta olvasás is létrehozta a `Szeged` kulcsot.
+- L15: Itt a buktató: a `csoport["Szeged"]` olvasása is létrehozta a kulcsot.
 :::
 
 :::concept id=fo-szamlalas covers="meth:setdefault mod:collections meth:most_common" title="Számlálás, csoportosítás, Counter"
@@ -364,7 +364,7 @@ Pécs: 2 szerver (db01, mail01)
 
 **Mire használjuk?** Leggyakoribb hibaüzenet, kérések állapotkódonként, költség osztályonként, szerverek telephelyenként.
 
-**Mire figyelj?** A legfontosabb döntés a **kulcs**: ez fordítja le a kérdést. „Melyik címről jön a legtöbb hiba?” esetén a cím, „melyik nevet támadják?” esetén a név. Ha a `web01` és a `Web01` külön kulcs lesz, a számok szétesnek, ezért a kulcsot előbb egységesítsd (`strip`, `lower`). A `defaultdict` olvasáskor is létrehozza a hiányzó kulcsot.
+**Mire figyelj?** A legfontosabb döntés a **kulcs**: ez fordítja le a kérdést. „Melyik címről jön a legtöbb hiba?” esetén a cím, „melyik nevet támadják?” esetén a név. Ha a `web01` és a `Web01` külön kulcs lesz, a számok szétesnek, ezért a kulcsot előbb egységesítsd (`strip`, `lower`). A `defaultdict` a `d[kulcs]` olvasásakor is létrehozza a hiányzó kulcsot, a `d.get(kulcs)` viszont nem: az `None`-t ad, és a szótár nem változik. A `Counter` a hiányzó `c[kulcs]`-ra nullát ad, és szintén nem veszi fel.
 :::
 
 :::claim id=c-counter
@@ -1209,7 +1209,7 @@ A döntést két kérdés viszi: mi alapján keresek, és ismétlődhet-e az. Ha
 
 ## Vizsgafeladat
 
-:::exam id=v-szoftver objective="o1 o2 o3 o5 o6"
+:::exam id=v-szoftver objective="o1 o2 o3 o5 o6" check=v_szoftver
 **Melyik szoftver hol van fent?** A leltárprogram géplistát ad: soronként a gép neve, kettőspont, és vesszővel elválasztva a telepített szoftverek. A biztonsági csapat viszont szoftver szerint kérdez: ha egy termékben hibát találnak, mely gépeket kell frissíteni? Írj három függvényt:
 
 1. `beolvas(szoveg)`: gép → szoftverek halmaza. Olyan gép is lehet, amelyen nincs semmi.
@@ -1337,7 +1337,7 @@ Hasonlítsd össze a 6. változatoddal: hány helyen állt `szerver[1]` vagy `sz
 Ezzel a fejezettel lezárul a tanulási út második szakasza. Az alábbi programhoz nincs kiinduló kód, nincsenek megadott függvények, és a fejezetben sem szerepelt hasonló. Csak azt tudod, mit várnak tőle, ahogy a munkában is lenni szokott. Minden, ami kell hozzá, az első hét fejezetben megvan.
 
 :::project id=pj-eszkozok builds_on="P4 P5 P6" check=pj_eszkozok
-**Ki mit vitt el?** Egy kis IT-csapat kölcsönadható eszközeit (laptopok, kivetítők, dokkolók) eddig egy füzetben vezették. Írj programot, amely parancsokat olvas, soronként egyet, és üres sorra befejezi.
+**Ki mit vitt el?** Egy kis IT-csapat kölcsönadható eszközeit (laptopok, kivetítők, dokkolók) eddig egy füzetben vezették. Írj programot, amely parancsokat olvas, soronként egyet, és üres sorra befejezi. A szavak között több szóköz is lehet.
 
 | Parancs | Mit csinál? | Mit ír ki? |
 | --- | --- | --- |
@@ -1347,7 +1347,7 @@ Ezzel a fejezettel lezárul a tanulási út második szakasza. Az alábbi progra
 | ugyanez, de nincs kint | semmit nem változtat | `NINCS KINT laptop07` |
 | `lista` | a kint lévő eszközök név szerint rendezve, soronként egy | `laptop07: Kiss Anna`, vagy `Minden eszköz bent van.` |
 | `emberek` | kinél hány eszköz van most; a legtöbbel kezdve, egyezésnél név szerint | `Kiss Anna - 2 db`, vagy `Minden eszköz bent van.` |
-| bármi más, vagy hiányos parancs | semmit nem változtat | olyan sor, amelyben szerepel: `Nem értem` |
+| bármi más, vagy hiányos parancs (`ki Kiss`: nincs meg a név vagy az eszköz) | semmit nem változtat | olyan sor, amelyben szerepel: `Nem értem` |
 
 Az üres sor után két sor zárja a programot: `Kiadások összesen: 5` (a sikeres kiadások száma) és `Kint maradt: 2`.
 
@@ -1359,7 +1359,7 @@ Ha nem tudod, hol kezdd: írj olyan programot, amely csak a `ki` parancsot ismer
 :::
 
 :::hint for=pj-eszkozok level=2
-Egyetlen szótár elég: eszköz → akinél van. A visszahozott eszközt a `pop` ki is veszi, és meg is mondja, kinél volt. A sor felbontása: `reszek = sor.split(" ", 2)`, így a név egyben marad; a parancs a `reszek[0]`, és a `len(reszek)` megmutatja, hiányos-e. Az `emberek` a szótár értékeinek megszámlálása, és egy két szempontú rendezés. A kiadások számát külön gyűjtsd, mert a visszahozott eszközök már nincsenek a szótárban.
+Egyetlen szótár elég: eszköz → akinél van. A visszahozott eszközt a `pop` ki is veszi, és meg is mondja, kinél volt. A sor felbontása: `reszek = sor.split(maxsplit=2)`, így a név egyben marad, és a dupla szóköz sem zavar; a parancs a `reszek[0]`, és a `len(reszek)` megmutatja, hiányos-e. Az `emberek` a szótár értékeinek megszámlálása, és egy két szempontú rendezés. A kiadások számát külön gyűjtsd, mert a visszahozott eszközök már nincsenek a szótárban.
 :::
 
 :::solution for=pj-eszkozok
@@ -1410,7 +1410,7 @@ while True:
     sor = input("> ").strip()
     if not sor:
         break
-    reszek = sor.split(" ", 2)
+    reszek = sor.split(maxsplit=2)
     parancs = reszek[0]
     if parancs == "ki" and len(reszek) == 3:
         valasz = kiad(kint, reszek[1], reszek[2].strip())

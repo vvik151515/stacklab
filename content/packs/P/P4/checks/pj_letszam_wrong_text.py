@@ -1,6 +1,6 @@
 while True:
     szoveg = input("Hány fő fér be? ").strip()
-    if szoveg.isdigit() and int(szoveg) >= 1:
+    if szoveg.isdecimal() and int(szoveg) >= 1:
         ferohely = int(szoveg)
         break
     print("Legalább 1 legyen, számmal.")

@@ -4,7 +4,7 @@ kod = "NB-12"
 def szamjegyek(szoveg):
     darab = 0
     for karakter in szoveg:
-        if karakter.isdigit():
+        if karakter.isdecimal():
             darab += 1
     return darab
 

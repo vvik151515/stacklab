@@ -106,6 +106,8 @@ def check_retry(solution, stdout):
     """hibás szám után újra ugyanazt kérdezi"""
     out = _run("web01", "web", "sok", 0, 100, 150, 85, 100, "-5", 10, "")
     assert _summary(out) == (0, 1, 0), "a 'sok', a 0 méret, a 150/100 és a '-5' után ugyanazt a számot kell újra kérni"
+    assert _summary(_run("tele", "web", 100, 100, 100, 100, "")) == (0, 0, 1), "a pontosan tele lemez (100/100) érvényes adat"
+    assert _summary(_run("kicsi", "web", 1, 0, 1, 0, "")) == (1, 0, 0), "az 1-es méret és a 0 foglalt hely érvényes adat"
 
 
 def check_average_and_todo(solution, stdout):

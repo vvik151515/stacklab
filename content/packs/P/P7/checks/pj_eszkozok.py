@@ -88,3 +88,14 @@ def check_unknown(solution, stdout):
         out = _run(command)
         _has(out, "Nem értem", [command])
         _end(out, 0, 0)
+
+
+def check_spaces(solution, stdout):
+    """több szóköz is csak elválaszt"""
+    commands = ["ki  laptop07   Kiss Anna", "vissza   laptop07"]
+    out = _run(*commands)
+    _has(out, "KIADVA laptop07: Kiss Anna", commands)
+    _has(out, "VISSZA laptop07: Kiss Anna", commands)
+    out = _run("ki  Kiss")
+    _has(out, "Nem értem", ["ki  Kiss"])
+    _end(out, 0, 0)

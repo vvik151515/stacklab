@@ -19,23 +19,23 @@ while True:
 
     while True:
         szoveg = input("  Lemez mérete (GB): ").strip()
-        if szoveg.isdigit():
+        if szoveg.isdecimal():
             lemez_meret_gb = int(szoveg)
             break
         print("  Egész számot adj meg.")
     while True:
         szoveg = input("  Foglalt hely (GB): ").strip()
-        lemez_foglalt_gb = int(szoveg) if szoveg.isdigit() else 0
+        lemez_foglalt_gb = int(szoveg) if szoveg.isdecimal() else 0
         break
     while True:
         szoveg = input("  Memória (MiB): ").strip()
-        if szoveg.isdigit():
+        if szoveg.isdecimal():
             memoria_meret_mib = int(szoveg)
             break
         print("  Egész számot adj meg.")
     while True:
         szoveg = input("  Foglalt memória (MiB): ").strip()
-        if szoveg.isdigit():
+        if szoveg.isdecimal():
             memoria_foglalt_mib = int(szoveg)
             break
         print("  Egész számot adj meg.")

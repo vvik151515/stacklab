@@ -27,3 +27,13 @@ def check_output(solution, stdout):
     """a két sor kiírása"""
     assert "Átlagos CPU-terhelés: 55.0 %" in stdout, f"az átlag sora hiányzik vagy rossz: {stdout.strip()!r}"
     assert "Lemezfoglaltság: 78.0 %" in stdout, f"a foglaltság sora hiányzik vagy rossz: {stdout.strip()!r}"
+
+
+def check_other_input(solution, stdout):
+    """más mérésekkel is helyes (40, 40, 70: az átlag 50.0)"""
+    names, _ = run_with({"terheles1": 40, "terheles2": 40, "terheles3": 70, "meret_gb": 1000})  # noqa: F821
+    got = (round(names["atlag"], 6), round(names["szazalek"], 6))
+    assert got == (50.0, 39.0), (
+        f"40, 40, 70 terhelésnél és 1000 GB-os lemeznél 50.0 és 39.0 kellene, de {got} lett: "
+        "mindhárom mérés számítson bele az átlagba, és a változókból számolj"
+    )

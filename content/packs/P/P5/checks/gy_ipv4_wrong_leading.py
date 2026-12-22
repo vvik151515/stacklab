@@ -1,5 +1,5 @@
 def ervenyes_szam(szoveg):
-    if not szoveg.isdigit():
+    if not szoveg.isdecimal():
         return False
     return int(szoveg) <= 255
 

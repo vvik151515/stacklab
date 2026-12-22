@@ -62,6 +62,8 @@ def check_kind(solution, stdout):
         ("bájtok 47 79 C5 91 72", "UTF-8"),
         ("bájtok 47 79 F5 72", "nem UTF-8"),
         ("bajtok c5", "nem UTF-8"),
+        ("bájtok 7F", "ASCII"),
+        ("bájtok 80", "nem UTF-8"),
         ("BÁJTOK 91 C5", "nem UTF-8"),
     ):
         _expect(entry, "Kódolás:", want)
@@ -94,9 +96,14 @@ def check_earlier(solution, stdout):
     for entry, start, want in (
         ("4.7 GB", "Bájt:", "4700000000"),
         ("4,7 gb", "Méret:", "4.70 GB = 4.38 GiB"),
+        ("1000", "Méret:", "1.00 kB = 1000.00 B"),
+        ("1024", "Méret:", "1.02 kB = 1.00 KiB"),
+        ("5000 TB", "Méret:", "5000.00 TB = 4547.47 TiB"),
         ("4097", "Lemezen:", "2 blokk, 8192 bájt"),
         ("szám 1000", "Kettes:", "0000 0011 1110 1000"),
         ("szám 0xC8", "Előjelesen:", "-56"),
+        ("szám 128", "Előjelesen:", "-128"),
+        ("szám 256", "Tizenhatos:", "01 00"),
         ("SZAM   7", "Tízes:", "7"),
     ):
         _expect(entry, start, want)

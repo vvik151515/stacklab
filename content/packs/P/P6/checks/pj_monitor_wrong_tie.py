@@ -11,7 +11,7 @@ def egesz_bekeres(kerdes, minimum=0, maximum=None):
     """Addig kérdez, amíg a határok közé eső egész számot nem kap."""
     while True:
         szoveg = input(kerdes).strip()
-        if not szoveg.isdigit():
+        if not szoveg.isdecimal():
             print("  Egész számot adj meg.")
             continue
         ertek = int(szoveg)

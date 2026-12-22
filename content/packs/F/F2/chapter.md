@@ -1152,7 +1152,7 @@ Az azonosítóval nem számolsz, tehát szövegként kell kezelni. Bankszámlasz
 
 ## Vizsgafeladat
 
-:::exam id=v-negativ-ip objective="o1 o2 o3 o4"
+:::exam id=v-negativ-ip objective="o1 o2 o3 o4" check=v_negativ_ip
 **Negatív IP-cím.** Egy régi rendszer naplójában a kliensek címe számként szerepel, például `-1062731519`. A fejlesztő szerint „az adatbázis elrontotta”. A cím valójában ép: 32 bites, csak előjelesen olvasták ki.
 
 1. Kézzel: hogyan kapsz ebből előjel nélküli számot, és mi az első bájtja?

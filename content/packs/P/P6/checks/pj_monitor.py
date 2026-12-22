@@ -49,6 +49,14 @@ def check_summary(solution, stdout):
     assert _summary(out) == (2, 1, 0), f"két OK és egy FIGYELEM szervernél (2, 1, 0) kellene, de ez lett: {_summary(out)}"
 
 
+def check_edges(solution, stdout):
+    """a küszöbök két oldala, a lemezre és a memóriára is: 79, 80, 89, 90"""
+    for used, want in ((79, (1, 0, 0)), (80, (0, 1, 0)), (89, (0, 1, 0)), (90, (0, 0, 1))):
+        for what, disk, memory in (("lemez", used, 10), ("memória", 10, used)):
+            got = _summary(_run("web01", 100, disk, 100, memory, ""))
+            assert got == want, f"{what} {used}%: az összesítés {want} kellene (OK, FIGYELEM, KRITIKUS), de ez lett: {got}"
+
+
 def check_retry(solution, stdout):
     """hibás szám után újra ugyanazt kérdezi"""
     out = _run("web01", "sok", 100, "-5", "", 85, 100, "x", 10, "")
@@ -62,11 +70,13 @@ def check_nothing(solution, stdout):
     except Exception as exc:
         raise AssertionError(f"üres bevitelnél a program leáll: {type(exc).__name__}: {exc}") from None
 
+
 def check_limits(solution, stdout):
     """0 méret és a teljesnél több foglalt hely nem fogadható el"""
     out = _run("web01", 0, 100, 150, 85, 0, 100, 200, 10, "")
     assert _summary(out) == (0, 1, 0), "a 0 méret és a méretnél nagyobb foglalt érték után újra kell kérdezni"
     assert _summary(_run("tele", 100, 100, 100, 100, "")) == (0, 0, 1), "a pontosan tele lemez (100/100) érvényes adat"
+    assert _summary(_run("kicsi", 1, 0, 1, 0, "")) == (1, 0, 0), "az 1-es méret és a 0 foglalt hely érvényes adat"
 
 
 def _order(out, names):

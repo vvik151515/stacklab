@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { api } from "../api";
 import { article, isAttached, params, slug, textOf, useChapter } from "../chapter";
 import { CodeLines } from "../highlight";
@@ -31,6 +31,7 @@ function InlineNode({ n }: { n: AstNode }) {
       return <br />;
     case "link": {
       const href = String(n.attrs?.href ?? "");
+      if (href.startsWith("chapter:")) return <ChapterLink id={href.slice("chapter:".length)}><Inline nodes={kids} /></ChapterLink>;
       const external = /^https?:/.test(href);
       return <a href={href} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}><Inline nodes={kids} /></a>;
     }
@@ -41,6 +42,12 @@ function InlineNode({ n }: { n: AstNode }) {
     default:
       return <Inline nodes={kids} />;
   }
+}
+
+/** A chapter that is not written yet is named, but there is nothing to open. */
+function ChapterLink({ id, children }: { id: string; children: ReactNode }) {
+  const { chapter } = useChapter();
+  return chapter.path.available.includes(id) ? <a {...linkProps(`/olvaso/${id}`)}>{children}</a> : <>{children}</>;
 }
 
 function Term({ term, label }: { term: string; label: string }) {

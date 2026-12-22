@@ -17,6 +17,8 @@ from stacklab.core.parse import DIRECTIVES, NEEDS_FOR, NO_ID, Node, ParsedChapte
 CASE_ID_RE = re.compile(r"^C\d{3}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 STUB_RE = re.compile(r"\b(TODO|TBD|FIXME)\b|lorem ipsum", re.I)
+CHAPTER_REF_RE = re.compile(r"\b(\d+)\. fejezet")  # "13. fejezet", "3. fejezetben"
+CHAPTER_LINK = "chapter:"
 REQUIRED_META = ("id", "title", "title_en")
 
 
@@ -90,6 +92,7 @@ def validate_chapter(
                 add("error", line, f"unknown glossary term [[{term}]]")
         elif n.type in ("image", "link"):
             _check_local_target(n, chapter_dir, line, add)
+    _check_chapter_references(parsed.body, ctx.registry, add)
     _check_outputs(nodes, add)
     for unused in sorted(set(claims or {}) - used_claims):
         add("warning", None, f"claims.yaml entry {unused!r} is not used in the chapter")
@@ -262,6 +265,42 @@ def _check_code(n: Node, add: Any) -> None:
     except SyntaxError as exc:
         where = (n.line or 0) + (exc.lineno or 0)
         add("error", where, f"python example does not compile: {exc.msg} (mark it runnable=false if intended)")
+
+
+def _check_chapter_references(body: Node, reg: registry.Registry | None, add: Any) -> None:
+    """``[13. fejezet](chapter:P9)``: a chapter is named by its number in the learning path, not by its id.
+
+    Plain text such as "13. fejezet" is an error, because nobody would notice when the number is wrong.
+    """
+    if reg is None:
+        return
+    line: int | None = None
+
+    def visit(n: Node) -> None:
+        nonlocal line
+        line = n.line or line
+        href = str(n.attrs.get("href", "")) if n.type == "link" else ""
+        if href.startswith(CHAPTER_LINK):
+            cid = href.removeprefix(CHAPTER_LINK)
+            label = "".join(x.text or "" for x in n.walk())
+            m = CHAPTER_REF_RE.search(label)
+            if cid not in reg.path:
+                add("error", line, f"link to {cid}: no such chapter in the learning path")
+            elif not m:
+                add(
+                    "error",
+                    line,
+                    f"link to {cid}: the text must name the chapter, such as '{reg.number(cid)}. fejezet'",
+                )
+            elif int(m.group(1)) != reg.number(cid):
+                add("error", line, f"{cid} is chapter {reg.number(cid)} of the learning path, not {m.group(1)}")
+            return
+        if n.type == "text" and (m := CHAPTER_REF_RE.search(n.text or "")):
+            add("error", line, f"{m.group(0)!r} must be a link that names the chapter: [{m.group(0)}](chapter:<id>)")
+        for child in n.children:
+            visit(child)
+
+    visit(body)
 
 
 def _check_local_target(n: Node, chapter_dir: Path, line: int | None, add: Any) -> None:

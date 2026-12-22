@@ -223,3 +223,37 @@ def test_p4_totals_check_names_the_cause_of_each_known_wrong_solution() -> None:
     assert "kezdőérték" not in totals("gy_osszeg_wrong_last")
     assert "nagyobb" in totals("gy_osszeg_wrong_last")
     assert "kezdőérték" in totals("gy_osszeg_wrong_reset")
+
+
+# --- references to other chapters -------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("A [13. fejezet](chapter:P9) tanítja.", None),
+        ("A [13. fejezetben](chapter:P9) jön.", None),
+        ("A [9. fejezet](chapter:P9) tanítja.", "P9 is chapter 13 of the learning path, not 9"),
+        ("A 13. fejezet tanítja.", "must be a link that names the chapter"),
+        ("A **13. fejezetben** jön.", "must be a link that names the chapter"),
+        ("A [13. fejezet](chapter:P99) tanítja.", "no such chapter in the learning path"),
+        ("A [kivételek](chapter:P9) később jönnek.", "the text must name the chapter, such as '13. fejezet'"),
+    ],
+)
+def test_chapter_references_follow_the_learning_path(tmp_path: Path, text: str, expected: str | None) -> None:
+    d = _chapter(tmp_path, GOOD + "\n" + text + "\n")
+    parsed = parse_chapter((d / "chapter.md").read_text(encoding="utf-8"))
+    ctx = Context(repo_root=REPO, registry=registry.load(REPO / "content"))
+    found = [str(p) for p in validate_chapter(parsed, "P1", d, ctx) if "chapter" in p.message and "fejezet" in str(p)]
+    found += [str(p) for p in validate_chapter(parsed, "P1", d, ctx) if "learning path" in p.message]
+    assert (expected is None and not found) or any(expected and expected in f for f in found), found
+
+
+def test_the_written_chapters_name_other_chapters_by_their_number() -> None:
+    """P2-P4 used to say "9. fejezet" for P9, which is the 13th chapter of the learning path."""
+    ctx = Context(repo_root=REPO, registry=registry.load(REPO / "content"))
+    for md in sorted((REPO / "content" / "packs").glob("*/*/chapter.md")):
+        cid = md.parent.name
+        parsed = parse_chapter(md.read_text(encoding="utf-8"))
+        wrong = [str(p) for p in validate_chapter(parsed, cid, md.parent, ctx) if p.severity == "error"]
+        assert not wrong

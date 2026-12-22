@@ -56,6 +56,19 @@ terms:
 
 If the pack has no glossary, terms are reported once as unchecked.
 
+### Other chapters
+
+A chapter is named by its number in the learning path, and the link holds its
+id:
+
+```markdown
+A kivételeket a [13. fejezet](chapter:P9) tanítja.
+```
+
+`stacklab content check` compares the number with the path and rejects a
+chapter number without a link. The reader opens the chapter if it is written;
+a planned one stays plain text.
+
 ### Directives
 
 ```

@@ -16,7 +16,7 @@ exempt: {}
 
 # Típusok, szövegek, bemenet és átalakítás
 
-Az 1. fejezet programja mindig ugyanazokkal a számokkal dolgozott, mert azok a kódban álltak. Egy hasznos eszköz viszont kérdez: melyik szerverről van szó, mekkora a lemez, mennyi foglalt. A felhasználó válasza mindig szövegként érkezik, ezért ez a fejezet a szövegekről szól:
+Az [1. fejezet](chapter:P1) programja mindig ugyanazokkal a számokkal dolgozott, mert azok a kódban álltak. Egy hasznos eszköz viszont kérdez: melyik szerverről van szó, mekkora a lemez, mennyi foglalt. A felhasználó válasza mindig szövegként érkezik, ezért ez a fejezet a szövegekről szól:
 
 - hogyan lesz a szövegből szám, és miért nem magától;
 - hogyan vágsz ki egy részt egy szövegből, például egy naplósorból a dátumot;
@@ -26,7 +26,7 @@ Az 1. fejezet programja mindig ugyanazokkal a számokkal dolgozott, mert azok a 
 A fejezet végén a szervermonitor kérdez, és formázott jelentést ír.
 
 :::prereq chapter=P1
-Az 1. fejezetből ezekre lesz szükség:
+Az [1. fejezetből](chapter:P1) ezekre lesz szükség:
 
 - A program utasításai fentről lefelé futnak, és csak az jelenik meg, amit `print`-tel kiírsz. A `print` több értéket vesszővel elválasztva, szóközzel tagolva ír ki.
 - Az első három típus az `int` (egész szám), a `float` (tört szám, tizedesponttal) és a `str` (szöveg, idézőjelben). A `42 + 1` az `43`, a `"42" + "1"` az `"421"`.
@@ -38,7 +38,7 @@ Az 1. fejezetből ezekre lesz szükség:
 
 ## Milyen típusú ez az érték?
 
-Az 1. fejezetben láttad, hogy a `42` és a `"42"` kiírva ugyanúgy néz ki, mégis másként viselkedik. A `type` megmondja, melyik típusú egy érték. A `type` egy [[beépített függvény]]: a Python magától ismeri, és a nevét zárójel követi, benne azzal az értékkel, amelyen dolgoznia kell. Ilyen volt már a `print` és a `round` is.
+Az [1. fejezetben](chapter:P1) láttad, hogy a `42` és a `"42"` kiírva ugyanúgy néz ki, mégis másként viselkedik. A `type` megmondja, melyik típusú egy érték. A `type` egy [[beépített függvény]]: a Python magától ismeri, és a nevét zárójel követi, benne azzal az értékkel, amelyen dolgoznia kell. Ilyen volt már a `print` és a `round` is.
 
 ```python id=ex1 level=1
 print(type(42))
@@ -123,7 +123,7 @@ ValueError: invalid literal for int() with base 10: '365 GB'
 
 **Mire használjuk?** A felhasználói bemenet és a beolvasott adat feldolgozására: egy portszám (`int("8080")`), egy terhelési érték (`float("0.75")`), egy mért méret. A `str` a kiíráshoz kell, ha egy számot szöveghez akarsz illeszteni; ezt a fejezet végén az f-string kényelmesebben megoldja.
 
-**Mire figyelj?** A mértékegységet, a szóközt a számjegyek között és a magyar tizedesvesszőt előbb el kell távolítani a szövegből (erre a szövegmetódusok valók, lent). Az `int(3.9)` 3, nem 4: ha kerekíteni akarsz, a `round` kell. Ha nem biztos, hogy a szöveg szám, az átalakítás leállíthatja a programot; ennek az elkerülését a 9. fejezet (kivételek) tanítja.
+**Mire figyelj?** A mértékegységet, a szóközt a számjegyek között és a magyar tizedesvesszőt előbb el kell távolítani a szövegből (erre a szövegmetódusok valók, lent). Az `int(3.9)` 3, nem 4: ha kerekíteni akarsz, a `round` kell. Ha nem biztos, hogy a szöveg szám, az átalakítás leállíthatja a programot; ennek az elkerülését a [13. fejezet](chapter:P9) (kivételek) tanítja.
 :::
 
 :::claim id=c-int-truncate
@@ -169,7 +169,7 @@ A bemenet útja. Az `input` mindig szöveget ad; számolni csak az átalakítás
 
 **Hogyan működik?** Az `input("kérdés")` kiírja a kérdést sortörés nélkül, megvárja az Entert, és a begépelt sort szövegként adja vissza, a végéről levágva a sortörést. A visszaadott érték **mindig** `str`. Ha számra van szükség, át kell alakítani: `meret = int(input("Méret: "))`. Itt belülről kifelé számolódik: előbb az `input` kéri be a szöveget, aztán az `int` alakítja számmá.
 
-**Mire használjuk?** Kis, interaktív segédeszközökhöz: egy átváltó, egy kalkulátor, egy szkript, amely a futás elején megkérdezi a célszervert. A valódi automatizálásban az adatok inkább parancssori paraméterből (13. fejezet) vagy fájlból (8. fejezet) jönnek, mert egy ütemezett feladat mellett nem ül senki, aki gépelne.
+**Mire használjuk?** Kis, interaktív segédeszközökhöz: egy átváltó, egy kalkulátor, egy szkript, amely a futás elején megkérdezi a célszervert. A valódi automatizálásban az adatok inkább parancssori paraméterből ([20. fejezet](chapter:P13)) vagy fájlból ([12. fejezet](chapter:P8)) jönnek, mert egy ütemezett feladat mellett nem ül senki, aki gépelne.
 
 **Mire figyelj?** A kérdés végére tegyél szóközt (`"Méret: "`), különben a válasz a kettősponthoz tapad. A felhasználó bármit begépelhet; ha számot vársz, és szöveget kapsz, az `int` `ValueError` hibát ad. A begépelt szöveg széleire került szóközöket érdemes levágni, erre a `strip` való.
 :::
@@ -325,7 +325,7 @@ True False
 
 :::explain for=ex7
 - L1: Egy naplósor, a végén egy eszköz útvonalával.
-- L2: A `startswith` megmondja, hogy a szöveg ezzel kezdődik-e. A válasz `True` (igaz) vagy `False` (hamis): ez egy újabb típus, a logikai érték, amelyet a 3. fejezet tanít, és amellyel döntéseket lehet hozni.
+- L2: A `startswith` megmondja, hogy a szöveg ezzel kezdődik-e. A válasz `True` (igaz) vagy `False` (hamis): ez egy újabb típus, a logikai érték, amelyet a [3. fejezet](chapter:P3) tanít, és amellyel döntéseket lehet hozni.
 - L3: Az `endswith` a szöveg végét vizsgálja.
 - L4: A `count` megszámolja, hányszor fordul elő a keresett rész: egyszer.
 - L5: A `find` megadja az első előfordulás indexét: az `ERROR` a 20. indexen kezdődik, pontosan ott, ahonnan az előző részben a `[20:25]` szelet indult.
@@ -343,7 +343,7 @@ True False
 
 **Mire használjuk?** Naplósorok feldolgozására (hol kezdődik az üzenet, hány `ERROR` van egy kimenetben), útvonalakra és fájlnevekre (fájlnév, kiterjesztés), bemenet ellenőrzésére (`isdigit`). A `find` eredményéből szelet lesz: `sor[sor.find(":") + 1:]` a kettőspont utáni rész.
 
-**Mire figyelj?** A −1 érvényes indexnek is látszik: ha a `find` nem talál semmit, és az eredményt szeletben használod, a `sor[-1:]` az utolsó karaktert adja, hibaüzenet nélkül. A találat meglétét ezért ellenőrizni kell; ehhez a döntéseket a 3. fejezet tanítja. A keresés kis- és nagybetűre érzékeny: az `"error"` nem találja az `"ERROR"`-t, ezért előtte érdemes egységesíteni (`lower()`). Az `isdigit` a negatív előjelet és a tizedespontot nem fogadja el számjegynek.
+**Mire figyelj?** A −1 érvényes indexnek is látszik: ha a `find` nem talál semmit, és az eredményt szeletben használod, a `sor[-1:]` az utolsó karaktert adja, hibaüzenet nélkül. A találat meglétét ezért ellenőrizni kell; ehhez a döntéseket a [3. fejezet](chapter:P3) tanítja. A keresés kis- és nagybetűre érzékeny: az `"error"` nem találja az `"ERROR"`-t, ezért előtte érdemes egységesíteni (`lower()`). Az `isdigit` a negatív előjelet és a tizedespontot nem fogadja el számjegynek.
 :::
 
 :::claim id=c-find
@@ -490,7 +490,7 @@ A tűréshatár (300 s) 16%-a
 :::
 
 :::practice id=pr-login kind=enterprise
-**Felhasználónév egy névből.** Egy új munkatárs fiókjának létrehozásakor a felhasználónév gyakran a teljes névből készül: kisbetűkkel, ékezet nélkül, a vezeték- és a keresztnév között ponttal. A „Kovács Anna” névből így „kovacs.anna” lesz. A lépések a fejezet eszközeivel: `strip()` és `lower()` az egységesítéshez, `replace()` az ékezetes betűkre (`"á"` → `"a"`, `"é"` → `"e"` és így tovább), `find(" ")` a szóköz helyére, szelet a két névrészre, végül egy f-string. Egy valódi rendszer ennél több esetet kezel (kettős nevek, ütköző felhasználónevek); ezekhez döntések és ciklusok kellenek, amelyeket a 3. és a 4. fejezet tanít.
+**Felhasználónév egy névből.** Egy új munkatárs fiókjának létrehozásakor a felhasználónév gyakran a teljes névből készül: kisbetűkkel, ékezet nélkül, a vezeték- és a keresztnév között ponttal. A „Kovács Anna” névből így „kovacs.anna” lesz. A lépések a fejezet eszközeivel: `strip()` és `lower()` az egységesítéshez, `replace()` az ékezetes betűkre (`"á"` → `"a"`, `"é"` → `"e"` és így tovább), `find(" ")` a szóköz helyére, szelet a két névrészre, végül egy f-string. Egy valódi rendszer ennél több esetet kezel (kettős nevek, ütköző felhasználónevek); ezekhez döntések és ciklusok kellenek, amelyeket a 3. és a [4. fejezet](chapter:P4) tanít.
 :::
 
 :::alternatives id=alt-formazas
@@ -556,7 +556,7 @@ print(repr(szint), len(szint))
 'WARN' 4
 ```
 
-**Ellenőrzés** Az összefoglaló pontosan a kért alakú, és a `repr` szerint a szintben nincs szóköz. A második próbasor: `"2026-12-22 03:15:00 ERROR disk full"` esetén a `find(" ", 20)` 25-öt ad, a szint `ERROR`, az üzenet `disk full`, vagyis a megoldás a hosszabb szintre is jó. Kézi ellenőrzés a `WARN` sorra: a 20. indextől a `W`, `A`, `R`, `N` után a 24. indexen áll a szóköz, tehát a szint `sor[20:24]`, az üzenet a 25. indextől indul. A határeset: ha egy sorban a szint után nincs szóköz (üres üzenet), a `find` −1-et ad, és a szelet hibás lesz; ezt a 3. fejezet döntéseivel kezeljük. A tanulság: a rögzített index csak a rögzített hosszú mezőkre jó, a változó hosszúakat keresni kell.
+**Ellenőrzés** Az összefoglaló pontosan a kért alakú, és a `repr` szerint a szintben nincs szóköz. A második próbasor: `"2026-12-22 03:15:00 ERROR disk full"` esetén a `find(" ", 20)` 25-öt ad, a szint `ERROR`, az üzenet `disk full`, vagyis a megoldás a hosszabb szintre is jó. Kézi ellenőrzés a `WARN` sorra: a 20. indextől a `W`, `A`, `R`, `N` után a 24. indexen áll a szóköz, tehát a szint `sor[20:24]`, az üzenet a 25. indextől indul. A határeset: ha egy sorban a szint után nincs szóköz (üres üzenet), a `find` −1-et ad, és a szelet hibás lesz; ezt a [3. fejezet](chapter:P3) döntéseivel kezeljük. A tanulság: a rögzített index csak a rögzített hosszú mezőkre jó, a változó hosszúakat keresni kell.
 :::
 
 :::explain for=ex11
@@ -626,7 +626,7 @@ A rövid név `nev[:pont]`. A tartomány a pont utáni karakterrel kezdődik, ez
 :::solution for=gy-gepnev
 A `"  Web01.Example.COM "` bemenetből a `strip()` a `"Web01.Example.COM"`, a `lower()` a `"web01.example.com"` szöveget adja. A `find(".")` az első pont indexét adja: 5. A rövid név a `nev[:5]`, vagyis `"web01"`; a tartomány a `nev[6:]`, vagyis `"example.com"`. A második pontot a `find` nem keresi, mert az első találatnál megáll. Ezért marad egyben az `example.com`.
 
-Tipikus hibák: (1) a `strip()` eredményét nem tárolni el, ekkor a szóközök a rövid név elejére kerülnek; (2) a tartomány szeletét `pont`-tól indítani, ekkor a pont is benne marad (`".example.com"`); (3) `rfind`-ot használni, ekkor az utolsó pontnál vág, és a rövid név `"web01.example"` lesz. A program egy korlátja: ha a névben nincs pont, a `find` −1-et ad, és a rövid név az utolsó karakter nélküli szöveg lesz. Ezt a 3. fejezetben egy döntéssel javítod.
+Tipikus hibák: (1) a `strip()` eredményét nem tárolni el, ekkor a szóközök a rövid név elejére kerülnek; (2) a tartomány szeletét `pont`-tól indítani, ekkor a pont is benne marad (`".example.com"`); (3) `rfind`-ot használni, ekkor az utolsó pontnál vág, és a rövid név `"web01.example"` lesz. A program egy korlátja: ha a névben nincs pont, a `find` −1-et ad, és a rövid név az utolsó karakter nélküli szöveg lesz. Ezt a [3. fejezetben](chapter:P3) egy döntéssel javítod.
 :::
 
 :::exercise id=gy-szazalek objective="o1 o2" kind=debug ladder=independent check=gy_szazalek
@@ -664,7 +664,7 @@ A tanulság: az első hibát a Python jelezte, a másodikat nem; azt csak az ere
 :::
 
 :::exercise id=gy-ido objective="o2 o3" kind=program ladder=transfer check=gy_ido
-**Mennyi van még éjfélig?** Egy napi karbantartási feladat éjfélkor indul. A program kérjen be egy időpontot `ÓÓ:PP:MM` alakban (például `03:14:07`), és számolja ki, hány másodperc telt el éjfél óta (`eltelt`), és hány másodperc van hátra a következő éjfélig (`hatra`). A kiírás: `11647 másodperc telt el éjfél óta, 74753 van hátra.` A fejezet ezt a feladatot nem mutatta meg; az 1. fejezet számolását kell összekötnöd ennek a fejezetnek a szövegfeldolgozásával. Az ellenőrzés más időpontokkal is lefuttatja a programot.
+**Mennyi van még éjfélig?** Egy napi karbantartási feladat éjfélkor indul. A program kérjen be egy időpontot `ÓÓ:PP:MM` alakban (például `03:14:07`), és számolja ki, hány másodperc telt el éjfél óta (`eltelt`), és hány másodperc van hátra a következő éjfélig (`hatra`). A kiírás: `11647 másodperc telt el éjfél óta, 74753 van hátra.` A fejezet ezt a feladatot nem mutatta meg; az [1. fejezet](chapter:P1) számolását kell összekötnöd ennek a fejezetnek a szövegfeldolgozásával. Az ellenőrzés más időpontokkal is lefuttatja a programot.
 :::
 
 ```python starter=gy-ido
@@ -682,7 +682,7 @@ print(f"{eltelt} másodperc telt el éjfél óta, {hatra} van hátra.")
 ```
 
 :::hint for=gy-ido level=1
-Melyik ismert minta hasonlít rá? Az idő három része rögzített helyen áll, mint a naplósor dátuma: az óra az első két karakter, a perc a 3. és 4. indexű, a másodperc a 6. és 7. indexű. Mindegyik szöveg, ezért át kell alakítani, mielőtt számolsz vele. Az 1. fejezetben fordított irányban már számoltál ilyet: másodpercből órát és percet.
+Melyik ismert minta hasonlít rá? Az idő három része rögzített helyen áll, mint a naplósor dátuma: az óra az első két karakter, a perc a 3. és 4. indexű, a másodperc a 6. és 7. indexű. Mindegyik szöveg, ezért át kell alakítani, mielőtt számolsz vele. Az [1. fejezetben](chapter:P1) fordított irányban már számoltál ilyet: másodpercből órát és percet.
 :::
 
 :::hint for=gy-ido level=2
@@ -895,14 +895,14 @@ Szabad:     125.73 GiB
 :::
 
 :::project id=pj-monitor builds_on="P1" thread=monitor
-**A szervermonitor, 2. változat.** Indulj az 1. fejezetben írt programodból (a StackLab a projektszerkesztőben azzal nyitja meg). Bővítsd így:
+**A szervermonitor, 2. változat.** Indulj az [1. fejezetben](chapter:P1) írt programodból (a StackLab a projektszerkesztőben azzal nyitja meg). Bővítsd így:
 
 - a szerver adatait a program az `input` függvénnyel kérdezze meg: a szerver nevét, a lemez méretét és a foglalt helyet GB-ban, a memória méretét és a foglalt memóriát MiB-ban, és az üzemidőt másodpercben;
 - a bemenetet tisztítsd meg: a név kerüljön nagybetűvel a fejlécbe, a számok előtt és után álló szóközök ne okozzanak hibát;
 - a jelentés f-stringgel, igazítva készüljön: a címkék azonos szélességben, a százalékok egy tizedesre, a szabad hely két tizedesre;
 - az üzemidő `14 nap 06:56` alakban jelenjen meg (az órát és a percet két számjegyre kiegészítve: a `:02d` formátumleíró a számot két jegyre egészíti ki nullával).
 
-A fejezet végi minta a `projects/monitor.py` fájlban van. A 3. fejezetben a program riasztani is fog, ha egy érték átlép egy küszöböt.
+A fejezet végi minta a `projects/monitor.py` fájlban van. A [3. fejezetben](chapter:P3) a program riasztani is fog, ha egy érték átlép egy küszöböt.
 :::
 
 :::summary
@@ -912,5 +912,5 @@ A fejezet végi minta a `projects/monitor.py` fájlban van. A 3. fejezetben a pr
 - A szöveg megváltoztathatatlan: a metódusok (`strip`, `lower`, `upper`, `replace`) új szöveget adnak, amelyet el kell tárolni. A `repr` a láthatatlan karaktereket is megmutatja.
 - A keresés: `find` és `rfind` (indexet ad, vagy −1-et), `count`, `startswith`, `endswith`, `isdigit`. Változó hosszú mezőt kereséssel vágj ki, ne rögzített indexszel.
 - Az f-string (`f"{x:.1f}"`) formázott kimenetet ad: tizedesjegyek, ezres tagolás, igazítás. A `print` `sep=` és `end=` kulcsszavas argumentuma az elválasztót és a sor végét szabja meg. Az `abs` az előjel nélküli eltérés.
-- Következik a 3. fejezet: összehasonlítás és döntés. A program akkor fog riasztani, ha a foglaltság átlép egy küszöböt, és akkor kezeli a hiányzó pontot vagy a rossz bemenetet, amelyre ebben a fejezetben még nem volt eszköz.
+- Következik a [3. fejezet](chapter:P3): összehasonlítás és döntés. A program akkor fog riasztani, ha a foglaltság átlép egy küszöböt, és akkor kezeli a hiányzó pontot vagy a rossz bemenetet, amelyre ebben a fejezetben még nem volt eszköz.
 :::

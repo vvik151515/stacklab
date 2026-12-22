@@ -120,7 +120,7 @@ print(0.1 + 0.2)
 
 **Mire használjuk?** Az `int` a darabszámokhoz és a bájtokhoz való: hány sor, hány kérés, hány bájt. A `float` a mért és arányszámokhoz: százalék, terhelés, átlagos válaszidő. A `str` a nevekhez és üzenetekhez: szervernév, mértékegység, naplósor.
 
-**Mire figyelj?** A `0.1` kettes számrendszerben végtelen tört, ahogy tízes számrendszerben az 1/3 is (0,333…). A gép ennek egy kerekített változatát tárolja, ezért a `0.1 + 0.2` eredménye `0.30000000000000004`. Pénzt és más, fillérre pontos összeget ezért nem `float`-ban számolunk. Kiírásnál pedig kerekítünk, ezt a fejezet egy későbbi részében tanulod. A `"42"` és a `42` másik típus: az egyikkel lehet számolni, a másikkal nem. Az átalakítást közöttük a 2. fejezet tanítja.
+**Mire figyelj?** A `0.1` kettes számrendszerben végtelen tört, ahogy tízes számrendszerben az 1/3 is (0,333…). A gép ennek egy kerekített változatát tárolja, ezért a `0.1 + 0.2` eredménye `0.30000000000000004`. Pénzt és más, fillérre pontos összeget ezért nem `float`-ban számolunk. Kiírásnál pedig kerekítünk, ezt a fejezet egy későbbi részében tanulod. A `"42"` és a `42` másik típus: az egyikkel lehet számolni, a másikkal nem. Az átalakítást közöttük a [2. fejezet](chapter:P2) tanítja.
 :::
 
 :::claim id=c-int-unlimited
@@ -236,7 +236,7 @@ Foglaltság: 73.0 %
 - L3: A jobb oldal egy kifejezés, amely a két változó értékével számol: 500 − 365 = 135. Az eredményt a `szabad_gb` név kapja.
 - L4: A foglaltság százalékban: 365 / 500 = 0,73, szorozva 100-zal 73,0. Az osztás miatt az eredmény `float`.
 - L5: A `print` vesszővel elválasztva szöveget, számot és megint szöveget ír ki, szóközökkel.
-- L6: Ugyanígy a százalék. A `73.0` alakot a 2. fejezetben formázni is megtanulod (`73,0%`).
+- L6: Ugyanígy a százalék. A `73.0` alakot a [2. fejezetben](chapter:P2) formázni is megtanulod (`73,0%`).
 :::
 
 Figyeld meg, hogy a program olvasható: a nevekből kiderül, mit számol. A `szazalek = foglalt_gb / meret_gb * 100` sor magyarázat nélkül is érthető, a `c = b / a * 100` nem.
@@ -295,7 +295,7 @@ A változó címke. Az újabb értékadás a címkét egy új értékre teszi á
 
 **Hogyan működik?** A `x += 5` ugyanazt jelenti, mint az `x = x + 5`: kiszámolja a régi érték és az 5 összegét, és az eredményt visszaköti az `x` névhez. Minden számtani operátornak van ilyen párja: `-=`, `*=`, `/=`, `//=`, `%=`, `**=`. A változónak előtte már léteznie kell, különben nincs mihez hozzáadni.
 
-**Mire használjuk?** Számlálásra (`hibak += 1` minden hibás naplósornál), összegzésre (`osszes_bajt += fajl_merete`), keretfigyelésre (`marad_kvota -= felhasznalt`). A 4. fejezet ciklusaiban ez lesz a leggyakoribb sor.
+**Mire használjuk?** Számlálásra (`hibak += 1` minden hibás naplósornál), összegzésre (`osszes_bajt += fajl_merete`), keretfigyelésre (`marad_kvota -= felhasznalt`). A [4. fejezet](chapter:P4) ciklusaiban ez lesz a leggyakoribb sor.
 
 **Mire figyelj?** A `+=` és a `=+` nem ugyanaz. Az `x =+ 5` szabályos Python, de azt jelenti, hogy `x = +5`, vagyis az `x` értéke egyszerűen 5 lesz, hibaüzenet nélkül. A `/=` az osztás miatt mindig `float`-ot ad.
 :::
@@ -430,7 +430,7 @@ ZeroDivisionError: division by zero
 
 :::explain for=ex9
 - L1: Ezen a napon a lemez egyáltalán nem telt, a napi növekedés 0.
-- L2: Ha azt akarjuk kiszámolni, hány nap múlva telik meg, nullával kellene osztani. A matematikában ez értelmetlen, ezért a Python `ZeroDivisionError` hibával megáll. Az ilyen esetet egy döntéssel kell elkerülni („ha a növekedés 0, a lemez nem telik meg”); ezt a 3. fejezet tanítja.
+- L2: Ha azt akarjuk kiszámolni, hány nap múlva telik meg, nullával kellene osztani. A matematikában ez értelmetlen, ezért a Python `ZeroDivisionError` hibával megáll. Az ilyen esetet egy döntéssel kell elkerülni („ha a növekedés 0, a lemez nem telik meg”); ezt a [3. fejezet](chapter:P3) tanítja.
 :::
 
 A hibaüzenet olvasásának menete: (1) az utolsó sorból megtudod, **mi** a baj; (2) a sorszámból megtudod, **hol**; (3) ott megnézed, milyen értékek szerepelnek a sorban, és melyik nem az, amire számítottál. Ha nem egyértelmű, egy `print` a hibás sor elé kiírja a gyanús változót.
@@ -482,7 +482,7 @@ print(round(kieses_perc, 1), "perc engedélyezett kiesés")
 :::
 
 :::misconception id=m-egyenlo
-**Tévhit:** Az `=` egyenlőséget jelent, ezért az `x = x + 1` értelmetlen. **Valójában:** az `=` értékadás: a jobb oldalt kiszámolja a jelenlegi értékkel, és az eredményt a bal oldali névhez köti. Az egyenlőség vizsgálatára a `==` való, ezt a 3. fejezet tanítja. **Miért fontos:** aki egyenletként olvassa a programot, nem érti, miért változik egy változó értéke sorról sorra.
+**Tévhit:** Az `=` egyenlőséget jelent, ezért az `x = x + 1` értelmetlen. **Valójában:** az `=` értékadás: a jobb oldalt kiszámolja a jelenlegi értékkel, és az eredményt a bal oldali névhez köti. Az egyenlőség vizsgálatára a `==` való, ezt a [3. fejezet](chapter:P3) tanítja. **Miért fontos:** aki egyenletként olvassa a programot, nem érti, miért változik egy változó értéke sorról sorra.
 :::
 
 :::misconception id=m-frissul
@@ -532,7 +532,7 @@ Maradék hely utána: 500 MB
 Ez még kb. 10.0 órára elég.
 ```
 
-**Ellenőrzés** Visszaszámolás: 15 · 1200 + 500 = 18 500, ez egyezik a bemenettel. A 500 MB az 1200-nak 5/12-e, 24 · 5/12 = 10 óra, ez is egyezik. A kis példánkon (2500 helyett) a program 2 napot, 100 MB-ot és 2,0 órát adna, ahogy kézzel kiszámoltuk. Egy határeset: ha a napi növekedés 0, a program `ZeroDivisionError` hibával leáll. Ezt most még nem tudjuk kezelni, a 3. fejezet döntéseivel fogjuk. A tanulság: a sima osztás eredménye igaz volt, de a kérdésre a `//` és a `%` párosa adott választ, és a kis, kézzel kiszámolt példa nélkül nem tudtuk volna, hogy jó-e az eredmény.
+**Ellenőrzés** Visszaszámolás: 15 · 1200 + 500 = 18 500, ez egyezik a bemenettel. A 500 MB az 1200-nak 5/12-e, 24 · 5/12 = 10 óra, ez is egyezik. A kis példánkon (2500 helyett) a program 2 napot, 100 MB-ot és 2,0 órát adna, ahogy kézzel kiszámoltuk. Egy határeset: ha a napi növekedés 0, a program `ZeroDivisionError` hibával leáll. Ezt most még nem tudjuk kezelni, a [3. fejezet](chapter:P3) döntéseivel fogjuk. A tanulság: a sima osztás eredménye igaz volt, de a kérdésre a `//` és a `%` párosa adott választ, és a kis, kézzel kiszámolt példa nélkül nem tudtuk volna, hogy jó-e az eredmény.
 :::
 
 :::explain for=ex11
@@ -913,7 +913,7 @@ Elég még: 52 teljes napig, utána kb. 5.3 óráig
 - kiírja az üzemidőt napokban, órákban és percekben;
 - a jelentés fejlécét egy `"=" * 40` vonal válassza el.
 
-A fejezet végén a minta a `projects/monitor.py` fájlban van. A 2. fejezetben a program a szerver adatait a felhasználótól kérdezi meg, és a kimenetét formázza; a 3. fejezetben riaszt, ha egy érték átlép egy küszöböt.
+A fejezet végén a minta a `projects/monitor.py` fájlban van. A [2. fejezetben](chapter:P2) a program a szerver adatait a felhasználótól kérdezi meg, és a kimenetét formázza; a [3. fejezetben](chapter:P3) riaszt, ha egy érték átlép egy küszöböt.
 :::
 
 :::summary
@@ -923,5 +923,5 @@ A fejezet végén a minta a `projects/monitor.py` fájlban van. A 2. fejezetben 
 - A változó egy név, amely egy értékre mutat. Az értékadás előbb kiszámolja a jobb oldalt, aztán a nevet hozzá köti. Egy korábban kiszámolt eredmény magától nem frissül. A `+=` a régi értékhez ad hozzá.
 - Az időtartamot és a darabolást a `//` és a `%` párosa bontja fel. A kerekítés (`round`) a kiíráshoz való, a félutat a páros felé viszi. A GB tízes, a GiB kettes alapú.
 - A hibaüzenetet alulról olvasd: a fajtája és az oka, a sorszám, a hibás sor.
-- Következik a 2. fejezet: a típusok közötti átalakítás, a szövegek kezelése, a felhasználói bemenet, és a kimenet formázása, amellyel a szervermonitor interaktív lesz.
+- Következik a [2. fejezet](chapter:P2): a típusok közötti átalakítás, a szövegek kezelése, a felhasználói bemenet, és a kimenet formázása, amellyel a szervermonitor interaktív lesz.
 :::

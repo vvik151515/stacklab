@@ -27,10 +27,10 @@ próbamappából valók (`<userdata>`):
 
 ```console
 > uv run stacklab stable status
-stable: installed none, newest release v0.3.5 (<userdata>\stable\repo)
+stable: installed none, newest release v0.3.6 (<userdata>\stable\repo)
 
 > uv run stacklab stable update
-stable: v0.3.5 in <userdata>\stable\repo
+stable: v0.3.6 in <userdata>\stable\repo
 
 > uv run stacklab lab create gyakorlas --at v0.2.0
 lab: created gyakorlas at v0.2.0 (a10d2ef4548b) in <userdata>\labs\gyakorlas\repo
@@ -207,7 +207,7 @@ ismert hibát kiszűrnek-e az esetek:
 
 ```console
 > uv run stacklab situations check
-situations: 35 checked with 4 variant(s) each, 0 problem(s)
+situations: 40 checked with 4 variant(s) each, 0 problem(s)
 ```
 
 ## Adatvédelmi őrök

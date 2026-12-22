@@ -5,6 +5,25 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-22
+
+Every objective can be measured and mastered, and mistakes become something to
+learn from (ADR 0024). No chapter text changed. The feature level stays v0.3.
+
+### Added
+- "Hibáim" (my mistakes): what went wrong, the learner's own sentence about the cause, and whether it has been put right. Reading the solution does not put a mistake right; solving the task, or a right answer on a later day, does.
+- Reading tasks among the new situations: follow a program by eye and write down what it prints.
+- Five new situations, for the objectives of chapters P1, P3, P7 and F1 that had none.
+- The "Megértés" panel says what is still missing from each objective, and gives a suitable situation.
+- `stacklab content check` plays two made-up learners through every chapter and reports each objective that one of them could never master.
+- The privacy scan refuses archives in the repository, because it cannot see what is in them.
+
+### Changed
+- In the spaced review a missed question comes back before the others, and shows what the learner wrote about it.
+
+### Fixed
+- A situation that failed at first sight closed the way to mastery for good. New data at least three days after the solution was shown now makes up for it.
+
 ## [0.3.5] - 2026-12-22
 
 The reader gets a search and the learner's own notes. The feature level stays

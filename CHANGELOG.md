@@ -5,6 +5,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-22
+
+Problems that combine several chapters and do not say which method they need
+(ADR 0025). No chapter text changed. The feature level stays v0.3.
+
+### Added
+- "Összetett feladatok" (challenges): six problems, each from at least three chapters. The first opens after chapters 1-3. Two of them share the same input but need different solutions.
+- Trials before code: the learner writes an input and the output they expect, and learns whether it is right and how many typical mistakes it would catch.
+- Three steps of help: a question, the parts, the tools. The result keeps "alone" and "with help" apart.
+- After the solution: the tools of both programs side by side, and the typical mistakes that the learner's trials would have missed.
+
+### Fixed
+- The named mistakes of four situations showed a placeholder, such as `$least`, instead of the drawn value.
+
 ## [0.3.6] - 2026-12-22
 
 Every objective can be measured and mastered, and mistakes become something to

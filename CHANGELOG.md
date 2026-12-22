@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ## [Unreleased]
 
 ### Added
+- Chapter P7, "Dictionaries and sets": missing keys, iteration, counting and grouping, records and nested structures, sets, and choosing a structure. Seventeen examples (among them the difference of two configurations and costs per team), three exercises, three new situations, and version 7 of the server monitor, with roles and limits per role.
+- Independent programs: every stage of the learning path with a growing program closes with one that has no starting code, only requirements. The first two are a head count at a door (chapter 4) and an equipment loan register (chapter 7).
 - Chapter P6, "Lists and tuples": lists and shared references, tuples and unpacking, `enumerate`, `zip`, comprehensions, aggregation, sorting by key, `split` and `join`. Seventeen examples (among them `df` output and percentiles), three exercises, three new situations, and version 6 of the server monitor, which remembers the servers and ranks them.
 - Spaced review (ADR 0019): learned objectives come back after 1, 3, 7, 16, 35 and 90 days, theory as a question and practice as a task with new data. A sitting is at most eight questions and one task; the overview recommends it when something is due.
 - Projects start with a plan (ADR 0018): three questions before the editor opens and one after the program works. The project texts of P1–P6 state requirements; a possible design is in the hints and the solution.
@@ -19,6 +21,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - Exercise checks run in the order of the check file, which follows the steps of the task; they used to be sorted by name.
 
 ### Fixed
+- `stacklab sources check` no longer erases an earlier confirmation when a cited page does not answer. The record keeps it with its own date, and the command still reports the page.
 - After a skipped chapter the project editor opened with the reference program, and the learner's own program seemed lost. It now opens with their latest own version, names the skipped chapters and offers the reference as an alternative.
 - A new situation that asks for a function judges the returned value only. Before, a right function failed when the program printed something else, and the page showed two equal values.
 - Chapters 2–4 named four later chapters by a wrong number (exceptions as chapter 9 instead of 13, files as 8 instead of 12, command-line programs as 13 instead of 20).

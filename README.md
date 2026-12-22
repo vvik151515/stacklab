@@ -171,11 +171,14 @@ A fejezetenkénti készültséget a generált
 
 Elkészült, és a következő kiadással jut el a stabil példányba:
 
-- **5. és 6. fejezet:** függvények; listák és tuple-ök.
+- **5–7. fejezet:** függvények; listák és tuple-ök; szótárak és halmazok.
 - **Saját program tervvel:** a szervermonitor leírása követelményeket ad, a
   felbontás a tanuló dolga. A kód előtt rövid terv készül, az ellenőrzés
   pedig a program viselkedését nézi, nem a felépítését
   ([ADR 0018](docs/adr/0018-the-learner-designs-the-program.md)).
+- **Önálló programok:** egy-egy szakaszt olyan program zár, amelyhez nincs
+  kiinduló kód, csak követelmény: létszámfigyelő a 4., eszköznyilvántartó a
+  7. fejezet végén.
 - **Időzített ismétlés:** a megtanult célok egyre hosszabb szünetek után
   térnek vissza, az elmélet kérdéssel, a gyakorlat új adatokkal kapott
   feladattal. Egy menet legfeljebb nyolc kérdés és egy feladat
@@ -185,7 +188,7 @@ Elkészült, és a következő kiadással jut el a stabil példányba:
 
 Folyamatban:
 
-- **A tanulási út folytatása:** P7–P10 (szótárak, fájlok, hibakezelés, JSON
+- **A tanulási út folytatása:** P8–P10 (fájlok, hibakezelés, JSON
   és CSV) és az F1–F3, F7 alapozó fejezetek.
 - **Offline forráspolc:** a hivatalos dokumentáció helyi, szabad licencű
   másolata, hogy a forrásokat internet nélkül is el lehessen olvasni.
@@ -248,7 +251,7 @@ bizonyítékok és a feladat-ellenőrzések (rövidítve):
 
 ```console
 > uv run stacklab qa run P4
-qa P4: content_hash bbddad02b79f
+qa P4: content_hash 738f5c131d60
   examples: 11/11 passed
   …
 qa P4: OK

@@ -1,0 +1,37 @@
+terms:
+  hibaüzenet:
+    hu: hibaüzenet
+    en: "error message"
+    definition: "A program üzenete arról, mi akadályozta. Az utolsó sora nevezi meg a hiba fajtáját és a részleteket."
+  operandus:
+    hu: operandus
+    en: "operand"
+    definition: "Egy művelet egyik oldala: az a + b kifejezésben az a és a b."
+  literál:
+    hu: literál
+    en: "literal"
+    definition: "A kódba közvetlenül beírt érték, például 12, \"alma\" vagy [1, 2]."
+  inkluzív:
+    hu: inkluzív
+    en: "inclusive"
+    definition: "A határt is tartalmazza: 1-től 5-ig inkluzív az 1, 2, 3, 4 és 5."
+  exkluzív:
+    hu: exkluzív
+    en: "exclusive"
+    definition: "A határt nem tartalmazza. A range végpontja ilyen."
+  alapértelmezés:
+    hu: alapértelmezés
+    en: "default"
+    definition: "Az az érték, amelyet a program használ, ha mást nem adnak meg."
+  szenvedő szerkezet:
+    hu: szenvedő szerkezet
+    en: "passive voice"
+    definition: "Mondat, amelyből nem derül ki, ki cselekszik: a list is returned. Leírásokban a cselekvő a leírt függvény."
+  főnévlánc:
+    hu: főnévlánc
+    en: "noun string"
+    definition: "Egymás után álló főnevek összekötő szó nélkül: file name extension. Az utolsó szó a lényeg, a többi azt szűkíti."
+  hibajelentés:
+    hu: hibajelentés
+    en: "bug report"
+    definition: "Leírás arról, hogyan idézhető elő egy hiba, mit vártál, és mi történt helyette."

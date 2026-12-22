@@ -1,0 +1,35 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    {
+      "claim": "c-utolso",
+      "url": "https://docs.python.org/3.12/tutorial/errors.html",
+      "excerpt_sha256": "0eab631993e1b06b380fcc0c457e849fa3d86465e4bb388e57240199ed5e032b",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-value",
+      "url": "https://docs.python.org/3.12/library/exceptions.html#ValueError",
+      "excerpt_sha256": "86c62272a92491073d41d429259b2d00211ad6f2c0249a0fa7b1caa5173ae5eb",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-range",
+      "url": "https://docs.python.org/3.12/tutorial/controlflow.html#the-range-function",
+      "excerpt_sha256": "acda89fd4080dfdaf65b7c9508dd8f98642d418dad83d27867fce3c45fb25350",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-jelenido",
+      "url": "https://developers.google.com/style/tense",
+      "excerpt_sha256": "30e3804234a92d198bf9a9919db7e898ec10c0244d7a030dd9ce808a4f313ab3",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-felszolito",
+      "url": "https://git-scm.com/docs/SubmittingPatches",
+      "excerpt_sha256": "ff1ede069ee6b7c45719fb12ddc6bc1411c3a27ddb95aaf221ab8895bab67553",
+      "outcome": "in-section"
+    }
+  ]
+}

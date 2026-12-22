@@ -38,7 +38,8 @@ export function Exercise({ n }: { n: AstNode }) {
   const [result, setResult] = useState<CheckResult | null>(null);
   const [run, setRun] = useState<RunResult | null>(null);
   const [busy, setBusy] = useState(false);
-  const [stdin, setStdin] = useState("");
+  // the check file's sample input, so "Futtatás" behaves like the check out of the box
+  const [stdin, setStdin] = useState(p.check ? chapter.check_inputs?.[p.check] ?? "" : "");
   const [shown, setShown] = useState(progress?.hints ?? 0);
   const [revealed, setRevealed] = useState(Boolean(progress?.revealed));
   const timer = useRef<number>(0);

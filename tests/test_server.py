@@ -254,3 +254,10 @@ def test_chapter_payload_separates_the_kinds_of_verification(client: TestClient)
     assert set(v) == {"automatic", "sources", "independent", "content_hash"}
     assert v["independent"]["state"] == "in_progress"
     assert v["independent"]["latest"] is None
+
+
+def test_exercise_input_box_starts_with_the_check_input(client: TestClient, tmp_path: Path) -> None:
+    check = tmp_path / "P" / "P1" / "checks" / "power_check.py"
+    check.write_text('STDIN = "500\\n\\n"\n' + check.read_text(encoding="utf-8"), encoding="utf-8")
+    (check.parent / "power_check_wrong_x.py").write_text('STDIN = "nope"\n', encoding="utf-8")
+    assert client.get("/api/chapters/P1").json()["check_inputs"] == {"power_check": "500\n\n"}

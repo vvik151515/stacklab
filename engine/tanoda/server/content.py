@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -132,6 +133,7 @@ class Library:
             "checks": sorted(p.stem for p in (src.dir / "checks").glob("*.py") if "_wrong_" not in p.stem)
             if (src.dir / "checks").is_dir()
             else [],
+            "check_inputs": _check_inputs(src.dir / "checks"),
             "qa": qa,
             "verification": review.verification(src.dir),
             "registry": {"hu": src.chapter.hu, "en": src.chapter.en, "prerequisites": list(src.chapter.prerequisites)},
@@ -189,6 +191,26 @@ class Library:
                 f = src.dir / "checks" / f"{name}.py"
                 return f.read_text(encoding="utf-8") if name and f.is_file() else None
         return None
+
+
+def _check_inputs(checks_dir: Path) -> dict[str, str]:
+    """The sample keyboard input (``STDIN = "..."``) of each check file, read without running it."""
+    out: dict[str, str] = {}
+    if not checks_dir.is_dir():
+        return out
+    for path in sorted(checks_dir.glob("*.py")):
+        if "_wrong_" in path.stem:
+            continue
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in tree.body:
+            if (
+                isinstance(node, ast.Assign)
+                and [t.id for t in node.targets if isinstance(t, ast.Name)] == ["STDIN"]
+                and isinstance(node.value, ast.Constant)
+                and isinstance(node.value.value, str)
+            ):
+                out[path.stem] = node.value.value
+    return out
 
 
 def _jsonable(value: Any) -> Any:

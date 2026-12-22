@@ -1,0 +1,7 @@
+folder.git("init", "-q")
+folder.commit("Kiírja a csomaglistát", "pakolas.py", "README.md")
+folder.replace("pakolas.py", '"lámpa"]', '"lámpa", "kulacs"]')
+folder.commit("Kulacs a listára", "pakolas.py")
+folder.write("README.md", "# Túra")
+folder.commit("Rövidebb leírás")
+folder.write(".gitignore", "*.log\n__pycache__/\n.gitignore")

@@ -1,6 +1,6 @@
 """StackLab - a modular, verified, local learning framework."""
 
-__version__ = "0.3.3"
+__version__ = "0.3.4"
 
 # Highest milestone whose features work end to end. Registry dimensions that
 # need a later milestone are reported as "not available".

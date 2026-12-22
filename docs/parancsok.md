@@ -27,10 +27,10 @@ próbamappából valók (`<userdata>`):
 
 ```console
 > uv run stacklab stable status
-stable: installed none, newest release v0.3.3 (<userdata>\stable\repo)
+stable: installed none, newest release v0.3.4 (<userdata>\stable\repo)
 
 > uv run stacklab stable update
-stable: v0.3.3 in <userdata>\stable\repo
+stable: v0.3.4 in <userdata>\stable\repo
 
 > uv run stacklab lab create gyakorlas --at v0.2.0
 lab: created gyakorlas at v0.2.0 (a10d2ef4548b) in <userdata>\labs\gyakorlas\repo

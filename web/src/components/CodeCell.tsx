@@ -134,6 +134,7 @@ export function CodeCell({ node }: { node: AstNode }) {
         )}
         {editing && <span className="small muted">Ctrl+Enter: futtatás</span>}
       </div>
+      {expected !== undefined && !edited && <div className="print-only printed-output"><div className="small muted">{expectError ? "A hiba, amellyel leáll" : "Kimenet"}</div><pre>{expected}</pre></div>}
       {run && guessed !== null && <GuessResult guess={guessed} run={run} error={predictsError} onTrace={doTrace} />}
       {run && <RunOutput result={run} expected={guessed !== null || edited || stdin !== (given ?? "") ? undefined : expected} expectError={guessed === null && predictsError} />}
       {explain.length > 0 && guess === null && (

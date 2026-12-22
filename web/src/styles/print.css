@@ -1,0 +1,27 @@
+/* The chapter on paper, or as a PDF: the text, the examples with their output, and the tasks. No menus, hints or answers. */
+.print-only { display: none; }
+@page { size: A4; margin: 18mm 16mm; }
+@media print {
+  :root { --read-size: 10.5pt; }
+  body { background: #fff; font-size: 9.5pt; }
+  .rail, .toc, .margin, .focus-bar, .note-tools, .palette, .understanding, .verification, .feedback, .chapter-test, .hints, .self-rate, .guess, .guess-result,
+  .article .btn, .article .btn-row, .article .cell-foot, .article .flag-btn, .article .output, .article .stdin-box, .article .task .status,
+  .article .notes:not(:has(li)), .article .predict textarea, .article .predict label { display: none !important; }
+  .print-only { display: block; }
+  .shell, .reader, .page { display: block; padding: 0; min-height: 0; }
+  .leaf[hidden] { display: block !important; }
+  .article { max-width: none; }
+  .article h2[data-section] { margin-top: 2.2rem !important; }  /* the focus mode sets it to zero */
+  .article h2[data-section]::before { position: static; margin-right: 0.5rem; }
+  .article h1, .article h2, .article h3, .article h4, .cell-head, .task-head, .box-head, .parts-head, .reveal > summary { break-after: avoid; }
+  /* an example may go on to the next page after its output, but the code, the output and each explanation stay whole */
+  .cell > pre, .cell > .code, .editor, .print-only, .explain-list > li, .concept .part, figure.fig, .article tr, .box:not(:has(table)), .task:not(:has(.cell)), .task:has(> .task-body > .options) { break-inside: avoid; }
+  .cell { overflow: visible; }
+  .printed-output { padding: 0.5rem 1rem; border-top: 1px solid var(--rule); break-before: avoid; }
+  .printed-output pre { margin: 0.2rem 0 0; }
+  .cm-activeLine, .cm-activeLineGutter { background: none !important; }
+  .article p { orphans: 3; widows: 3; }
+  .article pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .article [style*="overflow"] { overflow: visible !important; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

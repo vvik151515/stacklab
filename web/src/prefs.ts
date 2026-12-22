@@ -28,5 +28,7 @@ export function usePrefs() {
     document.documentElement.dataset.size = size;
     localStorage.setItem("stacklab.size", size);
   }, [size]);
-  return { theme, setTheme, size, setSize };
+  const [focus, setFocus] = useState(() => stored("focus") === "on");
+  useEffect(() => localStorage.setItem("stacklab.focus", focus ? "on" : "off"), [focus]);
+  return { theme, setTheme, size, setSize, focus, setFocus };
 }

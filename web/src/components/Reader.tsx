@@ -1,20 +1,24 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { api } from "../api";
 import { ChapterContext, article, params, slug, textOf } from "../chapter";
 import { IconDoc, IconReset } from "../icons";
 import { jumpLabel } from "../labels";
+import { END, START, leafFor, leavesOf } from "../leaves";
 import type { Size, Theme } from "../prefs";
+import { printChapter, usePrint } from "../print";
 import { arrive } from "../quote";
 import { linkProps } from "../router";
 import type { AstNode, Chapter, GlossaryEntry } from "../types";
 import { Blocks } from "./Blocks";
+import { FocusBar } from "./Focus";
 import { SectionFeedback, VerificationPanel, useFeedback } from "./Feedback";
 import { ChapterTest, UnderstandingPanel, useAssessment } from "./Understanding";
 import { NoteMarker, SectionNotes, useNotes } from "./Notes";
 import type { Command } from "./Palette";
 import { ChapterError, collect, useChapterData } from "./useChapterData";
 
-interface Prefs { theme: Theme; setTheme: (t: Theme) => void; size: Size; setSize: (s: Size) => void }
+interface Prefs { theme: Theme; setTheme: (t: Theme) => void; size: Size; setSize: (s: Size) => void; focus: boolean; setFocus: (on: boolean) => void }
 
 const QA_STATE: Record<string, string> = { done: "rendben", failed: "hibás", draft: "vázlat", missing: "hiányzik", stale: "elavult", exempt: "nem vonatkozik rá", "not-applicable": "nem vonatkozik rá" };
 const QA_DIM: Record<string, string> = {
@@ -39,9 +43,34 @@ export function Reader({ id, prefs, setCommands }: { id: string; prefs: Prefs; s
     [ctx],
   );
 
-  // Which section is on screen: the last h2 above the upper third of the viewport.
+  const leaves = useMemo(() => leavesOf(sections), [sections]);
+  const [leaf, setLeaf] = useState(START); // what the focus mode shows
+  const { focus, setFocus } = prefs;
+  const seen = useRef(""); // the section on screen, for entering the focus mode there
+  seen.current = current;
+  const openLeaf = useCallback((to: string) => {
+    flushSync(() => setLeaf(to));
+    window.scrollTo(0, 0);
+    document.querySelector<HTMLElement>(`[data-leaf="${to}"]`)?.focus({ preventScroll: true });
+  }, []);
+  const enterFocus = useCallback(() => { flushSync(() => { setLeaf(leafFor(leaves, seen.current).id); setFocus(true); }); window.scrollTo(0, 0); }, [leaves, setFocus]);
+  const leaveFocus = useCallback(() => {
+    flushSync(() => setFocus(false));
+    document.querySelector(`[data-leaf="${leaf}"]`)?.scrollIntoView();
+  }, [leaf, setFocus]);
+  /** Goes to a place in the chapter; in focus mode its leaf opens first. */
+  const goTo = useCallback((anchor: string) => jumpTo(anchor, (l) => flushSync(() => setLeaf(l))), []);
+  useEffect(() => {
+    if (!focus) return;
+    document.documentElement.dataset.focus = "on";
+    return () => { delete document.documentElement.dataset.focus; };
+  }, [focus]);
+  usePrint(ctx ? `${ctx.chapter.path.number ?? ctx.chapter.id}. fejezet - ${ctx.chapter.meta.title ?? ctx.chapter.registry.hu}` : "StackLab");
+
+  // Which section is on screen: the open leaf, or the last h2 above the upper third of the viewport.
   useEffect(() => {
     if (!ctx) return;
+    if (focus) { setCurrent(leaf === START || leaf === END ? "" : leaf); return; }
     const on = () => {
       const hs = [...document.querySelectorAll<HTMLElement>("h2[data-section]")];
       let at = "";
@@ -51,7 +80,7 @@ export function Reader({ id, prefs, setCommands }: { id: string; prefs: Prefs; s
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
-  }, [ctx]);
+  }, [ctx, focus, leaf]);
 
   useEffect(() => {
     if (!ctx || !current) return;
@@ -63,19 +92,19 @@ export function Reader({ id, prefs, setCommands }: { id: string; prefs: Prefs; s
     if (!ctx || restored.current) return;
     restored.current = true;
     const target = location.hash.slice(1) || ctx.chapter.progress.position;
-    if (target) jumpTo(target);
-  }, [ctx]);
+    if (target) goTo(target);
+  }, [ctx, goTo]);
 
   // A link or a search result inside the chapter changes only the hash.
   useEffect(() => {
-    const on = () => { if (location.pathname === `/olvaso/${id}` && location.hash) jumpTo(location.hash.slice(1)); };
+    const on = () => { if (location.pathname === `/olvaso/${id}` && location.hash) goTo(location.hash.slice(1)); };
     window.addEventListener("popstate", on);
     return () => window.removeEventListener("popstate", on);
-  }, [id]);
+  }, [id, goTo]);
 
   const commands = useMemo<Command[]>(() => {
     if (!ctx) return [];
-    const jump = (el: string) => () => document.getElementById(el)?.scrollIntoView({ behavior: "smooth" });
+    const jump = (el: string) => () => goTo(el);
     const out: Command[] = sections.map((s, k) => ({ id: `s-${s.anchor}`, group: "Rész", label: `${k + 1}. ${s.text}`, run: jump(s.anchor) }));
     for (const n of collect(ctx.chapter.body, (n) => n.type === "code" && n.attrs?.lang === "python" && Boolean(params(n).id)))
       out.push({ id: `c-${params(n).id}`, group: "Példa", label: params(n).id, run: jump(`kod-${params(n).id}`) });
@@ -83,8 +112,9 @@ export function Reader({ id, prefs, setCommands }: { id: string; prefs: Prefs; s
       out.push({ id: `e-${params(n).id}`, group: "Feladat", label: jumpLabel(n), run: jump(`feladat-${params(n).id}`) });
     for (const n of collect(ctx.chapter.body, (n) => n.type === "directive" && n.attrs?.name === "check"))
       out.push({ id: `k-${params(n).id}`, group: "Kérdés", label: jumpLabel(n), run: jump(`kerdes-${params(n).id}`) });
+    out.push({ id: "focus", group: "Nézet", label: focus ? "Kilépés a fókusz módból" : "Fókusz mód", run: focus ? leaveFocus : enterFocus });
     return out;
-  }, [ctx, sections]);
+  }, [ctx, sections, goTo, focus, enterFocus, leaveFocus]);
   useEffect(() => { setCommands(commands); return () => setCommands([]); }, [commands, setCommands]);
 
   if (error) return <ChapterError id={id} error={error} />;
@@ -127,6 +157,8 @@ export function Reader({ id, prefs, setCommands }: { id: string; prefs: Prefs; s
                 <button key={s} aria-pressed={prefs.size === s} onClick={() => prefs.setSize(s)}>{s === "s" ? "Kisebb" : s === "m" ? "Normál" : "Nagyobb"}</button>
               ))}
             </div>
+            <button className="btn quiet" onClick={enterFocus}>Fókusz mód: egyszerre egy rész</button>
+            <button className="btn quiet" onClick={() => void printChapter()}>Nyomtatás vagy mentés PDF-be</button>
             <a className="btn quiet" href={api.exportUrl(chapter.id)} download><IconDoc /> Letöltés Word-fájlként</a>
             <a className="btn quiet" {...linkProps(`/munkafelulet/${chapter.id}`)}>Gyakorlás a munkafelületen</a>
             <button className="btn quiet" onClick={restart}><IconReset /> Fejezet elölről</button>
@@ -135,6 +167,7 @@ export function Reader({ id, prefs, setCommands }: { id: string; prefs: Prefs; s
         </nav>
         <div className="page">
           <article className="article">
+            <div className="leaf" data-leaf={START} tabIndex={-1} hidden={focus && leaf !== START}>
             <header className="chapter-head">
               <p className="chapter-id">
                 {chapter.path.number ? `${chapter.path.number}. fejezet` : chapter.id}
@@ -159,31 +192,46 @@ export function Reader({ id, prefs, setCommands }: { id: string; prefs: Prefs; s
               <UnderstandingPanel cid={id} assessment={assessment.data} onOpen={assessment.reload} />
             </header>
             {assessment.data && <ChapterTest chapter={chapter} phase="pre" assessment={assessment.data} onDone={assessment.reload} />}
+            </div>
             {bySection(chapter.body.children ?? []).map((g, k) => (
-              <div key={g.anchor ?? `lead-${k}`} data-sec={g.anchor ?? undefined} data-title={g.title}>
+              <div
+                key={g.anchor ?? `lead-${k}`}
+                className="leaf"
+                data-leaf={g.anchor ?? undefined}
+                data-sec={g.anchor ?? undefined}
+                data-title={g.title}
+                tabIndex={-1}
+                hidden={focus && leaf !== (g.anchor ?? START)}
+                style={focus ? { counterSet: `sec ${sections.findIndex((s) => s.anchor === g.anchor)}` } : undefined}
+              >
                 <Blocks nodes={g.nodes} />
                 {g.anchor && <SectionNotes section={g.anchor} title={g.title} api={notes} writing={writing} setWriting={setWriting} />}
                 {g.anchor && <SectionFeedback section={g.anchor} title={g.title} entry={feedback.entries[g.anchor]} save={feedback.save} />}
               </div>
             ))}
+            <div className="leaf" data-leaf={END} tabIndex={-1} hidden={focus && leaf !== END}>
             {assessment.data && <ChapterTest chapter={chapter} phase="post" assessment={assessment.data} onDone={assessment.reload} />}
             <SectionFeedback section="fejezet" title="Az egész fejezet" entry={feedback.entries.fejezet} save={feedback.save} whole />
             <Glossary terms={chapter.glossary} />
+            </div>
           </article>
           <aside className="margin" aria-hidden="true" />
         </div>
+        {focus && <FocusBar leaves={leaves} leaf={leaf} open={openLeaf} leave={leaveFocus} />}
       </div>
-      <NoteMarker notes={notes.notes} add={notes.add} onWrite={(n) => { setWriting(n); jumpTo(`jegyzet-${n}`); }} />
+      <NoteMarker notes={notes.notes} add={notes.add} onWrite={(n) => { setWriting(n); goTo(`jegyzet-${n}`); }} />
     </ChapterContext.Provider>
   );
 }
 
 /** Goes to an element of the chapter. Notes load after the text, so it waits for them a little. */
-function jumpTo(anchor: string, tries = 20) {
+function jumpTo(anchor: string, open: (leaf: string) => void, tries = 20) {
   requestAnimationFrame(() => {
     const el = document.getElementById(anchor);
-    if (el) arrive(anchor, el);
-    else if (tries > 0) window.setTimeout(() => jumpTo(anchor, tries - 1), 100);
+    if (el) {
+      open(el.closest<HTMLElement>("[data-leaf]")?.dataset.leaf ?? START);
+      arrive(anchor, el);
+    } else if (tries > 0) window.setTimeout(() => jumpTo(anchor, open, tries - 1), 100);
   });
 }
 

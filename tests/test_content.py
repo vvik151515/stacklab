@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from tanoda import registry
-from tanoda.core import coderef, loader
-from tanoda.core.parse import parse_attrs, parse_chapter
-from tanoda.core.validate import Context, validate_chapter
+from stacklab import registry
+from stacklab.core import coderef, loader
+from stacklab.core.parse import parse_attrs, parse_chapter
+from stacklab.core.validate import Context, validate_chapter
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -192,7 +192,7 @@ def test_code_ref_errors(tmp_path: Path, kwargs: dict[str, str], message: str) -
 
 
 def test_code_ref_on_this_repository() -> None:
-    snip = coderef.resolve(REPO, "engine/tanoda/registry.py", symbol="_find_cycle")
+    snip = coderef.resolve(REPO, "engine/stacklab/registry.py", symbol="_find_cycle")
     assert snip.text.startswith("def _find_cycle(")
 
 
@@ -211,7 +211,7 @@ def test_loader_finds_registered_and_stray_folders(tmp_path: Path) -> None:
 
 def test_p4_totals_check_names_the_cause_of_each_known_wrong_solution() -> None:
     """A failure message must point at the real bug, not at a generic one (C031)."""
-    from tanoda.lab import checks
+    from stacklab.lab import checks
 
     folder = REPO / "content" / "packs" / "P" / "P4" / "checks"
     source = (folder / "gy_osszeg.py").read_text(encoding="utf-8")

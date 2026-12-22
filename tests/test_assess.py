@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 
-from tanoda import assess
-from tanoda.config import Config
-from tanoda.server.content import Library
+from stacklab import assess
+from stacklab.config import Config
+from stacklab.server.content import Library
 
 REPO = Path(__file__).resolve().parents[1]
 P = REPO / "content" / "packs" / "P"

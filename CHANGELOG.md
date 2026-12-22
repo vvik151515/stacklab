@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+### Changed
+- The project is called StackLab (it was Tanoda until v0.3.0; ADR 0015). The Python package and the command are `stacklab`, the launchers are `StackLab.cmd` and `scripts/stacklab.ps1`, the environment variables start with `STACKLAB_` and the local repository identity is in `.stacklab/local/`. Existing learner data, backups, browser settings and an installed v0.3.0 stable copy keep working. Older entries below, older ADRs and the Git history keep the name they were written with.
+- The local gate runs its steps side by side and divides the test files into four groups. It runs the same checks as before and reports the total number of tests passed.
+
 ## [0.3.0] - 2026-12-22
 
 v0.3 First learning release: chapters P1–P4 (Python from zero) complete and

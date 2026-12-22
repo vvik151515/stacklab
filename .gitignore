@@ -47,6 +47,6 @@ desktop.ini
 CLAUDE.local.md
 
 # --- Local runtime ---
-/.tanoda/local/
+/.stacklab/local/
 /tmp/
 *.tsbuildinfo

@@ -4,13 +4,13 @@ Each milestone closes when its gate passes. The gate covers the module's
 definition of done and the curriculum gate:
 
 ```
-tanoda registry gate --milestone vX.Y
+stacklab registry gate --milestone vX.Y
 ```
 
 Content chapters are added continuously, alongside the milestones, and each
 goes through the full verification pipeline. Milestones say when a chapter
 is written; the learning path in the registry says in which order it is
-learned ([ADR 0012](adr/0012-pedagogy-and-learning-path.md)). The Tanoda case-study chapters
+learned ([ADR 0012](adr/0012-pedagogy-and-learning-path.md)). The StackLab case-study chapters
 (pack T) follow their topic chapters
 ([ADR 0007](adr/0007-tanoda-as-case-study.md)). The casebook is kept from
 the start.
@@ -19,7 +19,7 @@ the start.
 | --- | --- | --- |
 | **v0.1 Foundations** | repository, guards and hooks, local gate, reference CI workflow, curriculum registry, CLI; content format, AST and validator; pack loader; no-stub gate | released (v0.1.0) |
 | **v0.2 Vertical slice I** | chapter standard 1; reader basics (M01) with interactive figures; verification core (M11): running examples, evidence checks, QA status; design system and four key screens (M12); Word export; chapter U1 rewritten to the standard and verified; the learning path, the syllabus and chapter standard 2 ([ADR 0012](adr/0012-pedagogy-and-learning-path.md)); review records ([ADR 0013](adr/0013-review-records.md)) | released (v0.2.0) |
-| **v0.3 First learning release** | code lab core (M02): editor, local runner, checker, graded hints, step forward and back; assessment core (M09): mastery per objective, theory and practice apart, a per-section summary, pre- and post-tests; the learner's own assessment per section ([ADR 0014](adr/0014-four-kinds-of-verification.md)); the first stage of the learning path, chapters P1–P4 (Python from zero), complete (P1–P4 written and verified); a stable learning channel that updates only from release tags; backup and restore of learner data; `tanoda lab` practice copies | released (v0.3.0) |
+| **v0.3 First learning release** | code lab core (M02): editor, local runner, checker, graded hints, step forward and back; assessment core (M09): mastery per objective, theory and practice apart, a per-section summary, pre- and post-tests; the learner's own assessment per section ([ADR 0014](adr/0014-four-kinds-of-verification.md)); the first stage of the learning path, chapters P1–P4 (Python from zero), complete (P1–P4 written and verified); a stable learning channel that updates only from release tags; backup and restore of learner data; `stacklab lab` practice copies | released (v0.3.0) |
 | v0.4 | M01 and M12 complete: notes, search, changelog, PDF, slides, content map, focus mode, accessibility; offline reference shelf; chapters P5–P10; foundations F1–F3, F7 | planned |
 | v0.5 | M02 and M03 complete: container runner, all exercise types, visualizations; M15 spaced reviews, learning path, faded worked examples and item analysis; chapters P11–P14, O1, U1 (written in v0.2, revised to standard 2), F6 | planned |
 | v0.6 | M04 agent lab and the public MiniAgent; F4, F5 | planned |

@@ -10,8 +10,8 @@ ROOT="$(git rev-parse --show-toplevel)"
 . "$ROOT/scripts/hooks/_python.sh"
 REMOTE="$1"
 ZERO="0000000000000000000000000000000000000000"
-LOG="$ROOT/.tanoda/local/push.log"
-mkdir -p "$ROOT/.tanoda/local"
+LOG="$ROOT/.stacklab/local/push.log"
+mkdir -p "$ROOT/.stacklab/local"
 
 while read -r local_ref local_sha remote_ref remote_sha; do
   [ -z "$local_ref" ] && continue
@@ -20,16 +20,16 @@ while read -r local_ref local_sha remote_ref remote_sha; do
       echo "pre-push: deleting main is not allowed." >&2
       exit 1
     fi
-    if [ "$remote_sha" = "$ZERO" ] && [ "${TANODA_BOOTSTRAP_PUSH:-}" = "1" ] \
+    if [ "$remote_sha" = "$ZERO" ] && [ "${STACKLAB_BOOTSTRAP_PUSH:-}" = "1" ] \
        && [ -z "$(git ls-remote "$REMOTE" refs/heads/main)" ]; then
-      echo "pre-push: one-time bootstrap push of main to an empty remote (TANODA_BOOTSTRAP_PUSH=1)."
+      echo "pre-push: one-time bootstrap push of main to an empty remote (STACKLAB_BOOTSTRAP_PUSH=1)."
       echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) bootstrap-push main $local_sha" >> "$LOG"
-    elif [ "${TANODA_HISTORY_REWRITE:-}" = "1" ] && [ "$remote_sha" != "$ZERO" ] \
+    elif [ "${STACKLAB_HISTORY_REWRITE:-}" = "1" ] && [ "$remote_sha" != "$ZERO" ] \
        && git cat-file -e "$remote_sha^{commit}" 2>/dev/null \
        && [ "$(git rev-parse "$local_sha^{tree}")" = "$(git rev-parse "$remote_sha^{tree}")" ] \
        && [ "$(git rev-list --count "$local_sha")" = "$(git rev-list --count "$remote_sha")" ]; then
       # Approved rewrite of older commits: same final tree and same number of commits as the remote.
-      echo "pre-push: approved history rewrite of main, final tree unchanged (TANODA_HISTORY_REWRITE=1)."
+      echo "pre-push: approved history rewrite of main, final tree unchanged (STACKLAB_HISTORY_REWRITE=1)."
       echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) history-rewrite main $remote_sha -> $local_sha" >> "$LOG"
     else
       echo "pre-push: direct pushes to main are blocked. Push a branch and open a pull request." >&2
@@ -38,12 +38,12 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   fi
 done
 
-PYTHONPATH="$ROOT/engine" run_py -s -m tanoda.gh.repo_check --repo-root "$ROOT" || {
+PYTHONPATH="$ROOT/engine" run_py -s -m stacklab.gh.repo_check --repo-root "$ROOT" || {
   echo "pre-push: repository visibility could not be verified as private - push blocked." >&2
   exit 1
 }
 
-PYTHONPATH="$ROOT/engine" run_py -s -m tanoda.privacy.scan --history --repo-root "$ROOT" || {
+PYTHONPATH="$ROOT/engine" run_py -s -m stacklab.privacy.scan --history --repo-root "$ROOT" || {
   echo "pre-push: privacy-scan found problems in the history - push blocked." >&2
   exit 1
 }

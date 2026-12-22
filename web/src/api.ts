@@ -1,11 +1,11 @@
 import type { Assessment, Backup, Chapter, CheckResult, Feedback, FeedbackIn, Library, RunResult, TraceResult } from "./types";
 
-const token = document.querySelector<HTMLMetaElement>('meta[name="tanoda-token"]')?.content ?? "";
+const token = document.querySelector<HTMLMetaElement>('meta[name="stacklab-token"]')?.content ?? "";
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`/api/${path}`, {
     ...init,
-    headers: { "Content-Type": "application/json", "X-Tanoda-Token": token, ...(init.headers ?? {}) },
+    headers: { "Content-Type": "application/json", "X-StackLab-Token": token, ...(init.headers ?? {}) },
   });
   if (!res.ok) {
     const detail = await res.json().catch(() => ({ detail: res.statusText }));

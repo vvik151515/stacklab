@@ -16,7 +16,7 @@ U = "private/agent-case/chapters"   # private pack, outside the repository
 
 [paths]
 userdata = "userdata"
-devnotes = "private/dev"                # HANDOVER.md, shown by `tanoda status`
+devnotes = "private/dev"                # HANDOVER.md, shown by `stacklab status`
 ```
 
 ## Rules
@@ -29,7 +29,7 @@ devnotes = "private/dev"                # HANDOVER.md, shown by `tanoda status`
   start a model.
 - The app server binds to `127.0.0.1` only. Core features must work offline
   and without Docker.
-- Raise `tanoda.FEATURE_LEVEL` only when a milestone's features work end to
+- Raise `stacklab.FEATURE_LEVEL` only when a milestone's features work end to
   end.
 
 ## Casebook
@@ -86,8 +86,8 @@ Raw records are kept in the private zone. Curated records go in pack T.
 
 `pre-push` allows two explicit exceptions for `main`:
 
-- the bootstrap push to an empty remote (`TANODA_BOOTSTRAP_PUSH=1`);
-- a message-only history rewrite (`TANODA_HISTORY_REWRITE=1`), which needs an
+- the bootstrap push to an empty remote (`STACKLAB_BOOTSTRAP_PUSH=1`);
+- a message-only history rewrite (`STACKLAB_HISTORY_REWRITE=1`), which needs an
   identical final tree and the same commit count.
 
 ## Definition of done (module)
@@ -109,6 +109,6 @@ Raw records are kept in the private zone. Curated records go in pack T.
 
 ## Milestone gates
 
-`tanoda registry gate --milestone vX.Y` requires a dimension only from its
+`stacklab registry gate --milestone vX.Y` requires a dimension only from its
 `required_from` milestone. When a feature arrives, chapters that are
 already finished must be brought up to date in that dimension.

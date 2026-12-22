@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tanoda.config import Config
-from tanoda.export.docx import _norm, _texts, document_text, export_chapter, verify_document
-from tanoda.server.content import Library
+from stacklab.config import Config
+from stacklab.export.docx import _norm, _texts, document_text, export_chapter, verify_document
+from stacklab.server.content import Library
 
 REPO = Path(__file__).resolve().parents[1]
 FIXTURE = Path(__file__).parent / "fixtures" / "standard" / "P"

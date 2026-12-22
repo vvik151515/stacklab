@@ -2,7 +2,7 @@
 
 Every chapter in every pack follows this standard. It turns the owner's
 requirements ([requirements](requirements.md), "Chapter content") into
-elements that `tanoda content check` can verify. The decision is recorded
+elements that `stacklab content check` can verify. The decision is recorded
 in [ADR 0009](adr/0009-chapter-standard.md) (standard 1) and
 [ADR 0012](adr/0012-pedagogy-and-learning-path.md) (standard 2, which adds
 elements 19–23). The syntax of each element is in the
@@ -26,7 +26,7 @@ that every element is present and complete.
 | 7 | Line-by-line explanation | `:::explain for=<example id>` with items `L3:` or `L3-5:` | every non-blank, non-comment line of every runnable example is covered | `line_explanations` |
 | 8 | Programming and debugging exercises | `:::exercise id kind=program\|debug\|predict\|parsons\|design` | at least one `program` and one `debug`; each has a hint and a solution | `exercises` |
 | 9 | Real sysadmin and enterprise examples | `:::practice id kind=sysadmin\|enterprise` | at least one | `practice_examples` |
-| 10 | Analysis of the agent project and Tanoda | `:::case` and `:::code-ref` | if the registry entry lists `cases`: at least one; U and T chapters: at least one `code-ref` | `case_analysis` |
+| 10 | Analysis of the agent project and StackLab | `:::case` and `:::code-ref` | if the registry entry lists `cases`: at least one; U and T chapters: at least one `code-ref` | `case_analysis` |
 | 11 | Alternatives, with trade-offs | `:::alternatives id` containing a table | at least one, with a table | `alternatives` |
 | 12 | Typical errors and misconceptions | `:::misconception id` | at least two | `misconceptions` |
 | 13 | Self-check questions | `:::check id` | at least five, each with a solution | `quiz_exam` |
@@ -72,7 +72,7 @@ claims:
   ships with Python itself: `pydoc:<topic>` for a Language Reference topic
   (what `help("<topic>")` shows) or `builtin:<name>` for the docstring of a
   built-in or of its method, such as `builtin:str.find` (`help(<name>)`).
-  `tanoda qa run` then checks that the excerpt
+  `stacklab qa run` then checks that the excerpt
   occurs in that text, whitespace aside. The learner can check the same
   source without a network connection.
 
@@ -93,7 +93,7 @@ claims:
   not change the numbers.
 - **Beginner first.** The first chapters assume no programming knowledge.
   A chapter may use a construct only after a chapter it depends on has
-  taught it, and `tanoda content check` names the chapter that teaches it.
+  taught it, and `stacklab content check` names the chapter that teaches it.
 - **Practical examples.** Examples and exercises come from log analysis,
   server and resource monitoring, file processing, automation and API
   calls wherever the topic allows.
@@ -113,7 +113,7 @@ exempt:
   figures: "A purely textual topic; the comparison table carries the structure."
 ```
 
-`tanoda content check` reports every exemption. The independent review
+`stacklab content check` reports every exemption. The independent review
 judges whether it is justified. An exemption needs a reason.
 
 ## Review
@@ -121,9 +121,9 @@ judges whether it is justified. An exemption needs a reason.
 Four kinds of verification are kept apart ([ADR 0013](adr/0013-review-records.md),
 [ADR 0014](adr/0014-four-kinds-of-verification.md)):
 
-1. **Automatic checks:** `tanoda qa run`.
+1. **Automatic checks:** `stacklab qa run`.
 2. **Source-backed checks:** the claims and their evidence (`source_verification`).
-3. **Independent expert review:** `tanoda review record <chapter> --kind independent
+3. **Independent expert review:** `stacklab review record <chapter> --kind independent
    --by external-expert|peer --verdict approved|changes-requested` records a
    verdict against the current content hash. Only someone who knows the subject
    and did not write the chapter can give one. It is visible in the registry
@@ -131,7 +131,7 @@ Four kinds of verification are kept apart ([ADR 0013](adr/0013-review-records.md
 4. **Learner feedback:** given in the app, per section. It stays in the learner
    database, never in the repository, and is never approval.
 
-`tanoda review sheet <chapter>` writes `REVIEW.md` with the four parts. Write
+`stacklab review sheet <chapter>` writes `REVIEW.md` with the four parts. Write
 chapter-specific points outside the generated markers. The gate fails if a
 sheet is out of date.
 

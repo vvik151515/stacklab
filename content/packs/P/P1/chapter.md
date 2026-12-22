@@ -32,7 +32,7 @@ A fejezet menete:
 
 A [[program]] utasítások sorozata, amelyet a számítógép sorban, fentről lefelé végrehajt. Egy [[utasítás]] egy elvégzendő lépés, például: „írd ki ezt a számot”. A Python programozási nyelv: a programot olyan szövegként írod meg, amelyet ember is el tud olvasni, és egy másik program, a Python [[értelmező]] (interpreter) olvassa be és hajtja végre, soronként.
 
-A Tanodában a kódblokk alatti **Futtatás** gomb egy külön Python-értelmezőnek adja át a kódot, és alatta megjelenik, amit a program kiírt. A saját gépeden ugyanez így megy:
+A StackLabban a kódblokk alatti **Futtatás** gomb egy külön Python-értelmezőnek adja át a kódot, és alatta megjelenik, amit a program kiírt. A saját gépeden ugyanez így megy:
 
 1. a kódot egy `.py` végű fájlba mented, például `elso.py` néven;
 2. egy terminálban, a fájl mappájában kiadod a `python elso.py` parancsot (Windowson `py elso.py`);
@@ -74,7 +74,7 @@ A második és a harmadik sor különbsége a fejezet egyik legfontosabb gondola
 A `print` több értéket kap, és alapból egy szóközt tesz közéjük, a végére pedig egy sortörést.
 :::
 
-Ha a Pythont parancssorban paraméter nélkül indítod (`python`), egy `>>>` jellel kezdődő interaktív üzemmód jön be. Ott egy beírt számítás eredménye `print` nélkül is megjelenik, mert az interaktív mód kiírja minden sor értékét. Egy fájlban lévő programban ez nem történik meg: ott csak az jelenik meg, amit `print`-tel kiírsz. A Tanoda kódblokkjai fájlként futnak, ezért mindenhol `print` áll.
+Ha a Pythont parancssorban paraméter nélkül indítod (`python`), egy `>>>` jellel kezdődő interaktív üzemmód jön be. Ott egy beírt számítás eredménye `print` nélkül is megjelenik, mert az interaktív mód kiírja minden sor értékét. Egy fájlban lévő programban ez nem történik meg: ott csak az jelenik meg, amit `print`-tel kiírsz. A StackLab kódblokkjai fájlként futnak, ezért mindenhol `print` áll.
 
 ## Értékek és típusok: egész szám, tört szám, szöveg
 

@@ -49,7 +49,7 @@ export function Dashboard() {
   return (
     <div className="dash">
       <header className="dash-head">
-        <h1>Tanoda</h1>
+        <h1>StackLab</h1>
         <p className="dash-lede">Programozás az alapoktól a megbízható AI-rendszerekig. A fejezetek egymásra épülnek: mindegyik csak arra támaszkodik, amit előtte megtanultál.</p>
         {lastChapter && (
           <a className="continue" {...linkProps(`/olvaso/${lastChapter.id}${last ? `#${last.anchor}` : ""}`)}>

@@ -1,6 +1,6 @@
-# Tanoda
+# StackLab
 
-A Tanoda helyi tanulási környezet, amelyben a programozás az alapoktól
+A StackLab helyi tanulási környezet, amelyben a programozás az alapoktól
 tanulható, futtatható és ellenőrzött példákon. A tananyag szövegfájlokban
 van (Markdown és YAML). A hozzá tartozó motor ellenőrzi a tananyagot,
 lefuttatja a példákat, és egy böngészős tanulóalkalmazásban jeleníti meg.
@@ -19,7 +19,7 @@ legkevésbé veszi észre:
 - egy szakmai állításnak nincs forrása;
 - egy feladat ellenőrzése a hibás megoldást is elfogadja.
 
-A Tanoda ezekből gépileg ellenőrizhető szabályokat csinál:
+A StackLab ezekből gépileg ellenőrizhető szabályokat csinál:
 
 - **Lefutó példák.** Minden kódpélda le is fut, és a fejezetben leírt
   kimenet a valódi kimenet.
@@ -124,9 +124,9 @@ A fejezetenkénti készültséget a generált
 
 - **Stabil tanulási csatorna:** a tanuláshoz használt példány a legújabb
   kiadott verzióról fut, a fejlesztés alatt álló kód nem éri el. A
-  `Tanoda.cmd` ezt indítja, ha telepítve van (`tanoda stable update`, az
+  `StackLab.cmd` ezt indítja, ha telepítve van (`stacklab stable update`, az
   első ilyen kiadás a v0.3.0).
-- **Gyakorlómásolat (`tanoda lab`):** a Tanoda elkülönített klónja
+- **Gyakorlómásolat (`stacklab lab`):** a StackLab elkülönített klónja
   kísérletezéshez, például egy javítás előtti állapotban, saját
   adatmappával; a tanulói adatokhoz és az eredeti repóhoz nem nyúl.
 
@@ -149,7 +149,7 @@ A fejezetenkénti készültséget a generált
 - **Személyre szabott ismétlés:** magyarázható, klasszikus algoritmusokkal
   ([ADR 0011](docs/adr/0011-adaptive-learning.md)).
 - **Esettanulmányok:** valódi rendszerek felépítése, hibái és döntései,
-  köztük magáé a Tanodáé
+  köztük magáé a StackLabé
   ([ADR 0007](docs/adr/0007-tanoda-as-case-study.md)).
 
 ## Telepítés és indítás
@@ -163,31 +163,31 @@ Kell hozzá:
 - Node.js 24 a webes felület egyszeri felépítéséhez (futtatáshoz nem kell).
 
 ```powershell
-git clone <repó-cím> tanoda
-cd tanoda
+git clone <repó-cím> stacklab
+cd stacklab
 uv sync
 npm --prefix web ci
 npm --prefix web run build
 ```
 
-Indítás: dupla kattintás a repó gyökerében lévő `Tanoda.cmd` fájlra. Ez
-megnyitja az alkalmazást a böngészőben (`tanoda learn`): a stabil
+Indítás: dupla kattintás a repó gyökerében lévő `StackLab.cmd` fájlra. Ez
+megnyitja az alkalmazást a böngészőben (`stacklab learn`): a stabil
 példányt, ha telepítve van, különben a repó mostani állapotát. A
 fejlesztői példány parancssorból:
 
 ```console
-> uv run tanoda serve --open
-Tanoda: http://127.0.0.1:8765/  (stop with Ctrl+C)
+> uv run stacklab serve --open
+StackLab: http://127.0.0.1:8765/  (stop with Ctrl+C)
 ```
 
 A stabil példány telepítése és frissítése kiadásonként egyszer
-(`tanoda stable update`): a tanulói adatok helyén, a `stable` mappában
+(`stacklab stable update`): a tanulói adatok helyén, a `stable` mappában
 készül egy klón a legújabb kiadási címkéről, és a helyi
 csomaggyorsítótárakból települ.
 
 A `uv run` csak a repó mappájából találja meg a projektet; máshonnan ezt a
-hibát adja: `error: Failed to spawn: tanoda`. Bármelyik mappából működik:
-`scripts\tanoda.ps1 serve --open`.
+hibát adja: `error: Failed to spawn: stacklab`. Bármelyik mappából működik:
+`scripts\stacklab.ps1 serve --open`.
 
 ## Használat a parancssorból
 
@@ -195,8 +195,8 @@ Egy fejezet teljes ellenőrzése: a példák futtatása, a kimenetek, a
 bizonyítékok és a feladat-ellenőrzések (rövidítve):
 
 ```console
-> uv run tanoda qa run P4
-qa P4: content_hash d1944290c92c
+> uv run stacklab qa run P4
+qa P4: content_hash c5ad5a460987
   examples: 11/11 passed
   …
 qa P4: OK
@@ -205,7 +205,7 @@ qa P4: OK
 A tananyag-nyilvántartás ellenőrzése:
 
 ```console
-> uv run tanoda registry check
+> uv run stacklab registry check
 registry: OK - 103 chapters in 14 stages, 22 dimensions (feature level v0.3)
 ```
 
@@ -214,11 +214,11 @@ kimenetükkel együtt: [docs/parancsok.md](docs/parancsok.md).
 
 ## Felépítés
 
-![A Tanoda felépítése: tartalom, motor, böngésző, tanulói adatok és a fejlesztési kapu](docs/img/architektura.svg)
+![A StackLab felépítése: tartalom, motor, böngésző, tanulói adatok és a fejlesztési kapu](docs/img/architektura.svg)
 
 - **Tartalom.** A tartalom adat: a fejezetek, az állítások, a feladatok
   ellenőrzései és a fejezetről fejezetre növő programok.
-- **Motor.** A motor (`engine/tanoda`) a fejezetet JSON szintaxisfává
+- **Motor.** A motor (`engine/stacklab`) a fejezetet JSON szintaxisfává
   alakítja, ellenőrzi a fejezetszabvány szerint, és lefuttatja a
   példákat.
 - **Ellenőrzési eredmények.** A QA-futtatás és az átnézés eredménye a
@@ -293,12 +293,12 @@ nyelvű. Az új dokumentáció magyarul készül.
 
 ## Hogyan készül
 
-A Tanodát a tulajdonos egy AI-kódolóasszisztenssel fejleszti. A célokat,
+A StackLabot a tulajdonos egy AI-kódolóasszisztenssel fejleszti. A célokat,
 a követelményeket és a döntéseket a tulajdonos adja. A kódot és a
 tananyag első változatát az asszisztens írja. A tulajdonos kezdőként
 tanul a tananyagból, és tanulóként értékeli. A szakmai helyességet ezért
 nem az ő jóváhagyása igazolja, hanem a gépi és a forrásalapú ellenőrzés.
-A független szakmai felülvizsgálat még hátravan. A Tanoda futtatásához
+A független szakmai felülvizsgálat még hátravan. A StackLab futtatásához
 nem kell AI-modell
 ([ADR 0010](docs/adr/0010-general-purpose-and-ai-free.md)).
 

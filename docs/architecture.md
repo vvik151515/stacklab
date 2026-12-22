@@ -15,21 +15,21 @@ designed, with its milestone in the [roadmap](roadmap.md).
 
 | Component | Location | Status |
 | --- | --- | --- |
-| CLI (`tanoda`) | `engine/tanoda/cli.py` | built |
-| Curriculum registry | `content/registry.yaml`, `engine/tanoda/registry.py` | built |
-| Local config loader | `engine/tanoda/config.py` | built |
-| Publish guard | `engine/tanoda/privacy/scan.py` | built |
-| Visibility guard | `engine/tanoda/gh/repo_check.py` | built |
-| Content parser, validator, chapter loader ([format](content-format.md)) | `engine/tanoda/core/` | built |
-| no-stub gate | `engine/tanoda/quality/no_stub.py` | built |
-| Local server and REST API (FastAPI, `127.0.0.1` only) | `engine/tanoda/server/` | built |
-| Learner database (SQLite, plain SQL) and backups | `engine/tanoda/store.py`, `engine/tanoda/backup.py` | built; full-text search planned |
-| Verification pipeline (QA runs, claims, evidence, review sheets) | `engine/tanoda/qa/`, `engine/tanoda/review.py` | built |
-| Exporters | `engine/tanoda/export/` | Word built; PDF and slides planned (v0.4) |
-| Code runner, tracer, exercise checks | `engine/tanoda/lab/` | built |
-| Comprehension measurement | `engine/tanoda/assess.py` | built (v0.3); spaced repetition planned (v0.5) |
+| CLI (`stacklab`) | `engine/stacklab/cli.py` | built |
+| Curriculum registry | `content/registry.yaml`, `engine/stacklab/registry.py` | built |
+| Local config loader | `engine/stacklab/config.py` | built |
+| Publish guard | `engine/stacklab/privacy/scan.py` | built |
+| Visibility guard | `engine/stacklab/gh/repo_check.py` | built |
+| Content parser, validator, chapter loader ([format](content-format.md)) | `engine/stacklab/core/` | built |
+| no-stub gate | `engine/stacklab/quality/no_stub.py` | built |
+| Local server and REST API (FastAPI, `127.0.0.1` only) | `engine/stacklab/server/` | built |
+| Learner database (SQLite, plain SQL) and backups | `engine/stacklab/store.py`, `engine/stacklab/backup.py` | built; full-text search planned |
+| Verification pipeline (QA runs, claims, evidence, review sheets) | `engine/stacklab/qa/`, `engine/stacklab/review.py` | built |
+| Exporters | `engine/stacklab/export/` | Word built; PDF and slides planned (v0.4) |
+| Code runner, tracer, exercise checks | `engine/stacklab/lab/` | built |
+| Comprehension measurement | `engine/stacklab/assess.py` | built (v0.3); spaced repetition planned (v0.5) |
 | Web UI (React, TypeScript, Vite, CodeMirror) | `web/` | built |
-| Stable channel and practice copies (`tanoda learn`, `stable`, `lab`) | `engine/tanoda/copies.py` | built (v0.3) |
+| Stable channel and practice copies (`stacklab learn`, `stable`, `lab`) | `engine/stacklab/copies.py` | built (v0.3) |
 
 ## Principles
 
@@ -55,7 +55,7 @@ designed, with its milestone in the [roadmap](roadmap.md).
 milestone, prerequisites and competencies. It also defines 23 completion
 dimensions, each with a `required_from` milestone.
 
-`tanoda registry` validates the registry:
+`stacklab registry` validates the registry:
 
 - unique ids and a known pack;
 - valid milestones;
@@ -76,7 +76,7 @@ It then computes each chapter's state per dimension:
 A QA result counts only while its `content_hash` matches the chapter's
 current content.
 
-`tanoda qa run <chapter>` (`engine/tanoda/qa/runner.py`) is the first part of
+`stacklab qa run <chapter>` (`engine/stacklab/qa/runner.py`) is the first part of
 the verification pipeline (M11). It runs the examples and compares their
 outputs, and it confirms the claims' evidence (ADR 0006):
 
@@ -93,8 +93,8 @@ recorded by their own steps.
 
 ## Local server and code lab
 
-`tanoda serve` starts the web reader at `http://127.0.0.1:8765/`. The server
-(`engine/tanoda/server/`) is FastAPI, bound to the loopback address only.
+`stacklab serve` starts the web reader at `http://127.0.0.1:8765/`. The server
+(`engine/stacklab/server/`) is FastAPI, bound to the loopback address only.
 
 **Guards.** Other web pages must not reach the code runner through the
 learner's browser:
@@ -104,7 +104,7 @@ learner's browser:
 - every `/api/` call carries a token that the server creates at start and
   writes into the page it serves. A page from another site cannot read it.
 
-**Code lab** (`engine/tanoda/lab/`):
+**Code lab** (`engine/stacklab/lab/`):
 
 - `sandbox`: one fresh `python -I` process per run, in an empty temporary
   folder, with a minimal environment, a timeout and capped output. This
@@ -120,20 +120,20 @@ learner's browser:
   solution fails at least one check.
 - `errors`: Hungarian explanations of common exceptions.
 
-**Visualisations** (`engine/tanoda/viz/`). The generators run on the server
+**Visualisations** (`engine/stacklab/viz/`). The generators run on the server
 and return data, and the web reader draws it. Each result states whether it
 is a real run, recorded data or a simulation.
 
-**Learner data** (`engine/tanoda/store.py`) is a SQLite file in the
+**Learner data** (`engine/stacklab/store.py`) is a SQLite file in the
 user-data folder, outside the repository. It holds the event log (answers,
 checks, hints, "I don't understand" flags), saved code and reading
 positions, written in plain SQL.
 
-**Word export** (`engine/tanoda/export/docx.py`) is built from the same AST
+**Word export** (`engine/stacklab/export/docx.py`) is built from the same AST
 as the web reader. A test checks that every piece of text appears in the
 document, in order.
 
-## Tanoda as a case study (M14)
+## StackLab as a case study (M14)
 
 See [ADR 0007](adr/0007-tanoda-as-case-study.md).
 
@@ -142,12 +142,12 @@ See [ADR 0007](adr/0007-tanoda-as-case-study.md).
 - **Casebook.** One record per real problem or decision, with the exact
   output, failed attempts, fix commit and regression test. Raw records stay
   in the private zone. Curated records go in `content/packs/T/cases/`.
-- **`tanoda lab`.**
+- **`stacklab lab`.**
   - `lab create <name> [--at <ref>]` makes a local clone under
     `userdata/labs/<name>/repo`. Push is disabled. The clone has its own
     data folder (`userdata/labs/<name>/userdata`), virtual environment and
     port. `lab list`, `lab diff`, `lab reset` and `lab remove` manage it
-    (`engine/tanoda/copies.py`).
+    (`engine/stacklab/copies.py`).
   - `lab check <task>` runs a task's acceptance tests. It comes with the
     first tasks (bug replays, v0.8).
   - The learning instance runs from a release tag and is not affected.
@@ -181,8 +181,8 @@ The UI always shows which mode ran.
   repository is private. The push goes ahead only if all of these hold: HTTP
   200, the expected `full_name` and owner, `private: true`,
   `visibility: "private"`, and the repository id recorded in
-  the local, untracked `.tanoda/local/repo.json` (format:
-  `.tanoda/repo.example.json`). Any other result blocks the push.
+  the local, untracked `.stacklab/local/repo.json` (format:
+  `.stacklab/repo.example.json`). Any other result blocks the push.
 - **Publish guard** (`privacy.scan`).
   - Generic rules: local paths, secrets, e-mail addresses, raw model-call
     records, AI attribution trailers, databases, files outside the

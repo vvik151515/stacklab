@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from tanoda import copies
-from tanoda.config import Config
+from stacklab import copies
+from stacklab.config import Config
 
 
 def _git(cwd: Path, *args: str) -> str:
@@ -21,7 +21,7 @@ def origin(tmp_path: Path) -> Path:
     repo = tmp_path / "dev" / "repo"
     repo.mkdir(parents=True)
     _git(repo, "init", "-q", "-b", "main")
-    _git(repo, "config", "user.email", "tanoda-test")
+    _git(repo, "config", "user.email", "stacklab-test")
     _git(repo, "config", "user.name", "test")
     for version in ("0.2.0", "0.3.0", "0.3.1"):
         (repo / "VERSION").write_text(version, encoding="utf-8")
@@ -82,6 +82,17 @@ def test_learn_uses_the_checkout_until_the_stable_copy_is_built(origin: Path, cf
     (repo / "web" / "dist" / "index.html").write_text("<!doctype html>", encoding="utf-8")
     cmd, cwd, what = copies.learn_command(cfg, origin)
     assert cwd == repo and "v0.3.1" in what and cmd[-2:] == ["serve", "--open"]
+
+
+def test_a_release_from_before_the_rename_is_started_with_its_own_command(origin: Path, cfg: Config) -> None:
+    """v0.3.0 is still the `tanoda` package; an installed stable copy must keep starting (ADR 0015)."""
+    repo = Path(copies.update_stable(cfg, origin, build=False)["path"])
+    (repo / "web" / "dist").mkdir(parents=True)
+    (repo / "web" / "dist" / "index.html").write_text("<!doctype html>", encoding="utf-8")
+    assert copies.learn_command(cfg, origin)[0][4] == "tanoda"
+    (repo / "engine" / "stacklab").mkdir(parents=True)
+    (repo / "engine" / "stacklab" / "cli.py").write_text("", encoding="utf-8")
+    assert copies.learn_command(cfg, origin)[0][4] == "stacklab"
 
 
 def test_a_lab_is_a_separate_clone_with_its_own_data(origin: Path, cfg: Config) -> None:

@@ -1,6 +1,6 @@
 # Curriculum registry: every planned chapter.
 #
-# - Completion is computed by `tanoda registry` from content and QA results,
+# - Completion is computed by `stacklab registry` from content and QA results,
 #   never edited here. `independent_review` comes from the chapter's review.yaml.
 # - A gate requires a dimension only from its `required_from` milestone on.
 # - `blocking: false`: the dimension is reported (the gap stays visible) but no
@@ -41,7 +41,7 @@ packs:
   O: {hu: "Üzemeltetés és platform", en: "Operations and platform", visibility: public}
   E: {hu: "Mérnöki gyakorlat", en: "Engineering practice", visibility: public}
   U: {hu: "Ügynök-esettanulmány", en: "Agent case study", visibility: private, public_twin: "MiniAgent", case_study: true}
-  T: {hu: "A Tanoda mint esettanulmány", en: "Tanoda as a case study", visibility: public, case_study: true}
+  T: {hu: "A StackLab mint esettanulmány", en: "StackLab as a case study", visibility: public, case_study: true}
   F: {hu: "Számítástechnikai alapok", en: "Computing foundations", visibility: public}
   W: {hu: "Webes frontend", en: "Web frontend", visibility: public}
   S: {hu: "Biztonság és megbízhatóság", en: "Security and reliability", visibility: public}
@@ -121,8 +121,8 @@ chapters:
   - {id: U8, pack: U, target: v1.0, hu: "Mérés, teljesítményértékelés, kísérlettervezés", en: "Measurement, benchmarking, experiment design", prerequisites: [U7, E4], competencies: [model-evaluation]}
   - {id: U9, pack: U, target: v1.0, hu: "Rendszertervezés, felhő és Kubernetes", en: "System design, cloud and Kubernetes", prerequisites: [U8, O10, O12], competencies: [system-design, kubernetes, cloud-basics]}
 
-  # --- T: Tanoda itself as course material ------------------------------------
-  - {id: T1, pack: T, target: v0.5, hu: "A Tanoda architektúrája", en: "Tanoda architecture", prerequisites: [P12], competencies: [system-design]}
+  # --- T: StackLab itself as course material ------------------------------------
+  - {id: T1, pack: T, target: v0.5, hu: "A StackLab architektúrája", en: "StackLab architecture", prerequisites: [P12], competencies: [system-design]}
   - {id: T2, pack: T, target: v0.8, hu: "Backend és REST", en: "Backend and REST", prerequisites: [T1, P18], competencies: [http-rest, python]}
   - {id: T3, pack: T, target: v0.8, hu: "Frontend", en: "Frontend", prerequisites: [T1, W4], competencies: [http-rest, web-frontend]}
   - {id: T4, pack: T, target: v0.8, hu: "A frontend és a backend kommunikációja", en: "Frontend-backend communication", prerequisites: [T2, T3], competencies: [http-rest]}
@@ -132,11 +132,11 @@ chapters:
   - {id: T8, pack: T, target: v0.8, hu: "Tesztelés", en: "Testing", prerequisites: [P16], competencies: [software-testing]}
   - {id: T9, pack: T, target: v0.11, hu: "GitHub Actions", en: "GitHub Actions", prerequisites: [O9], competencies: [ci-cd, git-github]}
   - {id: T10, pack: T, target: v0.11, hu: "Konténerizálás és felhős üzemeltetés", en: "Containerization and cloud hosting", prerequisites: [O8, O12], competencies: [docker, cloud-basics]}
-  - {id: T11, pack: T, target: v0.9, hu: "Git-előzmények, hookok és pull requestek a Tanodában", en: "Git history, hooks and pull requests in Tanoda", prerequisites: [O7, T1], competencies: [git-github]}
+  - {id: T11, pack: T, target: v0.9, hu: "Git-előzmények, hookok és pull requestek a StackLabban", en: "Git history, hooks and pull requests in StackLab", prerequisites: [O7, T1], competencies: [git-github]}
   - {id: T12, pack: T, target: v0.9, hu: "Függőségek és alkalmazásbiztonság", en: "Dependencies and application security", prerequisites: [P12, O7, T1], competencies: [app-security]}
   - {id: T13, pack: T, target: v0.11, hu: "Erőforrás és költség: takarékos CI és helyi kapu", en: "Resources and cost: economical CI and the local gate", prerequisites: [T9], competencies: [finops, ci-cd]}
   - {id: T14, pack: T, target: v0.8, hu: "Fejlesztés AI-asszisztenssel: bizonyíték és felülvizsgálat", en: "Building with an AI assistant: evidence and review", prerequisites: [E2, T1], competencies: [code-review]}
-  - {id: T15, pack: T, target: v0.8, hu: "Hibakeresés a Tanodában: hiba-visszajátszások", en: "Debugging Tanoda: bug replays", prerequisites: [E1, P16, T1], competencies: [debugging]}
+  - {id: T15, pack: T, target: v0.8, hu: "Hibakeresés a StackLabban: hiba-visszajátszások", en: "Debugging StackLab: bug replays", prerequisites: [E1, P16, T1], competencies: [debugging]}
 
   # --- F: computing foundations (ADR 0010 review) ----------------------------
   - {id: F1, pack: F, target: v0.4, hu: "Hogyan működik a számítógép: processzor, memória, tár, operációs rendszer", en: "How a computer works: processor, memory, storage, operating system", prerequisites: [], competencies: [computing-fundamentals]}

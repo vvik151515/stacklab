@@ -1,7 +1,7 @@
 # Parancsok
 
-A `tanoda` parancs a repó mappájából indul (`uv run tanoda ...`). Bármelyik
-más mappából a `scripts\tanoda.ps1 ...` indítóval. A kimenetek ennek a
+A `stacklab` parancs a repó mappájából indul (`uv run stacklab ...`). Bármelyik
+más mappából a `scripts\stacklab.ps1 ...` indítóval. A kimenetek ennek a
 repónak a futtatásaiból valók; a tanulási út első szakasza (P1–P4) van
 benne. Ha egy privát csomag is be van kötve a helyi konfigurációval, a
 fejezetszámok eggyel nagyobbak.
@@ -9,12 +9,12 @@ fejezetszámok eggyel nagyobbak.
 ## Tanulóalkalmazás
 
 ```console
-> uv run tanoda serve --open
-Tanoda: http://127.0.0.1:8765/  (stop with Ctrl+C)
+> uv run stacklab serve --open
+StackLab: http://127.0.0.1:8765/  (stop with Ctrl+C)
 ```
 
 Csak a `127.0.0.1` címen figyel, és minden API-hívás egy indításonként új
-tokent kér. A repó gyökerében lévő `Tanoda.cmd` a `tanoda learn` parancsot
+tokent kér. A repó gyökerében lévő `StackLab.cmd` a `stacklab learn` parancsot
 indítja: a stabil példányt, ha telepítve van, különben ezt a példányt.
 
 ## Stabil csatorna és gyakorlómásolatok
@@ -26,27 +26,27 @@ próbamappából valók (`<userdata>`); a v0.3.0 kiadás előtt a stabil
 csatorna még nem telepíthető:
 
 ```console
-> uv run tanoda stable status
+> uv run stacklab stable status
 stable: installed none, newest release none (<userdata>\stable\repo)
 
-> uv run tanoda stable update
+> uv run stacklab stable update
 stable: no release with the stable channel yet (it needs v0.3.0 or later)
 
-> uv run tanoda lab create gyakorlas --at v0.2.0
+> uv run stacklab lab create gyakorlas --at v0.2.0
 lab: created gyakorlas at v0.2.0 (a10d2ef4548b) in <userdata>\labs\gyakorlas\repo
-     run it:  uv run --project <userdata>\labs\gyakorlas\repo tanoda serve --port 8790
+     run it:  uv run --project <userdata>\labs\gyakorlas\repo stacklab serve --port 8790
 
-> uv run tanoda lab list
+> uv run stacklab lab list
 gyakorlas            a10d2ef4548b  0 changed file(s)  <userdata>\labs\gyakorlas\repo
 lab: 1 practice copy
 
-> uv run tanoda lab reset gyakorlas
+> uv run stacklab lab reset gyakorlas
 lab: gyakorlas is back at a10d2ef4548b
 
-> uv run tanoda lab remove gyakorlas
+> uv run stacklab lab remove gyakorlas
 lab remove: this deletes the copy and its data; repeat with --yes to confirm
 
-> uv run tanoda lab remove gyakorlas --yes
+> uv run stacklab lab remove gyakorlas --yes
 lab: removed <userdata>\labs\gyakorlas
 ```
 
@@ -62,14 +62,14 @@ az áttekintő oldal „Adataid” részében kézzel is lehet menteni és
 visszaállítani. Parancssorból (a kimenet egy próbaadatbázisból való):
 
 ```console
-> uv run tanoda backup create
-backup: wrote <userdata>\backups\tanoda-2026-12-22T02-01-37Z-manual.sqlite ({'events': 1, 'code': 1, 'feedback': 1})
+> uv run stacklab backup create
+backup: wrote <userdata>\backups\stacklab-2026-12-22T02-01-37Z-manual.sqlite ({'events': 1, 'code': 1, 'feedback': 1})
 
-> uv run tanoda backup list
-tanoda-2026-12-22T02-01-37Z-manual.sqlite      36864 B  {'events': 1, 'code': 1, 'feedback': 1}
+> uv run stacklab backup list
+stacklab-2026-12-22T02-01-37Z-manual.sqlite      36864 B  {'events': 1, 'code': 1, 'feedback': 1}
 backup: 1 backup(s) in <userdata>\backups
 
-> uv run tanoda backup restore tanoda-2026-12-22T02-01-37Z-manual.sqlite
+> uv run stacklab backup restore stacklab-2026-12-22T02-01-37Z-manual.sqlite
 ```
 
 Visszaállítás előtt a mostani állapotról is mentés készül
@@ -83,7 +83,7 @@ tanulási sorrendet és a fejezetenként mért készültségi szempontokat
 (dimenziókat) írja le.
 
 ```console
-> uv run tanoda registry check
+> uv run stacklab registry check
 registry: OK - 103 chapters in 14 stages, 22 dimensions (feature level v0.3)
 ```
 
@@ -95,7 +95,7 @@ blokkoló szempontokat (független szakmai felülvizsgálat) nyitottként
 listázza, de nem vár rájuk.
 
 ```console
-> uv run tanoda registry gate --milestone v0.3 --limit 4
+> uv run stacklab registry gate --milestone v0.3 --limit 4
 gate v0.3: FAIL (12 missing)
   - P1/ladder: feature not implemented yet (needs v0.3)
   - P1/exercises: feature not implemented yet (needs v0.3)
@@ -108,7 +108,7 @@ Az állapotoldal ([docs/curriculum/STATUS.md](curriculum/STATUS.md))
 generált fájl:
 
 ```console
-> uv run tanoda registry report --check
+> uv run stacklab registry report --check
 registry: report is up to date
 ```
 
@@ -117,7 +117,7 @@ registry: report is up to date
 A tartalomformátum és a fejezetszabvány ellenőrzése:
 
 ```console
-> uv run tanoda content check P1 P2 P3 P4
+> uv run stacklab content check P1 P2 P3 P4
 content: 4 chapter(s) checked, 0 error(s), 0 warning(s)
 ```
 
@@ -127,8 +127,8 @@ feladatok ellenőrzését a mintamegoldással és az ismert hibás megoldásokka
 is kipróbálja (rövidítve):
 
 ```console
-> uv run tanoda qa run P4
-qa P4: content_hash d1944290c92c
+> uv run stacklab qa run P4
+qa P4: content_hash c5ad5a460987
   examples: 11/11 passed
   alternatives: done
   …
@@ -141,10 +141,10 @@ Az ellenőrzési lap (`REVIEW.md`) a négyféle ellenőrzést külön mutatja
 ([ADR 0014](adr/0014-four-kinds-of-verification.md)):
 
 ```console
-> uv run tanoda review sheet --check P1 P2 P3 P4
+> uv run stacklab review sheet --check P1 P2 P3 P4
 review: 4 sheet(s) checked, all current
 
-> uv run tanoda review status P1 P4
+> uv run stacklab review status P1 P4
 P1: independent in_progress
 P4: independent in_progress
 ```
@@ -153,24 +153,24 @@ Független szakmai felülvizsgálatot csak az rögzíthet, aki ért a témához,
 nem írta a fejezetet:
 
 ```console
-> uv run tanoda review record P4 --kind independent --by external-expert --verdict approved --notes "..."
+> uv run stacklab review record P4 --kind independent --by external-expert --verdict approved --notes "..."
 ```
 
 Kódhivatkozás rögzítése (a hash miatt elavultnak jelölődik, ha a hivatkozott
 kód változik):
 
 ```console
-> uv run tanoda content ref --path engine/tanoda/registry.py --symbol _find_cycle
-path=engine/tanoda/registry.py lines=276-302 sha256=f9715237dba5ddd208c95fe748c2622d5ab3cb01ce2bc4bc2bc2a93f75f1a287
+> uv run stacklab content ref --path engine/stacklab/registry.py --symbol _find_cycle
+path=engine/stacklab/registry.py lines=276-302 sha256=f9715237dba5ddd208c95fe748c2622d5ab3cb01ce2bc4bc2bc2a93f75f1a287
 ```
 
 ## Adatvédelmi őrök
 
 ```console
-> uv run tanoda privacy-scan
+> uv run stacklab privacy-scan
 privacy-scan (tracked files; 16 rules, 7 local): 0 finding(s), 0 suppressed
 
-> uv run tanoda repo-check
+> uv run stacklab repo-check
 repo-check facts: {"http_status": 200, "full_name": "<tulajdonos>/<repó>", …, "private": true, "visibility": "private", "id": <id>}
 repo-check: OK - repository verified private
 ```
@@ -180,8 +180,8 @@ előzményt vizsgálja. A `repo-check` a saját Git-hitelesítéssel kérdezi le
 GitHubot, és a repó azonosítóját is ellenőrzi.
 
 ```console
-> uv run tanoda no-stub
-no-stub (engine/tanoda): 0 finding(s)
+> uv run stacklab no-stub
+no-stub (engine/stacklab): 0 finding(s)
 ```
 
 ## A teljes kapu

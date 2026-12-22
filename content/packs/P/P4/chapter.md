@@ -72,7 +72,7 @@ A 450 GB-os küszöböt a(z) 5. napon éri el.
 :::
 
 :::figure id=f-nyomkovetes src=ciklus-nyomkovetes.svg alt="Táblázat négy oszloppal: mikor, nap, foglalt, a feltétel. Kezdet: 0, 365, 365 < 450 igaz. 1. kör után: 1, 385, igaz. 2. kör után: 2, 405, igaz. 3. kör után: 3, 425, igaz. 4. kör után: 4, 445, igaz. 5. kör után: 5, 465, 465 < 450 hamis, piros kiemeléssel. Alatta: a feltétel minden kör elején kiértékelődik; az 5. kör után hamis, ezért a ciklus véget ér."
-Nyomkövető táblázat. Egy ciklust papíron úgy követsz végig, hogy soronként felírod a változók értékét és a feltételt. A Tanoda **Lépésenként** gombja ugyanezt mutatja.
+Nyomkövető táblázat. Egy ciklust papíron úgy követsz végig, hogy soronként felírod a változók értékét és a feltételt. A StackLab **Lépésenként** gombja ugyanezt mutatja.
 :::
 
 :::concept id=fo-while covers="while" title="Ismétlés feltétellel: while"
@@ -82,7 +82,7 @@ Nyomkövető táblázat. Egy ciklust papíron úgy követsz végig, hogy soronk�
 
 **Mire használjuk?** Előrejelzésre (hány nap múlva éri el a küszöböt), bemenet ismételt bekérésére (amíg érvényes nem lesz), és változó hosszúságú adatsorok feldolgozására (amíg jön újabb sor).
 
-**Mire figyelj?** A ciklusmagnak meg kell változtatnia valamit, amitől a feltétel egyszer hamis lesz; ha nem teszi, a ciklus soha nem áll meg: ez a [[végtelen ciklus]]. A Tanoda egy idő után leállítja a futást; egy terminálban a Ctrl+C szakítja meg. A számlálókat és az összegeket a ciklus **előtt** kell kezdőértékre állítani, különben minden körben újraindulnak.
+**Mire figyelj?** A ciklusmagnak meg kell változtatnia valamit, amitől a feltétel egyszer hamis lesz; ha nem teszi, a ciklus soha nem áll meg: ez a [[végtelen ciklus]]. A StackLab egy idő után leállítja a futást; egy terminálban a Ctrl+C szakítja meg. A számlálókat és az összegeket a ciklus **előtt** kell kezdőértékre állítani, különben minden körben újraindulnak.
 :::
 
 :::claim id=c-while
@@ -928,7 +928,7 @@ A lemez a(z) 16. napon telik meg.
 :::
 
 :::project id=pj-monitor builds_on="P3" thread=monitor
-**A szervermonitor, 4. változat.** Indulj a 3. fejezetben írt programodból (a Tanoda a projektszerkesztőben azzal nyitja meg). Bővítsd így:
+**A szervermonitor, 4. változat.** Indulj a 3. fejezetben írt programodból (a StackLab a projektszerkesztőben azzal nyitja meg). Bővítsd így:
 
 - a program egymás után több szervert ellenőrizzen: a szervernév bekérésével kezdődik minden kör, és üres névnél véget ér;
 - minden számot addig kérjen, amíg érvényes egész számot nem kap (nem szám esetén egy rövid üzenet és újra a kérdés);

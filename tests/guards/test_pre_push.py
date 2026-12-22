@@ -2,7 +2,7 @@
 
 Each blocked case stops before the visibility check, so no network is used.
 The allowed rewrite case continues to the visibility check, which fails here
-because the test repository has no `.tanoda/local/repo.json`.
+because the test repository has no `.stacklab/local/repo.json`.
 """
 
 from __future__ import annotations
@@ -68,14 +68,14 @@ def test_deleting_main_is_blocked(work: Path) -> None:
 def test_rewrite_that_changes_content_is_blocked(work: Path) -> None:
     (work / "a.txt").write_text("changed\n", encoding="utf-8")
     _git(work, "commit", "-q", "-a", "--amend", "-m", "first")
-    out = _git(work, "push", "--force", "origin", "main", env={"TANODA_HISTORY_REWRITE": "1"})
+    out = _git(work, "push", "--force", "origin", "main", env={"STACKLAB_HISTORY_REWRITE": "1"})
     assert out.returncode != 0
     assert "direct pushes to main are blocked" in out.stderr
 
 
 def test_message_only_rewrite_passes_the_main_rule(work: Path) -> None:
     _git(work, "commit", "-q", "--amend", "-m", "first, reworded")
-    out = _git(work, "push", "--force", "origin", "main", env={"TANODA_HISTORY_REWRITE": "1"})
+    out = _git(work, "push", "--force", "origin", "main", env={"STACKLAB_HISTORY_REWRITE": "1"})
     assert "approved history rewrite of main" in out.stdout + out.stderr
     # It still has to pass the visibility check, which cannot succeed here.
     assert out.returncode != 0

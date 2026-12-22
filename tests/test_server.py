@@ -8,8 +8,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from tanoda.config import Config
-from tanoda.server.app import TOKEN_HEADER, create_app
+from stacklab.config import Config
+from stacklab.server.app import TOKEN_HEADER, create_app
+from stacklab.store import DB_NAME
 
 REPO = Path(__file__).resolve().parents[1]
 FIXTURE = Path(__file__).parent / "fixtures" / "standard" / "P"
@@ -36,7 +37,7 @@ def client(tmp_path: Path) -> TestClient:
     )
     dist = tmp_path / "dist"
     dist.mkdir()
-    (dist / "index.html").write_text('<meta name="tanoda-token" content="__TANODA_TOKEN__">', encoding="utf-8")
+    (dist / "index.html").write_text('<meta name="stacklab-token" content="__STACKLAB_TOKEN__">', encoding="utf-8")
     cfg = Config(repo_root=REPO, config_file=None, pack_roots={"P": tmp_path / "P"}, userdata=tmp_path / "userdata")
     app = create_app(REPO, cfg, dist, PORT, token=TOKEN)
     c = TestClient(app, base_url=f"http://127.0.0.1:{PORT}")
@@ -222,7 +223,7 @@ def test_learner_feedback_per_section(client: TestClient, tmp_path: Path) -> Non
     every = client.get("/api/feedback").json()
     assert "- Változók: érthető; nehéz" in every["text"]
     # learner data, never in the content folder
-    assert (tmp_path / "userdata" / "tanoda.sqlite").is_file()
+    assert (tmp_path / "userdata" / DB_NAME).is_file()
     assert not any(p.suffix in (".sqlite", ".json") for p in (tmp_path / "P" / "P1").glob("feedback*"))
 
 
@@ -271,7 +272,7 @@ def test_backups_from_the_app(client: TestClient) -> None:
     r = client.post(f"/api/backups/{made['name']}/restore")
     assert r.status_code == 200
     assert r.json()["before"].endswith("-before-restore.sqlite")
-    assert client.post("/api/backups/..%2Ftanoda.sqlite/restore").status_code in (404, 405, 422)
+    assert client.post("/api/backups/..%2Fstacklab.sqlite/restore").status_code in (404, 405, 422)
     assert client.post("/api/backups/x.sqlite/restore").status_code == 422
 
 

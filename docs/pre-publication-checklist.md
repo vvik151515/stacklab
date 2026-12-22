@@ -3,7 +3,7 @@
 The repository is private. Making it public, and choosing a license, are the
 owner's decisions. Before that happens, every item below is checked again.
 
-- **History scan.** `uv run tanoda privacy-scan --history` reports no findings,
+- **History scan.** `uv run stacklab privacy-scan --history` reports no findings,
   with the local rules loaded.
 - **Pull-request copies.** GitHub keeps the head commit of every closed pull
   request under `refs/pull/<n>/head`, and these refs cannot be changed by a

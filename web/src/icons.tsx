@@ -1,4 +1,4 @@
-// Line icons drawn for Tanoda (24 px grid, 1.6 px stroke).
+// Line icons drawn for StackLab (24 px grid, 1.6 px stroke).
 const base = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, viewBox: "0 0 24 24", "aria-hidden": true };
 
 export const IconHome = () => (

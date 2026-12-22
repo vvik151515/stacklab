@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tanoda.cli import next_step
+from stacklab.cli import next_step
 
 
 def test_next_step_reads_private_handover(tmp_path: Path) -> None:

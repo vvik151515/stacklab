@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from tanoda import registry, review
+from stacklab import registry, review
 
 REPO = Path(__file__).resolve().parents[1]
 REG = registry.load(REPO / "content")

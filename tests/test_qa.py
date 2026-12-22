@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from tanoda import registry
-from tanoda.cli import main
-from tanoda.core.parse import parse_chapter
-from tanoda.core.validate import Context, validate_chapter
-from tanoda.qa import runner
+from stacklab import registry
+from stacklab.cli import main
+from stacklab.core.parse import parse_chapter
+from stacklab.core.validate import Context, validate_chapter
+from stacklab.qa import runner
 
 REPO = Path(__file__).resolve().parents[1]
 FIXTURE = Path(__file__).parent / "fixtures" / "standard" / "P"
@@ -89,8 +89,8 @@ def test_timeout_stops_the_example() -> None:
 
 
 def test_example_runs_isolated(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("TANODA_TEST_SECRET", "x")
-    code = "import os, sys\nprint(sorted(os.listdir('.')), 'TANODA_TEST_SECRET' in os.environ, sys.flags.isolated)"
+    monkeypatch.setenv("STACKLAB_TEST_SECRET", "x")
+    code = "import os, sys\nprint(sorted(os.listdir('.')), 'STACKLAB_TEST_SECRET' in os.environ, sys.flags.isolated)"
     [run] = _runs(f"# t\n\ntext\n\n```python id=e1\n{code}\n```\n")
     assert run.passed, run.problem
     assert run.stdout.strip() == "['main.py'] False 1"
@@ -128,7 +128,7 @@ def test_recorded_result_counts_until_the_content_changes(pack: Path) -> None:
 def test_cli_qa_run(pack: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     cfg = pack.parent / "config.toml"
     cfg.write_text('[packs]\nP = "P"\n', encoding="utf-8")
-    monkeypatch.setenv("TANODA_CONFIG", str(cfg))
+    monkeypatch.setenv("STACKLAB_CONFIG", str(cfg))
     assert main(["qa", "run", "P1", "--no-write"]) == 0
     out = capsys.readouterr().out
     assert "examples: 3/3 passed" in out

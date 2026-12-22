@@ -1327,7 +1327,7 @@ A szerkezet: `szerverek[nev] = {"szerep": …, "lemez": …, "memoria": …}`. A
 :::solution for=pj-monitor
 A szerkezet szótár a szótárban: a kulcs a név, az érték a szerver rekordja. A frissítés ettől magától működik, mert egy kulcs csak egyszer szerepelhet; csak a jelzést kell hozzátenni, egy `in` vizsgálattal az értékadás **előtt**.
 
-A határértékek adatként, egy szótárban állnak, nem elágazásokban. Ez a döntés sokszor visszatér majd: ha egy szabály adat, új eset felvétele egy sor, és nem kell hozzá a program logikájához nyúlni. A [14. fejezettől](chapter:P10) ez a szótár egy konfigurációs fájlból jön.
+A határértékek adatként, egy szótárban állnak, nem elágazásokban. Ez a döntés sokszor visszatér majd: ha egy szabály adat, új eset felvétele egy sor, és nem kell hozzá a program logikájához nyúlni. A [23. fejezettől](chapter:P10) ez a szótár egy konfigurációs fájlból jön.
 
 Hasonlítsd össze a 6. változatoddal: hány helyen állt `szerver[1]` vagy `szerver[2]`? Ha egy ötödik adatot is fel kell venni, melyik változatban könnyebb?
 :::

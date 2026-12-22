@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 5. Függvények (P5)
 
-A fejezet jelenlegi tartalom-hash-e: `2c8ea401a0f5`.
+A fejezet jelenlegi tartalom-hash-e: `f48acbf950bb`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-22T18:08:43Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-22T21:35:34Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 14/14 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

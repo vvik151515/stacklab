@@ -122,7 +122,7 @@ tanulási sorrendet és a fejezetenként mért készültségi szempontokat
 
 ```console
 > uv run stacklab registry check
-registry: OK - 103 chapters in 14 stages, 22 dimensions (feature level v0.3)
+registry: OK - 186 chapters in 19 stages, 22 dimensions (feature level v0.3)
 ```
 
 A mérföldkő-kapu azt nézi, hogy a mérföldkőhöz tartozó fejezetek minden
@@ -161,7 +161,7 @@ is kipróbálja (rövidítve):
 
 ```console
 > uv run stacklab qa run P4
-qa P4: content_hash d22448e6ae99
+qa P4: content_hash ba9358b2f4d5
   examples: 11/11 passed
   alternatives: done
   …

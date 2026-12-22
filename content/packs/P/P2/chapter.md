@@ -123,7 +123,7 @@ ValueError: invalid literal for int() with base 10: '365 GB'
 
 **Mire használjuk?** A felhasználói bemenet és a beolvasott adat feldolgozására: egy portszám (`int("8080")`), egy terhelési érték (`float("0.75")`), egy mért méret. A `str` a kiíráshoz kell, ha egy számot szöveghez akarsz illeszteni; ezt a fejezet végén az f-string kényelmesebben megoldja.
 
-**Mire figyelj?** A mértékegységet és a számjegyek közötti szóközt előbb el kell távolítani, a magyar tizedesvesszőt pedig pontra kell cserélni (erre a szövegmetódusok valók, lent). A csere és a törlés nem ugyanaz: a `"3,5"`-ből pontra cserélve `3.5` lesz, a vesszőt törölve viszont `35`, hibaüzenet nélkül. Az `int(3.9)` 3, nem 4: ha kerekíteni akarsz, a `round` kell. Ha nem biztos, hogy a szöveg szám, az átalakítás leállíthatja a programot; ennek az elkerülését a [13. fejezet](chapter:P9) (kivételek) tanítja.
+**Mire figyelj?** A mértékegységet és a számjegyek közötti szóközt előbb el kell távolítani, a magyar tizedesvesszőt pedig pontra kell cserélni (erre a szövegmetódusok valók, lent). A csere és a törlés nem ugyanaz: a `"3,5"`-ből pontra cserélve `3.5` lesz, a vesszőt törölve viszont `35`, hibaüzenet nélkül. Az `int(3.9)` 3, nem 4: ha kerekíteni akarsz, a `round` kell. Ha nem biztos, hogy a szöveg szám, az átalakítás leállíthatja a programot; ennek az elkerülését a [21. fejezet](chapter:P9) (kivételek) tanítja.
 :::
 
 :::claim id=c-int-truncate
@@ -193,7 +193,7 @@ A bemenet útja. Az `input` mindig szöveget ad; számolni csak az átalakítás
 
 **Hogyan működik?** Az `input("kérdés")` kiírja a kérdést sortörés nélkül, megvárja az Entert, és a begépelt sort szövegként adja vissza, a végéről levágva a sortörést. A visszaadott érték **mindig** `str`. Ha számra van szükség, át kell alakítani: `meret = int(input("Méret: "))`. Itt belülről kifelé számolódik: előbb az `input` kéri be a szöveget, aztán az `int` alakítja számmá.
 
-**Mire használjuk?** Kis, interaktív segédeszközökhöz: egy átváltó, egy kalkulátor, egy szkript, amely a futás elején megkérdezi a célszervert. A valódi automatizálásban az adatok inkább parancssori paraméterből ([20. fejezet](chapter:P13)) vagy fájlból ([12. fejezet](chapter:P8)) jönnek, mert egy ütemezett feladat mellett nem ül senki, aki gépelne.
+**Mire használjuk?** Kis, interaktív segédeszközökhöz: egy átváltó, egy kalkulátor, egy szkript, amely a futás elején megkérdezi a célszervert. A valódi automatizálásban az adatok inkább parancssori paraméterből ([36. fejezet](chapter:P13a)) vagy fájlból ([20. fejezet](chapter:P8)) jönnek, mert egy ütemezett feladat mellett nem ül senki, aki gépelne.
 
 **Mire figyelj?** A kérdés végére tegyél szóközt (`"Méret: "`), különben a válasz a kettősponthoz tapad. A felhasználó bármit begépelhet; ha számot vársz, és szöveget kapsz, az `int` `ValueError` hibát ad. A begépelt szöveg széleire került szóközöket érdemes levágni, erre a `strip` való.
 :::

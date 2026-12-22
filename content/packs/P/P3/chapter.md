@@ -454,7 +454,7 @@ A `pass` utasítás végrehajtásakor nem történik semmi; helykitöltőként h
 ## A gyakorlatban
 
 :::practice id=pr-plugin kind=sysadmin
-**Monitorozó plugin állapota.** A Nagios-kompatibilis felügyeleti rendszerek (Icinga, Naemon, Zabbix-integrációk) apró ellenőrző programokat, úgynevezett pluginokat futtatnak, és a plugin **visszatérési kódjából** döntik el a szolgáltatás állapotát: 0 = OK, 1 = WARNING, 2 = CRITICAL, 3 = UNKNOWN. A plugin a küszöböket paraméterként kapja (figyelmeztetési és kritikus szint), és egy sorban ki is írja az állapotot. Az alábbi program ennek a döntésnek a magja; a visszatérési kód tényleges beállítását (`sys.exit`) a [20. fejezet](chapter:P13) mutatja meg.
+**Monitorozó plugin állapota.** A Nagios-kompatibilis felügyeleti rendszerek (Icinga, Naemon, Zabbix-integrációk) apró ellenőrző programokat, úgynevezett pluginokat futtatnak, és a plugin **visszatérési kódjából** döntik el a szolgáltatás állapotát: 0 = OK, 1 = WARNING, 2 = CRITICAL, 3 = UNKNOWN. A plugin a küszöböket paraméterként kapja (figyelmeztetési és kritikus szint), és egy sorban ki is írja az állapotot. Az alábbi program ennek a döntésnek a magja; a visszatérési kód tényleges beállítását (`sys.exit`) a [36. fejezet](chapter:P13a) mutatja meg.
 :::
 
 :::claim id=c-plugin-codes
@@ -557,7 +557,7 @@ A jelszó nem felel meg:
 | Feltételes kifejezés | `"OK" if ok else "HIBA"` | egy sor, kifejezésként bárhol állhat | csak két eset, mellékhatás nélkül | érték kiválasztása két lehetőség közül |
 | Alapérték `or`-ral | `nev or "ISMERETLEN"` | nagyon rövid | csak az üres vagy nulla értéket cseréli; a nullát is cseréli, ha az érvényes adat | hiányzó szöveg helyettesítése |
 | Szótár ([7. fejezet](chapter:P7)) | állapotkód → szöveg | sok fix párosnál átlátható, adatként tárolható | tartományokra nem jó | rögzített értékek leképezése |
-| `match` ([20. fejezet](chapter:P13)) | parancsnév szerinti elágazás | mintákra, szerkezetekre | tartományokra nem kényelmes | sok konkrét érték vagy szerkezet szerinti elágazás |
+| `match` ([36. fejezet](chapter:P13a)) | parancsnév szerinti elágazás | mintákra, szerkezetekre | tartományokra nem kényelmes | sok konkrét érték vagy szerkezet szerinti elágazás |
 :::
 
 :::misconception id=m-egyenlo

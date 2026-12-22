@@ -361,7 +361,7 @@ TypeError: 'tuple' object does not support item assignment
 
 **Mire használjuk?** Egy rekordra, amelynek minden helye mást jelent; több eredmény visszaadására; két változó cseréjére. A szervermonitor adata **tuple-ök listája** lesz: a lista a szerverek sora, minden eleme egy szerver.
 
-**Mire figyelj?** Az egyelemű tuple-höz is kell a vessző: `("db01",)`; a `("db01")` csak egy szöveg zárójelben. Ha a nevek és az értékek száma eltér, `ValueError` jön. Háromnál-négynél több mezőnél már nehéz fejben tartani, melyik hely mi: erre a [7. fejezet](chapter:P7) szótára, majd a [23. fejezet](chapter:P14) osztályai adnak jobb megoldást.
+**Mire figyelj?** Az egyelemű tuple-höz is kell a vessző: `("db01",)`; a `("db01")` csak egy szöveg zárójelben. Ha a nevek és az értékek száma eltér, `ValueError` jön. Háromnál-négynél több mezőnél már nehéz fejben tartani, melyik hely mi: erre a [7. fejezet](chapter:P7) szótára, majd a [42. fejezet](chapter:P14a) osztályai adnak jobb megoldást.
 :::
 
 :::claim id=c-tuple
@@ -642,7 +642,7 @@ web01 | 08:15:02 | /index.html
 
 **Mire használjuk?** Szóközzel igazított kimenethez (`df`, `ps`) argumentum nélkül, vesszős vagy kettőspontos adatnál elválasztóval. A `join` jelentéssorhoz, üzenethez, felsoroláshoz kell. Többsoros szöveget a `split("\n")` vág sorokra; a `\n` a sorvég jele.
 
-**Mire figyelj?** Minden mező szöveg, a számokat `int`-tel vagy `float`-tal alakítod át. A `join` csak szövegeket fogad el: számoknál előbb `[str(x) for x in szamok]` kell. Az üres szöveg `split(",")` eredménye nem üres lista, hanem `[""]`, vagyis egy üres mező. Idézőjelek közé tett vesszőt a `split` nem ismer fel: az igazi CSV-fájlokhoz a [14. fejezet](chapter:P10) `csv` modulja való.
+**Mire figyelj?** Minden mező szöveg, a számokat `int`-tel vagy `float`-tal alakítod át. A `join` csak szövegeket fogad el: számoknál előbb `[str(x) for x in szamok]` kell. Az üres szöveg `split(",")` eredménye nem üres lista, hanem `[""]`, vagyis egy üres mező. Idézőjelek közé tett vesszőt a `split` nem ismer fel: az igazi CSV-fájlokhoz a [23. fejezet](chapter:P10) `csv` modulja való.
 :::
 
 :::claim id=c-split
@@ -652,7 +652,7 @@ Ha a `split` nem kap elválasztót, az egymás utáni térközöket egyetlen elv
 ## A gyakorlatban
 
 :::practice id=pr-df kind=sysadmin
-**Lemezek a df kimenetéből.** A Linux `df -BG` parancsa táblázatot ír ki a csatolt lemezekről. Egy ellenőrző szkriptnek ebből az kell, melyik csatolási pont mennyire telt meg, a legtelibbel az elején. A minta most egy többsoros szövegben áll a programban; valódi parancsot a [20. fejezetben](chapter:P13) indítasz. A feldolgozás akkor is ugyanez marad.
+**Lemezek a df kimenetéből.** A Linux `df -BG` parancsa táblázatot ír ki a csatolt lemezekről. Egy ellenőrző szkriptnek ebből az kell, melyik csatolási pont mennyire telt meg, a legtelibbel az elején. A minta most egy többsoros szövegben áll a programban; valódi parancsot a [37. fejezetben](chapter:P13b) indítasz. A feldolgozás akkor is ugyanez marad.
 :::
 
 ```python id=ex14 level=3
@@ -1353,7 +1353,7 @@ Egy szerver lehet `(név, lemez, memória)` tuple, az összes ilyenek listája. 
 :::
 
 :::solution for=pj-monitor
-A döntő lépés az adat alakja: ha egy szerver egyetlen tuple, az összes pedig egy lista, akkor a rendezés, a számlálás és a szűrés mind ugyanannak a listának egy-egy kérdése. A bevitel és a jelentés teljesen különválik, ezért a jelentést a [12. fejezettől](chapter:P8) fájlból jövő adatokkal is használni tudod majd.
+A döntő lépés az adat alakja: ha egy szerver egyetlen tuple, az összes pedig egy lista, akkor a rendezés, a számlálás és a szűrés mind ugyanannak a listának egy-egy kérdése. A bevitel és a jelentés teljesen különválik, ezért a jelentést a [20. fejezettől](chapter:P8) fájlból jövő adatokkal is használni tudod majd.
 
 A rosszabbik érték egyszerre dönti el az állapotot és a sorrendet, ezért érdemes külön függvénybe tenni. Kérdések a saját megoldásodhoz: hol írtad le kétszer ugyanazt a számítást? Mi történne, ha egy szerverhez egy negyedik adat is tartozna, hány helyen kellene javítani? Ez utóbbi kényelmetlen, mert a tuple mezőit a helyük azonosítja; a [7. fejezet](chapter:P7) szótárai ezen segítenek.
 :::

@@ -498,7 +498,7 @@ Ugyanaz: 82 15
 
 **Mire használjuk?** A `math` függvényeiből leggyakrabban a `ceil`, a `floor` és a `sqrt` kell. A `random` próbaadatokhoz, mintavételhez és szétszórt időzítéshez jó: `randint(a, b)`, `choice(szöveg)`, `uniform(a, b)`. A `help(math.ceil)` leírja, mit tud egy függvény.
 
-**Mire figyelj?** Ne nevezd el a saját fájlodat `random.py`-nak vagy `math.py`-nak: az `import random` ilyenkor a te fájlodat találhatja meg. A `random` nem való jelszóhoz vagy hozzáférési kulcshoz, mert a sorozata kiszámítható; arra a `secrets` modul készült. Saját modult a [19. fejezetben](chapter:P12) írsz.
+**Mire figyelj?** Ne nevezd el a saját fájlodat `random.py`-nak vagy `math.py`-nak: az `import random` ilyenkor a te fájlodat találhatja meg. A `random` nem való jelszóhoz vagy hozzáférési kulcshoz, mert a sorozata kiszámítható; arra a `secrets` modul készült. Saját modult a [34. fejezetben](chapter:P12a) írsz.
 :::
 
 :::claim id=c-import

@@ -359,7 +359,7 @@ for nap in range(1, 4):
 ## A gyakorlatban
 
 :::practice id=pr-backoff kind=sysadmin
-**Újrapróbálás növekvő várakozással.** Ha egy szolgáltatás átmenetileg nem érhető el (újraindul, túlterhelt), a kliens nem adja fel azonnal, hanem újrapróbálja. Ha minden kliens azonnal és folyamatosan újrapróbálna, a magához térő szolgáltatást rögtön újra túlterhelnék. Ezért a várakozás minden próbálkozás után nő, jellemzően duplázódik, és egy felső határnál (plafon) megáll. Ez az exponenciális visszalépés (exponential backoff). Az alábbi program kiszámolja a várakozási időket; a tényleges várakozást (`time.sleep`) a [20. fejezet](chapter:P13) mutatja be.
+**Újrapróbálás növekvő várakozással.** Ha egy szolgáltatás átmenetileg nem érhető el (újraindul, túlterhelt), a kliens nem adja fel azonnal, hanem újrapróbálja. Ha minden kliens azonnal és folyamatosan újrapróbálna, a magához térő szolgáltatást rögtön újra túlterhelnék. Ezért a várakozás minden próbálkozás után nő, jellemzően duplázódik, és egy felső határnál (plafon) megáll. Ez az exponenciális visszalépés (exponential backoff). Az alábbi program kiszámolja a várakozási időket; a tényleges várakozást (`time.sleep`) a [37. fejezet](chapter:P13b) mutatja be.
 :::
 
 ```python id=ex8 level=3

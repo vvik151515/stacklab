@@ -1,0 +1,45 @@
+"""The launchers run tanoda from any folder (uv only finds the project from inside it)."""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import tanoda
+
+ROOT = Path(__file__).resolve().parents[1]
+
+windows_only = pytest.mark.skipif(
+    sys.platform != "win32" or shutil.which("powershell") is None, reason="Windows launcher"
+)
+
+
+@windows_only
+def test_ps1_launcher_works_outside_the_repository(tmp_path: Path) -> None:
+    script = ROOT / "scripts" / "tanoda.ps1"
+    result = subprocess.run(
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script), "--version"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stderr
+    assert f"tanoda {tanoda.__version__}" in result.stdout
+
+
+def test_cmd_launcher_names_the_project_folder() -> None:
+    text = (ROOT / "Tanoda.cmd").read_text(encoding="utf-8")
+    assert '--project "%~dp0."' in text
+    assert "tanoda serve --open" in text
+
+
+def test_repo_root_outside_any_repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from tanoda import cli
+
+    monkeypatch.chdir(tmp_path)
+    assert cli._repo_root() == ROOT

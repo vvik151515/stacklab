@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { params } from "../chapter";
+import { linkProps } from "../router";
 import type { Assessment, AstNode, Chapter, MasterySide } from "../types";
 import { Blocks, Inline } from "./Blocks";
-import { readOptions } from "./Quiz";
+import { readOptions, shuffled } from "./Quiz";
 
 const LEVEL: Record<MasterySide["level"], string> = {
   mastered: "elsajátítva",
@@ -34,6 +35,7 @@ function checkNodes(body: AstNode, ids: string[]): AstNode[] {
 export function ChapterTest({ chapter, phase, assessment, onDone }: { chapter: Chapter; phase: "pre" | "post"; assessment: Assessment; onDone: () => void }) {
   const t = assessment.tests;
   const nodes = useMemo(() => checkNodes(chapter.body, t.items), [chapter.body, t.items]);
+  const orders = useMemo(() => Object.fromEntries(nodes.map((n) => [params(n).id ?? "", shuffled(readOptions(n).options.length)])), [nodes]);
   const [open, setOpen] = useState(false);
   const [skipped, setSkipped] = useState(t.skipped);
   const [answers, setAnswers] = useState<Record<string, number[]>>({});
@@ -73,7 +75,7 @@ export function ChapterTest({ chapter, phase, assessment, onDone }: { chapter: C
           <p className="muted">
             {phase === "pre"
               ? `Mielőtt elolvasod a fejezetet: ${nodes.length} kérdés az anyagából. Most még nem kell tudnod a választ, a tipp is jó. Visszajelzést most nem kapsz, mert a fejezet végén ugyanezekkel a kérdésekkel mérjük, mennyit haladtál.`
-              : `${nodes.length} kérdés, ugyanazok, mint az előtesztben és a fejezet ellenőrző kérdései. A beküldés után látod, melyik sikerült${t.pre?.done ? ", és mennyit változott az eredményed az előteszthez képest" : ""}.`}
+              : `${nodes.length} kérdés, ugyanazok, mint az előtesztben és a fejezet ellenőrző kérdései. Az eredmény az előteszttel összevetve mutatja a haladást; a tudásszintedet nem emeli, mert a válaszok magyarázatát már láttad. A beküldés után látod, melyik sikerült${t.pre?.done ? ", és mennyit változott az eredményed az előteszthez képest" : ""}.`}
           </p>
           <div className="btn-row">
             <button className="btn primary" onClick={() => setOpen(true)}>{title} kitöltése</button>
@@ -94,11 +96,11 @@ export function ChapterTest({ chapter, phase, assessment, onDone }: { chapter: C
                   <Blocks nodes={stem} />
                   {multi && <p className="small muted">Több jó válasz is lehet.</p>}
                   <ul className="options">
-                    {options.map((o, k) => (
+                    {orders[id].map((k) => (
                       <li key={k}>
                         <label>
                           <input type={multi ? "checkbox" : "radio"} name={`${phase}-${id}`} checked={chosen.includes(k)} onChange={() => pick(k)} />
-                          <span><Inline nodes={o.text} /></span>
+                          <span><Inline nodes={options[k].text} /></span>
                         </label>
                       </li>
                     ))}
@@ -147,6 +149,7 @@ function TestResult({ phase, result, assessment, nodes }: { phase: "pre" | "post
         </ul>
       )}
       <p className="small muted">A magyarázatot a fejezet ellenőrző kérdéseinél találod; a hibás válaszokat érdemes ott újra megnézni.</p>
+      <p>Hogy használni is tudod-e, amit tanultál, azt egy olyan feladat mutatja meg, amelyet még nem láttál. <a {...linkProps("/helyzetek")}>Oldj meg egy új helyzetet</a></p>
     </>
   );
 }
@@ -172,7 +175,7 @@ function Meter({ side, label }: { side: MasterySide; label: string }) {
 export function UnderstandingPanel({ assessment, onOpen }: { assessment: Assessment | null; onOpen: () => void }) {
   if (!assessment) return null;
   const a = assessment;
-  const mastered = a.objectives.filter((o) => o.theory.level === "mastered" && o.practice.level !== "weak" && o.transfer.level !== "weak").length;
+  const mastered = a.objectives.filter((o) => o.status === "mastered").length;
   return (
     <details className="reveal understanding" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open) onOpen(); }}>
       <summary>Megértés: {mastered} / {a.objectives.length} cél elsajátítva</summary>
@@ -184,6 +187,7 @@ export function UnderstandingPanel({ assessment, onOpen }: { assessment: Assessm
               <Meter side={o.theory} label="Elmélet" />
               <Meter side={o.practice} label="Gyakorlat" />
               {o.transfer.items.length > 0 && <Meter side={o.transfer} label="Új helyzet" />}
+              {o.status === "needs-situation" && <p className="small muted">Egy <a {...linkProps("/helyzetek")}>új helyzet</a> megoldása hiányzik ahhoz, hogy elsajátítottnak számítson.</p>}
             </li>
           ))}
         </ul>
@@ -205,7 +209,7 @@ export function UnderstandingPanel({ assessment, onOpen }: { assessment: Assessm
           <summary>Hogyan számolja a StackLab?</summary>
           <div className="reveal-body small">
             <p>Minden ellenőrző kérdés, jóslás és feladat megmondja, melyik célt méri. Az <b>elméletet</b> a kérdések és a jóslások, a <b>gyakorlatot</b> a feladatok, az <b>új helyzetet</b> azok a gyakorlati feladatok mérik, amelyekkel még nem találkoztál. Ugyanaz a helyzet másodszorra, más adatokkal már gyakorlásnak számít.</p>
-            <p>Egy kérdésnél csak az első válasz számít, szakaszonként egyszer: az előtesztben, olvasás közben és az utótesztben. A visszajelzés utáni újrapróbálkozás már a magyarázatot méri, nem a tudást. Egy feladat akkor számít sikeresnek, ha az ellenőrzés a megoldás megnézése előtt átment.</p>
+            <p>Egy kérdésnél csak az első válasz számít, szakaszonként egyszer: az előtesztben és olvasás közben. Az utóteszt a haladást méri, a becslést nem változtatja, mert a kérdések magyarázatát addigra láttad. A visszajelzés utáni újrapróbálkozás már a magyarázatot méri, nem a tudást. Egy feladat akkor számít sikeresnek, ha az ellenőrzés a megoldás megnézése előtt átment. Egy cél akkor elsajátított, ha a hozzá tartozó helyzetek közül legalább egyet, amelyet még nem láttál, megoldottál.</p>
             <p>A becslés a Bayes-féle tudáskövetés (Bayesian Knowledge Tracing): kezdetben {Math.round(a.model.p_init * 100)}%, minden alkalom után {Math.round(a.model.p_learn * 100)}% eséllyel tanulod meg, a tudás ellenére {Math.round(a.model.p_slip * 100)}% eséllyel hibázol, és a tipp esélye a válaszlehetőségek számából jön. {Math.round(a.model.mastered * 100)}% fölött számít elsajátítottnak. Mesterséges intelligencia nem vesz részt benne; minden szám a saját válaszaidból, ezen a gépen készül.</p>
           </div>
         </details>

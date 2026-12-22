@@ -35,9 +35,9 @@ class ChapterState:
 def state(cid: str, number: int, hu: str, chapter: dict[str, Any], events: list[dict[str, Any]]) -> ChapterState:
     """The learner's state in one chapter. ``chapter`` holds ``items`` (assess.Item) and ``assessment``."""
     items, assessment, obs = chapter["items"], chapter["assessment"], chapter["observations"]
-    exercises = [i.id for i in items if i.kind == "exercise"]
+    exercises = [i.id for i in items if i.kind == "exercise" and i.checked]
     post = bool(assessment["tests"]["post"] and assessment["tests"]["post"]["done"])
-    anchor = {"check": "kerdes", "exercise": "feladat"}
+    anchor = {"check": "kerdes", "exercise": "feladat", "exam": "feladat"}
     return ChapterState(
         id=cid,
         number=number,

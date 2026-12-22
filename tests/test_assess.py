@@ -72,6 +72,42 @@ def test_exercise_outcome_counts_once_and_a_reveal_is_not_a_success(p4: dict[str
     assert [o.correct for o in obs["gy-probalkozas"]] == [False]
 
 
+def test_the_post_test_does_not_raise_the_estimate(p4: dict[str, Any]) -> None:
+    """Its questions were explained in the chapter, so it shows memory of the page (ADR 0021)."""
+    before = [_ev("k-range", "answer", 1, correct=False)]
+    after = [*before, _ev("k-range", "posttest", 2, correct=True), _ev("k-for-szoveg", "posttest", 3, correct=True)]
+    first, second = (assess.assessment(p4, e, {})["objectives"] for e in (before, after))
+    assert first == second
+
+
+def test_an_exam_with_a_check_is_practice_evidence(p4: dict[str, Any]) -> None:
+    items = assess.items(p4["body"])
+    exam = next(i for i in items if i.kind == "exam")
+    assert exam.checked
+    rows = assess.assessment(p4, [_ev(exam.id, "check", 1, passed=True)], {})["objectives"]
+    assert {r["id"] for r in rows if r["practice"]["n"]} == set(exam.objectives)
+    # a task nobody can check is not a failure when its solution is opened
+    design = assess.Item("v-terv", "exam", ("o1",))
+    assert assess.observations([_ev("v-terv", "reveal", 1)], [design]) == {}
+
+
+def test_an_objective_is_mastered_only_with_an_unseen_situation(p4: dict[str, Any]) -> None:
+    def status(settled: list[assess.Settled], covered: dict[str, set[str]]) -> str:
+        events = [_ev(k, "answer", n, correct=True) for n, k in enumerate(right, 1)]
+        rows = assess.assessment(p4, events, {}, settled, covered)["objectives"]
+        return next(str(r["status"]) for r in rows if r["id"] == "o4")
+
+    right = [i.id for i in assess.items(p4["body"]) if i.kind in ("check", "prediction") and "o4" in i.objectives]
+    exists = {"P4.o4": {"P/p4_x"}}
+    new = assess.Settled("P/p4_x", ("P4.o4",), True, True, "2026-12-22T11:00:00Z")
+    assert status([], {}) == "mastered"
+    assert status([], exists) == "needs-situation"
+    assert status([new], exists) == "mastered"
+    seen = assess.Settled("P/p4_x", ("P4.o4",), True, False, "2026-12-22T11:00:00Z")
+    assert status([seen], exists) == "needs-situation"
+    assert status([assess.Settled("P/p4_x", ("P4.o4",), False, True, "2026-12-22T11:00:00Z")], exists) == "open"
+
+
 def test_bkt_moves_with_the_evidence() -> None:
     assert assess.bkt([]) == assess.P_INIT
     up = assess.bkt([(True, 1 / 3)])

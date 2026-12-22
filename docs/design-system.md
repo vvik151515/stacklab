@@ -86,4 +86,6 @@ All fonts are bundled (`@fontsource`), so the app works offline.
    ellenőrzés: 17 / 17 szempont rendben"), and a figure says whether it
    shows a real run or a simulation.
 6. **Keyboard first.** Ctrl+Enter runs code, arrow keys step a trace,
-   Ctrl+K jumps anywhere; focus is always visible.
+   Ctrl+K searches and jumps anywhere; focus is always visible.
+7. **Amber is the learner's.** Where they are now, and what they marked or
+   wrote themselves.

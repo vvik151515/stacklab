@@ -23,7 +23,8 @@ designed, with its milestone in the [roadmap](roadmap.md).
 | Content parser, validator, chapter loader ([format](content-format.md)) | `engine/stacklab/core/` | built |
 | no-stub gate | `engine/stacklab/quality/no_stub.py` | built |
 | Local server and REST API (FastAPI, `127.0.0.1` only) | `engine/stacklab/server/` | built |
-| Learner profiles, database (SQLite, plain SQL) and backups | `engine/stacklab/profiles.py`, `store.py`, `backup.py` | built; full-text search planned |
+| Learner profiles, database (SQLite, plain SQL) and backups | `engine/stacklab/profiles.py`, `store.py`, `backup.py` | built |
+| Search in the chapters and notes (SQLite FTS5, in memory) | `engine/stacklab/search.py` | built (v0.4) |
 | Verification pipeline (QA runs, claims, evidence, review sheets) | `engine/stacklab/qa/`, `engine/stacklab/review.py` | built |
 | Exporters | `engine/stacklab/export/` | Word built; PDF and slides planned (v0.4) |
 | Code runner, tracer, exercise checks | `engine/stacklab/lab/` | built |

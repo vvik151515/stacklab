@@ -22,14 +22,14 @@ designed, with its milestone in the [roadmap](roadmap.md).
 | Visibility guard | `engine/tanoda/gh/repo_check.py` | built |
 | Content parser, validator, chapter loader ([format](content-format.md)) | `engine/tanoda/core/` | built |
 | no-stub gate | `engine/tanoda/quality/no_stub.py` | built |
-| REST API (FastAPI, `127.0.0.1` only) | `engine/tanoda/api/` | planned (v0.2) |
-| Storage (SQLite, FTS5, plain SQL migrations) | `engine/tanoda/store/` | planned (v0.2) |
-| Verification pipeline (claims, evidence, QA reports) | `engine/tanoda/verify/` | planned (v0.2) |
-| Exporters (Word, PDF, slides) | `engine/tanoda/export/` | planned (v0.2, v0.4) |
-| Code runner and tracer | `engine/tanoda/runner/` | planned (v0.3) |
-| Assessment, spaced repetition | `engine/tanoda/assess/` | planned (v0.3) |
-| Web UI (React, TypeScript, Vite, CodeMirror) | `web/` | planned (v0.2) |
-| Practice copies (`tanoda lab`) | `engine/tanoda/lab/` | planned (v0.3) |
+| Local server and REST API (FastAPI, `127.0.0.1` only) | `engine/tanoda/server/` | built |
+| Learner database (SQLite, plain SQL) and backups | `engine/tanoda/store.py`, `engine/tanoda/backup.py` | built; full-text search planned |
+| Verification pipeline (QA runs, claims, evidence, review sheets) | `engine/tanoda/qa/`, `engine/tanoda/review.py` | built |
+| Exporters | `engine/tanoda/export/` | Word built; PDF and slides planned (v0.4) |
+| Code runner, tracer, exercise checks | `engine/tanoda/lab/` | built |
+| Comprehension measurement | `engine/tanoda/assess.py` | built (v0.3); spaced repetition planned (v0.5) |
+| Web UI (React, TypeScript, Vite, CodeMirror) | `web/` | built |
+| Stable channel and practice copies (`tanoda learn`, `stable`, `lab`) | `engine/tanoda/copies.py` | built (v0.3) |
 
 ## Principles
 
@@ -144,10 +144,12 @@ See [ADR 0007](adr/0007-tanoda-as-case-study.md).
   in the private zone. Curated records go in `content/packs/T/cases/`.
 - **`tanoda lab`.**
   - `lab create <name> [--at <ref>]` makes a local clone under
-    `userdata/labs/<name>/`. Push is disabled. The clone has its own virtual
-    environment, data folder and port.
-  - `lab check <task>` runs the task's acceptance tests. `lab reset`,
-    `lab diff` and `lab remove` manage the copy.
+    `userdata/labs/<name>/repo`. Push is disabled. The clone has its own
+    data folder (`userdata/labs/<name>/userdata`), virtual environment and
+    port. `lab list`, `lab diff`, `lab reset` and `lab remove` manage it
+    (`engine/tanoda/copies.py`).
+  - `lab check <task>` runs a task's acceptance tests. It comes with the
+    first tasks (bug replays, v0.8).
   - The learning instance runs from a release tag and is not affected.
 - **Bug replay.**
   - The copy is set to the parent of a `fix:` commit, so its regression

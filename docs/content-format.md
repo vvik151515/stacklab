@@ -204,6 +204,36 @@ The task.
   each item starts with a bold title, and a `✗` in the title marks a
   failure path. `kind=trace for=<example>` records a real run instead.
 
+### Concepts, worked examples, the ladder and threads (standard 2)
+
+A **concept** explains one new idea in four labelled parts. `covers` lists
+the syllabus constructs it explains:
+
+```markdown
+:::concept id=fo-for covers="for bi:range"
+**Milyen problémát old meg?** Why it exists: the problem without it.
+
+**Hogyan működik?** How it works, on a small example.
+
+**Mire használjuk?** Real uses.
+
+**Mire figyelj?** Limits and common errors.
+:::
+```
+
+A **worked** example shows the thinking from problem to program, with the
+parts **A feladat**, **Terv**, **Megvalósítás** and **Ellenőrzés**. Code
+blocks may follow any part.
+
+Every **exercise** carries `ladder=guided`, `ladder=independent` or
+`ladder=transfer`.
+
+A **project** in a registry thread names it: `:::project id=pj1
+thread=monitor builds_on="P3"`. The program at the end of the chapter is
+in `projects/monitor.py`. The reader starts the project editor from the
+learner's own version in the previous chapter, or from that chapter's
+`projects/monitor.py`.
+
 ### Placeholders
 
 `TODO`, `TBD`, `FIXME` and "lorem ipsum" in prose are errors. A chapter

@@ -49,15 +49,15 @@ export function ProfilePage() {
           <div>
             <dt>A tudásprofilom</dt>
             <dd>
-              <p>A válaszaid, a feladatok eredményei és a tesztek törlődnek, a mérés elölről indul. A megírt kódjaid, a könyvjelződ és az értékeléseid megmaradnak.</p>
+              <p>A válaszaid, a feladatok eredményei és a tesztek törlődnek, a mérés elölről indul. A megírt kódjaid, a könyvjelződ, a jegyzeteid és az értékeléseid megmaradnak.</p>
               <button className="btn" onClick={() => reset("knowledge", "Törlöd mindazt, amiből a program a tudásodat becsüli? A kódjaid megmaradnak, és előtte mentés készül.")}>Tudásprofil törlése</button>
             </dd>
           </div>
           <div>
             <dt>Minden</dt>
             <dd>
-              <p>Tiszta lap: a kódjaid, a könyvjelződ és az értékeléseid is törlődnek. A profil neve és a korábbi mentések megmaradnak.</p>
-              <button className="btn" onClick={() => reset("everything", "Teljesen tiszta lappal kezded újra? Minden haladásod, kódod és értékelésed törlődik; előtte mentés készül.")}>Tiszta lap</button>
+              <p>Tiszta lap: a kódjaid, a könyvjelződ, a jegyzeteid és az értékeléseid is törlődnek. A profil neve és a korábbi mentések megmaradnak.</p>
+              <button className="btn" onClick={() => reset("everything", "Teljesen tiszta lappal kezded újra? Minden haladásod, kódod, jegyzeted és értékelésed törlődik; előtte mentés készül.")}>Tiszta lap</button>
             </dd>
           </div>
         </dl>

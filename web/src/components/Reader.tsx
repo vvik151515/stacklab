@@ -3,12 +3,14 @@ import { api } from "../api";
 import { ChapterContext, article, params, slug, textOf } from "../chapter";
 import { IconDoc, IconReset } from "../icons";
 import type { Size, Theme } from "../prefs";
-import { linkProps, navigate } from "../router";
+import { arrive } from "../quote";
+import { linkProps } from "../router";
 import type { AstNode, Chapter, GlossaryEntry } from "../types";
 import { Blocks } from "./Blocks";
 import { SectionFeedback, VerificationPanel, useFeedback } from "./Feedback";
 import { ChapterTest, UnderstandingPanel, useAssessment } from "./Understanding";
-import { Palette, type Command } from "./Palette";
+import { NoteMarker, SectionNotes, useNotes } from "./Notes";
+import type { Command } from "./Palette";
 import { ChapterError, collect, useChapterData } from "./useChapterData";
 
 interface Prefs { theme: Theme; setTheme: (t: Theme) => void; size: Size; setSize: (s: Size) => void }
@@ -21,10 +23,12 @@ const QA_DIM: Record<string, string> = {
   self_study: "önálló tanulás", qa_report: "QA-jelentés", ladder: "gyakorlási létra",
 };
 
-export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
+export function Reader({ id, prefs, setCommands }: { id: string; prefs: Prefs; setCommands: (c: Command[]) => void }) {
   const { ctx, error } = useChapterData(id);
   const feedback = useFeedback(id);
   const assessment = useAssessment(id);
+  const notes = useNotes(id);
+  const [writing, setWriting] = useState<number | null>(null); // the note being written
   const [current, setCurrent] = useState("");
   const [tocOpen, setTocOpen] = useState(false);
   const restored = useRef(false);
@@ -58,8 +62,15 @@ export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
     if (!ctx || restored.current) return;
     restored.current = true;
     const target = location.hash.slice(1) || ctx.chapter.progress.position;
-    if (target) requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView());
+    if (target) jumpTo(target);
   }, [ctx]);
+
+  // A link or a search result inside the chapter changes only the hash.
+  useEffect(() => {
+    const on = () => { if (location.pathname === `/olvaso/${id}` && location.hash) jumpTo(location.hash.slice(1)); };
+    window.addEventListener("popstate", on);
+    return () => window.removeEventListener("popstate", on);
+  }, [id]);
 
   const commands = useMemo<Command[]>(() => {
     if (!ctx) return [];
@@ -69,22 +80,19 @@ export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
       out.push({ id: `c-${params(n).id}`, group: "Példa", label: params(n).id, run: jump(`kod-${params(n).id}`) });
     for (const n of collect(ctx.chapter.body, (n) => n.type === "directive" && ["exercise", "exam", "project"].includes(String(n.attrs?.name))))
       out.push({ id: `e-${params(n).id}`, group: "Feladat", label: `${params(n).id}: ${textOf(n).slice(0, 60)}`, run: jump(`feladat-${params(n).id}`) });
+    // only the question: its list marks the right answer
     for (const n of collect(ctx.chapter.body, (n) => n.type === "directive" && n.attrs?.name === "check"))
-      out.push({ id: `k-${params(n).id}`, group: "Kérdés", label: `${params(n).id}: ${textOf(n).slice(0, 60)}`, run: jump(`kerdes-${params(n).id}`) });
-    for (const [t, g] of Object.entries(ctx.chapter.glossary))
-      out.push({ id: `g-${t}`, group: "Fogalom", label: `${g.hu ?? t} (${g.en ?? ""})`, run: () => document.querySelector<HTMLElement>(`.term`)?.focus() });
-    out.push({ id: "nav-home", group: "Ugrás", label: "Áttekintés", run: () => navigate("/") });
-    out.push({ id: "nav-ws", group: "Ugrás", label: "Munkafelület", run: () => navigate(`/munkafelulet/${ctx.chapter.id}`) });
-    out.push({ id: "theme", group: "Nézet", label: prefs.theme === "dark" ? "Világos téma" : "Sötét téma", run: () => prefs.setTheme(prefs.theme === "dark" ? "light" : "dark") });
+      out.push({ id: `k-${params(n).id}`, group: "Kérdés", label: `${params(n).id}: ${textOf({ ...n, children: n.children?.filter((c) => c.type === "paragraph") }).slice(0, 60)}`, run: jump(`kerdes-${params(n).id}`) });
     return out;
-  }, [ctx, sections, prefs]);
+  }, [ctx, sections]);
+  useEffect(() => { setCommands(commands); return () => setCommands([]); }, [commands, setCommands]);
 
   if (error) return <ChapterError id={id} error={error} />;
   if (!ctx) return <div className="loading">A fejezet betöltése…</div>;
   const { chapter } = ctx;
   const meta = chapter.meta;
   const restart = async () => {
-    if (!window.confirm("Elölről kezded ezt a fejezetet? A válaszaid, a kódjaid és a könyvjelződ ebben a fejezetben törlődnek; előtte mentés készül.")) return;
+    if (!window.confirm("Elölről kezded ezt a fejezetet? A válaszaid, a kódjaid és a könyvjelződ ebben a fejezetben törlődnek, a jegyzeteid megmaradnak; előtte mentés készül.")) return;
     await api.reset({ scope: "chapter", chapter: chapter.id });
     history.replaceState(null, "", location.pathname);
     window.scrollTo(0, 0);
@@ -122,7 +130,7 @@ export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
             <a className="btn quiet" href={api.exportUrl(chapter.id)} download><IconDoc /> Letöltés Word-fájlként</a>
             <a className="btn quiet" {...linkProps(`/munkafelulet/${chapter.id}`)}>Gyakorlás a munkafelületen</a>
             <button className="btn quiet" onClick={restart}><IconReset /> Fejezet elölről</button>
-            <span className="small muted">Ugrás bárhová: <kbd>Ctrl</kbd> + <kbd>K</kbd></span>
+            <span className="small muted">Keresés és ugrás: <kbd>Ctrl</kbd> + <kbd>K</kbd></span>
           </div>
         </nav>
         <div className="page">
@@ -152,8 +160,9 @@ export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
             </header>
             {assessment.data && <ChapterTest chapter={chapter} phase="pre" assessment={assessment.data} onDone={assessment.reload} />}
             {bySection(chapter.body.children ?? []).map((g, k) => (
-              <div key={g.anchor ?? `lead-${k}`}>
+              <div key={g.anchor ?? `lead-${k}`} data-sec={g.anchor ?? undefined} data-title={g.title}>
                 <Blocks nodes={g.nodes} />
+                {g.anchor && <SectionNotes section={g.anchor} title={g.title} api={notes} writing={writing} setWriting={setWriting} />}
                 {g.anchor && <SectionFeedback section={g.anchor} title={g.title} entry={feedback.entries[g.anchor]} save={feedback.save} />}
               </div>
             ))}
@@ -164,9 +173,18 @@ export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
           <aside className="margin" aria-hidden="true" />
         </div>
       </div>
-      <Palette commands={commands} />
+      <NoteMarker notes={notes.notes} add={notes.add} onWrite={(n) => { setWriting(n); jumpTo(`jegyzet-${n}`); }} />
     </ChapterContext.Provider>
   );
+}
+
+/** Goes to an element of the chapter. Notes load after the text, so it waits for them a little. */
+function jumpTo(anchor: string, tries = 20) {
+  requestAnimationFrame(() => {
+    const el = document.getElementById(anchor);
+    if (el) arrive(anchor, el);
+    else if (tries > 0) window.setTimeout(() => jumpTo(anchor, tries - 1), 100);
+  });
 }
 
 /** The body split at its h2 headings, so each section can end with the learner's assessment. */

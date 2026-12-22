@@ -140,7 +140,7 @@ figure.fig figcaption { font-family: var(--font-ui); font-size: 0.84rem; color: 
   .rail .spacer { display: none; }
 }
 @media (max-width: 600px) {
-  .rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-items: center; }
+  .rail { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); justify-items: center; }
   .rail-mark { display: none; }  /* the first destination leads to the same page */
 }
 
@@ -199,3 +199,23 @@ figure.fig figcaption { font-family: var(--font-ui); font-size: 0.84rem; color: 
 @media (max-width: 720px) { .meter { grid-template-columns: 5rem 1fr; } .meter-text { grid-column: 1 / -1; } }
 .mastery-list p { font-size: 0.95rem; line-height: 1.45; }
 .understanding h3 { font-size: 1rem; margin: 1.2rem 0 0.4rem; }
+
+/* The learner's notes and highlights (ADR 0023): the marker colour is the frame on top, like everything that is the learner's */
+::highlight(note) { background-color: var(--amber-soft); }
+::highlight(found) { background-color: var(--amber); color: var(--on-amber); }
+.note-tools { position: absolute; z-index: 30; display: flex; gap: 0.2rem; padding: 0.25rem; max-width: 14rem; background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: var(--radius-m); box-shadow: var(--shadow); }
+.note-tools > span { padding: 0.3rem 0.5rem; }
+.notes { margin: 2.2rem 0 -1.4rem; font-family: var(--font-ui); font-size: 0.9rem; line-height: 1.5; }
+.notes > .btn { margin-left: -0.8rem; }
+.article .notes ul, .notes-list { list-style: none; padding: 0; margin: 0 0 0.6rem; }
+.article .notes li, .notes-list li { margin: 0; padding: 0.7rem 0 0.7rem 0.9rem; border-left: 3px solid var(--amber); scroll-margin-top: 30vh; }
+.article .notes li + li, .notes-list li + li { margin-top: 0.6rem; }
+.notes li > .btn-row { margin: 0.2rem 0 -0.3rem -0.8rem; }
+.notes blockquote, .notes-list blockquote { margin: 0 0 0.4rem; font-family: var(--font-read); color: var(--graphite); white-space: pre-line; }
+.notes blockquote button { border: 0; padding: 0; background: none; font: inherit; color: inherit; text-align: left; white-space: pre-line; cursor: pointer; }
+.notes blockquote button:hover { color: var(--petrol); }
+.article .note-text, .note-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.note-lost { display: block; font-family: var(--font-ui); }
+.note-form textarea { width: 100%; font: inherit; padding: 0.5rem 0.6rem; margin-bottom: 0.4rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); color: var(--ink); resize: vertical; }
+.notes-page > p, .notes-list { max-width: 44rem; }
+.notes-list li > a { display: block; margin-bottom: 0.2rem; }

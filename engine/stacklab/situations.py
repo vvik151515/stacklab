@@ -116,9 +116,12 @@ def _lines(text: str) -> list[str]:
 
 
 def same(a: dict[str, Any], b: dict[str, Any]) -> bool:
-    return (
-        not a["error"] and not b["error"] and _lines(a["out"]) == _lines(b["out"]) and a.get("value") == b.get("value")
-    )
+    """Two results of one case. Where a function is called, only its value counts, not what the program prints."""
+    if a["error"] or b["error"]:
+        return False
+    if a.get("value") is not None or b.get("value") is not None:
+        return bool(a.get("value") == b.get("value"))
+    return _lines(a["out"]) == _lines(b["out"])
 
 
 def _alike(a: str, b: str) -> bool:
@@ -162,6 +165,8 @@ def check(s: Situation, seed: int, program: str, timeout: float = 10.0) -> dict[
     result["mistake"] = next(
         (m["why"] for m in v["mistakes"] if all(same(o, g) for o, g in zip(m["outputs"], got, strict=True))), None
     )
+    if result["mistake"] is None and called and all(g["value"] == "None" for g in got) and expected != "None":
+        result["mistake"] = "A függvény minden hívásra `None` értéket ad: valószínűleg hiányzik belőle a `return`."
     return result
 
 

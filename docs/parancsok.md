@@ -2,8 +2,7 @@
 
 A `stacklab` parancs a repó mappájából indul (`uv run stacklab ...`). Bármelyik
 más mappából a `scripts\stacklab.ps1 ...` indítóval. A kimenetek ennek a
-repónak a futtatásaiból valók; a tanulási út első szakasza (P1–P4) van
-benne. Ha egy privát csomag is be van kötve a helyi konfigurációval, a
+repónak a futtatásaiból valók; most a P1–P5 fejezet van benne. Ha egy privát csomag is be van kötve a helyi konfigurációval, a
 fejezetszámok eggyel nagyobbak.
 
 ## Tanulóalkalmazás
@@ -24,15 +23,14 @@ alkalmazás már fut, csak megnyitja a böngészőben.
 A tanuláshoz használt példány kiadott verzióról fut, a fejlesztői repó
 mellett. A gyakorlómásolat a repó klónja kísérletezéshez. Mindkettő a
 tanulói adatok helyén van, és egyikből sem lehet pusholni. A kimenetek egy
-próbamappából valók (`<userdata>`); a v0.3.0 kiadás előtt a stabil
-csatorna még nem telepíthető:
+próbamappából valók (`<userdata>`):
 
 ```console
 > uv run stacklab stable status
-stable: installed none, newest release none (<userdata>\stable\repo)
+stable: installed none, newest release v0.3.1 (<userdata>\stable\repo)
 
 > uv run stacklab stable update
-stable: no release with the stable channel yet (it needs v0.3.0 or later)
+stable: v0.3.1 in <userdata>\stable\repo
 
 > uv run stacklab lab create gyakorlas --at v0.2.0
 lab: created gyakorlas at v0.2.0 (a10d2ef4548b) in <userdata>\labs\gyakorlas\repo
@@ -111,20 +109,15 @@ registry: OK - 103 chapters in 14 stages, 22 dimensions (feature level v0.3)
 ```
 
 A mérföldkő-kapu azt nézi, hogy a mérföldkőhöz tartozó fejezetek minden
-szükséges szempontja kész-e. Egy szempontot csak akkor kér, ha a funkciója
-addigra elkészül; a „feature not implemented yet” sorok ezért a v0.3
-kiadásakor tűnnek el, amikor a motor funkciószintje v0.3 lesz. A nem
+szükséges szempontja kész-e. A „feature not implemented yet” sor azt jelzi,
+hogy maga a funkció sincs még kész, csak egy későbbi kiadásban lesz. A nem
 blokkoló szempontokat (független szakmai felülvizsgálat) nyitottként
 listázza, de nem vár rájuk.
 
 ```console
-> uv run stacklab registry gate --milestone v0.3 --limit 4
-gate v0.3: FAIL (12 missing)
-  - P1/ladder: feature not implemented yet (needs v0.3)
-  - P1/exercises: feature not implemented yet (needs v0.3)
-  - P1/quiz_exam: feature not implemented yet (needs v0.3)
-  - P2/ladder: feature not implemented yet (needs v0.3)
-  … and 8 more
+> uv run stacklab registry gate --milestone v0.3
+gate v0.3: PASS
+  open, not blocking: 4 (e.g. P1/independent_review: in_progress)
 ```
 
 Az állapotoldal ([docs/curriculum/STATUS.md](curriculum/STATUS.md))
@@ -140,8 +133,8 @@ registry: report is up to date
 A tartalomformátum és a fejezetszabvány ellenőrzése:
 
 ```console
-> uv run stacklab content check P1 P2 P3 P4
-content: 4 chapter(s) checked, 0 error(s), 0 warning(s)
+> uv run stacklab content check P1 P2 P3 P4 P5
+content: 5 chapter(s) checked, 0 error(s), 0 warning(s)
 ```
 
 A QA-futtatás elkülönítve lefuttatja a fejezet példáit, összeveti a
@@ -165,11 +158,12 @@ kapu, sem a QA nem futtatja; az eredmény a dátummal együtt a fejezet
 `qa/sources.json` fájljába kerül:
 
 ```console
-> uv run stacklab sources check P1 P2 P3 P4
+> uv run stacklab sources check P1 P2 P3 P4 P5
 P1: 16 of 16 excerpt(s) confirmed on the live page
 P2: 19 of 19 excerpt(s) confirmed on the live page
 P3: 23 of 23 excerpt(s) confirmed on the live page
 P4: 11 of 11 excerpt(s) confirmed on the live page
+P5: 19 of 19 excerpt(s) confirmed on the live page
 sources: OK
 ```
 
@@ -208,7 +202,7 @@ ismert hibát kiszűrnek-e az esetek:
 
 ```console
 > uv run stacklab situations check
-situations: 12 checked with 4 variant(s) each, 0 problem(s)
+situations: 15 checked with 4 variant(s) each, 0 problem(s)
 ```
 
 ## Adatvédelmi őrök

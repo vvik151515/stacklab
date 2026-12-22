@@ -216,3 +216,37 @@ def test_advice_puts_a_gap_the_next_chapter_needs_first() -> None:
 def test_advice_for_a_beginner_is_the_first_chapter() -> None:
     steps = advice.next_steps([_state("P1", 1), _state("P2", 2)], lambda _: set(), None, 0)
     assert [(s["kind"], s["chapter"]) for s in steps] == [("chapter", "P1")]
+
+
+CALLED = '''
+TITLE = "Duplázás"
+CHAPTER = "P5"
+OBJECTIVES = "P5.o1"
+TASK = "Írj egy `dupla(x)` függvényt, amely visszaadja a dupláját."
+SOLUTION = """
+def dupla(x):
+    return x * 2
+print(dupla($a))
+"""
+WHY = "A `return` adja vissza az értéket."
+MISTAKES = [
+    ("Négyzet duplázás helyett.", "def dupla(x):\\n    return x * x\\n"),
+    ("Hozzáadás duplázás helyett.", "def dupla(x):\\n    return x + 2\\n"),
+]
+def make(rng):
+    return {"a": rng.randint(3, 500)}
+def cases(rng, v):
+    return [{"call": f"dupla({x})"} for x in (v["a"], 0, 1, 7)]
+'''
+
+
+def test_a_called_function_is_judged_by_its_value_not_by_what_is_printed(tmp_path: Path) -> None:
+    (tmp_path / "situations").mkdir()
+    (tmp_path / "situations" / "twice.py").write_text(CALLED, encoding="utf-8")
+    twice = situations.find({"P": tmp_path})["twice"]
+    right = situations.check(twice, 1, "def dupla(x):\n    return x + x\n\nprint('A duplája:', dupla(4))\n")
+    assert right["passed"], right["failed"]
+    silent = situations.check(twice, 1, "def dupla(x):\n    print(x * 2)\n")
+    assert not silent["passed"]
+    assert "hiányzik belőle a `return`" in silent["mistake"]
+    assert situations.check(twice, 1, "def dupla(x):\n    return x * x\n")["mistake"] == "Négyzet duplázás helyett."

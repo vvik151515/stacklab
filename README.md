@@ -169,9 +169,10 @@ A fejezetenkénti készültséget a generált
 
 ## Fejlesztés alatt (v0.4)
 
-- **A tanulási út folytatása:** P5–P10 (függvények, fájlok, adatszerkezetek,
-  hibakezelés és társaik), valamint az F1–F3 és F7 alapozó fejezetek. A
-  szervermonitor programja fejezetről fejezetre tovább nő.
+- **A tanulási út folytatása:** az 5. fejezet (függvények) elkészült, a
+  következő kiadással jut el a stabil példányba. Utána a P6–P10
+  (adatszerkezetek, fájlok, hibakezelés, JSON és CSV) és az F1–F3, F7
+  alapozó fejezetek jönnek.
 - **Offline forráspolc:** a hivatalos dokumentáció helyi, szabad licencű
   másolata, hogy a forrásokat internet nélkül is el lehessen olvasni.
 - **Olvasó:** saját jegyzetek, keresés, PDF-export, fókusz mód.

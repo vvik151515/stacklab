@@ -6,9 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ## [Unreleased]
 
 ### Added
+- Chapter P5, "Functions": `def` and `return`, `None`, local and global variables, default and keyword arguments, `*args`, modules with `math` and `random`. Fourteen examples, three exercises (the IPv4 check is compared with the standard library's `ipaddress`), three new situations, and version 5 of the server monitor, split into functions.
 - Chapters refer to each other with a link (`[13. fejezet](chapter:P9)`) that opens the chapter in the reader; `stacklab content check` compares the number with the learning path.
 
+### Changed
+- Exercise checks run in the order of the check file, which follows the steps of the task; they used to be sorted by name.
+
 ### Fixed
+- A new situation that asks for a function judges the returned value only. Before, a right function failed when the program printed something else, and the page showed two equal values.
 - Chapters 2–4 named four later chapters by a wrong number (exceptions as chapter 9 instead of 13, files as 8 instead of 12, command-line programs as 13 instead of 20).
 
 ## [0.3.1] - 2026-12-22

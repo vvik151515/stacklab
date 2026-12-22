@@ -182,3 +182,47 @@ terms:
     hu: újrapróbálás
     en: retry
     definition: "Egy sikertelen művelet (kapcsolódás, kérés, bemenet) megismétlése korlátozott számú alkalommal, gyakran egyre hosszabb várakozással (exponential backoff)."
+  függvény:
+    hu: függvény
+    en: function
+    definition: "Névvel ellátott programrész, amely a híváskor fut le: paramétereket kap, és visszatérési értéket ad."
+  paraméter:
+    hu: paraméter
+    en: parameter
+    definition: "A függvény definíciójában szereplő név, amely híváskor megkapja az argumentum értékét."
+  argumentum:
+    hu: argumentum
+    en: argument
+    definition: "A függvény hívásakor átadott konkrét érték, például a len(\"web01\") hívásban a \"web01\"."
+  visszatérési érték:
+    hu: visszatérési érték
+    en: return value
+    definition: "Az érték, amelyet a függvény a return utasítással a hívónak ad. Return nélkül ez None."
+  helyi változó:
+    hu: helyi változó
+    en: local variable
+    definition: "A függvényben értéket kapó név, a paramétereket is beleértve. Csak a hívás idejére létezik."
+  globális változó:
+    hu: globális változó
+    en: global variable
+    definition: "A függvényeken kívül létrehozott változó. A függvények olvashatják, de csak a global utasítással írhatják felül."
+  hatókör:
+    hu: hatókör
+    en: scope
+    definition: "A program azon része, ahol egy név érvényes és elérhető."
+  alapértelmezett érték:
+    hu: alapértelmezett érték
+    en: default value
+    definition: "A paraméter értéke, ha a hívás nem ad meg hozzá argumentumot."
+  dokumentációs szöveg:
+    hu: dokumentációs szöveg
+    en: docstring
+    definition: "A függvény vagy a modul első utasításaként álló szöveg, amely leírja, mit tesz. A help() ezt mutatja meg."
+  modul:
+    hu: modul
+    en: module
+    definition: "Python-kódot tartalmazó egység, amelynek a neveit az import utasítás teszi elérhetővé."
+  standard könyvtár:
+    hu: standard könyvtár
+    en: standard library
+    definition: "A Pythonnal együtt települő modulok gyűjteménye, például math, random, json, sqlite3."

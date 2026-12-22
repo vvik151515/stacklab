@@ -65,6 +65,4 @@ def make(rng):
 
 
 def cases(rng, v):
-    return [{}] + [
-        {"values": {"watt": rng.randrange(60, 1201, 5), "ar": rng.randint(30, 120)}} for _ in range(4)
-    ]
+    return [{}] + [{"values": {"watt": rng.randrange(60, 1201, 5), "ar": rng.randint(30, 120)}} for _ in range(4)]

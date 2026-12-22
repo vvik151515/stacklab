@@ -1,0 +1,119 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    {
+      "claim": "c-def",
+      "url": "https://docs.python.org/3.12/reference/compound_stmts.html#function-definitions",
+      "excerpt_sha256": "7a8f564288f1f5974dd9e4eea1754cc8f78f8b1f3fc9d2b0c35995b2844a8273",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-return",
+      "url": "https://docs.python.org/3.12/reference/simple_stmts.html#the-return-statement",
+      "excerpt_sha256": "6ef3603e337afae75db8c609ddbeb0112c65b35dfb025aca5fda2d25755a000b",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-return",
+      "url": "https://docs.python.org/3.12/reference/simple_stmts.html#the-return-statement",
+      "excerpt_sha256": "f503a7e7f9b4a60d35be77437d9bdbd99d81e4408a0fb842461ee7d91a1099ef",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-return",
+      "url": "https://docs.python.org/3.12/tutorial/controlflow.html#defining-functions",
+      "excerpt_sha256": "91de130c1273155d30e02c2106505a9886309e033d23b35ee34ef5741790d308",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-is-none",
+      "url": "https://peps.python.org/pep-0008/#programming-recommendations",
+      "excerpt_sha256": "c2f7b49a8c580cb5d4da93a897b4b0c0e409d8afac52fd927ec73ca8f4b59ba6",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-docstring",
+      "url": "https://peps.python.org/pep-0257/#what-is-a-docstring",
+      "excerpt_sha256": "511fea094129e51978fe1a21f7a96d2d3d89c74fe7904e041eb8a5849a8f5263",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-local",
+      "url": "https://docs.python.org/3.12/reference/executionmodel.html#binding-of-names",
+      "excerpt_sha256": "25535961f3150ce3164217c63d98502a8dbe53d2820ec2ce081f709794bea0a8",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-local",
+      "url": "https://docs.python.org/3.12/reference/executionmodel.html#resolution-of-names",
+      "excerpt_sha256": "1be17952020b9295a1eb98193e5a71a9c0b014bea42a68b2dfbe9b07c4e6dda4",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-default",
+      "url": "https://docs.python.org/3.12/reference/compound_stmts.html#function-definitions",
+      "excerpt_sha256": "902bf204f7ee196348e43ec84397a7d7fbe370db8026a09ac3c7b434d2075530",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-default",
+      "url": "https://docs.python.org/3.12/reference/compound_stmts.html#function-definitions",
+      "excerpt_sha256": "350af6775e811efba3330406eb37cbc9282148c8e105c4b2c02075b148ec0ba7",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-kwarg",
+      "url": "https://docs.python.org/3.12/tutorial/controlflow.html#keyword-arguments",
+      "excerpt_sha256": "53ad1ba7aa25c526f19548a7e4ddb4137841947ccb77a9d3f350ff92df07082c",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-star",
+      "url": "https://docs.python.org/3.12/reference/compound_stmts.html#function-definitions",
+      "excerpt_sha256": "affac644613932c52c99a51e09b7e9f59c6305264214d91d6dbf6498150080d7",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-import",
+      "url": "https://docs.python.org/3.12/reference/simple_stmts.html#the-import-statement",
+      "excerpt_sha256": "1f13b124d2fa5ae3d13ccc16e9988e9fbecb3e4f1fe608632561c47a9578f0a7",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-import",
+      "url": "https://docs.python.org/3.12/reference/simple_stmts.html#the-import-statement",
+      "excerpt_sha256": "1123634f258a552a33e2e486e45d613c6b3d228162db52994367e56ae1e24919",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-ceil",
+      "url": "https://docs.python.org/3.12/library/math.html#math.ceil",
+      "excerpt_sha256": "9d52b993189ac3b852465a1f66de99063bbfa200abc2aa54a5cb057bf46f2116",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-seed",
+      "url": "https://docs.python.org/3.12/library/random.html#notes-on-reproducibility",
+      "excerpt_sha256": "45c94ee94c93e7363922dbb24a730b5bb0c5923c4060ab20b74bc86c477adb5d",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-seed",
+      "url": "https://docs.python.org/3.12/library/random.html#module-random",
+      "excerpt_sha256": "9328377a5d2114d2cbd6d9539591c9abbae12fe15d5f8f45b6bd098aa7001e09",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-ipv4",
+      "url": "https://docs.python.org/3.12/library/ipaddress.html#ipaddress.IPv4Address",
+      "excerpt_sha256": "49022a913c68eaa9735525f4c03fd225d7a8f15ad44bf33c6406208fe5021ed0",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-ipv4",
+      "url": "https://docs.python.org/3.12/library/ipaddress.html#ipaddress.IPv4Address",
+      "excerpt_sha256": "78bd019eff022f2a272429d0b48a826a4a06ddcfa7bd67b9909d29e93a0f59ab",
+      "outcome": "in-section"
+    }
+  ]
+}

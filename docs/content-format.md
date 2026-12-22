@@ -299,7 +299,8 @@ an example.
 
 A case is a dictionary: `stdin` (lines for `input()`), `values` (new values
 for the starting variables of the program), `call` (an expression, such as
-`"average(3, 4)"`, whose value is compared too).
+`"average(3, 4)"`; then only its value is compared, not what the program
+prints).
 
 `stacklab situations check` runs every situation with several seeds.
 

@@ -27,7 +27,8 @@ designed, with its milestone in the [roadmap](roadmap.md).
 | Verification pipeline (QA runs, claims, evidence, review sheets) | `engine/stacklab/qa/`, `engine/stacklab/review.py` | built |
 | Exporters | `engine/stacklab/export/` | Word built; PDF and slides planned (v0.4) |
 | Code runner, tracer, exercise checks | `engine/stacklab/lab/` | built |
-| Comprehension measurement | `engine/stacklab/assess.py` | built (v0.3); spaced repetition planned (v0.5) |
+| Comprehension measurement | `engine/stacklab/assess.py` | built (v0.3) |
+| Spaced review | `engine/stacklab/recall.py` | built (v0.4) |
 | New situations, next steps | `engine/stacklab/situations.py`, `advice.py`, `server/coach.py` | built (v0.4) |
 | Web UI (React, TypeScript, Vite, CodeMirror) | `web/` | built |
 | Stable channel and practice copies (`stacklab learn`, `stable`, `lab`) | `engine/stacklab/copies.py` | built (v0.3) |

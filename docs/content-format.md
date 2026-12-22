@@ -258,8 +258,15 @@ Every **exercise** carries `ladder=guided`, `ladder=independent` or
 A **project** in a registry thread names it: `:::project id=pj1
 thread=monitor builds_on="P3"`. The program at the end of the chapter is
 in `projects/monitor.py`. The reader starts the project editor from the
-learner's own version in the previous chapter, or from that chapter's
+learner's own latest version, or from the previous chapter's
 `projects/monitor.py`.
+
+The project text states what the program must do, not how to split it up
+(ADR 0018); a possible design goes into its `:::hint` and `:::solution`
+blocks. `check=<file>` is required. Its check file can call
+`run_program("web01\n500\n")`, which runs the learner's whole program with
+that keyboard input and returns what it prints. QA expects the check to pass
+on `projects/<thread>.py` and to fail on the previous chapter's version.
 
 ### Placeholders
 

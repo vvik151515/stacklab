@@ -94,6 +94,8 @@ def test_complete_fixture_meets_the_standard(tmp_path: Path) -> None:
         (("kind=debug ladder=independent", "kind=debug ladder=transfer"), "[ladder]: no independent exercise"),
         (("**Terv** Osztás", "Osztás"), "[ladder]: worked mo1: missing the part **Terv**"),
         ((" thread=monitor", ""), "[projects]: the chapter is part of the monitor program"),
+        ((" check=pj1", ""), "[projects]: project pj1: check=<file> is required"),
+        ((":::solution for=pj1", ":::solution for=pj9"), "[projects]: project pj1: needs :::hint and :::solution"),
         (
             (":::project id=pj1 thread=monitor", ":::project id=pj1 thread=monitor"),
             "",

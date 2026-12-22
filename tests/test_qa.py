@@ -181,3 +181,12 @@ def test_word_output_is_checked(pack: Path) -> None:
     dim = _verify(pack).dimensions["output_word"]
     assert dim["state"] == "failed"
     assert any("no PNG copy" in r for r in dim["reasons"])
+
+
+def test_a_project_check_must_reject_the_previous_chapters_program(tmp_path: Path) -> None:
+    for cid in ("P1", "P2"):
+        shutil.copytree(FIXTURE / "P1", tmp_path / cid)
+    text = (FIXTURE / "P1" / "chapter.md").read_text(encoding="utf-8")
+    nodes = parse_chapter(text.replace(":::project id=pj1", ':::project id=pj1 builds_on="P1"')).body.walk()
+    problems = runner.check_exercises(nodes, tmp_path / "P2", 10)
+    assert any("P1/projects/monitor.py passes every check" in p for p in problems), problems

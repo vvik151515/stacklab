@@ -1,0 +1,131 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    {
+      "claim": "c-append",
+      "url": "https://docs.python.org/3.12/tutorial/datastructures.html#more-on-lists",
+      "excerpt_sha256": "cd6a9be4262e43769e4db8fd6c231092a49d50132344ce9fd44e1f44547c3034",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-remove",
+      "url": "https://docs.python.org/3.12/tutorial/datastructures.html#more-on-lists",
+      "excerpt_sha256": "47c6179b61303dfe4350d8a8c6df267527c57c96a7747e06b21f59e7785f350b",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-binding",
+      "url": "https://docs.python.org/3.12/library/copy.html#module-copy",
+      "excerpt_sha256": "474c3b51dd323a3cfc5dda1e2d78d5deb284685e8502eaac31b43e6723602cd1",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-binding",
+      "url": "https://docs.python.org/3.12/library/copy.html#module-copy",
+      "excerpt_sha256": "2685da2f30647ba814e766b97e260257cfce38d8fde6d9f8c0a9a34f3e5c6ad8",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-iterate",
+      "url": "https://docs.python.org/3.12/tutorial/controlflow.html#for-statements",
+      "excerpt_sha256": "5b1e921ec09b197e7c1cd21b672c1fac12dcfb62168670cce03895fba0a95bfb",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-mutable-default",
+      "url": "https://docs.python.org/3.12/tutorial/controlflow.html#default-argument-values",
+      "excerpt_sha256": "3ab1c5636f1e715aad242ff34408bffb911b1405f6dcc38dc7d891c5ee891e96",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-tuple",
+      "url": "https://docs.python.org/3.12/reference/expressions.html#parenthesized-forms",
+      "excerpt_sha256": "e7ea19fbac732f5f9298a37bde10decc4932d3ced1b368a66e6e3a3290ec3c29",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-star-list",
+      "url": "https://docs.python.org/3.12/reference/simple_stmts.html#assignment-statements",
+      "excerpt_sha256": "3ad86e2d0b0c8a3f59ff7448028457b338202721b220ac79165242f47109bef0",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-zip",
+      "url": "https://docs.python.org/3.12/library/functions.html#zip",
+      "excerpt_sha256": "660653849de0062cc6ef5eeb8465c998d6c5c9497bcbc17fcd7f9eefac6ca353",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-zip",
+      "url": "https://docs.python.org/3.12/library/functions.html#zip",
+      "excerpt_sha256": "56cc239f02157528e8083a06f3ec0aa3b2776355136089ef999247be8b7ee091",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-listcomp",
+      "url": "https://docs.python.org/3.12/tutorial/datastructures.html#list-comprehensions",
+      "excerpt_sha256": "c5f100ce68eb1942d64f2e5f5daf9027a41e25f80253a9b2d13b127b7089533b",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-median",
+      "url": "https://docs.python.org/3.12/library/statistics.html#statistics.median",
+      "excerpt_sha256": "ee2f4b4cdcf3b7fe312037106498961a2880537bcc4bd30e884725b7eb153e00",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-median",
+      "url": "https://docs.python.org/3.12/library/statistics.html#statistics.median",
+      "excerpt_sha256": "bc2b474014ccd336f34eb5c34c47b9e2e130360f1a1bab74fe2c8e733df6b058",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-all-empty",
+      "url": "https://docs.python.org/3.12/library/functions.html#all",
+      "excerpt_sha256": "12724783954f69e0889e2df3dcd4e8505c38723eaa264de9ad3ed3e330f1319c",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-sort",
+      "url": "https://docs.python.org/3.12/howto/sorting.html#sorting-basics",
+      "excerpt_sha256": "11dd1c5ac0ba134117988d0a4494008a5fc9e320ed644bda2e56de2d1607187a",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-sort",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#list.sort",
+      "excerpt_sha256": "c126862711165af0abe4cf9afcf0d11848fadb89dbea543555a5c6c2e0ecdbe5",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-stable",
+      "url": "https://docs.python.org/3.12/howto/sorting.html#sort-stability-and-complex-sorts",
+      "excerpt_sha256": "afbfb61dd4ae722c6eb0923a334531ffc566676e29b48b65dd6b8272231a99c7",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-split",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#str.split",
+      "excerpt_sha256": "9c1f2aa35fdff0c02fbca8be659a3db6ed010dc8032e520115e8669c3a8a817b",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-split",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#str.split",
+      "excerpt_sha256": "e248e078c66010336fe39aaddeb7591f49b5f29e7ec8e930350523f0d26d9549",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-percentile",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "excerpt_sha256": "b165bfe7f8c34e064b734241d62323b3390e5b08e358109b6001dbb18a0ed6e2",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-percentile",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "excerpt_sha256": "b4011b46d279359794122c5607b304b146a4aae9e1cee337f1de3336f496e375",
+      "outcome": "in-section"
+    }
+  ]
+}

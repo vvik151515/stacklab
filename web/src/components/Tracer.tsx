@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CodeLines } from "../highlight";
 import { IconBack, IconFirst, IconLast, IconStep } from "../icons";
-import type { TraceResult } from "../types";
+import type { TraceResult, TraceValue } from "../types";
 import { ErrorExplanation } from "./Output";
 
 const EVENT_TEXT: Record<string, string> = {
@@ -9,6 +9,18 @@ const EVENT_TEXT: Record<string, string> = {
   return: "A függvény visszatér.",
   exception: "Kivétel keletkezett.",
 };
+
+const KIND: Record<string, string> = { list: "lista", dict: "szótár", set: "halmaz" };
+const FRAME: Record<string, string> = { "<modul>": "főprogram", "<lambda>": "lambda", "<genexpr>": "generátorkifejezés" };
+
+function Value({ v }: { v: TraceValue }) {
+  return (
+    <td>
+      {v.repr}
+      {v.same && <div className="same">ugyanaz a {KIND[v.type] ?? "objektum"}: {v.same.join(", ")}</div>}
+    </td>
+  );
+}
 
 /** Plays back a recorded run. Stepping back is replaying the recording, nothing is re-run. */
 export function Tracer({ code, trace }: { code: string; trace: TraceResult }) {
@@ -57,8 +69,8 @@ export function Tracer({ code, trace }: { code: string; trace: TraceResult }) {
             {step.exception && <> <code>{step.exception}</code></>}
           </div>
           <h4>Hívási verem</h4>
-          <div className="stack">{step.stack.map((f, k) => <span key={k}>{f}</span>)}</div>
-          <h4>{step.function === "<modul>" ? "Változók" : `A(z) ${step.function} helyi változói`}</h4>
+          <div className="stack">{step.stack.map((f, k) => <span key={k}>{FRAME[f] ?? f}</span>)}</div>
+          <h4>{step.function === "<modul>" ? "Változók" : `Helyi változók: ${FRAME[step.function] ?? step.function}`}</h4>
           {vars.length === 0 ? (
             <p className="small muted">Még nincs változó.</p>
           ) : (
@@ -68,7 +80,7 @@ export function Tracer({ code, trace }: { code: string; trace: TraceResult }) {
                   <tr key={`${i}-${k}`} className={changed.has(k) ? "changed" : ""}>
                     <td>{k}</td>
                     <td className="type">{v.type}</td>
-                    <td>{v.repr}</td>
+                    <Value v={v} />
                   </tr>
                 ))}
               </tbody>
@@ -80,7 +92,7 @@ export function Tracer({ code, trace }: { code: string; trace: TraceResult }) {
               <table className="vars">
                 <tbody>
                   {globals.map(([k, v]) => (
-                    <tr key={k}><td>{k}</td><td className="type">{v.type}</td><td>{v.repr}</td></tr>
+                    <tr key={k}><td>{k}</td><td className="type">{v.type}</td><Value v={v} /></tr>
                   ))}
                 </tbody>
               </table>

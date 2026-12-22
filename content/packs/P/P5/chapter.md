@@ -1148,15 +1148,38 @@ A MAIL01 sora a kérdezett határeset: 100 GB hely napi 20 GB mellett pontosan 5
 - L23: Pontosan 5 nap.
 :::
 
-:::project id=pj-monitor builds_on="P4" thread=monitor
-**A szervermonitor, 5. változat.** Indulj a [4. fejezetben](chapter:P4) írt programodból (a StackLab a projektszerkesztőben azzal nyitja meg). A program kívülről alig változik, belül viszont átrendezed:
+## A saját programod
 
-- `egesz_bekeres(kerdes, minimum=0, maximum=None)`: a négy bekérő ciklus helyett egyetlen függvény. A méretnél a minimum 1, a foglalt helynél a maximum a méret, így nem lehet több a foglalt, mint az egész.
-- `szazalek(resz, egesz)` és `allapot(lemez, memoria, figyelmeztetes=80, kritikus=90)`: a számítás és a döntés, kiírás nélkül.
-- `allapotsor(...)`: egy szerver sorát adja vissza.
-- A főprogram csak hívja ezeket, és vezeti az összesítést.
+:::project id=pj-monitor builds_on="P4" thread=monitor check=pj_monitor
+**A szervermonitor, 5. változat.** A [4. fejezet](chapter:P4) programja működik, de nehéz módosítani: a bekérő rész négyszer szerepel benne. Most átrendezed. Az ilyen átalakítást, amely a működést megtartja, és csak a felépítést javítja, refaktorálásnak hívják.
 
-Haladj kis lépésekben: egyszerre egy függvényt emelj ki, és utána futtasd le a programot ugyanazzal a bemenettel, mint előtte. Ha a kimenet ugyanaz, jöhet a következő. Az ilyen átalakítást, amely a működést nem változtatja meg, refaktorálásnak hívják. A szerverek adatait a program még mindig elfelejti a kör végén; a [6. fejezetben](chapter:P6) listába gyűjti őket. A fejezet végi minta a `projects/monitor.py` fájlban van.
+**Mit tudjon a program?** Mindent, amit eddig, ugyanazokkal a kérdésekkel, és még két dolgot:
+
+- a lemez és a memória mérete legalább 1 legyen, a 0-t ne fogadja el, hanem kérdezzen újra;
+- a foglalt hely és a foglalt memória ne lehessen több a teljesnél; ha több, kérdezzen újra.
+
+**Milyen legyen belül?**
+
+- Egy lépés kódja egyszer szerepeljen: az `input` legfeljebb kétszer fordulhat elő a programban.
+- Legyen legalább három függvényed, amelyik visszaad valamit, és egyik se használjon `global`-t.
+
+**Amit te döntesz el:** milyen függvényekre bontod a programot, mi a nevük, mit kapnak és mit adnak vissza. Ez most a feladat lényege. A tervhez menj végig a régi programodon, és minden részhez írd oda, mi a dolga egy mondatban. Amelyik mondatban „és” van, azt valószínűleg két részre érdemes bontani. Ami két hasonló részben eltér, abból lesz a paraméter.
+
+Haladj kis lépésekben: egyszerre egy függvényt emelj ki, és utána futtasd le a programot ugyanazzal a bemenettel, mint előtte.
+:::
+
+:::hint for=pj-monitor level=1
+Négy különböző fajta munka van a programban: kérdezni, számolni, dönteni, sort összeállítani. Kezdd a kérdezéssel, mert az ismétlődik a legtöbbször. Mi közös a négy bekérésben, és mi tér el? A fejezet mintafeladatában egy nagyon hasonló függvény készül.
+:::
+
+:::hint for=pj-monitor level=2
+Egy lehetséges felosztás: `egesz_bekeres(kerdes, minimum=0, maximum=None)` egy érvényes számot ad vissza; `szazalek(resz, egesz)` számol; `allapot(lemez, memoria)` a három szó egyikét adja vissza; `allapotsor(nev, lemez, memoria)` egy kész sort. A főprogram ezeket hívja, és vezeti a számlálókat. A foglalt helynél a maximum a már bekért méret.
+:::
+
+:::solution for=pj-monitor
+A felosztás alapja: egy függvény egyetlen kérdésre válaszol, és visszaadja a választ. A kérdezés, a számítás és a döntés külön is kipróbálható, a főprogram pedig úgy olvasható, mint egy tartalomjegyzék.
+
+Más felosztás is lehet jó. Ezekkel a kérdésekkel ellenőrizd a sajátodat: ki tudsz-e próbálni minden függvényt bemenet nélkül, egyetlen hívással (a kérdező kivételével)? Ha a küszöb megváltozik, hány helyen kell javítani? A nevéből kiderül-e, mit ad vissza? Ha egy függvény nevében „és” volna, túl sokat csinál.
 :::
 
 :::summary

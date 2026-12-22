@@ -894,15 +894,33 @@ Szabad:     125.73 GiB
 - L9: A szabad hely két tizedesre, mértékegységgel.
 :::
 
-:::project id=pj-monitor builds_on="P1" thread=monitor
-**A szervermonitor, 2. változat.** Indulj az [1. fejezetben](chapter:P1) írt programodból (a StackLab a projektszerkesztőben azzal nyitja meg). Bővítsd így:
+## A saját programod
 
-- a szerver adatait a program az `input` függvénnyel kérdezze meg: a szerver nevét, a lemez méretét és a foglalt helyet GB-ban, a memória méretét és a foglalt memóriát MiB-ban, és az üzemidőt másodpercben;
-- a bemenetet tisztítsd meg: a név kerüljön nagybetűvel a fejlécbe, a számok előtt és után álló szóközök ne okozzanak hibát;
-- a jelentés f-stringgel, igazítva készüljön: a címkék azonos szélességben, a százalékok egy tizedesre, a szabad hely két tizedesre;
-- az üzemidő `14 nap 06:56` alakban jelenjen meg (az órát és a percet két számjegyre kiegészítve: a `:02d` formátumleíró a számot két jegyre egészíti ki nullával).
+:::project id=pj-monitor builds_on="P1" thread=monitor check=pj_monitor
+**A szervermonitor, 2. változat.** Az [1. fejezet](chapter:P1) programja csak egy szervert ismer, mert az adatai a kódban állnak. Most a felhasználó adja meg őket. A szerkesztő a saját programoddal nyílik meg.
 
-A fejezet végi minta a `projects/monitor.py` fájlban van. A [3. fejezetben](chapter:P3) a program riasztani is fog, ha egy érték átlép egy küszöböt.
+**Mit tudjon a program?**
+
+- Kérdezze meg sorban: a szerver neve, a lemez mérete és a foglalt hely GB-ban, a memória és a foglalt memória MiB-ban, az üzemidő másodpercben.
+- A név nagybetűvel jelenjen meg. A beírt értékek előtti és utáni szóközök ne okozzanak gondot.
+- A százalékok egy, a szabad hely (GiB) két tizedesre jelenjen meg, az értékek egymás alá igazítva.
+- Az üzemidő alakja `14 nap 06:56` legyen: az óra és a perc mindig két számjegy.
+
+**Amit te döntesz el:** mi marad meg az eddigi programból, és mi változik. A tervbe írd le, melyik sorokhoz kell hozzányúlni, és keress olyan próbaadatot, amelynél az óra vagy a perc egyjegyű.
+:::
+
+:::hint for=pj-monitor level=1
+A számítások szinte változatlanok: csak az változik, honnan jön az adat, és hogyan jelenik meg. Kezdd egyetlen adattal: kérdezd meg a lemez méretét, a többit hagyd rögzítve, és futtasd le. Figyeld meg, milyen típust ad az `input`.
+:::
+
+:::hint for=pj-monitor level=2
+Egy szám bekérése: `lemez_meret = int(input("Lemez mérete (GB): ").strip())`. A név: `input(...).strip().upper()`. A GB és a GiB között `* 1000 ** 3 / 1024 ** 3` a váltás. A kiírásnál a `:<22` a címkét igazítja, a `:>8.1f` a számot, a `:02d` pedig két számjegyre egészít ki.
+:::
+
+:::solution for=pj-monitor
+A szerkezet ugyanaz a három rész maradt: adatok, számítások, kiírás. Csak az első és a harmadik változott, ezért volt jó az első változatban szétválasztani őket. A számmá alakítás rögtön a bekérésnél történik, így a program többi része már számokkal dolgozik.
+
+Tipikus eltérések: kimarad a GB és a GiB közötti váltás, ekkor a szabad hely 135.00 lesz 125.73 helyett; vagy az óra `6` marad `06` helyett, mert hiányzik a `:02d`.
 :::
 
 :::summary

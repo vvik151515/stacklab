@@ -927,15 +927,34 @@ A lemez a(z) 16. napon telik meg.
 - L20: az üzenet.
 :::
 
-:::project id=pj-monitor builds_on="P3" thread=monitor
-**A szervermonitor, 4. változat.** Indulj a [3. fejezetben](chapter:P3) írt programodból (a StackLab a projektszerkesztőben azzal nyitja meg). Bővítsd így:
+## A saját programod
 
-- a program egymás után több szervert ellenőrizzen: a szervernév bekérésével kezdődik minden kör, és üres névnél véget ér;
-- minden számot addig kérjen, amíg érvényes egész számot nem kap (nem szám esetén egy rövid üzenet és újra a kérdés);
-- minden szerverről írjon egy rövid állapotsort (név, lemez- és memóriafoglaltság, állapot);
-- a végén írjon összesítést: hány szervert ellenőrzött, ebből hány OK, FIGYELEM és KRITIKUS, és melyik szerver lemeze volt a legtelibb.
+:::project id=pj-monitor builds_on="P3" thread=monitor check=pj_monitor
+**A szervermonitor, 4. változat.** Eddig minden szerverhez újra kellett indítani a programot, és egy elgépelt szám leállította. Mindkettőn a ciklusok segítenek.
 
-Figyeld meg, hogy a számok bekérése négyszer ugyanaz a néhány sor, csak más kérdéssel. Ez a következő fejezet témája: az [5. fejezetben](chapter:P5) ebből egy függvény lesz, amelyet egyszer írsz meg, és négyszer hívsz meg. A fejezet végi minta a `projects/monitor.py` fájlban van.
+**Mit tudjon a program?**
+
+- Egymás után több szervert ellenőrizzen. Minden kör a szerver nevével kezdődik; üres névnél a bekérés véget ér.
+- Szerverenként négy számot kérjen, ebben a sorrendben: lemezméret és foglalt hely (GB), memória és foglalt memória (MiB). Az üzemidő kimarad. Ha a válasz nem nemnegatív egész szám, kérdezze meg újra ugyanazt.
+- Minden szerverről egy sort írjon: név, lemez- és memóriafoglaltság, állapot.
+- A végén összesítsen `OK: 2, FIGYELEM: 1, KRITIKUS: 0` alakban, és írja ki, melyik szerveré a `legtelibb` lemez.
+- Ha egyetlen szervert sem adtak meg, akkor se álljon le hibával.
+
+**Amit te döntesz el:** hány ciklus kell, melyik van a másikban, és mit kell a ciklus előtt létrehozni. A tervben rajzold vagy írd le, mi ismétlődik szerverenként, mi ismétlődik kérdésenként, és mi fut le csak egyszer.
+:::
+
+:::hint for=pj-monitor level=1
+Ne egyszerre írd meg. Első lépés: a külső ciklus, amely csak nevet kér, és üres névre megáll. Második: egyetlen szám bekérése addig, amíg jó nem lesz. Ha ez működik, jöhet belőle a többi, majd a számlálók. Az összesítés a külső ciklus után áll, behúzás nélkül.
+:::
+
+:::hint for=pj-monitor level=2
+Külső ciklus: `while True:`, benne a név és `if not szerver: break`. Egy szám: belső `while True:`, `szoveg = input(...).strip()`, `if szoveg.isdigit():` átalakítás és `break`, különben üzenet. A számlálók (`ok_db = 0`, …) és a legtelibb lemez változói a külső ciklus előtt kapnak kezdőértéket, a kör végén nőnek.
+:::
+
+:::solution for=pj-monitor
+Két egymásba ágyazott ismétlés van: a külső a szervereké, a belső egy-egy kérdésé. Ami minden szerverre külön igaz (százalék, állapot), az a külső cikluson belül számolódik; ami az összesre vonatkozik (számlálók, legtelibb), az előtte jön létre, és utána jelenik meg.
+
+A számok bekérése négyszer ugyanaz a néhány sor, csak más kérdéssel. Ha ez zavart írás közben, jó helyen jár a gondolkodásod: az [5. fejezetben](chapter:P5) pontosan ezt az ismétlést szünteted meg.
 :::
 
 :::summary

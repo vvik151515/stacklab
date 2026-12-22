@@ -126,8 +126,9 @@ def run_examples(
 
 
 def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> list[str]:
-    """Every exercise with ``check=`` must accept its reference solution
-    (the ``solves=<id>`` block) and reject each ``checks/<check>_wrong_*.py``."""
+    """Every exercise and project with ``check=`` must accept its reference solution
+    (the ``solves=<id>`` block, or the thread's ``projects/<id>.py``) and reject each
+    ``checks/<check>_wrong_*.py``. A project must also reject the previous chapter's program."""
     from stacklab.lab.checks import run_checks
 
     solutions = {
@@ -137,7 +138,11 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
     }
     problems: list[str] = []
     for n in nodes:
-        if n.type != "directive" or n.attrs["name"] != "exercise" or not n.attrs["params"].get("check"):
+        if (
+            n.type != "directive"
+            or n.attrs["name"] not in ("exercise", "project")
+            or not n.attrs["params"].get("check")
+        ):
             continue
         eid, name = n.attrs["params"].get("id"), n.attrs["params"]["check"]
         check_file = chapter_dir / "checks" / f"{name}.py"
@@ -150,6 +155,13 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
         except ValueError as exc:
             problems.append(f"exercise {eid}: {exc}")
             continue
+        previous = None
+        if thread := n.attrs["params"].get("thread"):
+            program = chapter_dir / "projects" / f"{thread}.py"
+            if program.is_file():
+                solutions[eid] = program.read_text(encoding="utf-8")
+            before = n.attrs["params"].get("builds_on", "").split()
+            previous = chapter_dir.parent / before[0] / "projects" / f"{thread}.py" if before else None
         if eid not in solutions:
             problems.append(f"exercise {eid}: no reference solution (python solves={eid})")
         else:
@@ -160,9 +172,12 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
         wrong = sorted((chapter_dir / "checks").glob(f"{name}_wrong_*.py"))
         if not wrong:
             problems.append(f"exercise {eid}: no known-wrong solution (checks/{name}_wrong_*.py)")
+        if previous and previous.is_file():
+            wrong.append(previous)
         for w in wrong:
             if run_checks(source, w.read_text(encoding="utf-8"), timeout, data)["passed"]:
-                problems.append(f"exercise {eid}: the known-wrong solution {w.name} passes every check")
+                name = w.relative_to(chapter_dir.parent).as_posix()
+                problems.append(f"exercise {eid}: the known-wrong solution {name} passes every check")
     return problems
 
 

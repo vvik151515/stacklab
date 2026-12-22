@@ -226,3 +226,51 @@ terms:
     hu: standard könyvtár
     en: standard library
     definition: "A Pythonnal együtt települő modulok gyűjteménye, például math, random, json, sqlite3."
+  lista:
+    hu: lista
+    en: list
+    definition: "Sorrendben tárolt, 0-tól indexelt értékek módosítható sorozata, például [73, 91, 40]."
+  elem:
+    hu: elem
+    en: element
+    definition: "A lista, a tuple vagy más gyűjtemény egy értéke."
+  tuple:
+    hu: tuple
+    en: tuple
+    definition: "Létrehozás után nem módosítható értéksorozat, amely többnyire néhány összetartozó adatot fog össze, például (\"db01\", 91)."
+  kicsomagolás:
+    hu: kicsomagolás
+    en: unpacking
+    definition: "Egy sorozat értékeinek szétosztása több név között egyetlen értékadásban: nev, meret = adat."
+  referencia:
+    hu: referencia
+    en: reference
+    definition: "A név és az objektum kapcsolata: a változó az objektumra mutat, nem tartalmazza. Egy objektumra több név is mutathat."
+  másolat:
+    hu: másolat
+    en: copy
+    definition: "Új objektum azonos tartalommal. Az egyszintű másolatban a belső listák közösek maradnak."
+  rendezési kulcs:
+    hu: rendezési kulcs
+    en: sort key
+    definition: "Az elemből számolt érték, amely szerint a rendezés összehasonlít. A key argumentum adja meg a számoló függvényt."
+  stabil rendezés:
+    hu: stabil rendezés
+    en: stable sort
+    definition: "Olyan rendezés, amely az egyforma kulcsú elemek eredeti sorrendjét megtartja."
+  listaértelmezés:
+    hu: listaértelmezés
+    en: list comprehension
+    definition: "Új lista tömör előállítása egy másik sorozatból: [kifejezés for elem in lista if feltétel]."
+  generátorkifejezés:
+    hu: generátorkifejezés
+    en: generator expression
+    definition: "A listaértelmezéshez hasonló kifejezés, amely nem épít listát, hanem egyesével adja az értékeket."
+  medián:
+    hu: medián
+    en: median
+    definition: "A sorba rendezett értékek közül a középső; páros számú értéknél a két középső átlaga."
+  percentilis:
+    hu: percentilis
+    en: percentile
+    definition: "Az az érték, amelynél az adatok megadott százaléka nem nagyobb. A p95 a mérések 95%-ának felső határa."

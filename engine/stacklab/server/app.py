@@ -278,9 +278,18 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         data["progress"] = me(request).progress(cid)
         thread = data["path"]["thread"]
         if thread and thread["previous"]:
-            # the learner continues their own program from the previous chapter, if they wrote one
-            own = me(request).progress(thread["previous"])["code"].get(thread["item"])
-            thread["own_start"] = own
+            # the learner continues their own program: the latest one they wrote before this chapter
+            earlier = [c for c in thread["chapters"] if c["number"] is not None]
+            earlier = earlier[: [c["id"] for c in earlier].index(cid)] if cid in {c["id"] for c in earlier} else []
+            store = me(request)
+            skipped: list[int] = []
+            thread["own_start"] = None
+            for c in reversed(earlier):
+                own = store.progress(c["id"])["code"].get(thread["item"])
+                if own:
+                    thread.update(own_start=own, own_number=c["number"], skipped=sorted(skipped))
+                    break
+                skipped.append(c["number"])
         return data
 
     @app.get("/api/assets/{cid}/{rel:path}")

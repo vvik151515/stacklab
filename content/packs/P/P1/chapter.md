@@ -904,16 +904,32 @@ Elég még: 52 teljes napig, utána kb. 5.3 óráig
 - L12: A napok és a töredék nap órában, mértékegységgel.
 :::
 
-:::project id=pj-monitor thread=monitor
-**A szervermonitor, 1. változat.** Ez a program végigkíséri a tanulást: minden fejezet egy új képességgel bővíti. Most egy szerver rögzített adataiból számol. Írd meg úgy, hogy:
+## A saját programod
 
-- a szerver adatai (a lemez mérete és a foglalt hely bájtban, a memória mérete és a foglalt memória MiB-ban, az üzemidő másodpercben) a program elején, beszédes nevű változókban álljanak;
-- kiírja a lemez foglaltságát százalékban és a szabad helyet GiB-ban, egy tizedesre kerekítve;
-- kiírja a memória foglaltságát százalékban;
-- kiírja az üzemidőt napokban, órákban és percekben;
-- a jelentés fejlécét egy `"=" * 40` vonal válassza el.
+:::project id=pj-monitor thread=monitor check=pj_monitor
+**A szervermonitor, 1. változat.** Ez a program végigkíséri a tanulást: minden fejezetben te bővíted egy új képességgel, a saját kódodból kiindulva. Most egyetlen szerver rögzített adataiból számol:
 
-A fejezet végén a minta a `projects/monitor.py` fájlban van. A [2. fejezetben](chapter:P2) a program a szerver adatait a felhasználótól kérdezi meg, és a kimenetét formázza; a [3. fejezetben](chapter:P3) riaszt, ha egy érték átlép egy küszöböt.
+- a lemez mérete 500 000 000 000 bájt, ebből foglalt 365 000 000 000 bájt;
+- a memória 16 384 MiB, ebből foglalt 11 469 MiB;
+- az üzemidő 1 234 567 másodperc.
+
+**Mit tudjon a program?** Írja ki a szerver nevét, a lemez foglaltságát százalékban és a szabad helyet GiB-ban, a memória foglaltságát százalékban, az üzemidőt pedig napokban, órákban és percekben. A tört értékek egy tizedesre legyenek kerekítve. Ha holnap más számok kerülnek a program elejére, a jelentés többi része magától legyen jó.
+
+**Amit te döntesz el:** hogyan nevezed el a változókat, milyen sorrendben számolsz, és hogyan néz ki a jelentés. A kód előtt írd le a tervedet: melyik kiírt számhoz milyen adat és milyen képlet kell? Az ellenőrzés csak azt nézi, mit ír ki a program, a felépítése a te dolgod.
+:::
+
+:::hint for=pj-monitor level=1
+Vegyél egyetlen kiírt sort, például a lemez foglaltságát. Mi kell hozzá? Két adat és egy képlet. Írd meg csak ezt az egyet, futtasd le, és utána jöjjön a következő sor. Az üzemidőnél a maradék és az egészosztás párosa segít: előbb a teljes napok, aztán a maradékból az órák.
+:::
+
+:::hint for=pj-monitor level=2
+Három rész egymás után: (1) az öt adat változókban, csupa egész szám; (2) a számítások, mindegyik saját változóba; (3) a kiírás. A szabad hely GiB-ban: `(meret - foglalt) / 1024 ** 3`. Az üzemidő: `nap = mp // 86400`, a maradék `mp % 86400`, ebből az óra `// 3600`, a perc `% 3600 // 60`. Kerekítés: `round(ertek, 1)`.
+:::
+
+:::solution for=pj-monitor
+A felépítés: adatok, számítások, kiírás. Az adatok egy helyen, a program elején állnak, ezért más szerverhez csak azokat kell átírni. A számítások külön változókba kerülnek, így a kiírás sorai rövidek, és minden részeredményt meg lehet nézni.
+
+A két leggyakoribb eltérés: a szabad hely 135.0, ha 1000-rel osztasz 1024 helyett (az GB, nem GiB), és az óra túl nagy, ha a teljes másodpercszámból számolod a napok levonása nélkül.
 :::
 
 :::summary

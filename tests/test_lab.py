@@ -99,6 +99,17 @@ def test_checks_run_in_the_order_of_the_file() -> None:
     assert [c["title"] for c in r["checks"]] == ["1. lépés", "2. lépés"]
 
 
+def test_a_check_can_run_the_whole_program_with_other_input() -> None:
+    source = (
+        'def check_other(solution, stdout):\n    """más bemenet"""\n    assert run_program("4\\n").strip() == "8"\n'
+    )
+    program = "print(int(input()) * 2)\n"
+    ok = checks.run_checks('STDIN = "1\\n"\n' + source, program)
+    assert ok["passed"], ok
+    greedy = checks.run_checks('STDIN = "1\\n2\\n"\n' + source, "input()\n" + program)
+    assert "több bemenetet kért" in greedy["checks"][0]["message"]
+
+
 def test_checks_time_out() -> None:
     slow = checks.run_checks(CHECK, "while True:\n    pass\n", timeout=1)
     assert slow["passed"] is False
@@ -127,6 +138,20 @@ def test_check_file_gives_the_program_its_input() -> None:
     )
     ok = checks.run_checks(check, "meret = int(input())\nfoglalt = int(input())\nszabad = meret - foglalt\n")
     assert ok["passed"] is True, ok
+
+
+def test_trace_shows_which_names_share_one_list() -> None:
+    t = trace.trace(
+        "a = [1]\nb = a\nc = a[:]\n\ndef add(items):\n    items.append(2)\n\nadd(b)\nn = 1\nm = n\nprint(a, c)\n"
+    )
+    last = t["steps"][-1]["locals"]
+    assert last["a"]["same"] == ["b"]
+    assert last["b"]["same"] == ["a"]
+    assert "same" not in last["c"], "an equal copy is another list"
+    assert "same" not in last["m"], "sharing a number has no visible effect"
+    inside = next(s for s in t["steps"] if s["function"] == "add" and s["event"] == "line")
+    assert inside["locals"]["items"]["same"] == ["a", "b"]
+    assert inside["globals"]["a"]["same"] == ["b", "items"]
 
 
 def test_trace_reads_stdin() -> None:

@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ## [Unreleased]
 
 ### Added
+- Chapter P6, "Lists and tuples": lists and shared references, tuples and unpacking, `enumerate`, `zip`, comprehensions, aggregation, sorting by key, `split` and `join`. Seventeen examples (among them `df` output and percentiles), three exercises, three new situations, and version 6 of the server monitor, which remembers the servers and ranks them.
+- Projects start with a plan (ADR 0018): three questions before the editor opens and one after the program works. The project texts of P1–P6 state requirements; a possible design is in the hints and the solution.
+- Every version of the server monitor has a check that runs the learner's whole program with several inputs, whatever its structure.
+- The stepper shows when two names refer to the same list, dictionary or set.
 - Chapter P5, "Functions": `def` and `return`, `None`, local and global variables, default and keyword arguments, `*args`, modules with `math` and `random`. Fourteen examples, three exercises (the IPv4 check is compared with the standard library's `ipaddress`), three new situations, and version 5 of the server monitor, split into functions.
 - Chapters refer to each other with a link (`[13. fejezet](chapter:P9)`) that opens the chapter in the reader; `stacklab content check` compares the number with the learning path.
 
@@ -13,6 +17,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - Exercise checks run in the order of the check file, which follows the steps of the task; they used to be sorted by name.
 
 ### Fixed
+- After a skipped chapter the project editor opened with the reference program, and the learner's own program seemed lost. It now opens with their latest own version, names the skipped chapters and offers the reference as an alternative.
 - A new situation that asks for a function judges the returned value only. Before, a right function failed when the program printed something else, and the page showed two equal values.
 - Chapters 2–4 named four later chapters by a wrong number (exceptions as chapter 9 instead of 13, files as 8 instead of 12, command-line programs as 13 instead of 20).
 

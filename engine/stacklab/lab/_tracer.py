@@ -15,7 +15,7 @@ class StepLimit(BaseException):
     pass
 
 
-def show(value: object) -> dict[str, str]:
+def show(value: object) -> dict[str, Any]:
     if isinstance(value, types.FunctionType):
         return {"type": "function", "repr": f"<függvény {value.__name__}>"}
     if isinstance(value, type):
@@ -30,7 +30,16 @@ def show(value: object) -> dict[str, str]:
 
 
 def visible(name: str, value: object) -> bool:
-    return not (name.startswith("__") or isinstance(value, types.ModuleType))
+    return not (name.startswith(("__", ".")) or isinstance(value, types.ModuleType))
+
+
+def mark_shared(values: list[tuple[str, object]], shown: list[dict[str, Any]]) -> None:
+    """Two names of one changeable object: a change through one shows through the other as well."""
+    for (name, value), out in zip(values, shown, strict=True):
+        if isinstance(value, (list, dict, set, bytearray)):
+            same = sorted({n for n, v in values if v is value and n != name})
+            if same:
+                out["same"] = same
 
 
 def main() -> None:
@@ -52,17 +61,24 @@ def main() -> None:
         if len(steps) >= MAX_STEPS:
             result["truncated"] = True
             raise StepLimit
-        local_vars = {k: show(v) for k, v in frame.f_locals.items() if visible(k, v)}
+        own = [(k, v) for k, v in frame.f_locals.items() if visible(k, v)]
+        outer = (
+            [(k, v) for k, v in frame.f_globals.items() if visible(k, v)]
+            if frame.f_locals is not frame.f_globals
+            else []
+        )
+        shown = [show(v) for _, v in own + outer]
+        mark_shared(own + outer, shown)
         step: dict[str, Any] = {
             "line": frame.f_lineno,
             "event": event,
             "function": stack_of(frame)[-1],
             "stack": stack_of(frame),
-            "locals": local_vars,
+            "locals": {k: s for (k, _), s in zip(own, shown, strict=False)},
             "stdout_len": len(out.getvalue()),
         }
         if frame.f_code.co_name != "<module>":
-            step["globals"] = {k: show(v) for k, v in frame.f_globals.items() if visible(k, v) and k not in ("print",)}
+            step["globals"] = {k: s for (k, _), s in zip(outer, shown[len(own) :], strict=True)}
         if extra:
             step.update(extra)
         steps.append(step)

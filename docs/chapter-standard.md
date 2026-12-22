@@ -66,6 +66,22 @@ claims:
   later.
 - **`run`** names the runnable example (`example: ex1`). The QA pipeline runs
   that example.
+- **`offline`** (optional, on `external-doc`) names a copy of the source that
+  ships with Python itself: `pydoc:<topic>` for a Language Reference topic
+  (what `help("<topic>")` shows) or `builtin:<name>` for the docstring of a
+  built-in (`help(<name>)`). `tanoda qa run` then checks that the excerpt
+  occurs in that text, whitespace aside. The learner can check the same
+  source without a network connection.
+
+  ```yaml
+  - type: external-doc
+    source: Python Language Reference 3.12, 6.7 Binary arithmetic operations
+    url: https://docs.python.org/3.12/reference/expressions.html#binary-arithmetic-operations
+    excerpt: "Division of integers yields a float, while floor division of integers results in an integer;"
+    excerpt_sha256: <hash of the excerpt>
+    checked: 2026-12-22
+    offline: pydoc:binary
+  ```
 
 ## The learning path and the syllabus (standard 2)
 

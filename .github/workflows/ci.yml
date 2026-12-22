@@ -40,8 +40,8 @@ jobs:
 
       - name: Repository visibility (must be private)
         env:
-          TANODA_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: uv run --frozen python -m tanoda.gh.repo_check --repo-root .
+          STACKLAB_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: uv run --frozen python -m stacklab.gh.repo_check --repo-root .
 
       - name: Lint
         run: |
@@ -55,15 +55,15 @@ jobs:
         run: uv run --frozen pytest
 
       - name: Privacy scan (full history, generic rules)
-        run: uv run --frozen python -m tanoda.privacy.scan --history --no-local-rules --repo-root .
+        run: uv run --frozen python -m stacklab.privacy.scan --history --no-local-rules --repo-root .
 
       - name: Curriculum registry
         run: |
-          uv run --frozen tanoda registry check
-          uv run --frozen tanoda registry report --check
+          uv run --frozen stacklab registry check
+          uv run --frozen stacklab registry report --check
 
       - name: Content format and no-stub
         run: |
-          uv run --frozen tanoda content check
-          uv run --frozen tanoda review sheet --check
-          uv run --frozen tanoda no-stub
+          uv run --frozen stacklab content check
+          uv run --frozen stacklab review sheet --check
+          uv run --frozen stacklab no-stub

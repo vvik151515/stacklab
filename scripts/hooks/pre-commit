@@ -5,7 +5,7 @@ set -e
 ROOT="$(git rev-parse --show-toplevel)"
 . "$ROOT/scripts/hooks/_python.sh"
 
-PYTHONPATH="$ROOT/engine" run_py -s -m tanoda.privacy.scan --staged --repo-root "$ROOT" 2>&1 || {
+PYTHONPATH="$ROOT/engine" run_py -s -m stacklab.privacy.scan --staged --repo-root "$ROOT" 2>&1 || {
   echo "pre-commit: privacy-scan found problems in staged content - commit blocked." >&2
   exit 1
 }

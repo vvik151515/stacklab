@@ -11,14 +11,14 @@ REPO = Path(__file__).resolve().parents[1]
 
 
 def _signatures(commands: list[str]) -> set[str]:
-    """'uv run --frozen python -I -m tanoda.privacy.scan --repo-root .' -> 'tanoda.privacy.scan'."""
+    """'uv run --frozen python -I -m stacklab.privacy.scan --repo-root .' -> 'stacklab.privacy.scan'."""
     sigs = set()
     for cmd in commands:
         m = re.search(r"uv run --frozen (.+)", cmd)
         if not m:
             continue
         words = [w for w in m.group(1).split() if not w.startswith("-") and w != "python"]
-        sigs.add(" ".join(words[:2]) if words[0] in ("ruff", "tanoda") else words[0])
+        sigs.add(" ".join(words[:2]) if words[0] in ("ruff", "stacklab") else words[0])
     return sigs
 
 

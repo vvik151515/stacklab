@@ -46,14 +46,14 @@ company training are new content packs.
 | M11 | Content verification and QA |
 | M12 | UI and UX |
 | M13 | Version control, CI/CD and project documentation |
-| M14 | Tanoda as a second case study: code references, casebook of real problems and decisions, bug replays, a separate practice copy, feature tasks ([ADR 0007](adr/0007-tanoda-as-case-study.md)) |
+| M14 | StackLab as a second case study: code references, casebook of real problems and decisions, bug replays, a separate practice copy, feature tasks ([ADR 0007](adr/0007-tanoda-as-case-study.md)) |
 | M15 | Adaptive learning with classical algorithms: prerequisite gaps, recurring errors, alternative explanations, targeted exercises, spaced reviews, a personal learning path and a competency map ([ADR 0011](adr/0011-adaptive-learning.md)) |
 
 ## Constraints
 
 - **Sources.** The case-study project's source code and evaluation data are
   read-only, and its user data is never accessed. No AI model is started.
-- **No AI at run time.** Tanoda needs no AI model, model download, training,
+- **No AI at run time.** StackLab needs no AI model, model download, training,
   external AI service or GPU, and runs offline on an ordinary computer
   ([ADR 0010](adr/0010-general-purpose-and-ai-free.md)).
 - **Anonymity.** No employer, job advertisement, personal goal or other
@@ -88,7 +88,7 @@ chapter 1 is a starting point, not the result. Each topic has:
 - graded, runnable code examples, explained line by line;
 - programming and debugging exercises to do alone;
 - real sysadmin and enterprise examples;
-- analysis of the agent project's and Tanoda's own solutions;
+- analysis of the agent project's and StackLab's own solutions;
 - alternatives, with their advantages and drawbacks;
 - typical errors and misconceptions;
 - self-check questions, practice and exam tasks, with detailed solutions;
@@ -119,9 +119,9 @@ checks ([ADR 0009](adr/0009-chapter-standard.md)).
   requires the complete curriculum to be finished and verified.
 - Learning starts with v0.3, while development continues.
 - Milestone gates require only the features that exist by that milestone.
-- Tanoda teaches itself as a second case study, alongside the agent project.
+- StackLab teaches itself as a second case study, alongside the agent project.
   The examples are linked from each topic. Real problems, failed attempts
-  and fixes become debugging exercises. A separate copy of Tanoda is
+  and fixes become debugging exercises. A separate copy of StackLab is
   available for experiments, and the learning instance keeps working.
 - New packs: computing foundations (F), web frontend (W), security and
   reliability (S) and capstone projects (X).

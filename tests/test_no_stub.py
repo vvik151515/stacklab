@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tanoda.quality.no_stub import check_source, check_tree
+from stacklab.quality.no_stub import check_source, check_tree
 
 REPO = Path(__file__).resolve().parents[1]
 MARK = "TO" + "DO"  # kept out of this file's own comments
@@ -40,4 +40,4 @@ def test_allows_protocols_abstract_and_overloads() -> None:
 
 
 def test_engine_has_no_stubs() -> None:
-    assert check_tree(REPO / "engine" / "tanoda") == []
+    assert check_tree(REPO / "engine" / "stacklab") == []

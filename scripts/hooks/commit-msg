@@ -4,7 +4,7 @@ set -e
 ROOT="$(git rev-parse --show-toplevel)"
 . "$ROOT/scripts/hooks/_python.sh"
 
-PYTHONPATH="$ROOT/engine" run_py -s -m tanoda.privacy.scan --message-file "$1" --repo-root "$ROOT" || {
+PYTHONPATH="$ROOT/engine" run_py -s -m stacklab.privacy.scan --message-file "$1" --repo-root "$ROOT" || {
   echo "commit-msg: message rejected (see findings above)." >&2
   exit 1
 }

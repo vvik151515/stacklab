@@ -3,8 +3,8 @@
 This is the contract between content packs and the engine
 ([ADR 0003](adr/0003-content-as-data.md)):
 
-- `tanoda.core.parse` turns a chapter into a JSON AST;
-- `tanoda content check` validates the AST against the rules below;
+- `stacklab.core.parse` turns a chapter into a JSON AST;
+- `stacklab content check` validates the AST against the rules below;
 - the gate and CI run the same check.
 
 ## Layout
@@ -92,7 +92,7 @@ without a closing `:::` are errors. Ids are unique within a chapter.
 is flagged as stale.
 
 ```
-:::code-ref path=engine/tanoda/registry.py symbol=_find_cycle sha256=<hash>
+:::code-ref path=engine/stacklab/registry.py symbol=_find_cycle sha256=<hash>
 Cycle detection with three colours.
 :::
 ```
@@ -104,7 +104,7 @@ Cycle detection with three colours.
   with this command:
 
   ```
-  uv run tanoda content ref --path engine/tanoda/registry.py --symbol _find_cycle
+  uv run stacklab content ref --path engine/stacklab/registry.py --symbol _find_cycle
   ```
 
 - A missing hash is an error, and the error shows the current one. A hash
@@ -152,7 +152,7 @@ for item in ...:
   web01
   ```
   ````
-- `tanoda qa run <chapter>` runs every runnable block in a fresh, isolated
+- `stacklab qa run <chapter>` runs every runnable block in a fresh, isolated
   interpreter (`python -I`), in an empty temporary folder, with a minimal
   environment and a timeout.
 
@@ -195,7 +195,7 @@ The task.
 - A check file may set `STDIN = "500\n365\n"`: the learner's program reads
   it with `input()` when it is loaded.
 - `checks/<check>_wrong_*.py` are known-wrong solutions, one per typical
-  mistake. `tanoda qa run` requires that the reference passes every check
+  mistake. `stacklab qa run` requires that the reference passes every check
   and that each wrong solution fails at least one.
 - The API takes the exercise id (`/api/check/U1/gy-parse`); the server
   finds the check file from `check=`.
@@ -212,7 +212,7 @@ The task.
   prints, then runs it. `lines=N` compares only the first N lines.
 - `viz id= kind=sampling|tokenizer|jsonscan`: the parameters are a
   ```` ```json ```` block inside the directive; the rest of the body is
-  the caption. The data is computed by `tanoda.viz` on the server, so the
+  the caption. The data is computed by `stacklab.viz` on the server, so the
   same code is unit-tested.
 - `walkthrough id= kind=request title=`: the steps are an ordered list;
   each item starts with a bold title, and a `✗` in the title marks a
@@ -298,5 +298,5 @@ Each node has these fields:
 To print a chapter's AST:
 
 ```
-uv run tanoda content ast P1
+uv run stacklab content ast P1
 ```

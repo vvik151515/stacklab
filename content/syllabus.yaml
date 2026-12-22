@@ -1,7 +1,7 @@
 # Which chapter teaches which Python construct (ADR 0012).
 #
-# `tanoda content check` reads every code block of a chapter with Python's
-# `ast` module (engine/tanoda/core/constructs.py). A construct the code uses
+# `stacklab content check` reads every code block of a chapter with Python's
+# `ast` module (engine/stacklab/core/constructs.py). A construct the code uses
 # must be taught in this chapter or in one of its prerequisites, directly or
 # indirectly. Each construct a chapter introduces needs a :::concept block
 # that covers it (why it exists, how it works, what it is for, what to watch).

@@ -65,7 +65,7 @@ export function Bpe({ data }: VizProps) {
   );
 }
 
-/** Same rule as engine/tanoda/viz/tokenizer.encode: apply the learned merges in order. */
+/** Same rule as engine/stacklab/viz/tokenizer.encode: apply the learned merges in order. */
 function encodeWith(word: string, merges: string[][]): string[] {
   let s = [...word.toLowerCase(), "·"];
   for (const [a, b] of merges) {

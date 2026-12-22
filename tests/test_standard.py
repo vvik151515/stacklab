@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from tanoda import registry
-from tanoda.core.parse import parse_chapter
-from tanoda.core.validate import Context, validate_chapter
+from stacklab import registry
+from stacklab.core.parse import parse_chapter
+from stacklab.core.validate import Context, validate_chapter
 
 REPO = Path(__file__).resolve().parents[1]
 FIXTURE = Path(__file__).parent / "fixtures" / "standard" / "P"
@@ -172,7 +172,7 @@ def test_construct_taught_by_a_non_prerequisite_is_named(tmp_path: Path) -> None
 
 
 def test_template_lists_every_standard_directive() -> None:
-    from tanoda.core.parse import DIRECTIVES
+    from stacklab.core.parse import DIRECTIVES
 
     template = (REPO / "content" / "templates" / "chapter.md").read_text(encoding="utf-8")
     used = {d for d in DIRECTIVES if f":::{d} " in template or f":::{d}\n" in template}
@@ -186,7 +186,7 @@ def test_readme_shows_the_real_registry_output() -> None:
 
 
 def test_docs_show_the_current_qa_hash_of_p4() -> None:
-    """The documented `tanoda qa run P4` output must belong to the current chapter."""
+    """The documented `stacklab qa run P4` output must belong to the current chapter."""
     current = registry.content_hash(REPO / "content" / "packs" / "P" / "P4")[:12]
     for name in ("README.md", "docs/parancsok.md"):
         assert f"qa P4: content_hash {current}" in (REPO / name).read_text(encoding="utf-8"), name

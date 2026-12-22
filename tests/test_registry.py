@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-from tanoda import registry
-from tanoda.config import load_config
-from tanoda.registry import State
+from stacklab import registry
+from stacklab.config import load_config
+from stacklab.registry import State
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -99,7 +99,7 @@ def test_generated_report_is_up_to_date() -> None:
     reg = registry.load(REPO / "content")
     statuses = registry.compute(reg, load_config(REPO).pack_roots)
     current = (REPO / "docs" / "curriculum" / "STATUS.md").read_text(encoding="utf-8")
-    assert current == registry.render_markdown(reg, statuses), "run `tanoda registry report`"
+    assert current == registry.render_markdown(reg, statuses), "run `stacklab registry report`"
 
 
 # --- validation -----------------------------------------------------------------
@@ -253,7 +253,7 @@ def test_private_pack_inside_repo_is_rejected(tmp_path: Path, monkeypatch: pytes
     (repo / "content").mkdir(parents=True)
     cfg = tmp_path / "config.local.toml"
     cfg.write_text('[packs]\nU = "repo/content/private"\n', encoding="utf-8")
-    monkeypatch.setenv("TANODA_CONFIG", str(cfg))
+    monkeypatch.setenv("STACKLAB_CONFIG", str(cfg))
     with pytest.raises(ValueError, match="inside the repository"):
         load_config(repo)
 
@@ -263,7 +263,7 @@ def test_private_pack_outside_repo_is_used(tmp_path: Path, monkeypatch: pytest.M
     (repo / "content").mkdir(parents=True)
     cfg = tmp_path / "config.local.toml"
     cfg.write_text('[packs]\nU = "private/U"\n[paths]\nuserdata = "userdata"\n', encoding="utf-8")
-    monkeypatch.setenv("TANODA_CONFIG", str(cfg))
+    monkeypatch.setenv("STACKLAB_CONFIG", str(cfg))
     loaded = load_config(repo)
     assert loaded.pack_roots["U"] == (tmp_path / "private" / "U").resolve()
     assert loaded.userdata == (tmp_path / "userdata").resolve()
@@ -274,7 +274,7 @@ def test_devnotes_inside_repo_is_rejected(tmp_path: Path, monkeypatch: pytest.Mo
     (repo / "content").mkdir(parents=True)
     cfg = tmp_path / "config.local.toml"
     cfg.write_text('[paths]\ndevnotes = "repo/docs/dev"\n', encoding="utf-8")
-    monkeypatch.setenv("TANODA_CONFIG", str(cfg))
+    monkeypatch.setenv("STACKLAB_CONFIG", str(cfg))
     with pytest.raises(ValueError, match="devnotes"):
         load_config(repo)
 

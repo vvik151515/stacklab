@@ -31,7 +31,7 @@ export function App() {
   return (
     <div className="shell">
       <nav className="rail" aria-label="Fő navigáció">
-        <a className="rail-mark" {...linkProps("/")} aria-label="Tanoda – áttekintés">
+        <a className="rail-mark" {...linkProps("/")} aria-label="StackLab – áttekintés">
           T<span>.</span>
         </a>
         {dest("/", "Áttekintés", <IconHome />, area === "")}

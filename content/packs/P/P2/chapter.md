@@ -132,7 +132,7 @@ Az `int` tört számot a nulla felé vágva alakít egész számmá, szöveget p
 
 ## Bemenet a felhasználótól: input
 
-Az `input` a [[bemenet]] eszköze: kiír egy kérdést, megvárja, amíg a felhasználó begépel valamit és Entert nyom, és a begépelt szöveget adja vissza. A Tanodában a kódblokk alatt megjelenik egy **Bemenet** mező: amit oda írsz, azt kapja meg a program, soronként egy választ. A beírt szöveg a kimenetben nem látszik, csak a kérdések, mert a Tanoda nem gépel, hanem előre átadja a válaszokat. Egy terminálban a kurzor a kérdés után vár, és a begépelt szöveg ott jelenik meg.
+Az `input` a [[bemenet]] eszköze: kiír egy kérdést, megvárja, amíg a felhasználó begépel valamit és Entert nyom, és a begépelt szöveget adja vissza. A StackLabban a kódblokk alatt megjelenik egy **Bemenet** mező: amit oda írsz, azt kapja meg a program, soronként egy választ. A beírt szöveg a kimenetben nem látszik, csak a kérdések, mert a StackLab nem gépel, hanem előre átadja a válaszokat. Egy terminálban a kurzor a kérdés után vár, és a begépelt szöveg ott jelenik meg.
 
 ```python id=ex4 level=2
 meret = input("A lemez mérete (GB): ")
@@ -585,7 +585,7 @@ print(repr(szint), len(szint))
 4. a rövid név (`rovid`) a pont előtti rész, a tartomány (`tartomany`) a pont utáni rész: mindkettő egy-egy szelet;
 5. a kiírás f-stringgel (a kiinduló kódban kész).
 
-Az ellenőrzés más gépnévvel is lefuttatja a programot. A Tanodában a **Bemenet** mezőbe írd a kipróbálandó nevet.
+Az ellenőrzés más gépnévvel is lefuttatja a programot. A StackLabban a **Bemenet** mezőbe írd a kipróbálandó nevet.
 :::
 
 ```python starter=gy-gepnev
@@ -895,7 +895,7 @@ Szabad:     125.73 GiB
 :::
 
 :::project id=pj-monitor builds_on="P1" thread=monitor
-**A szervermonitor, 2. változat.** Indulj az 1. fejezetben írt programodból (a Tanoda a projektszerkesztőben azzal nyitja meg). Bővítsd így:
+**A szervermonitor, 2. változat.** Indulj az 1. fejezetben írt programodból (a StackLab a projektszerkesztőben azzal nyitja meg). Bővítsd így:
 
 - a szerver adatait a program az `input` függvénnyel kérdezze meg: a szerver nevét, a lemez méretét és a foglalt helyet GB-ban, a memória méretét és a foglalt memóriát MiB-ban, és az üzemidőt másodpercben;
 - a bemenetet tisztítsd meg: a név kerüljön nagybetűvel a fejlécbe, a számok előtt és után álló szóközök ne okozzanak hibát;

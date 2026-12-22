@@ -1,4 +1,4 @@
-"""ADR 0010: Tanoda runs without any AI model, inference engine or AI service."""
+"""ADR 0010: StackLab runs without any AI model, inference engine or AI service."""
 
 from __future__ import annotations
 

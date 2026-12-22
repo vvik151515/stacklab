@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from tanoda.lab import checks, errors, trace
+from stacklab.lab import checks, errors, trace
 
 
 def test_trace_records_lines_calls_and_returns() -> None:
@@ -24,7 +24,7 @@ def test_trace_records_lines_calls_and_returns() -> None:
 
 
 def test_trace_matches_an_independent_settrace_count() -> None:
-    """The recorded line events agree with counting line events directly (no tanoda code involved)."""
+    """The recorded line events agree with counting line events directly (no stacklab code involved)."""
     import sys
 
     source = "total = 0\nfor i in range(3):\n    total += i\nprint(total)\n"

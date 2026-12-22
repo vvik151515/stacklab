@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from tanoda.gh.repo_check import Expected, _url_points_to, evaluate
+from stacklab.gh.repo_check import Expected, _url_points_to, evaluate
 
 EXP = Expected(full_name="owner1/repo1", repo_id=111)
 URL = "https://github.com/owner1/repo1.git"
@@ -112,9 +112,9 @@ def test_url_matching_rejects_lookalikes() -> None:
 
 
 def test_missing_identity_file_blocks_cleanly(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from tanoda.gh.repo_check import run
+    from stacklab.gh.repo_check import run
 
-    monkeypatch.delenv("TANODA_REPO_CONFIG", raising=False)
+    monkeypatch.delenv("STACKLAB_REPO_CONFIG", raising=False)
     result = run(tmp_path)
     assert not result.ok
     assert "repo.example.json" in result.reasons[0]
@@ -124,5 +124,5 @@ def test_identity_file_is_not_tracked() -> None:
     import subprocess
 
     root = Path(__file__).resolve().parents[2]
-    tracked = subprocess.run(["git", "ls-files", ".tanoda"], cwd=root, capture_output=True, text=True, check=True)
-    assert tracked.stdout.split() == [".tanoda/repo.example.json"]
+    tracked = subprocess.run(["git", "ls-files", ".stacklab"], cwd=root, capture_output=True, text=True, check=True)
+    assert tracked.stdout.split() == [".stacklab/repo.example.json"]

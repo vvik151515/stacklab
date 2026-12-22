@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from tanoda.privacy import scan
+from stacklab.privacy import scan
 
 DRIVE = "Z" + ":" + "\\"
 AT = "@"
@@ -56,7 +56,7 @@ def test_planted_material_is_detected(text: str, rule: str) -> None:
         "release notes: contact support" + AT + "github.com",
         "dependabot <49699333+dependabot[bot]" + AT + "users.noreply.github.com>",
         "user" + AT + "example.com is a documentation address",
-        "Relative path content/registry.yaml and engine/tanoda/cli.py",
+        "Relative path content/registry.yaml and engine/stacklab/cli.py",
         "Time 12:30 and a dict {'a': 1}",
     ],
 )
@@ -103,7 +103,7 @@ def test_large_file_detected() -> None:
 def test_local_rules_loaded_from_outside_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     local = tmp_path / "privacy.local.json"
     local.write_text(json.dumps({"rules": [{"id": "codename", "pattern": "ProjectZebra"}]}), encoding="utf-8")
-    monkeypatch.setenv("TANODA_PRIVACY_LOCAL", str(local))
+    monkeypatch.setenv("STACKLAB_PRIVACY_LOCAL", str(local))
     rules = scan.load_local_rules(tmp_path / "repo")
     found = ids(list(scan.scan_text("uses ProjectZebra internals", "docs/a.md", rules)))
     assert found == {"local:codename"}
@@ -115,7 +115,7 @@ def test_tree_scoped_local_rule_is_skipped_in_history(
     local = tmp_path / "privacy.local.json"
     rule = {"id": "acct", "pattern": "zebra42", "scope": "tree"}
     local.write_text(json.dumps({"rules": [rule]}), encoding="utf-8")
-    monkeypatch.setenv("TANODA_PRIVACY_LOCAL", str(local))
+    monkeypatch.setenv("STACKLAB_PRIVACY_LOCAL", str(local))
     (repo / "docs").mkdir()
     (repo / "docs" / "a.md").write_text("old text by zebra42\n", encoding="utf-8")
     _git(repo, "add", ".")
@@ -128,7 +128,7 @@ def test_tree_scoped_local_rule_is_skipped_in_history(
 def test_unknown_rule_scope_is_rejected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     local = tmp_path / "privacy.local.json"
     local.write_text(json.dumps({"rules": [{"id": "x", "pattern": "x", "scope": "past"}]}), encoding="utf-8")
-    monkeypatch.setenv("TANODA_PRIVACY_LOCAL", str(local))
+    monkeypatch.setenv("STACKLAB_PRIVACY_LOCAL", str(local))
     with pytest.raises(ValueError, match="scope"):
         scan.load_local_rules(tmp_path)
 

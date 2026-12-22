@@ -19,11 +19,11 @@ try {
     Invoke-Step 'ruff format'    { uv run --frozen ruff format --check engine tests }
     Invoke-Step 'mypy'           { uv run --frozen mypy }
     Invoke-Step 'pytest'         { uv run --frozen pytest }
-    Invoke-Step 'privacy-scan'   { uv run --frozen python -I -m tanoda.privacy.scan --repo-root . }
-    Invoke-Step 'registry'       { uv run --frozen tanoda registry check }
-    Invoke-Step 'content'        { uv run --frozen tanoda content check }
-    Invoke-Step 'review sheets'  { uv run --frozen tanoda review sheet --check }
-    Invoke-Step 'no-stub'        { uv run --frozen tanoda no-stub }
+    Invoke-Step 'privacy-scan'   { uv run --frozen python -I -m stacklab.privacy.scan --repo-root . }
+    Invoke-Step 'registry'       { uv run --frozen stacklab registry check }
+    Invoke-Step 'content'        { uv run --frozen stacklab content check }
+    Invoke-Step 'review sheets'  { uv run --frozen stacklab review sheet --check }
+    Invoke-Step 'no-stub'        { uv run --frozen stacklab no-stub }
     Invoke-Step 'web typecheck'  { Invoke-WebTypecheck }
 }
 finally {

@@ -1002,7 +1002,7 @@ Naplósor: RIASZTÁS 03:14:07: ERROR disk full on /var
 :::
 
 :::project id=pj-monitor builds_on="P2" thread=monitor
-**A szervermonitor, 3. változat.** Indulj a 2. fejezetben írt programodból (a Tanoda a projektszerkesztőben azzal nyitja meg). Bővítsd így:
+**A szervermonitor, 3. változat.** Indulj a 2. fejezetben írt programodból (a StackLab a projektszerkesztőben azzal nyitja meg). Bővítsd így:
 
 - két küszöb: figyelmeztetés 80%-tól, kritikus 90%-tól; a küszöböket a program elején egy-egy változóban add meg, hogy egy helyen lehessen módosítani őket;
 - a lemez és a memória foglaltsága mellé kerüljön az állapotuk (OK, FIGYELEM, KRITIKUS);

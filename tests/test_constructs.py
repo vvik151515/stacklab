@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from tanoda import registry
-from tanoda.core import constructs, syllabus
+from stacklab import registry
+from stacklab.core import constructs, syllabus
 
 REPO = Path(__file__).resolve().parents[1]
 

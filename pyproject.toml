@@ -1,5 +1,5 @@
 [project]
-name = "tanoda"
+name = "stacklab"
 version = "0.3.0"
 description = "Modular, verified, local learning framework with interactive code labs and evidence-backed content."
 readme = "README.md"
@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.scripts]
-tanoda = "tanoda.cli:main"
+stacklab = "stacklab.cli:main"
 
 [dependency-groups]
 dev = [
@@ -31,7 +31,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["engine/tanoda"]
+packages = ["engine/stacklab"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -50,13 +50,13 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # Hungarian text uses typographic quote
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S603", "S607"]
-"engine/tanoda/gh/repo_check.py" = ["S603", "S607"]
-"engine/tanoda/privacy/scan.py" = ["S603", "S607"]
-"engine/tanoda/cli.py" = ["S603", "S607"]
-"engine/tanoda/copies.py" = ["S603", "S607"]  # fixed commands: git, uv, npm; no shell
+"engine/stacklab/gh/repo_check.py" = ["S603", "S607"]
+"engine/stacklab/privacy/scan.py" = ["S603", "S607"]
+"engine/stacklab/cli.py" = ["S603", "S607"]
+"engine/stacklab/copies.py" = ["S603", "S607"]  # fixed commands: git, uv, npm; no shell
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
 mypy_path = "engine"
-packages = ["tanoda"]
+packages = ["stacklab"]

@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from tanoda.viz import sampling, tokenizer
+from stacklab.viz import sampling, tokenizer
 
 
 def test_softmax_matches_hand_computation() -> None:
@@ -54,7 +54,7 @@ def test_bpe_stops_when_no_pair_repeats() -> None:
 
 
 def test_jsonscan_follows_the_ascii_quote_rule() -> None:
-    from tanoda.viz import jsonscan
+    from stacklab.viz import jsonscan
 
     good = jsonscan.scan('{"t": "a „b” c"}')
     assert good["verdict"] == {"ok": True, "value": {"t": "a „b” c"}}

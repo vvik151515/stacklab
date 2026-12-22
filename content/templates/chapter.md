@@ -57,7 +57,7 @@ exempt: {}                 # pl. figures: "<indoklás>"
 :::
 
 :::case id=C001
-<Mit mutat a Tanoda vagy az ügynök-esettanulmány saját megoldása; :::code-ref a valódi kódra.>
+<Mit mutat a StackLab vagy az ügynök-esettanulmány saját megoldása; :::code-ref a valódi kódra.>
 :::
 
 :::alternatives id=alt1

@@ -96,7 +96,7 @@ chapters:
   - {id: F5b, pack: F, target: v0.11, hu: "Matematika az AI-hoz: statisztika és bizonytalanság", en: "Maths for AI: statistics and uncertainty", prerequisites: [F5a], competencies: [math-for-ai], origin: F5}
   - {id: F6a, pack: F, target: v0.8, hu: "Algoritmusok I: bonyolultság, keresés, rendezés", en: "Algorithms I: complexity, searching, sorting", prerequisites: [P7], competencies: [algorithms], origin: F6}
   - {id: F6b, pack: F, target: v1.0, hu: "Algoritmusok II: sor, kupac, fa, gráf, generátorok", en: "Algorithms II: queues, heaps, trees, graphs, generators", prerequisites: [F6a, P14a], competencies: [algorithms], origin: F6}
-  - {id: F7, pack: F, target: v0.4, hu: "Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása", en: "Learning on your own: reading documentation, standards and RFCs", prerequisites: [P7], competencies: [self-directed-learning, english-technical]}
+  - {id: F7, pack: F, target: v0.4, hu: "Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása", en: "Learning on your own: reading documentation, standards and RFCs", prerequisites: [P7, D1], competencies: [self-directed-learning, english-technical]}
   - {id: F8, pack: F, target: v1.0, hu: "Elemzők: szövegből szerkezet", en: "Parsers: from text to structure", prerequisites: [F6b, P11, P14a], competencies: [algorithms, python]}
 
   # --- M: First model -------------------------------------------------------

@@ -104,6 +104,10 @@
 .options .is-right:not(.chosen) { border-color: var(--green); border-style: dashed; }
 .option-why { grid-column: 2; font-family: var(--font-ui); font-size: 0.82rem; color: var(--graphite); margin-top: 0.25rem; }
 .predict textarea, .stdin { width: 100%; min-height: 4.5rem; font-family: var(--font-code); font-size: 0.84rem; padding: 0.5rem 0.6rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); resize: vertical; }
+.guess { padding: 0.7rem 1rem 0.2rem; border-top: 1px solid var(--rule); font-family: var(--font-ui); font-size: 0.9rem; }
+.guess textarea, .guess input { display: block; width: 100%; margin-top: 0.4rem; font-family: var(--font-code); font-size: 0.84rem; padding: 0.5rem 0.6rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); color: inherit; }
+.guess textarea { min-height: 4.5rem; resize: vertical; }
+.guess p, .guess-result p { margin: 0.5rem 0; }
 .self-rate { display: flex; gap: 0.5rem; align-items: center; font-family: var(--font-ui); font-size: 0.84rem; margin: 0.4rem 0 0.8rem; }
 
 /* --- workspace and player ------------------------------------------------ */
@@ -164,3 +168,9 @@
 .stdin-box { display: block; padding: 0.5rem 1rem 0.6rem; border-top: 1px solid var(--rule); }
 .stdin-box > span { display: block; margin-bottom: 0.3rem; color: var(--ink-soft, var(--muted)); }
 .stdin-box .stdin { min-height: 0; }
+.rebuild-after { padding: 0 1rem 1rem; font-family: var(--font-ui); font-size: 0.9rem; }
+.rebuild-after textarea { display: block; width: 100%; min-height: 4rem; margin: 0.4rem 0 0.6rem; font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); color: inherit; resize: vertical; }
+.versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0 1rem; margin-bottom: 0.6rem; }
+.versions > div { min-width: 0; }
+.versions .cell { margin: 0.3rem 0 0; }
+.rebuild > p { padding: 0 1rem; }

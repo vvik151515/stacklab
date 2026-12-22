@@ -4,6 +4,7 @@ import { ChapterContext, article, params } from "../chapter";
 import { linkProps, navigate } from "../router";
 import type { ReviewPlan, ReviewResult } from "../types";
 import { Quiz } from "./Quiz";
+import { Rebuild } from "./Rebuild";
 import { collect, useChapterData } from "./useChapterData";
 
 /** "holnap", "3 nap múlva": when an objective comes back. */
@@ -81,6 +82,7 @@ export function Review() {
               )}
             </section>
           )}
+          {now.rebuild && <Rebuild key={`${now.rebuild.chapter}-${now.rebuild.item}`} r={now.rebuild} />}
         </>
       )}
       {!q && <p><a {...linkProps("/hibaim")}>Hibáim</a>: mit rontottál el eddig, mi volt az oka, és mi vár még javításra.</p>}

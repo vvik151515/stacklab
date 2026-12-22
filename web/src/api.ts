@@ -57,6 +57,8 @@ export const api = {
   trace: (code: string, stdin = "") => post<TraceResult>("trace", { code, stdin }),
   check: (chapter: string, exercise: string, code: string, data?: string) =>
     post<CheckResult>(`check/${encodeURIComponent(chapter)}/${encodeURIComponent(exercise)}`, { code, data }),
+  rebuild: (chapter: string, exercise: string, code: string, data?: string) =>
+    post<CheckResult>(`rebuild/${encodeURIComponent(chapter)}/${encodeURIComponent(exercise)}`, { code, data }),
   event: (chapter: string, item: string, kind: string, payload: Record<string, unknown> = {}) =>
     post<{ status: string }>("events", { chapter, item, kind, payload }),
   saveCode: (chapter: string, item: string, source: string) => put("code", { chapter, item, source }),

@@ -65,7 +65,7 @@ export function Exercise({ n }: { n: AstNode }) {
   const restart = async () => {
     if (!window.confirm("Elölről kezded ezt a feladatot? A megírt kódod, a próbálkozásaid és a kért segítségek törlődnek; előtte mentés készül.")) return;
     window.clearTimeout(timer.current);
-    await api.reset({ scope: "item", chapter: chapter.id, items: [...new Set([id, saveId, ...(planItem ? [planItem] : [])])] });
+    await api.reset({ scope: "item", chapter: chapter.id, items: [...new Set([id, saveId, `ujra-${id}`, ...(planItem ? [planItem] : [])])] });
     location.hash = `feladat-${id}`;
     location.reload();
   };
@@ -197,7 +197,7 @@ export function Exercise({ n }: { n: AstNode }) {
   );
 }
 
-function CheckList({ r }: { r: CheckResult }) {
+export function CheckList({ r }: { r: CheckResult }) {
   if (!r.loaded)
     return (
       <div className="output">

@@ -90,6 +90,7 @@ KINDS = frozenset(
         "review",
         "lesson",
         "trial",
+        "rebuild",
     }
 )
 RESETS = ("item", "chapter", "knowledge", "everything")
@@ -144,7 +145,7 @@ class Store:
         items: dict[str, dict[str, Any]] = {}
         flags: set[str] = set()
         for r in rows:
-            if r["kind"] in ("pretest", "posttest", "skip", "review", "lesson", "trial"):
+            if r["kind"] in ("pretest", "posttest", "skip", "review", "lesson", "trial", "rebuild"):
                 continue  # test and review answers stay out of the reader, so the post-test is not answered in advance
             entry = items.setdefault(r["item"], {"attempts": 0})
             data = json.loads(r["payload"])
@@ -190,6 +191,12 @@ class Store:
                 "ON CONFLICT (chapter, item) DO UPDATE SET ts = excluded.ts, source = excluded.source",
                 (chapter, item, _now(), source),
             )
+
+    def saved(self, chapter: str, item: str) -> tuple[str, str] | None:
+        """The saved code of an item and when it was saved."""
+        with closing(self._connect()) as db:
+            row = db.execute("SELECT source, ts FROM code WHERE chapter = ? AND item = ?", (chapter, item)).fetchone()
+        return (row["source"], row["ts"]) if row else None
 
     def save_position(self, chapter: str, anchor: str) -> None:
         with closing(self._connect()) as db, db:

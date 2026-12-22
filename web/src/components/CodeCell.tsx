@@ -7,6 +7,7 @@ import type { AstNode, RunResult, TraceResult } from "../types";
 import { Editor } from "./Editor";
 import { RunOutput } from "./Output";
 import { Inline } from "./Blocks";
+import { Guess, GuessResult } from "./Guess";
 import { Tracer } from "./Tracer";
 import { StdinBox, usesInput } from "./Stdin";
 
@@ -45,6 +46,8 @@ export function CodeCell({ node }: { node: AstNode }) {
   const [run, setRun] = useState<RunResult | null>(null);
   const [trace, setTrace] = useState<TraceResult | null>(null);
   const [hot, setHot] = useState<Set<number>>(new Set());
+  const [guess, setGuess] = useState<string | null>(null); // null: the learner did not ask to predict
+  const [guessed, setGuessed] = useState<string | null>(null); // the prediction the last run is compared with
   const timer = useRef<number>(0);
   const expected = index.outputs[id];
   const expectError = p.expect === "error";
@@ -60,13 +63,19 @@ export function CodeCell({ node }: { node: AstNode }) {
     timer.current = window.setTimeout(() => api.saveCode(chapter.id, id, code), 600);
   }, [code, id, chapter.id, saved, original]);
 
+  const predictsError = expectError && !edited;
+  const change = (text: string) => { setCode(text); setGuessed(null); };
+  const predict = () => { setGuess(""); setGuessed(null); setRun(null); setTrace(null); };
   const doRun = async () => {
+    if (guess !== null && guess.trim() === "") return; // Ctrl+Enter before anything was written down
     setBusy("run");
     setTrace(null);
     try {
       const r = await api.run(code, { chapter: chapter.id, data: p.data, stdin });
       setRun(r);
-      record(id, "run", { exit_code: r.exit_code, edited });
+      setGuessed(guess);
+      setGuess(null);
+      record(id, "run", { exit_code: r.exit_code, edited, ...(guess !== null && { guess }) });
     } finally {
       setBusy("");
     }
@@ -74,6 +83,7 @@ export function CodeCell({ node }: { node: AstNode }) {
   const doTrace = async () => {
     setBusy("trace");
     setRun(null);
+    setGuessed(null);
     try {
       setTrace(await api.trace(code, stdin));
     } finally {
@@ -93,7 +103,7 @@ export function CodeCell({ node }: { node: AstNode }) {
         <span className="btn-row">
           {!editing && <button className="btn quiet" onClick={() => setEditing(true)}>Szerkesztés</button>}
           {edited && (
-            <button className="btn quiet" onClick={() => { setCode(original); setRun(null); setTrace(null); api.saveCode(chapter.id, id, original); }}>
+            <button className="btn quiet" onClick={() => { change(original); setRun(null); setTrace(null); api.saveCode(chapter.id, id, original); }}>
               <IconReset /> Eredeti
             </button>
           )}
@@ -102,22 +112,31 @@ export function CodeCell({ node }: { node: AstNode }) {
       {trace ? (
         <Tracer code={code} trace={trace} />
       ) : editing ? (
-        <Editor value={code} onChange={setCode} onRun={doRun} label={`${id} kódja`} minLines={Math.min(original.split("\n").length, 12)} />
+        <Editor value={code} onChange={change} onRun={doRun} label={`${id} kódja`} minLines={Math.min(original.split("\n").length, 12)} />
       ) : (
         <CodeLines code={code} hot={hot} />
       )}
       {needsInput && !trace && <StdinBox value={stdin} onChange={setStdin} />}
+      {guess !== null && <Guess id={id} value={guess} onChange={setGuess} error={predictsError} edited={edited} />}
       <div className="cell-foot">
-        <button className="btn primary" onClick={doRun} disabled={busy !== ""}>
-          <IconPlay /> {busy === "run" ? "Fut…" : "Futtatás"}
+        <button className="btn primary" onClick={doRun} disabled={busy !== "" || (guess !== null && guess.trim() === "")}>
+          <IconPlay /> {busy === "run" ? "Fut…" : guess !== null ? "Futtatás és összevetés" : "Futtatás"}
         </button>
-        <button className="btn" onClick={trace ? () => setTrace(null) : doTrace} disabled={busy !== ""}>
-          <IconStep /> {trace ? "Vissza a kódhoz" : busy === "trace" ? "Rögzítés…" : "Lépésenként"}
-        </button>
+        {guess !== null ? (
+          <button className="btn quiet" onClick={() => setGuess(null)} disabled={busy !== ""}>Mégsem</button>
+        ) : (
+          <>
+            {!trace && <button className="btn" onClick={predict} disabled={busy !== ""}>Előbb megjósolom</button>}
+            <button className="btn" onClick={trace ? () => setTrace(null) : doTrace} disabled={busy !== ""}>
+              <IconStep /> {trace ? "Vissza a kódhoz" : busy === "trace" ? "Rögzítés…" : "Lépésenként"}
+            </button>
+          </>
+        )}
         {editing && <span className="small muted">Ctrl+Enter: futtatás</span>}
       </div>
-      {run && <RunOutput result={run} expected={edited || stdin !== (given ?? "") ? undefined : expected} expectError={!edited && expectError} />}
-      {explain.length > 0 && (
+      {run && guessed !== null && <GuessResult guess={guessed} run={run} error={predictsError} onTrace={doTrace} />}
+      {run && <RunOutput result={run} expected={guessed !== null || edited || stdin !== (given ?? "") ? undefined : expected} expectError={guessed === null && predictsError} />}
+      {explain.length > 0 && guess === null && (
         <details className="reveal" style={{ margin: 0, padding: "0.5rem 1rem 0.3rem" }} open={explain.length <= 6}>
           <summary>Soronként</summary>
           <ol className="explain-list reveal-body">

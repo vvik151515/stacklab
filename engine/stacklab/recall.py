@@ -10,6 +10,9 @@ event log alone, so the schedule can be recomputed and explained:
 - a wrong answer puts it back into box 1.
 
 The box gives the number of days until the next question.
+
+A solved exercise also comes back, to be written again without the old
+solution (ADR 0026). It is a known task, so it is no evidence for a level.
 """
 
 from __future__ import annotations
@@ -17,10 +20,13 @@ from __future__ import annotations
 from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from typing import Any
 
-from stacklab.assess import Item, Observation
+from stacklab.assess import TASKS, Item, Observation
 
 INTERVALS = (1, 3, 7, 16, 35, 90)  # days to wait in box 1, 2, …
+REBUILD_DAYS = (7, 30)  # a solved exercise comes back after the first, a rewritten one after the second
+REBUILD_PREFIX = "ujra-"  # the new version is saved under this, so the old one stays
 SESSION = 8  # questions in one sitting; the rest stays due
 
 
@@ -139,3 +145,42 @@ def mix(asked: Sequence[Question]) -> list[Question]:
         k = next((k for k, q in enumerate(rest) if not out or q.chapter != out[-1].chapter), 0)
         out.append(rest.pop(k))
     return out
+
+
+@dataclass(frozen=True)
+class Rebuild:
+    """A solved exercise, to be written again."""
+
+    chapter: str
+    item: Item
+    last: str  # when it was last solved or rewritten
+    times: int  # how many times it was rewritten
+
+    @property
+    def day(self) -> date:
+        return local_day(self.last)
+
+    @property
+    def due(self) -> date:
+        return self.day + timedelta(days=REBUILD_DAYS[1 if self.times else 0])
+
+
+def rebuilds(chapter: str, items: Sequence[Item], events: Iterable[dict[str, Any]]) -> list[Rebuild]:
+    """The solved exercises and exams of a chapter. Short tries and the growing programs are not among them."""
+    tasks = {i.id: i for i in items if i.kind in TASKS and i.checked}
+    out: dict[str, Rebuild] = {}
+    for e in events:
+        iid, kind = e["item"], e["kind"]
+        if iid not in tasks or kind not in ("check", "rebuild") or not e["payload"].get("passed"):
+            continue
+        before = out[iid].times if iid in out else 0
+        out[iid] = Rebuild(chapter, tasks[iid], e["ts"], before + (kind == "rebuild"))
+    return list(out.values())
+
+
+def to_rebuild(solved: Iterable[Rebuild], today: date) -> Rebuild | None:
+    """The one that has waited longest; at most one is rewritten in a day."""
+    known = list(solved)
+    if any(r.times and r.day == today for r in known):
+        return None
+    return min((r for r in known if r.due <= today), key=lambda r: (r.last, r.chapter, r.item.id), default=None)

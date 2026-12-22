@@ -322,15 +322,18 @@ A kódra egy helyi kapu (`scripts\check.ps1`) vigyáz. Ez lefuttatja:
 - a tartalom és az új helyzetek ellenőrzését;
 - a webes típusellenőrzést.
 
-A git hookok minden commit és push előtt futtatják a kaput. GitHub Actions
-nincs, minden ellenőrzés helyben fut
+A git hookok minden commit és push előtt futtatják a kaput. Saját GitHub
+Actions-munkafolyamat nem fut, minden ellenőrzés helyben történik
 ([ADR 0008](docs/adr/0008-local-gate-only.md)). A javító commitokhoz olyan
 regressziós teszt tartozik, amely a javítás előtti állapotban elbukik.
 
 ## Adatvédelem
 
 - **Csak a saját gépen.** A szerver kívülről nem érhető el, és indításonként
-  új tokent használ.
+  új tokent használ. A lapok csak ezt a szervert érhetik el.
+- **Külső szolgáltatás nélkül.** Internet a telepítéshez és a karbantartáshoz
+  kell, a tanuláshoz nem. A [hálózathasználat leírása](docs/halozat.md)
+  tételesen felsorolja, mi mikor és mivel kommunikál, és mi fut a GitHubon.
 - **Adatok a repón kívül.** A tanulói adatok, a saját értékelések, a helyi
   konfiguráció és a privát tananyagcsomagok a repón kívül vannak, és nem
   kerülnek a gitbe ([ADR 0004](docs/adr/0004-privacy-zones.md)).
@@ -341,6 +344,7 @@ regressziós teszt tartozik, amely a javítás előtti állapotban elbukik.
 
 - **Használat:**
   - [Parancsok](docs/parancsok.md);
+  - [hálózat és külső szolgáltatások](docs/halozat.md);
   - [állapotoldal](docs/curriculum/STATUS.md);
   - [roadmap](docs/roadmap.md);
   - [változásnapló](CHANGELOG.md).

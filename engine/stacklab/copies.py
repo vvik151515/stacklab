@@ -45,6 +45,10 @@ class CopyError(RuntimeError):
     pass
 
 
+# starting the app never needs the network: the environment was installed before
+OFFLINE_RUN = ("uv", "run", "--frozen", "--offline", "--project")
+
+
 def _git(*args: str, cwd: Path) -> str:
     r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", check=False)
     if r.returncode != 0:
@@ -171,10 +175,14 @@ def pending_release(cfg: Config, root: Path) -> str | None:
 
 
 def _install(repo: Path) -> None:
-    """The Python environment and the web build of the copy, from local caches where possible."""
+    """The Python environment and the web build of the copy.
+
+    Each step first runs offline, from the local caches. The internet is used only for a package that is missing.
+    """
+    quiet = ["--no-audit", "--no-fund", "--no-update-notifier"]
     steps = [
         (["uv", "sync", "--frozen", "--offline"], repo, ["uv", "sync", "--frozen"]),
-        (["npm", "ci", "--prefer-offline", "--no-audit", "--no-fund"], repo / "web", None),
+        (["npm", "ci", "--offline", *quiet], repo / "web", ["npm", "ci", "--prefer-offline", *quiet]),
         (["npm", "run", "build"], repo / "web", None),
     ]
     for cmd, cwd, fallback in steps:
@@ -183,7 +191,7 @@ def _install(repo: Path) -> None:
             raise CopyError(f"{cmd[0]} is not installed; it is needed once per release to build the copy")
         r = subprocess.run([exe, *cmd[1:]], cwd=cwd, capture_output=True, text=True, check=False)
         if r.returncode != 0 and fallback:
-            r = subprocess.run(fallback, cwd=cwd, capture_output=True, text=True, check=False)
+            r = subprocess.run([exe, *fallback[1:]], cwd=cwd, capture_output=True, text=True, check=False)
         if r.returncode != 0:
             raise CopyError(f"{' '.join(cmd)} failed in {cwd}:\n{(r.stderr or r.stdout).strip()[-1500:]}")
 
@@ -203,12 +211,12 @@ def learn_command(cfg: Config, root: Path) -> tuple[list[str], Path, str]:
     if (repo / "web" / "dist" / "index.html").is_file() and _has_head(repo):
         tag = _git("describe", "--tags", "--always", cwd=repo)
         return (
-            ["uv", "run", "--project", str(repo), "python", "-m", f"{command_name(repo)}.cli", "serve", "--open"],
+            [*OFFLINE_RUN, str(repo), "python", "-m", f"{command_name(repo)}.cli", "serve", "--open"],
             repo,
             f"stable channel, {tag}",
         )
     return (
-        ["uv", "run", "--project", str(root), "python", "-m", "stacklab.cli", "serve", "--open"],
+        [*OFFLINE_RUN, str(root), "python", "-m", "stacklab.cli", "serve", "--open"],
         root,
         "this checkout (no stable copy yet)",
     )

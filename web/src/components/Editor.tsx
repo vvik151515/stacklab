@@ -7,7 +7,7 @@ import { python } from "@codemirror/lang-python";
 import { tags as t } from "@lezer/highlight";
 
 const style = HighlightStyle.define([
-  { tag: [t.keyword, t.controlKeyword, t.definitionKeyword, t.operatorKeyword, t.moduleKeyword], color: "var(--blue)", fontWeight: "600" },
+  { tag: [t.keyword, t.controlKeyword, t.definitionKeyword, t.operatorKeyword, t.moduleKeyword], color: "var(--petrol)", fontWeight: "600" },
   { tag: [t.string, t.special(t.string)], color: "var(--green)" },
   { tag: [t.number, t.bool, t.null], color: "var(--ochre)" },
   { tag: t.comment, color: "var(--faint)", fontStyle: "italic" },

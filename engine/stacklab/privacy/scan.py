@@ -223,25 +223,40 @@ def tracked_entries(repo_root: Path) -> Iterator[tuple[str, bytes]]:
                 yield rel, path.read_bytes()
 
 
+def _blobs(repo_root: Path, shas: list[str]) -> Iterator[tuple[str, bytes]]:
+    """The blobs among the given objects, read through one git process."""
+    out = _git(repo_root, "cat-file", "--batch", input_bytes="".join(f"{s}\n" for s in shas).encode())
+    pos = 0
+    for sha in shas:
+        end = out.index(b"\n", pos)
+        header = out[pos:end].split()
+        if len(header) != 3 or header[0].decode() != sha:
+            raise RuntimeError(f"git cat-file: unexpected answer for {sha[:10]}")  # unreadable is not clean
+        start, size = end + 1, int(header[2])
+        if header[1] == b"blob":
+            yield sha, out[start : start + size]
+        pos = start + size + 1  # git ends every object with a newline
+
+
 def history_entries(repo_root: Path, rev_range: str = "--all") -> Iterator[tuple[str, bytes]]:
     """Every blob reachable in the given commits, plus every commit message."""
     try:
         objects = _git(repo_root, "rev-list", "--objects", rev_range).decode().splitlines()
     except RuntimeError:
         return  # no commits yet
-    seen: set[str] = set()
+    paths: dict[str, str] = {}
     for line in objects:
         sha, _, path = line.partition(" ")
-        if not path or sha in seen:
-            continue
-        kind = _git(repo_root, "cat-file", "-t", sha).strip()
-        if kind != b"blob":
-            continue
-        seen.add(sha)
-        yield path, _git(repo_root, "cat-file", "blob", sha)
-    for commit in _git(repo_root, "rev-list", rev_range).decode().split():
-        msg = _git(repo_root, "log", "-1", "--format=%an <%ae>%n%cn <%ce>%n%B", commit)
-        yield f"commit {commit[:10]} message/author", msg
+        if path:
+            paths.setdefault(sha, path)
+    for sha, data in _blobs(repo_root, list(paths)):
+        yield paths[sha], data
+    # -z: commits are separated by NUL, which a commit message cannot contain
+    log = _git(repo_root, "log", "-z", "--format=%H%n%an <%ae>%n%cn <%ce>%n%B", rev_range)
+    for record in log.split(b"\x00"):
+        if record:
+            commit, _, msg = record.partition(b"\n")
+            yield f"commit {commit.decode()[:10]} message/author", msg
 
 
 def scan_entries(entries: Iterable[tuple[str, bytes]], rules: list[Rule], check_layout: bool = True) -> list[Finding]:

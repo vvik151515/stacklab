@@ -1,3 +1,8 @@
+/** The StackLab mark: an S made of two stacked frames; the amber one is the frame on top. */
+export const Mark = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--amber)" d="M3.3 1.5H20.7A1.3 1.3 0 0 1 22 2.8V4.7A1.3 1.3 0 0 1 20.7 6H7V8.4H2V2.8A1.3 1.3 0 0 1 3.3 1.5Z" /><path fill="currentColor" d="M2 9.8H20.7A1.3 1.3 0 0 1 22 11.1V21.2A1.3 1.3 0 0 1 20.7 22.5H3.3A1.3 1.3 0 0 1 2 21.2V19.3A1.3 1.3 0 0 1 3.3 18H17V14.3H3.3A1.3 1.3 0 0 1 2 13Z" /></svg>
+);
+
 // Line icons drawn for StackLab (24 px grid, 1.6 px stroke).
 const base = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, viewBox: "0 0 24 24", "aria-hidden": true };
 

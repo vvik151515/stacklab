@@ -85,7 +85,7 @@ export function Quiz({ n }: { n: AstNode }) {
             <div className="self-rate" role="radiogroup" aria-label="Mennyire vagy biztos a válaszodban?">
               <span className="muted">Mennyire vagy biztos benne?</span>
               {(["biztos", "tipp"] as const).map((s) => (
-                <button key={s} className="btn quiet" aria-pressed={sure === s} style={sure === s ? { color: "var(--blue)", background: "var(--blue-soft)" } : undefined} onClick={() => setSure(s)}>
+                <button key={s} className="btn quiet" aria-pressed={sure === s} style={sure === s ? { color: "var(--petrol)", background: "var(--petrol-soft)" } : undefined} onClick={() => setSure(s)}>
                   {s === "biztos" ? "Biztos vagyok" : "Csak tippelek"}
                 </button>
               ))}

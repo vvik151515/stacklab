@@ -5,9 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+### Added
+- A visual identity for StackLab: a mark (an S of two stacked frames), new light and dark colours, Archivo for headings and the interface, and the learning path drawn as a stack on the overview, with the learner's current stage in amber ([design system](docs/design-system.md)).
+
 ### Changed
 - The project is called StackLab (it was Tanoda until v0.3.0; ADR 0015). The Python package and the command are `stacklab`, the launchers are `StackLab.cmd` and `scripts/stacklab.ps1`, the environment variables start with `STACKLAB_` and the local repository identity is in `.stacklab/local/`. Existing learner data, backups, browser settings and an installed v0.3.0 stable copy keep working. Older entries below, older ADRs and the Git history keep the name they were written with.
 - The local gate runs its steps side by side and divides the test files into four groups. It runs the same checks as before and reports the total number of tests passed.
+- The privacy scan of the Git history reads all objects through one git process instead of two per object, so it finishes in under a second instead of minutes. It scans the same files and messages.
+
+### Fixed
+- An open learning app no longer blocks updating the development environment: the launchers start the app with `python -m`, so a running `stacklab.exe` is not locked.
 
 ## [0.3.0] - 2026-12-22
 

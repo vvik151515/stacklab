@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import { Mark } from "../icons";
 import { linkProps } from "../router";
 import type { Library, LibraryChapter } from "../types";
 import { DataPanel } from "./DataPanel";
@@ -31,6 +32,29 @@ function Unit({ c, seen }: { c: LibraryChapter; seen?: { items: number } }) {
   );
 }
 
+/** The learning path as a stack: each stage rests on the ones below it. */
+function PathStack({ lib, byId, now }: { lib: Library; byId: Map<string, LibraryChapter>; now: string | null }) {
+  return (
+    <nav aria-label="A tanulási út szakaszai">
+      <ol className="path-stack">
+        {lib.stages.map((s, k) => {
+          const ready = s.chapters.filter((id) => byId.get(id)?.available).length;
+          return (
+            <li key={s.id} className={s.id === now ? "now" : ready > 0 ? "open" : ""}>
+              <a href={`#stage-${s.id}`} aria-current={s.id === now ? "step" : undefined}>
+                <span className="num">{k + 1}</span>
+                <span>{s.hu}</span>
+                <span className="count" title={`${ready} olvasható a szakasz ${s.chapters.length} fejezetéből`}>{ready} / {s.chapters.length}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="path-note">Alulról fölfelé épül. A sárga szakaszban tartasz, a számok az elkészült fejezeteket mutatják.</p>
+    </nav>
+  );
+}
+
 export function Dashboard() {
   const [lib, setLib] = useState<Library | null>(null);
   const [error, setError] = useState("");
@@ -49,7 +73,8 @@ export function Dashboard() {
   return (
     <div className="dash">
       <header className="dash-head">
-        <h1>StackLab</h1>
+        <div className="dash-intro">
+        <h1 className="wordmark"><Mark />StackLab</h1>
         <p className="dash-lede">Programozás az alapoktól a megbízható AI-rendszerekig. A fejezetek egymásra épülnek: mindegyik csak arra támaszkodik, amit előtte megtanultál.</p>
         {lastChapter && (
           <a className="continue" {...linkProps(`/olvaso/${lastChapter.id}${last ? `#${last.anchor}` : ""}`)}>
@@ -58,11 +83,8 @@ export function Dashboard() {
             <span className="small muted">{lastChapter.en}</span>
           </a>
         )}
-        <dl className="dash-stats">
-          <div><dt>Fejezet a tanulási úton</dt><dd>{inOrder.length}</dd></div>
-          <div><dt>Olvasható most</dt><dd>{available.length}</dd></div>
-          <div><dt>Gyakorolt fejezet</dt><dd>{Object.keys(lib.summary.chapters).length}</dd></div>
-        </dl>
+        </div>
+        <PathStack lib={lib} byId={byId} now={lastChapter?.stage ?? null} />
       </header>
       {available.length > 0 && (
         <section className="pack" aria-labelledby="pack-open">

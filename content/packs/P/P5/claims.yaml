@@ -1,0 +1,198 @@
+claims:
+- id: c-def
+  text: A function definition does not execute the body; the body runs when the function is called.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 8.7 Function definitions
+    url: https://docs.python.org/3.12/reference/compound_stmts.html#function-definitions
+    excerpt: The function definition does not execute the function body; this gets executed only when the function is called.
+    excerpt_sha256: 7a8f564288f1f5974dd9e4eea1754cc8f78f8b1f3fc9d2b0c35995b2844a8273
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:function
+  - type: run
+    example: ex1
+- id: c-return
+  text: return leaves the call with the value of its expression, or None; a call without a return value gives None.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 7.6 The return statement
+    url: https://docs.python.org/3.12/reference/simple_stmts.html#the-return-statement
+    excerpt: If an expression list is present, it is evaluated, else "None" is substituted.
+    excerpt_sha256: 6ef3603e337afae75db8c609ddbeb0112c65b35dfb025aca5fda2d25755a000b
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:return
+  - type: external-doc
+    source: Python Language Reference 3.12, 7.6 The return statement
+    url: https://docs.python.org/3.12/reference/simple_stmts.html#the-return-statement
+    excerpt: '"return" leaves the current function call with the expression list (or "None") as return value.'
+    excerpt_sha256: f503a7e7f9b4a60d35be77437d9bdbd99d81e4408a0fb842461ee7d91a1099ef
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:return
+  - type: external-doc
+    source: Python Tutorial 3.12, 4.8 Defining Functions
+    url: https://docs.python.org/3.12/tutorial/controlflow.html#defining-functions
+    excerpt: Falling off the end of a function also returns None.
+    excerpt_sha256: 91de130c1273155d30e02c2106505a9886309e033d23b35ee34ef5741790d308
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex2
+- id: c-is-none
+  text: Comparisons to None are written with is or is not, not with ==.
+  evidence:
+  - type: external-doc
+    source: PEP 8, Programming Recommendations
+    url: https://peps.python.org/pep-0008/#programming-recommendations
+    excerpt: Comparisons to singletons like None should always be done with is or is not, never the equality operators.
+    excerpt_sha256: c2f7b49a8c580cb5d4da93a897b4b0c0e409d8afac52fd927ec73ca8f4b59ba6
+    checked: '2026-12-22'
+  - type: run
+    example: ex4
+- id: c-docstring
+  text: A docstring is a string literal that is the first statement of a module, function, class or method definition.
+  evidence:
+  - type: external-doc
+    source: PEP 257, What is a Docstring?
+    url: https://peps.python.org/pep-0257/#what-is-a-docstring
+    excerpt: A docstring is a string literal that occurs as the first statement in a module, function, class, or method definition.
+    excerpt_sha256: 511fea094129e51978fe1a21f7a96d2d3d89c74fe7904e041eb8a5849a8f5263
+    checked: '2026-12-22'
+- id: c-local
+  text: A name bound in a block is local to it unless declared global or nonlocal; using it before it is bound raises UnboundLocalError.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 4.2.1 Binding of names
+    url: https://docs.python.org/3.12/reference/executionmodel.html#binding-of-names
+    excerpt: If a name is bound in a block, it is a local variable of that block, unless declared as "nonlocal" or "global".
+    excerpt_sha256: 25535961f3150ce3164217c63d98502a8dbe53d2820ec2ce081f709794bea0a8
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:naming
+  - type: external-doc
+    source: Python Language Reference 3.12, 4.2.2 Resolution of names
+    url: https://docs.python.org/3.12/reference/executionmodel.html#resolution-of-names
+    excerpt: If the current scope is a function scope, and the name refers to a local variable that has not yet been bound to a value at the point where the name is used, an "UnboundLocalError" exception
+      is raised.
+    excerpt_sha256: 1be17952020b9295a1eb98193e5a71a9c0b014bea42a68b2dfbe9b07c4e6dda4
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:naming
+  - type: run
+    example: ex6
+- id: c-default
+  text: An argument for a parameter with a default may be omitted; the default is evaluated once, when the function is defined.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 8.7 Function definitions
+    url: https://docs.python.org/3.12/reference/compound_stmts.html#function-definitions
+    excerpt: may be omitted from a call, in which case the parameter’s default value is substituted.
+    excerpt_sha256: 902bf204f7ee196348e43ec84397a7d7fbe370db8026a09ac3c7b434d2075530
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:function
+  - type: external-doc
+    source: Python Language Reference 3.12, 8.7 Function definitions
+    url: https://docs.python.org/3.12/reference/compound_stmts.html#function-definitions
+    excerpt: This means that the expression is evaluated once, when the function is defined, and that the same “pre-computed” value is used for each call.
+    excerpt_sha256: 350af6775e811efba3330406eb37cbc9282148c8e105c4b2c02075b148ec0ba7
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex8
+- id: c-kwarg
+  text: In a call, keyword arguments follow positional arguments.
+  evidence:
+  - type: external-doc
+    source: Python Tutorial 3.12, 4.9.2 Keyword Arguments
+    url: https://docs.python.org/3.12/tutorial/controlflow.html#keyword-arguments
+    excerpt: In a function call, keyword arguments must follow positional arguments.
+    excerpt_sha256: 53ad1ba7aa25c526f19548a7e4ddb4137841947ccb77a9d3f350ff92df07082c
+    checked: '2026-12-22'
+    version: '3.12'
+- id: c-star
+  text: A *identifier parameter receives a tuple of the excess positional arguments, by default an empty tuple.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 8.7 Function definitions
+    url: https://docs.python.org/3.12/reference/compound_stmts.html#function-definitions
+    excerpt: it is initialized to a tuple receiving any excess positional parameters, defaulting to the empty tuple.
+    excerpt_sha256: affac644613932c52c99a51e09b7e9f59c6305264214d91d6dbf6498150080d7
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:function
+  - type: run
+    example: ex9
+- id: c-import
+  text: import finds and, if necessary, loads the module, then defines a name in the scope of the statement.
+  evidence:
+  - type: external-doc
+    source: Python Language Reference 3.12, 7.11 The import statement
+    url: https://docs.python.org/3.12/reference/simple_stmts.html#the-import-statement
+    excerpt: find a module, loading and initializing it if necessary
+    excerpt_sha256: 1f13b124d2fa5ae3d13ccc16e9988e9fbecb3e4f1fe608632561c47a9578f0a7
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:import
+  - type: external-doc
+    source: Python Language Reference 3.12, 7.11 The import statement
+    url: https://docs.python.org/3.12/reference/simple_stmts.html#the-import-statement
+    excerpt: define a name or names in the local namespace for the scope where the "import" statement occurs.
+    excerpt_sha256: 1123634f258a552a33e2e486e45d613c6b3d228162db52994367e56ae1e24919
+    checked: '2026-12-22'
+    version: '3.12'
+    offline: pydoc:import
+  - type: run
+    example: ex10
+- id: c-ceil
+  text: math.ceil(x) is the smallest integer greater than or equal to x.
+  evidence:
+  - type: external-doc
+    source: Python Library Reference 3.12, math.ceil
+    url: https://docs.python.org/3.12/library/math.html#math.ceil
+    excerpt: Return the ceiling of x, the smallest integer greater than or equal to x.
+    excerpt_sha256: 9d52b993189ac3b852465a1f66de99063bbfa200abc2aa54a5cb057bf46f2116
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex10
+  - type: run
+    example: ex14
+- id: c-seed
+  text: With the same seed the sequence is reproducible from run to run while a single thread runs; the module is not for security purposes.
+  evidence:
+  - type: external-doc
+    source: Python Library Reference 3.12, random, Notes on Reproducibility
+    url: https://docs.python.org/3.12/library/random.html#notes-on-reproducibility
+    excerpt: By reusing a seed value, the same sequence should be reproducible from run to run as long as multiple threads are not running.
+    excerpt_sha256: 45c94ee94c93e7363922dbb24a730b5bb0c5923c4060ab20b74bc86c477adb5d
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: external-doc
+    source: Python Library Reference 3.12, random
+    url: https://docs.python.org/3.12/library/random.html#module-random
+    excerpt: The pseudo-random generators of this module should not be used for security purposes.
+    excerpt_sha256: 9328377a5d2114d2cbd6d9539591c9abbae12fe15d5f8f45b6bd098aa7001e09
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: ex10
+- id: c-ipv4
+  text: An IPv4 address is written as four decimal integers from 0 to 255 separated by dots; leading zeroes are not accepted.
+  evidence:
+  - type: external-doc
+    source: Python Library Reference 3.12, ipaddress.IPv4Address
+    url: https://docs.python.org/3.12/library/ipaddress.html#ipaddress.IPv4Address
+    excerpt: A string in decimal-dot notation, consisting of four decimal integers in the inclusive range 0–255, separated by dots (e.g. 192.168.0.1).
+    excerpt_sha256: 49022a913c68eaa9735525f4c03fd225d7a8f15ad44bf33c6406208fe5021ed0
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: external-doc
+    source: Python Library Reference 3.12, ipaddress.IPv4Address
+    url: https://docs.python.org/3.12/library/ipaddress.html#ipaddress.IPv4Address
+    excerpt: Leading zeroes are not tolerated to prevent confusion with octal notation.
+    excerpt_sha256: 78bd019eff022f2a272429d0b48a826a4a06ddcfa7bd67b9909d29e93a0f59ab
+    checked: '2026-12-22'
+    version: '3.12'

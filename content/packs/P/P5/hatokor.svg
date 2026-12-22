@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 320" width="780" height="320" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="nyil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5B6670"/></marker>
+  </defs>
+  <rect width="780" height="320" fill="#FBFBF9"/>
+  <text x="20" y="34" font-weight="700" fill="#1E242B">Globális keret</text>
+  <rect x="20" y="48" width="320" height="160" rx="4" fill="#FFFFFF" stroke="#B9C2CC"/>
+  <text x="38" y="86" font-family="Consolas, monospace" fill="#1E242B">kuszob     = 90</text>
+  <text x="38" y="128" font-family="Consolas, monospace" fill="#1E242B">tullepes   = függvény</text>
+  <text x="38" y="170" font-family="Consolas, monospace" fill="#1E242B">foglaltsag = 93</text>
+  <text x="440" y="34" font-weight="700" fill="#1E242B">A tullepes hívásának helyi kerete</text>
+  <rect x="440" y="48" width="320" height="160" rx="4" fill="#EDF4F7" stroke="#0B5A73"/>
+  <text x="458" y="128" font-family="Consolas, monospace" fill="#1E242B">szazalek   = <tspan fill="#8A939E" text-decoration="line-through">93</tspan> 0</text>
+  <text x="458" y="170" font-family="Consolas, monospace" fill="#1E242B">kulonbseg  = 3</text>
+  <path d="M440 81H176" fill="none" stroke="#5B6670" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#nyil)"/>
+  <text x="458" y="86" font-size="13" fill="#5B6670">a kuszob nevet kívül találja meg</text>
+  <text x="352" y="72" font-size="13" fill="#5B6670">olvasás</text>
+  <text x="20" y="246" fill="#1E242B">Olvasáskor a Python előbb a helyi, aztán a globális keretben keres.</text>
+  <text x="20" y="272" fill="#1E242B">Az értékadás a függvényben helyi nevet hoz létre: a foglaltsag értéke 93 marad.</text>
+  <text x="20" y="298" fill="#1E242B">A visszatérés után a helyi keret megszűnik, a kulonbseg név nem érhető el többé.</text>
+</svg>

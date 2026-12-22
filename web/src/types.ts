@@ -195,3 +195,11 @@ export interface Feedback extends FeedbackIn {
   saves?: number;
   outdated: boolean;
 }
+
+export interface Backup {
+  name: string;
+  created: string;
+  reason: string;
+  size: number;
+  counts: Record<string, number>;
+}

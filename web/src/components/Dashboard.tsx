@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import { linkProps } from "../router";
 import type { Library, LibraryChapter } from "../types";
+import { DataPanel } from "./DataPanel";
 import { FeedbackOverview } from "./Feedback";
 
 // done first, so the bar fills from the left as a chapter is verified
@@ -72,6 +73,7 @@ export function Dashboard() {
         </section>
       )}
       <FeedbackOverview />
+      <DataPanel />
       <h2 className="dash-plan">A tanulási út</h2>
       <p className="muted dash-note">A számozás az ajánlott tanulási sorrend. Egy fejezet akkor nyílik meg, amikor elkészült és átment az ellenőrzésen; az elkészülés sorrendje ettől eltérhet.</p>
       {lib.stages.map((s, k) => (

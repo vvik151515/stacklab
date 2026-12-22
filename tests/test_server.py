@@ -261,3 +261,15 @@ def test_exercise_input_box_starts_with_the_check_input(client: TestClient, tmp_
     check.write_text('STDIN = "500\\n\\n"\n' + check.read_text(encoding="utf-8"), encoding="utf-8")
     (check.parent / "power_check_wrong_x.py").write_text('STDIN = "nope"\n', encoding="utf-8")
     assert client.get("/api/chapters/P1").json()["check_inputs"] == {"power_check": "500\n\n"}
+
+
+def test_backups_from_the_app(client: TestClient) -> None:
+    client.put("/api/feedback", json={"chapter": "P1", "section": "fejezet", "title": "Az egész fejezet", "note": "ok"})
+    made = client.post("/api/backups").json()
+    assert made["counts"]["feedback"] == 1
+    assert [b["name"] for b in client.get("/api/backups").json()["backups"]] == [made["name"]]
+    r = client.post(f"/api/backups/{made['name']}/restore")
+    assert r.status_code == 200
+    assert r.json()["before"].endswith("-before-restore.sqlite")
+    assert client.post("/api/backups/..%2Ftanoda.sqlite/restore").status_code in (404, 405, 422)
+    assert client.post("/api/backups/x.sqlite/restore").status_code == 422

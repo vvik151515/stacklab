@@ -19,7 +19,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from tanoda import registry
+from tanoda import backup, registry
 from tanoda.config import Config
 from tanoda.lab import checks, errors, sandbox, trace
 from tanoda.server.content import Library
@@ -97,7 +97,12 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     token = token or secrets.token_urlsafe(24)
     library = Library.load(root, config)
     userdata = config.userdata or (root.parent / "userdata")
-    store = Store(userdata / "tanoda.sqlite")
+    db_path = userdata / "tanoda.sqlite"
+    store = Store(db_path)
+    try:
+        backup.auto(db_path)  # one copy a day at start-up, so a bad day can be undone
+    except (backup.BackupError, OSError) as exc:
+        print(f"Tanoda: automatic backup skipped: {exc}")
     allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
     app = FastAPI(title="Tanoda", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.token = token
@@ -264,6 +269,24 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         return {**row, "outdated": False}
+
+    @app.get("/api/backups")
+    def backups() -> dict[str, Any]:
+        return {"backups": backup.list_backups(db_path), "folder": str(backup.folder(db_path))}
+
+    @app.post("/api/backups")
+    def make_backup() -> dict[str, Any]:
+        try:
+            return backup.create(db_path, "manual")
+        except backup.BackupError as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+    @app.post("/api/backups/{name}/restore")
+    def restore_backup(name: str) -> dict[str, Any]:
+        try:
+            return backup.restore(db_path, name)
+        except backup.BackupError as exc:
+            raise HTTPException(422, str(exc)) from exc
 
     @app.get("/api/export/{cid}.docx")
     def export_docx(cid: str) -> Response:

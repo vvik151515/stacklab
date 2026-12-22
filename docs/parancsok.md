@@ -17,6 +17,28 @@ Csak a `127.0.0.1` címen figyel, és minden API-hívás egy indításonként ú
 tokent kér. Dupla kattintással ugyanezt indítja a repó gyökerében lévő
 `Tanoda.cmd`.
 
+## Tanulói adatok mentése
+
+A haladás, a mentett kód és a saját értékelések a repón kívül, a tanulói
+adatbázisban vannak. Az alkalmazás indításkor naponta egyszer magától ment;
+az áttekintő oldal „Adataid” részében kézzel is lehet menteni és
+visszaállítani. Parancssorból (a kimenet egy próbaadatbázisból való):
+
+```console
+> uv run tanoda backup create
+backup: wrote <userdata>\backups\tanoda-2026-12-22T02-01-37Z-manual.sqlite ({'events': 1, 'code': 1, 'feedback': 1})
+
+> uv run tanoda backup list
+tanoda-2026-12-22T02-01-37Z-manual.sqlite      36864 B  {'events': 1, 'code': 1, 'feedback': 1}
+backup: 1 backup(s) in <userdata>\backups
+
+> uv run tanoda backup restore tanoda-2026-12-22T02-01-37Z-manual.sqlite
+```
+
+Visszaállítás előtt a mostani állapotról is mentés készül
+(`...-before-restore.sqlite`), így a visszaállítás is visszavonható. A
+legutóbbi 20 mentés marad meg; a visszaállítás előtti mentések mind.
+
 ## Tananyag-nyilvántartás
 
 A nyilvántartás (`content/registry.yaml`) a tervezett fejezeteket, a

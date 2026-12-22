@@ -169,3 +169,8 @@ figure.fig figcaption { font-family: var(--font-ui); font-size: 0.84rem; color: 
 .feedback-note textarea { width: 100%; font: inherit; padding: 0.4rem 0.5rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); color: var(--ink); resize: vertical; }
 .feedback-overview .feedback-issues { margin: 0.4rem 0 0.8rem; padding-left: 1.1rem; }
 .feedback-text { white-space: pre-wrap; font-family: var(--font-code); font-size: 0.8rem; background: var(--sheet-2); padding: 0.6rem; border-radius: var(--radius-s); }
+
+/* Learner data: backups */
+.backup-list { list-style: none; padding: 0; margin: 0; font-family: var(--font-ui); font-size: 0.85rem; }
+.backup-list li { display: grid; grid-template-columns: 13rem 1fr auto; gap: 0.8rem; align-items: center; padding: 0.3rem 0; border-top: 1px solid var(--rule); }
+@media (max-width: 720px) { .backup-list li { grid-template-columns: 1fr; gap: 0.2rem; } }

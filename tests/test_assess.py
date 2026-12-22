@@ -105,7 +105,12 @@ def test_an_objective_is_mastered_only_with_an_unseen_situation(p4: dict[str, An
     assert status([new], exists) == "mastered"
     seen = assess.Settled("P/p4_x", ("P4.o4",), True, False, "2026-12-22T11:00:00Z")
     assert status([seen], exists) == "needs-situation"
-    assert status([assess.Settled("P/p4_x", ("P4.o4",), False, True, "2026-12-22T11:00:00Z")], exists) == "open"
+    failed = assess.Settled("P/p4_x", ("P4.o4",), False, True, "2026-12-22T11:00:00Z")
+    assert status([failed], exists) == "open"
+    again = assess.Settled("P/p4_x", ("P4.o4",), True, False, "2026-12-23T11:00:00Z")
+    assert status([failed, again], exists) == "open", "a known task the day after shows memory"
+    repaired = assess.Settled("P/p4_x", ("P4.o4",), True, False, "2026-12-27T11:00:00Z", repair=True)
+    assert status([failed, repaired], exists) == "mastered", "a failure must not close the way for good"
 
 
 def test_bkt_moves_with_the_evidence() -> None:

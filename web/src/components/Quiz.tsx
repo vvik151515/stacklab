@@ -3,6 +3,7 @@ import { api } from "../api";
 import { params, useChapter } from "../chapter";
 import type { AstNode } from "../types";
 import { Blocks, Inline } from "./Blocks";
+import { LessonBox } from "./Mistakes";
 
 interface Option { right: boolean; text: AstNode[]; why: AstNode[] }
 
@@ -33,8 +34,8 @@ export function shuffled(count: number): number[] {
 }
 
 /** With `review`, the answer goes to the spaced review, and there is no second try. */
-export function Quiz({ n, review }: { n: AstNode; review?: { answer: (choice: number[], confidence: string | null) => Promise<void>; after: React.ReactNode } }) {
-  const { index, record, item, updateItem } = useChapter();
+export function Quiz({ n, review }: { n: AstNode; review?: { answer: (choice: number[], confidence: string | null) => Promise<void>; after: React.ReactNode; lesson?: string } }) {
+  const { chapter, index, record, item, updateItem } = useChapter();
   const id = params(n).id ?? "";
   const solution = index.solutions[id];
   const { stem, options } = readOptions(n);
@@ -120,6 +121,8 @@ export function Quiz({ n, review }: { n: AstNode; review?: { answer: (choice: nu
             <div className="reveal-body"><Blocks nodes={solution.children ?? []} /></div>
           </details>
         )}
+        {done && review?.lesson && correct && <p className="small">Amikor legutóbb elrontottad, ezt írtad magadnak: <q>{review.lesson}</q></p>}
+        {done && !correct && <LessonBox chapter={chapter.id} item={id} initial={review?.lesson} />}
         {done && review?.after}
       </div>
     </section>

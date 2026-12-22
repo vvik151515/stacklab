@@ -7,7 +7,7 @@ import { Quiz } from "./Quiz";
 import { collect, useChapterData } from "./useChapterData";
 
 /** "holnap", "3 nap múlva": when an objective comes back. */
-function inDays(iso: string): string {
+export function inDays(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   const now = new Date();
   const days = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86_400_000);
@@ -55,7 +55,7 @@ export function Review() {
         <p>Itt azok a célok jelennek meg, amelyekről egy már gyakorolt fejezetben kérdésre válaszoltál vagy feladatot oldottál meg. Az első ismétlés a rákövetkező napon esedékes.</p>
       ) : q ? (
         <>
-          <p className="small muted" aria-live="polite">{at + 1} / {total} kérdés, {q.number}. fejezet</p>
+          <p className="small muted" aria-live="polite">{at + 1} / {total} kérdés, {q.number}. fejezet{q.missed ? "; ezt legutóbb elrontottad" : ""}</p>
           <ReviewQuestion key={`${q.chapter}-${q.item}`} q={q} last={at + 1 === total} onAnswer={(ok) => setRight((r) => r + (ok ? 1 : 0))} onNext={next} />
         </>
       ) : (
@@ -83,6 +83,7 @@ export function Review() {
           )}
         </>
       )}
+      {!q && <p><a {...linkProps("/hibaim")}>Hibáim</a>: mit rontottál el eddig, mi volt az oka, és mi vár még javításra.</p>}
       {known > 0 && !q && <Boxes plan={now} />}
     </div>
   );
@@ -113,7 +114,7 @@ function ReviewQuestion({ q, last, onAnswer, onNext }: { q: ReviewPlan["question
   );
   return (
     <ChapterContext.Provider value={ctx}>
-      {node && <Quiz n={node} review={{ answer, after }} />}
+      {node && <Quiz n={node} review={{ answer, after, lesson: q.lesson }} />}
     </ChapterContext.Provider>
   );
 }

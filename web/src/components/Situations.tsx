@@ -7,6 +7,7 @@ import type { Coaching, RunResult, SituationResult, SituationRow, SituationView 
 import { Blocks } from "./Blocks";
 import { CodeLines } from "../highlight";
 import { Editor } from "./Editor";
+import { LessonBox } from "./Mistakes";
 import { ErrorExplanation, RunOutput } from "./Output";
 import { StdinBox, usesInput } from "./Stdin";
 
@@ -65,12 +66,73 @@ export function SituationPage({ sid, seed }: { sid: string; seed: string }) {
   useEffect(() => { setView(null); api.situation(sid, seed).then(setView).catch((e) => setError((e as Error).message)); }, [sid, seed]);
   if (error) return <div className="error-box">{error}. <a {...linkProps("/helyzetek")}>Vissza a helyzetekhez</a></div>;
   if (!view) return <div className="loading">Betöltés…</div>;
-  return <Situation view={view} onChange={setView} />;
+  return view.kind === "read" ? <ReadingTask view={view} onChange={setView} /> : <Situation view={view} onChange={setView} />;
+}
+
+/** A program to follow by eye. The first answer counts, because the right one is shown after it. */
+function ReadingTask({ view, onChange }: { view: SituationView; onChange: (v: SituationView) => void }) {
+  const [answer, setAnswer] = useState(view.code ?? "");
+  const [result, setResult] = useState<SituationResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const open = view.outcome === "open";
+  const act = async (what: () => Promise<void>) => {
+    setBusy(true);
+    setError("");
+    try { await what(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+  };
+  const submit = () => act(async () => {
+    await api.saveCode(view.chapter, view.item, answer);
+    const r = await api.checkSituation(view.id, view.seed, answer);
+    setResult(r);
+    if (!r.almost) onChange(await api.situation(view.id, view.seed));
+  });
+  const giveUp = () => {
+    if (window.confirm("Megnézed a megoldást? Ez a helyzet így nem számít megoldottnak.")) void act(async () => onChange(await api.revealSituation(view.id, view.seed)));
+  };
+  return (
+    <div className="dash situation">
+      <p className="small"><a {...linkProps("/helyzetek")}>Új helyzetek</a></p>
+      <h1>{view.title}</h1>
+      <div className="situation-task prose"><Blocks nodes={view.body.children ?? []} /></div>
+      <div className="cell"><CodeLines code={view.program ?? ""} /></div>
+      {open ? (
+        <>
+          <label className="reading-answer">
+            <span>Ezt írja ki a program, soronként:</span>
+            <textarea value={answer} onChange={(e) => setAnswer(e.target.value)} rows={8} spellCheck={false} autoCapitalize="off" />
+          </label>
+          <p className="small muted">Itt nem futtathatod a programot, és egyszer válaszolhatsz: utána megjelenik a valódi kimenet.</p>
+          {result?.almost && <p className="diagnosis" role="status">Csak a szóközökben, a sortörésekben vagy a kis- és nagybetűkben tér el. Nézd át, és küldd be újra.</p>}
+          <div className="btn-row">
+            <button className="btn primary" onClick={submit} disabled={busy || !answer.trim()}><IconCheck /> Válasz beküldése</button>
+            <button className="btn quiet" onClick={giveUp} disabled={busy}>Nem tudom, megnézem</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="output" aria-live="polite">
+            <span className={`verdict ${view.outcome === "solved" ? "ok" : "bad"}`}>{view.outcome === "solved" ? "✓ Pontosan ezt írja ki" : "✗ Ez elsőre nem sikerült"}</span>
+            {result?.mistake && <p className="diagnosis"><b>Mi lehet a baj?</b> <Marked text={result.mistake} /></p>}
+            <div className="compare">
+              <div><div className="small muted">A te válaszod</div><pre>{answer.trim() || "(nem válaszoltál)"}</pre></div>
+              <div><div className="small muted">A program kimenete</div><pre>{view.solution?.output}</pre></div>
+            </div>
+          </div>
+          <aside className="box solution"><div className="box-head">Magyarázat</div><Blocks nodes={view.solution?.why.children ?? []} /></aside>
+          {view.lesson !== null && <LessonBox chapter={view.chapter} item={view.item} initial={view.lesson} />}
+          <a className="btn" {...linkProps("/helyzetek")}>Tovább a helyzetekhez</a>
+        </>
+      )}
+      {error && <p className="small bad" role="alert">{error}</p>}
+    </div>
+  );
 }
 
 function Situation({ view, onChange }: { view: SituationView; onChange: (v: SituationView) => void }) {
   const [code, setCode] = useState(view.code ?? view.starter);
-  const [stdin, setStdin] = useState(view.example.stdin ?? "");
+  const example = view.example ?? { output: "" }; // only a reading task has none
+  const [stdin, setStdin] = useState(example.stdin ?? "");
   const [run, setRun] = useState<RunResult | null>(null);
   const [result, setResult] = useState<SituationResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -108,10 +170,10 @@ function Situation({ view, onChange }: { view: SituationView; onChange: (v: Situ
       <h1>{view.title}</h1>
       <div className="situation-task prose"><Blocks nodes={view.body.children ?? []} /></div>
       <div className="example-io">
-        {view.example.stdin !== null && view.example.stdin !== undefined && <div><div className="small muted">Ha a bemenet ez:</div><pre>{view.example.stdin || "(üres sor)"}</pre></div>}
-        <div><div className="small muted">{view.example.call ? <>A <code>{view.example.call}</code> hívás értéke:</> : view.example.stdin != null ? "a program ezt írja ki:" : "A program kimenete ezekkel az adatokkal:"}</div><pre>{view.example.output}</pre></div>
+        {example.stdin !== null && example.stdin !== undefined && <div><div className="small muted">Ha a bemenet ez:</div><pre>{example.stdin || "(üres sor)"}</pre></div>}
+        <div><div className="small muted">{example.call ? <>A <code>{example.call}</code> hívás értéke:</> : example.stdin != null ? "a program ezt írja ki:" : "A program kimenete ezekkel az adatokkal:"}</div><pre>{example.output}</pre></div>
       </div>
-      <p className="small muted">{view.example.call ? "Az ellenőrzés meghívja a függvényedet, és a visszaadott értéket nézi, nem a kiírást. A függvény neve és a paraméterei pontosan a feladat szerintiek legyenek." : "A kiírt soroknak pontosan így kell kinézniük."}{view.example.stdin != null && <> Az <code>input()</code> kérdései nem számítanak a kimenetbe, azokat szabadon fogalmazhatod.</>}</p>
+      <p className="small muted">{example.call ? "Az ellenőrzés meghívja a függvényedet, és a visszaadott értéket nézi, nem a kiírást. A függvény neve és a paraméterei pontosan a feladat szerintiek legyenek." : "A kiírt soroknak pontosan így kell kinézniük."}{example.stdin != null && <> Az <code>input()</code> kérdései nem számítanak a kimenetbe, azokat szabadon fogalmazhatod.</>}</p>
       <div className="cell">
         <Editor value={code} onChange={setCode} onRun={check} label="A megoldásod" minLines={8} />
         {usesInput(code) && <StdinBox value={stdin} onChange={setStdin} />}
@@ -140,6 +202,7 @@ function Settled({ view }: { view: SituationView }) {
         <div className="cell" style={{ margin: "0 0 0.8rem" }}><CodeLines code={view.solution?.code ?? ""} /></div>
         <Blocks nodes={view.solution?.why.children ?? []} />
       </aside>
+      {view.lesson !== null && <LessonBox chapter={view.chapter} item={view.item} initial={view.lesson} />}
       <a className="btn" {...linkProps("/helyzetek")}>Tovább a helyzetekhez</a>
     </>
   );

@@ -266,7 +266,7 @@ export interface SituationRow { situation: string; seed: number; title: string; 
 export interface Coaching { steps: Step[]; fresh: number; ready: number; total: number; open: SituationRow | null; attempts: SituationRow[] }
 export interface ReviewAbout { chapter: string; number: number; objective: string; text: string }
 export interface ReviewPlan {
-  questions: (ReviewAbout & { item: string; section: string | null; box: number })[];
+  questions: (ReviewAbout & { item: string; section: string | null; box: number; missed: boolean; lesson: string })[];
   waiting: number;
   practice: ReviewAbout | null;
   open: SituationRow | null;
@@ -282,15 +282,18 @@ export interface SituationView extends SituationRow {
   kind: string;
   body: AstNode;
   starter: string;
-  example: { stdin?: string | null; call?: string | null; output: string };
+  program: string | null; // a reading task: the program to follow
+  example: { stdin?: string | null; call?: string | null; output: string } | null;
   code: string | null;
-  solution: { code: string; why: AstNode } | null;
+  lesson: string | null; // null: there was no mistake in it
+  solution: { code: string; output: string | null; why: AstNode } | null;
 }
 export interface SituationResult {
   passed: boolean;
   right: number;
   total: number;
   error?: string;
+  almost?: boolean;
   mistake: string | null;
   failed: {
     stdin?: string;
@@ -305,10 +308,29 @@ export interface SituationResult {
   } | null;
 }
 
+export interface Mistake {
+  chapter: string;
+  number: number;
+  item: string;
+  kind: "check" | "prediction" | "exercise" | "exam" | "situation";
+  label: string;
+  objectives: string[];
+  link: string;
+  ts: string;
+  times: number;
+  sure: boolean;
+  what: string[];
+  shown: boolean;
+  fixed: string | null;
+  lesson: string;
+  code: string;
+  reviewable: boolean;
+}
+
 export interface MasterySide { p: number; n: number; right: number; level: "mastered" | "progressing" | "weak" | "no-evidence"; items: string[] }
 export interface TestScore { done: boolean; answered: number; right: number; ts: string | null }
 export interface Assessment {
-  objectives: { id: string; text: string; theory: MasterySide; practice: MasterySide; transfer: MasterySide; status: "mastered" | "needs-situation" | "open" }[];
+  objectives: { id: string; text: string; theory: MasterySide; practice: MasterySide; transfer: MasterySide; status: "mastered" | "needs-situation" | "open"; missing: ("theory" | "practice" | "situation" | "repair")[]; repair_from: string | null }[];
   sections: { id: string; title: string; examples: number; tried: number; predictions: number; predicted_right: number; clarity: string | null; difficulty: string | null }[];
   tests: { items: string[]; skipped: boolean; pre: TestScore | null; post: TestScore | null; gain?: { pre: number; post: number; normalized: number | null } };
   model: { p_init: number; p_learn: number; p_slip: number; mastered: number };

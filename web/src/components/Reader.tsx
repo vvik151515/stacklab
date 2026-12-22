@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { ChapterContext, article, params, slug, textOf } from "../chapter";
 import { IconDoc, IconReset } from "../icons";
+import { jumpLabel } from "../labels";
 import type { Size, Theme } from "../prefs";
 import { arrive } from "../quote";
 import { linkProps } from "../router";
@@ -79,10 +80,9 @@ export function Reader({ id, prefs, setCommands }: { id: string; prefs: Prefs; s
     for (const n of collect(ctx.chapter.body, (n) => n.type === "code" && n.attrs?.lang === "python" && Boolean(params(n).id)))
       out.push({ id: `c-${params(n).id}`, group: "Példa", label: params(n).id, run: jump(`kod-${params(n).id}`) });
     for (const n of collect(ctx.chapter.body, (n) => n.type === "directive" && ["exercise", "exam", "project"].includes(String(n.attrs?.name))))
-      out.push({ id: `e-${params(n).id}`, group: "Feladat", label: `${params(n).id}: ${textOf(n).slice(0, 60)}`, run: jump(`feladat-${params(n).id}`) });
-    // only the question: its list marks the right answer
+      out.push({ id: `e-${params(n).id}`, group: "Feladat", label: jumpLabel(n), run: jump(`feladat-${params(n).id}`) });
     for (const n of collect(ctx.chapter.body, (n) => n.type === "directive" && n.attrs?.name === "check"))
-      out.push({ id: `k-${params(n).id}`, group: "Kérdés", label: `${params(n).id}: ${textOf({ ...n, children: n.children?.filter((c) => c.type === "paragraph") }).slice(0, 60)}`, run: jump(`kerdes-${params(n).id}`) });
+      out.push({ id: `k-${params(n).id}`, group: "Kérdés", label: jumpLabel(n), run: jump(`kerdes-${params(n).id}`) });
     return out;
   }, [ctx, sections]);
   useEffect(() => { setCommands(commands); return () => setCommands([]); }, [commands, setCommands]);
@@ -156,7 +156,7 @@ export function Reader({ id, prefs, setCommands }: { id: string; prefs: Prefs; s
                   </ul>
                 )}
               </VerificationPanel>
-              <UnderstandingPanel assessment={assessment.data} onOpen={assessment.reload} />
+              <UnderstandingPanel cid={id} assessment={assessment.data} onOpen={assessment.reload} />
             </header>
             {assessment.data && <ChapterTest chapter={chapter} phase="pre" assessment={assessment.data} onDone={assessment.reload} />}
             {bySection(chapter.body.children ?? []).map((g, k) => (

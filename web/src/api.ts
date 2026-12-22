@@ -1,4 +1,4 @@
-import type { Assessment, Backup, Chapter, CheckResult, Coaching, Feedback, FeedbackIn, Hit, Knowledge, Library, Note, NoteListed, ProfileInfo, ProfileList, ReviewPlan, ReviewResult, RunResult, SituationResult, SituationView, TraceResult } from "./types";
+import type { Assessment, Backup, Chapter, CheckResult, Coaching, Feedback, FeedbackIn, Hit, Knowledge, Library, Mistake, Note, NoteListed, ProfileInfo, ProfileList, ReviewPlan, ReviewResult, RunResult, SituationResult, SituationView, TraceResult } from "./types";
 
 const token = document.querySelector<HTMLMetaElement>('meta[name="stacklab-token"]')?.content ?? "";
 
@@ -37,6 +37,8 @@ export const api = {
   next: () => call<Coaching>("next"),
   review: () => call<ReviewPlan>("review"),
   answerReview: (chapter: string, item: string, choice: number[], confidence: string | null) => post<ReviewResult>("review", { chapter, item, choice, confidence }),
+  mistakes: () => call<{ rows: Mistake[]; open: number }>("mistakes"),
+  saveLesson: (chapter: string, item: string, text: string) => post<{ status: string }>("mistakes/lesson", { chapter, item, text }),
   drawSituation: (objective?: string) => post<{ situation: string; seed: number }>(`situations/draw${objective ? `?objective=${encodeURIComponent(objective)}` : ""}`, {}),
   situation: (id: string, seed: number | string) => call<SituationView>(`situations/${encodeURIComponent(id)}/${seed}`),
   checkSituation: (id: string, seed: number, code: string) => post<SituationResult>(`situations/${encodeURIComponent(id)}/${seed}/check`, { code }),

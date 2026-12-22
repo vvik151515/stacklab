@@ -308,7 +308,7 @@ an example.
 | `TITLE`, `TASK`, `WHY` | title, task text and explanation of the solution (Markdown, Hungarian) |
 | `CHAPTER` | the chapter after which it opens |
 | `OBJECTIVES` | full ids, `"P3.o2 P2.o4"`; at least one from its own chapter |
-| `KIND` | `program` (default) or `debug` |
+| `KIND` | `program` (default), `debug` or `read` |
 | `STARTER` | the code the learner starts from; may be missing |
 | `SOLUTION` | the reference program; its output is the expected output |
 | `MISTAKES` | at least two pairs of (explanation, wrong program) |
@@ -319,6 +319,12 @@ A case is a dictionary: `stdin` (lines for `input()`), `values` (new values
 for the starting variables of the program), `call` (an expression, such as
 `"average(3, 4)"`; then only its value is compared, not what the program
 prints).
+
+In a `read` task the learner writes down what a program prints
+([ADR 0024](adr/0024-every-objective-can-be-reached.md)). `SOLUTION` is the
+program shown, each program in `MISTAKES` prints a typical wrong answer, and
+`cases` returns `[{}]`. The drawn values must change the output, so that a
+later variant cannot be answered from memory.
 
 `stacklab situations check` runs every situation with several seeds.
 

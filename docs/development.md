@@ -47,6 +47,42 @@ happens. A record has the following fields:
 
 Raw records are kept in the private zone. Curated records go in pack T.
 
+## From a mistake to a guard
+
+A mistake that was found once must not be found again by the learner. After
+the fix:
+
+1. **Name the class, not the case.** What else could be wrong in the same way?
+   Look for it in every chapter before closing the case.
+2. **Measure how common it is** with a script, and write the number down.
+3. **Add a guard that would have caught it**, and see it fail on the state
+   before the fix. If no program can check it, add a line to the reading list
+   below.
+4. **Record the guard in the case** (`guard:`), so it is visible which
+   lessons still depend on attention.
+
+What the mistakes found so far led to:
+
+| Class of mistake | Guard |
+| --- | --- |
+| a check lets a wrong program pass, or refuses a right one | changed comparisons, `_wrong_` and `_ok_` programs (`stacklab qa run`, ADR 0021) |
+| a question or a list gives the answer away | shuffled answers; `tests/test_web_labels.py` runs the page's label function on every chapter |
+| an objective that nothing measures, or that cannot be reached after a failure | two made-up learners in `stacklab content check` (ADR 0024) |
+| a task that uses what was not taught | constructs read with `ast` (`content/syllabus.yaml`) |
+| a source that no longer says what is quoted | `stacklab sources check` |
+| a file whose content the privacy scan cannot see | archives are refused in the repository |
+
+What only a reader can find. Go through it for every new or changed chapter:
+
+- Is each sentence true as it stands, without the example next to it?
+- Does the text do the same calculation as the code (multiply or divide, the
+  unit, the limit)?
+- Can the task be understood without knowing the solution?
+- Does the situation need the objective it names, in a context the chapter
+  did not show?
+- Try the page itself in a browser: the messages, the spaces, a wrong answer
+  on purpose.
+
 ## Branches and pull requests
 
 - `main` changes only through pull requests. GitHub's branch protection is

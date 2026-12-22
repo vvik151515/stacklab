@@ -155,14 +155,14 @@ def _event(item: str, kind: str, ts: str, chapter: str = "P1", **payload: Any) -
 def test_only_the_first_variant_is_new() -> None:
     got = situations.attempts(
         [
-            _event("helyzet:a:1", "start", "1"),
-            _event("helyzet:a:1", "check", "2", passed=False),
-            _event("helyzet:a:1", "check", "3", passed=True),
-            _event("helyzet:a:1", "reveal", "4"),
-            _event("helyzet:a:2", "start", "5"),
-            _event("helyzet:a:2", "reveal", "6"),
-            _event("helyzet:b:1", "start", "7"),
-            _event("gy1", "check", "8", passed=True),
+            _event("helyzet:a:1", "start", "2026-12-22T10:00:01Z"),
+            _event("helyzet:a:1", "check", "2026-12-22T10:00:02Z", passed=False),
+            _event("helyzet:a:1", "check", "2026-12-22T10:00:03Z", passed=True),
+            _event("helyzet:a:1", "reveal", "2026-12-22T10:00:04Z"),
+            _event("helyzet:a:2", "start", "2026-12-22T10:00:05Z"),
+            _event("helyzet:a:2", "reveal", "2026-12-22T10:00:06Z"),
+            _event("helyzet:b:1", "start", "2026-12-22T10:00:07Z"),
+            _event("gy1", "check", "2026-12-22T10:00:08Z", passed=True),
         ]
     )
     assert [(a.situation, a.new, a.tries, a.outcome) for a in got] == [
@@ -170,6 +170,76 @@ def test_only_the_first_variant_is_new() -> None:
         ("a", False, 0, "revealed"),
         ("b", True, 0, "open"),
     ]
+
+
+DAY = "2026-12-{:02d}T12:00:00Z"
+
+
+def _failed_then(*later: tuple[int, str]) -> list[situations.Attempt]:
+    """A situation whose solution was shown on the 1st, and later variants: day and outcome."""
+    events = [_event("helyzet:a:0", "start", DAY.format(1)), _event("helyzet:a:0", "reveal", DAY.format(1))]
+    for n, (day, kind) in enumerate(later, 1):
+        payload = {"passed": True} if kind == "check" else {}
+        events += [_event(f"helyzet:a:{n}", k, DAY.format(day), **p) for k, p in (("start", {}), (kind, payload))]
+    return situations.attempts(events)
+
+
+def test_a_failure_can_be_made_up_for_days_after_the_solution_was_shown() -> None:
+    assert [a.repair for a in _failed_then((2, "check"))] == [False, False], "too soon: the solution is still fresh"
+    assert [a.repair for a in _failed_then((4, "check"))] == [False, True]
+    assert [a.repair for a in _failed_then((2, "check"), (4, "check"))] == [False, False, False], "shown again on day 2"
+    assert [a.repair for a in _failed_then((4, "check"), (9, "check"))] == [False, True, False], "once is enough"
+    assert [a.repair for a in _failed_then((4, "reveal"), (9, "check"))] == [False, True, True]
+
+
+READ = '''
+TITLE = "Mit ír ki?"
+CHAPTER = "P1"
+OBJECTIVES = "P1.o1"
+KIND = "read"
+TASK = "Írd le, mit ír ki."
+SOLUTION = """
+a = $a
+print("a")
+print("Érték:", a)
+"""
+WHY = "Az idézőjeles rész szöveg."
+MISTAKES = [("Szöveg helyett szám.", """
+print($a)
+print("Érték:", $a)
+"""), ("Fordított sorrend.", """
+print("Érték:", $a)
+print("a")
+""")]
+def make(rng):
+    return {"a": rng.randint(3, 500)}
+def cases(rng, v):
+    return [{}]
+'''
+
+
+def test_a_reading_task_hides_its_answer_and_judges_what_was_written(tmp_path: Path) -> None:
+    (tmp_path / "situations").mkdir()
+    file = tmp_path / "situations" / "olvas.py"
+    file.write_text(READ, encoding="utf-8")
+    s = situations.find({"P": tmp_path})["olvas"]
+    a = situations.variant(file, 1)["cases"][0]["expected"]["out"].split()[-1]
+    shown = situations.public(s, 1)
+    assert shown["example"] is None and "print" in shown["program"]
+
+    right = situations.check(s, 1, f"a\nÉrték: {a}  \n\n")
+    assert right["passed"] and right["settled"]
+    wrong = situations.check(s, 1, f"{a}\nÉrték: {a}")
+    assert (wrong["passed"], wrong["mistake"], wrong["right"]) == (False, "Szöveg helyett szám.", 1)
+    slip = situations.check(s, 1, f"a\nérték:{a}")
+    assert (slip["passed"], slip["almost"], slip["settled"]) == (False, True, False)
+    assert situations.solution(s, 1)["output"] == f"a\nÉrték: {a}\n"
+
+    reg = registry.load(ROOT / "content")
+    assert situations.problems(reg, {**PACKS, "X": tmp_path}, ROOT / "content", seeds=1) == []
+    file.write_text(READ.replace("$a", "7"), encoding="utf-8")
+    found = "\n".join(situations.problems(reg, {"P": tmp_path}, ROOT / "content", seeds=4))
+    assert "olvas.py: 4 seeds give only 1 different variants" in found
 
 
 def test_an_unseen_situation_comes_first_then_the_oldest() -> None:

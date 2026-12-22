@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { params } from "../chapter";
-import { linkProps } from "../router";
+import { linkProps, navigate } from "../router";
 import type { Assessment, AstNode, Chapter, MasterySide } from "../types";
 import { Blocks, Inline } from "./Blocks";
 import { readOptions, shuffled } from "./Quiz";
+import { inDays } from "./Review";
 
 const LEVEL: Record<MasterySide["level"], string> = {
   mastered: "elsajátítva",
@@ -171,8 +172,29 @@ function Meter({ side, label }: { side: MasterySide; label: string }) {
   );
 }
 
+/** What is still missing from the objective, and where to go for it. Nothing is said before the first answer. */
+function Missing({ o, chapter }: { o: Assessment["objectives"][number]; chapter: string }) {
+  const [error, setError] = useState("");
+  if (o.missing.length === 0 || o.theory.n + o.practice.n + o.transfer.n === 0) return null;
+  const needs = (m: (typeof o.missing)[number]) => o.missing.includes(m);
+  const draw = () => api.drawSituation(`${chapter}.${o.id}`).then((d) => { navigate(`/helyzetek/${d.situation}/${d.seed}`); window.scrollTo(0, 0); }).catch((e) => setError((e as Error).message));
+  return (
+    <div className="missing small">
+      <p>Ami még hiányzik az elsajátításhoz:</p>
+      <ul>
+        {needs("theory") && <li>{o.theory.n ? <>néhány jó válasz fejből, későbbi napokon, az <a {...linkProps("/ismetles")}>ismétlésben</a></> : "válasz a fejezet ide tartozó ellenőrző kérdéseire"}</li>}
+        {needs("practice") && <li>több önállóan megoldott feladat; egy ismert helyzet új adatokkal is jó</li>}
+        {needs("situation") && <li>egy olyan helyzet megoldása, amelyet még nem láttál</li>}
+        {needs("repair") && <li>egy helyzet elsőre nem sikerült: oldj meg egy másikat, amelyet még nem láttál, vagy egy ismertet új adatokkal{o.repair_from ? ` (az utóbbi ${inDays(o.repair_from) === "ma" ? "már ma is számít" : `${inDays(o.repair_from)} számít először`})` : ""}</li>}
+      </ul>
+      {o.transfer.items.length > 0 && o.missing.some((m) => m !== "theory") && <button className="btn small" onClick={draw}>Kérek hozzá egy helyzetet</button>}
+      {error && <p role="alert" style={{ color: "var(--red)" }}>{error}</p>}
+    </div>
+  );
+}
+
 /** How well each objective is mastered, theory and practice apart, and what each section shows. */
-export function UnderstandingPanel({ assessment, onOpen }: { assessment: Assessment | null; onOpen: () => void }) {
+export function UnderstandingPanel({ cid, assessment, onOpen }: { cid: string; assessment: Assessment | null; onOpen: () => void }) {
   if (!assessment) return null;
   const a = assessment;
   const mastered = a.objectives.filter((o) => o.status === "mastered").length;
@@ -187,7 +209,7 @@ export function UnderstandingPanel({ assessment, onOpen }: { assessment: Assessm
               <Meter side={o.theory} label="Elmélet" />
               <Meter side={o.practice} label="Gyakorlat" />
               {o.transfer.items.length > 0 && <Meter side={o.transfer} label="Új helyzet" />}
-              {o.status === "needs-situation" && <p className="small muted">Egy <a {...linkProps("/helyzetek")}>új helyzet</a> megoldása hiányzik ahhoz, hogy elsajátítottnak számítson.</p>}
+              <Missing o={o} chapter={cid} />
             </li>
           ))}
         </ul>
@@ -209,7 +231,7 @@ export function UnderstandingPanel({ assessment, onOpen }: { assessment: Assessm
           <summary>Hogyan számolja a StackLab?</summary>
           <div className="reveal-body small">
             <p>Minden ellenőrző kérdés, jóslás és feladat megmondja, melyik célt méri. Az <b>elméletet</b> a kérdések és a jóslások, a <b>gyakorlatot</b> a feladatok, az <b>új helyzetet</b> azok a gyakorlati feladatok mérik, amelyekkel még nem találkoztál. Ugyanaz a helyzet másodszorra, más adatokkal már gyakorlásnak számít.</p>
-            <p>Egy kérdésnél csak az első válasz számít, szakaszonként egyszer: az előtesztben és olvasás közben. Az utóteszt a haladást méri, a becslést nem változtatja, mert a kérdések magyarázatát addigra láttad. A visszajelzés utáni újrapróbálkozás már a magyarázatot méri, nem a tudást. Egy feladat akkor számít sikeresnek, ha az ellenőrzés a megoldás megnézése előtt átment. Egy cél akkor elsajátított, ha a hozzá tartozó helyzetek közül legalább egyet, amelyet még nem láttál, megoldottál.</p>
+            <p>Egy kérdésnél csak az első válasz számít, szakaszonként egyszer: az előtesztben és olvasás közben. Az utóteszt a haladást méri, a becslést nem változtatja, mert a kérdések magyarázatát addigra láttad. A visszajelzés utáni újrapróbálkozás már a magyarázatot méri, nem a tudást. Egy feladat akkor számít sikeresnek, ha az ellenőrzés a megoldás megnézése előtt átment. Egy cél akkor elsajátított, ha a hozzá tartozó helyzetek közül legalább egyet, amelyet még nem láttál, megoldottál. Ha egy helyzet elsőre nem sikerült, azzal nem zárul le az út: legalább három nappal a megoldás megnézése után, új adatokkal megoldva pótolhatod.</p>
             <p>A becslés a Bayes-féle tudáskövetés (Bayesian Knowledge Tracing): kezdetben {Math.round(a.model.p_init * 100)}%, minden alkalom után {Math.round(a.model.p_learn * 100)}% eséllyel tanulod meg, a tudás ellenére {Math.round(a.model.p_slip * 100)}% eséllyel hibázol, és a tipp esélye a válaszlehetőségek számából jön. {Math.round(a.model.mastered * 100)}% fölött számít elsajátítottnak. Mesterséges intelligencia nem vesz részt benne; minden szám a saját válaszaidból, ezen a gépen készül.</p>
           </div>
         </details>

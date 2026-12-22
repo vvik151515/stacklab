@@ -67,6 +67,13 @@ def test_questions_rotate_and_a_shared_question_is_asked_once() -> None:
     assert [q.item.id for q in recall.questions(cards, items, seen)] == ["k2", "k3"]
 
 
+def test_a_missed_question_comes_back_before_the_others() -> None:
+    items = {"P1": [_item("k1", "o1"), _item("k2", "o1")]}
+    seen = {("P1", "k1"): "2026-12-05T08:00:00Z"}
+    ask = lambda missed: recall.questions([_card("P1", "o1")], items, seen, missed)[0].item.id  # noqa: E731
+    assert (ask(set()), ask({("P1", "k1")})) == ("k2", "k1")
+
+
 def test_chapters_alternate_where_possible() -> None:
     qs = [recall.Question(c, _item(k, "o1"), _card(c, "o1")) for c, k in (("P1", "a"), ("P1", "b"), ("P2", "c"))]
     assert [q.item.id for q in recall.mix(qs)] == ["a", "c", "b"]

@@ -29,7 +29,9 @@ estimate. Another variant of a situation already met is practice. A situation
 counts like an exercise, once its outcome is settled. An objective that has
 situations is *mastered* only when one of them was solved at first sight:
 the other two sides alone cannot show that the knowledge can be used
-elsewhere (ADR 0021).
+elsewhere (ADR 0021). A failure at first sight can be made up for: days after
+the solution was shown, the same situation with new data counts as transfer
+again, so no mistake closes the way to mastery (ADR 0024).
 
 **Model.** Bayesian Knowledge Tracing (Corbett and Anderson, 1995) per
 objective, with fixed, documented parameters. An item linked to several
@@ -78,12 +80,13 @@ class Item:
         return GUESS_FLOOR
 
 
-def _text(n: dict[str, Any]) -> str:
+def text_of(n: dict[str, Any]) -> str:
+    """The plain text of a node, without marks."""
     if n.get("type") in ("text", "inline_code", "term"):
         return str(n.get("text") or "")
     if n.get("type") == "softbreak":
         return " "
-    return "".join(_text(c) for c in n.get("children", []))
+    return "".join(text_of(c) for c in n.get("children", []))
 
 
 def slug(s: str) -> str:
@@ -102,7 +105,7 @@ def _options(n: dict[str, Any]) -> tuple[bool, ...]:
         return ()
     out = []
     for li in lists[0].get("children", []):
-        m = re.match(r"^\[( |x|X)\]", _text(li).lstrip())
+        m = re.match(r"^\[( |x|X)\]", text_of(li).lstrip())
         out.append(bool(m and m.group(1) != " "))
     return tuple(out)
 
@@ -114,7 +117,7 @@ def items(body: dict[str, Any]) -> list[Item]:
 
     def walk(n: dict[str, Any]) -> None:
         if n.get("type") == "heading" and n.get("attrs", {}).get("level") == 2:
-            section[0] = slug(_text(n))
+            section[0] = slug(text_of(n))
         if n.get("type") == "directive":
             name = n.get("attrs", {}).get("name")
             p = _params(n)
@@ -143,7 +146,7 @@ def sections(body: dict[str, Any]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for n in body.get("children", []):
         if n.get("type") == "heading" and n.get("attrs", {}).get("level") == 2:
-            title = _text(n)
+            title = text_of(n)
             out.append({"id": slug(title), "title": title, "examples": [], "predictions": []})
         elif out:
             for d in _walk(n):
@@ -171,6 +174,7 @@ class Settled:
     correct: bool
     new: bool  # the learner had not met this situation before
     ts: str
+    repair: bool = False  # it had failed, and days later the learner got it with new data
 
 
 # --- evidence and the model -----------------------------------------------------------
@@ -281,20 +285,27 @@ def mastery(
                 timed += [(s.ts, s.correct, GUESS_FLOOR) for s in settled if full in s.objectives and not s.new]
             ev = [(correct, guess) for _, correct, guess in sorted(timed, key=lambda x: x[0])]
             row[side] = _side(ev, {i.id for i in measured if i.kind in kinds and oid in i.objectives})
-        new = sorted((s for s in settled if full in s.objectives and s.new), key=lambda s: s.ts)
-        row["transfer"] = _side([(s.correct, GUESS_FLOOR) for s in new], (covered or {}).get(full, set()))
-        row["status"] = _status(row)
+        unaided = sorted((s for s in settled if full in s.objectives and (s.new or s.repair)), key=lambda s: s.ts)
+        row["transfer"] = _side([(s.correct, GUESS_FLOOR) for s in unaided], (covered or {}).get(full, set()))
+        row["missing"] = _missing(row)
+        row["status"] = {(): "mastered", ("situation",): "needs-situation"}.get(tuple(row["missing"]), "open")
         out.append(row)
     return out
 
 
-def _status(row: dict[str, Any]) -> str:
-    """``mastered``, ``needs-situation`` (all that is missing is an unseen situation) or ``open``."""
+def _missing(row: dict[str, Any]) -> list[str]:
+    """What the learner still has to show: ``theory``, ``practice``, ``situation`` (an unseen one) or ``repair``."""
     theory, practice, transfer = (row[s] for s in SIDES)
-    known = theory["level"] == "mastered" or (not theory["items"] and practice["level"] == "mastered")
-    if not known or practice["level"] == "weak" or transfer["level"] == "weak":
-        return "open"
-    return "needs-situation" if transfer["items"] and not transfer["right"] else "mastered"
+    out = []
+    if theory["items"] and theory["level"] != "mastered":
+        out.append("theory")
+    if practice["level"] == "weak" or (not theory["items"] and practice["level"] != "mastered"):
+        out.append("practice")
+    if transfer["level"] == "weak":
+        out.append("repair")
+    elif transfer["items"] and not transfer["right"]:
+        out.append("situation")
+    return out
 
 
 # --- tests and sections ----------------------------------------------------------------

@@ -88,6 +88,7 @@ KINDS = frozenset(
         "skip",
         "start",
         "review",
+        "lesson",
     }
 )
 RESETS = ("item", "chapter", "knowledge", "everything")
@@ -142,7 +143,7 @@ class Store:
         items: dict[str, dict[str, Any]] = {}
         flags: set[str] = set()
         for r in rows:
-            if r["kind"] in ("pretest", "posttest", "skip", "review"):
+            if r["kind"] in ("pretest", "posttest", "skip", "review", "lesson"):
                 continue  # test and review answers stay out of the reader, so the post-test is not answered in advance
             entry = items.setdefault(r["item"], {"attempts": 0})
             data = json.loads(r["payload"])

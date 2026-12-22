@@ -1,3 +1,4 @@
+import { textOf } from "./labels";
 import { createContext, useContext } from "react";
 import type { AstNode, Chapter, ItemProgress } from "./types";
 
@@ -32,11 +33,7 @@ export function useChapter(): ChapterCtx {
 
 export const params = (n: AstNode): Record<string, string> => (n.attrs?.params as Record<string, string>) ?? {};
 
-export function textOf(n: AstNode): string {
-  if (n.type === "text" || n.type === "inline_code" || n.type === "term") return n.text ?? "";
-  if (n.type === "softbreak") return " ";
-  return (n.children ?? []).map(textOf).join("");
-}
+export { textOf };
 
 export function slug(s: string): string {
   return s

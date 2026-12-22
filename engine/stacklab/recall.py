@@ -166,8 +166,9 @@ class Rebuild:
 
 
 def rebuilds(chapter: str, items: Sequence[Item], events: Iterable[dict[str, Any]]) -> list[Rebuild]:
-    """The solved exercises and exams of a chapter. Short tries and the growing programs are not among them."""
-    tasks = {i.id: i for i in items if i.kind in TASKS and i.checked}
+    """The solved exercises and exams of a chapter. Short tries, the growing programs
+    and the work in the learner's own folder are not among them."""
+    tasks = {i.id: i for i in items if i.kind in TASKS and i.checked and not i.folder}
     out: dict[str, Rebuild] = {}
     for e in events:
         iid, kind = e["item"], e["kind"]

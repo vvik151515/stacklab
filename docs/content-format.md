@@ -226,6 +226,47 @@ The task.
 - `starter` and `solves` blocks are exercise code: they are not run as
   examples and need no `id`/`level`.
 
+### Terminal sessions
+
+A `terminal` block shows what the learner sees in Windows PowerShell
+([ADR 0029](adr/0029-work-in-the-learners-own-folder.md)):
+
+````
+```terminal id=t2 level=1 files="lakat.py=ex3" after=t1
+> python lakat.py
+A lakat nyitva
+> git commit -m "Első változat"
+[main (root-commit) …] Első változat
+…
+```
+````
+
+- A line that starts with `> ` is a command; the lines under it are its
+  output. QA types the commands in and compares the output.
+- `…` within a line matches anything, alone on a line any number of lines.
+- `files` saves examples under a file name first. `start=<name>` runs
+  `start/<name>.py`. `after` types the commands of an earlier block first.
+- The session starts in an empty folder called `tanulas`; a path in the output
+  is written as `…\tanulas`, because its start differs on every computer.
+- It counts as an example: it needs `id` and `level`, and an `explain` block
+  for the lines with commands.
+
+### Exercises in the learner's own folder
+
+`place=folder` on an `exercise`, `exam` or `project`: the learner works in
+their own editor and terminal, then names the folder. The checks run on a copy.
+
+- `checks/<check>.py` holds `check_*(folder)` functions. `folder` can `read`,
+  list (`files`) and `run` a program, and call `git`; `need_repo` asks for a
+  repository in the folder itself. The methods are in
+  `engine/stacklab/lab/_folder.py`.
+- The samples are scripts that fill the folder with `folder.write`,
+  `folder.replace` and `folder.commit`: `<check>_ref.py` the reference,
+  `<check>_wrong_*.py` and `<check>_ok_*.py` the others.
+- `start=<name>` names `start/<name>.py`, which builds the folder the
+  exercise starts from. The learner can ask for it on the page; the samples
+  start from it too.
+
 ### Checks, predictions, visualisations and walkthroughs
 
 - `check`: the options are a list; `[x]` marks a right option, `[ ]` a

@@ -336,11 +336,18 @@ def _figures(rep: StandardReport, nodes: list[Node], chapter_dir: Path) -> None:
             rep.need("figures", f"figure {p.get('id')}: src file not found: {src}")
 
 
+def _is_example(n: Node) -> bool:
+    """A runnable Python block or a terminal session (ADR 0029)."""
+    if n.type != "code" or n.attrs["params"].get("runnable") == "false":
+        return False
+    return n.attrs["lang"] in ("python", "terminal")
+
+
 def _examples(rep: StandardReport, nodes: list[Node]) -> dict[str, Node]:
     examples: dict[str, Node] = {}
     levels: list[int] = []
     for n in nodes:
-        if n.type != "code" or n.attrs["lang"] != "python" or n.attrs["params"].get("runnable") == "false":
+        if not _is_example(n):
             continue
         p = n.attrs["params"]
         if p.get("starter") or p.get("solves"):
@@ -375,6 +382,8 @@ def _explanations(rep: StandardReport, nodes: list[Node], examples: dict[str, No
     for eid, ex in examples.items():
         code_lines = (ex.text or "").split("\n")
         needed = {i for i, line in enumerate(code_lines, 1) if line.strip() and not line.strip().startswith("#")}
+        if ex.attrs["lang"] == "terminal":  # the commands; the output explains itself or is explained with them
+            needed = {i for i, line in enumerate(code_lines, 1) if line.startswith("> ")}
         missing = sorted(needed - covered.get(eid, set()))
         if missing:
             rep.need("line_explanations", f"example {eid}: lines without explanation: {_ranges(missing)}")

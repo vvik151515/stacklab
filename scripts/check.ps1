@@ -28,7 +28,8 @@ Invoke-Step 'ruff format'    { uv run --frozen ruff format --check engine tests 
 Invoke-Step 'mypy'           { uv run --frozen mypy }
 $testFiles = @(Get-ChildItem (Join-Path $root 'tests') -Recurse -Filter 'test_*.py' | Sort-Object Length -Descending)
 for ($g = 0; $g -lt $TestGroups; $g++) {
-    $group = @(for ($i = $g; $i -lt $testFiles.Count; $i += $TestGroups) { $testFiles[$i].FullName })
+    # dealt out there and back, so that no group gets the largest file of every row
+    $group = @(for ($i = 0; $i -lt $testFiles.Count; $i++) { if (($i % (2 * $TestGroups)) -in $g, (2 * $TestGroups - 1 - $g)) { $testFiles[$i].FullName } })
     Invoke-Step "pytest $($g + 1)/$TestGroups" { uv run --frozen pytest -p no:cacheprovider @args } $group
 }
 Invoke-Step 'privacy-scan'   { uv run --frozen python -I -m stacklab.privacy.scan --repo-root . }

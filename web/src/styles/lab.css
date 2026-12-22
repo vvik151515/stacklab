@@ -174,3 +174,16 @@
 .versions > div { min-width: 0; }
 .versions .cell { margin: 0.3rem 0 0; }
 .rebuild > p { padding: 0 1rem; }
+
+/* a terminal session: what the learner types stands out from what the computer answers */
+.terminal .ln { color: var(--graphite); }
+.terminal .ln.typed { color: var(--ink); font-weight: 600; }
+.terminal .prompt { color: var(--petrol); user-select: none; }
+.terminal .copy { margin-left: 1rem; border: 0; background: none; padding: 0; font: 0.72rem var(--font-ui); color: var(--petrol); cursor: pointer; opacity: 0; user-select: none; }
+.terminal .ln:hover .copy, .terminal .copy:focus-visible { opacity: 1; }
+
+.folder-task > p { margin: 0 0.85rem 0.6rem; }
+.folder-path { display: grid; gap: 0.3rem; padding: 0.8rem 0.85rem 0.5rem; font-size: 0.85rem; }
+.folder-path input { font: 0.9rem var(--font-code); padding: 0.45rem 0.6rem; border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--sheet); color: var(--ink); }
+.folder-task > .folder-note { margin: 0.6rem 0.85rem; }
+.folder-note.bad { color: var(--red); }

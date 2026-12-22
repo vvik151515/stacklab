@@ -103,7 +103,7 @@ chapters:
   - {id: M1, pack: M, target: v0.4, hu: "Az első nyelvi modell: a következő szó megszámolva", en: "A first language model: counting the next word", prerequisites: [P7, F3], competencies: [llm-fundamentals, python]}
 
   # --- D: Developer practice ------------------------------------------------
-  - {id: D1, pack: D, target: v0.4, hu: "Saját szerkesztő, terminál és projektmappa", en: "Your own editor, terminal and project folder", prerequisites: [F1, P7], competencies: [developer-tools]}
+  - {id: D1, pack: D, target: v0.4, hu: "Saját szerkesztő, terminál és projektmappa", en: "Your own editor, terminal and project folder", prerequisites: [F1, P7, F3], competencies: [developer-tools]}
   - {id: D2, pack: D, target: v0.4, hu: "Első saját tesztek: assert, határértékek, regresszió", en: "Your first tests: assert, boundaries, regression", prerequisites: [D1], competencies: [software-testing, python]}
   - {id: D3, pack: D, target: v0.5, hu: "Idő, időzóna, időbélyeg", en: "Time, time zones and timestamps", prerequisites: [P8], competencies: [python]}
   - {id: D4, pack: D, target: v0.7, hu: "Moduláris tervezés: hol legyenek a határok?", en: "Modular design: where should the boundaries be?", prerequisites: [P12b, P13a], competencies: [system-design]}

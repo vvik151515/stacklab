@@ -191,7 +191,7 @@ class Writer:
 
     def code(self, n: dict[str, Any]) -> None:
         params = n["attrs"].get("params", {})
-        label = {"output": "Várt kimenet", "stdin": "Bemenet (amit a program beolvas)"}.get(
+        label = {"output": "Várt kimenet", "stdin": "Bemenet (amit a program beolvas)", "terminal": "Terminál"}.get(
             n["attrs"].get("lang", ""), ""
         )
         if params.get("starter"):

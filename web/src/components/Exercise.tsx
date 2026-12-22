@@ -7,6 +7,7 @@ import { CodeLines } from "../highlight";
 import { Blocks } from "./Blocks";
 import { Level } from "./CodeCell";
 import { Editor } from "./Editor";
+import { FolderTask } from "./FolderTask";
 import { LessonBox } from "./Mistakes";
 import { ErrorExplanation, RunOutput } from "./Output";
 import { ProjectPlan, ProjectReview, usePlan } from "./ProjectPlan";
@@ -36,11 +37,13 @@ export function Exercise({ n }: { n: AstNode }) {
   const reference = thread?.reference ?? index.references[id];
   const checkable = Boolean(p.check) && chapter.checks.includes(p.check);
   const hasCode = starter !== undefined || checkable || Boolean(thread);
+  const inFolder = p.place === "folder"; // done outside the app; what is saved here is the path (ADR 0029)
   const progress = item(id);
   const [code, setCode] = useState(chapter.progress.code[saveId] ?? starter ?? "");
   const [result, setResult] = useState<CheckResult | null>(null);
   const [run, setRun] = useState<RunResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [refused, setRefused] = useState("");
   // the check file's sample input, so "Futtatás" behaves like the check out of the box
   const [stdin, setStdin] = useState(p.check ? chapter.check_inputs?.[p.check] ?? "" : "");
   const [shown, setShown] = useState(progress?.hints ?? 0);
@@ -73,10 +76,15 @@ export function Exercise({ n }: { n: AstNode }) {
   const check = async () => {
     setBusy(true);
     setRun(null);
+    setRefused("");
     try {
       const r = await api.check(chapter.id, id, code, p.data);
       setResult(r);
       updateItem(id, { attempts: (progress?.attempts ?? 0) + 1, solved: progress?.solved || r.passed });
+    } catch (e) {
+      if (!inFolder) throw e;
+      setResult(null);
+      setRefused(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
     }
@@ -137,7 +145,14 @@ export function Exercise({ n }: { n: AstNode }) {
         </p>
       )}
       {planItem && <ProjectPlan plan={plan} continues={Boolean(thread)} skipped={unplanned} onSkip={() => setUnplanned(true)} />}
-      {hasCode && (!planItem || unplanned || plan.ready) && (
+      {inFolder && hasCode && (!planItem || unplanned || plan.ready) && (
+        <>
+          <FolderTask chapter={chapter.id} id={id} start={Boolean(p.start)} path={code} onPath={setCode} onCheck={check} busy={busy} error={refused} />
+          {result && <CheckList r={result} />}
+          {planItem && (result?.passed || progress?.solved) && <ProjectReview plan={plan} />}
+        </>
+      )}
+      {!inFolder && hasCode && (!planItem || unplanned || plan.ready) && (
         <div className="cell">
           <Editor value={code} onChange={setCode} onRun={checkable ? check : tryRun} label={`${id} megoldása`} minLines={6} />
           {usesInput(code) && <StdinBox value={stdin} onChange={setStdin} />}
@@ -201,7 +216,7 @@ export function CheckList({ r }: { r: CheckResult }) {
   if (!r.loaded)
     return (
       <div className="output">
-        <div className="verdict bad">✗ A kód nem töltődött be: {r.load_error?.type}{r.load_error?.line ? `, ${r.load_error.line}. sor` : ""}</div>
+        <div className="verdict bad">✗ Az ellenőrzés nem indult el: {r.load_error?.type}{r.load_error?.line ? `, ${r.load_error.line}. sor` : ""}</div>
         <pre>{r.load_error?.message}</pre>
         {r.explanation && <ErrorExplanation e={r.explanation} />}
       </div>

@@ -113,6 +113,17 @@ ellenőrzése látható.
 
 ![Egy rövid próba a magyarázat után, az első kísérlet ellenőrzésével](docs/img/proba.png)
 
+### Feladat a saját gépen
+
+A 12. fejezettől a tanuló a saját szerkesztőjében és termináljában is
+dolgozik. Az ilyen feladatnál a mappa helyét kell megadni; az ellenőrzés a
+mappa másolatán fut, a fájlokat nem módosítja. Hibakereső feladathoz az
+alkalmazás elkészíti a hibás kiinduló mappát. A fejezetekben látható
+terminálpárbeszédeket a QA valóban begépeli, és összeveti a kimenetüket
+([ADR 0029](docs/adr/0029-work-in-the-learners-own-folder.md)).
+
+![Egy mappás feladat az első ellenőrzés után](docs/img/mappa.png)
+
 ### Saját program, saját tervvel
 
 Minden fejezet végén a tanuló a saját programját írja tovább: a Python-
@@ -255,9 +266,10 @@ A profilok elkülönítik a tanulókat, de jelszó nem védi őket
 
 ### Tananyag
 
-A tanulási út első tizenegy fejezete elkészült, és gépileg ellenőrzött: a
+A tanulási út első tizenkét fejezete elkészült, és gépileg ellenőrzött: a
 Python alapjai, az adatszerkezetek, az, hogyan tárol a gép számot és
-szöveget, és egy megszámolt szópárokból álló, saját nyelvi modell.
+szöveget, egy megszámolt szópárokból álló, saját nyelvi modell, és a saját
+fejlesztői munkahely első része.
 
 | # | Fejezet | Példák (lefuttatva) | Ellenőrzött feladatok |
 | --- | --- | --- | --- |
@@ -272,6 +284,7 @@ szöveget, és egy megszámolt szópárokból álló, saját nyelvi modell.
 | 9 | Számrendszerek és adatábrázolás | 16 | 5 |
 | 10 | Szövegkódolás: ASCII, Unicode, UTF-8 | 15 | 6 |
 | 11 | Az első nyelvi modell: a következő szó megszámolva | 14 | 10 |
+| 12 | Saját szerkesztő, terminál és projektmappa | 14 | 7 |
 
 A feladatok száma a rövid próbákat, a vizsgafeladatot és a fejezetzáró
 programokat is tartalmazza.
@@ -298,8 +311,8 @@ A fejezetenkénti készültséget a generált
 
 ## Fejlesztés alatt (v0.4)
 
-- **A tanulási út folytatása:** a fejlesztői munkahely: terminál,
-  dokumentáció, Git, saját tesztek, hibakeresés (12–19. fejezet).
+- **A tanulási út folytatása:** a fejlesztői munkahely: dokumentáció,
+  műszaki angol, Git, saját tesztek, hibakeresés (13–19. fejezet).
 - **Offline forráspolc:** a Python-dokumentáció után a többi szabad licencű
   forrás, elsőként az RFC-k helyi példánya.
 - **Olvasó:** diák, tartalomtérkép, akadálymentesség.

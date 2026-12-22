@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field
 
 from stacklab import assess, backup, challenges, registry, situations
 from stacklab.config import Config
-from stacklab.lab import checks, errors, sandbox, trace
+from stacklab.lab import checks, errors, folder, sandbox, trace
 from stacklab.profiles import MAX_IMPORT, SUFFIX, ProfileError, Profiles
 from stacklab.search import Search
 from stacklab.server.coach import Coach
@@ -478,9 +478,26 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         source = library.check_source(cid, exercise)
         if source is None:
             raise HTTPException(404, f"no automatic check for {cid}/{exercise}")
-        result = checks.run_checks(source, body.code, data=data_files(cid, body.data))
+        if library.exercise(cid, exercise)[1].get("place") == "folder":
+            try:
+                result = folder.run_checks(source, folder.learner_path(body.code))
+            except folder.FolderError as exc:
+                raise HTTPException(422, str(exc)) from exc
+        else:
+            result = checks.run_checks(source, body.code, data=data_files(cid, body.data))
         me(request).add_event(cid, exercise, "check", {"passed": result["passed"], "failed": failed_checks(result)})
         return result
+
+    @app.post("/api/folder/{cid}/{exercise}")
+    def folder_start(cid: str, exercise: str, body: CodeIn) -> dict[str, str]:
+        """Make the starting folder of an exercise where the learner asked for it (ADR 0029)."""
+        script = library.start_script(cid, exercise)
+        if script is None:
+            raise HTTPException(404, f"no starting folder for {cid}/{exercise}")
+        try:
+            return {"folder": str(folder.create_start(script, body.code))}
+        except (folder.FolderError, OSError) as exc:
+            raise HTTPException(422, str(exc)) from exc
 
     @app.post("/api/rebuild/{cid}/{exercise}")
     def rebuild(request: Request, cid: str, exercise: str, body: CodeIn) -> dict[str, Any]:

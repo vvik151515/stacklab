@@ -6,6 +6,7 @@ What is checked:
   an empty temporary folder, with a timeout. ``expect=error`` blocks must
   fail. An ``output for=ID`` block must match the output: stdout for normal
   examples, the last line of stderr (the exception) for ``expect=error``.
+- **Terminal sessions.** Every ``terminal`` block is typed into PowerShell.
 - **Evidence** in ``claims.yaml`` (ADR 0006). ``run`` must name a passing
   example, ``code`` must match the referenced source, ``external-data``
   must match its file hash, ``hand`` must say who checked it and when.
@@ -23,6 +24,9 @@ import hashlib
 import json
 import platform
 import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -32,7 +36,7 @@ from stacklab import registry
 from stacklab.core import coderef, standard, syllabus
 from stacklab.core.parse import Node, parse_chapter
 from stacklab.core.validate import Context, load_claims, load_glossary, validate_chapter
-from stacklab.lab import sandbox
+from stacklab.lab import folder, sandbox, terminal
 from stacklab.qa import mutants
 
 SCHEMA = 1
@@ -126,6 +130,62 @@ def run_examples(
     return runs
 
 
+def run_terminals(nodes: list[Node], chapter_dir: Path) -> list[ExampleRun]:
+    """Replay every terminal session of the chapter in PowerShell (ADR 0029)."""
+    sessions = terminal.examples(nodes)
+
+    def one(eid: str) -> ExampleRun:
+        started = time.perf_counter()
+        problem = terminal.run_example(eid, nodes, chapter_dir)
+        text = sessions[eid].text or ""
+        run = ExampleRun(eid, sessions[eid].line, "ok", 0, 0.0, hashlib.sha256(text.encode()).hexdigest(), not problem)
+        run.problem, run.seconds = problem, round(time.perf_counter() - started, 3)
+        return run
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        return list(pool.map(one, sessions))
+
+
+def check_folder_exercise(eid: str, name: str, start: str | None, chapter_dir: Path) -> list[str]:
+    """An exercise in the learner's own folder: the reference and every ``_ok_`` script must pass, the starting
+    folder and every ``_wrong_`` script must not. Each script works on a fresh copy of the starting folder."""
+    checks_dir = chapter_dir / "checks"
+    source = (checks_dir / f"{name}.py").read_text(encoding="utf-8")
+    reference = checks_dir / f"{name}_ref.py"
+    if not reference.is_file():
+        return [f"exercise {eid}: no reference solution (checks/{name}_ref.py)"]
+    begin = chapter_dir / "start" / f"{start}.py" if start else None
+    if begin and not begin.is_file():
+        return [f"exercise {eid}: start/{start}.py not found"]
+
+    def failed(script: Path | None) -> list[str]:
+        with tempfile.TemporaryDirectory(prefix="stacklab-sample-", ignore_cleanup_errors=True) as tmp:
+            where = Path(tmp) / "projekt"
+            where.mkdir()
+            for part in (begin, script):
+                if part:
+                    folder.build(part.read_text(encoding="utf-8"), where)
+            res = folder.run_checks(source, where)
+        if res["passed"]:
+            return []
+        return [f"{c['title']} ({c['message']})" for c in res["checks"] if not c["passed"]] or [str(res["load_error"])]
+
+    right = [reference, *sorted(checks_dir.glob(f"{name}_ok_*.py"))]
+    wrong = sorted(checks_dir.glob(f"{name}_wrong_*.py"))
+    problems = [] if wrong else [f"exercise {eid}: no known-wrong solution (checks/{name}_wrong_*.py)"]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(failed, [*right, *wrong, None]))
+    for script, reasons in zip(right, results, strict=False):
+        if reasons:
+            problems.append(f"exercise {eid}: the right solution {script.name} fails: {'; '.join(reasons)}")
+    for script, reasons in zip(wrong, results[len(right) :], strict=False):
+        if not reasons:
+            problems.append(f"exercise {eid}: the known-wrong solution {script.name} passes every check")
+    if not results[-1]:
+        problems.append(f"exercise {eid}: the starting folder already passes every check")
+    return problems
+
+
 def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> list[str]:
     """Every exercise, exam and project with ``check=`` must accept its reference solution
     (the ``solves=<id>`` block, the thread's ``projects/<id>.py``, or the program in the
@@ -166,6 +226,9 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
         check_file = chapter_dir / "checks" / f"{name}.py"
         if not check_file.is_file():
             problems.append(f"exercise {eid}: checks/{name}.py not found")
+            continue
+        if n.attrs["params"].get("place") == "folder":
+            problems.extend(check_folder_exercise(str(eid), name, n.attrs["params"].get("start"), chapter_dir))
             continue
         source = check_file.read_text(encoding="utf-8")
         try:
@@ -341,7 +404,7 @@ def verify(
     errors = [str(p) for p in problems if p.severity == "error" and "standard [" not in p.message]
 
     nodes = parsed.body.walk()
-    runs = run_examples(nodes, timeout, chapter_dir)
+    runs = run_examples(nodes, timeout, chapter_dir) + run_terminals(nodes, chapter_dir)
     claim_errors: list[str] = []
     claims = load_claims(chapter_dir, lambda *a: claim_errors.append(str(a[-1])))
     evidence = check_evidence(claims or {}, runs, chapter_dir, repo_root, repos)

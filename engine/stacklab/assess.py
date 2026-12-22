@@ -68,6 +68,7 @@ class Item:
     section: str | None = None
     target: str | None = None  # predictions: the example they belong to
     checked: bool = False  # exercises and exams: an automatic check decides the outcome; never a short try
+    folder: bool = False  # done in the learner's own folder, outside the app (ADR 0029)
 
     @property
     def guess(self) -> float:
@@ -131,6 +132,7 @@ def items(body: dict[str, Any]) -> list[Item]:
                         section=section[0],
                         target=p.get("for"),
                         checked=bool(p.get("check")) and p.get("ladder") != "try",
+                        folder=p.get("place") == "folder",
                     )
                 )
                 return

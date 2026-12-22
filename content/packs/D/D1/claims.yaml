@@ -1,0 +1,54 @@
+claims:
+- id: c-relativ
+  text: PowerShell identifies an item relative to the current working location; . is the current location, .. its parent.
+  evidence:
+  - type: external-doc
+    source: Microsoft, about_Path_Syntax
+    url: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_path_syntax?view=powershell-5.1
+    excerpt: PowerShell allows you to identify an item based on its location relative to the current working location.
+    excerpt_sha256: 66dfbead69d4b762c4ca67d2a15ddc563c6d2b824eb91e2a23ffaf8fc3269cdb
+    checked: '2026-12-22'
+  - type: run
+    example: t3
+- id: c-script
+  text: With a file name argument the interpreter reads and executes a script from that file.
+  evidence:
+  - type: external-doc
+    source: Python 3.12 Tutorial, Using the Python Interpreter
+    url: https://docs.python.org/3.12/tutorial/interpreter.html
+    excerpt: when called with a file name argument or with a file as standard input, it reads and executes a script from that file.
+    excerpt_sha256: 43d6e7b4a4a0c78667dd5e89420f8d082dbaef3968b31b7b3642fff63b3514b5
+    checked: '2026-12-22'
+    version: '3.12'
+  - type: run
+    example: t4
+- id: c-utf8
+  text: Python source files are treated as UTF-8 by default.
+  evidence:
+  - type: external-doc
+    source: Python 3.12 Tutorial, Source Code Encoding
+    url: https://docs.python.org/3.12/tutorial/interpreter.html#source-code-encoding
+    excerpt: By default, Python source files are treated as encoded in UTF-8.
+    excerpt_sha256: 16a5689fae9057aae4aeadb2c5bca1c8a5758dd967e037d9bed6aaf9240b4e89
+    checked: '2026-12-22'
+    version: '3.12'
+- id: c-path
+  text: PATH is the list of folders the operating system searches for executable files.
+  evidence:
+  - type: external-doc
+    source: Microsoft, about_Environment_Variables
+    url: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_environment_variables?view=powershell-5.1
+    excerpt: environment variable contains a list of folder locations that the operating system searches for executable files.
+    excerpt_sha256: 575afc01465631554b26fc8b958644580f0053c3d57d7b8e972d975b93a0be79
+    checked: '2026-12-22'
+  - type: run
+    example: t8
+- id: c-pontper
+  text: An executable in the current directory needs the full path or the relative path .\ in PowerShell.
+  evidence:
+  - type: external-doc
+    source: Microsoft, about_Command_Precedence
+    url: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_command_precedence?view=powershell-5.1
+    excerpt: To run an executable file that's in the current directory, specify the full path or use the relative path .\ to represent the current directory.
+    excerpt_sha256: 300c21c3ac885f19d544e93f53fe9f42e51797d47c28d78d814333106a4b4c3a
+    checked: '2026-12-22'

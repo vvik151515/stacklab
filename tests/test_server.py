@@ -417,3 +417,31 @@ def test_only_a_solved_exercise_can_be_written_again(client: TestClient) -> None
     assert client.post("/api/rebuild/P1/gy1", json={"code": "print(1)\n"}).json()["passed"] is False
     assert client.post("/api/rebuild/P1/gy1", json=good).json()["passed"]
     assert client.get("/api/chapters/P1").json()["progress"]["items"]["gy1"]["attempts"] == 1
+
+
+def test_an_exercise_in_the_learners_own_folder(tmp_path: Path) -> None:
+    packs = {"D": REPO / "content" / "packs" / "D"}
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("", encoding="utf-8")
+    cfg = Config(repo_root=REPO, config_file=None, pack_roots=packs, userdata=tmp_path / "userdata")
+    c = TestClient(create_app(REPO, cfg, dist, PORT, token=TOKEN), base_url=f"http://127.0.0.1:{PORT}")
+    c.headers[TOKEN_HEADER] = TOKEN
+    c.headers[PROFILE_HEADER] = c.post("/api/profiles", json={"name": "Teszt"}).json()["id"]
+
+    place = tmp_path / "kassza"
+    made = c.post("/api/folder/D1/gy-nemindul", json={"code": str(place)})
+    assert made.status_code == 200
+    assert (place / "README.md").is_file()
+    again = c.post("/api/folder/D1/gy-nemindul", json={"code": str(place)})
+    assert again.status_code == 422  # never over a full folder
+    assert c.post("/api/folder/D1/gy-projekt", json={"code": str(tmp_path / "x")}).status_code == 404
+    assert c.get("/api/chapters/D1/assets/start/kassza.py").status_code == 404
+
+    wrong = c.post("/api/check/D1/gy-nemindul", json={"code": str(place)}).json()
+    assert wrong["passed"] is False
+    (place / "kassza.py").write_text(
+        'arak = [450, 690, 800]\nprint(f"Összesen: {sum(arak)} Ft")\n', encoding="utf-8", newline="\n"
+    )
+    assert c.post("/api/check/D1/gy-nemindul", json={"code": str(place)}).json()["passed"] is True
+    assert c.post("/api/check/D1/gy-nemindul", json={"code": "kassza"}).status_code == 422

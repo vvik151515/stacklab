@@ -256,6 +256,8 @@ def _check_code(n: Node, add: Any) -> None:
         add("error", n.line, f"code fence: {n.attrs['error']}")
         return
     params = n.attrs["params"]
+    if n.attrs["lang"] == "terminal" and not (n.text or "").startswith("> "):
+        add("error", n.line, "a terminal block starts with a command: > command")
     if n.attrs["lang"] != "python" or params.get("runnable") == "false":
         return
     if params.get("expect") == "error":

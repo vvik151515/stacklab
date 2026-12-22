@@ -6,6 +6,7 @@ import { CodeLines } from "../highlight";
 import { linkProps } from "../router";
 import type { AstNode, Evidence } from "../types";
 import { CodeCell } from "./CodeCell";
+import { Terminal } from "./Terminal";
 import { Exercise } from "./Exercise";
 import { Prediction, Quiz } from "./Quiz";
 import { Viz } from "../viz/Viz";
@@ -98,6 +99,7 @@ function Block({ n }: { n: AstNode }) {
       return <ol start={Number(n.attrs?.start ?? 1)}>{kids.map((li, i) => <li key={i}><ListItem n={li} /></li>)}</ol>;
     case "code":
       if (n.attrs?.lang === "stdin") return null; // shown in the example's input box
+      if (n.attrs?.lang === "terminal") return <Terminal node={n} />;
       return n.attrs?.lang === "python" && params(n).id ? <CodeCell node={n} /> : <StaticCode n={n} />;
     case "table":
       return <Table n={n} />;

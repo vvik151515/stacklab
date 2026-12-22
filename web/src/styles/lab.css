@@ -46,6 +46,7 @@
 .explain-list li.hot { background: var(--petrol-soft); }
 
 /* --- tracer ---------------------------------------------------------------- */
+.vars .same { font-family: var(--font-ui); font-size: 0.78rem; color: var(--graphite); }
 .tracer { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); border-top: 1px solid var(--rule); }
 .tracer .code { border-right: 1px solid var(--rule); max-height: 26rem; overflow: auto; }
 .state { padding: 0.75rem 0.9rem; font-size: 0.82rem; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 12px 12px; min-height: 12rem; }
@@ -147,6 +148,10 @@
 .rung-guided { color: var(--green); }
 .rung-independent { color: var(--petrol); }
 .rung-transfer { color: var(--violet); }
+.plan { margin: 0.2rem 1.1rem 0.9rem; font-family: var(--font-ui); font-size: 0.9rem; }
+.plan summary { cursor: pointer; font-weight: 600; padding: 0.3rem 0; }
+.plan label { display: grid; gap: 0.2rem; margin: 0.7rem 0; }
+.plan textarea { font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); resize: vertical; }
 .thread-start { margin: 0.2rem 0 0.6rem; padding: 0.4rem 0.7rem; border-left: 3px solid var(--petrol); background: var(--petrol-soft); font-family: var(--font-ui); }
 @media (max-width: 900px) {
   .concept .parts-list { grid-template-columns: 1fr; }

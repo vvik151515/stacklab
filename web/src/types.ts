@@ -89,7 +89,10 @@ export interface ThreadInfo {
   previous: string | null;
   previous_number: number | null;
   start: string | null;
+  /** The learner's own latest version from an earlier chapter, where it is from, and the chapters skipped since. */
   own_start?: string | null;
+  own_number?: number;
+  skipped?: number[];
   reference: string | null;
   chapters: { id: string; number: number | null }[];
 }
@@ -167,13 +170,20 @@ export interface RunResult {
   explanation: Explanation | null;
 }
 
+export interface TraceValue {
+  type: string;
+  repr: string;
+  /** Other names of the very same list, dict or set. */
+  same?: string[];
+}
+
 export interface TraceStep {
   line: number;
   event: "line" | "return" | "exception";
   function: string;
   stack: string[];
-  locals: Record<string, { type: string; repr: string }>;
-  globals?: Record<string, { type: string; repr: string }>;
+  locals: Record<string, TraceValue>;
+  globals?: Record<string, TraceValue>;
   stdout_len: number;
   value?: { type: string; repr: string };
   exception?: string;

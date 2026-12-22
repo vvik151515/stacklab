@@ -452,13 +452,21 @@ def _projects(rep: StandardReport, nodes: list[Node], chapter: registry.Chapter,
     projects = _directives(nodes, "project")
     if not projects:
         rep.need("projects", "no :::project")
+    stage = reg.closes_stage(chapter.id)
+    if stage and not any(p.attrs["params"].get("check") and not p.attrs["params"].get("thread") for p in projects):
+        rep.need(
+            "projects",
+            f"the chapter closes the stage {stage.id}: needs an independent program, "
+            "a :::project with check=<file> and without thread=",
+        )
     hinted = {h.attrs["params"].get("for") for h in _directives(nodes, "hint")}
     solved = {s.attrs["params"].get("for") for s in _directives(nodes, "solution")}
     for p in projects:
         pid = p.attrs["params"].get("id")
-        if p.attrs["params"].get("thread"):
+        thread, check = p.attrs["params"].get("thread"), p.attrs["params"].get("check")
+        if thread or check:
             # the text says what the program must do; how to split it up is in the hints (ADR 0018)
-            if not p.attrs["params"].get("check"):
+            if not check:
                 rep.need(
                     "projects", f"project {pid}: check=<file> is required, so the learner can verify their own program"
                 )

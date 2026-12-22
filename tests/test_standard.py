@@ -168,6 +168,21 @@ def test_thread_program_file_is_required(tmp_path: Path) -> None:
     assert any("projects/monitor.py is missing" in f for f in found)
 
 
+def test_the_last_program_of_a_stage_is_an_independent_one(tmp_path: Path) -> None:
+    missing = "[projects]: the chapter closes the stage first-steps: needs an independent program"
+    closing = dataclasses.replace(REG.chapter("P1"), id="P4")
+    assert any(missing in f for f in _run(tmp_path / "a", chapter=closing))
+
+    own = """:::project id=pj2 builds_on="P1" check=pj2
+Önálló program.
+:::
+
+"""
+    found = _run(tmp_path / "b", (":::summary\n", own + ":::summary\n"), closing)
+    assert not any(missing in f for f in found)
+    assert any("[projects]: project pj2: needs :::hint and :::solution" in f for f in found)
+
+
 def test_construct_taught_by_a_non_prerequisite_is_named(tmp_path: Path) -> None:
     found = _run(tmp_path, ("x = 5\nprint(x * 2)", "x = 5\nprint(type(x))"))
     assert any("type() (bi:type) is used in ex1 but not taught yet: it is taught later, in P2" in f for f in found)

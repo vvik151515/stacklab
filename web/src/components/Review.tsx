@@ -72,7 +72,7 @@ export function Review() {
             <section className="pack" aria-labelledby="gyakorlat">
               <h2 id="gyakorlat">Egy feladat is jár hozzá</h2>
               {now.open ? (
-                <p>Van egy félbehagyott helyzeted, előbb azt fejezd be: <a {...linkProps(`/helyzetek/${now.open.situation}/${now.open.seed}`)}>{now.open.title}</a>. Utána innen kérhetsz ismétlő feladatot.</p>
+                <p>Van egy félbehagyott helyzeted, előbb azt fejezd be: <a {...linkProps(`/helyzetek/${now.open.situation}/${now.open.seed}`)}>{now.open.title}</a> Utána innen kérhetsz ismétlő feladatot.</p>
               ) : (
                 <>
                   <p>{article(now.practice.number) === "az" ? "Az" : "A"} {now.practice.number}. fejezet egyik céljához: {now.practice.text.replace(/\.$/, "")}. Ezt nem kérdéssel, hanem egy rövid programmal ismétled.</p>

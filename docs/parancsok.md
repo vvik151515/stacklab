@@ -84,7 +84,7 @@ tanulási sorrendet és a fejezetenként mért készültségi szempontokat
 
 ```console
 > uv run tanoda registry check
-registry: OK - 103 chapters in 14 stages, 22 dimensions (feature level v0.2)
+registry: OK - 103 chapters in 14 stages, 22 dimensions (feature level v0.3)
 ```
 
 A mérföldkő-kapu azt nézi, hogy a mérföldkőhöz tartozó fejezetek minden

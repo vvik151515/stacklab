@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
+v0.3 First learning release: chapters P1–P4 (Python from zero) complete and
+verified, comprehension measured per objective with pre- and post-tests, the
+learner's own assessment in the app, four kinds of verification kept apart,
+backups of learner data, the stable learning channel and practice copies.
+
 ### Added
 - Stable learning channel: `tanoda stable status|update` keeps a clone at the newest release tag (v0.3.0 or later, never backwards) in the learner-data folder, installed from local caches, with the same packs and learner data; `tanoda learn` (and `Tanoda.cmd`) starts it when it is installed, otherwise the checkout.
 - Practice copies: `tanoda lab create|list|diff|reset|remove`, a clone at any commit with its own data folder. Clones, not worktrees, and push is disabled, so nothing done in a copy reaches the original.
@@ -25,6 +32,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - Four kinds of verification are kept apart (ADR 0014): automatic checks, source-backed checks, independent expert review, and the learner's own feedback. The review sheet has one part for each. The `human` review kind and the `human_review` dimension are removed, because a beginner can judge clarity but cannot vouch for correctness. `independent_review` accepts only an external expert or a peer; it stays visible in the registry and on every sheet, but no gate waits for it.
 
 ### Fixed
+- The milestone gate reported unimplemented features from the engine's own feature level, not from the level its statuses were computed at.
 - `uv run tanoda` failed with "Failed to spawn: tanoda" outside the repository folder, and `tanoda status` crashed there.
 - A P4 exercise check blamed the accumulators' initial values when the largest value was overwritten; each failure now names its own cause.
 

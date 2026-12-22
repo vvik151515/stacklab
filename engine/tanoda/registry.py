@@ -402,7 +402,7 @@ def gate(reg: Registry, statuses: list[ChapterStatus], milestone: str) -> GateRe
                 if st.states.get(d.id) is not State.DONE:
                     open_items.append(f"{st.chapter.id}/{d.id}: {st.states.get(d.id)}")
                 continue
-            if milestone_key(d.required_from) > milestone_key(FEATURE_LEVEL):
+            if st.states.get(d.id) is State.NOT_AVAILABLE:  # judged at the level the statuses were computed at
                 missing.append(f"{st.chapter.id}/{d.id}: feature not implemented yet (needs {d.required_from})")
             elif st.states.get(d.id) is not State.DONE:
                 missing.append(f"{st.chapter.id}/{d.id}: {st.states.get(d.id)}")

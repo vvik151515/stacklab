@@ -106,3 +106,47 @@ terms:
     hu: abszolút érték
     en: absolute value
     definition: Egy szám nagysága előjel nélkül; a Pythonban abs(x). A −47 és a 47 abszolút értéke egyaránt 47.
+  logikai érték:
+    hu: logikai érték
+    en: Boolean value
+    definition: "Az igaz (True) vagy hamis (False) érték; a típusa bool. Egy összehasonlítás eredménye ilyen érték."
+  összehasonlítás:
+    hu: összehasonlítás
+    en: comparison
+    definition: "Két érték összevetése egy operátorral (<, >, <=, >=, ==, !=); az eredménye logikai érték. Az == összehasonlít, az = értéket ad."
+  feltétel:
+    hu: feltétel
+    en: condition
+    definition: "Az a kifejezés, amelynek igaz vagy hamis volta eldönti, hogy egy programrész lefut-e, például a szazalek >= 90 egy if utasításban."
+  elágazás:
+    hu: elágazás
+    en: branching (conditional statement)
+    definition: "Programszerkezet, amely egy feltételtől függően más-más kódot hajt végre; a Pythonban az if, elif és else utasítás."
+  kódblokk:
+    hu: kódblokk
+    en: block (suite)
+    definition: "Az összetartozó, azonos mértékben beljebb kezdett sorok csoportja, például egy if ága. A Pythonban a behúzás jelöli, a szokás négy szóköz."
+  logikai operátor:
+    hu: logikai operátor
+    en: Boolean operator
+    definition: "Az and, az or és a not: logikai értékekből (feltételekből) készít újat. Az and akkor igaz, ha mindkét oldal igaz, az or, ha legalább az egyik, a not megfordít."
+  rövidzár-kiértékelés:
+    hu: rövidzár-kiértékelés
+    en: short-circuit evaluation
+    definition: "Az and és az or nem értékeli ki a jobb oldalt, ha a bal oldalból már kiderül az eredmény: az and hamis, az or igaz bal oldalnál. Így egy védőfeltétel megelőzheti például a nullával osztást."
+  igazságérték:
+    hu: igazságérték
+    en: truth value
+    definition: "Az, hogy egy érték feltételben igaznak vagy hamisnak számít. Hamis a False, a nulla és az üres szöveg, minden más igaz."
+  tartalmazás:
+    hu: tartalmazás
+    en: membership test
+    definition: "Annak vizsgálata, hogy egy érték része-e egy másiknak; a Pythonban az in és a not in operátor. Szövegeknél részszöveget keres."
+  feltételes kifejezés:
+    hu: feltételes kifejezés
+    en: conditional expression
+    definition: "Kifejezés, amely egy feltételtől függően két érték közül az egyiket adja: a if feltétel else b."
+  határérték:
+    hu: határérték
+    en: boundary value
+    definition: "Egy tartomány széle, például a 90%-os küszöb vagy az 1023-as port. A hibák gyakran itt vannak (< vagy <=), ezért egy döntést a határértékeken és közvetlenül mellettük kell kipróbálni."

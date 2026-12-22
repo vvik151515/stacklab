@@ -104,6 +104,13 @@ claims:
   shown, so the learner practises solving new problems, not just repeating
   examples.
 
+## New situations
+
+A chapter with programming exercises needs at least three situations in the
+pack's `situations/` folder ([ADR 0017](adr/0017-new-situations.md)). Take a
+context the chapter does not use, and write the mistakes a learner is likely
+to make. The format is in [content-format.md](content-format.md).
+
 ## Exemptions
 
 An element that does not apply is listed in the front matter with a reason:

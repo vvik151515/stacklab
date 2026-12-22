@@ -265,6 +265,31 @@ claims:
 Every `:::claim` must have an entry here. An entry that no `:::claim` uses
 is a warning.
 
+## `situations/<name>.py`
+
+A new situation ([ADR 0017](adr/0017-new-situations.md)): a practical task
+outside the chapters, with data drawn from a seed. The file sits in the pack
+folder, next to the chapter folders. It runs in the same isolated process as
+an example.
+
+| Name | Meaning |
+| --- | --- |
+| `TITLE`, `TASK`, `WHY` | title, task text and explanation of the solution (Markdown, Hungarian) |
+| `CHAPTER` | the chapter after which it opens |
+| `OBJECTIVES` | full ids, `"P3.o2 P2.o4"`; at least one from its own chapter |
+| `KIND` | `program` (default) or `debug` |
+| `STARTER` | the code the learner starts from; may be missing |
+| `SOLUTION` | the reference program; its output is the expected output |
+| `MISTAKES` | at least two pairs of (explanation, wrong program) |
+| `make(rng)` | the drawn values; `$name` in the texts and programs stands for them |
+| `cases(rng, values)` | at least four cases; the learner sees the first |
+
+A case is a dictionary: `stdin` (lines for `input()`), `values` (new values
+for the starting variables of the program), `call` (an expression, such as
+`"average(3, 4)"`, whose value is compared too).
+
+`stacklab situations check` runs every situation with several seeds.
+
 ## The AST
 
 Each node has these fields:

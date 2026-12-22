@@ -98,6 +98,20 @@ tudáskövetés), a tanuló gépén, AI nélkül.
 
 ![Célonkénti becslés, elmélet és gyakorlat külön](docs/img/megertes.png)
 
+### Új helyzetek
+
+A fejezet feladatai megmutatják, hogy a tanult példa megy-e. Az „Új
+helyzetek” oldal olyan gyakorlati feladatokat ad, amelyek egyik fejezetben
+sem szerepelnek: lejáró tanúsítványokat, akkumulátoros üzemidőt, elgépelt
+sorozatszámokat. Az adatok minden alkalommal mások. A program olyan
+bemenetekkel is lefut, amelyeket a feladat nem mutat, és ha egy ismert
+hibát követ el, az ellenőrzés megnevezi. Az eredmény a harmadik becslés az
+elmélet és a gyakorlat mellett. Ide csak az első találkozás számít.
+
+Az áttekintő oldal ezekből az eredményekből ajánl következő lépést, és
+mindegyiknél megmondja, miért
+([ADR 0017](docs/adr/0017-new-situations.md)).
+
 ### Tanulói profilok
 
 Indításkor az alkalmazás megkérdezi, ki tanul. Minden tanulónak külön
@@ -269,7 +283,7 @@ A kódra egy helyi kapu (`scripts\check.ps1`) vigyáz. Ez lefuttatja:
 - a ruffot és a mypy-t (strict);
 - a teszteket;
 - az adatvédelmi szkennert;
-- a tartalom ellenőrzését;
+- a tartalom és az új helyzetek ellenőrzését;
 - a webes típusellenőrzést.
 
 A git hookok minden commit és push előtt futtatják a kaput. GitHub Actions

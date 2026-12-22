@@ -957,6 +957,85 @@ Két egymásba ágyazott ismétlés van: a külső a szervereké, a belső egy-e
 A számok bekérése négyszer ugyanaz a néhány sor, csak más kérdéssel. Ha ez zavart írás közben, jó helyen jár a gondolkodásod: az [5. fejezetben](chapter:P5) pontosan ezt az ismétlést szünteted meg.
 :::
 
+## Önálló program: létszámfigyelő
+
+Ezzel a fejezettel lezárul a tanulási út első szakasza. Eddig minden programhoz kaptál kiindulópontot: egy példát, egy vázat vagy a saját korábbi változatodat. Most semmi nincs, csak a feladat. Minden, ami kell hozzá, az első négy fejezetben megvan; a nehézség az, hogy neked kell kitalálnod, melyik darab hová való.
+
+:::project id=pj-letszam builds_on="P1 P2 P3" check=pj_letszam
+**Hányan vannak bent?** Egy kiállítóterembe egyszerre csak megadott számú ember léphet be. Az ajtónál álló munkatárs beírja, hányan jönnek és mennek, a program pedig számol, és szól, ha gond van.
+
+A program először a befogadóképességet kérdezi meg. Ha a válasz nem legalább 1 értékű egész szám, újra kérdez. Utána soronként egy mozgást olvas, és üres sorra befejezi:
+
+| Bemenet | Mikor? | Mit ír ki? |
+| --- | --- | --- |
+| `+3` | hárman jönnek, és mind beférnek | `Bent: 3` |
+| `+3` | nem fér be mindhárom | `MEGTELT, szabad hely: 2`; ilyenkor senki nem lép be |
+| `-2` | ketten kimennek | `Bent: 1` |
+| `-2` | kettőnél kevesebben vannak bent | `HIBÁS ADAT, bent: 1`; a létszám nem változik |
+| bármi más, `+0` is | | olyan sor, amelyben szerepel: `Nem értem` |
+
+A végén három sor következik: `Legtöbben egyszerre: 18`, `Elutasítva: 4 fő` és `Bent maradt: 0`. Az elutasítottaknál az emberek számítanak, nem a csoportok.
+
+**Amit te döntesz el:** minden mást. A tervhez játszd végig papíron ezt a bemenetet: 10, `+8`, `+3`, `-2`, `+3`, üres sor. Írd fel minden sor után, mit kell a programnak **megjegyeznie**. Amit felírtál, azokból lesznek a változók.
+:::
+
+:::hint for=pj-letszam level=1
+Kezdd a legkisebb működő programmal: végtelen ciklus, amely beolvas egy sort, üresre megáll, minden másra kiírja, hogy `Nem értem`. Futtasd. Utána csak a `+` kerüljön bele, ellenőrzés nélkül; aztán a `-`; aztán a két hibás eset. A befogadóképesség bekérése külön ciklus, a legelején, olyan, mint a szervermonitor számainak bekérése. A három összesítő adat mindegyikéhez egy gyűjtőváltozó kell.
+:::
+
+:::hint for=pj-letszam level=2
+A sort két részre bonthatod: `sor[0]` az előjel, `sor[1:]` a szám szövege. Az értelmetlen eseteket szűrd ki elsőként, `continue`-val; utána már biztosan szám van a kezedben. A sorrend ezután: belépne, de nem fér be; kimenne, de nincsenek annyian; minden más rendben. A legnagyobb létszámot minden sikeres mozgás után hasonlítsd a mostanihoz: `if bent > legtobb: legtobb = bent`.
+:::
+
+:::solution for=pj-letszam
+Négy dolgot kell megjegyezni: hányan férnek be, hányan vannak bent, mennyi volt eddig a legtöbb, és hány embert küldtek el. Ezek a ciklus előtt kapnak kezdőértéket. Minden más egy-egy sorra vonatkozik, és a ciklusban újra kiszámolódik.
+
+A döntések sorrendje tartja rendben a programot: előbb az, **értem-e**, aztán az, **lehet-e**, és csak a végén változik a létszám. Ha előbb módosítanál, a hibás esetben vissza kellene csinálni.
+
+Hasonlítsd össze a sajátoddal: hány helyen változik nálad a `bent`? Mi történik `+` jelre szám nélkül? Mennyit változott a terved, amíg elkészült? Ha sokat, az is rendben van; a következőnél már tudni fogod, mire kérdezz rá előre.
+:::
+
+```python solves=pj-letszam
+while True:
+    szoveg = input("Hány fő fér be? ").strip()
+    if szoveg.isdigit() and int(szoveg) >= 1:
+        ferohely = int(szoveg)
+        break
+    print("Legalább 1 legyen, számmal.")
+
+bent = 0
+legtobb = 0
+elutasitva = 0
+
+while True:
+    sor = input("> ").strip()
+    if not sor:
+        break
+    jel = sor[0]
+    szam = sor[1:]
+    if (jel != "+" and jel != "-") or not szam.isdigit() or int(szam) == 0:
+        print("Nem értem:", sor)
+        continue
+    letszam = int(szam)
+    if jel == "+" and bent + letszam > ferohely:
+        elutasitva += letszam
+        print(f"MEGTELT, szabad hely: {ferohely - bent}")
+    elif jel == "-" and letszam > bent:
+        print(f"HIBÁS ADAT, bent: {bent}")
+    else:
+        if jel == "+":
+            bent += letszam
+        else:
+            bent -= letszam
+        if bent > legtobb:
+            legtobb = bent
+        print(f"Bent: {bent}")
+
+print("Legtöbben egyszerre:", legtobb)
+print(f"Elutasítva: {elutasitva} fő")
+print("Bent maradt:", bent)
+```
+
 :::summary
 - A `while feltétel:` addig ismétli a ciklusmagot, amíg a feltétel igaz. A ciklusmagnak meg kell változtatnia valamit, amitől a feltétel egyszer hamis lesz; különben végtelen ciklus lesz belőle.
 - Az ismeretlen számú bemenet szokásos mintája a záró jel (üres sor) és a `while True:` + `break`.

@@ -1,0 +1,95 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    {
+      "claim": "c-keyerror",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#mapping-types-dict",
+      "excerpt_sha256": "e78c116962041d0415ed66508a8b2d986916fd1c70d3807927c61de50d007d35",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-get",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#mapping-types-dict",
+      "excerpt_sha256": "5351cd801eb619d9372dcd195d748fd1d5e5fa5a0fd082b97da99186c7cfdd7f",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-order",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#mapping-types-dict",
+      "excerpt_sha256": "98e2f328a1496e175358fdfeef0cf54c3e9a3fa772e9afb536e1a196c45a0f8a",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-hashtable",
+      "url": "https://docs.python.org/3.12/faq/design.html#how-are-dictionaries-implemented-in-cpython",
+      "excerpt_sha256": "e4ec86b91c20e8b91a07c2dc1a8b9624c4d69012cc8e97a280240084bcfa1e84",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-hashable",
+      "url": "https://docs.python.org/3.12/tutorial/datastructures.html#dictionaries",
+      "excerpt_sha256": "1018bda027882e697ffdbf54b62b7d0ce48ab93783989a1f7d945f116bcd32f3",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-hashable",
+      "url": "https://docs.python.org/3.12/tutorial/datastructures.html#dictionaries",
+      "excerpt_sha256": "15136d210f7bcd30127792d037c9f92e49e4269ae62bb670597b6ffd471b6b70",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-changed",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#dictionary-view-objects",
+      "excerpt_sha256": "ca5d20017bf112b92ddd60665cc6ac3d2b11c97ed25c7116b30af01318aa801e",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-counter",
+      "url": "https://docs.python.org/3.12/library/collections.html",
+      "excerpt_sha256": "0b37e0836a6903850db9d2a0f8eb59813116e2a207736bd44d6d1365288a4514",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-counter",
+      "url": "https://docs.python.org/3.12/library/collections.html",
+      "excerpt_sha256": "cb4baf08b00c29db124c60314294fbc27e6369bcbd5bd92f12e0af3e86045762",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-defaultdict",
+      "url": "https://docs.python.org/3.12/library/collections.html",
+      "excerpt_sha256": "32d91c06fa8cc666fcab71d85fc25d96e03ce4a279efe0b763e0ab87f156e49e",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-set",
+      "url": "https://docs.python.org/3.12/tutorial/datastructures.html#sets",
+      "excerpt_sha256": "37da55b29b5d349b325d474b940f947086778d0fd63b4fbc5d3740dffb7545fa",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-emptyset",
+      "url": "https://docs.python.org/3.12/tutorial/datastructures.html#sets",
+      "excerpt_sha256": "c911f52244545d464c00b8e79c5aee0e3773fdebbde7d85d50873fe5d29e10b7",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-difference",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#set-types-set-frozenset",
+      "excerpt_sha256": "bb8fb70f1488ed814210167eac10412d896a2624092e216ae4a31dd895cf468f",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-spraying",
+      "url": "https://attack.mitre.org/techniques/T1110/003/",
+      "excerpt_sha256": "c44a20abb5820a86ac5551c0a9eb14f9a06617c39fc2c5bce96f46c4b6f355f7",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-leastprivilege",
+      "url": "https://csrc.nist.gov/glossary/term/least_privilege",
+      "excerpt_sha256": "ba38f67b681f7c8dcc605f3f86d895385b4d3ecbfb32fcf8d39ab678302456bd",
+      "outcome": "in-section"
+    }
+  ]
+}

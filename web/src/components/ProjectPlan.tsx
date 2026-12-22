@@ -7,7 +7,7 @@ type Field = "io" | "parts" | "tests" | "review";
 /** The same three questions for every project: the habit is what the learner takes along. */
 const QUESTIONS: { key: Field; ask: string; tip: string }[] = [
   { key: "io", ask: "Mit kap a program, és mit ír ki?", tip: "Írj le egy konkrét bemenetet és a hozzá tartozó kimenetet." },
-  { key: "parts", ask: "Milyen lépésekre bontod?", tip: "Soronként egy lépés vagy függvény: mi a dolga, mit kap, mit ad tovább. Mi marad meg az eddigi programból?" },
+  { key: "parts", ask: "Milyen lépésekre bontod?", tip: "Soronként egy lépés vagy függvény: mi a dolga, mit kap, mit ad tovább." },
   { key: "tests", ask: "Mivel próbálod ki?", tip: "Egy szokásos eset, egy határérték és egy hibás bemenet, mindegyikhez az eredmény, amit vársz." },
 ];
 
@@ -43,7 +43,7 @@ export function usePlan(item: string | null): Plan {
   return { text, set, ready: wasReady || QUESTIONS.every((q) => text[q.key].trim().length > 0) };
 }
 
-export function ProjectPlan({ plan, skipped, onSkip }: { plan: Plan; skipped: boolean; onSkip: () => void }) {
+export function ProjectPlan({ plan, continues, skipped, onSkip }: { plan: Plan; continues: boolean; skipped: boolean; onSkip: () => void }) {
   const [open, setOpen] = useState(!skipped && !plan.ready);
   return (
     <details className="plan" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
@@ -52,7 +52,7 @@ export function ProjectPlan({ plan, skipped, onSkip }: { plan: Plan; skipped: bo
       {QUESTIONS.map((q) => (
         <label key={q.key}>
           <b>{q.ask}</b>
-          <span className="small muted">{q.tip}</span>
+          <span className="small muted">{q.tip}{q.key === "parts" && continues && " Mi marad meg az eddigi programból?"}</span>
           <textarea rows={3} maxLength={4000} value={plan.text[q.key]} onChange={(e) => plan.set(q.key, e.target.value)} />
         </label>
       ))}

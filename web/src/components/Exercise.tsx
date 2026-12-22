@@ -43,7 +43,9 @@ export function Exercise({ n }: { n: AstNode }) {
   const [stdin, setStdin] = useState(p.check ? chapter.check_inputs?.[p.check] ?? "" : "");
   const [shown, setShown] = useState(progress?.hints ?? 0);
   const [revealed, setRevealed] = useState(Boolean(progress?.revealed));
-  const plan = usePlan(thread ? `plan-${thread.id}` : null);
+  // every checked project starts with a plan (ADR 0018)
+  const planItem = thread ? `plan-${thread.id}` : name === "project" && checkable ? `plan-${id}` : null;
+  const plan = usePlan(planItem);
   const [unplanned, setUnplanned] = useState(chapter.progress.code[saveId] !== undefined);
   const timer = useRef<number>(0);
   const saved = useRef(chapter.progress.code[saveId] ?? starter ?? "");
@@ -61,7 +63,7 @@ export function Exercise({ n }: { n: AstNode }) {
   const restart = async () => {
     if (!window.confirm("Elölről kezded ezt a feladatot? A megírt kódod, a próbálkozásaid és a kért segítségek törlődnek; előtte mentés készül.")) return;
     window.clearTimeout(timer.current);
-    await api.reset({ scope: "item", chapter: chapter.id, items: [...new Set([id, saveId, ...(thread ? [`plan-${thread.id}`] : [])])] });
+    await api.reset({ scope: "item", chapter: chapter.id, items: [...new Set([id, saveId, ...(planItem ? [planItem] : [])])] });
     location.hash = `feladat-${id}`;
     location.reload();
   };
@@ -132,8 +134,8 @@ export function Exercise({ n }: { n: AstNode }) {
           )}
         </p>
       )}
-      {thread && <ProjectPlan plan={plan} skipped={unplanned} onSkip={() => setUnplanned(true)} />}
-      {hasCode && (!thread || unplanned || plan.ready) && (
+      {planItem && <ProjectPlan plan={plan} continues={Boolean(thread)} skipped={unplanned} onSkip={() => setUnplanned(true)} />}
+      {hasCode && (!planItem || unplanned || plan.ready) && (
         <div className="cell">
           <Editor value={code} onChange={setCode} onRun={checkable ? check : tryRun} label={`${id} megoldása`} minLines={6} />
           {usesInput(code) && <StdinBox value={stdin} onChange={setStdin} />}
@@ -148,7 +150,7 @@ export function Exercise({ n }: { n: AstNode }) {
           </div>
           {run && <RunOutput result={run} />}
           {result && <CheckList r={result} />}
-          {thread && (result?.passed || progress?.solved) && <ProjectReview plan={plan} />}
+          {planItem && (result?.passed || progress?.solved) && <ProjectReview plan={plan} />}
         </div>
       )}
       {(hints.length > 0 || solution) && (
@@ -177,9 +179,9 @@ export function Exercise({ n }: { n: AstNode }) {
               <Blocks nodes={solution.children ?? []} />
               {reference !== undefined && (
                 <>
-                  <p className="small muted" style={{ margin: "0.8rem 0 0.3rem" }}>{thread ? "Egy lehetséges megvalósítás. A tiéd felépítése ettől eltérhet; az számít, hogy az ellenőrzések átmennek rajta, és el tudod magyarázni:" : "A mintamegoldás, amelyen az ellenőrzések átmennek:"}</p>
+                  <p className="small muted" style={{ margin: "0.8rem 0 0.3rem" }}>{planItem ? "Egy lehetséges megvalósítás. A tiéd felépítése ettől eltérhet; az számít, hogy az ellenőrzések átmennek rajta, és el tudod magyarázni:" : "A mintamegoldás, amelyen az ellenőrzések átmennek:"}</p>
                   <div className="cell" style={{ margin: 0 }}><CodeLines code={reference} /></div>
-                  {hasCode && !thread && <button className="btn quiet" style={{ marginTop: "0.5rem" }} onClick={() => setCode(reference)}>Betöltés a szerkesztőbe</button>}
+                  {hasCode && !planItem && <button className="btn quiet" style={{ marginTop: "0.5rem" }} onClick={() => setCode(reference)}>Betöltés a szerkesztőbe</button>}
                 </>
               )}
             </aside>

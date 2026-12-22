@@ -2,7 +2,7 @@
 
 A `stacklab` parancs a repó mappájából indul (`uv run stacklab ...`). Bármelyik
 más mappából a `scripts\stacklab.ps1 ...` indítóval. A kimenetek ennek a
-repónak a futtatásaiból valók; most a P1–P6 fejezet van benne. Ha egy privát csomag is be van kötve a helyi konfigurációval, a
+repónak a futtatásaiból valók; most a P1–P7 fejezet van benne. Ha egy privát csomag is be van kötve a helyi konfigurációval, a
 fejezetszámok eggyel nagyobbak.
 
 ## Tanulóalkalmazás
@@ -133,8 +133,8 @@ registry: report is up to date
 A tartalomformátum és a fejezetszabvány ellenőrzése:
 
 ```console
-> uv run stacklab content check P1 P2 P3 P4 P5 P6
-content: 6 chapter(s) checked, 0 error(s), 0 warning(s)
+> uv run stacklab content check P1 P2 P3 P4 P5 P6 P7
+content: 7 chapter(s) checked, 0 error(s), 0 warning(s)
 ```
 
 A QA-futtatás elkülönítve lefuttatja a fejezet példáit, összeveti a
@@ -144,7 +144,7 @@ is kipróbálja (rövidítve):
 
 ```console
 > uv run stacklab qa run P4
-qa P4: content_hash bbddad02b79f
+qa P4: content_hash 738f5c131d60
   examples: 11/11 passed
   alternatives: done
   …
@@ -158,13 +158,14 @@ kapu, sem a QA nem futtatja; az eredmény a dátummal együtt a fejezet
 `qa/sources.json` fájljába kerül:
 
 ```console
-> uv run stacklab sources check P1 P2 P3 P4 P5 P6
+> uv run stacklab sources check P1 P2 P3 P4 P5 P6 P7
 P1: 16 of 16 excerpt(s) confirmed on the live page
 P2: 19 of 19 excerpt(s) confirmed on the live page
 P3: 23 of 23 excerpt(s) confirmed on the live page
 P4: 11 of 11 excerpt(s) confirmed on the live page
 P5: 19 of 19 excerpt(s) confirmed on the live page
 P6: 21 of 21 excerpt(s) confirmed on the live page
+P7: 15 of 15 excerpt(s) confirmed on the live page
 sources: OK
 ```
 
@@ -203,7 +204,7 @@ ismert hibát kiszűrnek-e az esetek:
 
 ```console
 > uv run stacklab situations check
-situations: 18 checked with 4 variant(s) each, 0 problem(s)
+situations: 21 checked with 4 variant(s) each, 0 problem(s)
 ```
 
 ## Adatvédelmi őrök

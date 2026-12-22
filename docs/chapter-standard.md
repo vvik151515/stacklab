@@ -39,7 +39,7 @@ that every element is present and complete.
 | 20 | Every new concept explained | `:::concept id covers="…"` with **Milyen problémát old meg?**, **Hogyan működik?**, **Mire használjuk?**, **Mire figyelj?** | at least 2; all four parts; every construct the chapter introduces is covered | `theory` |
 | 21 | The thinking from problem to program | `:::worked id` with **A feladat**, **Terv**, **Megvalósítás**, **Ellenőrzés** | at least one, all four parts, before the first exercise | `ladder` |
 | 22 | Explanation, then guided, then independent practice | `ladder=guided\|independent\|transfer` on every exercise | each rung present, in that order; a guided exercise has numbered steps or starter code; an example comes first | `ladder` |
-| 23 | A program that grows | `:::project thread=<id> builds_on=<previous>`; `projects/<id>.py` | for chapters in a registry thread: the project builds on the previous thread chapter, the program file exists, the project has a `check`, at least two hints and a solution (ADR 0018) | `projects` |
+| 23 | A program that grows | `:::project thread=<id> builds_on=<previous>`; `projects/<id>.py` | for chapters in a registry thread: the project builds on the previous thread chapter, the program file exists, the project has a `check`, at least two hints and a solution (ADR 0018); the last thread chapter of a stage also has an independent program: a `:::project` with `check` and without `thread` | `projects` |
 | 24 | What each item measures | `objective="o1 o2"` on `:::check`, `:::exercise`, `:::exam` (optional on `:::prediction`) | standard 2: every check, exercise and exam names known objective ids, and every objective is measured by at least one item; mastery is estimated per objective ([ADR 0011](adr/0011-adaptive-learning.md)) | `quiz_exam`, `exercises` |
 | 25 | Graded hints | `:::hint for=<id> level=1`, `level=2`, … | standard 2: every exercise has at least two hints, numbered 1, 2, … in order, from a direction to a concrete step | `exercises` |
 
@@ -100,6 +100,10 @@ claims:
 - **Programs that grow.** The `monitor` and `service` threads run through
   the Python chapters into the capstones. Each chapter's project starts
   from the previous version of the same program.
+- **Independent programs.** A stage that contains a thread chapter closes
+  with a program that has no starting code, no named parts and no similar
+  example in the chapter. The learner gets the requirements, plans, and
+  builds it from what the stage taught.
 - **Transfer.** Every chapter ends its ladder with a problem it has not
   shown, so the learner practises solving new problems, not just repeating
   examples.

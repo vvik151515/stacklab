@@ -274,3 +274,51 @@ terms:
     hu: percentilis
     en: percentile
     definition: "Az az érték, amelynél az adatok megadott százaléka nem nagyobb. A p95 a mérések 95%-ának felső határa."
+  szótár:
+    hu: szótár
+    en: dictionary
+    definition: "Gyűjtemény, amely kulcsokhoz értékeket rendel. A kulcs alapján az érték egy lépésben elérhető."
+  kulcs:
+    hu: kulcs
+    en: key
+    definition: "Az az érték, amely a szótár egy bejegyzését azonosítja. Egy kulcs egyszer szerepelhet, és hashelhetőnek kell lennie."
+  kulcs–érték pár:
+    hu: kulcs–érték pár
+    en: key-value pair
+    definition: "A szótár egy bejegyzése: a kulcs és a hozzá rendelt érték."
+  hashelhető:
+    hu: hashelhető
+    en: hashable
+    definition: "Olyan érték, amelyből állandó hash szám képezhető, ezért szótár kulcsa vagy halmaz eleme lehet: szöveg, szám, ilyenekből álló tuple."
+  számláló:
+    hu: számláló
+    en: counter
+    definition: "Szótár, amely minden előforduló értékhez a darabszámát tárolja."
+  csoportosítás:
+    hu: csoportosítás
+    en: grouping
+    definition: "Elemek szétosztása egy közös tulajdonság szerint: a tulajdonság a kulcs, az összetartozó elemek listája az érték."
+  rekord:
+    hu: rekord
+    en: record
+    definition: "Egy dolog összetartozó, nevesített adatai, Pythonban gyakran egy szótár."
+  beágyazott szerkezet:
+    hu: beágyazott szerkezet
+    en: nested structure
+    definition: "Olyan adat, amelyben a gyűjtemény elemei maguk is gyűjtemények, például szótárak szótára."
+  halmaz:
+    hu: halmaz
+    en: set
+    definition: "Egyedi elemek sorrend nélküli gyűjteménye."
+  metszet:
+    hu: metszet
+    en: intersection
+    definition: "Azok az elemek, amelyek mindkét halmazban benne vannak."
+  unió:
+    hu: unió
+    en: union
+    definition: "Azok az elemek, amelyek legalább az egyik halmazban benne vannak."
+  különbség:
+    hu: különbség
+    en: difference
+    definition: "Azok az elemek, amelyek az első halmazban benne vannak, a másodikban nincsenek."

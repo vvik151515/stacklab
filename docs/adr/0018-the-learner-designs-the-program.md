@@ -38,6 +38,13 @@ than an exercise. Three things worked against that:
    latest version the learner wrote in any earlier chapter of the thread. If
    chapters were skipped, it names them and offers the reference version as
    an alternative.
+5. **Every stage closes with an independent program.** Growing one program
+   teaches how to extend; it does not teach how to begin. The last thread
+   chapter of a stage therefore has a second project without `thread=`: a
+   table of inputs and expected outputs, no starting code, no similar example
+   in the chapter. It uses the same plan, hints and behaviour checks. The
+   first ones are a head count at a door (P4) and an equipment loan register
+   (P7).
 
 ## Consequences
 

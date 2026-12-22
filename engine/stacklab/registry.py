@@ -151,6 +151,14 @@ class Registry:
                 return t, (t.chapters[i - 1] if i else None)
         return None
 
+    def closes_stage(self, cid: str) -> Stage | None:
+        """The stage in which this is the last chapter of a program thread, if there is one."""
+        stage = self.stage_of(cid)
+        if stage is None:
+            return None
+        programs = [c for c in stage.chapters if self.thread_of(c)]
+        return stage if programs and programs[-1] == cid else None
+
 
 @dataclass
 class Problem:

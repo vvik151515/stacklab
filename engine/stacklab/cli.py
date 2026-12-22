@@ -34,6 +34,19 @@ def _repo_root() -> Path:
     return installed if _is_stacklab_repo(installed) else Path.cwd()
 
 
+def _situations(args: argparse.Namespace) -> int:
+    from stacklab import situations
+
+    root = _repo_root()
+    roots = load_config(root).pack_roots
+    found = situations.problems(registry.load(root / "content"), roots, root / "content", args.seeds)
+    for p in found:
+        print(f"error: {p}")
+    total = sum(1 for r in roots.values() for _ in (r / situations.FOLDER).glob("*.py"))
+    print(f"situations: {total} checked with {args.seeds} variant(s) each, {len(found)} problem(s)")
+    return 1 if found else 0
+
+
 def cmd_registry(args: argparse.Namespace) -> int:
     root = _repo_root()
     reg = registry.load(root / "content")
@@ -476,6 +489,10 @@ def main(argv: list[str] | None = None) -> int:
     p_srv.add_argument("--open", action="store_true", help="open the browser")
     p_srv.set_defaults(func=cmd_serve)
 
+    situations = sub.add_parser("situations", help="check the new-situation tasks: solution, known mistakes, fairness")
+    situations.add_argument("action", choices=["check"])
+    situations.add_argument("--seeds", type=int, default=4, help="variants to check of each situation (default: 4)")
+
     sub.add_parser("no-stub", help="fail if engine code contains placeholders")
 
     p_rc = sub.add_parser("repo-check", help="verify the GitHub repository is private (authenticated)")
@@ -489,6 +506,8 @@ def main(argv: list[str] | None = None) -> int:
         from stacklab.gh import repo_check
 
         return repo_check.main(["--repo-root", str(_repo_root())] + (["--record-id"] if args.record_id else []))
+    if args.command == "situations":
+        return _situations(args)
     if args.command == "no-stub":
         from stacklab.quality import no_stub
 

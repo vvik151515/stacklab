@@ -96,6 +96,7 @@ export interface ThreadInfo {
 
 export interface PathInfo {
   number: number | null;
+  available: string[];
   stage: { id: string; hu: string } | null;
   introduces: { id: string; label: string }[];
   prerequisites: { id: string; number: number | null; hu: string; available: boolean }[];

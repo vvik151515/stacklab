@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 1. Az első program: kifejezések, változók, kiírás (P1)
 
-A fejezet jelenlegi tartalom-hash-e: `47af86cbad67`.
+A fejezet jelenlegi tartalom-hash-e: `a823951f7ef4`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-22T15:06:01Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-22T15:17:51Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 13/13 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

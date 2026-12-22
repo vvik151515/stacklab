@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+### Added
+- Chapters refer to each other with a link (`[13. fejezet](chapter:P9)`) that opens the chapter in the reader; `stacklab content check` compares the number with the learning path.
+
+### Fixed
+- Chapters 2–4 named four later chapters by a wrong number (exceptions as chapter 9 instead of 13, files as 8 instead of 12, command-line programs as 13 instead of 20).
+
 ## [0.3.1] - 2026-12-22
 
 The project becomes StackLab. Learners get their own profiles, new situations

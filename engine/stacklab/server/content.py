@@ -79,6 +79,7 @@ class Library:
         known = {c.id: c for c in self.reg.chapters}
         out: dict[str, Any] = {
             "number": self._number(cid),
+            "available": sorted(sources),
             "stage": {"id": stage.id, "hu": stage.hu} if stage else None,
             "introduces": [{"id": c, "label": constructs.label(c)} for c in syl.introduces.get(cid, ())],
             "prerequisites": sorted(

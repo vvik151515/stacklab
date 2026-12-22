@@ -16,7 +16,7 @@ exempt: {}
 
 # Ismétlés: ciklusok
 
-A 3. fejezet szervermonitora már dönt: riaszt, ha baj van. De egyetlen szervert néz, egyszer. Ha tíz szerver van, tízszer kell elindítani; ha a felhasználó elgépel egy számot, a program leáll, és kezdheti elölről. Egy naplófájl ezer sorából pedig egyetlen sort sem tud feldolgozni. Ehhez **ismétlés** kell:
+A [3. fejezet](chapter:P3) szervermonitora már dönt: riaszt, ha baj van. De egyetlen szervert néz, egyszer. Ha tíz szerver van, tízszer kell elindítani; ha a felhasználó elgépel egy számot, a program leáll, és kezdheti elölről. Egy naplófájl ezer sorából pedig egyetlen sort sem tud feldolgozni. Ehhez **ismétlés** kell:
 
 - addig kérdezni, amíg érvényes választ nem kapunk;
 - annyi sort feldolgozni, amennyi jön, és közben számolni (hány hiba, mennyi az összeg, mi a legnagyobb);
@@ -26,7 +26,7 @@ A 3. fejezet szervermonitora már dönt: riaszt, ha baj van. De egyetlen szerver
 A fejezet végén a szervermonitor egymás után több szervert ellenőriz, minden adatot addig kér, amíg érvényes nem lesz, és a végén összesítést ír.
 
 :::prereq chapter=P3
-A 3. fejezetből ezekre lesz szükség:
+A [3. fejezetből](chapter:P3) ezekre lesz szükség:
 
 - Az összehasonlítás (`<`, `>=`, `==`, `!=`) logikai értéket ad: `True` vagy `False`.
 - Az `if`–`elif`–`else` az első igaz feltétel ágát hajtja végre. A kódblokkot a négy szóközös behúzás jelöli, és az `if` sora kettősponttal végződik.
@@ -225,7 +225,7 @@ visszafelé: 2
 - L4: A ciklusváltozónak beszédes nevet adunk: `ev`.
 - L5: Három argumentummal a harmadik a lépésköz; negatív lépésközzel visszafelé számol: 10, 6, 2. A 0 már nincs benne.
 - L6: Az aktuális szám.
-- L7: Az `end=" "` miatt a sor nem zárul le (a 2. fejezetből).
+- L7: Az `end=" "` miatt a sor nem zárul le (a [2. fejezetből](chapter:P2)).
 - L8: A `range(len(s))` egy szöveg minden indexét adja: 0-tól 4-ig.
 - L9: Egymás mellé írva.
 - L10: Egy üres `print()` lezárja a sort.
@@ -234,7 +234,7 @@ visszafelé: 2
 :::concept id=fo-for covers="for bi:range" title="Végighaladás: for és range"
 **Milyen problémát old meg?** Sok ismétlés hossza előre ismert: öt újrapróbálás, a hét napjai, egy szöveg minden karaktere. Ezt `while`-lal is meg lehet írni számlálóval, de a számlálót kézzel kell kezelni (kezdőérték, növelés, feltétel), és bármelyik elrontható. A `for` mindezt egy sorban elvégzi.
 
-**Hogyan működik?** A `for valtozo in sorozat:` végigmegy a sorozat elemein, és minden körben a következő elemet teszi a ciklusváltozóba, majd végrehajtja a ciklusmagot. A sorozat lehet egy `range` vagy egy szöveg (karakterenként; a 6. fejezettől listák is). A `range(stop)` a 0-tól a `stop` előttiig, a `range(start, stop)` a `start`-tól a `stop` előttiig, a `range(start, stop, lépés)` adott lépésközzel adja az egész számokat. A záró érték soha nincs benne, ugyanúgy, mint a szeletnél.
+**Hogyan működik?** A `for valtozo in sorozat:` végigmegy a sorozat elemein, és minden körben a következő elemet teszi a ciklusváltozóba, majd végrehajtja a ciklusmagot. A sorozat lehet egy `range` vagy egy szöveg (karakterenként; a [6. fejezettől](chapter:P6) listák is). A `range(stop)` a 0-tól a `stop` előttiig, a `range(start, stop)` a `start`-tól a `stop` előttiig, a `range(start, stop, lépés)` adott lépésközzel adja az egész számokat. A záró érték soha nincs benne, ugyanúgy, mint a szeletnél.
 
 **Mire használjuk?** Adott számú ismétlésre (újrapróbálások, napok, órák), indexek bejárására, és szövegek karakterenkénti vizsgálatára: tiltott karakter keresése, számjegyek számolása, egy név érvényességének ellenőrzése.
 
@@ -285,7 +285,7 @@ Rövid név: db-02
 - L9: Az első pontnál
 - L10: kilépünk; a pont és utána semmi nem kerül a rövid névbe.
 - L11: Minden más karaktert hozzáfűzünk. A `+=` szövegnél összefűz.
-- L12: Az eredmény ugyanaz, mint a 2. fejezetben a `find` és a szelet adta, csak itt lépésenként látszik, hogyan jön létre.
+- L12: Az eredmény ugyanaz, mint a [2. fejezetben](chapter:P2) a `find` és a szelet adta, csak itt lépésenként látszik, hogyan jön létre.
 :::
 
 ## Keresés: a ciklus else ága
@@ -359,7 +359,7 @@ for nap in range(1, 4):
 ## A gyakorlatban
 
 :::practice id=pr-backoff kind=sysadmin
-**Újrapróbálás növekvő várakozással.** Ha egy szolgáltatás átmenetileg nem érhető el (újraindul, túlterhelt), a kliens nem adja fel azonnal, hanem újrapróbálja. Ha minden kliens azonnal és folyamatosan újrapróbálna, a magához térő szolgáltatást rögtön újra túlterhelnék. Ezért a várakozás minden próbálkozás után nő, jellemzően duplázódik, és egy felső határnál (plafon) megáll. Ez az exponenciális visszalépés (exponential backoff). Az alábbi program kiszámolja a várakozási időket; a tényleges várakozást (`time.sleep`) a 13. fejezet mutatja be.
+**Újrapróbálás növekvő várakozással.** Ha egy szolgáltatás átmenetileg nem érhető el (újraindul, túlterhelt), a kliens nem adja fel azonnal, hanem újrapróbálja. Ha minden kliens azonnal és folyamatosan újrapróbálna, a magához térő szolgáltatást rögtön újra túlterhelnék. Ezért a várakozás minden próbálkozás után nő, jellemzően duplázódik, és egy felső határnál (plafon) megáll. Ez az exponenciális visszalépés (exponential backoff). Az alábbi program kiszámolja a várakozási időket; a tényleges várakozást (`time.sleep`) a [20. fejezet](chapter:P13) mutatja be.
 :::
 
 ```python id=ex8 level=3
@@ -399,7 +399,7 @@ print(f"Összesen legfeljebb {osszesen} s, mielőtt hibát jelez.")
 :::
 
 :::practice id=pr-felhasznalonev kind=enterprise
-**Egyedi felhasználónév ütközéskor.** A 2. fejezetben a felhasználónév a teljes névből készült (`kovacs.anna`). Ha ez már foglalt, a szokásos megoldás egy sorszám a végén: `kovacs.anna2`, `kovacs.anna3`, és így tovább, amíg szabad nevet nem találunk. Hogy hány próbálkozás kell, előre nem tudni, ezért ez `while` feladat. A foglalt neveket itt egy szóközökkel elválasztott szöveg tartalmazza; a 6. és a 7. fejezet erre listát és halmazt használ, egy valódi rendszer pedig a címtárban keres.
+**Egyedi felhasználónév ütközéskor.** A [2. fejezetben](chapter:P2) a felhasználónév a teljes névből készült (`kovacs.anna`). Ha ez már foglalt, a szokásos megoldás egy sorszám a végén: `kovacs.anna2`, `kovacs.anna3`, és így tovább, amíg szabad nevet nem találunk. Hogy hány próbálkozás kell, előre nem tudni, ezért ez `while` feladat. A foglalt neveket itt egy szóközökkel elválasztott szöveg tartalmazza; a 6. és a [7. fejezet](chapter:P7) erre listát és halmazt használ, egy valódi rendszer pedig a címtárban keres.
 :::
 
 ```python id=ex9 level=3
@@ -435,7 +435,7 @@ Az új felhasználónév: kovacs.anna3
 | `for` egy szövegen | `for karakter in nev:` | nincs index, nincs elcsúszás | az indexet nem adja (ahhoz `range(len(s))`) | minden elem vizsgálata |
 | `while` feltétellel | `while foglalt < 450:` | a feltétel a ciklus elején, jól látható | a ciklusmagnak kell a feltételt hamissá tennie | ismeretlen számú lépés egy számított értékig |
 | `while True` + `break` | bemenetolvasás | a kilépés ott van, ahol kiderül; a beolvasás egyszer szerepel | a kilépési feltétel a ciklusmagban rejtőzik | bemenet, újrapróbálás |
-| Beépített függvények (6. fejezet) | `sum(...)`, `max(...)`, `any(...)` | rövid, gyors | listát vagy más gyűjteményt kíván | ha az adatok már gyűjteményben vannak |
+| Beépített függvények ([6. fejezet](chapter:P6)) | `sum(...)`, `max(...)`, `any(...)` | rövid, gyors | listát vagy más gyűjteményt kíván | ha az adatok már gyűjteményben vannak |
 :::
 
 :::misconception id=m-vegtelen
@@ -461,7 +461,7 @@ Az új felhasználónév: kovacs.anna3
 
 **Terv** Ismeretlen számú sor jön, ezért `while` kell, záró jellel. Három gyűjtőváltozó, mind a ciklus előtt: a hibák száma, a figyelmeztetések száma és az első hiba ideje (üres szöveg, amíg nincs hiba). A ciklusmagban: beolvasás, üres sornál kilépés, majd a szint vizsgálata. Az első hiba idejét csak akkor írjuk be, ha még üres; így a későbbi hibák nem írják felül. A próbaadat: két hiba, köztük egy figyelmeztetés, és egy INFO sor; a határeset: egy olyan részlet, amelyben nincs hiba.
 
-**Megvalósítás** Az első változat a 3. fejezet szerint egy `while` feltétellel dolgozik:
+**Megvalósítás** Az első változat a [3. fejezet](chapter:P3) szerint egy `while` feltétellel dolgozik:
 
 ```python runnable=false
 hibak = 0
@@ -637,7 +637,7 @@ A tanulság: a két hibás változat egyaránt helyesen fogadja el az első pró
 :::
 
 :::exercise id=gy-hostnev objective=o4 kind=program ladder=transfer check=gy_hostnev
-**Gépnév-címke ellenőrzése.** Egy gépnév pontokkal elválasztott részekből, címkékből áll (`web01.example.com`: `web01`, `example`, `com`). Egy címke a szabványok szerint (RFC 1123 és RFC 1035) legfeljebb 63 karakter, csak betűt, számjegyet és kötőjelet tartalmazhat, betűvel vagy számjeggyel kezdődik, és nem végződhet kötőjellel. A program kérjen be **egy** címkét, alakítsa kisbetűssé, és döntse el, érvényes-e. Az eredmény a `ervenyes` logikai változóba kerüljön, és a program írja ki: `Érvényes címke.` vagy `Érvénytelen címke: <ok>`. Az ok lehet `üres`, `túl hosszú`, `tiltott karakter: '_'` vagy `kötőjellel kezdődik vagy végződik`. A fejezet ezt a feladatot így nem mutatta meg; a karakterenkénti vizsgálatot (a ciklus `else` ágával) kell összekötnöd a 3. fejezet döntéseivel. Az ellenőrzés sok névvel, a határesetekkel együtt lefuttatja a programot.
+**Gépnév-címke ellenőrzése.** Egy gépnév pontokkal elválasztott részekből, címkékből áll (`web01.example.com`: `web01`, `example`, `com`). Egy címke a szabványok szerint (RFC 1123 és RFC 1035) legfeljebb 63 karakter, csak betűt, számjegyet és kötőjelet tartalmazhat, betűvel vagy számjeggyel kezdődik, és nem végződhet kötőjellel. A program kérjen be **egy** címkét, alakítsa kisbetűssé, és döntse el, érvényes-e. Az eredmény a `ervenyes` logikai változóba kerüljön, és a program írja ki: `Érvényes címke.` vagy `Érvénytelen címke: <ok>`. Az ok lehet `üres`, `túl hosszú`, `tiltott karakter: '_'` vagy `kötőjellel kezdődik vagy végződik`. A fejezet ezt a feladatot így nem mutatta meg; a karakterenkénti vizsgálatot (a ciklus `else` ágával) kell összekötnöd a [3. fejezet](chapter:P3) döntéseivel. Az ellenőrzés sok névvel, a határesetekkel együtt lefuttatja a programot.
 :::
 
 ```python starter=gy-hostnev
@@ -665,7 +665,7 @@ else:
 ```
 
 :::hint for=gy-hostnev level=1
-Melyik ismert minta hasonlít rá? Előbb a gyors ellenőrzések jönnek `if`–`elif` láncban (üres, hossz, kötőjel az elején vagy a végén), mint a 3. fejezet bemenet-ellenőrzésénél. A karakterek vizsgálata a fejezet `web_01` példája: egy `for` a karaktereken, `break` az első tiltottnál, és a ciklus `else` ága az „ez rendben van” eset.
+Melyik ismert minta hasonlít rá? Előbb a gyors ellenőrzések jönnek `if`–`elif` láncban (üres, hossz, kötőjel az elején vagy a végén), mint a [3. fejezet](chapter:P3) bemenet-ellenőrzésénél. A karakterek vizsgálata a fejezet `web_01` példája: egy `for` a karaktereken, `break` az első tiltottnál, és a ciklus `else` ága az „ez rendben van” eset.
 :::
 
 :::hint for=gy-hostnev level=2
@@ -675,7 +675,7 @@ Kezdd `ervenyes = False` értékkel, és csak a ciklus `else` ágában legyen `T
 :::solution for=gy-hostnev
 A gondolatmenet: a címkét először egészében ellenőrizzük, mert ezek az esetek egyszerűek, és az üres címkén a karakterenkénti ciklus nem is futna le (ekkor a ciklus `else` ága tévesen érvényesnek mondaná). Utána a karakterek: az első tiltott karakternél `break`, és ha a ciklus végigért, a címke érvényes. Az `ervenyes` kezdőértéke `False`, így minden hibaágban helyes marad. Ellenőrzés: `web01`, `Web-01` (kisbetűsítve), `01web` (az RFC 1123 óta számjeggyel is kezdődhet) és egy 63 karakteres címke érvényes; az üres, a 64 karakteres, a `-web`, a `web-`, a `web_01` és a `web.01` érvénytelen (egy címkében nem lehet pont).
 
-Tipikus hibák: (1) az üres címke ellenőrzése kimarad, ekkor a ciklus egyszer sem fut, az `else` lefut, és az üres címke „érvényes”; (2) az `else` az `if`-hez kerül a `for` helyett, ekkor az első rendben lévő karakter után már „érvényes” lesz; (3) `len(cimke) >= 63` a `> 63` helyett, ekkor a pontosan 63 karakteres, szabályos címkét elutasítja. A szabványok az egész névre is adnak korlátot (legfeljebb 255 karakter); a teljes név pontok mentén szétbontva, címkénként ellenőrizhető, ehhez a 6. fejezet `split` metódusa kényelmes.
+Tipikus hibák: (1) az üres címke ellenőrzése kimarad, ekkor a ciklus egyszer sem fut, az `else` lefut, és az üres címke „érvényes”; (2) az `else` az `if`-hez kerül a `for` helyett, ekkor az első rendben lévő karakter után már „érvényes” lesz; (3) `len(cimke) >= 63` a `> 63` helyett, ekkor a pontosan 63 karakteres, szabályos címkét elutasítja. A szabványok az egész névre is adnak korlátot (legfeljebb 255 karakter); a teljes név pontok mentén szétbontva, címkénként ellenőrizhető, ehhez a [6. fejezet](chapter:P6) `split` metódusa kényelmes.
 :::
 
 :::claim id=c-hostname
@@ -928,14 +928,14 @@ A lemez a(z) 16. napon telik meg.
 :::
 
 :::project id=pj-monitor builds_on="P3" thread=monitor
-**A szervermonitor, 4. változat.** Indulj a 3. fejezetben írt programodból (a StackLab a projektszerkesztőben azzal nyitja meg). Bővítsd így:
+**A szervermonitor, 4. változat.** Indulj a [3. fejezetben](chapter:P3) írt programodból (a StackLab a projektszerkesztőben azzal nyitja meg). Bővítsd így:
 
 - a program egymás után több szervert ellenőrizzen: a szervernév bekérésével kezdődik minden kör, és üres névnél véget ér;
 - minden számot addig kérjen, amíg érvényes egész számot nem kap (nem szám esetén egy rövid üzenet és újra a kérdés);
 - minden szerverről írjon egy rövid állapotsort (név, lemez- és memóriafoglaltság, állapot);
 - a végén írjon összesítést: hány szervert ellenőrzött, ebből hány OK, FIGYELEM és KRITIKUS, és melyik szerver lemeze volt a legtelibb.
 
-Figyeld meg, hogy a számok bekérése négyszer ugyanaz a néhány sor, csak más kérdéssel. Ez a következő fejezet témája: az 5. fejezetben ebből egy függvény lesz, amelyet egyszer írsz meg, és négyszer hívsz meg. A fejezet végi minta a `projects/monitor.py` fájlban van.
+Figyeld meg, hogy a számok bekérése négyszer ugyanaz a néhány sor, csak más kérdéssel. Ez a következő fejezet témája: az [5. fejezetben](chapter:P5) ebből egy függvény lesz, amelyet egyszer írsz meg, és négyszer hívsz meg. A fejezet végi minta a `projects/monitor.py` fájlban van.
 :::
 
 :::summary
@@ -946,5 +946,5 @@ Figyeld meg, hogy a számok bekérése négyszer ugyanaz a néhány sor, csak m�
 - A `for valtozo in sorozat:` egy `range` számain vagy egy szöveg karakterein halad végig. A `range(start, stop, lépés)` záró értéke nincs benne.
 - A ciklus `else` ága akkor fut le, ha nem volt `break`: keresésnél ez a „nincs találat” eset. A behúzás dönti el, hogy az `else` a ciklushoz vagy egy `if`-hez tartozik.
 - Egy ciklust nyomkövető táblázattal ellenőrzöl: körönként felírod a változók értékét és a feltételt. A határesetek: üres bemenet, egyetlen elem, az utolsó próbálkozás.
-- Következik az 5. fejezet: függvények. A monitor ismétlődő bekérő kódja egyetlen, többször meghívható függvény lesz.
+- Következik az [5. fejezet](chapter:P5): függvények. A monitor ismétlődő bekérő kódja egyetlen, többször meghívható függvény lesz.
 :::

@@ -16,17 +16,17 @@ exempt: {}
 
 # Döntések: feltételek és logikai kifejezések
 
-A 2. fejezet szervermonitora bekéri az adatokat és jelentést ír, de mindig ugyanazt csinálja: 95%-os foglaltságnál is csak kiírja a számot, és nem szól. Egy figyelőprogramnak viszont az a dolga, hogy **döntsön**: ha a foglaltság átlép egy küszöböt, riasszon, ha nem, maradjon csendben. Ez a fejezet a döntésekről szól:
+A [2. fejezet](chapter:P2) szervermonitora bekéri az adatokat és jelentést ír, de mindig ugyanazt csinálja: 95%-os foglaltságnál is csak kiírja a számot, és nem szól. Egy figyelőprogramnak viszont az a dolga, hogy **döntsön**: ha a foglaltság átlép egy küszöböt, riasszon, ha nem, maradjon csendben. Ez a fejezet a döntésekről szól:
 
 - hogyan lesz egy kérdésből (nagyobb-e a foglaltság 90-nél?) igaz vagy hamis érték;
 - hogyan választ a program két vagy több út közül;
 - hogyan kapcsolsz össze több feltételt (a lemez **vagy** a memória telt meg, **és** nincs karbantartás);
 - hogyan ellenőrzöd a bemenetet, mielőtt számolsz vele.
 
-A fejezet végén a szervermonitor minden mért értékhez állapotot rendel (OK, FIGYELEM, KRITIKUS), és a rossz bemenetre sem omlik össze. Közben a 2. fejezet két nyitva hagyott hibája (a pont nélküli gépnév és a `find` −1-es eredménye) is megoldást kap.
+A fejezet végén a szervermonitor minden mért értékhez állapotot rendel (OK, FIGYELEM, KRITIKUS), és a rossz bemenetre sem omlik össze. Közben a [2. fejezet](chapter:P2) két nyitva hagyott hibája (a pont nélküli gépnév és a `find` −1-es eredménye) is megoldást kap.
 
 :::prereq chapter=P2
-A 2. fejezetből ezekre lesz szükség:
+A [2. fejezetből](chapter:P2) ezekre lesz szükség:
 
 - A `type` megmondja egy érték típusát; az `int`, a `float` és a `str` át is alakít. A nem átalakítható szövegre `ValueError` jön.
 - Az `input` a begépelt sort mindig szövegként adja: `meret = int(input("Méret: "))`.
@@ -89,7 +89,7 @@ print("web01" == "WEB01".lower())
 ```
 
 :::prediction id=pred-hasonlit objective=o1 for=ex2 lines=1
-Mielőtt futtatod: mit ír ki az első sor? Gondolj arra, amit az 1. fejezetben a tört számok pontosságáról láttál (a 43,199999999997544 másodperces SLA-példa).
+Mielőtt futtatod: mit ír ki az első sor? Gondolj arra, amit az [1. fejezetben](chapter:P1) a tört számok pontosságáról láttál (a 43,199999999997544 másodperces SLA-példa).
 :::
 
 ```output for=ex2
@@ -355,7 +355,7 @@ A Pythonban hamisnak számít a `False`, a numerikus nulla és az üres szöveg;
 
 ## Tartalmazás: in
 
-Egy naplósorban az a kérdés, hogy szerepel-e benne a „ERROR” szó; egy gépnévnél az, hogy van-e benne pont. A 2. fejezetben erre a `find` szolgált, amely −1-et ad, ha nincs találat. A [[tartalmazás]] vizsgálata ennél egyszerűbb: az `in` operátor logikai értéket ad.
+Egy naplósorban az a kérdés, hogy szerepel-e benne a „ERROR” szó; egy gépnévnél az, hogy van-e benne pont. A [2. fejezetben](chapter:P2) erre a `find` szolgált, amely −1-et ad, ha nincs találat. A [[tartalmazás]] vizsgálata ennél egyszerűbb: az `in` operátor logikai értéket ad.
 
 ```python id=ex9 level=3
 sor = "2026-12-22 03:14:07 ERROR disk full on /var"
@@ -385,7 +385,7 @@ Rövid név: web01
 - L4: A `not in` a tagadás: nincs benne a `WARN`, ezért `True`.
 - L5: Az üres szöveg minden szövegben benne van. Ezért ha a keresett szöveg a felhasználótól jön, előbb ellenőrizd, hogy nem üres-e.
 - L6: Egy pont nélküli gépnév.
-- L7: Csak akkor keressük a pont helyét, ha van pont. Így a `find` soha nem ad −1-et, és a 2. fejezet hibája (a −1 mint index) nem fordulhat elő.
+- L7: Csak akkor keressük a pont helyét, ha van pont. Így a `find` soha nem ad −1-et, és a [2. fejezet](chapter:P2) hibája (a −1 mint index) nem fordulhat elő.
 - L8: A pontot tartalmazó név ága.
 - L9: Különben:
 - L10: a név maga a rövid név.
@@ -394,7 +394,7 @@ Rövid név: web01
 :::concept id=fo-in covers="in" title="Tartalmazás: in és not in"
 **Milyen problémát old meg?** Szövegek feldolgozásánál gyakran csak az a kérdés, hogy valami előfordul-e: hibaszó a naplósorban, pont a gépnévben, tiltott karakter a felhasználónévben. A `find` erre is jó, de −1-et és indexet ad, amit még össze kell hasonlítani; az `in` közvetlenül logikai értéket ad.
 
-**Hogyan működik?** Szövegeknél az `x in y` akkor igaz, ha az `x` része az `y`-nak (részszöveg); ugyanaz, mint a `y.find(x) != -1`. A `x not in y` a tagadása. A keresés betűpontos: kis- és nagybetű különbözik. Az üres szöveg minden szövegben benne van. A 6. és a 7. fejezetben az `in` listákra és szótárakra is működik.
+**Hogyan működik?** Szövegeknél az `x in y` akkor igaz, ha az `x` része az `y`-nak (részszöveg); ugyanaz, mint a `y.find(x) != -1`. A `x not in y` a tagadása. A keresés betűpontos: kis- és nagybetű különbözik. Az üres szöveg minden szövegben benne van. A 6. és a [7. fejezetben](chapter:P7) az `in` listákra és szótárakra is működik.
 
 **Mire használjuk?** Naplósorok szűrésére (`"ERROR" in sor`), formátumok előzetes ellenőrzésére (van-e `@` egy e-mail-címben, van-e pont egy gépnévben), és tiltások kifejezésére (a jelszóban ne legyen benne a felhasználónév).
 
@@ -454,7 +454,7 @@ A `pass` utasítás végrehajtásakor nem történik semmi; helykitöltőként h
 ## A gyakorlatban
 
 :::practice id=pr-plugin kind=sysadmin
-**Monitorozó plugin állapota.** A Nagios-kompatibilis felügyeleti rendszerek (Icinga, Naemon, Zabbix-integrációk) apró ellenőrző programokat, úgynevezett pluginokat futtatnak, és a plugin **visszatérési kódjából** döntik el a szolgáltatás állapotát: 0 = OK, 1 = WARNING, 2 = CRITICAL, 3 = UNKNOWN. A plugin a küszöböket paraméterként kapja (figyelmeztetési és kritikus szint), és egy sorban ki is írja az állapotot. Az alábbi program ennek a döntésnek a magja; a visszatérési kód tényleges beállítását (`sys.exit`) a 13. fejezet mutatja meg.
+**Monitorozó plugin állapota.** A Nagios-kompatibilis felügyeleti rendszerek (Icinga, Naemon, Zabbix-integrációk) apró ellenőrző programokat, úgynevezett pluginokat futtatnak, és a plugin **visszatérési kódjából** döntik el a szolgáltatás állapotát: 0 = OK, 1 = WARNING, 2 = CRITICAL, 3 = UNKNOWN. A plugin a küszöböket paraméterként kapja (figyelmeztetési és kritikus szint), és egy sorban ki is írja az állapotot. Az alábbi program ennek a döntésnek a magja; a visszatérési kód tényleges beállítását (`sys.exit`) a [20. fejezet](chapter:P13) mutatja meg.
 :::
 
 :::claim id=c-plugin-codes
@@ -556,8 +556,8 @@ A jelszó nem felel meg:
 | Több külön `if` | jelszószabályok | minden teljesülő ág lefut | nem kizárólagos; könnyű elrontani, ha kizárólagosnak szántad | ha egyszerre több eset is igaz lehet, és mindet kezelni kell |
 | Feltételes kifejezés | `"OK" if ok else "HIBA"` | egy sor, kifejezésként bárhol állhat | csak két eset, mellékhatás nélkül | érték kiválasztása két lehetőség közül |
 | Alapérték `or`-ral | `nev or "ISMERETLEN"` | nagyon rövid | csak az üres vagy nulla értéket cseréli; a nullát is cseréli, ha az érvényes adat | hiányzó szöveg helyettesítése |
-| Szótár (7. fejezet) | állapotkód → szöveg | sok fix párosnál átlátható, adatként tárolható | tartományokra nem jó | rögzített értékek leképezése |
-| `match` (13. fejezet) | parancsnév szerinti elágazás | mintákra, szerkezetekre | tartományokra nem kényelmes | sok konkrét érték vagy szerkezet szerinti elágazás |
+| Szótár ([7. fejezet](chapter:P7)) | állapotkód → szöveg | sok fix párosnál átlátható, adatként tárolható | tartományokra nem jó | rögzített értékek leképezése |
+| `match` ([20. fejezet](chapter:P13)) | parancsnév szerinti elágazás | mintákra, szerkezetekre | tartományokra nem kényelmes | sok konkrét érték vagy szerkezet szerinti elágazás |
 :::
 
 :::misconception id=m-egyenlo
@@ -664,11 +664,11 @@ Lemez mérete (GB): Foglalt hely (GB): Foglaltság: 95.0% - KRITIKUS
 :::
 
 :::exercise id=gy-gepnev objective=o4 kind=program ladder=guided check=gy_gepnev
-**A gépnév pont nélkül is.** A 2. fejezet gépnévbontó programja hibás eredményt ad, ha a névben nincs pont: a `find` −1-et ad, és a rövid név az utolsó karakter nélküli szöveg lesz (`web01` helyett `web0`). Javítsd ki egy döntéssel. A lépések:
+**A gépnév pont nélkül is.** A [2. fejezet](chapter:P2) gépnévbontó programja hibás eredményt ad, ha a névben nincs pont: a `find` −1-et ad, és a rövid név az utolsó karakter nélküli szöveg lesz (`web01` helyett `web0`). Javítsd ki egy döntéssel. A lépések:
 
 1. a beolvasás és a tisztítás kész a kiinduló kódban;
 2. vizsgáld meg az `in` operátorral, hogy van-e pont a `nev` szövegben;
-3. ha van, a `pont`, a `rovid` és a `tartomany` a 2. fejezet szerint készüljön;
+3. ha van, a `pont`, a `rovid` és a `tartomany` a [2. fejezet](chapter:P2) szerint készüljön;
 4. ha nincs, a `rovid` legyen maga a `nev`, a `tartomany` pedig a `(nincs)` szöveg;
 5. a kiírás kész a kiinduló kódban.
 
@@ -711,7 +711,7 @@ Az `else:` ágban: `rovid = nev` és `tartomany = "(nincs)"`, mindkettő behúzv
 :::
 
 :::solution for=gy-gepnev
-A `Web01.Example.COM` bemenetre a `nev` a `"web01.example.com"`; van benne pont, ezért az `if` ága fut le, és az eredmény a 2. fejezet szerinti: `web01` és `example.com`. A `web01` bemenetre nincs pont, az `else` ága fut le: a rövid név `web01`, a tartomány `(nincs)`. A `find` most csak akkor fut le, ha biztosan van találat, ezért soha nem ad −1-et.
+A `Web01.Example.COM` bemenetre a `nev` a `"web01.example.com"`; van benne pont, ezért az `if` ága fut le, és az eredmény a [2. fejezet](chapter:P2) szerinti: `web01` és `example.com`. A `web01` bemenetre nincs pont, az `else` ága fut le: a rövid név `web01`, a tartomány `(nincs)`. A `find` most csak akkor fut le, ha biztosan van találat, ezért soha nem ad −1-et.
 
 Tipikus hibák: (1) a két `print` behúzása, ekkor a pont nélküli névnél nem jelenik meg semmi, vagy csak az egyik ágban jelenik meg a kiírás; (2) a feltétel fordítva (`if "." not in nev:` a szétbontással), ekkor éppen a pont nélküli név kerül a szétbontás ágába; (3) a `find` eredményének vizsgálata `if pont > 0:` alakban: ez az `.local` alakú nevet (pont a 0. indexen) tévesen pont nélkülinek venné. Az `in` ezt a kérdést pontosan fejezi ki.
 :::
@@ -813,7 +813,7 @@ Melyik vizsgálja meg helyesen, hogy a `port` értéke 443-e?
 - [x] `if port == 443:`
   A dupla egyenlőségjel az összehasonlítás.
 - [ ] `if port is "443":`
-  A szöveg és a szám nem egyenlő, és az `is` nem egyenlőséget vizsgál (5. fejezet).
+  A szöveg és a szám nem egyenlő, és az `is` nem egyenlőséget vizsgál ([5. fejezet](chapter:P5)).
 :::
 
 :::solution for=k-egyenlo
@@ -1002,7 +1002,7 @@ Naplósor: RIASZTÁS 03:14:07: ERROR disk full on /var
 :::
 
 :::project id=pj-monitor builds_on="P2" thread=monitor
-**A szervermonitor, 3. változat.** Indulj a 2. fejezetben írt programodból (a StackLab a projektszerkesztőben azzal nyitja meg). Bővítsd így:
+**A szervermonitor, 3. változat.** Indulj a [2. fejezetben](chapter:P2) írt programodból (a StackLab a projektszerkesztőben azzal nyitja meg). Bővítsd így:
 
 - két küszöb: figyelmeztetés 80%-tól, kritikus 90%-tól; a küszöböket a program elején egy-egy változóban add meg, hogy egy helyen lehessen módosítani őket;
 - a lemez és a memória foglaltsága mellé kerüljön az állapotuk (OK, FIGYELEM, KRITIKUS);
@@ -1011,7 +1011,7 @@ Naplósor: RIASZTÁS 03:14:07: ERROR disk full on /var
 - ha a lemez vagy a memória mérete 0, a foglaltság 0.0 legyen, és a program ne álljon le nullával osztás miatt;
 - ha az üzemidő 10 percnél rövidebb, jelenjen meg egy megjegyzés, hogy a szerver nemrég újraindult.
 
-A fejezet végi minta a `projects/monitor.py` fájlban van. A 4. fejezetben a program több szervert ellenőriz egymás után, és addig kérdez, amíg érvényes adatot nem kap.
+A fejezet végi minta a `projects/monitor.py` fájlban van. A [4. fejezetben](chapter:P4) a program több szervert ellenőriz egymás után, és addig kérdez, amíg érvényes adatot nem kap.
 :::
 
 :::summary
@@ -1023,5 +1023,5 @@ A fejezet végi minta a `projects/monitor.py` fájlban van. A 4. fejezetben a pr
 - Az `in` részszöveget keres, és logikai értéket ad; a `find` −1-es eredménye így elkerülhető.
 - Az `a if feltétel else b` két érték közül választ; a `pass` egy üres ág helyét tartja.
 - Egy döntést a határértékeken tesztelj: a 79, 80, 89, 90 közötti különbség mutatja meg a sorrendi és a `<`/`<=` hibákat.
-- Következik a 4. fejezet: ismétlés. A program addig kérdez, amíg érvényes adatot nem kap, és egymás után több szervert vagy naplósort dolgoz fel.
+- Következik a [4. fejezet](chapter:P4): ismétlés. A program addig kérdez, amíg érvényes adatot nem kap, és egymás után több szervert vagy naplósort dolgoz fel.
 :::

@@ -235,8 +235,10 @@ def test_v1_gate_requires_everything(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert all(m.startswith("P2/") for m in result.missing)
 
 
-def test_gate_reports_unimplemented_features_as_missing(tmp_path: Path) -> None:
-    # At feature level v0.1, a v0.3 gate cannot pass: its features do not exist yet.
+def test_gate_reports_unimplemented_features_as_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # At feature level v0.1, a v0.3 gate cannot pass: its features do not exist yet. The gate judges at the
+    # level the statuses were computed at, not at the engine's own level.
+    monkeypatch.setattr(registry, "FEATURE_LEVEL", "v1.0")
     reg, roots, _ = setup_chapter(tmp_path)
     result = registry.gate(reg, registry.compute(reg, roots, "v0.1"), "v0.3")
     assert not result.ok

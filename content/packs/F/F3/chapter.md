@@ -1072,7 +1072,7 @@ Az ilyen hiba ritkán jön elő, és mindig egy bizonyos névnél. Tesztadatnak 
 
 ## Vizsgafeladat
 
-:::exam id=v-felismero objective="o2 o3"
+:::exam id=v-felismero objective="o2 o3" check=v_felismero
 **Milyen kódolású ez a fájl?** Egy levéltár több ezer szöveges fájlt kapott, harminc év anyagát. Mindegyikről el kell dönteni, hogyan olvasható. Magyar szövegek; a szóba jövő kódolások: ASCII, UTF-8, UTF-16 (BOM-mal), cp1250 és cp852.
 
 1. Milyen sorrendben vizsgálnád őket, és miért pont abban?

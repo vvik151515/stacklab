@@ -6,7 +6,7 @@
       "line": 39,
       "expect": "ok",
       "exit_code": 0,
-      "seconds": 0.033,
+      "seconds": 0.065,
       "stdout_sha256": "ad62f96810e9119dba7017144aa76e1dcbee008499b3ac5bc99a7bc539188db1",
       "passed": true,
       "problem": ""
@@ -16,7 +16,7 @@
       "line": 68,
       "expect": "error",
       "exit_code": 1,
-      "seconds": 0.031,
+      "seconds": 0.066,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "passed": true,
       "problem": ""
@@ -26,7 +26,7 @@
       "line": 84,
       "expect": "ok",
       "exit_code": 0,
-      "seconds": 0.03,
+      "seconds": 0.062,
       "stdout_sha256": "5ba3254c286b3b3f6b87b25f739a2986555bd964c8e9acddfb63bb668edd5f73",
       "passed": true,
       "problem": ""
@@ -36,7 +36,7 @@
       "line": 118,
       "expect": "ok",
       "exit_code": 0,
-      "seconds": 0.031,
+      "seconds": 0.073,
       "stdout_sha256": "2929abbc5d491eef9f6a8cf3b006eef328f791701b562c3512dcc44e51bcd721",
       "passed": true,
       "problem": ""
@@ -46,7 +46,7 @@
       "line": 183,
       "expect": "error",
       "exit_code": 1,
-      "seconds": 0.031,
+      "seconds": 0.066,
       "stdout_sha256": "dc7fed054ec34f3a489b965e08eddb682aa7fe143aa2dd6efd1f5565ad68c213",
       "passed": true,
       "problem": ""
@@ -56,7 +56,7 @@
       "line": 205,
       "expect": "ok",
       "exit_code": 0,
-      "seconds": 0.029,
+      "seconds": 0.069,
       "stdout_sha256": "577cda434ac9fc18e564383de6e629b89d610ebb13e0821fa63b5f6d88cab042",
       "passed": true,
       "problem": ""
@@ -66,7 +66,7 @@
       "line": 255,
       "expect": "error",
       "exit_code": 1,
-      "seconds": 0.029,
+      "seconds": 0.068,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "passed": true,
       "problem": ""
@@ -76,7 +76,7 @@
       "line": 281,
       "expect": "ok",
       "exit_code": 0,
-      "seconds": 0.034,
+      "seconds": 0.083,
       "stdout_sha256": "9e2df972a00514de0acf72612e3512377aeaef300a5077e86da0f574e5b82315",
       "passed": true,
       "problem": ""
@@ -86,7 +86,7 @@
       "line": 320,
       "expect": "ok",
       "exit_code": 0,
-      "seconds": 0.035,
+      "seconds": 0.067,
       "stdout_sha256": "8c51a70c397480818cb677fdfefa7396ae5b09afb964db3dabd516afd17a9883",
       "passed": true,
       "problem": ""
@@ -96,7 +96,7 @@
       "line": 382,
       "expect": "ok",
       "exit_code": 0,
-      "seconds": 0.029,
+      "seconds": 0.062,
       "stdout_sha256": "e9a4f3dc217aa42b066f678a9b2f4d451117c45c74c29a3bf344640ed79550a1",
       "passed": true,
       "problem": ""
@@ -106,7 +106,7 @@
       "line": 421,
       "expect": "ok",
       "exit_code": 0,
-      "seconds": 0.029,
+      "seconds": 0.058,
       "stdout_sha256": "bba3551da35068deeaaafa42137114f6efd21c4c96fb0ac2164cf32c32e0ec8a",
       "passed": true,
       "problem": ""
@@ -116,7 +116,7 @@
       "line": 466,
       "expect": "ok",
       "exit_code": 0,
-      "seconds": 0.028,
+      "seconds": 0.057,
       "stdout_sha256": "97ae159b90b9a51b65c89a22470bcfb7ec51502863a9842eb1725eef152d4a07",
       "passed": true,
       "problem": ""
@@ -126,7 +126,7 @@
       "line": 498,
       "expect": "ok",
       "exit_code": 0,
-      "seconds": 0.029,
+      "seconds": 0.072,
       "stdout_sha256": "f321b2c079c9971b7c0ec41ac8679d9be7efed981c29b005e9a59340fbeacb10",
       "passed": true,
       "problem": ""
@@ -136,7 +136,7 @@
       "line": 566,
       "expect": "ok",
       "exit_code": 0,
-      "seconds": 0.03,
+      "seconds": 0.075,
       "stdout_sha256": "5cdd36a64dad39dad398eb570356c7a0a72f8c80dc9c55c6319c52c01857b624",
       "passed": true,
       "problem": ""
@@ -146,7 +146,7 @@
       "line": 616,
       "expect": "ok",
       "exit_code": 0,
-      "seconds": 0.029,
+      "seconds": 0.107,
       "stdout_sha256": "466e8420b1280ea164523a5e8499e0c03a9816528bb07049739b950bab388a8c",
       "passed": true,
       "problem": ""
@@ -156,7 +156,7 @@
       "line": 713,
       "expect": "ok",
       "exit_code": 0,
-      "seconds": 0.029,
+      "seconds": 0.067,
       "stdout_sha256": "b0d5f0eb8c412c1c947bfc534c58926f26216b02b5acf9174abbc5e5760a725f",
       "passed": true,
       "problem": ""
@@ -166,7 +166,7 @@
       "line": 1225,
       "expect": "ok",
       "exit_code": 0,
-      "seconds": 0.029,
+      "seconds": 0.067,
       "stdout_sha256": "69fbb1ed9338a9e509de433fff01408325eb44ca00664bf6b579f871ef67c840",
       "passed": true,
       "problem": ""

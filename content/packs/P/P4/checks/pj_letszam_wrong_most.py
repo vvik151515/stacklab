@@ -1,6 +1,6 @@
 while True:
     szoveg = input("Hány fő fér be? ").strip()
-    if szoveg.isdigit() and int(szoveg) >= 1:
+    if szoveg.isdecimal() and int(szoveg) >= 1:
         ferohely = int(szoveg)
         break
     print("Legalább 1 legyen, számmal.")
@@ -15,7 +15,7 @@ while True:
         break
     jel = sor[0]
     szam = sor[1:]
-    if (jel != "+" and jel != "-") or not szam.isdigit() or int(szam) == 0:
+    if (jel != "+" and jel != "-") or not szam.isdecimal() or int(szam) == 0:
         print("Nem értem:", sor)
         continue
     letszam = int(szam)

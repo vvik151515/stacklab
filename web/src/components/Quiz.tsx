@@ -25,7 +25,14 @@ export function readOptions(n: AstNode): { stem: AstNode[]; options: Option[] } 
   return { stem: [...kids.slice(0, listAt)], options };
 }
 
-/** With `review`, the answer goes to the spaced review, the options are in a new order, and there is no second try. */
+/** The options in a random order, so their place says nothing. Answers are recorded by the original index. */
+export function shuffled(count: number): number[] {
+  const ks = Array.from({ length: count }, (_, k) => k);
+  for (let k = ks.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [ks[k], ks[j]] = [ks[j], ks[k]]; }
+  return ks;
+}
+
+/** With `review`, the answer goes to the spaced review, and there is no second try. */
 export function Quiz({ n, review }: { n: AstNode; review?: { answer: (choice: number[], confidence: string | null) => Promise<void>; after: React.ReactNode } }) {
   const { index, record, item, updateItem } = useChapter();
   const id = params(n).id ?? "";
@@ -47,12 +54,8 @@ export function Quiz({ n, review }: { n: AstNode; review?: { answer: (choice: nu
     });
   };
   const correct = options.every((o, k) => o.right === chosen.has(k));
-  const order = useMemo(() => {
-    const ks = options.map((_, k) => k);
-    if (review) for (let k = ks.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [ks[k], ks[j]] = [ks[j], ks[k]]; }
-    return ks;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [n]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const order = useMemo(() => shuffled(options.length), [n]);
   const submit = () => {
     setDone(true);
     if (review) { void review.answer([...chosen], sure || null); return; }

@@ -31,7 +31,7 @@ A [2. fejezetből](chapter:P2) ezekre lesz szükség:
 - A `type` megmondja egy érték típusát; az `int`, a `float` és a `str` át is alakít. A nem átalakítható szövegre `ValueError` jön.
 - Az `input` a begépelt sort mindig szövegként adja: `meret = int(input("Méret: "))`.
 - Az index 0-tól indul, a `s[i:j]` szelet az `i`-től a `j` előttiig tart, a `len` a hossz.
-- A szövegmetódusok új szöveget adnak (`strip`, `lower`, `upper`, `replace`). A `find` a találat indexét adja, vagy −1-et, ha nincs találat. Az `isdigit` megmondja, hogy a szöveg csak számjegyekből áll-e.
+- A szövegmetódusok új szöveget adnak (`strip`, `lower`, `upper`, `replace`). A `find` a találat indexét adja, vagy −1-et, ha nincs találat. Az `isdecimal` megmondja, hogy a szöveg csak számjegyekből áll-e.
 - Az f-string formáz: `f"{szazalek:.1f}%"`, igazítás `:<12`, két jegyre kiegészítés `:02d`.
 - Az `abs` az előjel nélküli érték.
 :::
@@ -346,7 +346,7 @@ Szerver neve: Ellenőrzött szerver: web01
 
 **Mire használjuk?** Üres bemenet kiszűrésére (`if not nev:`), hiányzó adat helyettesítésére alapértékkel (`nev = nev or "ISMERETLEN"`), és a nulla kezelésére, mielőtt osztanál vele.
 
-**Mire figyelj?** A `"0"` és a `"False"` szöveg igaz, mert nem üres; ha a felhasználó `0`-t gépel be, az még szöveg, és csak az `int` után lesz hamis szám. Az igazságérték nem mond semmit arról, hogy egy szöveg szám-e: erre az `isdigit` való.
+**Mire figyelj?** A `"0"` és a `"False"` szöveg igaz, mert nem üres; ha a felhasználó `0`-t gépel be, az még szöveg, és csak az `int` után lesz hamis szám. Az igazságérték nem mond semmit arról, hogy egy szöveg szám-e: erre az `isdecimal` való.
 :::
 
 :::claim id=c-truth
@@ -581,7 +581,7 @@ A jelszó nem felel meg:
 :::worked id=mo-kuszob
 **A feladat** Egy lemezfigyelő a lemez méretét és a foglalt helyet GB-ban kéri be, és állapotot ír ki: 90% fölött (a 90-et is beleértve) KRITIKUS, 80% fölött FIGYELEM, alatta OK. A bemenet hibás is lehet: szöveg szám helyett, 0 méretű lemez, vagy a méretnél több foglalt hely. Ilyenkor a program ne álljon le hibaüzenettel, hanem írja ki, mi a baj. Bemenet: két sor. Kimenet: egy sor, a foglaltság és az állapot, vagy egy hibaüzenet.
 
-**Terv** Előbb a bemenet ellenőrzése, mert hibás adattal nincs értelme számolni: (1) mindkét szöveg csak számjegy-e (`isdigit`); (2) a méret nem 0; (3) a foglalt hely nem nagyobb a méretnél. Az első két ellenőrzés sorrendje kötelező: az `int` csak az `isdigit` után biztonságos. Ha minden rendben, jön a számítás és az állapot küszöbök szerint. A próbaadatok a [[határérték|határértékek]] körül: 79, 80, 89, 90 és 95%, mert a hibák a határokon szoktak lenni; a hibás bemenetekből egy-egy.
+**Terv** Előbb a bemenet ellenőrzése, mert hibás adattal nincs értelme számolni: (1) mindkét szöveg csak számjegy-e (`isdecimal`); (2) a méret nem 0; (3) a foglalt hely nem nagyobb a méretnél. Az első két ellenőrzés sorrendje kötelező: az `int` csak az `isdecimal` után biztonságos. Ha minden rendben, jön a számítás és az állapot küszöbök szerint. A próbaadatok a [[határérték|határértékek]] körül: 79, 80, 89, 90 és 95%, mert a hibák a határokon szoktak lenni; a hibás bemenetekből egy-egy.
 
 **Megvalósítás** Az első változat az állapotot így határozza meg, és egy 95%-os próbával ellenőrizzük:
 
@@ -604,7 +604,7 @@ A 95% FIGYELEM lett, holott KRITIKUS kellene. Az első igaz feltétel a `>= 80`,
 ```python id=ex14 level=3
 meret_sz = input("Lemez mérete (GB): ").strip()
 foglalt_sz = input("Foglalt hely (GB): ").strip()
-if not meret_sz.isdigit() or not foglalt_sz.isdigit():
+if not meret_sz.isdecimal() or not foglalt_sz.isdecimal():
     print("Hiba: a méreteket egész számként add meg.")
 elif int(meret_sz) == 0:
     print("Hiba: a lemez mérete nem lehet 0.")
@@ -630,7 +630,7 @@ else:
 Lemez mérete (GB): Foglalt hely (GB): Foglaltság: 95.0% - KRITIKUS
 ```
 
-**Ellenőrzés** Az 500/475 bemenetre 95,0% és KRITIKUS jön ki. A határértékek kézzel, 100 GB-os lemezzel: 79 → OK, 80 → FIGYELEM (a 80 már a figyelmeztetési sáv), 89 → FIGYELEM, 90 → KRITIKUS, 100 → KRITIKUS. A hibás bemenetek: `500 GB` és `abc` → „egész számként add meg” (az `isdigit` a szóközt és a betűt nem fogadja el); `0` méret → „nem lehet 0”; 100 és 120 → „nagyobb, mint a lemez”. Egyik bemenet sem okoz `ValueError`-t vagy `ZeroDivisionError`-t, mert az `int` és az osztás csak az ellenőrzések után fut le. Egy korlát: az `isdigit` a tört számot (`499.5`) is elutasítja; ez itt szándékos, mert a feladat egész GB-ot kér. A tanulság: (1) a szigorúbb feltétel kerül előre; (2) a döntést a határértékeken kell kipróbálni; (3) előbb ellenőrizz, aztán számolj.
+**Ellenőrzés** Az 500/475 bemenetre 95,0% és KRITIKUS jön ki. A határértékek kézzel, 100 GB-os lemezzel: 79 → OK, 80 → FIGYELEM (a 80 már a figyelmeztetési sáv), 89 → FIGYELEM, 90 → KRITIKUS, 100 → KRITIKUS. A hibás bemenetek: `500 GB` és `abc` → „egész számként add meg” (az `isdecimal` a szóközt és a betűt nem fogadja el); `0` méret → „nem lehet 0”; 100 és 120 → „nagyobb, mint a lemez”. Egyik bemenet sem okoz `ValueError`-t vagy `ZeroDivisionError`-t, mert az `int` és az osztás csak az ellenőrzések után fut le. Egy korlát: az `isdecimal` a tört számot (`499.5`) is elutasítja; ez itt szándékos, mert a feladat egész GB-ot kér. A tanulság: (1) a szigorúbb feltétel kerül előre; (2) a döntést a határértékeken kell kipróbálni; (3) előbb ellenőrizz, aztán számolj.
 :::
 
 :::explain for=ex13
@@ -646,7 +646,7 @@ Lemez mérete (GB): Foglalt hely (GB): Foglaltság: 95.0% - KRITIKUS
 :::explain for=ex14
 - L1: A méret beolvasása szövegként, a szélek levágásával.
 - L2: A foglalt hely ugyanígy.
-- L3: Az első ellenőrzés: ha bármelyik nem csak számjegyből áll, hibaüzenet. A `not` mindkét `isdigit`-re külön vonatkozik.
+- L3: Az első ellenőrzés: ha bármelyik nem csak számjegyből áll, hibaüzenet. A `not` mindkét `isdecimal`-re külön vonatkozik.
 - L4: Az érthető hibaüzenet.
 - L5: Ide csak akkor jutunk, ha mindkettő szám, ezért az `int` már nem adhat hibát. A 0 méret a későbbi osztás miatt tilos.
 - L6: A hibaüzenet.
@@ -772,7 +772,7 @@ port_sz = input("Port: ").strip()
 
 ```python solves=gy-port
 port_sz = input("Port: ").strip()
-if not port_sz.isdigit():
+if not port_sz.isdecimal():
     kategoria = "érvénytelen"
 elif int(port_sz) <= 1023:
     kategoria = "rendszerport"
@@ -786,17 +786,17 @@ print(f"Kategória: {kategoria}")
 ```
 
 :::hint for=gy-port level=1
-Melyik ismert minta hasonlít rá? A kidolgozott feladat: előbb ellenőrizd, hogy a bemenet szám-e (az `isdigit` a mínuszjelet sem fogadja el), és csak utána alakítsd át. Utána a tartományok a küszöbök mintájára jönnek, csak most a kisebb határtól haladsz a nagyobb felé.
+Melyik ismert minta hasonlít rá? A kidolgozott feladat: előbb ellenőrizd, hogy a bemenet szám-e (az `isdecimal` a mínuszjelet sem fogadja el), és csak utána alakítsd át. Utána a tartományok a küszöbök mintájára jönnek, csak most a kisebb határtól haladsz a nagyobb felé.
 :::
 
 :::hint for=gy-port level=2
-`if not port_sz.isdigit():` → érvénytelen. Utána `elif int(port_sz) <= 1023:`, `elif int(port_sz) <= 49151:`, `elif int(port_sz) <= 65535:`, végül `else:` → érvénytelen. Az alsó határokat nem kell vizsgálni, mert az előző ágak már kiszűrték a kisebb számokat.
+`if not port_sz.isdecimal():` → érvénytelen. Utána `elif int(port_sz) <= 1023:`, `elif int(port_sz) <= 49151:`, `elif int(port_sz) <= 65535:`, végül `else:` → érvénytelen. Az alsó határokat nem kell vizsgálni, mert az előző ágak már kiszűrték a kisebb számokat.
 :::
 
 :::solution for=gy-port
-A gondolatmenet: a bemenet egy szöveg, amely nem biztos, hogy szám; ezért előbb az `isdigit` dönt, és csak utána jön az `int`. A tartományok egymás után következnek, ezért elég a felső határokat vizsgálni növekvő sorrendben: ha egy szám nem kisebb vagy egyenlő 1023-mal, akkor biztosan legalább 1024, és így tovább. A láncolt alak (`1024 <= p <= 49151`) is helyes, csak hosszabb. Ellenőrzés a határokon: 1023 rendszerport, 1024 regisztrált, 49151 regisztrált, 49152 dinamikus, 65535 dinamikus, 65536 érvénytelen; és a `0` rendszerport, a `https` és a `-1` érvénytelen.
+A gondolatmenet: a bemenet egy szöveg, amely nem biztos, hogy szám; ezért előbb az `isdecimal` dönt, és csak utána jön az `int`. A tartományok egymás után következnek, ezért elég a felső határokat vizsgálni növekvő sorrendben: ha egy szám nem kisebb vagy egyenlő 1023-mal, akkor biztosan legalább 1024, és így tovább. A láncolt alak (`1024 <= p <= 49151`) is helyes, csak hosszabb. Ellenőrzés a határokon: 1023 rendszerport, 1024 regisztrált, 49151 regisztrált, 49152 dinamikus, 65535 dinamikus, 65536 érvénytelen; és a `0` rendszerport, a `https` és a `-1` érvénytelen.
 
-Tipikus hibák: (1) `< 1023` a `<= 1023` helyett, ekkor az 1023 regisztrált port lesz; (2) az `isdigit` ellenőrzés kimarad, ekkor a `https`-re `ValueError` jön; (3) a felső határ (65535) vizsgálata kimarad, ekkor a 70000 dinamikus portnak számít. A tartományhatárokat az RFC 6335 rögzíti; egy port „rendszerport” volta önmagában nem mond semmit a biztonságról, csak arról, ki osztja ki.
+Tipikus hibák: (1) `< 1023` a `<= 1023` helyett, ekkor az 1023 regisztrált port lesz; (2) az `isdecimal` ellenőrzés kimarad, ekkor a `https`-re `ValueError` jön; (3) a felső határ (65535) vizsgálata kimarad, ekkor a 70000 dinamikus portnak számít. A tartományhatárokat az RFC 6335 rögzíti; egy port „rendszerport” volta önmagában nem mond semmit a biztonságról, csak arról, ki osztja ki.
 :::
 
 :::claim id=c-port-ranges
@@ -952,27 +952,32 @@ Az `a if feltétel else b` értéke `a`, ha a feltétel igaz, különben `b`. A 
 
 ## Vizsgafeladat
 
-:::exam id=v-naplo objective="o2 o4"
-**Naplósor-osztályozó.** Írj programot, amely bekér egy naplósort `ÉÉÉÉ-HH-NN ÓÓ:PP:MM SZINT üzenet` alakban, és eldönti, mi a teendő:
+:::exam id=v-naplo objective="o2 o4" check=v_naplo
+**Naplósor-osztályozó.** Írj programot, amely bekér egy naplósort `ÉÉÉÉ-HH-NN ÓÓ:PP:MM SZINT üzenet` alakban (minden nem üres sor ilyen), és eldönti, mi a teendő:
 
 1. üres sorra (vagy csak szóközökre): `Üres sor, nincs teendő.`;
 2. ha a szint `ERROR` vagy `CRITICAL`: `RIASZTÁS <idő>: <a sor a szinttől>`;
-3. ha a szint `WARN`, és az üzenetben (kis- és nagybetűtől függetlenül) szerepel a `disk` szó: `FIGYELEM <idő>: <a sor a szinttől>`;
+3. ha a szint `WARN`, és az üzenetben (kis- és nagybetűtől függetlenül) szerepel a `disk` betűsor (a `diskette` is találat): `FIGYELEM <idő>: <a sor a szinttől>`;
 4. minden más esetben: `Rendben, nincs teendő.`
 
-A `2026-12-22 03:14:07 ERROR disk full on /var` sorra a kimenet `RIASZTÁS 03:14:07: ERROR disk full on /var`. Ügyelj arra, hogy egy `NO_ERRORS` szót tartalmazó INFO sor ne okozzon riasztást. Ellenőrizd a programot mind a négy esetre.
+A `2026-12-22 03:14:07 ERROR disk full on /var` sorra a kimenet `RIASZTÁS 03:14:07: ERROR disk full on /var`. A szintet a **helye** jelöli ki, nem az, hogy a szó valahol szerepel: a `2026-12-22 03:14:07 INFO previous ERROR resolved` sor nem riasztás. Ellenőrizd a programot mind a négy esetre.
 :::
 
 :::solution for=v-naplo
-A lépések: a sort `strip()` tisztítja; az üres szöveg hamis, ezért az első ág `if not sor:`. A szintet szóközökkel együtt keressük (`" ERROR "`), hogy egy `NO_ERRORS` szó ne számítson. Az idő a 11. és a 19. index közötti szelet, a szinttől kezdődő rész a 20. indextől tart.
+A lépések: a sort `strip()` tisztítja; az üres szöveg hamis, ezért az első ág `if not sor:`. A dátum és az idő mindig ugyanolyan hosszú, ezért az idő a 11. és a 19. index közötti szelet, a szint pedig a 20. indexen kezdődik. A hossza változó (`WARN`, `CRITICAL`), a végét a [2. fejezetben](chapter:P2) látott módon az utána álló szóköz jelöli.
+
+Csábító volna a szintet az egész sorban keresni (`" ERROR " in sor`). Ez a szokásos sorokon működik, de az `INFO previous ERROR resolved` sorra is riaszt, pedig az éppen azt közli, hogy a hiba elmúlt. Az ilyen téves riasztás miatt szoktak le az emberek arról, hogy a riasztásokat komolyan vegyék.
 
 ```python id=ex15 level=3
 sor = input("Naplósor: ").strip()
+szint_vege = sor.find(" ", 20)
+szint = sor[20:szint_vege]
+uzenet = sor[szint_vege + 1:]
 if not sor:
     print("Üres sor, nincs teendő.")
-elif " ERROR " in sor or " CRITICAL " in sor:
+elif szint == "ERROR" or szint == "CRITICAL":
     print(f"RIASZTÁS {sor[11:19]}: {sor[20:]}")
-elif " WARN " in sor and "disk" in sor.lower():
+elif szint == "WARN" and "disk" in uzenet.lower():
     print(f"FIGYELEM {sor[11:19]}: {sor[20:]}")
 else:
     print("Rendben, nincs teendő.")
@@ -986,19 +991,22 @@ else:
 Naplósor: RIASZTÁS 03:14:07: ERROR disk full on /var
 ```
 
-Értékelési szempontok: (1) az üres sor kezelése, mielőtt a program szeletel; (2) a szint pontos keresése (szóközzel határolva), hogy a részszöveg ne okozzon téves riasztást; (3) helyes logikai operátorok, a súlyosabb eset előbb; (4) kipróbálás mind a négy esetre, köztük egy `NO_ERRORS` szót tartalmazó INFO sorral.
+Értékelési szempontok: (1) az üres sor külön ága; (2) a szint a helye szerint kivágva és `==`-vel összehasonlítva, hogy az üzenet szövege ne okozzon téves riasztást; (3) helyes logikai operátorok, a súlyosabb eset előbb; (4) kipróbálás mind a négy esetre, köztük egy olyan INFO sorral, amelynek az üzenetében szerepel az `ERROR` szó.
 :::
 
 :::explain for=ex15
 - L1: A sor beolvasása és a szélek levágása.
-- L2: Üres szöveg hamis, ezért a `not sor` az üres sorra igaz.
-- L3: Az üres sor üzenete.
-- L4: A súlyos szintek. A szóközök miatt csak a külön álló szót találja meg; a két `in` vizsgálatot `or` köti össze.
-- L5: Az idő (`[11:19]`) és a sor a szinttől (`[20:]`), f-stringben.
-- L6: A figyelmeztetés: `WARN` szint **és** a `disk` szó, kisbetűsítve keresve.
-- L7: A figyelmeztetés kiírása.
-- L8: Minden más eset:
-- L9: nincs teendő.
+- L2: A szint végét jelző szóköz helye, a 20. indextől keresve.
+- L3: A szint: a 20. indextől a szóközig.
+- L4: Ami utána következik, az üzenet. Üres sornál mindhárom érték ártalmatlan: a szeletelés üres szövegen sem okoz hibát.
+- L5: Üres szöveg hamis, ezért a `not sor` az üres sorra igaz.
+- L6: Az üres sor üzenete.
+- L7: A súlyos szintek, pontos egyezéssel; a két vizsgálatot `or` köti össze.
+- L8: Az idő (`[11:19]`) és a sor a szinttől (`[20:]`), f-stringben.
+- L9: A figyelmeztetés: `WARN` szint **és** a `disk` az üzenetben, kisbetűsítve keresve.
+- L10: A figyelmeztetés kiírása.
+- L11: Minden más eset:
+- L12: nincs teendő.
 :::
 
 ## A saját programod
@@ -1011,7 +1019,7 @@ Naplósor: RIASZTÁS 03:14:07: ERROR disk full on /var
 - 80%-tól `FIGYELEM`, 90%-tól `KRITIKUS`, alatta `OK`. A lemez sorában és a memória sorában is jelenjen meg a saját állapota.
 - Egy `Állapot:` kezdetű sor adja meg a szerver összesített állapotát: a kettő közül a súlyosabbat.
 - Ha a név üres, `ISMERETLEN` jelenjen meg helyette.
-- Ha a lemez vagy a memória mérete 0, a foglaltsága 0.0 legyen, és a program ne álljon le.
+- Ha a lemez vagy a memória mérete 0, a foglaltsága 0.0 legyen, és a program ne álljon le. *(egyszerűsítés)* A 0 méret valójában hiányzó vagy hibás adat, amelyből nem lehet foglaltságot számolni; az [5. fejezet](chapter:P5) programja ezért már nem fogadja el, és újra megkérdezi.
 - Ha az üzemidő 10 percnél rövidebb, jelenjen meg egy megjegyzés az `újraindult` szóval.
 
 **Amit te döntesz el:** a vizsgálatok sorrendje, és hogy hol tárolod a küszöböket. Jó kérdés a tervhez: hány helyen kellene javítani, ha a 80 holnap 75 lesz? A próbaadatok közé a küszöbök két oldala is kerüljön be.

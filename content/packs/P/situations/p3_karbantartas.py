@@ -13,7 +13,7 @@ A program kérje be az órát, és írja ki:
 """
 SOLUTION = """
 valasz = input("Hány óra van? ").strip()
-if not valasz.isdigit() or int(valasz) > 23:
+if not valasz.isdecimal() or int(valasz) > 23:
     print("HIBÁS ÓRA")
 elif int(valasz) >= $start or int(valasz) < $end:
     print("ÚJRAINDÍTHATÓ")
@@ -30,7 +30,7 @@ MISTAKES = [
         "Az `and` itt sosem igaz: nincs olyan óra, amely egyszerre $start utáni és $end előtti. Az ablak éjfélen átnyúlik.",
         """
 valasz = input().strip()
-if not valasz.isdigit() or int(valasz) > 23:
+if not valasz.isdecimal() or int(valasz) > 23:
     print("HIBÁS ÓRA")
 elif int(valasz) >= $start and int(valasz) < $end:
     print("ÚJRAINDÍTHATÓ")
@@ -42,7 +42,7 @@ else:
         "A záró óra már nem tartozik az ablakba.",
         """
 valasz = input().strip()
-if not valasz.isdigit() or int(valasz) > 23:
+if not valasz.isdecimal() or int(valasz) > 23:
     print("HIBÁS ÓRA")
 elif int(valasz) >= $start or int(valasz) <= $end:
     print("ÚJRAINDÍTHATÓ")
@@ -54,7 +54,7 @@ else:
         "A 24 és az annál nagyobb szám nem létező óra, ezt is ki kell szűrni.",
         """
 valasz = input().strip()
-if not valasz.isdigit():
+if not valasz.isdecimal():
     print("HIBÁS ÓRA")
 elif int(valasz) >= $start or int(valasz) < $end:
     print("ÚJRAINDÍTHATÓ")

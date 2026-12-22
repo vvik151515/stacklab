@@ -1,5 +1,5 @@
 port_sz = input("Port: ").strip()
-if not port_sz.isdigit():
+if not port_sz.isdecimal():
     kategoria = "érvénytelen"
 elif int(port_sz) <= 1023:
     kategoria = "rendszerport"

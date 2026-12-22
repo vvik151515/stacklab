@@ -33,7 +33,7 @@ A [3. fejezetből](chapter:P3) ezekre lesz szükség:
 - Az `and`, az `or` és a `not` feltételeket köt össze; a kiértékelés rövidzáras.
 - Hamis a `False`, a nulla és az üres szöveg (`if not sor:`).
 - Az `in` részszöveget keres: `" ERROR " in sor`.
-- A bemenetet előbb ellenőrizzük (`isdigit`), és csak utána alakítjuk számmá.
+- A bemenetet előbb ellenőrizzük (`isdecimal`), és csak utána alakítjuk számmá.
 :::
 
 ## Ismétlés feltétellel: while
@@ -134,7 +134,7 @@ while True:
     szoveg = input("Lemezméret GB-ban (üres: vége): ").strip()
     if szoveg == "":
         break
-    if not szoveg.isdigit():
+    if not szoveg.isdecimal():
         print(f"  kihagyva: {szoveg!r} nem egész szám")
         continue
     osszeg += int(szoveg)
@@ -166,7 +166,7 @@ Lemezméret GB-ban (üres: vége): Lemezméret GB-ban (üres: vége): Összesen:
 - L10: A ciklus után az eredmény: 500 + 250 = 750.
 :::
 
-:::figure id=f-break src=break-continue.svg alt="Egy szaggatott keretben a while True ciklus négy lépése egymás alatt: szoveg = input, if szoveg == üres: break, if nem szám: continue, osszeg += int(szoveg). A break dobozából piros nyíl vezet ki a keretből a ciklus utáni print sorhoz. A continue dobozából narancs nyíl vezet vissza a ciklus elejére, az utolsó dobozból kék nyíl szintén. Mellette: a break kilép a ciklusból; a continue a kör hátralévő részét kihagyja és a következő kör elejére ugrik; a while True magától soha nem áll meg."
+:::figure id=f-break src=break-continue.svg alt="Egy szaggatott keretben a while True ciklus négy lépése egymás alatt: szoveg = input, if szoveg == üres: break, if not szoveg.isdecimal(): continue, osszeg += int(szoveg). A break dobozából piros nyíl vezet ki a keretből a ciklus utáni print sorhoz. A continue dobozából narancs nyíl vezet vissza a ciklus elejére, az utolsó dobozból kék nyíl szintén. Mellette: a break kilép a ciklusból; a continue a kör hátralévő részét kihagyja és a következő kör elejére ugrik; a while True magától soha nem áll meg."
 A `break` és a `continue` útja. A `break` a ciklus utáni sorra, a `continue` a ciklus elejére visz.
 :::
 
@@ -257,7 +257,7 @@ A `for` közvetlenül egy szövegen is végigmehet: ekkor minden körben a köve
 nev = "db-02.corp"
 szamjegy = 0
 for karakter in nev:
-    if karakter.isdigit():
+    if karakter.isdecimal():
         szamjegy += 1
 print(f"A {nev!r} névben {szamjegy} számjegy van.")
 rovid = ""
@@ -564,7 +564,7 @@ while True:
     szoveg = input("Foglalt hely GB-ban (üres: vége): ").strip()
     if szoveg == "":
         break
-    if not szoveg.isdigit():
+    if not szoveg.isdecimal():
         print(f"  kihagyva: {szoveg}")
         continue
     szam = int(szoveg)
@@ -579,7 +579,7 @@ else:
 ```
 
 :::hint for=gy-osszeg level=1
-A beolvasás sora kerüljön a `while True:` alá, behúzva. Utána két `if`: `if szoveg == "": break`, majd `if not szoveg.isdigit():` egy üzenettel és `continue`-val. Csak ezek után jöhet az `int`.
+A beolvasás sora kerüljön a `while True:` alá, behúzva. Utána két `if`: `if szoveg == "": break`, majd `if not szoveg.isdecimal():` egy üzenettel és `continue`-val. Csak ezek után jöhet az `int`.
 :::
 
 :::hint for=gy-osszeg level=2
@@ -599,7 +599,7 @@ Tipikus hibák: (1) a gyűjtőváltozók nullázása a ciklusban, ekkor minden k
 ```python starter=gy-probalkozas
 for proba in range(1, 3):
     szoveg = input(f"Port ({proba}. próba): ").strip()
-    if szoveg.isdigit() and 1 <= int(szoveg) <= 65535:
+    if szoveg.isdecimal() and 1 <= int(szoveg) <= 65535:
         port = int(szoveg)
         print(f"Elfogadva: {port}")
         break
@@ -611,7 +611,7 @@ for proba in range(1, 3):
 ```python solves=gy-probalkozas
 for proba in range(1, 4):
     szoveg = input(f"Port ({proba}. próba): ").strip()
-    if szoveg.isdigit() and 1 <= int(szoveg) <= 65535:
+    if szoveg.isdecimal() and 1 <= int(szoveg) <= 65535:
         port = int(szoveg)
         print(f"Elfogadva: {port}")
         break
@@ -855,36 +855,47 @@ A belső ciklus a külső ciklus mindhárom körében négyszer fut le.
 
 ## Vizsgafeladat
 
-:::exam id=v-elorejelzes objective="o1 o2"
+:::exam id=v-elorejelzes objective="o1 o2" check=v_elorejelzes
 **Lemezelőrejelzés.** Egy lemez foglaltsága naponta egy adott százalékkal nő (a növekedés halmozódik: a második napon a már megnőtt értékhez képest). Írj programot, amely bekéri a lemez méretét (GB, egész szám), a foglalt helyet (GB, egész szám) és a napi növekedést (egész százalék), és kiírja:
 
 1. hányadik napon éri el a foglaltság a 90%-ot;
 2. hányadik napon telik meg a lemez (a foglalt hely eléri a méretet).
 
-Ha a növekedés nem pozitív, írja ki: `A foglaltság nem nő, a lemez nem telik meg.` Ha a foglaltság már most legalább 90%, írja ki: `A foglaltság már most legalább 90%.` Ha tíz éven (3650 napon) belül sem telik meg, írja ki: `Tíz éven belül nem telik meg.` Az 500 GB-os lemezre 365 GB foglalt hellyel és 2%-os napi növekedéssel a 90% a 11., a megtelés a 16. napon következik be. Ellenőrizd a programot legalább három bemenettel, köztük egy 0%-os növekedéssel.
+Négy esetben más a válasz. Ha több is igaz, a felsorolásban előbb álló számít:
+
+- ha a lemez már tele van: `A lemez már tele van.`
+- ha a növekedés nem pozitív: `A foglaltság nem nő, a lemez nem telik meg.`
+- ha a foglaltság már most legalább 90%: `A foglaltság már most legalább 90%.` és alatta a 2. pont napja;
+- ha tíz éven (3650 napon) belül sem telik meg: `Tíz éven belül nem telik meg.`
+
+A két napot `A 90%-ot a(z) 11. napon éri el.` és `A lemez a(z) 16. napon telik meg.` alakban írja ki. Az 500 GB-os lemezre 365 GB foglalt hellyel és 2%-os napi növekedéssel a 90% a 11., a megtelés a 16. napon következik be. Ellenőrizd a programot legalább három bemenettel, köztük egy 0%-os növekedéssel.
 :::
 
 :::solution for=v-elorejelzes
-A lépések: a három speciális esetet előbb kezeljük (`if`–`elif`), mert a 0%-os növekedésnél a ciklus végtelen lenne. A ciklus addig fut, amíg a lemez nincs tele **és** nem telt el 3650 nap; a második feltétel biztosítja, hogy a ciklus nagyon kicsi növekedésnél is véget érjen. A 90%-os napot egy gyűjtőváltozó jegyzi fel, csak az első alkalommal.
+A lépések: a két esetet, amelyben nincs mit számolni, előbb kezeljük (`if`–`elif`). A sorrend számít: a tele lemez kerül előre, különben a 100 GB-ból 100 GB foglalt, nem növekvő lemezre azt írná a program, hogy „nem telik meg”. A 0%-os növekedésnél pedig a ciklus csak a napok korlátján állna meg. A ciklus addig fut, amíg a lemez nincs tele **és** nem telt el 3650 nap; a második feltétel biztosítja, hogy a ciklus nagyon kicsi növekedésnél is véget érjen. A 90%-os napot egy gyűjtőváltozó jegyzi fel, csak az első alkalommal.
 
 ```python id=ex11 level=3
 meret = int(input("Lemez mérete (GB): "))
 foglalt = int(input("Foglalt hely (GB): "))
 novekedes = int(input("Napi növekedés (%): "))
-if novekedes <= 0:
+if foglalt >= meret:
+    print("A lemez már tele van.")
+elif novekedes <= 0:
     print("A foglaltság nem nő, a lemez nem telik meg.")
-elif foglalt >= meret * 0.9:
-    print("A foglaltság már most legalább 90%.")
 else:
     nap = 0
     kuszob_nap = 0
+    mar_most = foglalt >= meret * 0.9
     while foglalt < meret and nap < 3650:
         foglalt = foglalt * (1 + novekedes / 100)
         nap += 1
         if kuszob_nap == 0 and foglalt >= meret * 0.9:
             kuszob_nap = nap
+    if mar_most:
+        print("A foglaltság már most legalább 90%.")
     if foglalt >= meret:
-        print(f"A 90%-ot a(z) {kuszob_nap}. napon éri el.")
+        if not mar_most:
+            print(f"A 90%-ot a(z) {kuszob_nap}. napon éri el.")
         print(f"A lemez a(z) {nap}. napon telik meg.")
     else:
         print("Tíz éven belül nem telik meg.")
@@ -901,30 +912,34 @@ Lemez mérete (GB): Foglalt hely (GB): Napi növekedés (%): A 90%-ot a(z) 11. n
 A lemez a(z) 16. napon telik meg.
 ```
 
-Értékelési szempontok: (1) a végtelen ciklus elkerülése: a nem pozitív növekedés külön ága és a napok felső korlátja; (2) halmozódó növekedés a ciklusban (`foglalt * (1 + novekedes / 100)`), nem egyszerű osztás; (3) a 90%-os nap egyszeri feljegyzése; (4) kipróbálás legalább három bemenettel, köztük a 0%-kal és egy már 90% fölötti lemezzel.
+Értékelési szempontok: (1) a végtelen ciklus elkerülése: a nem pozitív növekedés külön ága és a napok felső korlátja; a már tele lemez az első vizsgálat; (2) halmozódó növekedés a ciklusban (`foglalt * (1 + novekedes / 100)`), nem egyszerű osztás; (3) a 90%-os nap egyszeri feljegyzése; (4) kipróbálás legalább három bemenettel, köztük a 0%-kal, egy már 90% fölötti és egy tele lemezzel.
 :::
 
 :::explain for=ex11
 - L1: A lemez mérete.
 - L2: A foglalt hely; a ciklusban tört szám lesz belőle.
 - L3: A napi növekedés százalékban.
-- L4: Nem pozitív növekedésnél a ciklus soha nem érne véget, ezért ezt az esetet előbb kezeljük.
-- L5: Az üzenet.
-- L6: Ha már most legalább 90%,
-- L7: nincs mit előre jelezni.
+- L4: Az első kérdés: tele van-e már?
+- L5: Ha igen, nincs mit előre jelezni.
+- L6: Nem pozitív növekedésnél a lemez soha nem telik meg.
+- L7: Az üzenet.
 - L8: Különben jön az előrejelzés.
 - L9: A napok számlálója.
 - L10: A 90%-os nap; a 0 jelzi, hogy még nem érte el.
-- L11: Amíg nincs tele, és nem telt el tíz év: két feltétel `and`-del.
-- L12: Egy nap halmozódó növekedése: 2%-nál 1,02-szeres.
-- L13: A nap számlálója.
-- L14: Ha még nem jegyeztük fel, és most érte el a 90%-ot,
-- L15: feljegyezzük.
-- L16: A ciklus után: ha a lemez megtelt,
-- L17: a 90%-os nap,
-- L18: és a megtelés napja.
-- L19: Különben a tízéves korlát állította meg a ciklust:
-- L20: az üzenet.
+- L11: Megjegyezzük, hogy a 90% már az elején megvolt-e, mert a ciklus átírja a `foglalt` értékét.
+- L12: Amíg nincs tele, és nem telt el tíz év: két feltétel `and`-del.
+- L13: Egy nap halmozódó növekedése: 2%-nál 1,02-szeres.
+- L14: A nap számlálója.
+- L15: Ha még nem jegyeztük fel, és most érte el a 90%-ot,
+- L16: feljegyezzük.
+- L17: Ha már az elején 90% fölött volt,
+- L18: ezt írjuk ki a 90%-os nap helyett.
+- L19: A ciklus után: ha a lemez megtelt,
+- L20: és a 90% nem az elejétől állt fenn,
+- L21: a 90%-os nap,
+- L22: és mindkét esetben a megtelés napja.
+- L23: Különben a tízéves korlát állította meg a ciklust:
+- L24: az üzenet.
 :::
 
 ## A saját programod
@@ -935,7 +950,7 @@ A lemez a(z) 16. napon telik meg.
 **Mit tudjon a program?**
 
 - Egymás után több szervert ellenőrizzen. Minden kör a szerver nevével kezdődik; üres névnél a bekérés véget ér.
-- Szerverenként négy számot kérjen, ebben a sorrendben: lemezméret és foglalt hely (GB), memória és foglalt memória (MiB). Az üzemidő kimarad. Ha a válasz nem nemnegatív egész szám, kérdezze meg újra ugyanazt.
+- Szerverenként négy számot kérjen, ebben a sorrendben: lemezméret és foglalt hely (GB), memória és foglalt memória (MiB). Az üzemidő kimarad. A nulla és a pozitív egész számok jók; minden más válasznál kérdezze meg újra ugyanazt. A 0 méret foglaltsága továbbra is 0.0.
 - Minden szerverről egy sort írjon: név, lemez- és memóriafoglaltság, állapot.
 - A végén összesítsen `OK: 2, FIGYELEM: 1, KRITIKUS: 0` alakban, és írja ki, melyik szerveré a `legtelibb` lemez.
 - Ha egyetlen szervert sem adtak meg, akkor se álljon le hibával.
@@ -948,7 +963,7 @@ Ne egyszerre írd meg. Első lépés: a külső ciklus, amely csak nevet kér, �
 :::
 
 :::hint for=pj-monitor level=2
-Külső ciklus: `while True:`, benne a név és `if not szerver: break`. Egy szám: belső `while True:`, `szoveg = input(...).strip()`, `if szoveg.isdigit():` átalakítás és `break`, különben üzenet. A számlálók (`ok_db = 0`, …) és a legtelibb lemez változói a külső ciklus előtt kapnak kezdőértéket, a kör végén nőnek.
+Külső ciklus: `while True:`, benne a név és `if not szerver: break`. Egy szám: belső `while True:`, `szoveg = input(...).strip()`, `if szoveg.isdecimal():` átalakítás és `break`, különben üzenet. A számlálók (`ok_db = 0`, …) és a legtelibb lemez változói a külső ciklus előtt kapnak kezdőértéket, a kör végén nőnek.
 :::
 
 :::solution for=pj-monitor
@@ -998,7 +1013,7 @@ Hasonlítsd össze a sajátoddal: hány helyen változik nálad a `bent`? Mi tö
 ```python solves=pj-letszam
 while True:
     szoveg = input("Hány fő fér be? ").strip()
-    if szoveg.isdigit() and int(szoveg) >= 1:
+    if szoveg.isdecimal() and int(szoveg) >= 1:
         ferohely = int(szoveg)
         break
     print("Legalább 1 legyen, számmal.")
@@ -1013,7 +1028,7 @@ while True:
         break
     jel = sor[0]
     szam = sor[1:]
-    if (jel != "+" and jel != "-") or not szam.isdigit() or int(szam) == 0:
+    if (jel != "+" and jel != "-") or not szam.isdecimal() or int(szam) == 0:
         print("Nem értem:", sor)
         continue
     letszam = int(szam)

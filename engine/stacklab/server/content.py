@@ -13,6 +13,7 @@ from stacklab.config import Config
 from stacklab.core import coderef, constructs, loader, syllabus
 from stacklab.core.parse import Node, parse_chapter
 from stacklab.core.validate import load_claims, load_glossary
+from stacklab.lab.checks import is_sample
 
 ASSET_SUFFIXES = {".svg", ".png", ".jpg", ".jpeg", ".webp", ".json", ".csv", ".txt"}
 
@@ -148,7 +149,7 @@ class Library:
             "glossary": {t: _jsonable(glossary[t]) for t in sorted(used) if t in glossary},
             "claims": {k: _jsonable(v) for k, v in claims.items()},
             "code_refs": self._code_refs(nodes),
-            "checks": sorted(p.stem for p in (src.dir / "checks").glob("*.py") if "_wrong_" not in p.stem)
+            "checks": sorted(p.stem for p in (src.dir / "checks").glob("*.py") if not is_sample(p))
             if (src.dir / "checks").is_dir()
             else [],
             "check_inputs": _check_inputs(src.dir / "checks"),
@@ -206,7 +207,7 @@ class Library:
         for n in parsed.body.walk():
             if (
                 n.type == "directive"
-                and n.attrs["name"] in ("exercise", "project")
+                and n.attrs["name"] in ("exercise", "exam", "project")
                 and n.attrs["params"].get("id") == exercise
             ):
                 name = n.attrs["params"].get("check")
@@ -221,7 +222,7 @@ def _check_inputs(checks_dir: Path) -> dict[str, str]:
     if not checks_dir.is_dir():
         return out
     for path in sorted(checks_dir.glob("*.py")):
-        if "_wrong_" in path.stem:
+        if is_sample(path):
             continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in tree.body:

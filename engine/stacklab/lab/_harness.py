@@ -1,5 +1,6 @@
 # Runs inside the sandbox: imports the learner's solution.py, then runs every
 # check_* function of checks.py and prints the results as JSON.
+import ast
 import contextlib
 import importlib
 import io
@@ -38,7 +39,40 @@ def run_program(stdin: str = "") -> str:
     return out.getvalue()
 
 
+def run_with(names: dict[str, Any] | None = None, data: dict[Any, Any] | None = None) -> tuple[dict[str, Any], str]:
+    """The learner's program with other starting data. Returns its variables and what it prints.
+
+    ``names`` gives new values by variable name. ``data`` gives them by the old
+    value, whatever the variable is called. The whole right side is replaced, so
+    200000, 200_000 and 2 * 10 ** 5 are all the same starting value.
+    """
+    folder = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(folder, "solution.py"), encoding="utf-8") as f:
+        tree = ast.parse(f.read(), "solution.py")
+    names, data = dict(names or {}), dict(data or {})
+    env: dict[str, Any] = {"__name__": "__main__"}
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        for node in tree.body:
+            if isinstance(node, ast.Assign):
+                target = node.targets[0]
+                name = target.id if len(node.targets) == 1 and isinstance(target, ast.Name) else None
+                new = names.pop(name) if name in names else None
+                if new is None and data:
+                    value = eval(compile(ast.Expression(node.value), "solution.py", "eval"), env)  # noqa: S307
+                    new = data.pop(value) if isinstance(value, int | float) and value in data else None
+                if new is not None:
+                    node.value = ast.copy_location(ast.Constant(new), node.value)
+            exec(compile(ast.Module([node], []), "solution.py", "exec"), env)  # noqa: S102
+    if names:
+        raise AssertionError(f"a program elején maradjon meg ez a változó, és abból számolj: {', '.join(names)}")
+    if data:
+        missing = ", ".join(str(k) for k in data)
+        raise AssertionError(f"ezt a megadott adatot tedd egy saját változóba a program elején: {missing}")
+    return env, out.getvalue()
+
+
 vars(checks)["run_program"] = run_program
+vars(checks)["run_with"] = run_with
 try:
     with contextlib.redirect_stdout(buffer):
         solution = importlib.import_module("solution")

@@ -17,6 +17,11 @@ from stacklab.lab import errors, sandbox
 HARNESS = (Path(__file__).parent / "_harness.py").read_text(encoding="utf-8")
 
 
+def is_sample(file: Path) -> bool:
+    """A sample solution next to the check file, not a check itself: known wrong, or right but written another way."""
+    return "_wrong_" in file.stem or "_ok_" in file.stem
+
+
 def run_checks(
     check_source: str, solution: str, timeout: float = 10.0, data: dict[str, str] | None = None
 ) -> dict[str, Any]:

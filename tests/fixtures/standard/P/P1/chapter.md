@@ -240,14 +240,21 @@ Lebegőpontos ábrázolást használ.
 
 ## Vizsgafeladat
 
-:::exam id=v1 objective=o1
+:::exam id=v1 objective=o1 check=v1
 Írj programot, amely két változót cserél meg.
 :::
 
 :::solution for=v1
-`a, b = b, a`.
+```python runnable=false
+a = 1
+b = 2
+regi = a
+a = b
+b = regi
+print(a, b)
+```
 
-A jobb oldal előbb kiértékelődik, utána történik a kötés.
+A harmadik név nélkül az első érték elveszne.
 :::
 
 :::project id=pj1 thread=monitor check=pj1

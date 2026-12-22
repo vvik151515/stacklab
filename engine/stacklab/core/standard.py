@@ -45,6 +45,7 @@ DIMENSIONS = (
     "self_study",
     "source_verification",
 )
+UNCHECKED_EXAMS = ("design", "analysis")  # answered in words, so only the learner can judge the answer
 MIN_CHECKS = 5
 
 
@@ -395,6 +396,10 @@ def _exercises_and_solutions(rep: StandardReport, nodes: list[Node]) -> None:
         rep.need("quiz_exam", f"{len(checks)} :::check; at least {MIN_CHECKS} are required")
     if not exams:
         rep.need("quiz_exam", "no :::exam")
+    for x in exams:
+        p = x.attrs["params"]
+        if not p.get("check") and p.get("kind") not in UNCHECKED_EXAMS:
+            rep.need("quiz_exam", f"exam {p.get('id')}: needs check= (or kind={'|'.join(UNCHECKED_EXAMS)}: no program)")
     for item in exercises + checks + exams:
         iid = item.attrs["params"].get("id")
         sol = solutions.get(iid)

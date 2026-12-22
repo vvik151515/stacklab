@@ -5,7 +5,7 @@ while True:
     szoveg = input("Foglalt hely GB-ban (üres: vége): ").strip()
     if szoveg == "":
         break
-    if not szoveg.isdigit():
+    if not szoveg.isdecimal():
         print(f"  kihagyva: {szoveg}")
         continue
     szam = int(szoveg)

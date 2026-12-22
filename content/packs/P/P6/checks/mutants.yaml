@@ -1,0 +1,7 @@
+# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+- program: gy-kieses
+  change: "kezdet > eddig -> kezdet >= eddig"
+  why: az érintkező időszakoknál a hozzáadott hossz ugyanannyi
+- program: gy-kieses
+  change: "veg > eddig -> veg >= eddig"
+  why: egyenlő végnél nulla perc adódik hozzá

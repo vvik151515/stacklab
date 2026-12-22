@@ -1,0 +1,10 @@
+# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+- program: gy-osszeg
+  change: "szam > legnagyobb -> szam >= legnagyobb"
+  why: egyenlő értéknél a legnagyobb nem változik
+- program: pj-monitor
+  change: "lemez_szazalek > legtelibb_szazalek -> lemez_szazalek >= legtelibb_szazalek"
+  why: két egyformán teli lemez közül a leírás nem mondja meg, melyik neve kell
+- program: pj-letszam
+  change: "bent > legtobb -> bent >= legtobb"
+  why: egyenlő értéknél a legnagyobb nem változik

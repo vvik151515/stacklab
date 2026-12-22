@@ -30,7 +30,7 @@ that every element is present and complete.
 | 11 | Alternatives, with trade-offs | `:::alternatives id` containing a table | at least one, with a table | `alternatives` |
 | 12 | Typical errors and misconceptions | `:::misconception id` | at least two | `misconceptions` |
 | 13 | Self-check questions | `:::check id` | at least five, each with a solution | `quiz_exam` |
-| 14 | Exam tasks | `:::exam id` | at least one, with a solution | `quiz_exam` |
+| 14 | Exam tasks | `:::exam id check=…` | at least one, with a solution; a `check`, unless it is answered in words (`kind=design\|analysis`) | `quiz_exam` |
 | 15 | Detailed solutions | `:::solution for=<id>` | every exercise, check and exam has one; at least 2 lines of text | `solutions` |
 | 16 | Projects that build on earlier chapters | `:::project id builds_on="P1 P2"` | where present: `builds_on` are earlier chapters (registry target) | `projects` |
 | 17 | Summary | `:::summary` | present | `theory` |
@@ -117,6 +117,35 @@ a release. The result goes to `qa/sources.json`, and the review sheet shows
 it. It proves that the words are there. Whether they support the claim has to
 be read: quote the part that carries the statement, not a fragment near it,
 and give each part of a compound claim its own excerpt.
+
+## Checks that can be trusted
+
+From [ADR 0021](adr/0021-checks-and-measurement-that-can-be-trusted.md).
+`stacklab qa run` verifies the first three:
+
+- **Both sides of every limit.** A check tries the value at the limit and the
+  one next to it, for every resource the task names. QA changes each
+  comparison of the reference solution and requires that a check fails. If a
+  change does not matter, `checks/mutants.yaml` says why.
+- **Right programs written another way pass.** Add a `checks/<check>_ok_*.py`
+  when the task leaves a choice. Change the starting data with `run_with`,
+  not by replacing text in the program.
+- **Wrong programs fail.** Add a `checks/<check>_wrong_*.py` for each typical
+  mistake, also for a fixed output that fits the shown example.
+- **The task says what the check asks for.** Names, labels, the order of
+  special cases, and what happens at 0, at an empty line and with extra
+  spaces are written in the task.
+
+Before a chapter is ready, read it once more for what no check can see:
+
+- the operation in the text is the one in the code (multiply or divide);
+- a rule in a sentence has no exception that a beginner meets soon
+  ("every", "always", "never");
+- a field is found by its place, not by a word that may also be in the text;
+- an impossible input (size 0, a full disk) has its own case or is marked
+  *(egyszerűsítés)*;
+- the question has exactly one right answer, and its explanation does not
+  refer to the place of an option, because options are shuffled.
 
 ## New situations
 

@@ -55,7 +55,7 @@ Helló, szerver!
 :::explain for=ex1
 - L1: A `print` a kiírás. A zárójelben az áll, amit ki kell írni: itt egy szöveg, idézőjelek között. Az idézőjel nem jelenik meg, csak a köztük lévő betűk.
 - L2: Itt nincs idézőjel, ezért a Python a `2 + 3`-at kiszámolja, és az eredményt, az `5`-öt írja ki.
-- L3: Ugyanaz a három karakter, de idézőjelben: ez most szöveg, nem számítás, ezért betű szerint így jelenik meg.
+- L3: Ugyanazok a jelek, de idézőjelben: ez most szöveg, nem számítás, ezért betű szerint így jelenik meg.
 :::
 
 A második és a harmadik sor különbsége a fejezet egyik legfontosabb gondolata: ugyanaz a jelsor egyszer számítás, egyszer csak szöveg, attól függően, hogy idézőjelben áll-e.
@@ -63,7 +63,7 @@ A második és a harmadik sor különbsége a fejezet egyik legfontosabb gondola
 :::concept id=fo-print covers="bi:print" title="Kiírás: print"
 **Milyen problémát old meg?** A program kiszámol valamit, de a számítás eredménye a gép memóriájában marad, és te nem látod. A `print` teszi láthatóvá: a program eredményét kiírja a kimenetre, ami általában a terminál ablaka.
 
-**Hogyan működik?** A `print` után zárójelben adod meg, mit írjon ki. Ezt a zárójeles alakot hívásnak nevezzük: a `print` egy beépített függvény, amelyet a Python magától tud, és a zárójelben átadott értékekkel dolgozik. Több értéket vesszővel választasz el: a `print("Szabad:", 135, "GB")` a három értéket egy-egy szóközzel elválasztva egy sorba írja (`Szabad: 135 GB`), és a végén új sort kezd. Minden `print` új sorban kezdődik.
+**Hogyan működik?** A `print` után zárójelben adod meg, mit írjon ki. Ezt a zárójeles alakot hívásnak nevezzük: a `print` egy beépített függvény, amelyet a Python magától tud, és a zárójelben átadott értékekkel dolgozik. Több értéket vesszővel választasz el: a `print("Szabad:", 135, "GB")` a három értéket egy-egy szóközzel elválasztva egy sorba írja (`Szabad: 135 GB`), és a kiírás végére pedig sortörést tesz. Ezért alapbeállítás szerint a következő `print` már új sorba ír.
 
 **Mire használjuk?** Egy szkript eredményének közlésére: hány gigabájt szabad, hány hibasor van a naplóban, mennyi ideje fut a szerver. Egy másik program (például egy monitorozó rendszer) is ezt a kimenetet olvassa be. Fejlesztés közben pedig a `print` a legegyszerűbb hibakereső eszköz: kiírod vele egy részeredményt, és megnézed, az-e, amire számítottál.
 
@@ -852,18 +852,18 @@ A hibaüzenetet alulról olvassuk: az utolsó sor a hiba fajtája (`ZeroDivision
 
 ## Vizsgafeladat
 
-:::exam id=v-jelentes objective="o3 o4"
+:::exam id=v-jelentes objective="o3 o4" check=v_jelentes
 **Fájlszerver napi jelentése.** A fájlszerver adatai: a lemez mérete 2 000 000 000 000 bájt, ebből 1 530 000 000 000 bájt foglalt, és a foglalt hely naponta 9 000 000 000 bájttal nő. Írj programot, amely kiírja:
 
 1. a foglaltságot százalékban, egy tizedesre kerekítve;
 2. a szabad helyet GiB-ban (1024³ bájt), egy tizedesre kerekítve;
 3. hány teljes napig elég még a szabad hely, és a töredék napon nagyjából hány óra múlva telik meg, egy tizedesre.
 
-Minden kiírt szám mellett álljon a mértékegysége. Ellenőrizd az eredményeket kézzel vagy visszaszámolással, és írd le, melyik sor milyen ellenőrzést kapott.
+Minden kiírt szám mellett álljon a mértékegysége, és mindent a három adatból számolj: az ellenőrzés más foglaltsággal is lefuttatja a programot. Ellenőrizd az eredményeket kézzel vagy visszaszámolással, és írd le, melyik sor milyen ellenőrzést kapott.
 :::
 
 :::solution for=v-jelentes
-A számítás lépései: a szabad hely bájtban 2 · 10¹² − 1,53 · 10¹² = 470 · 10⁹. A foglaltság 1530 / 2000 · 100 = 76,5%. A szabad hely GiB-ban 470 · 10⁹ / 1024³ ≈ 437,7. A teljes napok: 470 · 10⁹ // 9 · 10⁹ = 52, marad 2 · 10⁹ bájt, ami a napi növekedés 2/9-e, 24 · 2/9 ≈ 5,3 óra.
+A számítás lépései: a szabad hely bájtban 2 · 10¹² − 1,53 · 10¹² = 470 · 10⁹. A foglaltság 1530 / 2000 · 100 = 76,5%. A szabad hely GiB-ban 470 · 10⁹ / 1024³ ≈ 437,7. A teljes napok: `470000000000 // 9000000000`, vagyis 52, és marad 2 · 10⁹ bájt, ami a napi növekedés 2/9-e, 24 · 2/9 ≈ 5,3 óra.
 
 ```python id=ex13 level=3
 meret = 2000000000000
@@ -913,7 +913,7 @@ Elég még: 52 teljes napig, utána kb. 5.3 óráig
 - a memória 16 384 MiB, ebből foglalt 11 469 MiB;
 - az üzemidő 1 234 567 másodperc.
 
-**Mit tudjon a program?** Írja ki a szerver nevét, a lemez foglaltságát százalékban és a szabad helyet GiB-ban, a memória foglaltságát százalékban, az üzemidőt pedig napokban, órákban és percekben. A tört értékek egy tizedesre legyenek kerekítve. Ha holnap más számok kerülnek a program elejére, a jelentés többi része magától legyen jó.
+**Mit tudjon a program?** Írja ki a szerver nevét (`web01`), a lemez foglaltságát százalékban és a szabad helyet GiB-ban, a memória foglaltságát százalékban, az üzemidőt pedig napokban, órákban és percekben. A tört értékek egy tizedesre legyenek kerekítve. Ha holnap más számok kerülnek a program elejére, a jelentés többi része magától legyen jó.
 
 **Amit te döntesz el:** hogyan nevezed el a változókat, milyen sorrendben számolsz, és hogyan néz ki a jelentés. A kód előtt írd le a tervedet: melyik kiírt számhoz milyen adat és milyen képlet kell? Az ellenőrzés csak azt nézi, mit ír ki a program, a felépítése a te dolgod.
 :::

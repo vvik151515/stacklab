@@ -88,7 +88,7 @@ def test_chapter_payload(client: TestClient) -> None:
     assert data["body"]["type"] == "document"
     assert set(data["glossary"]) == {"változó", "típus"}
     assert data["claims"]["c-int"]["evidence"][0]["type"] == "external-doc"
-    assert data["checks"] == ["pj1", "power_check"]
+    assert data["checks"] == ["pj1", "power_check", "v1"]
     assert client.get("/api/chapters/X9").status_code == 404
 
 

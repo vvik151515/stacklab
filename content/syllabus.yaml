@@ -13,7 +13,7 @@ introduces:
   P1: [bi:print, int, float, str, arith, floordiv-mod, pow, assign, augassign, bi:round]
   P2: [bi:type, bi:int, bi:float, bi:str, bi:input, bi:len, bi:abs, bi:repr, fstring, fstring-format, keyword-args,
        index, slice, meth:upper, meth:lower, meth:strip, meth:replace, meth:startswith, meth:endswith, meth:count,
-       meth:find, meth:rfind, meth:isdigit]
+       meth:find, meth:rfind, meth:isdecimal]
   P3: [bool, compare, compare-chain, bool-ops, if, ifexp, in, pass, bi:bool]
   P4: [while, for, bi:range, break-continue, loop-else]
   P5: [def, default-args, none, is, global, star-args, import, mod:math, mod:random]

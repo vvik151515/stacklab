@@ -37,6 +37,7 @@ def check_hours(solution, stdout):
 def check_exact(solution, stdout):
     """megtelik: a pontos betelés még nem meghaladás"""
     _eq(solution.megtelik({"a": [100, 200, 300]}, 500), 3, "megtelik(300 foglalt, +100 óránként, 500)")
+    _eq(solution.megtelik({"a": [100, 200, 300]}, 300), 1, "megtelik(300 foglalt, +100 óránként, 300)")
 
 
 def check_now(solution, stdout):

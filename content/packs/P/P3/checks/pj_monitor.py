@@ -50,6 +50,10 @@ def check_limits(solution, stdout):
     _expect((100, 80, 100, 10), "FIGYELEM", "OK", "FIGYELEM")
     _expect((100, 89, 100, 10), "FIGYELEM", "OK", "FIGYELEM")
     _expect((100, 90, 100, 10), "KRITIKUS", "OK", "KRITIKUS")
+    _expect((100, 10, 100, 79), "OK", "OK", "OK")
+    _expect((100, 10, 100, 80), "OK", "FIGYELEM", "FIGYELEM")
+    _expect((100, 10, 100, 89), "OK", "FIGYELEM", "FIGYELEM")
+    _expect((100, 10, 100, 90), "OK", "KRITIKUS", "KRITIKUS")
 
 
 def check_worse(solution, stdout):

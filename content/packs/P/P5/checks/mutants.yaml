@@ -1,0 +1,7 @@
+# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+- program: pj-monitor
+  change: "lemez > legtelibb_szazalek -> lemez >= legtelibb_szazalek"
+  why: két egyformán teli lemez közül a leírás nem mondja meg, melyik neve kell
+- program: pj-monitor
+  change: "lemez > memoria -> lemez >= memoria"
+  why: egyenlő értéknél mindegy, melyik a rosszabb

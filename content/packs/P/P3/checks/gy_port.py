@@ -40,19 +40,20 @@ def check_boundaries(solution, stdout):
         ("65536", "érvénytelen"),
     )
     for text, want in cases:
-        names, _ = _rerun(solution, text + "\n")
+        names, out = _rerun(solution, text + "\n")
         assert names.get("kategoria") == want, f"a {text} portra {want!r} kellene, de {names.get('kategoria')!r} lett"
+        assert f"Kategória: {want}" in out, f"a {text} portra a 'Kategória: {want}' sort vártam, ez jött: {out.strip()!r}"
 
 
 def check_invalid_text(solution, stdout):
     """nem szám (https, -1, üres): érvénytelen, és nincs hibaüzenet"""
-    for text in ("https", "-1", ""):
+    for text in ("https", "-1", "", "\u00b2"):
         try:
             names, _ = _rerun(solution, text + "\n")
         except ValueError as exc:
             raise AssertionError(
                 f"a {text!r} bemenetre a program ValueError hibával leállt ({exc}); "
-                "az int() előtt ellenőrizd az isdigit() metódussal"
+                "az int() előtt ellenőrizd az isdecimal() metódussal"
             ) from None
         assert names.get("kategoria") == "érvénytelen", (
             f"a {text!r} bemenetre 'érvénytelen' kellene, de {names.get('kategoria')!r} lett"

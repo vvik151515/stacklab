@@ -49,6 +49,23 @@ def check_summary(solution, stdout):
     assert _summary(out) == (2, 1, 0), f"két OK és egy FIGYELEM szervernél (2, 1, 0) kellene, de ez lett: {_summary(out)}"
 
 
+def check_edges(solution, stdout):
+    """a küszöbök két oldala, a lemezre és a memóriára is: 79, 80, 89, 90"""
+    for used, want in ((79, (1, 0, 0)), (80, (0, 1, 0)), (89, (0, 1, 0)), (90, (0, 0, 1))):
+        for what, disk, memory in (("lemez", used, 10), ("memória", 10, used)):
+            got = _summary(_run("web01", 100, disk, 100, memory, ""))
+            assert got == want, f"{what} {used}%: az összesítés {want} kellene (OK, FIGYELEM, KRITIKUS), de ez lett: {got}"
+
+
+def check_zero(solution, stdout):
+    """0 méretnél 0.0, leállás nélkül"""
+    try:
+        got = _summary(_run("web01", 0, 0, 0, 0, ""))
+    except ZeroDivisionError:
+        got = None
+    assert got == (1, 0, 0), "0 méretnél a foglaltság 0.0, az állapot OK, és a program nem állhat le: az osztás előtt vizsgáld a méretet"
+
+
 def check_retry(solution, stdout):
     """hibás szám után újra ugyanazt kérdezi"""
     out = _run("web01", "sok", 100, "-5", "", 85, 100, "x", 10, "")

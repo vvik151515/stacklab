@@ -110,6 +110,22 @@ def test_a_check_can_run_the_whole_program_with_other_input() -> None:
     assert "több bemenetet kért" in greedy["checks"][0]["message"]
 
 
+def test_a_check_can_change_the_starting_data_however_it_is_written() -> None:
+    """The checks replaced the text "200000", so a program with 200_000 was called wrong (casebook C046)."""
+    source = (
+        'def check_named(solution, stdout):\n    """név szerint"""\n'
+        '    names, out = run_with({"mp": 120})\n    assert (names["perc"], out) == (2, "2\\n")\n\n\n'
+        'def check_value(solution, stdout):\n    """érték szerint"""\n'
+        '    assert run_with(data={200000: 180})[1] == "3\\n"\n'
+    )
+    for start in ("200000", "200_000", "2 * 10 ** 5"):
+        r = checks.run_checks(source, f"mp = {start}\nperc = mp // 60\nprint(perc)\n")
+        assert r["passed"], (start, r)
+    direct = checks.run_checks(source, "print(200000 // 60)\n")
+    assert [c["passed"] for c in direct["checks"]] == [False, False]
+    assert "mp" in direct["checks"][0]["message"] and "200000" in direct["checks"][1]["message"]
+
+
 def test_checks_time_out() -> None:
     slow = checks.run_checks(CHECK, "while True:\n    pass\n", timeout=1)
     assert slow["passed"] is False

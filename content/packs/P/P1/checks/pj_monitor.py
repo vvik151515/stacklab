@@ -1,8 +1,5 @@
 """P1 pj-monitor: a kiírt számok, és hogy valóban számolja-e őket."""
 
-import ast
-import contextlib
-import io
 import re
 
 
@@ -31,18 +28,15 @@ def check_uptime(solution, stdout):
         assert value in got or value.zfill(2) in got, f"az üzemidőben {value} {unit} van: a maradékból számolj tovább"
 
 
+def check_name(solution, stdout):
+    """a szerver neve is ott van"""
+    assert "web01" in stdout.lower(), "a jelentésből derüljön ki, melyik szerverről szól: írd ki a nevét (web01)"
+
+
 def check_computed(solution, stdout):
     """más adattal is jó: 450 000 000 000 foglalt bájtnál 90.0%"""
-    with open(solution.__file__, encoding="utf-8") as f:
-        tree = ast.parse(f.read())
-    changed = 0
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Constant) and node.value == 365000000000:
-            node.value, changed = 450000000000, changed + 1
-    assert changed, "a foglalt hely (365000000000) egész számként szerepeljen a program elején, egy változóban"
-    with contextlib.redirect_stdout(io.StringIO()) as out:
-        exec(compile(tree, "solution.py", "exec"), {"__name__": "__main__"})
-    got = _numbers(out.getvalue())
+    _, out = run_with(data={365000000000: 450000000000})  # noqa: F821 - the check runner provides it
+    got = _numbers(out)
     assert "90.0" in got and "46.6" in got, (
         "ha a foglalt hely 450000000000, a jelentésben 90.0 % és 46.6 GiB kellene: a kiírt érték számítás eredménye legyen"
     )

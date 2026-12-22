@@ -18,7 +18,7 @@ if len(jelszo) < $least:
     print("ELUTASÍTVA: túl rövid")
 elif nev.lower() in jelszo.lower():
     print("ELUTASÍTVA: benne van a név")
-elif jelszo.isdigit():
+elif jelszo.isdecimal():
     print("ELUTASÍTVA: csak számjegy")
 else:
     print("ELFOGADVA")
@@ -36,7 +36,7 @@ if len(jelszo) < $least:
     print("ELUTASÍTVA: túl rövid")
 elif nev in jelszo:
     print("ELUTASÍTVA: benne van a név")
-elif jelszo.isdigit():
+elif jelszo.isdecimal():
     print("ELUTASÍTVA: csak számjegy")
 else:
     print("ELFOGADVA")
@@ -51,7 +51,7 @@ if len(jelszo) <= $least:
     print("ELUTASÍTVA: túl rövid")
 elif nev.lower() in jelszo.lower():
     print("ELUTASÍTVA: benne van a név")
-elif jelszo.isdigit():
+elif jelszo.isdecimal():
     print("ELUTASÍTVA: csak számjegy")
 else:
     print("ELFOGADVA")
@@ -66,9 +66,9 @@ if len(jelszo) < $least:
     print("ELUTASÍTVA: túl rövid")
 if nev.lower() in jelszo.lower():
     print("ELUTASÍTVA: benne van a név")
-if jelszo.isdigit():
+if jelszo.isdecimal():
     print("ELUTASÍTVA: csak számjegy")
-if len(jelszo) >= $least and nev.lower() not in jelszo.lower() and not jelszo.isdigit():
+if len(jelszo) >= $least and nev.lower() not in jelszo.lower() and not jelszo.isdecimal():
     print("ELFOGADVA")
 """,
     ),

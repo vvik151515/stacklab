@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 360" width="780" height="360" font-family="Segoe UI, Arial, sans-serif" font-size="14">
-  <rect width="780" height="360" fill="#FBFBF9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 376" width="780" height="376" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="780" height="376" fill="#FBFBF9"/>
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2B44A8"/></marker>
   <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#A3271F"/></marker>
   <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#A15C00"/></marker></defs>
-  <rect x="60" y="20" width="300" height="300" rx="10" fill="none" stroke="#2B44A8" stroke-dasharray="5 4"/>
+  <rect x="60" y="20" width="300" height="316" rx="10" fill="none" stroke="#2B44A8" stroke-dasharray="5 4"/>
   <text x="76" y="44" font-family="Consolas, monospace" font-weight="700" fill="#2B44A8">while True:</text>
   <rect x="90" y="60" width="250" height="36" rx="6" fill="#FFFFFF" stroke="#1E242B"/>
   <text x="215" y="83" text-anchor="middle" font-family="Consolas, monospace">szoveg = input(...)</text>
@@ -11,13 +11,14 @@
   <rect x="90" y="120" width="250" height="36" rx="6" fill="#FDECEA" stroke="#A3271F"/>
   <text x="215" y="143" text-anchor="middle" font-family="Consolas, monospace">if szoveg == "": break</text>
   <line x1="215" y1="156" x2="215" y2="176" stroke="#2B44A8" stroke-width="1.6" marker-end="url(#a)"/>
-  <rect x="90" y="180" width="250" height="36" rx="6" fill="#FFF4E5" stroke="#A15C00"/>
-  <text x="215" y="203" text-anchor="middle" font-family="Consolas, monospace">if nem szám: continue</text>
-  <line x1="215" y1="216" x2="215" y2="236" stroke="#2B44A8" stroke-width="1.6" marker-end="url(#a)"/>
-  <rect x="90" y="240" width="250" height="36" rx="6" fill="#FFFFFF" stroke="#1E242B"/>
-  <text x="215" y="263" text-anchor="middle" font-family="Consolas, monospace">osszeg += int(szoveg)</text>
-  <polyline points="90,258 74,258 74,70 86,70" fill="none" stroke="#2B44A8" stroke-width="1.6" marker-end="url(#a)"/>
-  <polyline points="90,198 82,198 82,88 86,88" fill="none" stroke="#A15C00" stroke-width="1.6" marker-end="url(#o)"/>
+  <rect x="90" y="180" width="250" height="52" rx="6" fill="#FFF4E5" stroke="#A15C00"/>
+  <text x="104" y="201" font-family="Consolas, monospace">if not szoveg.isdecimal():</text>
+  <text x="135" y="221" font-family="Consolas, monospace">continue</text>
+  <line x1="215" y1="232" x2="215" y2="252" stroke="#2B44A8" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="90" y="256" width="250" height="36" rx="6" fill="#FFFFFF" stroke="#1E242B"/>
+  <text x="215" y="279" text-anchor="middle" font-family="Consolas, monospace">osszeg += int(szoveg)</text>
+  <polyline points="90,274 74,274 74,70 86,70" fill="none" stroke="#2B44A8" stroke-width="1.6" marker-end="url(#a)"/>
+  <polyline points="90,206 82,206 82,88 86,88" fill="none" stroke="#A15C00" stroke-width="1.6" marker-end="url(#o)"/>
   <polyline points="340,138 470,138" fill="none" stroke="#A3271F" stroke-width="1.8" marker-end="url(#r)"/>
   <rect x="474" y="120" width="280" height="36" rx="6" fill="#FFFFFF" stroke="#1E242B"/>
   <text x="614" y="143" text-anchor="middle" font-family="Consolas, monospace">print(f"Összesen: ...")</text>

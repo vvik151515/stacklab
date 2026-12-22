@@ -11,15 +11,23 @@ events, so each number shown to the learner can be recomputed and explained.
 - a check question in a spaced review: once a day, because days have passed
   since the feedback (ADR 0019);
 - a prediction: its first answer;
-- an exercise: one observation, made when the outcome is settled. It is
-  correct if the check passed before the solution was revealed. It is wrong if
-  the solution was revealed first, or if the check failed and never passed.
+- an exercise or exam with an automatic check: one observation, made when the
+  outcome is settled. It is correct if the check passed before the solution
+  was revealed. It is wrong if the solution was revealed first, or if the
+  check failed and never passed. Tasks without a check are not measured.
+
+The post-test repeats questions whose explanation the learner has already
+read. It is compared with the pre-test, and does not enter the estimates
+(ADR 0021).
 
 Check questions and predictions are *theory* evidence, exercises are
 *practice* evidence, and the two are estimated separately. A situation the
 learner has not met before (ADR 0017) is *transfer* evidence, a third
 estimate. Another variant of a situation already met is practice. A situation
-counts like an exercise, once its outcome is settled.
+counts like an exercise, once its outcome is settled. An objective that has
+situations is *mastered* only when one of them was solved at first sight:
+the other two sides alone cannot show that the knowledge can be used
+elsewhere (ADR 0021).
 
 **Model.** Bayesian Knowledge Tracing (Corbett and Anderson, 1995) per
 objective, with fixed, documented parameters. An item linked to several
@@ -44,6 +52,7 @@ MASTERED = 0.85
 LEVELS = (("mastered", MASTERED), ("progressing", 0.5), ("weak", 0.0))
 PHASES = ("pre", "learn", "post")
 SIDES = ("theory", "practice", "transfer")
+TASKS = ("exercise", "exam")
 
 
 @dataclass(frozen=True)
@@ -54,6 +63,7 @@ class Item:
     options: tuple[bool, ...] = ()  # check questions: which options are right
     section: str | None = None
     target: str | None = None  # predictions: the example they belong to
+    checked: bool = False  # exercises and exams: an automatic check decides the outcome
 
     @property
     def guess(self) -> float:
@@ -115,6 +125,7 @@ def items(body: dict[str, Any]) -> list[Item]:
                         options=_options(n) if name == "check" else (),
                         section=section[0],
                         target=p.get("for"),
+                        checked=bool(p.get("check")),
                     )
                 )
                 return
@@ -191,7 +202,7 @@ def observations(events: list[dict[str, Any]], measured: list[Item]) -> dict[str
             seen.add((iid, once))
             guessed = data.get("confidence") == "tipp"
             out.setdefault(iid, []).append(Observation(iid, bool(data.get("correct")), phase, e["ts"], guessed))
-        elif item.kind == "exercise":
+        elif item.kind in TASKS and item.checked:
             st = exercise.setdefault(iid, {"done": False, "failed": False})
             if st["done"]:
                 continue
@@ -251,13 +262,14 @@ def mastery(
     that exist for each objective, both by full id (``P2.o3``).
     """
     by_id = {i.id: i for i in measured}
-    timeline = sorted((o for os in obs.values() for o in os), key=lambda o: o.ts)
+    timeline = sorted((o for os in obs.values() for o in os if o.phase != "post"), key=lambda o: o.ts)
+    measured = [i for i in measured if i.kind not in TASKS or i.checked]
     out = []
     for o in meta.get("objectives") or []:
         oid = str(o.get("id"))
         row: dict[str, Any] = {"id": oid, "text": o.get("text", "")}
         full = f"{meta.get('id')}.{oid}"
-        for side, kinds in (("theory", ("check", "prediction")), ("practice", ("exercise",))):
+        for side, kinds in (("theory", ("check", "prediction")), ("practice", TASKS)):
             timed = [
                 (ob.ts, ob.correct, by_id[ob.item].guess)
                 for ob in timeline
@@ -269,8 +281,18 @@ def mastery(
             row[side] = _side(ev, {i.id for i in measured if i.kind in kinds and oid in i.objectives})
         new = sorted((s for s in settled if full in s.objectives and s.new), key=lambda s: s.ts)
         row["transfer"] = _side([(s.correct, GUESS_FLOOR) for s in new], (covered or {}).get(full, set()))
+        row["status"] = _status(row)
         out.append(row)
     return out
+
+
+def _status(row: dict[str, Any]) -> str:
+    """``mastered``, ``needs-situation`` (all that is missing is an unseen situation) or ``open``."""
+    theory, practice, transfer = (row[s] for s in SIDES)
+    known = theory["level"] == "mastered" or (not theory["items"] and practice["level"] == "mastered")
+    if not known or practice["level"] == "weak" or transfer["level"] == "weak":
+        return "open"
+    return "needs-situation" if transfer["items"] and not transfer["right"] else "mastered"
 
 
 # --- tests and sections ----------------------------------------------------------------

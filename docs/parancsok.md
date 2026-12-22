@@ -144,7 +144,7 @@ is kipróbálja (rövidítve):
 
 ```console
 > uv run stacklab qa run P4
-qa P4: content_hash 738f5c131d60
+qa P4: content_hash d22448e6ae99
   examples: 11/11 passed
   alternatives: done
   …

@@ -25,7 +25,7 @@ def bajtban(szoveg):
     if len(reszek) != 2:
         return None
     szam, egyseg = reszek
-    if not szam.replace(".", "", 1).isdigit() or egyseg.lower() not in EGYSEG:
+    if not szam.replace(".", "", 1).isdecimal() or egyseg.lower() not in EGYSEG:
         return None
     return round(float(szam) * EGYSEG[egyseg.lower()])
 

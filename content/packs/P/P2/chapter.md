@@ -123,7 +123,7 @@ ValueError: invalid literal for int() with base 10: '365 GB'
 
 **Mire használjuk?** A felhasználói bemenet és a beolvasott adat feldolgozására: egy portszám (`int("8080")`), egy terhelési érték (`float("0.75")`), egy mért méret. A `str` a kiíráshoz kell, ha egy számot szöveghez akarsz illeszteni; ezt a fejezet végén az f-string kényelmesebben megoldja.
 
-**Mire figyelj?** A mértékegységet, a szóközt a számjegyek között és a magyar tizedesvesszőt előbb el kell távolítani a szövegből (erre a szövegmetódusok valók, lent). Az `int(3.9)` 3, nem 4: ha kerekíteni akarsz, a `round` kell. Ha nem biztos, hogy a szöveg szám, az átalakítás leállíthatja a programot; ennek az elkerülését a [13. fejezet](chapter:P9) (kivételek) tanítja.
+**Mire figyelj?** A mértékegységet és a számjegyek közötti szóközt előbb el kell távolítani, a magyar tizedesvesszőt pedig pontra kell cserélni (erre a szövegmetódusok valók, lent). A csere és a törlés nem ugyanaz: a `"3,5"`-ből pontra cserélve `3.5` lesz, a vesszőt törölve viszont `35`, hibaüzenet nélkül. Az `int(3.9)` 3, nem 4: ha kerekíteni akarsz, a `round` kell. Ha nem biztos, hogy a szöveg szám, az átalakítás leállíthatja a programot; ennek az elkerülését a [13. fejezet](chapter:P9) (kivételek) tanítja.
 :::
 
 :::claim id=c-int-truncate
@@ -241,7 +241,7 @@ A sorozat `s[i]` eleme az `i`-edik elem, 0-tól számolva.
 
 ## Szövegmetódusok: tisztítás és átalakítás
 
-A [[metódus]] olyan függvény, amely egy adott értékhez tartozik, és ponttal kapcsolódik hozzá: `nev.strip()`. A szövegeknek sok metódusa van. Az első csoport megtisztítja és átalakítja a szöveget. A Python szövegei [[megváltoztathatatlan|megváltoztathatatlanok]]: egy metódus soha nem írja át az eredeti szöveget, hanem egy új szöveget ad vissza, amelyet el kell tárolni.
+A [[metódus]] olyan függvény, amely egy adott értékhez tartozik, és ponttal kapcsolódik hozzá: `nev.strip()`. A szövegeknek sok metódusa van. Az első csoport megtisztítja és átalakítja a szöveget. A Python szövegei [[megváltoztathatatlan|megváltoztathatatlanok]]: egy metódus soha nem írja át az eredetit. Amelyik átalakít (például a `strip`), új szöveget ad vissza, és azt el kell tárolni. Amelyik kérdez, mást ad: a `find` egész számot, az `isdecimal` igaz vagy hamis értéket.
 
 ```python id=ex6 level=2
 nev = "  Web01.Example.COM \n"
@@ -309,7 +309,7 @@ print(sor.find("WARN"))
 utvonal = "/var/log/nginx/access.log"
 print(utvonal[utvonal.rfind("/") + 1:])
 print(utvonal[utvonal.rfind(".") + 1:])
-print("8080".isdigit(), "80a".isdigit())
+print("8080".isdecimal(), "80a".isdecimal())
 ```
 
 ```output for=ex7
@@ -333,17 +333,17 @@ True False
 - L7: Egy fájl útvonala.
 - L8: A fájlnév az utolsó `/` után kezdődik. Az `rfind` hátulról keres, és az utolsó előfordulás indexét adja; ehhez 1-et adunk, hogy maga a `/` ne kerüljön bele. A szelet kezdő indexe itt egy kifejezés eredménye.
 - L9: Ugyanez az utolsó pontig: a kiterjesztés.
-- L10: Az `isdigit` megmondja, hogy a szöveg csak számjegyekből áll-e: a `"8080"` igen, a `"80a"` nem. Egy portszám ellenőrzésére jó, mielőtt az `int`-et meghívod.
+- L10: Az `isdecimal` megmondja, hogy a szöveg csak számjegyekből áll-e: a `"8080"` igen, a `"80a"` nem. Amire igazat mond, azt az `int` is át tudja alakítani.
 :::
 
-:::concept id=fo-kereses covers="meth:startswith meth:endswith meth:count meth:find meth:rfind meth:isdigit" title="Keresés: find, rfind, count, startswith, endswith, isdigit"
+:::concept id=fo-kereses covers="meth:startswith meth:endswith meth:count meth:find meth:rfind meth:isdecimal" title="Keresés: find, rfind, count, startswith, endswith, isdecimal"
 **Milyen problémát old meg?** A szövegben lévő információ helye sokszor nem rögzített: a naplószint lehet `WARN` vagy `ERROR`, a fájlnév előtt bármilyen hosszú könyvtárlánc állhat. Meg kell találni, hol van a keresett rész, hányszor szerepel, vagy hogy a szöveg egy bizonyos módon kezdődik-e.
 
-**Hogyan működik?** A `find(rész)` az első előfordulás indexét adja, és −1-et, ha nincs; az `rfind(rész)` ugyanezt hátulról, az utolsó előfordulásra. Mindkettőnek megadható, honnan keressen: a `sor.find(" ", 20)` a 20. indextől keresi az első szóközt. A `count(rész)` az előfordulások száma (az egymásba lógókat nem számolja kétszer). A `startswith` és az `endswith` `True` vagy `False` választ ad. Az `isdigit` `True`, ha a szöveg nem üres és csak számjegyekből áll.
+**Hogyan működik?** A `find(rész)` az első előfordulás indexét adja, és −1-et, ha nincs; az `rfind(rész)` ugyanezt hátulról, az utolsó előfordulásra. Mindkettőnek megadható, honnan keressen: a `sor.find(" ", 20)` a 20. indextől keresi az első szóközt. A `count(rész)` az előfordulások száma (az egymásba lógókat nem számolja kétszer). A `startswith` és az `endswith` `True` vagy `False` választ ad. Az `isdecimal` `True`, ha a szöveg nem üres és csak számjegyekből áll.
 
-**Mire használjuk?** Naplósorok feldolgozására (hol kezdődik az üzenet, hány `ERROR` van egy kimenetben), útvonalakra és fájlnevekre (fájlnév, kiterjesztés), bemenet ellenőrzésére (`isdigit`). A `find` eredményéből szelet lesz: `sor[sor.find(":") + 1:]` a kettőspont utáni rész.
+**Mire használjuk?** Naplósorok feldolgozására (hol kezdődik az üzenet, hány `ERROR` van egy kimenetben), útvonalakra és fájlnevekre (fájlnév, kiterjesztés), bemenet ellenőrzésére (`isdecimal`). A `find` eredményéből szelet lesz: `sor[sor.find(":") + 1:]` a kettőspont utáni rész.
 
-**Mire figyelj?** A −1 érvényes indexnek is látszik: ha a `find` nem talál semmit, és az eredményt szeletben használod, a `sor[-1:]` az utolsó karaktert adja, hibaüzenet nélkül. A találat meglétét ezért ellenőrizni kell; ehhez a döntéseket a [3. fejezet](chapter:P3) tanítja. A keresés kis- és nagybetűre érzékeny: az `"error"` nem találja az `"ERROR"`-t, ezért előtte érdemes egységesíteni (`lower()`). Az `isdigit` a negatív előjelet és a tizedespontot nem fogadja el számjegynek.
+**Mire figyelj?** A −1 érvényes indexnek is látszik: ha a `find` nem talál semmit, és az eredményt szeletben használod, a `sor[-1:]` az utolsó karaktert adja, hibaüzenet nélkül. A találat meglétét ezért ellenőrizni kell; ehhez a döntéseket a [3. fejezet](chapter:P3) tanítja. A keresés kis- és nagybetűre érzékeny: az `"error"` nem találja az `"ERROR"`-t, ezért előtte érdemes egységesíteni (`lower()`). Az `isdecimal` a negatív előjelet és a tizedespontot nem fogadja el számjegynek. Más programokban gyakran a hasonló nevű `isdigit` szerepel; az a felső indexbe írt `²` jelre is igazat mond, amelyet az `int` nem tud átalakítani, ezért itt az `isdecimal` a biztos választás.
 :::
 
 :::claim id=c-find
@@ -841,18 +841,18 @@ Szövegből az `int` csak egész szám leírását fogadja el. A `"3.5"`-öt a `
 
 ## Vizsgafeladat
 
-:::exam id=v-jelentes objective="o2 o5"
+:::exam id=v-jelentes objective="o2 o5" check=v_jelentes
 **Interaktív lemezjelentés.** Írj programot, amely bekéri:
 
 1. a szerver nevét (bármilyen kis- és nagybetűvel, szóközökkel a szélein);
 2. a lemez méretét GB-ban (a felhasználó a végére írhatja a „GB”-t is, például `500 GB`);
 3. a foglalt helyet GB-ban, ugyanígy.
 
-A program írjon ki egy háromsoros, igazított jelentést. A címkék 12 karakter szélesen, balra igazítva álljanak, a szerver neve nagybetűvel, a foglaltság egy tizedesre, a szabad hely GiB-ban két tizedesre. Az 500 és 365 GB bemenetre a szabad hely 125.73 GiB. Ellenőrizd a programot legalább két bemenettel, köztük egy „GB” végűvel.
+A program írjon ki egy háromsoros, igazított jelentést. A három címke (`Szerver:`, `Foglaltság:`, `Szabad:`) 12 karakter szélesen, balra igazítva álljon, a szerver neve nagybetűvel, a foglaltság egy tizedesre, a szabad hely GiB-ban két tizedesre. Az 500 és 365 GB bemenetre a szabad hely 125.73 GiB. Ellenőrizd a programot legalább két bemenettel, köztük egy „GB” végűvel.
 :::
 
 :::solution for=v-jelentes
-A lépések: a nevet `strip().upper()` tisztítja; a méretekről a `replace("GB", "")` leveszi a mértékegységet, a `strip()` a maradék szóközt, az `int` számmá alakít. A szabad hely bájtban `(meret - foglalt) * 1000 ** 3`, GiB-ban ennek a `1024 ** 3`-szorosa. Az igazításhoz a `:<12` formátumleíró kell.
+A lépések: a nevet `strip().upper()` tisztítja; a méretekről a `replace("GB", "")` leveszi a mértékegységet, a `strip()` a maradék szóközt, az `int` számmá alakít. A szabad hely bájtban `(meret - foglalt) * 1000 ** 3`, GiB-ban ennek az `1024 ** 3`-ad része. Azt kérdezzük, hányszor fér bele egy GiB (1 073 741 824 bájt) a szabad helybe, ezért osztunk; nagyobb egységgel mérve kisebb számot kapunk. Ellenőrzés: pontosan 1 073 741 824 bájtból 1 GiB lesz. Az igazításhoz a `:<12` formátumleíró kell.
 
 ```python id=ex13 level=3
 nev = input("Szerver: ").strip().upper()
@@ -928,7 +928,7 @@ Tipikus eltérések: kimarad a GB és a GiB közötti váltás, ekkor a szabad h
 - Az `input` kiírja a kérdést, és a begépelt sort mindig szövegként adja vissza; számoláshoz át kell alakítani: `int(input("Méret: "))`.
 - A szöveg karakterek sorozata. Az index 0-tól indul, a negatív index hátulról számol. A `s[i:j]` szelet az `i`-től a `j` előttiig tart. A `len` a hossz.
 - A szöveg megváltoztathatatlan: a metódusok (`strip`, `lower`, `upper`, `replace`) új szöveget adnak, amelyet el kell tárolni. A `repr` a láthatatlan karaktereket is megmutatja.
-- A keresés: `find` és `rfind` (indexet ad, vagy −1-et), `count`, `startswith`, `endswith`, `isdigit`. Változó hosszú mezőt kereséssel vágj ki, ne rögzített indexszel.
+- A keresés: `find` és `rfind` (indexet ad, vagy −1-et), `count`, `startswith`, `endswith`, `isdecimal`. Változó hosszú mezőt kereséssel vágj ki, ne rögzített indexszel.
 - Az f-string (`f"{x:.1f}"`) formázott kimenetet ad: tizedesjegyek, ezres tagolás, igazítás. A `print` `sep=` és `end=` kulcsszavas argumentuma az elválasztót és a sor végét szabja meg. Az `abs` az előjel nélküli eltérés.
 - Következik a [3. fejezet](chapter:P3): összehasonlítás és döntés. A program akkor fog riasztani, ha a foglaltság átlép egy küszöböt, és akkor kezeli a hiányzó pontot vagy a rossz bemenetet, amelyre ebben a fejezetben még nem volt eszköz.
 :::

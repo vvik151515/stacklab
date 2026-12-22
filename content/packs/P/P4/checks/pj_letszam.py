@@ -67,6 +67,8 @@ def check_capacity(solution, stdout):
     out = _run(*lines)
     _has(out, lines, "MEGTELT, szabad hely: 6")
     _end(out, lines, 6, 7, 6)
+    lines = ("1", "+1", "+1")
+    _end(_run(*lines), lines, 1, 1, 1)
 
 
 def check_nobody(solution, stdout):

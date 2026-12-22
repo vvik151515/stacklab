@@ -252,8 +252,11 @@ def _check_code(n: Node, add: Any) -> None:
     if n.attrs.get("error"):
         add("error", n.line, f"code fence: {n.attrs['error']}")
         return
-    if n.attrs["lang"] != "python" or n.attrs["params"].get("runnable") == "false":
+    params = n.attrs["params"]
+    if n.attrs["lang"] != "python" or params.get("runnable") == "false":
         return
+    if params.get("expect") == "error":
+        return  # a syntax error may be the point; QA checks the message against the output block
     try:
         compile(n.text or "", "<chapter>", "exec")
     except SyntaxError as exc:

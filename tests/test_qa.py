@@ -164,3 +164,12 @@ def test_stdin_block_must_name_an_example(tmp_path: Path) -> None:
     md = "---\nid: P1\ntitle: a\ntitle_en: a\n---\n# t\n\ntext\n\n```stdin for=nope\n1\n```\n"
     found = [str(p) for p in validate_chapter(parse_chapter(md), "P1", tmp_path / "P1", Context(repo_root=REPO))]
     assert any("stdin for=nope: no python example with that id" in f for f in found)
+
+
+def test_expect_error_example_may_be_a_syntax_error(tmp_path: Path) -> None:
+    md = (
+        "# t\n\ntext\n\n```python id=e1 expect=error\nif 1 > 0:\nprint('x')\n```\n\n"
+        "```output for=e1\nIndentationError: expected an indented block after 'if' statement on line 1\n```\n"
+    )
+    [run] = _runs(md)
+    assert run.passed, run.problem

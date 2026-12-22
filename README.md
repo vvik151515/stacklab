@@ -109,6 +109,8 @@ bemenetekkel is lefut, amelyeket a feladat nem mutat, és ha egy ismert
 hibát követ el, az ellenőrzés megnevezi. Az eredmény a harmadik becslés az
 elmélet és a gyakorlat mellett. Ide csak az első találkozás számít.
 
+![Egy új helyzet: az ellenőrzés megnevezi az ismert hibát](docs/img/helyzet.png)
+
 Az áttekintő oldal ezekből az eredményekből ajánl következő lépést, és
 mindegyiknél megmondja, miért
 ([ADR 0017](docs/adr/0017-new-situations.md)).
@@ -128,6 +130,10 @@ folytatja, ahol abbahagyta. A profiloldalon:
 
 A profilok elkülönítik a tanulókat, de jelszó nem védi őket
 ([ADR 0016](docs/adr/0016-learner-profiles.md)).
+
+![A kezdőképernyő két profillal](docs/img/kezdes.png)
+
+![A profiloldal: tudásszint fejezetenként](docs/img/profil.png)
 
 ### Tananyag
 
@@ -155,8 +161,8 @@ A fejezetenkénti készültséget a generált
 - **Parancskereső:** Ctrl+K.
 - **Stabil tanulási csatorna:** a tanuláshoz használt példány a legújabb
   kiadott verzióról fut, a fejlesztés alatt álló kód nem éri el. A
-  `StackLab.cmd` ezt indítja, ha telepítve van (`stacklab stable update`, az
-  első ilyen kiadás a v0.3.0).
+  `StackLab.cmd` ezt indítja, ha telepítve van, és induláskor az új kiadásra
+  is frissíti.
 - **Gyakorlómásolat (`stacklab lab`):** a StackLab elkülönített klónja
   kísérletezéshez, például egy javítás előtti állapotban, saját
   adatmappával; a tanulói adatokhoz és az eredeti repóhoz nem nyúl.
@@ -211,10 +217,10 @@ fejlesztői példány parancssorból:
 StackLab: http://127.0.0.1:8765/  (stop with Ctrl+C)
 ```
 
-A stabil példány telepítése és frissítése kiadásonként egyszer
-(`stacklab stable update`): a tanulói adatok helyén, a `stable` mappában
-készül egy klón a legújabb kiadási címkéről, és a helyi
-csomaggyorsítótárakból települ.
+A stabil példányt egyszer kell telepíteni (`stacklab stable update`): a
+tanulói adatok helyén, a `stable` mappában készül egy klón a legújabb kiadási
+címkéről. Ezután a `StackLab.cmd` induláskor magától frissíti, ha a repóban
+újabb kiadás van. Ha a frissítés nem sikerül, a korábbi változat indul el.
 
 A `uv run` csak a repó mappájából találja meg a projektet; máshonnan ezt a
 hibát adja: `error: Failed to spawn: stacklab`. Bármelyik mappából működik:
@@ -336,5 +342,5 @@ nem kell AI-modell
 ## Állapot
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
-**v0.3.0** (első tanulható kiadás: P1–P4); a munka a **v0.4**-en folyik. A repó
+**v0.3.1** (a P1–P4 fejezet, tanulói profilok, új helyzetek); a munka a **v0.4**-en folyik. A repó
 privát, licenc még nincs választva.

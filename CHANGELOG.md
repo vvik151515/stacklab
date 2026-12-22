@@ -9,6 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - Chapter P4, "Repetition: loops": `while`, reading input up to a sentinel, `break` and `continue`, `for` with `range` and over strings, the loop `else` clause, nested loops, accumulators and trace tables. The monitor program checks several servers, asks until the input is valid, and prints a summary. Verified by `tanoda qa run` (11 examples). With it, the first stage of the learning path (P1–P4) is written.
 - Chapter P3, "Decisions: conditions and Boolean expressions": comparisons, `if`/`elif`/`else`, chained comparisons, `and`/`or`/`not` with short-circuit evaluation, truth values, `in`, conditional expressions. The monitor program gets thresholds and states and validates its input. Verified by `tanoda qa run` (15 examples).
 - An `expect=error` example may show a syntax error, such as a missing indentation; QA checks the error line.
+- Learner feedback in the app (ADR 0014). Every section ends with "Hogy ment ez a rész?": one click rates clarity, and the details add difficulty, what got in the way and a note. The whole chapter can be rated too. Assessments stay in the learner database with their history and the chapter version they refer to. The overview lists the sections that were hard and copies a plain-text summary to share. Each chapter shows its four kinds of verification side by side.
 - `Tanoda.cmd` starts the learning app by double-click, and `scripts/tanoda.ps1` runs any command from any folder.
 
 ### Changed

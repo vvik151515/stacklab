@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from tanoda import registry
+from tanoda import registry, review
 from tanoda.config import Config
 from tanoda.core import coderef, constructs, loader, syllabus
 from tanoda.core.parse import Node, parse_chapter
@@ -133,6 +133,7 @@ class Library:
             if (src.dir / "checks").is_dir()
             else [],
             "qa": qa,
+            "verification": review.verification(src.dir),
             "registry": {"hu": src.chapter.hu, "en": src.chapter.en, "prerequisites": list(src.chapter.prerequisites)},
             "path": self._path_info(cid, self.sources()),
         }

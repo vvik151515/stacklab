@@ -35,9 +35,38 @@ CREATE TABLE IF NOT EXISTS position (
     ts       TEXT NOT NULL,
     anchor   TEXT NOT NULL
 );
+-- The learner's own assessment of a section (ADR 0014): clarity, difficulty,
+-- what got in the way, a note. Every save is a new row, so the history stays;
+-- the latest row of a section is its current assessment. content_hash is the
+-- chapter version the learner read, so a later edit shows the feedback as older.
+CREATE TABLE IF NOT EXISTS feedback (
+    id           INTEGER PRIMARY KEY,
+    ts           TEXT NOT NULL,
+    chapter      TEXT NOT NULL,
+    section      TEXT NOT NULL,   -- anchor of the section, or "fejezet" for the whole chapter
+    title        TEXT NOT NULL,
+    content_hash TEXT NOT NULL,
+    clarity      TEXT,            -- clear, partly, unclear
+    difficulty   TEXT,            -- easy, right, hard
+    problems     TEXT NOT NULL,   -- JSON list, see PROBLEMS
+    note         TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS feedback_by_section ON feedback (chapter, section, id);
 """
 
 KINDS = frozenset({"answer", "check", "run", "flag", "unflag", "hint", "reveal", "visit"})
+
+CLARITY = {"clear": "érthető", "partly": "részben érthető", "unclear": "nem érthető"}
+DIFFICULTY = {"easy": "könnyű", "right": "megfelelő", "hard": "nehéz"}
+PROBLEMS = {
+    "prerequisite": "hiányzó előismeret",
+    "too-fast": "túl gyors vagy túl tömör",
+    "examples": "kevés vagy nem elég világos példa",
+    "task": "nem volt egyértelmű, mit kell csinálni",
+    "app": "az alkalmazás használata",
+    "suspect-error": "hibát gyanítok a szövegben",
+}
+NOTE_MAX = 4000
 
 
 def _now() -> str:
@@ -113,6 +142,72 @@ class Store:
                 "ON CONFLICT (chapter) DO UPDATE SET ts = excluded.ts, anchor = excluded.anchor",
                 (chapter, _now(), anchor),
             )
+
+    def save_feedback(
+        self,
+        chapter: str,
+        section: str,
+        title: str,
+        content_hash: str,
+        clarity: str | None,
+        difficulty: str | None,
+        problems: list[str],
+        note: str,
+    ) -> dict[str, Any]:
+        if clarity is not None and clarity not in CLARITY:
+            raise ValueError(f"unknown clarity {clarity!r}")
+        if difficulty is not None and difficulty not in DIFFICULTY:
+            raise ValueError(f"unknown difficulty {difficulty!r}")
+        unknown = [p for p in problems if p not in PROBLEMS]
+        if unknown:
+            raise ValueError(f"unknown problem {unknown[0]!r}")
+        note = note.strip()
+        if len(note) > NOTE_MAX:
+            raise ValueError(f"the note is longer than {NOTE_MAX} characters")
+        if clarity is None and difficulty is None and not problems and not note:
+            raise ValueError("empty feedback")
+        row = {
+            "ts": _now(),
+            "chapter": chapter,
+            "section": section,
+            "title": title,
+            "content_hash": content_hash,
+            "clarity": clarity,
+            "difficulty": difficulty,
+            "problems": sorted(set(problems), key=list(PROBLEMS).index),
+            "note": note,
+        }
+        with closing(self._connect()) as db, db:
+            db.execute(
+                "INSERT INTO feedback (ts, chapter, section, title, content_hash, clarity, difficulty, problems, note) "
+                "VALUES (:ts, :chapter, :section, :title, :content_hash, :clarity, :difficulty, :problems, :note)",
+                {**row, "problems": json.dumps(row["problems"])},
+            )
+        return row
+
+    def feedback(self, chapter: str | None = None) -> list[dict[str, Any]]:
+        """The latest assessment of each section (of one chapter, or of all), oldest first."""
+        with closing(self._connect()) as db:
+            rows = db.execute(
+                """
+                SELECT f.*,
+                       (SELECT COUNT(*) FROM feedback g
+                         WHERE g.chapter = f.chapter AND g.section = f.section) AS saves
+                  FROM feedback f
+                 WHERE f.id = (SELECT MAX(id) FROM feedback g
+                                WHERE g.chapter = f.chapter AND g.section = f.section)
+                   AND (:chapter IS NULL OR f.chapter = :chapter)
+                 ORDER BY f.id
+                """,
+                {"chapter": chapter},
+            ).fetchall()
+        out = []
+        for r in rows:
+            d = dict(r)
+            d.pop("id")
+            d["problems"] = json.loads(d["problems"])
+            out.append(d)
+        return out
 
     def summary(self) -> dict[str, Any]:
         with closing(self._connect()) as db:

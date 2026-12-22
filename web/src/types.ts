@@ -75,6 +75,7 @@ export interface Chapter {
   code_refs: Record<string, CodeRef>;
   checks: string[];
   qa: { checked?: string; current?: boolean; dimensions: Record<string, QaDimension> } | null;
+  verification?: Verification;
   registry: { hu: string; en: string; prerequisites: string[] };
   path: PathInfo;
   progress: Progress;
@@ -168,4 +169,28 @@ export interface CheckResult {
   checks: { name: string; title: string; passed: boolean; message: string }[];
   passed: boolean;
   explanation?: Explanation | null;
+}
+
+export interface Verification {
+  automatic: { state: string; checked?: string | null; examples: [number, number]; standard: [number, number] };
+  sources: { state: string; claims: number; offline: number; web: number; runs: number };
+  independent: { state: string; latest: { date: string; by: string; verdict: string } | null };
+  content_hash: string;
+}
+
+export interface FeedbackIn {
+  chapter: string;
+  section: string;
+  title: string;
+  clarity: string | null;
+  difficulty: string | null;
+  problems: string[];
+  note: string;
+}
+
+export interface Feedback extends FeedbackIn {
+  ts: string;
+  content_hash: string;
+  saves?: number;
+  outdated: boolean;
 }

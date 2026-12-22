@@ -119,6 +119,55 @@ def state(reviews: list[Review], kind: str, current_hash: str) -> registry.State
     return registry.State.DONE if r.verdict == "approved" else registry.State.FAILED
 
 
+def verification(chapter_dir: Path) -> dict[str, Any]:
+    """The first three kinds of verification in short, for the app (the fourth is in the learner database)."""
+    current = registry.content_hash(chapter_dir)
+    qa = _qa(chapter_dir)
+    fresh = qa is not None and qa.get("content_hash") == current
+    dims = (qa or {}).get("dimensions", {})
+    standard = {k: v for k, v in dims.items() if k != "source_verification"}
+    runs_file = chapter_dir / "qa" / "runs.json"
+    runs = json.loads(runs_file.read_text(encoding="utf-8")).get("runs", []) if runs_file.is_file() else []
+
+    def overall(ok: bool) -> str:
+        if qa is None:
+            return "missing"
+        if not fresh:
+            return "stale"
+        return "done" if ok else "failed"
+
+    claims_file = chapter_dir / "claims.yaml"
+    claims = (
+        (yaml.safe_load(claims_file.read_text(encoding="utf-8")) or {}).get("claims", [])
+        if claims_file.is_file()
+        else []
+    )
+    evidence = [e for c in claims for e in c.get("evidence") or []]
+    docs = [e for e in evidence if e.get("type") == "external-doc"]
+    reviews = load(chapter_dir)
+    r = latest(reviews, "independent")
+    return {
+        "automatic": {
+            "state": overall(all(e.get("state") == "done" for e in standard.values())),
+            "checked": (qa or {}).get("checked"),
+            "examples": [sum(1 for x in runs if x.get("passed")), len(runs)],
+            "standard": [sum(1 for e in standard.values() if e.get("state") == "done"), len(standard)],
+        },
+        "sources": {
+            "state": overall((dims.get("source_verification") or {}).get("state") == "done"),
+            "claims": len(claims),
+            "offline": sum(1 for e in docs if e.get("offline")),
+            "web": sum(1 for e in docs if not e.get("offline")),
+            "runs": sum(1 for e in evidence if e.get("type") == "run"),
+        },
+        "independent": {
+            "state": state(reviews, "independent", current).value,
+            "latest": None if r is None else {"date": r.date, "by": r.by, "verdict": r.verdict},
+        },
+        "content_hash": current,
+    }
+
+
 # --- the sheet --------------------------------------------------------------------
 
 STATE_HU = {

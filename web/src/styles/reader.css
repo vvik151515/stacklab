@@ -138,3 +138,34 @@ figure.fig figcaption { font-family: var(--font-ui); font-size: 0.84rem; color: 
   .rail { position: static; height: auto; flex-direction: row; justify-content: center; border-right: 0; border-bottom: 1px solid var(--rule); }
   .rail .spacer { display: none; }
 }
+
+/* Verification: four kinds, kept apart (ADR 0014) */
+.verification > summary { display: flex; align-items: center; gap: 0.35rem; }
+.vdot { display: inline-block; width: 0.62rem; height: 0.62rem; border-radius: 50%; border: 1.5px solid var(--graphite); vertical-align: middle; }
+.vdot.v-done { background: var(--green); border-color: var(--green); }
+.vdot.v-failed { background: var(--red); border-color: var(--red); }
+.vdot.v-stale, .vdot.v-missing { background: var(--ochre); border-color: var(--ochre); }
+.vdot.v-open { background: none; border-style: dashed; }
+.vdot.v-own { background: var(--blue); border-color: var(--blue); }
+.verification-list { margin: 0; font-family: var(--font-ui); font-size: 0.85rem; }
+.verification-list > div { display: grid; grid-template-columns: 15rem 1fr; gap: 0.2rem 1rem; padding: 0.45rem 0; border-top: 1px solid var(--rule); }
+.verification-list > div:first-child { border-top: 0; }
+.verification-list dt { font-weight: 700; }
+.verification-list dd { margin: 0; }
+.verification-dims { columns: 2; list-style: none; padding: 0; margin: 0; }
+@media (max-width: 720px) { .verification-list > div { grid-template-columns: 1fr; } .verification-dims { columns: 1; } }
+
+/* The learner's own assessment at the end of each section */
+.feedback { margin: 2.2rem 0 2.6rem; padding: 0.55rem 0.8rem; border-left: 3px solid var(--rule-strong); background: var(--sheet-2); border-radius: 0 var(--radius-s) var(--radius-s) 0; font-family: var(--font-ui); font-size: 0.85rem; }
+.feedback.whole { border-left-color: var(--blue); }
+.feedback-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; }
+.feedback-q { font-weight: 700; color: var(--graphite); }
+.feedback-more { padding: 0.2rem 0.5rem; font-size: 0.8rem; }
+.feedback-status { margin-left: auto; }
+.feedback-more-body { display: grid; gap: 0.8rem; margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--rule); }
+.feedback-field { display: grid; gap: 0.3rem; border: 0; margin: 0; padding: 0; }
+.feedback-field > .seg { justify-self: start; }
+.feedback-check { display: flex; gap: 0.45rem; align-items: baseline; }
+.feedback-note textarea { width: 100%; font: inherit; padding: 0.4rem 0.5rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); color: var(--ink); resize: vertical; }
+.feedback-overview .feedback-issues { margin: 0.4rem 0 0.8rem; padding-left: 1.1rem; }
+.feedback-text { white-space: pre-wrap; font-family: var(--font-code); font-size: 0.8rem; background: var(--sheet-2); padding: 0.6rem; border-radius: var(--radius-s); }

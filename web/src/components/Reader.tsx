@@ -4,8 +4,9 @@ import { ChapterContext, article, params, slug, textOf } from "../chapter";
 import { IconDoc } from "../icons";
 import type { Size, Theme } from "../prefs";
 import { linkProps, navigate } from "../router";
-import type { Chapter, GlossaryEntry } from "../types";
+import type { AstNode, Chapter, GlossaryEntry } from "../types";
 import { Blocks } from "./Blocks";
+import { SectionFeedback, VerificationPanel, useFeedback } from "./Feedback";
 import { Palette, type Command } from "./Palette";
 import { ChapterError, collect, useChapterData } from "./useChapterData";
 
@@ -21,6 +22,7 @@ const QA_DIM: Record<string, string> = {
 
 export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
   const { ctx, error } = useChapterData(id);
+  const feedback = useFeedback(id);
   const [current, setCurrent] = useState("");
   const [tocOpen, setTocOpen] = useState(false);
   const restored = useRef(false);
@@ -80,7 +82,6 @@ export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
   const { chapter } = ctx;
   const meta = chapter.meta;
   const dims = Object.entries(chapter.qa?.dimensions ?? {});
-  const passed = dims.filter(([, d]) => d.state === "done" || d.exempt).length;
 
   return (
     <ChapterContext.Provider value={ctx}>
@@ -130,17 +131,21 @@ export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
                   <ul>{meta.objectives.map((o) => <li key={o.id}>{o.text}</li>)}</ul>
                 </section>
               )}
-              {dims.length > 0 && (
-                <details className="reveal" style={{ fontFamily: "var(--font-ui)", fontSize: "0.85rem" }}>
-                  <summary>Gépi ellenőrzés: {passed} / {dims.length} szempont rendben{chapter.qa?.current === false ? " (a fejezet azóta változott, újra kell futtatni)" : ""}</summary>
-                  <ul className="reveal-body small" style={{ columns: 2, listStyle: "none", padding: 0 }}>
+              <VerificationPanel chapter={chapter} assessed={sections.filter((x) => feedback.entries[x.anchor]).length} sections={sections.length}>
+                {dims.length > 0 && (
+                  <ul className="small verification-dims">
                     {dims.map(([k, d]) => <li key={k}><span style={{ color: d.state === "done" ? "var(--green)" : "var(--red)" }}>{d.state === "done" ? "✓" : "✗"}</span> {QA_DIM[k] ?? k}: {QA_STATE[d.state] ?? d.state}</li>)}
                   </ul>
-                  <p className="small muted" style={{ margin: "0.4rem 0 0" }}>A példák lefutnak, a feladatok mintamegoldása átmegy, a hibás változatok elbuknak, és minden állításnak van AI-tól független bizonyítéka (forrás, mért adat, futtatás vagy kód). A bizonyítékok a margón, az állítások mellett nyithatók meg.</p>
-                </details>
-              )}
+                )}
+              </VerificationPanel>
             </header>
-            <Blocks nodes={chapter.body.children ?? []} />
+            {bySection(chapter.body.children ?? []).map((g, k) => (
+              <div key={g.anchor ?? `lead-${k}`}>
+                <Blocks nodes={g.nodes} />
+                {g.anchor && <SectionFeedback section={g.anchor} title={g.title} entry={feedback.entries[g.anchor]} save={feedback.save} />}
+              </div>
+            ))}
+            <SectionFeedback section="fejezet" title="Az egész fejezet" entry={feedback.entries.fejezet} save={feedback.save} whole />
             <Glossary terms={chapter.glossary} />
           </article>
           <aside className="margin" aria-hidden="true" />
@@ -149,6 +154,16 @@ export function Reader({ id, prefs }: { id: string; prefs: Prefs }) {
       <Palette commands={commands} />
     </ChapterContext.Provider>
   );
+}
+
+/** The body split at its h2 headings, so each section can end with the learner's assessment. */
+function bySection(nodes: AstNode[]): { anchor: string | null; title: string; nodes: AstNode[] }[] {
+  const out: { anchor: string | null; title: string; nodes: AstNode[] }[] = [{ anchor: null, title: "", nodes: [] }];
+  for (const n of nodes) {
+    if (n.type === "heading" && n.attrs?.level === 2) out.push({ anchor: slug(textOf(n)), title: textOf(n), nodes: [] });
+    out[out.length - 1].nodes.push(n);
+  }
+  return out.filter((g) => g.nodes.length > 0);
 }
 
 function Glossary({ terms }: { terms: Record<string, GlossaryEntry> }) {

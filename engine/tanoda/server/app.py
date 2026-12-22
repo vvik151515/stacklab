@@ -19,10 +19,11 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
+from tanoda import registry
 from tanoda.config import Config
 from tanoda.lab import checks, errors, sandbox, trace
 from tanoda.server.content import Library
-from tanoda.store import KINDS, Store
+from tanoda.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, Store
 from tanoda.viz import jsonscan, sampling, tokenizer
 
 TOKEN_HEADER = "x-tanoda-token"  # noqa: S105 - a header name, not a secret
@@ -60,6 +61,16 @@ class SaveCodeIn(BaseModel):
 class PositionIn(BaseModel):
     chapter: str = Field(max_length=20)
     anchor: str = Field(max_length=200)
+
+
+class FeedbackIn(BaseModel):
+    chapter: str = Field(max_length=40)
+    section: str = Field(max_length=200)
+    title: str = Field(max_length=300)
+    clarity: str | None = None
+    difficulty: str | None = None
+    problems: list[str] = Field(default_factory=list, max_length=20)
+    note: str = Field(default="", max_length=NOTE_MAX)
 
 
 class SamplingIn(BaseModel):
@@ -211,6 +222,49 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         store.save_position(body.chapter, body.anchor)
         return {"status": "ok"}
 
+    @app.get("/api/feedback")
+    def feedback_all() -> dict[str, Any]:
+        """Every section the learner assessed, and the same as plain text to copy and share."""
+        rows = store.feedback()
+        hashes: dict[str, str | None] = {}
+        for r in rows:
+            if r["chapter"] not in hashes:
+                src = library.sources().get(r["chapter"])
+                hashes[r["chapter"]] = registry.content_hash(src.dir) if src else None
+            r["outdated"] = hashes[r["chapter"]] not in (None, r["content_hash"])
+        return {"sections": rows, "text": feedback_text(rows, library)}
+
+    @app.get("/api/feedback/{cid}")
+    def feedback_of(cid: str) -> dict[str, Any]:
+        src = library.sources().get(cid)
+        if src is None:
+            raise HTTPException(404, f"no chapter {cid}")
+        current = registry.content_hash(src.dir)
+        rows = store.feedback(cid)
+        for r in rows:
+            r["outdated"] = r["content_hash"] != current
+        return {"sections": {r["section"]: r for r in rows}}
+
+    @app.put("/api/feedback")
+    def save_feedback(body: FeedbackIn) -> dict[str, Any]:
+        src = library.sources().get(body.chapter)
+        if src is None:
+            raise HTTPException(404, f"no chapter {body.chapter}")
+        try:
+            row = store.save_feedback(
+                body.chapter,
+                body.section,
+                body.title,
+                registry.content_hash(src.dir),
+                body.clarity,
+                body.difficulty,
+                body.problems,
+                body.note,
+            )
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return {**row, "outdated": False}
+
     @app.get("/api/export/{cid}.docx")
     def export_docx(cid: str) -> Response:
         from tanoda.export.docx import export_chapter
@@ -240,3 +294,28 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
             return HTMLResponse(index)  # client-side routes
 
     return app
+
+
+def feedback_text(rows: list[dict[str, Any]], library: Library) -> str:
+    """The learner's assessments as plain text, chapter by chapter, to paste into a message."""
+    if not rows:
+        return ""
+    lines = ["Tanoda: a saját értékeléseim", ""]
+    chapter = None
+    for r in rows:
+        if r["chapter"] != chapter:
+            chapter = r["chapter"]
+            src = library.sources().get(chapter)
+            num = library.reg.number(chapter) if chapter in library.reg.path else None
+            name = src.chapter.hu if src else chapter
+            lines += ["", f"{num}. {name} ({chapter})" if num else f"{name} ({chapter})"]
+        parts = [p for p in (CLARITY.get(r["clarity"] or ""), DIFFICULTY.get(r["difficulty"] or "")) if p]
+        if r["problems"]:
+            parts.append("gond: " + ", ".join(PROBLEMS[p] for p in r["problems"]))
+        head = f"- {r['title']}: " + ("; ".join(parts) if parts else "megjegyzés")
+        if r.get("outdated"):
+            head += " (a fejezet azóta változott)"
+        lines.append(head)
+        if r["note"]:
+            lines += [f"  {line}" for line in r["note"].splitlines()]
+    return "\n".join(lines).replace("\n\n\n", "\n\n").strip() + "\n"

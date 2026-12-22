@@ -206,3 +206,51 @@ def test_chapter_carries_its_place_in_the_learning_path(client: TestClient, tmp_
     assert lib["stages"][0]["chapters"][:2] == ["P1", "P2"]
     p2_entry = next(c for p in lib["packs"] for c in p["chapters"] if c["id"] == "P2")
     assert (p2_entry["number"], p2_entry["stage"]) == (2, "first-steps")
+
+
+def test_learner_feedback_per_section(client: TestClient, tmp_path: Path) -> None:
+    """ADR 0014: the learner's assessment, saved per section, kept in the learner database."""
+    body = {"chapter": "P1", "section": "valtozok", "title": "Változók", "clarity": "partly", "difficulty": "hard"}
+    saved = client.put("/api/feedback", json={**body, "problems": ["examples"], "note": "Még egy példa kellene."})
+    assert saved.status_code == 200
+    assert saved.json()["outdated"] is False
+    # a second save replaces the current assessment but keeps the history
+    client.put("/api/feedback", json={**body, "clarity": "clear", "problems": []})
+    sections = client.get("/api/feedback/P1").json()["sections"]
+    assert sections["valtozok"]["clarity"] == "clear"
+    assert sections["valtozok"]["saves"] == 2
+    every = client.get("/api/feedback").json()
+    assert "- Változók: érthető; nehéz" in every["text"]
+    # learner data, never in the content folder
+    assert (tmp_path / "userdata" / "tanoda.sqlite").is_file()
+    assert not any(p.suffix in (".sqlite", ".json") for p in (tmp_path / "P" / "P1").glob("feedback*"))
+
+
+def test_learner_feedback_shows_when_the_chapter_changed(client: TestClient, tmp_path: Path) -> None:
+    client.put("/api/feedback", json={"chapter": "P1", "section": "fejezet", "title": "Az egész fejezet", "note": "ok"})
+    md = tmp_path / "P" / "P1" / "chapter.md"
+    md.write_text(md.read_text(encoding="utf-8") + "\nÚj mondat.\n", encoding="utf-8")
+    assert client.get("/api/feedback/P1").json()["sections"]["fejezet"]["outdated"] is True
+    assert "(a fejezet azóta változott)" in client.get("/api/feedback").json()["text"]
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"clarity": "great"},
+        {"difficulty": "5"},
+        {"problems": ["rm -rf"]},
+        {},  # nothing said
+        {"chapter": "NOPE", "note": "x"},
+    ],
+)
+def test_learner_feedback_rejects_bad_input(client: TestClient, bad: dict[str, object]) -> None:
+    body = {"chapter": "P1", "section": "valtozok", "title": "Változók", **bad}
+    assert client.put("/api/feedback", json=body).status_code in (404, 422)
+
+
+def test_chapter_payload_separates_the_kinds_of_verification(client: TestClient) -> None:
+    v = client.get("/api/chapters/P1").json()["verification"]
+    assert set(v) == {"automatic", "sources", "independent", "content_hash"}
+    assert v["independent"]["state"] == "in_progress"
+    assert v["independent"]["latest"] is None

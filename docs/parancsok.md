@@ -15,7 +15,9 @@ StackLab: http://127.0.0.1:8765/  (stop with Ctrl+C)
 
 Csak a `127.0.0.1` címen figyel, és minden API-hívás egy indításonként új
 tokent kér. A repó gyökerében lévő `StackLab.cmd` a `stacklab learn` parancsot
-indítja: a stabil példányt, ha telepítve van, különben ezt a példányt.
+indítja: a stabil példányt, ha telepítve van, különben ezt a példányt. Ha a
+repóban újabb kiadási címke van, előbb frissíti a stabil példányt; ha az
+alkalmazás már fut, csak megnyitja a böngészőben.
 
 ## Stabil csatorna és gyakorlómásolatok
 

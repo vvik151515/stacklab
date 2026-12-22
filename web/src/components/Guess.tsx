@@ -1,3 +1,4 @@
+import { firstDifference } from "../labels";
 import { compare, errorName, sameError } from "../predict";
 import type { RunResult } from "../types";
 
@@ -44,7 +45,7 @@ export function GuessResult({ guess, run, error, onTrace }: { guess: string; run
   const r = compare(guess, run.stdout);
   return (
     <div className="output guess-result" aria-live="polite">
-      <span className={`verdict ${r.right ? "ok" : "bad"}`}>{r.right ? "✓ Pontosan ezt vártad" : r.spaces ? `Majdnem: a ${r.line}. sorban csak a szóközök térnek el` : `✗ Az első eltérés a ${r.line}. sorban van`}</span>
+      <span className={`verdict ${r.right ? "ok" : "bad"}`}>{r.right ? "✓ Pontosan ezt vártad" : firstDifference(r.line, r.spaces)}</span>
       {!r.right && (
         <>
           <div className="compare">

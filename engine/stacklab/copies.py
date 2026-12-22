@@ -170,17 +170,21 @@ def command_name(repo: Path) -> str:
 
 
 def learn_command(cfg: Config, root: Path) -> tuple[list[str], Path, str]:
-    """What `stacklab learn` runs: the stable copy when it is installed and built, otherwise this checkout."""
+    """What `stacklab learn` runs: the stable copy when it is installed and built, otherwise this checkout.
+
+    ``python -m`` instead of the command: a running ``stacklab.exe`` is locked on Windows, and uv could not
+    update the environment while the app is open.
+    """
     repo = stable_dir(cfg, root) / "repo"
     if (repo / "web" / "dist" / "index.html").is_file() and _has_head(repo):
         tag = _git("describe", "--tags", "--always", cwd=repo)
         return (
-            ["uv", "run", "--project", str(repo), command_name(repo), "serve", "--open"],
+            ["uv", "run", "--project", str(repo), "python", "-m", f"{command_name(repo)}.cli", "serve", "--open"],
             repo,
             f"stable channel, {tag}",
         )
     return (
-        ["uv", "run", "--project", str(root), "stacklab", "serve", "--open"],
+        ["uv", "run", "--project", str(root), "python", "-m", "stacklab.cli", "serve", "--open"],
         root,
         "this checkout (no stable copy yet)",
     )

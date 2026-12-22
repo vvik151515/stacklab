@@ -81,7 +81,7 @@ def test_learn_uses_the_checkout_until_the_stable_copy_is_built(origin: Path, cf
     (repo / "web" / "dist").mkdir(parents=True)
     (repo / "web" / "dist" / "index.html").write_text("<!doctype html>", encoding="utf-8")
     cmd, cwd, what = copies.learn_command(cfg, origin)
-    assert cwd == repo and "v0.3.1" in what and cmd[-2:] == ["serve", "--open"]
+    assert cwd == repo and "v0.3.1" in what and cmd[4:6] == ["python", "-m"] and cmd[-2:] == ["serve", "--open"]
 
 
 def test_a_release_from_before_the_rename_is_started_with_its_own_command(origin: Path, cfg: Config) -> None:
@@ -89,10 +89,10 @@ def test_a_release_from_before_the_rename_is_started_with_its_own_command(origin
     repo = Path(copies.update_stable(cfg, origin, build=False)["path"])
     (repo / "web" / "dist").mkdir(parents=True)
     (repo / "web" / "dist" / "index.html").write_text("<!doctype html>", encoding="utf-8")
-    assert copies.learn_command(cfg, origin)[0][4] == "tanoda"
+    assert copies.learn_command(cfg, origin)[0][6] == "tanoda.cli"
     (repo / "engine" / "stacklab").mkdir(parents=True)
     (repo / "engine" / "stacklab" / "cli.py").write_text("", encoding="utf-8")
-    assert copies.learn_command(cfg, origin)[0][4] == "stacklab"
+    assert copies.learn_command(cfg, origin)[0][6] == "stacklab.cli"
 
 
 def test_a_lab_is_a_separate_clone_with_its_own_data(origin: Path, cfg: Config) -> None:

@@ -13,6 +13,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - The local gate runs its steps side by side and divides the test files into four groups. It runs the same checks as before and reports the total number of tests passed.
 - The privacy scan of the Git history reads all objects through one git process instead of two per object, so it finishes in under a second instead of minutes. It scans the same files and messages.
 
+### Fixed
+- An open learning app no longer blocks updating the development environment: the launchers start the app with `python -m`, so a running `stacklab.exe` is not locked.
+
 ## [0.3.0] - 2026-12-22
 
 v0.3 First learning release: chapters P1–P4 (Python from zero) complete and

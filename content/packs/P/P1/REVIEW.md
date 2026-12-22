@@ -8,10 +8,10 @@ A fejezet jelenlegi tartalom-hash-e: `2c91a04c1cb6`.
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-22T00:23:32Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-22T01:56:03Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 13/13 adta a fejezetben leírt kimenetet.
-- A szabvány 17 gépileg eldönthető szempontja közül mind rendben.
+- A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
 - Automatikusan ellenőrzött feladatok: 3; ismert hibás megoldás: 7, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés

@@ -173,3 +173,11 @@ def test_expect_error_example_may_be_a_syntax_error(tmp_path: Path) -> None:
     )
     [run] = _runs(md)
     assert run.passed, run.problem
+
+
+def test_word_output_is_checked(pack: Path) -> None:
+    assert _verify(pack).dimensions["output_word"]["state"] == "done"
+    (pack / "P1" / "nev-ertek.png").unlink()
+    dim = _verify(pack).dimensions["output_word"]
+    assert dim["state"] == "failed"
+    assert any("no PNG copy" in r for r in dim["reasons"])

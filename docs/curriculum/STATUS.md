@@ -6,16 +6,16 @@ Engine feature level: **v0.2**. Chapters: **103**.
 
 Legend: · not_available · ○ planned · ◐ in_progress · ✗ failed · ↻ stale · ● done
 
-Totals (chapter × dimension): not_available 618, planned 1568, in_progress 10, done 70
+Totals (chapter × dimension): not_available 618, planned 1568, in_progress 5, done 75
 
 Chapters are listed in the recommended learning order; the number is the position in it.
 
 | # | Chapter | Title | Pack | Target | theory | prerequisites | glossary | figures | code_examples | line_explanations | practice_examples | case_analysis | alternatives | misconceptions | source_verification | independent_review | output_word | qa_report | ladder | exercises | quiz_exam | solutions | self_study | output_pdf_slides | visualizations | projects |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | P1 | Az első program: kifejezések, változók, kiírás / Your first program: expressions, variables, output | P | v0.3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ◐ | ● | · | · | · | ● | ● | · | · | · |
-| 2 | P2 | Típusok, szövegek, bemenet és átalakítás / Types, text, input and conversion | P | v0.3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ◐ | ● | · | · | · | ● | ● | · | · | · |
-| 3 | P3 | Döntések: feltételek és logikai kifejezések / Decisions: conditions and Boolean expressions | P | v0.3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ◐ | ● | · | · | · | ● | ● | · | · | · |
-| 4 | P4 | Ismétlés: ciklusok / Repetition: loops | P | v0.3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ◐ | ● | · | · | · | ● | ● | · | · | · |
+| 1 | P1 | Az első program: kifejezések, változók, kiírás / Your first program: expressions, variables, output | P | v0.3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | · | · | · | ● | ● | · | · | · |
+| 2 | P2 | Típusok, szövegek, bemenet és átalakítás / Types, text, input and conversion | P | v0.3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | · | · | · | ● | ● | · | · | · |
+| 3 | P3 | Döntések: feltételek és logikai kifejezések / Decisions: conditions and Boolean expressions | P | v0.3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | · | · | · | ● | ● | · | · | · |
+| 4 | P4 | Ismétlés: ciklusok / Repetition: loops | P | v0.3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | · | · | · | ● | ● | · | · | · |
 | 5 | P5 | Függvények / Functions | P | v0.4 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · | ○ | ○ | · | · | · |
 | 6 | P6 | Listák és tuple-ök / Lists and tuples | P | v0.4 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · | ○ | ○ | · | · | · |
 | 7 | P7 | Szótárak és halmazok / Dictionaries and sets | P | v0.4 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · | ○ | ○ | · | · | · |
@@ -27,7 +27,7 @@ Chapters are listed in the recommended learning order; the number is the positio
 | 13 | P9 | Kivételek és hibakezelés / Exceptions and error handling | P | v0.4 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · | ○ | ○ | · | · | · |
 | 14 | P10 | JSON, CSV és konfigurációs fájlok / JSON, CSV and configuration files | P | v0.4 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · | ○ | ○ | · | · | · |
 | 15 | P11 | Reguláris kifejezések / Regular expressions | P | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · | ○ | ○ | · | · | · |
-| 16 | U1 | A nyelvi modell és a megbízható program / The language model and the reliable program | U | v0.5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ◐ | ● | · | · | · | ● | ● | · | · | · |
+| 16 | U1 | A nyelvi modell és a megbízható program / The language model and the reliable program | U | v0.5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | · | · | · | ● | ● | · | · | · |
 | 17 | O1 | Linux, Bash, folyamatok / Linux, Bash, processes | O | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · | ○ | ○ | · | · | · |
 | 18 | O6 | Jogosultságok / Permissions | O | v0.9 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · | ○ | ○ | · | · | · |
 | 19 | P12 | Modulok, csomagok, venv, függőségek / Modules, packages, venv, dependencies | P | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · | ○ | ○ | · | · | · |

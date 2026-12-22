@@ -96,7 +96,8 @@ A fejezetenkénti készültséget a generált
 
 ### Egyéb
 
-- **Word-export** fejezetenként.
+- **Word-export** fejezetenként. A QA minden fejezetnél ellenőrzi, hogy a
+  Word-fájl a teljes szöveget sorrendben és minden ábrát tartalmaz.
 - **Munkafelület** a saját program fejlesztéséhez.
 - **Lejátszó** lépésenkénti bemutatókhoz.
 - **Világos és sötét téma.**
@@ -111,8 +112,6 @@ A fejezetenkénti készültséget a generált
 - **Mentés és visszaállítás** a tanulói adatokhoz.
 - **`tanoda lab`:** a Tanoda elkülönített másolata kísérletezéshez,
   miközben az eredeti működik.
-- **Word-kimenet a QA-ban:** a Word-export ellenőrzése bekerül a
-  QA-futtatásba.
 
 ## Tervezett
 

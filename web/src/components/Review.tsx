@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import { chapterLabel, theChapter } from "../labels";
 import { api } from "../api";
-import { ChapterContext, article, params } from "../chapter";
+import { ChapterContext, params } from "../chapter";
 import { linkProps, navigate } from "../router";
 import type { ReviewPlan, ReviewResult } from "../types";
 import { Quiz } from "./Quiz";
@@ -56,7 +57,7 @@ export function Review() {
         <p>Itt azok a célok jelennek meg, amelyekről egy már gyakorolt fejezetben kérdésre válaszoltál vagy feladatot oldottál meg. Az első ismétlés a rákövetkező napon esedékes.</p>
       ) : q ? (
         <>
-          <p className="small muted" aria-live="polite">{at + 1} / {total} kérdés, {q.number}. fejezet{q.missed ? "; ezt legutóbb elrontottad" : ""}</p>
+          <p className="small muted" aria-live="polite">{at + 1} / {total} kérdés, {chapterLabel(q.number)}{q.missed ? "; ezt legutóbb elrontottad" : ""}</p>
           <ReviewQuestion key={`${q.chapter}-${q.item}`} q={q} last={at + 1 === total} onAnswer={(ok) => setRight((r) => r + (ok ? 1 : 0))} onNext={next} />
         </>
       ) : (
@@ -76,7 +77,7 @@ export function Review() {
                 <p>Van egy félbehagyott helyzeted, előbb azt fejezd be: <a {...linkProps(`/helyzetek/${now.open.situation}/${now.open.seed}`)}>{now.open.title}</a> Utána innen kérhetsz ismétlő feladatot.</p>
               ) : (
                 <>
-                  <p>{article(now.practice.number) === "az" ? "Az" : "A"} {now.practice.number}. fejezet egyik céljához: {now.practice.text.replace(/\.$/, "")}. Ezt nem kérdéssel, hanem egy rövid programmal ismétled.</p>
+                  <p>{theChapter(now.practice.number, true)} egyik céljához: {now.practice.text.replace(/\.$/, "")}. Ezt nem kérdéssel, hanem egy rövid programmal ismétled.</p>
                   <button className="btn primary" onClick={practise}>Kérem a feladatot</button>
                 </>
               )}
@@ -110,7 +111,7 @@ function ReviewQuestion({ q, last, onAnswer, onNext }: { q: ReviewPlan["question
   const after = (
     <div className="review-after">
       {failed && <p className="small" style={{ color: "var(--red)" }}>A válasz nem mentődött el: {failed}</p>}
-      {result?.due && <p className="small muted">Legközelebb {inDays(result.due)} kerül elő.{!result.correct && <> Az ide tartozó rész: <a {...linkProps(`/olvaso/${q.chapter}${q.section ? `#${q.section}` : ""}`)}>{q.number}. fejezet</a>.</>}</p>}
+      {result?.due && <p className="small muted">Legközelebb {inDays(result.due)} kerül elő.{!result.correct && <> Az ide tartozó rész: <a {...linkProps(`/olvaso/${q.chapter}${q.section ? `#${q.section}` : ""}`)}>{chapterLabel(q.number)}</a>.</>}</p>}
       {(result || failed) && <button className="btn primary" onClick={onNext}>{last ? "Befejezés" : "Következő kérdés"}</button>}
     </div>
   );

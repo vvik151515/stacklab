@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { theChapter } from "../labels";
 import { api } from "../api";
-import { ChapterContext, article, params, slug, textOf, useChapter } from "../chapter";
+import { ChapterContext, params, slug, textOf, useChapter } from "../chapter";
 import { CodeLines } from "../highlight";
 import { IconCheck, IconPlay } from "../icons";
 import { linkProps } from "../router";
@@ -21,7 +22,7 @@ export function Rebuild({ r }: { r: RebuildRow }) {
     <section className="pack" aria-labelledby="ujra">
       <h2 id="ujra">Újra, üres lapról</h2>
       <p>
-        {article(r.number) === "az" ? "Az" : "A"} {r.number}. fejezet egyik feladatát {r.days} napja {r.times ? "írtad meg újra" : "oldottad meg"}. Meg tudod írni a régi megoldásod nélkül is?
+        {theChapter(r.number, true)} egyik feladatát {r.days} napja {r.times ? "írtad meg újra" : "oldottad meg"}. Meg tudod írni a régi megoldásod nélkül is?
         A tudásszintedet nem változtatja meg, mert ismert feladat; azt mutatja meg, mi maradt meg belőle.
       </p>
       {!open && <button className="btn primary" onClick={() => setOpen(true)}>Megírom újra</button>}

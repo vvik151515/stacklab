@@ -23,6 +23,22 @@ export function article(n: number | null | undefined): string {
   return n === 1 || s[0] === "5" || (n >= 1000 && n < 2000) ? "az" : "a";
 }
 
+/** "5. fejezet"; a chapter of a private pack has no number and is called an insert. */
+export function chapterLabel(n: number | null | undefined): string {
+  return n ? `${n}. fejezet` : "betét";
+}
+
+/** The same with its article: "az 5. fejezet", "egy betét". */
+export function theChapter(n: number | null | undefined, capital = false): string {
+  const s = n ? `${article(n)} ${n}. fejezet` : "egy betét";
+  return capital ? s[0].toUpperCase() + s.slice(1) : s;
+}
+
+/** A title with its number in front, when it has one. */
+export function numbered(n: number | null | undefined, title: string): string {
+  return n ? `${n}. ${title}` : title;
+}
+
 /** What the comparison of a prediction says about the first line that differs. */
 export function firstDifference(line: number, spaces: boolean): string {
   return spaces ? `Majdnem: ${article(line)} ${line}. sorban csak a szóközök térnek el` : `✗ Az első eltérés ${article(line)} ${line}. sorban van`;

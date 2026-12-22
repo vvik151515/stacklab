@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { chapterLabel } from "../labels";
 import { api } from "../api";
 import { IconCheck, IconPlay } from "../icons";
 import { ago } from "../profile";
@@ -50,7 +51,7 @@ export function Situations() {
             {data.attempts.map((a) => (
               <li key={`${a.situation}-${a.seed}`}>
                 <a {...linkProps(`/helyzetek/${a.situation}/${a.seed}`)}>{a.title}</a>
-                <span className="small muted">{a.number}. fejezet, {ago(a.ts)}{a.new ? "" : ", gyakorlás"}</span>
+                <span className="small muted">{chapterLabel(a.number)}, {ago(a.ts)}{a.new ? "" : ", gyakorlás"}</span>
                 <span className={`status ${a.outcome === "solved" ? "solved" : ""}`}>{OUTCOME[a.outcome]}</span>
               </li>
             ))}

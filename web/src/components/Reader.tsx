@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { api } from "../api";
 import { ChapterContext, article, params, slug, textOf } from "../chapter";
 import { IconDoc, IconReset } from "../icons";
-import { jumpLabel } from "../labels";
+import { chapterLabel, jumpLabel, numbered } from "../labels";
 import { END, START, leafFor, leavesOf } from "../leaves";
 import type { Size, Theme } from "../prefs";
 import { printChapter, usePrint } from "../print";
@@ -65,7 +65,7 @@ export function Reader({ id, prefs, setCommands }: { id: string; prefs: Prefs; s
     document.documentElement.dataset.focus = "on";
     return () => { delete document.documentElement.dataset.focus; };
   }, [focus]);
-  usePrint(ctx ? `${ctx.chapter.path.number ?? ctx.chapter.id}. fejezet - ${ctx.chapter.meta.title ?? ctx.chapter.registry.hu}` : "StackLab");
+  usePrint(ctx ? `${chapterLabel(ctx.chapter.path.number)} - ${ctx.chapter.meta.title ?? ctx.chapter.registry.hu}` : "StackLab");
 
   // Which section is on screen: the open leaf, or the last h2 above the upper third of the viewport.
   useEffect(() => {
@@ -134,7 +134,7 @@ export function Reader({ id, prefs, setCommands }: { id: string; prefs: Prefs; s
     <ChapterContext.Provider value={ctx}>
       <div className="reader">
         <nav className={tocOpen ? "toc open" : "toc"} aria-label="A fejezet tartalma">
-          <p className="toc-chapter">{chapter.path.number ?? chapter.id}. {meta.title ?? chapter.registry.hu}</p>
+          <p className="toc-chapter">{numbered(chapter.path.number, meta.title ?? chapter.registry.hu)}</p>
           <p className="toc-en">{meta.title_en ?? chapter.registry.en}</p>
           <button className="btn quiet toc-toggle" aria-expanded={tocOpen} onClick={() => setTocOpen((o) => !o)}>
             {tocOpen ? "Tartalom elrejtése" : "Tartalom és beállítások"}
@@ -170,7 +170,7 @@ export function Reader({ id, prefs, setCommands }: { id: string; prefs: Prefs; s
             <div className="leaf" data-leaf={START} tabIndex={-1} hidden={focus && leaf !== START}>
             <header className="chapter-head">
               <p className="chapter-id">
-                {chapter.path.number ? `${chapter.path.number}. fejezet` : chapter.id}
+                {chapter.path.number ? chapterLabel(chapter.path.number) : "Betét"}
                 {chapter.path.stage && <span className="chapter-stage">{chapter.path.stage.hu}</span>}
               </p>
               <h1>{meta.title ?? chapter.registry.hu}</h1>
@@ -275,7 +275,7 @@ function PathPanel({ chapter }: { chapter: Chapter }) {
           <ul>
             {prerequisites.map((p) => (
               <li key={p.id}>
-                {p.available ? <a {...linkProps(`/olvaso/${p.id}`)}>{p.number}. {p.hu}</a> : <span>{p.number}. {p.hu}</span>}
+                {p.available ? <a {...linkProps(`/olvaso/${p.id}`)}>{numbered(p.number, p.hu)}</a> : <span>{numbered(p.number, p.hu)}</span>}
               </li>
             ))}
           </ul>

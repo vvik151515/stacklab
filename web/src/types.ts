@@ -114,6 +114,8 @@ export interface LibraryChapter {
   id: string;
   number: number | null;
   stage: string | null;
+  /** The first station of the shorter route that needs this chapter. */
+  station: string | null;
   hu: string;
   en: string;
   target: string;
@@ -125,7 +127,16 @@ export interface LibraryChapter {
 export interface Library {
   packs: { id: string; hu: string; en: string; private: boolean; chapters: LibraryChapter[] }[];
   dimensions: { id: string; hu: string; en: string; required_from: string }[];
-  stages: { id: string; hu: string; en: string; chapters: string[] }[];
+  stages: {
+    id: string;
+    hu: string;
+    en: string;
+    goal: string;
+    outcomes: Partial<Record<"plan" | "build" | "check" | "operate", string>>;
+    project: string | null;
+    chapters: string[];
+  }[];
+  route: { id: string; hu: string; en: string; goal: string }[];
   threads: { id: string; hu: string; en: string; chapters: string[] }[];
   summary: {
     chapters: Record<string, { items: number; last: string }>;

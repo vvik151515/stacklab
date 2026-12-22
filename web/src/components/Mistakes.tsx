@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { chapterLabel } from "../labels";
 import { api } from "../api";
 import { CodeLines } from "../highlight";
 import { ago } from "../profile";
@@ -51,7 +52,7 @@ export function Mistakes() {
     api.drawSituation(m.objectives[0]).then((d) => navigate(`/helyzetek/${d.situation}/${d.seed}`)).catch((e) => setError((e as Error).message));
   const row = (m: Mistake) => (
     <li key={`${m.chapter}-${m.item}`}>
-      <p className="small muted">{KIND[m.kind]}, {m.number}. fejezet, {ago(m.ts)}{m.times > 1 ? `, ${m.times} alkalommal` : ""}</p>
+      <p className="small muted">{KIND[m.kind]}, {chapterLabel(m.number)}, {ago(m.ts)}{m.times > 1 ? `, ${m.times} alkalommal` : ""}</p>
       <p className="mistake-title"><a {...linkProps(m.link)}>{m.label || m.item}</a></p>
       {m.code && <div className="cell"><CodeLines code={m.code} /></div>}
       {m.what.length > 0 && <p>{WHAT[m.kind]}: {m.what.join("; ")}</p>}

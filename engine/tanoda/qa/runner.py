@@ -171,8 +171,9 @@ def offline_excerpt_problem(offline: str, excerpt: str) -> str | None:
 
     ``pydoc:<topic>`` names a topic of the Language Reference as shipped in
     ``pydoc_data`` (what ``help("<topic>")`` shows); ``builtin:<name>`` is the
-    docstring of a built-in (what ``help(<name>)`` shows). The check needs no network
-    and no judgement: the excerpt must occur in that text, whitespace aside.
+    docstring of a built-in or of its method, e.g. ``builtin:str.find`` (what
+    ``help(<name>)`` shows). The check needs no network and no judgement: the
+    excerpt must occur in that text, whitespace aside.
     """
     kind, _, name = offline.partition(":")
     if kind == "pydoc":
@@ -185,7 +186,10 @@ def offline_excerpt_problem(offline: str, excerpt: str) -> str | None:
     elif kind == "builtin":
         import builtins
 
-        text = getattr(getattr(builtins, name, None), "__doc__", None)
+        obj: Any = builtins
+        for part in name.split("."):  # str.find: a method of a built-in type
+            obj = getattr(obj, part, None)
+        text = getattr(obj, "__doc__", None) if obj is not None else None
         if not text:
             return f"no built-in {name!r} with a docstring"
         where = f"the docstring of {name}()"

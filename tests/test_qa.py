@@ -147,6 +147,8 @@ def test_offline_excerpt_is_checked_against_installed_docs() -> None:
         runner.offline_excerpt_problem("builtin:round", "The return value is an integer if ndigits is omitted") is None
     )
     assert "no built-in" in str(runner.offline_excerpt_problem("builtin:nope", ok))
+    assert runner.offline_excerpt_problem("builtin:str.find", "Return -1 on failure.") is None
+    assert "no built-in" in str(runner.offline_excerpt_problem("builtin:str.nope", ok))
 
 
 def test_stdin_block_feeds_input() -> None:

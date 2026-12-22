@@ -471,6 +471,16 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         me(request).add_event(cid, exercise, "check", {"passed": result["passed"], "failed": failed_checks(result)})
         return result
 
+    @app.post("/api/rebuild/{cid}/{exercise}")
+    def rebuild(request: Request, cid: str, exercise: str, body: CodeIn) -> dict[str, Any]:
+        """A solved exercise written again: checked the same way, but no evidence for a level (ADR 0026)."""
+        source = library.check_source(cid, exercise)
+        if source is None or not Coach(library, me(request)).solved(cid, exercise):
+            raise HTTPException(404, "csak korábban megoldott feladat írható újra")
+        result = checks.run_checks(source, body.code, data=data_files(cid, body.data))
+        me(request).add_event(cid, exercise, "rebuild", {"passed": result["passed"], "failed": failed_checks(result)})
+        return result
+
     @app.post("/api/viz/sampling")
     def viz_sampling(body: SamplingIn) -> dict[str, Any]:
         if len(body.tokens) != len(body.logits):

@@ -407,3 +407,13 @@ def test_a_challenge_opens_when_its_chapters_are_practised(
     assert client.get("/api/mistakes").json()["rows"] == []
     assert client.get("/api/knowledge").json()["measured"] == 0
     assert client.get("/api/challenges/p3-parkolohaz/999999999").status_code == 404
+
+
+def test_only_a_solved_exercise_can_be_written_again(client: TestClient) -> None:
+    good = {"code": "print(2**64)\n"}
+    assert client.post("/api/rebuild/P1/gy1", json=good).status_code == 404
+    assert client.post("/api/check/P1/gy1", json=good).json()["passed"]
+    assert client.post("/api/rebuild/P1/nincs", json=good).status_code == 404
+    assert client.post("/api/rebuild/P1/gy1", json={"code": "print(1)\n"}).json()["passed"] is False
+    assert client.post("/api/rebuild/P1/gy1", json=good).json()["passed"]
+    assert client.get("/api/chapters/P1").json()["progress"]["items"]["gy1"]["attempts"] == 1

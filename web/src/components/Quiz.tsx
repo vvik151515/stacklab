@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { api } from "../api";
 import { params, useChapter } from "../chapter";
+import { head, norm } from "../predict";
 import type { AstNode } from "../types";
 import { Blocks, Inline } from "./Blocks";
 import { LessonBox } from "./Mistakes";
@@ -128,9 +129,6 @@ export function Quiz({ n, review }: { n: AstNode; review?: { answer: (choice: nu
     </section>
   );
 }
-
-const norm = (s: string) => s.replace(/\r\n/g, "\n").trim();
-const head = (s: string, lines?: string) => (lines ? s.replace(/\r\n/g, "\n").split("\n").slice(0, Number(lines)).join("\n") : s);
 
 /** Asks for a prediction before the learner runs the example. */
 export function Prediction({ n }: { n: AstNode }) {

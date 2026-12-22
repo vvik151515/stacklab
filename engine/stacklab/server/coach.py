@@ -269,6 +269,10 @@ class Coach:
         found = recall.questions(waiting, items, last, missed)
         lessons = {(m.chapter, m.item): m.lesson for m in self.mistakes() if m.lesson}
         practice = next((c for c in waiting if c.side == "practice"), None)
+        rebuild = recall.to_rebuild(
+            (r for cid in chapters if (c := self.chapter(cid)) for r in recall.rebuilds(cid, c["items"], c["events"])),
+            today,
+        )
         later = sorted(c.due for c in cards if c.due > today)
 
         def about(c: recall.Card) -> dict[str, Any]:
@@ -289,14 +293,32 @@ class Coach:
             ],
             "waiting": len(found),
             "practice": about(practice) if practice else None,
+            "rebuild": self._rebuild_row(rebuild, chapters[rebuild.chapter].number, today) if rebuild else None,
             "open": self._row(unfinished) if (unfinished := self.open_attempt()) else None,
             "reviewed": reviewed,
             "next": later[0].isoformat() if later else None,
             "boxes": [sum(1 for c in cards if c.box == k + 1) for k in range(len(recall.INTERVALS))],
             "intervals": list(recall.INTERVALS),
             # a full sitting is enough for a day: the rest stays due, but is no longer recommended
-            "advise": 0 if reviewed >= recall.SESSION else len(found) + (1 if practice else 0),
+            "advise": 0 if reviewed >= recall.SESSION else len(found) + bool(practice) + bool(rebuild),
         }
+
+    def _rebuild_row(self, r: recall.Rebuild, number: int | None, today: date) -> dict[str, Any]:
+        """``draft``: a new version begun but not finished; a finished one is not offered as a start."""
+        draft = self.store.saved(r.chapter, recall.REBUILD_PREFIX + r.item.id)
+        return {
+            "chapter": r.chapter,
+            "number": number,
+            "item": r.item.id,
+            "section": r.item.section,
+            "days": (today - r.day).days,
+            "times": r.times,
+            "draft": draft[0] if draft and draft[1] > r.last else None,
+        }
+
+    def solved(self, cid: str, iid: str) -> bool:
+        c = self.chapter(cid)
+        return c is not None and any(r.item.id == iid for r in recall.rebuilds(cid, c["items"], c["events"]))
 
     def answer_review(self, cid: str, iid: str, choice: list[int], confidence: str | None) -> dict[str, Any] | None:
         """Grade and record one review answer; ``None`` if this question cannot be reviewed."""

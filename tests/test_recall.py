@@ -155,3 +155,69 @@ def test_the_text_is_read_again_only_after_a_change(world: tuple[Library, Store]
     md.write_text(md.read_text(encoding="utf-8") + "\nÚj mondat a végén.\n", encoding="utf-8")
     again = library.text("P4")
     assert again is not None and "Új mondat a végén." in json.dumps(again["body"], ensure_ascii=False)
+
+
+# --- solved exercises written again (ADR 0026) --------------------------------------------
+
+
+def _solved(iid: str, days: int, times: int = 0) -> recall.Rebuild:
+    item = assess.Item(iid, "exercise", ("o1",), checked=True)
+    return recall.Rebuild("P1", item, f"{(D - timedelta(days=days)).isoformat()}T12:00:00Z", times)
+
+
+def test_the_oldest_solution_comes_back_first_and_one_a_day() -> None:
+    pick = lambda *rs: (r := recall.to_rebuild(rs, D)) and r.item.id  # noqa: E731
+    assert pick(_solved("a", 6)) is None
+    assert pick(_solved("a", 7), _solved("b", 9)) == "b"
+    assert pick(_solved("a", 7), _solved("b", 29, times=1)) == "a"
+    assert pick(_solved("a", 7), _solved("b", 30, times=1)) == "b"
+    assert pick(_solved("a", 9), _solved("b", 0, times=1)) is None
+
+
+def test_only_solved_and_measured_tasks_are_written_again() -> None:
+    items = [
+        assess.Item("gy", "exercise", ("o1",), checked=True),
+        assess.Item("pb", "exercise", ("o1",)),  # a short try
+        assess.Item("v", "exam", ("o1",), checked=True),
+        assess.Item("k", "check", ("o1",), (True, False)),
+    ]
+    events = [
+        {"item": i, "kind": kind, "payload": {"passed": ok}, "ts": f"2026-12-0{day}T12:00:00Z"}
+        for i, kind, ok, day in (
+            ("gy", "check", True, 1),
+            ("gy", "check", False, 2),
+            ("gy", "rebuild", False, 3),
+            ("gy", "rebuild", True, 4),
+            ("pb", "check", True, 1),
+            ("v", "check", False, 1),
+            ("k", "answer", True, 1),
+            ("pj-monitor", "check", True, 1),
+        )
+    ]
+    assert [(r.item.id, r.last[:10], r.times) for r in recall.rebuilds("P1", items, events)] == [
+        ("gy", "2026-12-04", 1)
+    ]
+
+
+def test_writing_again_is_offered_with_its_draft_and_moves_no_level(world: tuple[Library, Store]) -> None:
+    library, store = world
+    _add(store, "P4", "gy-osszeg", "check", 8, passed=True)
+    store.save_code("P4", "gy-osszeg", "régi = 1\n")
+    before = Coach(library, store).chapter("P4")
+    plan = Coach(library, store).review()["rebuild"]
+    assert (plan["item"], plan["days"], plan["times"], plan["draft"]) == ("gy-osszeg", 8, 0, None)
+    assert plan["section"]
+    store.save_code("P4", "ujra-gy-osszeg", "új = 1\n")
+    assert Coach(library, store).review()["rebuild"]["draft"] == "új = 1\n"
+
+    store.add_event("P4", "gy-osszeg", "rebuild", {"passed": False, "failed": ["x"]})
+    assert Coach(library, store).review()["rebuild"]["draft"] == "új = 1\n"
+    store.add_event("P4", "gy-osszeg", "rebuild", {"passed": True, "failed": []})
+    after = Coach(library, store).chapter("P4")
+    assert Coach(library, store).review()["rebuild"] is None
+    assert before is not None and after is not None and after["assessment"] == before["assessment"]
+    assert Coach(library, store).mistakes() == []
+    assert store.progress("P4")["code"]["gy-osszeg"] == "régi = 1\n"
+    assert store.progress("P4")["items"]["gy-osszeg"]["attempts"] == 1
+    in_a_month = Coach(library, store).review(today=date.today() + timedelta(days=31))["rebuild"]
+    assert (in_a_month["times"], in_a_month["draft"]) == (1, None)

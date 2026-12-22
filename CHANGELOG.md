@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-22
+
+Think before running, and write it again a week later (ADR 0026). No chapter
+text changed. The feature level stays v0.3.
+
+### Added
+- "Előbb megjósolom" on every runnable example, edited ones included: write down the expected output, then see the first line that differs. Examples that show an error ask for its name.
+- "Újra, üres lapról" on the review page: an exercise solved at least a week ago comes back without the old solution. After it passes, the two versions stand side by side.
+- Neither changes the estimates: the example stands next to its explanation, and the exercise is a known task.
+
 ## [0.3.7] - 2026-12-22
 
 Problems that combine several chapters and do not say which method they need

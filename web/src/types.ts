@@ -265,10 +265,13 @@ export interface Step { kind: "situation" | "review" | "repeat" | "challenge" | 
 export interface SituationRow { situation: string; seed: number; title: string; chapter: string; number: number; new: boolean; tries: number; outcome: "open" | "solved" | "revealed"; ts: string }
 export interface Coaching { steps: Step[]; fresh: number; ready: number; total: number; open: SituationRow | null; attempts: SituationRow[] }
 export interface ReviewAbout { chapter: string; number: number; objective: string; text: string }
+export interface RebuildRow { chapter: string; number: number | null; item: string; section: string | null; days: number; times: number; draft: string | null }
 export interface ReviewPlan {
   questions: (ReviewAbout & { item: string; section: string | null; box: number; missed: boolean; lesson: string })[];
   waiting: number;
   practice: ReviewAbout | null;
+  /** a solved exercise to write again; draft: the new version begun earlier */
+  rebuild: RebuildRow | null;
   open: SituationRow | null;
   reviewed: number;
   next: string | null;

@@ -54,6 +54,13 @@ margón nyílik meg a forrás.
 
 ![Egy példa futtatása bemenettel, alatta az ábra](docs/img/olvaso.png)
 
+Bármelyik példánál előbb le lehet írni, mit vár a tanuló a programtól, az
+általa átírt változatnál is. A futás után az alkalmazás az első eltérő sort
+mutatja meg, és onnan lépésenként végig lehet nézni, mi történt
+([ADR 0026](docs/adr/0026-think-before-running-and-write-it-again.md)).
+
+![Egy jóslás összevetése a valódi kimenettel](docs/img/josolas.png)
+
 ### Keresés és jegyzetek
 
 A `Ctrl+K` vagy a Keresés gomb bármelyik oldalon megnyitja a keresőt.
@@ -189,6 +196,14 @@ után a cél az első lépcsőre kerül vissza. Egy menet legfeljebb nyolc kérd
 és egy feladat ([ADR 0019](docs/adr/0019-spaced-review.md)).
 
 ![Egy ismétlő kérdés](docs/img/ismetles.png)
+
+Egy megoldott feladat legalább hét nap múlva egyszer visszatér, és üres
+szerkesztőben kell újra megírni. A régi megoldás csak a sikeres ellenőrzés
+után jelenik meg, az új mellett. Ez a becslést nem emeli, mert ismert
+feladat: azt mutatja meg, mi maradt meg belőle
+([ADR 0026](docs/adr/0026-think-before-running-and-write-it-again.md)).
+
+![Egy újraírt feladat: a régi és a mostani megoldás egymás mellett](docs/img/ujrairas.png)
 
 ### Tanulás a hibákból
 
@@ -450,5 +465,5 @@ nem kell AI-modell
 ## Állapot
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
-**v0.3.7** (összetett feladatok, tanulás a hibákból); a munka a **v0.4**-en folyik. A repó
+**v0.3.8** (jóslás a futtatás előtt, feladatok újraírása); a munka a **v0.4**-en folyik. A repó
 privát, licenc még nincs választva.

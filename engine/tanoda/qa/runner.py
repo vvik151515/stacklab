@@ -38,7 +38,7 @@ SCHEMA = 1
 DEFAULT_TIMEOUT = 10.0
 INDEPENDENT = standard.INDEPENDENT_EVIDENCE
 # Dimensions this step decides. The others need their own evidence.
-DECIDES = frozenset(standard.DIMENSIONS) | {"qa_report"}
+DECIDES = frozenset(standard.DIMENSIONS) | {"qa_report", "output_word"}
 
 
 @dataclass
@@ -310,6 +310,7 @@ def verify(
     for cid, ps in evidence.items():
         reasons["source_verification"].extend(f"claim {cid}: {p}" for p in ps)
     reasons["source_verification"].extend(claim_errors)
+    reasons["output_word"].extend(check_word_output(chapter, chapter_dir, repo_root, repos))
     if errors:
         reasons["qa_report"].append(f"{len(errors)} content error(s)")
 
@@ -326,6 +327,27 @@ def verify(
         if d in known
     }
     return QAResult(chapter.id, chash, runs, dims, errors)
+
+
+def check_word_output(
+    chapter: registry.Chapter, chapter_dir: Path, repo_root: Path, repos: dict[str, Path] | None = None
+) -> list[str]:
+    """Export the chapter as the app does, and check that the document holds all of it."""
+    from tanoda.config import Config
+    from tanoda.export.docx import export_chapter, verify_document
+    from tanoda.server.content import Library
+
+    cfg = Config(
+        repo_root=repo_root, config_file=None, pack_roots={chapter.pack: chapter_dir.parent}, repos=dict(repos or {})
+    )
+    data = Library.load(repo_root, cfg).chapter(chapter.id)
+    if data is None:
+        return ["the chapter could not be loaded for export"]
+    try:
+        blob = export_chapter(data, chapter_dir)
+    except Exception as exc:
+        return [f"Word export failed: {type(exc).__name__}: {exc}"]
+    return verify_document(data, chapter_dir, blob)
 
 
 def write(result: QAResult, chapter_dir: Path) -> Path:

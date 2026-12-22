@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ## [Unreleased]
 
 ### Added
+- `tanoda qa run` checks the Word output (`output_word`): it exports the chapter as the app does and checks that every piece of text is in the document, in order, and that every figure has its image.
 - Chapter P4, "Repetition: loops": `while`, reading input up to a sentinel, `break` and `continue`, `for` with `range` and over strings, the loop `else` clause, nested loops, accumulators and trace tables. The monitor program checks several servers, asks until the input is valid, and prints a summary. Verified by `tanoda qa run` (11 examples). With it, the first stage of the learning path (P1–P4) is written.
 - Chapter P3, "Decisions: conditions and Boolean expressions": comparisons, `if`/`elif`/`else`, chained comparisons, `and`/`or`/`not` with short-circuit evaluation, truth values, `in`, conditional expressions. The monitor program gets thresholds and states and validates its input. Verified by `tanoda qa run` (15 examples).
 - An `expect=error` example may show a syntax error, such as a missing indentation; QA checks the error line.

@@ -8,6 +8,7 @@ piece of text in the AST appears in the document, in order.
 from __future__ import annotations
 
 import io
+import re
 from pathlib import Path
 from typing import Any
 
@@ -313,3 +314,60 @@ class Writer:
 def export_chapter(data: dict[str, Any], chapter_dir: Path) -> bytes:
     """``data`` is the reader payload (``Library.chapter``)."""
     return Writer(data, chapter_dir).build()
+
+
+# --- checking an exported document (used by `tanoda qa run`) ------------------------
+
+
+def _texts(node: dict[str, Any]) -> list[str]:
+    if node["type"] in ("text", "inline_code", "term"):
+        return [node.get("text") or ""]
+    if node["type"] == "code":
+        return [line for line in (node.get("text") or "").split("\n") if line.strip()]
+    return [t for child in node.get("children", []) for t in _texts(child)]
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def document_text(blob: bytes) -> str:
+    """Paragraph and table text of a .docx, in body order, whitespace normalised."""
+    doc = Document(io.BytesIO(blob))
+    paragraphs = {p._p: p.text for p in doc.paragraphs}
+    tables = {t._tbl: t for t in doc.tables}
+    parts: list[str] = []
+    for el in doc.element.body.iterchildren():
+        if el in paragraphs:
+            parts.append(paragraphs[el])
+        elif el in tables:
+            parts.extend(cell.text for row in tables[el].rows for cell in row.cells)
+    return _norm("\n".join(parts))
+
+
+def verify_document(data: dict[str, Any], chapter_dir: Path, blob: bytes) -> list[str]:
+    """Problems with an exported chapter: text missing or out of order, figures without their image."""
+    problems: list[str] = []
+    text = document_text(blob)
+    pos = 0
+    for piece in (p for p in (_norm(t) for t in _texts(data["body"])) if p):
+        found = text.find(piece, pos)
+        if found < 0:
+            problems.append(f"missing or out of order in the Word file: {piece[:80]!r}")
+            break
+        pos = found
+    figures = [
+        n["attrs"]["params"].get("src", "")
+        for n in _walk(data["body"])
+        if n.get("type") == "directive" and n.get("attrs", {}).get("name") == "figure"
+    ]
+    missing_png = [src for src in figures if not (chapter_dir / src).with_suffix(".png").is_file()]
+    problems += [f"figure {src}: no PNG copy, so the Word file has no image" for src in missing_png]
+    images = len(Document(io.BytesIO(blob)).inline_shapes)
+    if images < len(figures) - len(missing_png):
+        problems.append(f"{len(figures)} figure(s) but {images} image(s) in the Word file")
+    return problems
+
+
+def _walk(node: dict[str, Any]) -> list[dict[str, Any]]:
+    return [node, *(n for child in node.get("children", []) for n in _walk(child))]

@@ -2,7 +2,7 @@
   "schema": 1,
   "chapter": "P3",
   "content_hash": "b2d4ed20f592a6aaa27a71e697c557cf9912015e6748c21608beb963defb6ac4",
-  "checked": "2026-12-22T01:05:49Z",
+  "checked": "2026-12-22T01:56:10Z",
   "environment": {
     "python": "3.12.10",
     "implementation": "CPython",
@@ -42,6 +42,10 @@
       "content_hash": "b2d4ed20f592a6aaa27a71e697c557cf9912015e6748c21608beb963defb6ac4"
     },
     "misconceptions": {
+      "state": "done",
+      "content_hash": "b2d4ed20f592a6aaa27a71e697c557cf9912015e6748c21608beb963defb6ac4"
+    },
+    "output_word": {
       "state": "done",
       "content_hash": "b2d4ed20f592a6aaa27a71e697c557cf9912015e6748c21608beb963defb6ac4"
     },

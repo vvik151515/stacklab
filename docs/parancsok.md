@@ -30,17 +30,19 @@ registry: OK - 103 chapters in 14 stages, 22 dimensions (feature level v0.2)
 
 A mérföldkő-kapu azt nézi, hogy a mérföldkőhöz tartozó fejezetek minden
 szükséges szempontja kész-e. Egy szempontot csak akkor kér, ha a funkciója
-addigra elkészül. A nem blokkoló szempontokat (független szakmai
-felülvizsgálat) nyitottként listázza, de nem vár rájuk.
+addigra elkészül; a „feature not implemented yet” sorok ezért a v0.3
+kiadásakor tűnnek el, amikor a motor funkciószintje v0.3 lesz. A nem
+blokkoló szempontokat (független szakmai felülvizsgálat) nyitottként
+listázza, de nem vár rájuk.
 
 ```console
 > uv run tanoda registry gate --milestone v0.3 --limit 4
-gate v0.3: FAIL (16 missing)
-  - P1/output_word: in_progress
+gate v0.3: FAIL (12 missing)
   - P1/ladder: feature not implemented yet (needs v0.3)
   - P1/exercises: feature not implemented yet (needs v0.3)
   - P1/quiz_exam: feature not implemented yet (needs v0.3)
-  … and 12 more
+  - P2/ladder: feature not implemented yet (needs v0.3)
+  … and 8 more
 ```
 
 Az állapotoldal ([docs/curriculum/STATUS.md](curriculum/STATUS.md))

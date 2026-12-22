@@ -4,15 +4,19 @@
 
 A fejezet jelenlegi tartalom-hash-e: `2c91a04c1cb6`.
 
-## 1. Gépi ellenőrzés (megismételhető, AI-tól független)
+## 1. Automatikus működési és tartalmi ellenőrzés
+
+Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
 Utolsó futás: 2026-12-22T00:23:32Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 13/13 adta a fejezetben leírt kimenetet.
-- A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
+- A szabvány 17 gépileg eldönthető szempontja közül mind rendben.
 - Automatikusan ellenőrzött feladatok: 3; ismert hibás megoldás: 7, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
-### Állítások és bizonyítékaik
+## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
+
+Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy egy futtatás tartozik. A QA szerint mind igazolt.
 
 | Állítás | Bizonyíték |
 | --- | --- |
@@ -31,29 +35,27 @@ Utolsó futás: 2026-12-22T00:23:32Z, Python 3.12.10; a jelenlegi tartalomra von
 
 Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (2) a gép csak a kivonat hash-ét ellenőrzi; hogy a szöveg valóban az oldalon áll, azt az olvasás napján egy letöltés igazolta. Ezeket érdemes szúrópróbaszerűen újra megnézni.
 
-## 2. Amit a gép nem tud eldönteni
+A forrás csak azt igazolja, amit az állítás mond. A magyarázó szöveg többi része, és a fejezet által jelölt következtetések és egyszerűsítések nem forrásból jönnek; ezeket a független felülvizsgálat olvassa el (3. rész).
 
-A gép azt igazolja, hogy a kód lefut, a kimenet egyezik, a források kivonata szó szerint megvan, és minden kötelező elem jelen van. Azt nem, hogy a magyarázat érthető és pontos-e. Ezt ember ellenőrzi:
+## 3. Független szakmai felülvizsgálat
 
-- **Fogalmak (7):** szakmailag pontos-e, és egy kezdő számára érthető-e mind a négy rész (probléma, működés, felhasználás, buktatók): `fo-print`, `fo-tipus`, `fo-arit`, `fo-egesz`, `fo-valtozo`, `fo-novel`, `fo-round`.
-- **Ábrák (2):** helyes-e, olvasható-e, és egyezik-e a szöveggel: `muveleti-sorrend.svg`, `valtozo-cimke.svg`.
-- **A jelöletlen szöveg:** a `:::claim` jelölésű állításokat forrás igazolja; a magyarázó mondatok többi része csak emberi olvasással ellenőrizhető.
-- **A sorrend és a nehézség:** a fejezet tényleg csak az előfeltételekre épít-e a magyarázatban is (a kódot a gép ellenőrzi), és nincs-e túl nagy ugrás két lépés között.
+Független átnéző az, aki ért a témához, és nem írta a fejezetet. Egy AI nem független átnéző (ADR 0006), és a tanuló sem az: kezdőként a szakmai helyességet nem tudja igazolni (ADR 0014). A hiánya nem akadályozza a további fejezeteket, de a fejezet addig nem minősül szakmailag jóváhagyottnak.
+
+Állapot: **nincs még**.
+
+Amit az átnéző ellenőriz, mert a gép nem tudja eldönteni:
+
+- **Fogalmak (7):** szakmailag pontos-e mind a négy rész (probléma, működés, felhasználás, buktatók): `fo-print`, `fo-tipus`, `fo-arit`, `fo-egesz`, `fo-valtozo`, `fo-novel`, `fo-round`.
+- **Ábrák (2):** helyes-e, és egyezik-e a szöveggel: `muveleti-sorrend.svg`, `valtozo-cimke.svg`.
+- **A jelöletlen magyarázó szöveg:** pontos-e, nincs-e benne félrevezető egyszerűsítés.
 - **A gyakorlati példák:** életszerűek-e, és a számok reálisak-e.
-- **A feladatok:** a leírásból egyértelmű-e, mit kell csinálni; a segítségek fokozatosak-e.
-- **A nyelv:** helyes, természetes magyar szöveg, következetes szakszavakkal.
+- **A feladatok és a megoldások:** szakmailag helyes-e a minta és a tipikus hibák leírása.
 
-## 3. Emberi átnézés
+Rögzítés (a repó mappájából, vagy bárhonnan a `scripts\tanoda.ps1` indítóval): `tanoda review record P1 --kind independent --by external-expert|peer --verdict approved|changes-requested --notes "..."`.
 
-Állapot: **nincs még**.
+## 4. Tanulói visszajelzés
 
-## 4. Független szakmai átnézés
-
-Független átnéző az, aki nem írta a fejezetet, és ért a témához. Egy AI nem független átnéző (ADR 0006).
-
-Állapot: **nincs még**.
-
-Rögzítés: `uv run tanoda review record P1 --kind human|independent --by owner|learner|external-expert|peer --verdict approved|changes-requested`.
+A tanuló az érthetőséget, a használhatóságot és a nehézséget értékeli, szakaszonként, az alkalmazásban (minden szakasz végén: „Hogy ment ez a rész?”). Az értékelés a tanuló gépén, a tanulói adatbázisban marad, a repóba nem kerül; ezért ez a lap nem mutatja. Nem minősül szakmai jóváhagyásnak.
 
 <!-- tanoda:review:end -->
 

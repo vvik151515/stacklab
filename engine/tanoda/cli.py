@@ -68,6 +68,8 @@ def cmd_registry(args: argparse.Namespace) -> int:
         result = registry.gate(reg, statuses, args.milestone)
         if result.ok:
             print(f"gate {result.milestone}: PASS")
+            if result.open:
+                print(f"  open, not blocking: {len(result.open)} (e.g. {result.open[0]})")
             return 0
         print(f"gate {result.milestone}: FAIL ({len(result.missing)} missing)")
         for m in result.missing[: args.limit]:
@@ -284,11 +286,11 @@ def main(argv: list[str] | None = None) -> int:
     p_qa_run.add_argument("--no-write", action="store_true", help="report only; do not write qa/status.json")
     p_qa.set_defaults(func=cmd_qa)
 
-    p_rv = sub.add_parser("review", help="human and independent review: record a verdict, write REVIEW.md, show state")
+    p_rv = sub.add_parser("review", help="independent expert review: record a verdict, write REVIEW.md, show state")
     p_rv.add_argument("action", choices=["status", "sheet", "record"])
     p_rv.add_argument("chapters", nargs="*", help="chapter ids (default: every chapter with a folder)")
-    p_rv.add_argument("--kind", choices=["human", "independent"])
-    p_rv.add_argument("--by", help="reviewer role: owner, learner, maintainer, external-expert, peer")
+    p_rv.add_argument("--kind", choices=["independent"], default="independent")
+    p_rv.add_argument("--by", choices=["external-expert", "peer"], help="reviewer role (never a name)")
     p_rv.add_argument("--verdict", choices=["approved", "changes-requested"])
     p_rv.add_argument("--scope", help="what was reviewed, e.g. sections 1-5")
     p_rv.add_argument("--notes")

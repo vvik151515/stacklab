@@ -75,7 +75,7 @@ Validate the curriculum registry:
 
 ```console
 > uv run tanoda registry check
-registry: OK - 103 chapters in 14 stages, 23 dimensions (feature level v0.2)
+registry: OK - 103 chapters in 14 stages, 22 dimensions (feature level v0.2)
 ```
 
 Check whether a milestone's requirements are met. A gate only requires the

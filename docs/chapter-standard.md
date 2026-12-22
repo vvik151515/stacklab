@@ -116,18 +116,22 @@ judges whether it is justified. An exemption needs a reason.
 
 ## Review
 
-Machine verification (`tanoda qa run`) and review by a person are recorded
-apart ([ADR 0013](adr/0013-review-records.md)):
+Four kinds of verification are kept apart ([ADR 0013](adr/0013-review-records.md),
+[ADR 0014](adr/0014-four-kinds-of-verification.md)):
 
-- `tanoda review sheet <chapter>` writes `REVIEW.md`: what the machine
-  verified, and what a reviewer has to read (concepts, figures, and every
-  sentence marked *(következtetés)* or *(egyszerűsítés)*). Write
-  chapter-specific points outside the generated markers.
-- `tanoda review record <chapter> --kind human|independent --by <role>
-  --verdict approved|changes-requested` records a verdict against the current
-  content hash. The registry dimensions `human_review` and
-  `independent_review` come from these records.
-- The gate fails if a sheet is out of date.
+1. **Automatic checks:** `tanoda qa run`.
+2. **Source-backed checks:** the claims and their evidence (`source_verification`).
+3. **Independent expert review:** `tanoda review record <chapter> --kind independent
+   --by external-expert|peer --verdict approved|changes-requested` records a
+   verdict against the current content hash. Only someone who knows the subject
+   and did not write the chapter can give one. It is visible in the registry
+   (`independent_review`), but no gate waits for it.
+4. **Learner feedback:** given in the app, per section. It stays in the learner
+   database, never in the repository, and is never approval.
+
+`tanoda review sheet <chapter>` writes `REVIEW.md` with the four parts. Write
+chapter-specific points outside the generated markers. The gate fails if a
+sheet is out of date.
 
 Mark a statement that no run or source proves with *(következtetés)* after
 its sentence, and a deliberate simplification with *(egyszerűsítés)*, so the

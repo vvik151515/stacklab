@@ -44,7 +44,7 @@ def test_complete_chapter_passes_every_dimension_it_decides(pack: Path) -> None:
     assert result.ok, runner.format_report(result)
     assert [r.passed for r in result.examples] == [True, True, True]
     assert {"code_examples", "source_verification", "theory", "qa_report"} <= set(result.dimensions)
-    assert "human_review" not in result.dimensions  # recorded by its own step
+    assert "independent_review" not in result.dimensions  # recorded by its own step
 
 
 def test_wrong_expected_output_fails_code_examples(pack: Path) -> None:

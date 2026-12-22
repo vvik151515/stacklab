@@ -26,7 +26,7 @@ designed, with its milestone in the [roadmap](roadmap.md).
 | Learner profiles, database (SQLite, plain SQL) and backups | `engine/stacklab/profiles.py`, `store.py`, `backup.py` | built |
 | Search in the chapters and notes (SQLite FTS5, in memory) | `engine/stacklab/search.py` | built (v0.4) |
 | Verification pipeline (QA runs, claims, evidence, review sheets) | `engine/stacklab/qa/`, `engine/stacklab/review.py` | built |
-| Exporters | `engine/stacklab/export/` | Word built, PDF through the browser; slides planned (v0.4) |
+| Exporters | `engine/stacklab/export/` | Word built, PDF through the browser; slides planned (v1.0) |
 | Code runner, tracer, exercise checks | `engine/stacklab/lab/` | built |
 | Comprehension measurement | `engine/stacklab/assess.py` | built (v0.3) |
 | Spaced review | `engine/stacklab/recall.py` | built (v0.4) |

@@ -27,10 +27,10 @@ próbamappából valók (`<userdata>`):
 
 ```console
 > uv run stacklab stable status
-stable: installed none, newest release v0.3.10 (<userdata>\stable\repo)
+stable: installed none, newest release v0.4.0 (<userdata>\stable\repo)
 
 > uv run stacklab stable update
-stable: v0.3.10 in <userdata>\stable\repo
+stable: v0.4.0 in <userdata>\stable\repo
 
 > uv run stacklab lab create gyakorlas --at v0.2.0
 lab: created gyakorlas at v0.2.0 (a10d2ef4548b) in <userdata>\labs\gyakorlas\repo
@@ -122,7 +122,7 @@ tanulási sorrendet és a fejezetenként mért készültségi szempontokat
 
 ```console
 > uv run stacklab registry check
-registry: OK - 186 chapters in 19 stages, 22 dimensions (feature level v0.3)
+registry: OK - 186 chapters in 19 stages, 22 dimensions (feature level v0.4)
 ```
 
 A mérföldkő-kapu azt nézi, hogy a mérföldkőhöz tartozó fejezetek minden
@@ -132,9 +132,9 @@ blokkoló szempontokat (független szakmai felülvizsgálat) nyitottként
 listázza, de nem vár rájuk.
 
 ```console
-> uv run stacklab registry gate --milestone v0.3
-gate v0.3: PASS
-  open, not blocking: 4 (e.g. P1/independent_review: in_progress)
+> uv run stacklab registry gate --milestone v0.4
+gate v0.4: PASS
+  open, not blocking: 19 (e.g. P1/independent_review: in_progress)
 ```
 
 Az állapotoldal ([docs/curriculum/STATUS.md](curriculum/STATUS.md))
@@ -150,8 +150,8 @@ registry: report is up to date
 A tartalomformátum és a fejezetszabvány ellenőrzése:
 
 ```console
-> uv run stacklab content check P1 P2 P3 P4 P5 P6 P7 F1 F2 F3
-content: 10 chapter(s) checked, 0 error(s), 0 warning(s)
+> uv run stacklab content check
+content: 19 chapter(s) checked, 0 error(s), 0 warning(s)
 ```
 
 A QA-futtatás elkülönítve lefuttatja a fejezet példáit, összeveti a
@@ -213,7 +213,7 @@ kód változik):
 
 ```console
 > uv run stacklab content ref --path engine/stacklab/registry.py --symbol _find_cycle
-path=engine/stacklab/registry.py lines=276-302 sha256=f9715237dba5ddd208c95fe748c2622d5ab3cb01ce2bc4bc2bc2a93f75f1a287
+path=engine/stacklab/registry.py lines=408-434 sha256=f9715237dba5ddd208c95fe748c2622d5ab3cb01ce2bc4bc2bc2a93f75f1a287
 ```
 
 ## Új helyzetek és összetett feladatok ellenőrzése
@@ -224,8 +224,8 @@ ismert hibát kiszűrnek-e az esetek:
 
 ```console
 > uv run stacklab situations check
-situations: 40 checked with 4 variant(s) each, 0 problem(s)
-challenges: 6 checked with 4 variant(s) each, 0 problem(s)
+situations: 78 checked with 4 variant(s) each, 0 problem(s)
+challenges: 8 checked with 4 variant(s) each, 0 problem(s)
 ```
 
 ## Adatvédelmi őrök

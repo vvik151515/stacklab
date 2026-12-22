@@ -318,16 +318,16 @@ A fejezetenkénti készültséget a generált
   kísérletezéshez, például egy javítás előtti állapotban, saját
   adatmappával; a tanulói adatokhoz és az eredeti repóhoz nem nyúl.
 
-## Fejlesztés alatt (v0.4)
+## Fejlesztés alatt (v0.5)
 
 - **A tanulási út folytatása:** az ötödik szakasz: fájlok, kivételek, dátumok,
   naplófeldolgozás, idegen kód olvasása (20–29. fejezet).
-- **Offline forráspolc:** a Python-dokumentáció után a többi szabad licencű
-  forrás, elsőként az RFC-k helyi példánya.
-- **Olvasó:** diák, tartalomtérkép, akadálymentesség.
 
 ## Tervezett
 
+- **Offline forráspolc:** a Python-dokumentáció után a többi szabad licencű
+  forrás, elsőként az RFC-k helyi példánya.
+- **Olvasó:** diák, tartalomtérkép, akadálymentesség.
 - **A teljes tanulási út:** 186 fejezet 19 szakaszban, a Python-alapoktól
   az AI-rendszerek üzemeltetéséig. Minden szakasz projekttel zárul, és
   megmondja, mit tud a tanuló a végén önállóan megtervezni, megvalósítani,
@@ -403,7 +403,7 @@ A tananyag-nyilvántartás ellenőrzése:
 
 ```console
 > uv run stacklab registry check
-registry: OK - 186 chapters in 19 stages, 22 dimensions (feature level v0.3)
+registry: OK - 186 chapters in 19 stages, 22 dimensions (feature level v0.4)
 ```
 
 A többi parancs (mérföldkő-kapu, ellenőrzési lapok, adatvédelmi őrök) a
@@ -507,5 +507,5 @@ nem kell AI-modell
 ## Állapot
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
-**v0.3.10** (offline Python-dokumentáció); a munka a **v0.4**-en folyik. A repó
-privát, licenc még nincs választva.
+**v0.4.0** (a fejlesztői munkahely: 1–19. fejezet); a munka a **v0.5**-ön
+folyik. A repó privát, licenc még nincs választva.

@@ -1,0 +1,218 @@
+"""New situations (ADR 0017): fair tasks, repeatable variants, diagnosis, choice, and evidence."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from stacklab import advice, assess, registry, situations
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKS = {"P": ROOT / "content" / "packs" / "P"}
+
+SUM = '''
+TITLE = "Összeg"
+CHAPTER = "P1"
+OBJECTIVES = "P1.o2"
+TASK = "Add össze: $a és $b."
+STARTER = """
+a = $a
+b = $b
+"""
+SOLUTION = """
+a = $a
+b = $b
+print("Összeg:", a + b)
+"""
+WHY = "Az összeadás jele a `+`."
+MISTAKES = [
+    ("Szorzás összeadás helyett.", """
+a = $a
+b = $b
+print("Összeg:", a * b)
+"""),
+    ("Kivonás.", """
+a = $a
+b = $b
+print("Összeg:", a - b)
+"""),
+]
+def make(rng):
+    return {"a": rng.randint(3, 500), "b": rng.randint(3, 500)}
+def cases(rng, v):
+    return [{}] + [{"values": {"a": rng.randint(5, 99), "b": rng.randint(5, 99)}} for _ in range(3)]
+'''
+
+
+@pytest.fixture
+def pack(tmp_path: Path) -> Path:
+    (tmp_path / "situations").mkdir()
+    (tmp_path / "situations" / "sum.py").write_text(SUM, encoding="utf-8")
+    return tmp_path
+
+
+def _sum(pack: Path) -> situations.Situation:
+    return situations.find({"P": pack})["sum"]
+
+
+def test_the_shipped_situations_are_fair() -> None:
+    reg = registry.load(ROOT / "content")
+    assert situations.problems(reg, PACKS, ROOT / "content", seeds=3) == []
+    known = situations.find(PACKS)
+    for cid in sorted(d.parent.name for d in PACKS["P"].glob("*/chapter.md")):
+        assert sum(1 for s in known.values() if s.chapter == cid) >= 3, cid
+
+
+def test_a_seed_always_gives_the_same_task_and_hides_the_solution(pack: Path) -> None:
+    s = _sum(pack)
+    situations._make.cache_clear()
+    first = situations.public(s, 7)
+    situations._make.cache_clear()
+    assert situations.public(s, 7) == first
+    assert situations.public(s, 8)["starter"] != first["starter"]
+    assert "solution" not in first and "a + b" not in str(first)
+
+
+def test_a_program_is_judged_on_cases_the_task_does_not_show(pack: Path) -> None:
+    s = _sum(pack)
+    start = situations.public(s, 7)["starter"]
+    good = situations.check(s, 7, start + '\nc = a + b\nprint("Összeg:", c)')
+    assert good["passed"] and good["right"] == good["total"] == 4
+    shown = situations.public(s, 7)["example"]["output"]
+    fixed = situations.check(s, 7, start + f"\nprint({shown.strip()!r})")
+    assert not fixed["passed"] and fixed["right"] == 1 and fixed["failed"]["shown"] is False
+
+
+def test_a_known_mistake_is_named(pack: Path) -> None:
+    s = _sum(pack)
+    start = situations.public(s, 7)["starter"]
+    assert situations.check(s, 7, start + '\nprint("Összeg:", a * b)')["mistake"] == "Szorzás összeadás helyett."
+    other = situations.check(s, 7, start + '\nprint("Összeg:", a + b + 1)')
+    assert other["mistake"] is None and not other["passed"]
+
+
+@pytest.mark.parametrize(
+    ("program", "kind"), [("print(x)", "NameError"), ("print(", "SyntaxError"), ("b = input()", "EOFError")]
+)
+def test_a_program_that_fails_gets_its_error(pack: Path, program: str, kind: str) -> None:
+    failed = situations.check(_sum(pack), 7, program)["failed"]
+    assert failed["error"]["type"] == kind and failed["explanation"]
+
+
+def test_a_removed_starting_value_is_named(pack: Path) -> None:
+    s = _sum(pack)
+    shown = situations.public(s, 7)["example"]["output"].strip()
+    failed = situations.check(s, 7, f"print({shown!r})")["failed"]  # right on the shown case only
+    assert failed["error"]["type"] == "LookupError" and "a változót" in failed["error"]["message"]
+
+
+def test_an_endless_loop_is_stopped(pack: Path) -> None:
+    assert situations.check(_sum(pack), 7, "while True:\n    pass", timeout=1.0)["error"] == "Timeout"
+    loud = situations.check(_sum(pack), 7, "while True:\n    print('x' * 99)", timeout=5.0)
+    assert loud["failed"]["error"]["type"] == "RuntimeError"
+
+
+def test_an_unfair_situation_is_reported(pack: Path) -> None:
+    reg = registry.load(ROOT / "content")
+    file = pack / "situations" / "sum.py"
+    broken = (
+        SUM.replace("a * b", "b + a")
+        .replace("P1.o2", "P1.o9 P3.o1")
+        .replace('print("Összeg:", a + b)', "print(f'{a+b}')")
+    )
+    file.write_text(broken, encoding="utf-8")
+    found = "\n".join(situations.problems(reg, {"P": pack}, ROOT / "content", seeds=1))
+    assert "objective P1.o9 does not exist" in found
+    assert "P3 is not P1 or one of its prerequisites" in found
+    assert "has not taught yet" in found
+    file.write_text(SUM.replace("a * b", "b + a"), encoding="utf-8")
+    assert "do not catch the known mistake" in "\n".join(
+        situations.problems(reg, {"P": pack}, ROOT / "content", seeds=1)
+    )
+
+
+def _event(item: str, kind: str, ts: str, chapter: str = "P1", **payload: Any) -> dict[str, Any]:
+    return {"chapter": chapter, "item": item, "kind": kind, "payload": payload, "ts": ts}
+
+
+def test_only_the_first_variant_is_new() -> None:
+    got = situations.attempts(
+        [
+            _event("helyzet:a:1", "start", "1"),
+            _event("helyzet:a:1", "check", "2", passed=False),
+            _event("helyzet:a:1", "check", "3", passed=True),
+            _event("helyzet:a:1", "reveal", "4"),
+            _event("helyzet:a:2", "start", "5"),
+            _event("helyzet:a:2", "reveal", "6"),
+            _event("helyzet:b:1", "start", "7"),
+            _event("gy1", "check", "8", passed=True),
+        ]
+    )
+    assert [(a.situation, a.new, a.tries, a.outcome) for a in got] == [
+        ("a", True, 2, "solved"),
+        ("a", False, 0, "revealed"),
+        ("b", True, 0, "open"),
+    ]
+
+
+def test_an_unseen_situation_comes_first_then_the_oldest() -> None:
+    def make(sid: str, chapter: str, objective: str) -> situations.Situation:
+        return situations.Situation(sid, Path(), chapter, (objective,), sid)
+
+    pool = [make("a", "P1", "P1.o1"), make("b", "P1", "P1.o2"), make("c", "P2", "P2.o1")]
+    order = ("P1", "P2")
+
+    def met(*ids: str) -> list[situations.Attempt]:
+        return [situations.Attempt(i, 1, "P1", True, 1, "solved", "1") for i in ids]
+
+    def pick(done: list[situations.Attempt]) -> str:
+        chosen = situations.choose(pool, done, {"P1.o1": 0.9, "P1.o2": 0.3}, order)
+        assert chosen is not None
+        return chosen.id
+
+    assert pick([]) == "b"  # the least certain objective of the earliest chapter
+    assert pick(met("b")) == "a"
+    assert pick(met("b", "a", "c")) == "b"
+    assert situations.choose([], [], {}, order) is None
+
+
+def test_a_new_situation_is_transfer_evidence_and_a_repeated_one_is_practice() -> None:
+    chapter = {"id": "P1", "meta": {"objectives": [{"id": "o1", "text": "cél"}]}, "body": {"type": "document"}}
+    settled = [
+        assess.Settled("a", ("P1.o1",), True, True, "1"),
+        assess.Settled("a", ("P1.o1", "P2.o1"), False, False, "2"),
+        assess.Settled("b", ("P2.o1",), True, True, "3"),
+    ]
+    row = assess.assessment(chapter, [], {}, settled, {"P1.o1": {"a"}})["objectives"][0]
+    assert (row["transfer"]["n"], row["transfer"]["right"], row["transfer"]["items"]) == (1, 1, ["a"])
+    assert (row["practice"]["n"], row["practice"]["right"]) == (1, 0)
+
+
+def _state(cid: str, number: int, weak: bool = False, **kw: Any) -> advice.ChapterState:
+    side = {"p": 0.1 if weak else 0.9, "n": 1, "right": 0 if weak else 1, "level": "weak" if weak else "mastered"}
+    objective = {"id": "o1", "text": f"{cid} célja", "theory": {**side, "items": ["k1"]}, "practice": {"n": 0}}
+    return advice.ChapterState(cid, number, cid, [objective], anchors={"k1": "kerdes-k1"}, **kw)
+
+
+def test_advice_puts_a_gap_the_next_chapter_needs_first() -> None:
+    chapters = [
+        _state("P1", 1, weak=True, started=True, practised=True, finished=True),
+        _state("P2", 2, weak=True, started=True, practised=True, finished=True),
+        _state("P3", 3),
+    ]
+    steps = advice.next_steps(chapters, lambda _: {"P2"}, None, 2)
+    assert [(s["kind"], s.get("chapter")) for s in steps] == [
+        ("repeat", "P2"),
+        ("repeat", "P1"),
+        ("situation", None),
+        ("chapter", "P3"),
+    ]
+    assert steps[0]["link"] == "/olvaso/P2#kerdes-k1" and "A 3. fejezet erre épül." in steps[0]["reason"]
+    assert "erre épül" not in steps[1]["reason"]
+
+
+def test_advice_for_a_beginner_is_the_first_chapter() -> None:
+    steps = advice.next_steps([_state("P1", 1), _state("P2", 2)], lambda _: set(), None, 0)
+    assert [(s["kind"], s["chapter"]) for s in steps] == [("chapter", "P1")]

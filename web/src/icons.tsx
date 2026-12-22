@@ -22,6 +22,9 @@ export const IconMoon = () => <svg {...base}><path d="M19 14.5A7.5 7.5 0 0 1 9.5
 export const IconSun = () => (
   <svg {...base}><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M5.2 18.8l1.4-1.4M17.4 6.6l1.4-1.4" /></svg>
 );
+export const IconPuzzle = () => (
+  <svg {...base}><path d="M4.500 8.500h4.200a2.300 2.300 0 1 1 4.600 0h4.200v4.200a2.300 2.300 0 1 1 0 4.600v2.200h-13z" /></svg>
+);
 export const IconUser = () => (
   <svg {...base}><circle cx="12" cy="8.5" r="3.7" /><path d="M4.8 20c.9-3.700 3.700-5.600 7.200-5.600s6.300 1.900 7.200 5.600" /></svg>
 );

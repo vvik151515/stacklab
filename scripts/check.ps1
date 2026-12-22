@@ -34,6 +34,7 @@ for ($g = 0; $g -lt $TestGroups; $g++) {
 Invoke-Step 'privacy-scan'   { uv run --frozen python -I -m stacklab.privacy.scan --repo-root . }
 Invoke-Step 'registry'       { uv run --frozen stacklab registry check }
 Invoke-Step 'content'        { uv run --frozen stacklab content check }
+Invoke-Step 'situations'     { uv run --frozen stacklab situations check --seeds 8 }
 Invoke-Step 'review sheets'  { uv run --frozen stacklab review sheet --check }
 Invoke-Step 'no-stub'        { uv run --frozen stacklab no-stub }
 Invoke-Step 'web typecheck'  {

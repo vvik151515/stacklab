@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import { Mark } from "../icons";
 import { linkProps } from "../router";
+import { NextSteps } from "./Situations";
 import type { Library, LibraryChapter } from "../types";
 
 // done first, so the bar fills from the left as a chapter is verified
@@ -84,6 +85,7 @@ export function Dashboard() {
         </div>
         <PathStack lib={lib} byId={byId} now={lastChapter?.stage ?? null} />
       </header>
+      <NextSteps skipChapter={lastChapter?.id} />
       {available.length > 0 && (
         <section className="pack" aria-labelledby="pack-open">
           <h2 id="pack-open">Most olvasható</h2>

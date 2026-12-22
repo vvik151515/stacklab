@@ -1,4 +1,4 @@
-import type { Assessment, Backup, Chapter, CheckResult, Feedback, FeedbackIn, Knowledge, Library, ProfileInfo, ProfileList, RunResult, TraceResult } from "./types";
+import type { Assessment, Backup, Chapter, CheckResult, Coaching, Feedback, FeedbackIn, Knowledge, Library, ProfileInfo, ProfileList, RunResult, SituationResult, SituationView, TraceResult } from "./types";
 
 const token = document.querySelector<HTMLMetaElement>('meta[name="stacklab-token"]')?.content ?? "";
 
@@ -34,6 +34,11 @@ export const api = {
   profileExportUrl: (id: string) => `/api/profile-export/${id}?t=${token}`,
   reset: (body: { scope: "item" | "chapter" | "knowledge" | "everything"; chapter?: string; items?: string[] }) => post<{ before: string }>("reset", body),
   knowledge: () => call<Knowledge>("knowledge"),
+  next: () => call<Coaching>("next"),
+  drawSituation: () => post<{ situation: string; seed: number }>("situations/draw", {}),
+  situation: (id: string, seed: number | string) => call<SituationView>(`situations/${encodeURIComponent(id)}/${seed}`),
+  checkSituation: (id: string, seed: number, code: string) => post<SituationResult>(`situations/${encodeURIComponent(id)}/${seed}/check`, { code }),
+  revealSituation: (id: string, seed: number) => post<SituationView>(`situations/${encodeURIComponent(id)}/${seed}/reveal`, {}),
   library: () => call<Library>("library"),
   chapter: (id: string) => call<Chapter>(`chapters/${encodeURIComponent(id)}`),
   run: (code: string, opts: { chapter?: string; data?: string; stdin?: string } = {}) => post<RunResult>("run", { code, ...opts }),

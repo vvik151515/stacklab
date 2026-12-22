@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ## [Unreleased]
 
 ### Added
+- New situations (ADR 0017): practical tasks that appear in no chapter, with data drawn for each attempt; twelve for chapters 1–4. The program runs on inputs the task does not show, and a known mistake is named. The result is a third estimate per objective, next to theory and practice; only a situation never met before counts there. `stacklab situations check` verifies the tasks in the gate.
+- Next steps on the dashboard, each with its reason: a weak objective to go back to (first what the next chapter builds on), an unseen situation, an unfinished one.
 - Learner profiles (ADR 0016). At start the app asks who is learning: choose, create or load a profile. Each learner has their own progress, knowledge level, solutions, projects, bookmark, assessments and backups, and continues where they stopped. The profile page shows the knowledge level per chapter and the versions of the learner's projects, and saves, moves and resets the data. `stacklab profile list|export|import` does the same from the command line. The data of v0.3.0 is copied into the first profile; the old file stays.
 - Starting again: one exercise, one chapter, the whole knowledge profile, or everything. A backup is made first and can be restored from the profile page.
 - A visual identity for StackLab: a mark (an S of two stacked frames), new light and dark colours, Archivo for headings and the interface, and the learning path drawn as a stack on the overview, with the learner's current stage in amber ([design system](docs/design-system.md)).

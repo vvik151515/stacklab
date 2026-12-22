@@ -185,6 +185,17 @@ kód változik):
 path=engine/stacklab/registry.py lines=276-302 sha256=f9715237dba5ddd208c95fe748c2622d5ab3cb01ce2bc4bc2bc2a93f75f1a287
 ```
 
+## Új helyzetek ellenőrzése
+
+A fejezeteken kívüli gyakorlati feladatokat több sorsolt változatban
+futtatja: a mintamegoldás lefut-e, csak tanított elemet használ-e, és minden
+ismert hibát kiszűrnek-e az esetek:
+
+```console
+> uv run stacklab situations check
+situations: 12 checked with 4 variant(s) each, 0 problem(s)
+```
+
 ## Adatvédelmi őrök
 
 ```console
@@ -212,6 +223,6 @@ scripts\check.ps1
 ```
 
 Egymás mellett lefuttatja a ruffot, a mypy-t (strict), a pytestet, az adatvédelmi
-szkennert, a nyilvántartás és a tartalom ellenőrzését, az ellenőrzési lapok
+szkennert, a nyilvántartás, a tartalom és az új helyzetek ellenőrzését, az ellenőrzési lapok
 frissességét, a `no-stub`-ot és a webes típusellenőrzést. A pre-push hook
 minden push előtt ezt futtatja.

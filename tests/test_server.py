@@ -287,3 +287,36 @@ def test_tests_are_graded_on_the_server(client: TestClient) -> None:
     assert client.post("/api/tests/P1/mid", json={"answers": {}}).status_code == 404
     # a pre-test answer is not shown as an answer in the reader
     assert not client.get("/api/chapters/P1").json()["progress"]["items"]
+
+
+def test_situations_open_after_practice_and_end_with_the_solution(client: TestClient, tmp_path: Path) -> None:
+    shutil.copytree(REPO / "content" / "packs" / "P" / "situations", tmp_path / "P" / "situations")
+    before = client.get("/api/next").json()
+    assert (before["ready"], before["fresh"], before["open"]) == (0, 0, None)
+    assert [s["kind"] for s in before["steps"]] == ["chapter"]
+    assert client.post("/api/situations/draw").status_code == 409
+
+    assert client.post("/api/check/P1/gy1", json={"code": "print(2**64)"}).json()["passed"]
+    ready = client.get("/api/next").json()
+    assert ready["ready"] == ready["fresh"] == 3
+    drawn = client.post("/api/situations/draw").json()
+    assert client.post("/api/situations/draw").json() == drawn  # the unfinished one comes back
+    url = f"/api/situations/{drawn['situation']}/{drawn['seed']}"
+    task = client.get(url).json()
+    assert task["outcome"] == "open" and task["solution"] is None
+
+    client.put("/api/code", json={"chapter": task["chapter"], "item": task["item"], "source": "# az enyém"})
+    assert client.get(url).json()["code"] == "# az enyém"
+    assert not client.post(f"{url}/check", json={"code": "print(1)"}).json()["passed"]
+    solution = client.post(f"{url}/reveal").json()["solution"]["code"]
+    assert client.post(f"{url}/check", json={"code": solution}).json()["passed"]
+    after = client.get("/api/next").json()
+    assert after["fresh"] == 2 and after["attempts"][0]["outcome"] == "revealed"  # the first outcome stands
+    knowledge = client.get("/api/knowledge").json()["chapters"][0]
+    assert knowledge["measured"] >= 1
+
+
+def test_a_situation_never_given_cannot_be_opened(client: TestClient, tmp_path: Path) -> None:
+    shutil.copytree(REPO / "content" / "packs" / "P" / "situations", tmp_path / "P" / "situations")
+    assert client.get("/api/situations/p1-szekreny/5").status_code == 404
+    assert client.post("/api/situations/p1-szekreny/5/reveal").status_code == 404

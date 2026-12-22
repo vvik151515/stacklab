@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS events (
     ts       TEXT NOT NULL,
     chapter  TEXT NOT NULL,
     item     TEXT NOT NULL,      -- id of the section, example, exercise or check
-    kind     TEXT NOT NULL,      -- answer, check, run, flag, hint, reveal, visit
+    kind     TEXT NOT NULL,      -- answer, check, run, flag, hint, reveal, visit, start (of a situation)
     payload  TEXT NOT NULL       -- JSON
 );
 CREATE INDEX IF NOT EXISTS events_by_item ON events (chapter, item, kind);
@@ -59,7 +59,7 @@ CREATE INDEX IF NOT EXISTS feedback_by_section ON feedback (chapter, section, id
 """
 
 KINDS = frozenset(
-    {"answer", "check", "run", "flag", "unflag", "hint", "reveal", "visit", "pretest", "posttest", "skip"}
+    {"answer", "check", "run", "flag", "unflag", "hint", "reveal", "visit", "pretest", "posttest", "skip", "start"}
 )
 RESETS = ("item", "chapter", "knowledge", "everything")
 
@@ -141,6 +141,14 @@ class Store:
         with closing(self._connect()) as db:
             return db.execute(
                 "SELECT item, kind, payload, ts FROM events WHERE chapter = ? ORDER BY id", (chapter,)
+            ).fetchall()
+
+    def events_like(self, prefix: str) -> list[sqlite3.Row]:
+        """The events of every item whose id starts with ``prefix``, across chapters, in the order they happened."""
+        with closing(self._connect()) as db:
+            return db.execute(
+                "SELECT chapter, item, kind, payload, ts FROM events WHERE substr(item, 1, ?) = ? ORDER BY id",
+                (len(prefix), prefix),
             ).fetchall()
 
     def save_code(self, chapter: str, item: str, source: str) -> None:
@@ -259,7 +267,7 @@ class Store:
         with closing(self._connect()) as db:
             rows = db.execute(
                 "SELECT chapter, COUNT(DISTINCT item) AS items, MAX(ts) AS last FROM events "
-                "WHERE kind NOT IN ('visit', 'skip') GROUP BY chapter"
+                "WHERE kind NOT IN ('visit', 'skip', 'start') GROUP BY chapter"
             ).fetchall()
             pos = db.execute("SELECT chapter, anchor, ts FROM position ORDER BY ts DESC LIMIT 1").fetchone()
             projects = db.execute("SELECT chapter, item, ts FROM code WHERE item LIKE 'project-%'").fetchall()

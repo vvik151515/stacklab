@@ -227,10 +227,42 @@ export interface Backup {
   counts: Record<string, number>;
 }
 
+export interface Step { kind: "situation" | "repeat" | "chapter"; chapter?: string; title: string; reason: string; link: string }
+export interface SituationRow { situation: string; seed: number; title: string; chapter: string; number: number; new: boolean; tries: number; outcome: "open" | "solved" | "revealed"; ts: string }
+export interface Coaching { steps: Step[]; fresh: number; ready: number; total: number; open: SituationRow | null; attempts: SituationRow[] }
+export interface SituationView extends SituationRow {
+  id: string;
+  item: string;
+  kind: string;
+  body: AstNode;
+  starter: string;
+  example: { stdin?: string | null; call?: string | null; output: string };
+  code: string | null;
+  solution: { code: string; why: AstNode } | null;
+}
+export interface SituationResult {
+  passed: boolean;
+  right: number;
+  total: number;
+  error?: string;
+  mistake: string | null;
+  failed: {
+    stdin?: string;
+    values?: Record<string, unknown>;
+    call?: string;
+    shown: boolean;
+    expected: string;
+    actual: string;
+    error: { type: string; message: string; line: number | null } | null;
+    explanation: Explanation | null;
+    almost: boolean;
+  } | null;
+}
+
 export interface MasterySide { p: number; n: number; right: number; level: "mastered" | "progressing" | "weak" | "no-evidence"; items: string[] }
 export interface TestScore { done: boolean; answered: number; right: number; ts: string | null }
 export interface Assessment {
-  objectives: { id: string; text: string; theory: MasterySide; practice: MasterySide }[];
+  objectives: { id: string; text: string; theory: MasterySide; practice: MasterySide; transfer: MasterySide }[];
   sections: { id: string; title: string; examples: number; tried: number; predictions: number; predicted_right: number; clarity: string | null; difficulty: string | null }[];
   tests: { items: string[]; skipped: boolean; pre: TestScore | null; post: TestScore | null; gain?: { pre: number; post: number; normalized: number | null } };
   model: { p_init: number; p_learn: number; p_slip: number; mastered: number };

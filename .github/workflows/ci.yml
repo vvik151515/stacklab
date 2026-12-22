@@ -65,5 +65,6 @@ jobs:
       - name: Content format and no-stub
         run: |
           uv run --frozen stacklab content check
+          uv run --frozen stacklab situations check --seeds 8
           uv run --frozen stacklab review sheet --check
           uv run --frozen stacklab no-stub

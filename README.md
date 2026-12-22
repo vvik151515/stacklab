@@ -1,198 +1,277 @@
 # Tanoda
 
-[Magyar változat](README.hu.md)
+A Tanoda helyi tanulási környezet, amelyben a programozás az alapoktól
+tanulható, futtatható és ellenőrzött példákon. A tananyag szövegfájlokban
+van (Markdown és YAML). A hozzá tartozó motor ellenőrzi a tananyagot,
+lefuttatja a példákat, és egy böngészős tanulóalkalmazásban jeleníti meg.
+Telepítés után internet nélkül fut, csak a saját gépen, és nem kell hozzá
+AI-modell.
 
-Tanoda is a local learning environment for programming, AI and platform
-engineering. Lessons are written as Markdown and YAML content packs and
-include runnable exercises. Every technical claim in a lesson is tied to
-evidence: an official source, a test run, or a measurement.
+![A tanulóalkalmazás áttekintő oldala](docs/img/attekintes.png)
 
-Tanoda is a general-purpose learning system that runs offline on an ordinary
-computer and needs no AI model. The first course uses a real AI agent project
-as its case study. The engine
-itself does not depend on the course. A new course is a new content pack.
+## Milyen problémákat old meg
 
-## Status
+Egy programozási jegyzet gyakran éppen ott hibázik, ahol a kezdő a
+legkevésbé veszi észre:
 
-Early development. **v0.2.0** (vertical slice I) is released; the first stage of the learning
-path (P1–P4) is written and machine-verified, and work continues on the **v0.3** features. See the
-[roadmap](docs/roadmap.md) for the milestones.
+- a leírt kimenet elavult;
+- egy példa olyan nyelvi elemet használ, amelyet a tanuló még nem ismer;
+- egy szakmai állításnak nincs forrása;
+- egy feladat ellenőrzése a hibás megoldást is elfogadja.
 
-What works today:
+A Tanoda ezekből gépileg ellenőrizhető szabályokat csinál:
 
-- `tanoda registry`: validates the curriculum registry (103 planned chapters),
-  computes per-chapter completion and checks milestone gates.
-- `tanoda privacy-scan` and `tanoda repo-check`: the guards that keep private
-  material out of the repository and refuse to push unless the GitHub
-  repository is verifiably private.
-- `tanoda content`: parses chapters into a JSON AST and checks them against
-  the [content format](docs/content-format.md), including code references
-  that go stale when the referenced code changes.
-- `tanoda qa run <chapter>`: runs a chapter's examples in isolation, checks
-  their expected output and the evidence for each claim, and records the
-  result per completion dimension.
-- `tanoda serve`: the local learning app on `127.0.0.1` — a reader with
-  editable, runnable examples, step-by-step tracing, interactive figures,
-  exercises with automatic checks and explained feedback, a workspace, a
-  step player and Word export. It runs offline and needs no AI model.
-- `tanoda no-stub`: fails if engine code contains placeholders.
-- Git hooks and a local quality gate. GitHub Actions is disabled
-  ([ADR 0008](docs/adr/0008-local-gate-only.md)), so every check runs locally.
+- **Lefutó példák.** Minden kódpélda le is fut, és a fejezetben leírt
+  kimenet a valódi kimenet.
+- **Csak tanított nyelvi elem.** Egy fejezet kódja csak olyan Python-elemet
+  használhat, amelyet a tanulási út addig megtanított. A motor ezt a kód
+  szintaxisfájából ellenőrzi.
+- **Forrás minden kiemelt állításhoz.** Ez egy hivatalos forrás szó szerinti
+  kivonata vagy egy futtatás. A telepített Python dokumentációjából vett
+  kivonatot a gép minden ellenőrzéskor összeveti az eredetivel.
+- **Szigorú feladat-ellenőrzés.** Az ellenőrzés a mintamegoldást elfogadja,
+  az ismert hibás megoldásokat elutasítja, és megnevezi a hiba okát.
+- **Látható hiányok.** Amit gép nem tud eldönteni (az érthetőséget és a
+  szakmai pontosságot), az külön jelölve, láthatóan nyitott marad.
 
-The first full chapter lives in a private pack; the public packs are written
-in later milestones. The generated [curriculum status](docs/curriculum/STATUS.md) shows completion per
-chapter.
+## Ami már működik
 
-## Requirements
+### Olvasó és kódlabor
 
-- Windows 10/11 with PowerShell (Linux and macOS work for the CLI and tests)
-- Python 3.12
-- [uv](https://docs.astral.sh/uv/)
-- Git
-- Node.js 24 and npm, to build the web app once (not needed at run time)
+A fejezet példái szerkeszthetők és futtathatók. A billentyűzetről olvasó
+programok bemenete a példa alatt adható meg. A futás eredményét az
+alkalmazás összeveti a fejezetben leírt kimenettel. Az állítások mellett a
+margón nyílik meg a forrás.
 
-## Installation
+![Egy példa futtatása bemenettel, alatta az ábra](docs/img/olvaso.png)
+
+### Lépésenkénti nyomkövetés
+
+A program soronként léptethető: látszik, melyik sor fut, mi a változók
+értéke, és mit írt ki eddig a program. A ciklusoknál ugyanezt egy
+nyomkövető táblázat mutatja papíron is követhető formában.
+
+![Nyomkövetés egy while ciklusban](docs/img/nyomkovetes.png)
+
+### Ellenőrzött feladatok
+
+A feladatok vezetett, önálló és transzfer szinten épülnek egymásra. Az
+ellenőrzés más bemenetekkel is lefuttatja a megoldást, és minden elbukott
+szempontnál megmondja, mi a hiba. A képen egy ismert hibás megoldás
+ellenőrzése látható.
+
+![Egy hibás megoldás ellenőrzése](docs/img/feladat.png)
+
+### Ellenőrzöttség és saját értékelés
+
+Minden fejezet fejléce külön mutatja a négyféle ellenőrzést: az
+automatikus, a forrásokkal alátámasztott, a független szakmai és a tanulói
+értékelést. A független szakmai felülvizsgálat hiánya látható marad:
+amíg nincs ilyen, a fejezet nem minősül szakmailag jóváhagyottnak.
+
+![A négyféle ellenőrzés egy fejezetnél](docs/img/ellenorzottseg.png)
+
+A tanuló minden rész végén értékelheti az érthetőséget és a nehézséget,
+és megjelölheti, mi okozott gondot. Az értékelés csak a saját gépén, a
+tanulói adatbázisban tárolódik. Az áttekintő oldalon egy kattintással
+kimásolható.
+
+![Egy rész értékelése](docs/img/ertekeles.png)
+
+### Tananyag
+
+A tanulási út első szakasza, az „Első lépések a Pythonban” elkészült, és
+gépileg ellenőrzött. A fejezetek egy közös gyakorlati programra, egy
+szervermonitorra épülnek, amely fejezetről fejezetre bővül.
+
+| # | Fejezet | Példák (lefuttatva) | Ellenőrzött feladatok |
+| --- | --- | --- | --- |
+| 1 | Az első program: kifejezések, változók, kiírás | 13 | 3 |
+| 2 | Típusok, szövegek, bemenet és átalakítás | 13 | 3 |
+| 3 | Döntések: feltételek és logikai kifejezések | 15 | 3 |
+| 4 | Ismétlés: ciklusok | 11 | 3 |
+
+A fejezetenkénti készültséget a generált
+[állapotoldal](docs/curriculum/STATUS.md) mutatja.
+
+### Egyéb
+
+- **Word-export** fejezetenként.
+- **Munkafelület** a saját program fejlesztéséhez.
+- **Lejátszó** lépésenkénti bemutatókhoz.
+- **Világos és sötét téma.**
+- **Parancskereső:** Ctrl+K.
+
+## Fejlesztés alatt (v0.3)
+
+- **A megértés mérése:** rövid ellenőrzés részenként, elő- és utóteszt a
+  fejezet elején és végén.
+- **Stabil tanulási csatorna:** a tanuláshoz használt példány csak kiadott
+  verzióról frissül.
+- **Mentés és visszaállítás** a tanulói adatokhoz.
+- **`tanoda lab`:** a Tanoda elkülönített másolata kísérletezéshez,
+  miközben az eredeti működik.
+- **Word-kimenet a QA-ban:** a Word-export ellenőrzése bekerül a
+  QA-futtatásba.
+
+## Tervezett
+
+- **A teljes tanulási út:** 103 fejezet 14 szakaszban, a Python-alapoktól
+  az adatbázisokon, hálózaton, konténereken és biztonságon át az AI
+  alapjaiig és a záróprojektekig. A sorrend és az előfeltételek a
+  [nyilvántartásban](content/registry.yaml) vannak, a mérföldkövek a
+  [roadmapben](docs/roadmap.md).
+- **Személyre szabott ismétlés:** magyarázható, klasszikus algoritmusokkal
+  ([ADR 0011](docs/adr/0011-adaptive-learning.md)).
+- **Esettanulmányok:** valódi rendszerek felépítése, hibái és döntései,
+  köztük magáé a Tanodáé
+  ([ADR 0007](docs/adr/0007-tanoda-as-case-study.md)).
+
+## Telepítés és indítás
+
+Kell hozzá:
+
+- Windows 10/11 (a parancssor és a tesztek Linuxon és macOS-en is
+  futnak);
+- Python 3.12 és [uv](https://docs.astral.sh/uv/);
+- Git;
+- Node.js 24 a webes felület egyszeri felépítéséhez (futtatáshoz nem kell).
 
 ```powershell
-git clone <repository-url> tanoda
+git clone <repó-cím> tanoda
 cd tanoda
 uv sync
-scripts\install-hooks.ps1
-```
-
-`install-hooks.ps1` sets `core.hooksPath` for this repository only.
-
-Build the web app once (and again after pulling changes to `web/`):
-
-```powershell
 npm --prefix web ci
 npm --prefix web run build
 ```
 
-## Usage
-
-Validate the curriculum registry:
-
-```console
-> uv run tanoda registry check
-registry: OK - 103 chapters in 14 stages, 22 dimensions (feature level v0.2)
-```
-
-Check whether a milestone's requirements are met. A gate only requires the
-dimensions whose features exist by that milestone:
-
-```console
-> uv run tanoda registry gate --milestone v0.3 --limit 3
-gate v0.3: FAIL (60 missing)
-  - P1/theory: feature not implemented yet (needs v0.2)
-  - P1/prerequisites: feature not implemented yet (needs v0.2)
-  - P1/glossary: feature not implemented yet (needs v0.2)
-  … and 57 more
-```
-
-Regenerate the curriculum status page:
-
-```console
-> uv run tanoda registry report
-registry: wrote docs\curriculum\STATUS.md
-```
-
-Scan tracked files, staged changes (`--staged`) or the whole history
-(`--history`) for private material:
-
-```console
-> uv run tanoda privacy-scan
-privacy-scan (tracked files; 14 rules, 5 local): 0 finding(s), 0 suppressed
-```
-
-Verify that the GitHub repository is private. The check uses your Git
-credentials and pins the repository id:
-
-```console
-> uv run tanoda repo-check
-repo-check facts: {"http_status": 200, "full_name": "<owner>/<repo>", …, "private": true, "visibility": "private", …}
-repo-check: OK - repository verified private
-```
-
-Check chapters against the content format, and print the hash that pins a
-code reference:
-
-```console
-> uv run tanoda content check
-content: 0 chapter(s) checked, 0 error(s), 0 warning(s)
-
-> uv run tanoda content ref --path engine/tanoda/registry.py --symbol _find_cycle
-path=engine/tanoda/registry.py lines=187-213 sha256=f9715237…
-```
-
-Start the learning app and open it in the browser. It listens on
-`127.0.0.1` only; every API call carries a token that is new on each start:
+Indítás: dupla kattintás a repó gyökerében lévő `Tanoda.cmd` fájlra. Ez
+megnyitja az alkalmazást a böngészőben. Parancssorból ugyanez:
 
 ```console
 > uv run tanoda serve --open
 Tanoda: http://127.0.0.1:8765/  (stop with Ctrl+C)
 ```
 
-`uv run` finds the project only from inside the repository folder; elsewhere it
-fails with `error: Failed to spawn: tanoda`. Two launchers work from any folder:
-double-click `Tanoda.cmd` in the repository root to start the app, or run
-`scripts\tanoda.ps1 <command>` (for example `scripts\tanoda.ps1 serve --open`).
+A `uv run` csak a repó mappájából találja meg a projektet; máshonnan ezt a
+hibát adja: `error: Failed to spawn: tanoda`. Bármelyik mappából működik:
+`scripts\tanoda.ps1 serve --open`.
 
-`uv run tanoda status` prints the branch, the last commit, the next planned
-step and a curriculum summary.
+## Használat a parancssorból
 
-## Project layout
+Egy fejezet teljes ellenőrzése: a példák futtatása, a kimenetek, a
+bizonyítékok és a feladat-ellenőrzések (rövidítve):
 
-```
-engine/tanoda/      Python package: CLI, registry, guards
-content/            curriculum registry, competencies, public content packs
-tests/              pytest suite
-scripts/            local quality gate, git hooks
-docs/               requirements, architecture, roadmap, ADRs
-.github/            reference CI workflow (disabled), templates, Dependabot
+```console
+> uv run tanoda qa run P4
+qa P4: content_hash 4d783411fdf2
+  examples: 11/11 passed
+  …
+qa P4: OK
 ```
 
-Private content packs and learner data are kept outside the repository and
-referenced from a local `config.local.toml`
-([ADR 0004](docs/adr/0004-privacy-zones.md)).
+A tananyag-nyilvántartás ellenőrzése:
 
-## Development
-
-```powershell
-scripts\check.ps1
+```console
+> uv run tanoda registry check
+registry: OK - 103 chapters in 14 stages, 22 dimensions (feature level v0.2)
 ```
 
-This runs ruff, mypy (strict), pytest, the privacy scan, the registry and
-content checks, the no-stub gate and the web type check. The pre-push hook runs it before every
-push, and it also scans the history and verifies that the repository is
-private. See
-[docs/development.md](docs/development.md) for the workflow, the commit
-conventions and the definition of done.
+A többi parancs (mérföldkő-kapu, ellenőrzési lapok, adatvédelmi őrök) a
+kimenetükkel együtt: [docs/parancsok.md](docs/parancsok.md).
 
-## Documentation
+## Felépítés
 
-- [Requirements](docs/requirements.md)
-- [Architecture](docs/architecture.md)
-- [Content format](docs/content-format.md) and [chapter standard](docs/chapter-standard.md)
-- [Design system](docs/design-system.md)
-- [Roadmap](docs/roadmap.md)
-- [Architecture decision records](docs/adr/)
-- [Changelog](CHANGELOG.md)
+![A Tanoda felépítése: tartalom, motor, böngésző, tanulói adatok és a fejlesztési kapu](docs/img/architektura.svg)
 
-## How this project is built
+- **Tartalom.** A tartalom adat: a fejezetek, az állítások, a feladatok
+  ellenőrzései és a fejezetről fejezetre növő programok.
+- **Motor.** A motor (`engine/tanoda`) a fejezetet JSON szintaxisfává
+  alakítja, ellenőrzi a fejezetszabvány szerint, és lefuttatja a
+  példákat.
+- **Ellenőrzési eredmények.** A QA-futtatás és az átnézés eredménye a
+  fejezet mellé kerül, a tartalom hash-éhez kötve. Ha a fejezet utána
+  változik, az eredmény elavultként jelenik meg.
+- **Szerver és tanulói adatok.** A helyi szerver csak a `127.0.0.1` címen
+  figyel. A tanulói adatok a repón kívüli SQLite-adatbázisba kerülnek.
 
-The maintainer sets the requirements and the scope, approves the
-architecture and every recorded decision, and reviews and tests the results.
-Most of the implementation and the first drafts of the content are written
-with an AI coding assistant. Tanoda itself never needs an AI model to run
+Részletesen: [architektúra](docs/architecture.md),
+[tartalomformátum](docs/content-format.md),
+[fejezetszabvány](docs/chapter-standard.md).
+
+## Ellenőrzés és minőség
+
+A tananyag négyféle ellenőrzését a rendszer külön tartja nyilván
+([ADR 0014](docs/adr/0014-four-kinds-of-verification.md)):
+
+1. **Automatikus ellenőrzés:** a példák és a feladatok futtatása, a
+   fejezetszabvány.
+2. **Hivatalos forrásokkal alátámasztott ellenőrzés:** az állítások és a
+   bizonyítékaik.
+3. **Független szakmai felülvizsgálat:** egy témához értő ember, aki nem
+   írta a fejezetet. Eddig egyik fejezeten sincs ilyen.
+4. **Tanulói értékelés:** az érthetőség, a használhatóság és a nehézség.
+   Ez nem szakmai jóváhagyás.
+
+Minden fejezethez generált ellenőrzési lap tartozik (`REVIEW.md`). A lap
+azt is felsorolja, mit kell a független átnézőnek elolvasnia.
+
+A kódra egy helyi kapu (`scripts\check.ps1`) vigyáz. Ez lefuttatja:
+
+- a ruffot és a mypy-t (strict);
+- a teszteket;
+- az adatvédelmi szkennert;
+- a tartalom ellenőrzését;
+- a webes típusellenőrzést.
+
+A git hookok minden commit és push előtt futtatják a kaput. GitHub Actions
+nincs, minden ellenőrzés helyben fut
+([ADR 0008](docs/adr/0008-local-gate-only.md)). A javító commitokhoz olyan
+regressziós teszt tartozik, amely a javítás előtti állapotban elbukik.
+
+## Adatvédelem
+
+- **Csak a saját gépen.** A szerver kívülről nem érhető el, és indításonként
+  új tokent használ.
+- **Adatok a repón kívül.** A tanulói adatok, a saját értékelések, a helyi
+  konfiguráció és a privát tananyagcsomagok a repón kívül vannak, és nem
+  kerülnek a gitbe ([ADR 0004](docs/adr/0004-privacy-zones.md)).
+- **Őrök.** Commit és push előtt adatvédelmi szkenner fut. Push csak
+  akkor megy ki, ha a GitHub-repó bizonyíthatóan privát.
+
+## Dokumentáció
+
+- **Használat:**
+  - [Parancsok](docs/parancsok.md);
+  - [állapotoldal](docs/curriculum/STATUS.md);
+  - [roadmap](docs/roadmap.md);
+  - [változásnapló](CHANGELOG.md).
+- **Tananyagírás:**
+  - [tartalomformátum](docs/content-format.md);
+  - [fejezetszabvány](docs/chapter-standard.md).
+- **Fejlesztés:**
+  - [követelmények](docs/requirements.md);
+  - [architektúra](docs/architecture.md);
+  - [fejlesztési szabályok](docs/development.md);
+  - [dizájnrendszer](docs/design-system.md);
+  - [döntési jegyzőkönyvek (ADR)](docs/adr/).
+
+A fejlesztési dokumentumok és a döntési jegyzőkönyvek egy része angol
+nyelvű. Az új dokumentáció magyarul készül.
+
+## Hogyan készül
+
+A Tanodát a tulajdonos egy AI-kódolóasszisztenssel fejleszti. A célokat,
+a követelményeket és a döntéseket a tulajdonos adja. A kódot és a
+tananyag első változatát az asszisztens írja. A tulajdonos kezdőként
+tanul a tananyagból, és tanulóként értékeli. A szakmai helyességet ezért
+nem az ő jóváhagyása igazolja, hanem a gépi és a forrásalapú ellenőrzés.
+A független szakmai felülvizsgálat még hátravan. A Tanoda futtatásához
+nem kell AI-modell
 ([ADR 0010](docs/adr/0010-general-purpose-and-ai-free.md)).
 
-Because of that, nothing counts as verified just because it looks right or
-because the assistant agrees with itself. Content claims need independent
-evidence ([ADR 0006](docs/adr/0006-evidence-model.md)), and the code is held
-to the same tests and quality gate as any other change. Pull requests written
-by hand are labelled `hand-written`.
+## Állapot
 
-## License
-
-No license has been chosen yet. All rights reserved.
+A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
+**v0.2.0** (első függőleges szelet); a munka a **v0.3**-on folyik. A repó
+privát, licenc még nincs választva.

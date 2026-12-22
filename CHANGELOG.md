@@ -13,10 +13,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - `Tanoda.cmd` starts the learning app by double-click, and `scripts/tanoda.ps1` runs any command from any folder.
 
 ### Changed
+- The README is in Hungarian only, with screenshots of the real app, an architecture figure and command outputs taken from actual runs; working, in-progress and planned features are listed apart. The command reference moved to `docs/parancsok.md`. The parallel `README.hu.md` is removed. Code identifiers and commit messages stay in English.
+- The exercise input box starts with the sample input of its check file.
 - Four kinds of verification are kept apart (ADR 0014): automatic checks, source-backed checks, independent expert review, and the learner's own feedback. The review sheet has one part for each. The `human` review kind and the `human_review` dimension are removed, because a beginner can judge clarity but cannot vouch for correctness. `independent_review` accepts only an external expert or a peer; it stays visible in the registry and on every sheet, but no gate waits for it.
 
 ### Fixed
 - `uv run tanoda` failed with "Failed to spawn: tanoda" outside the repository folder, and `tanoda status` crashed there.
+- A P4 exercise check blamed the accumulators' initial values when the largest value was overwritten; each failure now names its own cause.
 
 ## [0.2.0] - 2026-12-22
 

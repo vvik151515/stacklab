@@ -101,6 +101,11 @@ Raw records are kept in the private zone. Curated records go in pack T.
    justified.
 5. A demo is recorded in `docs/demo/`.
 6. The changelog and the roadmap are updated, and the milestone is tagged.
+7. The README (Hungarian) and `docs/parancsok.md` describe the change: what
+   works, what is in progress and what is planned are kept apart, screenshots
+   come from the real app, and every command output shown was produced by
+   running it. `tests/test_standard.py` checks the documented outputs that
+   can go stale.
 
 ## Milestone gates
 

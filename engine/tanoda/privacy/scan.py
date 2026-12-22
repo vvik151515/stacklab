@@ -38,7 +38,6 @@ ALLOWED_TOP_LEVEL = frozenset(
         ".tanoda",
         "CHANGELOG.md",
         "README.md",
-        "README.hu.md",
         "Tanoda.cmd",  # double-click launcher for learners (C029)
         "pyproject.toml",
         "uv.lock",

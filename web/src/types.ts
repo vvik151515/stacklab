@@ -74,6 +74,7 @@ export interface Chapter {
   claims: Record<string, Claim>;
   code_refs: Record<string, CodeRef>;
   checks: string[];
+  check_inputs?: Record<string, string>;
   qa: { checked?: string; current?: boolean; dimensions: Record<string, QaDimension> } | null;
   verification?: Verification;
   registry: { hu: string; en: string; prerequisites: string[] };

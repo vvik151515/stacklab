@@ -649,6 +649,10 @@ print("Lemezfoglaltság:", szazalek, "%")
 Az első hiba a műveleti sorrend: számold ki kézzel, mit jelent a `40 + 55 + 70 / 3`, ha az osztás előbb jön. A második hiba az időzítés: melyik értékkel számol a `szazalek` sora, a mentés előttivel vagy utánival?
 :::
 
+:::hint for=gy-terheles level=2
+Az átlaghoz az összeget zárójelbe kell tenni, mielőtt 3-mal elosztod. A foglaltsághoz a `foglalt_gb += 25` sornak a százalékszámítás elé kell kerülnie: az értékadás egyszer számol, és később nem frissül.
+:::
+
 :::solution for=gy-terheles
 **Tünet 1:** az átlag 118,3, holott minden mérés 100 alatt van; az átlag nem lehet nagyobb a legnagyobb értéknél. **Hipotézis:** a műveleti sorrend. **Ellenőrzés:** a `40 + 55 + 70 / 3` az `40 + 55 + 23.33…`, vagyis `118.33…`, pont a hibás érték. **Javítás:** zárójel az összeg köré: `(terheles1 + terheles2 + terheles3) / 3`, ami `165 / 3` = `55.0`.
 

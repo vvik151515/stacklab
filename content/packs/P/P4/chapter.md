@@ -624,6 +624,10 @@ else:
 Hány számot ad a `range(1, 3)`? A második hibához: melyik utasításhoz tartozik most az `else`, és mikor fut le az ága? Mit szeretnél valójában: „ha ez a próba rossz”, vagy „ha egyik próba sem volt jó”?
 :::
 
+:::hint for=gy-probalkozas level=2
+A `range` záró értéke nincs benne a sorozatban, ezért három próbához `range(1, 4)` kell. Az `else`-t tedd a `for`-ral azonos behúzásra: így csak akkor fut le, ha a ciklus `break` nélkül ért véget.
+:::
+
 :::solution for=gy-probalkozas
 **Tünet 1:** az `abc`, `70000`, `443` bemenetre a program a 443-at már meg sem kérdezi. **Hipotézis:** kevés a próbálkozás. **Ellenőrzés:** a `range(1, 3)` az 1-et és a 2-t adja, a 3 már nincs benne. **Javítás:** `range(1, 4)`.
 

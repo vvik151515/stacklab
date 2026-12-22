@@ -171,7 +171,7 @@ bizonyítékok és a feladat-ellenőrzések (rövidítve):
 
 ```console
 > uv run tanoda qa run P4
-qa P4: content_hash 2519630212e0
+qa P4: content_hash d1944290c92c
   examples: 11/11 passed
   …
 qa P4: OK

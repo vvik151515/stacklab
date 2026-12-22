@@ -651,6 +651,10 @@ print(f"Foglaltság: {szazalek:.1f}%")
 Futtasd le, és olvasd el a hibaüzenet utolsó sorát: milyen típusú értékekkel próbál osztani a program? A második hibához nézd meg a formátumleírót: mi hiányzik a `.1` mögül ahhoz, hogy tizedesjegyeket jelentsen?
 :::
 
+:::hint for=gy-szazalek level=2
+Az osztás előtt mindkét beolvasott szöveget alakítsd számmá (`int(...)`). A formátumleíróban a tizedesjegyek számához egy `f` betű is kell: `.1f`.
+:::
+
 :::solution for=gy-szazalek
 **Tünet 1:** `TypeError: unsupported operand type(s) for /: 'str' and 'str'`. **Hipotézis:** az `input` szöveget ad, és két szöveget nem lehet elosztani. **Ellenőrzés:** egy `print(type(meret))` sor `<class 'str'>`-t írna ki. **Javítás:** osztás előtt mindkettőt számmá kell alakítani: `int(foglalt) / int(meret) * 100`. Ha tört méretet is el akarsz fogadni (`499.5`), az `int` helyett `float` kell.
 

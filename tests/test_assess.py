@@ -1,0 +1,109 @@
+"""Comprehension measurement: which answers count, the mastery estimate, the tests and the per-section summary."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from tanoda import assess
+from tanoda.config import Config
+from tanoda.server.content import Library
+
+REPO = Path(__file__).resolve().parents[1]
+P = REPO / "content" / "packs" / "P"
+
+
+@pytest.fixture(scope="module")
+def p4() -> dict[str, Any]:
+    data = Library.load(REPO, Config(repo_root=REPO, config_file=None, pack_roots={"P": P})).chapter("P4")
+    assert data is not None
+    return data
+
+
+def _ev(item: str, event: str, n: int, **payload: Any) -> dict[str, Any]:
+    return {"item": item, "kind": event, "payload": payload, "ts": f"2026-12-22T10:00:{n:02d}Z"}
+
+
+def test_items_carry_their_objectives_and_answer_key(p4: dict[str, Any]) -> None:
+    items = {i.id: i for i in assess.items(p4["body"])}
+    assert items["k-range"].objectives == ("o4",)
+    assert items["k-range"].options == (False, True, False)
+    assert items["k-beagyazott"].objectives == ("o4", "o5")
+    assert items["gy-osszeg"].kind == "exercise"
+    assert items["pred-range"].section == "adott-szamu-ismetles-for-es-range"
+    assert assess.grade(items["k-range"], [1]) and not assess.grade(items["k-range"], [0, 1])
+
+
+def test_every_section_id_matches_the_reader_anchor(p4: dict[str, Any]) -> None:
+    ids = [s["id"] for s in assess.sections(p4["body"])]
+    assert ids[:3] == [
+        "ismetles-feltetellel-while",
+        "addig-olvas-amig-jon-a-zaro-jel",
+        "kilepes-es-atugras-break-es-continue",
+    ]
+
+
+def test_only_the_first_answer_in_each_phase_counts(p4: dict[str, Any]) -> None:
+    items = assess.items(p4["body"])
+    events = [
+        _ev("k-range", "pretest", 1, correct=False),
+        _ev("k-range", "answer", 2, correct=False),
+        _ev("k-range", "answer", 3, correct=True),  # after the feedback: not evidence
+        _ev("k-range", "posttest", 4, correct=True),
+    ]
+    obs = assess.observations(events, items)["k-range"]
+    assert [(o.phase, o.correct) for o in obs] == [("pre", False), ("learn", False), ("post", True)]
+
+
+def test_exercise_outcome_counts_once_and_a_reveal_is_not_a_success(p4: dict[str, Any]) -> None:
+    items = assess.items(p4["body"])
+    events = [
+        _ev("gy-osszeg", "check", 1, passed=False),
+        _ev("gy-osszeg", "check", 2, passed=True),
+        _ev("gy-hostnev", "reveal", 3),
+        _ev("gy-hostnev", "check", 4, passed=True),
+        _ev("gy-probalkozas", "check", 5, passed=False),
+    ]
+    obs = assess.observations(events, items)
+    assert [o.correct for o in obs["gy-osszeg"]] == [True]
+    assert [o.correct for o in obs["gy-hostnev"]] == [False]
+    assert [o.correct for o in obs["gy-probalkozas"]] == [False]
+
+
+def test_bkt_moves_with_the_evidence() -> None:
+    assert assess.bkt([]) == assess.P_INIT
+    up = assess.bkt([(True, 1 / 3)])
+    assert up > assess.P_INIT
+    assert assess.bkt([(True, 1 / 3)] * 4) > assess.MASTERED
+    assert assess.bkt([(False, 1 / 3)]) < up
+    # a lucky guess on a three-option question says less than a program that passes its checks
+    assert assess.bkt([(True, 0.05)]) > assess.bkt([(True, 1 / 3)])
+
+
+def test_theory_and_practice_are_estimated_separately(p4: dict[str, Any]) -> None:
+    events = [_ev("k-range", "answer", 1, correct=True), _ev("k-for-szoveg", "answer", 2, correct=True)]
+    rows = {r["id"]: r for r in assess.assessment(p4, events, {})["objectives"]}
+    assert rows["o4"]["theory"]["n"] == 2 and rows["o4"]["theory"]["p"] > assess.P_INIT
+    assert rows["o4"]["practice"] == {**rows["o4"]["practice"], "n": 0, "level": "no-evidence"}
+    assert rows["o1"]["theory"]["level"] == "no-evidence"
+
+
+def test_pre_and_post_test_gain(p4: dict[str, Any]) -> None:
+    pool = [i.id for i in assess.test_items(assess.items(p4["body"]))]
+    assert len(pool) == 8
+    events = [_ev(iid, "pretest", k, correct=k < 2) for k, iid in enumerate(pool)]
+    events += [_ev(iid, "posttest", 20 + k, correct=k < 6) for k, iid in enumerate(pool)]
+    t = assess.tests(events, assess.items(p4["body"]))
+    assert t["pre"]["right"] == 2 and t["post"]["right"] == 6
+    assert t["gain"] == {"pre": 0.25, "post": 0.75, "normalized": round(0.5 / 0.75, 3)}
+
+
+def test_section_summary_uses_runs_predictions_and_the_learners_rating(p4: dict[str, Any]) -> None:
+    events = [_ev("ex4", "run", 1, exit_code=0), _ev("pred-range", "answer", 2, kind="prediction", correct=True)]
+    fb = {"adott-szamu-ismetles-for-es-range": {"clarity": "partly", "difficulty": "hard"}}
+    row = next(
+        s for s in assess.section_summary(p4["body"], events, fb) if s["id"] == "adott-szamu-ismetles-for-es-range"
+    )
+    assert row["tried"] == 1 and row["predicted_right"] == 1 and row["clarity"] == "partly"

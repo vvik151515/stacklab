@@ -1,0 +1,215 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { api } from "../api";
+import { params } from "../chapter";
+import type { Assessment, AstNode, Chapter, MasterySide } from "../types";
+import { Blocks, Inline } from "./Blocks";
+import { readOptions } from "./Quiz";
+
+const LEVEL: Record<MasterySide["level"], string> = {
+  mastered: "elsajátítva",
+  progressing: "halad",
+  weak: "gyenge",
+  "no-evidence": "még nincs adat",
+};
+const CLARITY: Record<string, string> = { clear: "érthető", partly: "részben érthető", unclear: "nem érthető" };
+
+export function useAssessment(cid: string) {
+  const [data, setData] = useState<Assessment | null>(null);
+  const reload = useCallback(() => { api.assessment(cid).then(setData).catch(() => setData(null)); }, [cid]);
+  useEffect(() => { reload(); }, [reload]);
+  return { data, reload };
+}
+
+function checkNodes(body: AstNode, ids: string[]): AstNode[] {
+  const found: Record<string, AstNode> = {};
+  const walk = (n: AstNode) => {
+    if (n.type === "directive" && n.attrs?.name === "check" && ids.includes(params(n).id ?? "")) found[params(n).id ?? ""] = n;
+    else (n.children ?? []).forEach(walk);
+  };
+  walk(body);
+  return ids.filter((i) => found[i]).map((i) => found[i]);
+}
+
+/** Pre-test (before reading, no feedback) or post-test (after, with results): the chapter's own check questions. */
+export function ChapterTest({ chapter, phase, assessment, onDone }: { chapter: Chapter; phase: "pre" | "post"; assessment: Assessment; onDone: () => void }) {
+  const t = assessment.tests;
+  const nodes = useMemo(() => checkNodes(chapter.body, t.items), [chapter.body, t.items]);
+  const skipKey = `tanoda.pretest.skip.${chapter.id}`;
+  const [open, setOpen] = useState(false);
+  const [skipped, setSkipped] = useState(() => localStorage.getItem(skipKey) === "1");
+  const [answers, setAnswers] = useState<Record<string, number[]>>({});
+  const [result, setResult] = useState<{ right: number; total: number; results: Record<string, boolean> } | null>(null);
+  const [error, setError] = useState("");
+  const score = phase === "pre" ? t.pre : t.post;
+  if (nodes.length === 0) return null;
+
+  if (phase === "pre" && (score?.done || skipped) && !result) {
+    return score?.done ? (
+      <p className="small muted test-note">Előteszt: {score.right} / {t.items.length} jó válasz. A fejezet végén az utóteszt ugyanezekkel a kérdésekkel mutatja, mennyit haladtál.</p>
+    ) : null;
+  }
+
+  const submit = async () => {
+    try {
+      const r = await api.takeTest(chapter.id, phase, answers);
+      setResult(r);
+      setOpen(false);
+      onDone();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  const all = nodes.every((n) => (answers[params(n).id ?? ""] ?? []).length > 0);
+  const title = phase === "pre" ? "Előteszt" : "Utóteszt";
+
+  return (
+    <section className="chapter-test" aria-labelledby={`teszt-${phase}`}>
+      <h2 id={`teszt-${phase}`}>{title}</h2>
+      {result ? (
+        <TestResult phase={phase} result={result} assessment={assessment} nodes={nodes} />
+      ) : score?.done ? (
+        <TestResult phase={phase} result={null} assessment={assessment} nodes={nodes} />
+      ) : !open ? (
+        <>
+          <p className="muted">
+            {phase === "pre"
+              ? `Mielőtt elolvasod a fejezetet: ${nodes.length} kérdés az anyagából. Most még nem kell tudnod a választ, a tipp is jó. Visszajelzést most nem kapsz, mert a fejezet végén ugyanezekkel a kérdésekkel mérjük, mennyit haladtál.`
+              : `${nodes.length} kérdés, ugyanazok, mint az előtesztben és a fejezet ellenőrző kérdései. A beküldés után látod, melyik sikerült${t.pre?.done ? ", és mennyit változott az eredményed az előteszthez képest" : ""}.`}
+          </p>
+          <div className="btn-row">
+            <button className="btn primary" onClick={() => setOpen(true)}>{title} kitöltése</button>
+            {phase === "pre" && <button className="btn quiet" onClick={() => { localStorage.setItem(skipKey, "1"); setSkipped(true); }}>Kihagyom</button>}
+          </div>
+        </>
+      ) : (
+        <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
+          <ol className="test-items">
+            {nodes.map((n) => {
+              const id = params(n).id ?? "";
+              const { stem, options } = readOptions(n);
+              const multi = options.filter((o) => o.right).length > 1;
+              const chosen = answers[id] ?? [];
+              const pick = (k: number) => setAnswers((a) => ({ ...a, [id]: multi ? (chosen.includes(k) ? chosen.filter((x) => x !== k) : [...chosen, k]) : [k] }));
+              return (
+                <li key={id}>
+                  <Blocks nodes={stem} />
+                  {multi && <p className="small muted">Több jó válasz is lehet.</p>}
+                  <ul className="options">
+                    {options.map((o, k) => (
+                      <li key={k}>
+                        <label>
+                          <input type={multi ? "checkbox" : "radio"} name={`${phase}-${id}`} checked={chosen.includes(k)} onChange={() => pick(k)} />
+                          <span><Inline nodes={o.text} /></span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="btn-row">
+            <button className="btn primary" type="submit" disabled={!all}>Beküldés</button>
+            {!all && <span className="small muted">Minden kérdésre válassz egyet (a tipp is jó).</span>}
+            {error && <span className="small" style={{ color: "var(--red)" }}>{error}</span>}
+          </div>
+        </form>
+      )}
+    </section>
+  );
+}
+
+function TestResult({ phase, result, assessment, nodes }: { phase: "pre" | "post"; result: { right: number; total: number; results: Record<string, boolean> } | null; assessment: Assessment; nodes: AstNode[] }) {
+  const t = assessment.tests;
+  const right = result?.right ?? (phase === "pre" ? t.pre?.right : t.post?.right) ?? 0;
+  const total = result?.total ?? t.items.length;
+  if (phase === "pre") {
+    return <p>Elmentve: {right} / {total} jó válasz. Hogy melyik volt jó, a fejezet végén, az utóteszt után látod.</p>;
+  }
+  const pre = t.pre?.done ? t.pre.right : null;
+  return (
+    <>
+      <p>
+        <b>{right} / {total} jó válasz.</b>{" "}
+        {pre !== null && <>Az előtesztben {pre} / {total} volt{t.gain?.normalized != null ? `; a lehetséges javulásból ${Math.round(t.gain.normalized * 100)}% valósult meg` : ""}.</>}
+      </p>
+      {result && (
+        <ul className="test-results small">
+          {nodes.map((n) => {
+            const id = params(n).id ?? "";
+            const ok = result.results[id];
+            return (
+              <li key={id}>
+                <span style={{ color: ok ? "var(--green)" : "var(--red)" }}>{ok ? "✓" : "✗"}</span>{" "}
+                <a href={`#kerdes-${id}`}>{readOptions(n).stem.map((s) => textFirst(s)).join(" ").slice(0, 90)}</a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className="small muted">A magyarázatot a fejezet ellenőrző kérdéseinél találod; a hibás válaszokat érdemes ott újra megnézni.</p>
+    </>
+  );
+}
+
+function textFirst(n: AstNode): string {
+  if (n.type === "text" || n.type === "inline_code") return n.text ?? "";
+  if (n.type === "code") return "";
+  return (n.children ?? []).map(textFirst).join("");
+}
+
+function Meter({ side, label }: { side: MasterySide; label: string }) {
+  const pct = Math.round(side.p * 100);
+  return (
+    <div className={`meter m-${side.level}`} title={`${label}: ${side.n} megfigyelés, ebből ${side.right} jó`}>
+      <span className="meter-label">{label}</span>
+      <span className="meter-bar" aria-hidden="true"><span style={{ width: side.n ? `${pct}%` : 0 }} /></span>
+      <span className="meter-text">{side.n ? `${LEVEL[side.level]} (${pct}%)` : LEVEL["no-evidence"]}</span>
+    </div>
+  );
+}
+
+/** How well each objective is mastered, theory and practice apart, and what each section shows. */
+export function UnderstandingPanel({ assessment, onOpen }: { assessment: Assessment | null; onOpen: () => void }) {
+  if (!assessment) return null;
+  const a = assessment;
+  const mastered = a.objectives.filter((o) => o.theory.level === "mastered" && o.practice.level !== "weak").length;
+  return (
+    <details className="reveal understanding" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open) onOpen(); }}>
+      <summary>Megértés: {mastered} / {a.objectives.length} cél elsajátítva</summary>
+      <div className="reveal-body">
+        <ul className="mastery-list">
+          {a.objectives.map((o) => (
+            <li key={o.id}>
+              <p>{o.text}</p>
+              <Meter side={o.theory} label="Elmélet" />
+              <Meter side={o.practice} label="Gyakorlat" />
+            </li>
+          ))}
+        </ul>
+        <h3>Részenként</h3>
+        <table className="section-table small">
+          <thead><tr><th>Rész</th><th>Kipróbált példa</th><th>Jóslás elsőre</th><th>A te értékelésed</th></tr></thead>
+          <tbody>
+            {a.sections.map((s) => (
+              <tr key={s.id}>
+                <td><a href={`#${s.id}`}>{s.title}</a></td>
+                <td>{s.examples ? `${s.tried} / ${s.examples}` : "–"}</td>
+                <td>{s.predictions ? `${s.predicted_right} / ${s.predictions}` : "–"}</td>
+                <td>{s.clarity ? CLARITY[s.clarity] ?? s.clarity : "–"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <details className="reveal">
+          <summary>Hogyan számolja a Tanoda?</summary>
+          <div className="reveal-body small">
+            <p>Minden ellenőrző kérdés, jóslás és feladat megmondja, melyik célt méri. Az <b>elméletet</b> a kérdések és a jóslások, a <b>gyakorlatot</b> a feladatok mérik, külön-külön.</p>
+            <p>Egy kérdésnél csak az első válasz számít, szakaszonként egyszer: az előtesztben, olvasás közben és az utótesztben. A visszajelzés utáni újrapróbálkozás már a magyarázatot méri, nem a tudást. Egy feladat akkor számít sikeresnek, ha az ellenőrzés a megoldás megnézése előtt átment.</p>
+            <p>A becslés a Bayes-féle tudáskövetés (Bayesian Knowledge Tracing): kezdetben {Math.round(a.model.p_init * 100)}%, minden alkalom után {Math.round(a.model.p_learn * 100)}% eséllyel tanulod meg, a tudás ellenére {Math.round(a.model.p_slip * 100)}% eséllyel hibázol, és a tipp esélye a válaszlehetőségek számából jön. {Math.round(a.model.mastered * 100)}% fölött számít elsajátítottnak. Mesterséges intelligencia nem vesz részt benne; minden szám a saját válaszaidból, ezen a gépen készül.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+  );
+}

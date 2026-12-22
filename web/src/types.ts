@@ -203,3 +203,12 @@ export interface Backup {
   size: number;
   counts: Record<string, number>;
 }
+
+export interface MasterySide { p: number; n: number; right: number; level: "mastered" | "progressing" | "weak" | "no-evidence"; items: string[] }
+export interface TestScore { done: boolean; answered: number; right: number; ts: string | null }
+export interface Assessment {
+  objectives: { id: string; text: string; theory: MasterySide; practice: MasterySide }[];
+  sections: { id: string; title: string; examples: number; tried: number; predictions: number; predicted_right: number; clarity: string | null; difficulty: string | null }[];
+  tests: { items: string[]; pre: TestScore | null; post: TestScore | null; gain?: { pre: number; post: number; normalized: number | null } };
+  model: { p_init: number; p_learn: number; p_slip: number; mastered: number };
+}

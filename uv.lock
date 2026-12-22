@@ -511,7 +511,7 @@ wheels = [
 
 [[package]]
 name = "tanoda"
-version = "0.2.0"
+version = "0.3.0.dev0"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },

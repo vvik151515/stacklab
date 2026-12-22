@@ -5,6 +5,26 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+A review of chapters P1–P7 led to corrections, and to checks that catch the
+same kinds of mistakes in later chapters (ADR 0021).
+
+### Added
+- Every programming exam has an automatic check. Before, the learner could only compare the program with the solution.
+- Chapter QA changes each comparison of a reference solution (`>=` to `>`) and requires that a check notices it. It also runs right solutions that are written another way.
+
+### Changed
+- Answers are shuffled while reading and in the pre- and post-tests, not only in the reviews.
+- The post-test shows progress since the pre-test and no longer raises the estimated knowledge, because its questions were explained in the chapter.
+- An objective counts as mastered only when one of its new situations was solved at first sight.
+- The chapters teach `isdecimal` instead of `isdigit`, which also accepts characters that `int` refuses.
+
+### Fixed
+- Chapter P2: converting to GiB is a division; a decimal comma is replaced, not removed.
+- Chapter P3: the exam reads the log level by its place, so `INFO previous ERROR resolved` is no longer an alarm.
+- Chapter P4: the forecast handles a disk that is already full.
+- Chapter P7: the device register accepts several spaces, and an incomplete command changes nothing. `d[k]` and `d.get(k)` of a `defaultdict` are told apart.
+- Checks of chapters P1 and P3–P7, F1–F3 accept every right way to write the data and notice a mistake at each limit.
+
 ## [0.3.3] - 2026-12-22
 
 How a computer stores what a program works with. Three chapters, a second

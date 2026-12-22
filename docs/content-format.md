@@ -210,6 +210,17 @@ The task.
 - `checks/<check>_wrong_*.py` are known-wrong solutions, one per typical
   mistake. `stacklab qa run` requires that the reference passes every check
   and that each wrong solution fails at least one.
+- `checks/<check>_ok_*.py` are right solutions written another way. Each must
+  pass.
+- `checks/mutants.yaml` lists changed comparisons that do not matter, each
+  with a `program`, a `change` and a `why`. QA prints the `change` of every
+  one that no check notices.
+- In a check, `run_program(stdin)` runs the learner's program again with
+  other input and returns what it prints. `run_with({"mp": 120})` runs it
+  with another starting value by name, `run_with(data={200000: 180})` by the
+  old value; both return the variables and the output.
+- An exam's reference solution is the first Python block in its
+  `solution for=` block. An exercise may use a `solves=` block instead.
 - The API takes the exercise id (`/api/check/U1/gy-parse`); the server
   finds the check file from `check=`.
 - `starter` and `solves` blocks are exercise code: they are not run as

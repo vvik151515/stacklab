@@ -63,3 +63,11 @@ runs it on every push.
   workflow's steps and `check.ps1` aligned.
 - To re-enable Actions later, set `enabled: true`. This ADR then needs a
   follow-up.
+
+## Update (2026-12-22)
+
+Turning Actions off does not stop GitHub's own jobs. The API shows Dependabot
+version checks and dependency graph updates still running on GitHub-hosted
+runners, each with 0 billable minutes. GitHub documents that
+[Dependabot on standard runners does not use the included minutes](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-on-actions).
+They stay on; [halozat.md](../halozat.md) lists what runs and when.

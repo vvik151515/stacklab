@@ -121,6 +121,14 @@ class TokenizerIn(BaseModel):
     word: str = Field(default="", max_length=60)
 
 
+# The page may load and call only this server, so the browser itself stops a request to any other address.
+# Inline styles are allowed because the code editor creates its own.
+PAGE_POLICY = (
+    "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; "
+    "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+)
+
+
 def create_app(root: Path, config: Config, web_dist: Path | None, port: int, token: str | None = None) -> FastAPI:
     token = token or secrets.token_urlsafe(24)
     library = Library.load(root, config)
@@ -147,6 +155,7 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         response: Response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Content-Security-Policy"] = PAGE_POLICY
         return response
 
     def profile_id(request: Request) -> str:

@@ -62,7 +62,7 @@ def _make(file: Path, mtime: int, seed: int) -> dict[str, Any]:
     job = json.dumps({"mode": "make", "seed": seed})
     made, run = _run({"situation.py": file.read_text(encoding="utf-8"), "job.json": job}, 20)
     if made is None:
-        last = (run.stderr.strip().splitlines() or ["no output"])[-1]
+        last = (run.stderr.strip().splitlines() or [f"no output (exit code {run.exit_code})"])[-1]
         raise SituationError(f"{file.name}, seed {seed}: {last}")
     return dict(made)
 

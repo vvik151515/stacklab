@@ -5,6 +5,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+### Added
+- `docs/halozat.md` lists every use of the network: when, with whom and why, and what runs on GitHub, checked against the GitHub API.
+- A test plays a learning session with every external address blocked, and names the only modules that may open a connection.
+
+### Changed
+- The pages carry a content security policy: the browser refuses any request that is not for the local server.
+- `StackLab.cmd` starts uv offline, and installing a release uses only the local caches. Either goes to the internet only when a package is missing.
+
 ## [0.3.2] - 2026-12-22
 
 Three more chapters, and more independent work. The learner plans a program

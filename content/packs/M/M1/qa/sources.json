@@ -1,0 +1,77 @@
+{
+  "checked": "2026-12-22",
+  "sources": [
+    {
+      "claim": "c-lm",
+      "url": "https://developers.google.com/machine-learning/crash-course/llm",
+      "excerpt_sha256": "c6164e1dac4eb9c06da52b0791bb1116e2ebd382513dc81fc3654c87c3923745",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-token",
+      "url": "https://developers.google.com/machine-learning/crash-course/llm",
+      "excerpt_sha256": "f02be197eca7c50b9ce45adbd7bba920725bd36ee7461164e1447624353701ed",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-token",
+      "url": "https://developers.google.com/machine-learning/crash-course/llm",
+      "excerpt_sha256": "2d07e40bf5546b14c649870db12a54510850ee2a33d0a83bf289a9c0a1ff3504",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-bigram",
+      "url": "https://developers.google.com/machine-learning/crash-course/llm",
+      "excerpt_sha256": "dad68e5cb5f4ed4ff11b9ad8ac8aca24b7b65143594f2a36f313bf8be888ae6c",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-choices",
+      "url": "https://docs.python.org/3.12/library/random.html#random.choices",
+      "excerpt_sha256": "adf4157bbd2ae7a74e2d7716c8f4bc39616c532479b95b1aadca699b8cd038d9",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-seed",
+      "url": "https://docs.python.org/3.12/library/random.html#notes-on-reproducibility",
+      "excerpt_sha256": "45c94ee94c93e7363922dbb24a730b5bb0c5923c4060ab20b74bc86c477adb5d",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-hallu",
+      "url": "https://developers.google.com/machine-learning/glossary",
+      "excerpt_sha256": "bcce1fad84395b09551ce88d47a5350c353b4d23a510cf5c9cbc182155e41956",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-hosszu",
+      "url": "https://developers.google.com/machine-learning/crash-course/llm",
+      "excerpt_sha256": "a2811176d1855313a27a2d2d4f3249195c5ffd1b36675ae36701ae55bf64525b",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-overfit",
+      "url": "https://developers.google.com/machine-learning/crash-course/overfitting/overfitting",
+      "excerpt_sha256": "7102e9a3725e324e516d1007e1ab70d3450024aaa79f60937da85a227cbb9a4e",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-llm",
+      "url": "https://developers.google.com/machine-learning/crash-course/llm/transformers",
+      "excerpt_sha256": "a0a4d08ce8e4644b469821b70287592bfb53b042436eff2709886c9543132318",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-llm",
+      "url": "https://developers.google.com/machine-learning/crash-course/llm/transformers",
+      "excerpt_sha256": "06c31f4a63d801a18f30d5d49a85be538cd652a82b64ccaab134b960a8f539f3",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-llm",
+      "url": "https://developers.google.com/machine-learning/crash-course/llm/transformers",
+      "excerpt_sha256": "c40936d7bd7019843a916ee5a4ed586a1201a31dca28f3455c772da1f4dea20f",
+      "outcome": "in-section"
+    }
+  ]
+}

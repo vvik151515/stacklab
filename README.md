@@ -127,7 +127,8 @@ működik.
 
 Egy-egy szakaszt önálló program zár, amelyhez nincs kiinduló kód:
 létszámfigyelő a 4., eszköznyilvántartó a 7., két forrásból összemásolt
-névsor tisztítása a 10. fejezet végén
+névsor tisztítása a 10., rejtjeles képeslapok megfejtése a 11. fejezet
+végén
 ([ADR 0018](docs/adr/0018-the-learner-designs-the-program.md)).
 
 ![Egy önálló program terve, mielőtt a szerkesztő megnyílik](docs/img/terv.png)
@@ -195,7 +196,7 @@ eszközt választ, és csak ezután nyílik meg a szerkesztő.
 
 Aki elakad, három fokozatban kérhet segítséget: egy kérdést, a részekre
 bontást, végül az eszközöket. Az eredmény külön mutatja, mi sikerült
-önállóan és mi segítséggel. Jelenleg hat ilyen feladat van, az első az 1–3.
+önállóan és mi segítséggel. Jelenleg hét ilyen feladat van, az első az 1–3.
 fejezet gyakorlása után nyílik meg
 ([ADR 0025](docs/adr/0025-problems-that-do-not-name-their-method.md)).
 
@@ -254,9 +255,9 @@ A profilok elkülönítik a tanulókat, de jelszó nem védi őket
 
 ### Tananyag
 
-A tanulási út első tíz fejezete elkészült, és gépileg ellenőrzött: a
-Python alapjai, az adatszerkezetek, és az, hogyan tárol a gép számot és
-szöveget.
+A tanulási út első tizenegy fejezete elkészült, és gépileg ellenőrzött: a
+Python alapjai, az adatszerkezetek, az, hogyan tárol a gép számot és
+szöveget, és egy megszámolt szópárokból álló, saját nyelvi modell.
 
 | # | Fejezet | Példák (lefuttatva) | Ellenőrzött feladatok |
 | --- | --- | --- | --- |
@@ -270,6 +271,7 @@ szöveget.
 | 8 | Hogyan működik a számítógép | 15 | 5 |
 | 9 | Számrendszerek és adatábrázolás | 16 | 5 |
 | 10 | Szövegkódolás: ASCII, Unicode, UTF-8 | 15 | 6 |
+| 11 | Az első nyelvi modell: a következő szó megszámolva | 14 | 10 |
 
 A feladatok száma a rövid próbákat, a vizsgafeladatot és a fejezetzáró
 programokat is tartalmazza.
@@ -296,9 +298,8 @@ A fejezetenkénti készültséget a generált
 
 ## Fejlesztés alatt (v0.4)
 
-- **A tanulási út folytatása:** az első, megszámolt szópárokból álló nyelvi
-  modell (11. fejezet), majd a fejlesztői munkahely: terminál, dokumentáció,
-  Git, saját tesztek, hibakeresés (12–19.).
+- **A tanulási út folytatása:** a fejlesztői munkahely: terminál,
+  dokumentáció, Git, saját tesztek, hibakeresés (12–19. fejezet).
 - **Offline forráspolc:** a Python-dokumentáció után a többi szabad licencű
   forrás, elsőként az RFC-k helyi példánya.
 - **Olvasó:** diák, tartalomtérkép, akadálymentesség.

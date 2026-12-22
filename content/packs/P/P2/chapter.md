@@ -194,7 +194,7 @@ print(sor[20:25])
 print(sor[-9:])
 ```
 
-:::prediction id=pred-szelet for=ex5 lines=2
+:::prediction id=pred-szelet objective=o3 for=ex5 lines=2
 Mielőtt futtatod: mit ír ki az első két sor? Számold meg a karaktereket a szóközökkel együtt, és ne felejtsd, hogy az index 0-tól indul.
 :::
 
@@ -576,7 +576,7 @@ print(repr(szint), len(szint))
 - L8: Az ellenőrzés: a szint pontosan négy karakter, szóköz nélkül.
 :::
 
-:::exercise id=gy-gepnev kind=program ladder=guided check=gy_gepnev
+:::exercise id=gy-gepnev objective="o3 o4" kind=program ladder=guided check=gy_gepnev
 **Gépnév szétbontása.** A program kérjen be egy teljes gépnevet (FQDN), például `  Web01.Example.COM `, és írja ki külön a rövid nevet és a tartományt, kisbetűvel: `Rövid név: web01` és `Tartomány: example.com`. A lépések:
 
 1. olvasd be a nevet az `input` függvénnyel (a kiinduló kódban kész);
@@ -629,7 +629,7 @@ A `"  Web01.Example.COM "` bemenetből a `strip()` a `"Web01.Example.COM"`, a `l
 Tipikus hibák: (1) a `strip()` eredményét nem tárolni el, ekkor a szóközök a rövid név elejére kerülnek; (2) a tartomány szeletét `pont`-tól indítani, ekkor a pont is benne marad (`".example.com"`); (3) `rfind`-ot használni, ekkor az utolsó pontnál vág, és a rövid név `"web01.example"` lesz. A program egy korlátja: ha a névben nincs pont, a `find` −1-et ad, és a rövid név az utolsó karakter nélküli szöveg lesz. Ezt a 3. fejezetben egy döntéssel javítod.
 :::
 
-:::exercise id=gy-szazalek kind=debug ladder=independent check=gy_szazalek
+:::exercise id=gy-szazalek objective="o1 o2" kind=debug ladder=independent check=gy_szazalek
 **Hibás interaktív jelentés.** Az alábbi program bekéri a lemez méretét és a foglalt helyet GB-ban, és kiírja a foglaltságot egy tizedesre. 500 és 365 bemenettel ezt kellene kiírnia: `Foglaltság: 73.0%`. A program nem működik: először hibaüzenettel leáll, és ha azt kijavítod, akkor is rossz alakú számot ír ki. Keresd meg és javítsd mindkét hibát. A változónevek maradjanak, és a százalék a `szazalek` változóba kerüljön.
 :::
 
@@ -659,7 +659,7 @@ Futtasd le, és olvasd el a hibaüzenet utolsó sorát: milyen típusú értéke
 A tanulság: az első hibát a Python jelezte, a másodikat nem; azt csak az eredmény ellenőrzése fogja meg.
 :::
 
-:::exercise id=gy-ido kind=program ladder=transfer check=gy_ido
+:::exercise id=gy-ido objective="o2 o3" kind=program ladder=transfer check=gy_ido
 **Mennyi van még éjfélig?** Egy napi karbantartási feladat éjfélkor indul. A program kérjen be egy időpontot `ÓÓ:PP:MM` alakban (például `03:14:07`), és számolja ki, hány másodperc telt el éjfél óta (`eltelt`), és hány másodperc van hátra a következő éjfélig (`hatra`). A kiírás: `11647 másodperc telt el éjfél óta, 74753 van hátra.` A fejezet ezt a feladatot nem mutatta meg; az 1. fejezet számolását kell összekötnöd ennek a fejezetnek a szövegfeldolgozásával. Az ellenőrzés más időpontokkal is lefuttatja a programot.
 :::
 
@@ -693,7 +693,7 @@ Tipikus hibák: (1) a szeleteket nem alakítani számmá: ekkor a `"03" * 3600` 
 
 ## Ellenőrző kérdések
 
-:::check id=k-input
+:::check id=k-input objective="o1 o2"
 A felhasználó a `42` számot gépeli be erre: `x = input("Szám: ")`. Mi lesz a `type(x)`?
 
 - [ ] `<class 'int'>`
@@ -710,7 +710,7 @@ A felhasználó a `42` számot gépeli be erre: `x = input("Szám: ")`. Mi lesz 
 Az `input` a begépelt sort mindig szövegként adja vissza. Ha számra van szükség, át kell alakítani: `int(input("Szám: "))`.
 :::
 
-:::check id=k-index
+:::check id=k-index objective=o3
 Mi a `"web01"[1]` értéke?
 
 - [ ] `"w"`
@@ -727,7 +727,7 @@ Mi a `"web01"[1]` értéke?
 Az index 0-tól indul: a `w` a 0., az `e` az 1. indexen áll. Egy index egy karaktert ad; több karakterhez szelet kell (`"web01"[0:2]` a `"we"`).
 :::
 
-:::check id=k-szelet
+:::check id=k-szelet objective=o3
 Mi a `"2026-12-22"[5:7]` értéke?
 
 - [x] `"12"`
@@ -744,7 +744,7 @@ Mi a `"2026-12-22"[5:7]` értéke?
 A szelet az 5. indextől a 7. előttiig tart, vagyis az 5. és a 6. karaktert adja. A dátumban a 4. és a 7. index a két kötőjel, ezért a szelet pontosan a hónapot vágja ki.
 :::
 
-:::check id=k-negativ
+:::check id=k-negativ objective=o3
 Mit ad a `"access.log"[-3:]`?
 
 - [ ] `"acc"`
@@ -761,7 +761,7 @@ Mit ad a `"access.log"[-3:]`?
 A `-3` a hátulról számított harmadik karakter, az `l`; a záró index elhagyása a szöveg végét jelenti. Ez fix hosszú kiterjesztésre jó. Változó hosszúhoz az `rfind(".")` való, ahogy a fejezet példája mutatta.
 :::
 
-:::check id=k-valtozatlan
+:::check id=k-valtozatlan objective=o4
 Mit ír ki ez a program?
 
 ```python runnable=false
@@ -784,7 +784,7 @@ print(s)
 A szöveg megváltoztathatatlan, a metódusok új szöveget adnak vissza. A második sor kiszámolja a `"WEB01"`-et, de nem tárolja el, így elveszik. Az `s` továbbra is a `"web01"`-re mutat.
 :::
 
-:::check id=k-find
+:::check id=k-find objective=o4
 Mit ad a `"web01".find("x")`?
 
 - [ ] `0`
@@ -801,7 +801,7 @@ Mit ad a `"web01".find("x")`?
 A `find` sikertelen keresésnél −1-et ad vissza. Erre figyelni kell, mert a −1 szeletben használva érvényes indexnek számít (az utolsó karakter), és csendben rossz eredményt ad.
 :::
 
-:::check id=k-formatum
+:::check id=k-formatum objective=o5
 Mit ír ki a `print(f"{2 / 3:.2f}")`?
 
 - [ ] `0.66`
@@ -818,7 +818,7 @@ Mit ír ki a `print(f"{2 / 3:.2f}")`?
 A `.2f` formátumleíró a számot két tizedesjegyre kerekítve írja ki. A 2/3 = 0,666… két tizedesre kerekítve 0,67.
 :::
 
-:::check id=k-int
+:::check id=k-int objective=o1
 Mi történik az `int("3.5")` hívásnál?
 
 - [ ] `3`-at ad.
@@ -837,7 +837,7 @@ Szövegből az `int` csak egész szám leírását fogadja el. A `"3.5"`-öt a `
 
 ## Vizsgafeladat
 
-:::exam id=v-jelentes
+:::exam id=v-jelentes objective="o2 o5"
 **Interaktív lemezjelentés.** Írj programot, amely bekéri:
 
 1. a szerver nevét (bármilyen kis- és nagybetűvel, szóközökkel a szélein);

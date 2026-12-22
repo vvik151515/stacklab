@@ -154,7 +154,7 @@ print(2 + 3 * 4, (2 + 3) * 4)
 print(-2 ** 2, (-2) ** 2)
 ```
 
-:::prediction id=pred-oszt for=ex3 lines=2
+:::prediction id=pred-oszt objective=o2 for=ex3 lines=2
 Mielőtt lefuttatod: mit ír ki az első két sor? Figyelj a `8 / 2` eredményére is: egész szám lesz vagy tört?
 :::
 
@@ -553,7 +553,7 @@ Ez még kb. 10.0 órára elég.
 - L8: A töredék nap órában, kiíráskor egy tizedesre kerekítve.
 :::
 
-:::exercise id=gy-uptime kind=program ladder=guided check=gy_uptime
+:::exercise id=gy-uptime objective="o2 o4" kind=program ladder=guided check=gy_uptime
 **Üzemidő napokban.** A szerver üzemideje 200 000 másodperc. Bontsd fel napokra, órákra, percekre és másodpercekre, ahogy a fejezetben a 7384 másodpercet órákra, percekre és másodpercekre bontottuk. A kiinduló kódban az első két lépés kész, a többit neked kell megírnod:
 
 1. a teljes napok: egy nap 86 400 másodperc, ezért `nap = masodperc // 86400` (kész);
@@ -611,7 +611,7 @@ A teljes program a mintamegoldásban van.
 Tipikus hibák: (1) `/`-rel osztani `//` helyett, ekkor az `ora` értéke `7.555…` lesz; (2) az órákat az eredeti `masodperc`-ből számolni (`masodperc // 3600`), ekkor az `ora` 55 lesz, mert a napokat is tartalmazza; (3) a `maradek` frissítését kihagyni, ekkor a perc a napok utáni maradékból jön, és 453 lesz.
 :::
 
-:::exercise id=gy-terheles kind=debug ladder=independent check=gy_terheles
+:::exercise id=gy-terheles objective="o2 o4" kind=debug ladder=independent check=gy_terheles
 **Hibás jelentés.** Az alábbi program egy szerver napi jelentését számolja: a három mért CPU-terhelés átlagát és a lemez foglaltságát a nap végén, miután a mentés még 25 GB-ot írt. Lefut, hibaüzenet nélkül, de két szám rossz: az átlag `118.33333333333333` lesz, holott a három érték mindegyike 100 alatt van, és a foglaltság `73.0`, pedig a mentés után több hely foglalt. Keresd meg és javítsd a két hibát úgy, hogy a változónevek maradjanak. A helyes eredmény: az átlag `55.0`, a foglaltság `78.0`.
 :::
 
@@ -659,7 +659,7 @@ A javított program a mintamegoldásban van.
 A tanulság: a hibaüzenet nélküli hibát az eredmény józan ellenőrzése fogja meg („az átlag nem lehet nagyobb a legnagyobb mérésnél”).
 :::
 
-:::exercise id=gy-mentes kind=program ladder=transfer check=gy_mentes
+:::exercise id=gy-mentes objective=o4 kind=program ladder=transfer check=gy_mentes
 **Mennyi ideig tart a mentés?** Egy 250 GB-os mentést kell átvinni a hálózaton egy másik telephelyre, 100 Mbit/s sebességű kapcsolaton. Számold ki, hány másodpercig tart az átvitel (`masodperc`), és ez hány teljes óra (`ora`) és utána hány teljes perc (`perc`). Írd ki az eredményt egy sorban, például `5 óra 33 perc`. A fejezet ezt a helyzetet nem mutatta meg: a mértékegységeken múlik. A hálózati sebességet **bitben** adják meg, a fájlméretet **bájtban**, és 1 bájt 8 bit. Mindkét előtag tízes alapú: 1 GB = 1000³ bájt, 1 Mbit = 1000² bit. A változók neve legyen `mentes_gb`, `savszel_mbit`, `masodperc`, `ora` és `perc`; az ellenőrzés más méretekkel is lefuttatja a programot.
 :::
 
@@ -695,7 +695,7 @@ Tipikus hibák: a 8-as szorzó kihagyása (ekkor 2500 s, vagyis 41 perc jön ki,
 
 ## Ellenőrző kérdések
 
-:::check id=k-osztas
+:::check id=k-osztas objective=o2
 Mit ír ki a `print(8 / 2)`?
 
 - [ ] `4`
@@ -712,7 +712,7 @@ Mit ír ki a `print(8 / 2)`?
 A Python 3-ban az osztás (`/`) eredménye mindig tört szám, ezért a `8 / 2` is `4.0`, nem `4`. Egész hányadost az egészosztás (`//`) ad: `8 // 2` az `4`.
 :::
 
-:::check id=k-maradek
+:::check id=k-maradek objective="o2 o4"
 Egy naplófájl 1000 sorát 300 soros darabokra bontod. Melyik kifejezés adja meg, hány sor kerül az utolsó, nem teljes darabba?
 
 - [ ] `1000 // 300`
@@ -729,7 +729,7 @@ Egy naplófájl 1000 sorát 300 soros darabokra bontod. Melyik kifejezés adja m
 Az egészosztás (`1000 // 300` = 3) a teljes darabok száma, a maradék (`%`) az, ami az utolsó darabba kerül. A kettő együtt kiadja az eredetit: 3 · 300 + 100 = 1000.
 :::
 
-:::check id=k-hatvany
+:::check id=k-hatvany objective=o2
 Mennyi a `-3 ** 2` értéke?
 
 - [ ] `9`
@@ -746,7 +746,7 @@ Mennyi a `-3 ** 2` értéke?
 A hatványozás erősebben köt, mint az előtte álló előjel, ezért a Python előbb a `3 ** 2`-t számolja ki (9), és utána veszi az ellentettjét. Ha a −3 négyzetére van szükség, zárójelezd: `(-3) ** 2` az `9`.
 :::
 
-:::check id=k-valtozo
+:::check id=k-valtozo objective="o1 o3"
 Mit ír ki ez a program?
 
 ```python runnable=false
@@ -770,7 +770,7 @@ print(a, b)
 A `b = a` sor a `b` nevet ahhoz az értékhez köti, amelyre az `a` éppen mutat: az 5-höz. Az `a = a + 1` kiszámolja az 5 + 1-et, és az `a`-t a 6-hoz köti. A `b`-hez nem nyúlt semmi, az továbbra is az 5.
 :::
 
-:::check id=k-kerekit
+:::check id=k-kerekit objective="o2 o4"
 Mit ír ki a `print(round(2.5), round(3.5))`?
 
 - [ ] `3 4`
@@ -787,7 +787,7 @@ Mit ír ki a `print(round(2.5), round(3.5))`?
 A `round` a pontosan félúton lévő értéket a páros szomszéd felé kerekíti: a 2,5 a 2 és a 3 között van, ebből a páros a 2; a 3,5 a 3 és a 4 között, ebből a páros a 4. A második érték elhagyása miatt az eredmény `int`.
 :::
 
-:::check id=k-szoveg
+:::check id=k-szoveg objective=o1
 Mit ír ki a `print("5" * 3)`?
 
 - [ ] `15`
@@ -804,7 +804,7 @@ Mit ír ki a `print("5" * 3)`?
 Az idézőjel miatt a `"5"` szöveg, nem szám. A szöveg és egy egész szám szorzata a szöveg ismétlése: háromszor egymás után. Ugyanígy a `"-" * 20` húsz kötőjelet ad, ami jól jön egy jelentés elválasztó vonalához.
 :::
 
-:::check id=k-nev
+:::check id=k-nev objective=o3
 Melyik szabályos változónév a Pythonban?
 
 - [x] `szabad_gb`
@@ -821,9 +821,34 @@ A `szabad_gb`.
 A név betűkből, számjegyekből és aláhúzásból állhat, de nem kezdődhet számjeggyel. A kötőjel operátor (kivonás), ezért a `szabad-gb` két név különbsége volna, és ha egyik sincs, `NameError` lesz belőle.
 :::
 
+:::check id=k-hiba objective=o5
+A `python jelentes.py` parancs ezt írja ki. Melyik sorban és mi a baj?
+
+```text
+Traceback (most recent call last):
+  File "jelentes.py", line 3, in <module>
+    print(foglalt / meret)
+          ~~~~~~~~^~~~~~~
+ZeroDivisionError: division by zero
+```
+
+- [ ] Az 1. sorban: a `Traceback` szó hibás.
+  Az első sor csak bevezeti a hibaüzenetet; a hiba helyét a `line` utáni szám adja.
+- [x] A 3. sorban: a `meret` értéke 0, és nullával osztunk.
+  Az utolsó sor mondja meg, mi a baj, a `line 3` azt, hol; a `^` jel az osztásra mutat.
+- [ ] Az 5. sorban: a `ZeroDivisionError` sorát kell kijavítani.
+  Ez nem programsor, hanem a hiba fajtája. A program sora a `line 3`.
+:::
+
+:::solution for=k-hiba
+A 3. sorban: a `meret` értéke 0, és a program nullával osztana.
+
+A hibaüzenetet alulról olvassuk: az utolsó sor a hiba fajtája (`ZeroDivisionError: division by zero`, nullával osztás), fölötte a fájl és a sor száma (`line 3`), alatta a hibás sor, a `~` és `^` jelekkel aláhúzva. A javításhoz azt kell megnézni, miért lett a `meret` nulla.
+:::
+
 ## Vizsgafeladat
 
-:::exam id=v-jelentes
+:::exam id=v-jelentes objective="o3 o4"
 **Fájlszerver napi jelentése.** A fájlszerver adatai: a lemez mérete 2 000 000 000 000 bájt, ebből 1 530 000 000 000 bájt foglalt, és a foglalt hely naponta 9 000 000 000 bájttal nő. Írj programot, amely kiírja:
 
 1. a foglaltságot százalékban, egy tizedesre kerekítve;

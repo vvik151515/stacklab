@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 3. Döntések: feltételek és logikai kifejezések (P3)
 
-A fejezet jelenlegi tartalom-hash-e: `b2d4ed20f592`.
+A fejezet jelenlegi tartalom-hash-e: `964e5d41be1b`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-22T01:56:10Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-22T03:02:01Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 15/15 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

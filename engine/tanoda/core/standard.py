@@ -101,6 +101,8 @@ def check(
     examples = _examples(rep, nodes)
     _explanations(rep, nodes, examples)
     _exercises_and_solutions(rep, nodes)
+    if level >= 2:
+        _objective_links(rep, nodes, meta)
     if len(_directives(nodes, "practice")) < 1:
         rep.need("practice_examples", "no :::practice (sysadmin or enterprise example)")
     for p in _directives(nodes, "practice"):
@@ -397,6 +399,25 @@ def _exercises_and_solutions(rep: StandardReport, nodes: list[Node]) -> None:
             rep.need("solutions", f"{item.attrs['name']} {iid}: no :::solution")
         elif _blocks(sol) < 2:
             rep.need("solutions", f"{item.attrs['name']} {iid}: the solution needs an explanation, not just an answer")
+
+
+def _objective_links(rep: StandardReport, nodes: list[Node], meta: dict[str, Any]) -> None:
+    """Every check, exercise and exam names the objectives it measures, and every objective is measured (ADR 0011)."""
+    known = [str(o.get("id")) for o in (meta.get("objectives") or []) if isinstance(o, dict)]
+    measured: set[str] = set()
+    for name, dim in (("check", "quiz_exam"), ("exam", "quiz_exam"), ("exercise", "exercises"), ("prediction", None)):
+        for item in _directives(nodes, name):
+            iid = item.attrs["params"].get("id")
+            ids = item.attrs["params"].get("objective", "").split()
+            if not ids and dim:
+                rep.need(dim, f"{name} {iid}: objective= is required (the objective ids it measures)")
+            for oid in ids:
+                if oid not in known:
+                    rep.need(dim or "quiz_exam", f"{name} {iid}: unknown objective {oid!r}")
+            measured.update(ids)
+    for oid in known:
+        if oid not in measured:
+            rep.need("quiz_exam", f"objective {oid} is not measured by any check, exercise, exam or prediction")
 
 
 def _cases(rep: StandardReport, nodes: list[Node], chapter: registry.Chapter) -> None:

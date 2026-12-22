@@ -124,7 +124,7 @@ Egy naplófájl bájtméretét egész számként tároljuk; terabájtos fájlná
 **Ellenőrzés** 365 / 500 = 0,73, tehát 73,0 a várt érték.
 :::
 
-:::exercise id=gy1 kind=program ladder=guided
+:::exercise id=gy1 objective=o2 kind=program ladder=guided
 Írj programot, amely kiírja a `2 ** 64` értékét.
 
 1. Írd le a hatványt.
@@ -141,7 +141,7 @@ A megoldás egyetlen sor: `print(2 ** 64)`.
 Az eredmény 18446744073709551616, pontosan, kerekítés nélkül.
 :::
 
-:::exercise id=gy2 kind=debug ladder=independent
+:::exercise id=gy2 objective=o1 kind=debug ladder=independent
 A `print(Type(5))` hibát ad. Javítsd.
 :::
 
@@ -155,7 +155,7 @@ A hibaüzenet `NameError: name 'Type' is not defined`.
 A Python megkülönbözteti a kis- és nagybetűt; a helyes név `type`.
 :::
 
-:::exercise id=gy3 kind=program ladder=transfer
+:::exercise id=gy3 objective=o1 kind=program ladder=transfer
 Egy 2 TB-os lemez 1,5 TB-ja foglalt. Írd ki a szabad helyet gigabájtban.
 :::
 
@@ -171,8 +171,13 @@ A szabad hely 0,5 TB, ami 500 GB.
 
 ## Ellenőrző kérdések
 
-:::check id=k1
+:::check id=k1 objective=o1
 Mit ír ki a `print(type(5))`?
+
+- [x] `<class 'int'>`
+  Az 5 egész szám.
+- [ ] `<class 'str'>`
+  Nincs idézőjel, ez nem szöveg.
 :::
 
 :::solution for=k1
@@ -181,7 +186,7 @@ Mit ír ki a `print(type(5))`?
 Az 5 egész szám, ezért a típusa `int`.
 :::
 
-:::check id=k2
+:::check id=k2 objective=o2
 Túlcsordulhat-e egy `int`?
 :::
 
@@ -191,7 +196,7 @@ Nem.
 A memória az egyetlen korlát.
 :::
 
-:::check id=k3
+:::check id=k3 objective=o1
 Mi a különbség a név és az érték között?
 :::
 
@@ -201,7 +206,7 @@ A név hivatkozás.
 Az érték maga az adat.
 :::
 
-:::check id=k4
+:::check id=k4 objective=o1
 Mit ír ki az ex3 példa?
 :::
 
@@ -211,7 +216,7 @@ Mit ír ki az ex3 példa?
 A `b` a régi értékre mutat.
 :::
 
-:::check id=k5
+:::check id=k5 objective=o1
 Melyik típus kerekít: `int` vagy `float`?
 :::
 
@@ -223,7 +228,7 @@ Lebegőpontos ábrázolást használ.
 
 ## Vizsgafeladat
 
-:::exam id=v1
+:::exam id=v1 objective=o1
 Írj programot, amely két változót cserél meg.
 :::
 

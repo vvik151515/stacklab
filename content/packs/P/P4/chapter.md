@@ -201,7 +201,7 @@ for i in range(len("web01")):
 print()
 ```
 
-:::prediction id=pred-range for=ex4 lines=3
+:::prediction id=pred-range objective=o4 for=ex4 lines=3
 Mielőtt futtatod: mit ír ki az első három sor? Figyelj arra, hogy a `range(3)` honnan indul, és benne van-e a 3.
 :::
 
@@ -531,7 +531,7 @@ Az első hiba ideje: 03:14:07
 - L17: az első hiba ideje.
 :::
 
-:::exercise id=gy-osszeg kind=program ladder=guided check=gy_osszeg
+:::exercise id=gy-osszeg objective="o2 o3" kind=program ladder=guided check=gy_osszeg
 **Lemezek összesítése.** A program kérje be soronként a lemezek foglalt helyét GB-ban, üres sorig. A nem egész számot (például `1TB`) hagyja ki egy üzenettel. A végén írja ki, hány lemezt kapott, mennyi az összes foglalt hely, és mekkora a legnagyobb: `3 lemez, összesen 1350 GB, a legnagyobb 600 GB`. Ha egyetlen érvényes szám sem jött, ezt írja ki: `Nem adtál meg lemezt.` A lépések:
 
 1. a három gyűjtőváltozó (`darab`, `osszeg`, `legnagyobb`) kezdőértéke a ciklus előtt: mindhárom 0;
@@ -592,7 +592,7 @@ Az `500`, `600`, `abc`, `250` és üres sor bemenetre: az első körben `darab` 
 Tipikus hibák: (1) a gyűjtőváltozók nullázása a ciklusban, ekkor minden körben újraindulnak, és csak az utolsó szám marad; (2) a `continue` helyett nincs semmi, ekkor az `int("abc")` `ValueError` hibát ad; (3) a `legnagyobb = szam` feltétel nélkül, ekkor az utolsó szám lesz a „legnagyobb”; (4) a kiírás behúzva a ciklusba, ekkor minden sor után megjelenik egy részösszesítés. Egy korlát: ha negatív számok is előfordulhatnának, a 0 nem jó kezdőérték a legnagyobbhoz; ilyenkor az első érvényes szám legyen az.
 :::
 
-:::exercise id=gy-probalkozas kind=debug ladder=independent check=gy_probalkozas
+:::exercise id=gy-probalkozas objective="o3 o5" kind=debug ladder=independent check=gy_probalkozas
 **Hibás újrapróbálás.** Az alábbi program legfeljebb háromszor kér egy portszámot (1 és 65535 között). Ha érvényes számot kap, elfogadja és kilép; ha háromszor sem kap érvényeset, a `port` 0 lesz, és egyszer kiírja: `Túl sok hibás próbálkozás, kilépés.` A program hibás: csak két próbát enged, és a hibaüzenet minden rossz próba után megjelenik, nem csak a végén. Keresd meg és javítsd mindkét hibát. A változónevek és a kiírt szövegek maradjanak. Próbáld ki ezekkel: `abc`, `70000`, `443` (a harmadik próbára elfogadja); és három rossz válasszal.
 :::
 
@@ -632,7 +632,7 @@ Hány számot ad a `range(1, 3)`? A második hibához: melyik utasításhoz tart
 A tanulság: a két hibás változat egyaránt helyesen fogadja el az első próbára adott érvényes portot; a hibák csak a rossz próbákkal és a „pont az utolsó próba jó” esettel jönnek elő.
 :::
 
-:::exercise id=gy-hostnev kind=program ladder=transfer check=gy_hostnev
+:::exercise id=gy-hostnev objective=o4 kind=program ladder=transfer check=gy_hostnev
 **Gépnév-címke ellenőrzése.** Egy gépnév pontokkal elválasztott részekből, címkékből áll (`web01.example.com`: `web01`, `example`, `com`). Egy címke a szabványok szerint (RFC 1123 és RFC 1035) legfeljebb 63 karakter, csak betűt, számjegyet és kötőjelet tartalmazhat, betűvel vagy számjeggyel kezdődik, és nem végződhet kötőjellel. A program kérjen be **egy** címkét, alakítsa kisbetűssé, és döntse el, érvényes-e. Az eredmény a `ervenyes` logikai változóba kerüljön, és a program írja ki: `Érvényes címke.` vagy `Érvénytelen címke: <ok>`. Az ok lehet `üres`, `túl hosszú`, `tiltott karakter: '_'` vagy `kötőjellel kezdődik vagy végződik`. A fejezet ezt a feladatot így nem mutatta meg; a karakterenkénti vizsgálatot (a ciklus `else` ágával) kell összekötnöd a 3. fejezet döntéseivel. Az ellenőrzés sok névvel, a határesetekkel együtt lefuttatja a programot.
 :::
 
@@ -680,7 +680,7 @@ Az RFC 1035 szerint a címkék betűvel kezdődnek, betűre vagy számjegyre vé
 
 ## Ellenőrző kérdések
 
-:::check id=k-range
+:::check id=k-range objective=o4
 Milyen számokat ad a `range(2, 6)`?
 
 - [ ] 2, 3, 4, 5, 6
@@ -697,7 +697,7 @@ Milyen számokat ad a `range(2, 6)`?
 A `range(start, stop)` a `start`-tól a `stop` előttiig ad számokat, ugyanúgy, mint a szelet a `[i:j]` indexeknél.
 :::
 
-:::check id=k-while-db
+:::check id=k-while-db objective=o1
 Hányszor fut le a ciklusmag?
 
 ```python runnable=false
@@ -720,7 +720,7 @@ while n > 0:
 A nyomkövetés: a feltétel 10 > 0, 7 > 0, 4 > 0 és 1 > 0 esetén igaz, négy kör; a −2 > 0 hamis.
 :::
 
-:::check id=k-vegtelen
+:::check id=k-vegtelen objective=o1
 Mi a hiba ebben a programban?
 
 ```python runnable=false
@@ -744,7 +744,7 @@ Végtelen ciklus.
 Az `i += 1` nincs behúzva, ezért csak a ciklus után futna le, de a ciklus soha nem ér véget: a `print(i)` mindig 0-t ír ki. A javítás: az `i += 1` behúzása a ciklusmagba. Erre a feladatra a `for i in range(5):` a jobb eszköz.
 :::
 
-:::check id=k-break-continue
+:::check id=k-break-continue objective=o3
 Mit ír ki ez a program?
 
 ```python runnable=false
@@ -768,7 +768,7 @@ for k in "ab-cd":
 A `continue` a kötőjelnél a kör hátralévő részét (a `print`-et) kihagyja, és a következő karakterrel folytatja. A `break` itt kilépne, és csak az `ab` jelenne meg.
 :::
 
-:::check id=k-loop-else
+:::check id=k-loop-else objective=o5
 Mikor fut le egy `for` ciklus `else` ága?
 
 - [ ] Ha a ciklusmag egyszer sem futott le.
@@ -785,7 +785,7 @@ Ha a ciklus nem `break`-kel ért véget.
 Ezért keresésre jó: a `break` a találatot jelzi, az `else` a „végigértünk, nincs találat” esetet.
 :::
 
-:::check id=k-gyujto
+:::check id=k-gyujto objective=o2
 Mit ír ki ez a program?
 
 ```python runnable=false
@@ -809,7 +809,7 @@ print(osszeg)
 A gyűjtőváltozó kezdőértéke a ciklusmagban áll, ezért minden kör újraindítja. Az utolsó körben 0 + 3 = 3. Helyesen az `osszeg = 0` a ciklus előtt áll, és akkor az eredmény 1 + 2 + 3 = 6.
 :::
 
-:::check id=k-for-szoveg
+:::check id=k-for-szoveg objective=o4
 Hányszor fut le a ciklusmag: `for k in "web01":`?
 
 - [ ] 4
@@ -826,7 +826,7 @@ Hányszor fut le a ciklusmag: `for k in "web01":`?
 A `for` egy szövegen karakterenként halad végig: `w`, `e`, `b`, `0`, `1`.
 :::
 
-:::check id=k-beagyazott
+:::check id=k-beagyazott objective="o4 o5"
 Hányszor fut le a `print` ebben a programban?
 
 ```python runnable=false
@@ -851,7 +851,7 @@ A belső ciklus a külső ciklus mindhárom körében négyszer fut le.
 
 ## Vizsgafeladat
 
-:::exam id=v-elorejelzes
+:::exam id=v-elorejelzes objective="o1 o2"
 **Lemezelőrejelzés.** Egy lemez foglaltsága naponta egy adott százalékkal nő (a növekedés halmozódik: a második napon a már megnőtt értékhez képest). Írj programot, amely bekéri a lemez méretét (GB, egész szám), a foglalt helyet (GB, egész szám) és a napi növekedést (egész százalék), és kiírja:
 
 1. hányadik napon éri el a foglaltság a 90%-ot;

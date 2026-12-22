@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-22
+
+The project becomes StackLab. Learners get their own profiles, new situations
+measure what they can do outside the chapters, and every quoted source has
+been compared with the live page. The chapters are still P1–P4; the feature
+level stays v0.3.
+
 ### Added
 - New situations (ADR 0017): practical tasks that appear in no chapter, with data drawn for each attempt; twelve for chapters 1–4. The program runs on inputs the task does not show, and a known mistake is named. The result is a third estimate per objective, next to theory and practice; only a situation never met before counts there. `stacklab situations check` verifies the tasks in the gate.
 - `stacklab sources check` compares every quoted excerpt with the live page and the section it cites, and records the result for the review sheet and the app.
@@ -14,6 +21,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - A visual identity for StackLab: a mark (an S of two stacked frames), new light and dark colours, Archivo for headings and the interface, and the learning path drawn as a stack on the overview, with the learner's current stage in amber ([design system](docs/design-system.md)).
 
 ### Changed
+- `StackLab.cmd` keeps the stable copy up to date: at start it installs a newer release if there is one, and goes back to the previous one if that fails. If the app is already running, it opens it in the browser.
 - The project is called StackLab (it was Tanoda until v0.3.0; ADR 0015). The Python package and the command are `stacklab`, the launchers are `StackLab.cmd` and `scripts/stacklab.ps1`, the environment variables start with `STACKLAB_` and the local repository identity is in `.stacklab/local/`. Existing learner data, backups, browser settings and an installed v0.3.0 stable copy keep working. Older entries below, older ADRs and the Git history keep the name they were written with.
 - The local gate runs its steps side by side and divides the test files into four groups. It runs the same checks as before and reports the total number of tests passed.
 - The privacy scan of the Git history reads all objects through one git process instead of two per object, so it finishes in under a second instead of minutes. It scans the same files and messages.

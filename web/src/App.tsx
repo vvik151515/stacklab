@@ -4,6 +4,7 @@ import { Dashboard } from "./components/Dashboard";
 import { Reader } from "./components/Reader";
 import { Workspace } from "./components/Workspace";
 import { NotesPage } from "./components/Notes";
+import { Mistakes } from "./components/Mistakes";
 import { Palette, type Command } from "./components/Palette";
 import { Player } from "./components/Player";
 import { ProfilePage } from "./components/ProfilePage";
@@ -69,6 +70,7 @@ function Shell({ profile, first, prefs }: { profile: ProfileInfo; first: string;
       go("p-bench", "Munkafelület", `/munkafelulet/${chapter}`),
       go("p-new", "Új helyzetek", "/helyzetek"),
       go("p-review", "Ismétlés", "/ismetles"),
+      go("p-mistakes", "Hibáim", "/hibaim"),
       go("p-notes", "Jegyzetek", "/jegyzetek"),
       go("p-profile", "Profil", "/profil"),
       { id: "theme", group: "Nézet", label: dark ? "Világos téma" : "Sötét téma", run: () => prefs.setTheme(dark ? "light" : "dark") },
@@ -81,6 +83,7 @@ function Shell({ profile, first, prefs }: { profile: ProfileInfo; first: string;
   else if (area === "lejatszo") view = <Player id={chapter} item={parts[2]} />;
   else if (area === "helyzetek") view = parts[1] && parts[2] ? <SituationPage key={path} sid={parts[1]} seed={parts[2]} /> : <Situations />;
   else if (area === "ismetles") view = <Review />;
+  else if (area === "hibaim") view = <Mistakes />;
   else if (area === "jegyzetek") view = <NotesPage />;
   else if (area === "profil") view = <ProfilePage />;
   else view = <Dashboard />;
@@ -106,7 +109,7 @@ function Shell({ profile, first, prefs }: { profile: ProfileInfo; first: string;
         {dest(`/olvaso/${chapter}`, "Olvasó", <IconBook />, area === "olvaso")}
         {dest(`/munkafelulet/${chapter}`, "Munka­felület", <IconBench />, area === "munkafelulet")}
         {dest("/helyzetek", "Új helyzetek", <IconPuzzle />, area === "helyzetek")}
-        {dest("/ismetles", "Ismétlés", <IconRepeat />, area === "ismetles")}
+        {dest("/ismetles", "Ismétlés", <IconRepeat />, area === "ismetles" || area === "hibaim")}
         {dest(`/lejatszo/${chapter}`, "Lejátszó", <IconPath />, area === "lejatszo")}
         {dest("/jegyzetek", "Jegyzetek", <IconNote />, area === "jegyzetek")}
         <span className="spacer" />

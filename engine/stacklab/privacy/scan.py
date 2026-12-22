@@ -53,6 +53,8 @@ ALLOWED_TOP_LEVEL = frozenset(
 )
 
 FORBIDDEN_SUFFIXES = (".sqlite", ".sqlite3", ".db", ".db-journal", ".pem", ".key", ".p12", ".pfx")
+# An archive hides what is in it from every other rule. A layout rule: it describes the current tree, not the history.
+ARCHIVE_SUFFIXES = (".zip", ".7z", ".rar", ".tar", ".tgz", ".gz")
 FORBIDDEN_NAMES = frozenset({"calls.jsonl", ".env", "config.local.toml", "id_rsa", "id_ed25519"})
 
 ALLOWED_EMAIL_PATTERNS = (
@@ -182,6 +184,9 @@ def scan_path_name(rel: str, check_layout: bool = True) -> Iterator[Finding]:
     name = p.name.lower()
     if name in FORBIDDEN_NAMES or name.endswith(FORBIDDEN_SUFFIXES):
         yield Finding(f"{rel} (file)", "forbidden-file", f"file type/name {p.name!r} must not be committed")
+
+    if check_layout and name.endswith(ARCHIVE_SUFFIXES):
+        yield Finding(f"{rel} (file)", "archive", f"{p.name!r} is an archive: its content cannot be checked")
 
 
 def scan_blob(rel: str, data: bytes, rules: Iterable[Rule], check_layout: bool = True) -> Iterator[Finding]:

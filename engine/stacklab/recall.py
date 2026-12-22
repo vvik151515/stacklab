@@ -14,7 +14,7 @@ The box gives the number of days until the next question.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
@@ -109,12 +109,16 @@ def due(all_cards: Iterable[Card], today: date) -> list[Card]:
 
 
 def questions(
-    waiting: Sequence[Card], items: dict[str, Sequence[Item]], last: dict[tuple[str, str], str]
+    waiting: Sequence[Card],
+    items: dict[str, Sequence[Item]],
+    last: dict[tuple[str, str], str],
+    missed: Collection[tuple[str, str]] = (),
 ) -> list[Question]:
     """One question for each due theory card; a question that covers two of them is asked once.
 
     ``last`` is when each question (chapter, id) was last answered. The one
-    not seen for the longest time is asked, so the questions rotate.
+    not seen for the longest time is asked, so the questions rotate. A question
+    whose last answer was wrong (``missed``) comes before the others.
     """
     out: list[Question] = []
     covered: set[str] = set()
@@ -122,7 +126,7 @@ def questions(
         if card.side != "theory" or card.full in covered:
             continue
         pool = [i for i in items[card.chapter] if i.kind == "check" and i.options and card.objective in i.objectives]
-        chosen = min(pool, key=lambda i: last.get((card.chapter, i.id), ""))
+        chosen = min(pool, key=lambda i: ((card.chapter, i.id) not in missed, last.get((card.chapter, i.id), "")))
         covered.update(f"{card.chapter}.{o}" for o in chosen.objectives)
         out.append(Question(card.chapter, chosen, card))
     return out

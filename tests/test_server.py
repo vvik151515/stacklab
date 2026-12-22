@@ -314,7 +314,8 @@ def test_situations_open_after_practice_and_end_with_the_solution(client: TestCl
 
     assert client.post("/api/check/P1/gy1", json={"code": "print(2**64)"}).json()["passed"]
     ready = client.get("/api/next").json()
-    assert ready["ready"] == ready["fresh"] == 3
+    count = len(list((tmp_path / "P" / "situations").glob("p1_*.py")))
+    assert ready["ready"] == ready["fresh"] == count
     drawn = client.post("/api/situations/draw").json()
     assert client.post("/api/situations/draw").json() == drawn  # the unfinished one comes back
     url = f"/api/situations/{drawn['situation']}/{drawn['seed']}"
@@ -327,9 +328,39 @@ def test_situations_open_after_practice_and_end_with_the_solution(client: TestCl
     solution = client.post(f"{url}/reveal").json()["solution"]["code"]
     assert client.post(f"{url}/check", json={"code": solution}).json()["passed"]
     after = client.get("/api/next").json()
-    assert after["fresh"] == 2 and after["attempts"][0]["outcome"] == "revealed"  # the first outcome stands
+    assert after["fresh"] == count - 1 and after["attempts"][0]["outcome"] == "revealed"  # the first outcome stands
     knowledge = client.get("/api/knowledge").json()["chapters"][0]
     assert knowledge["measured"] >= 1
+
+
+def test_a_reading_task_is_settled_by_the_first_answer(client: TestClient, tmp_path: Path) -> None:
+    (tmp_path / "P" / "situations").mkdir()
+    shutil.copy(REPO / "content" / "packs" / "P" / "situations" / "p1_mozijegy.py", tmp_path / "P" / "situations")
+    client.post("/api/check/P1/gy1", json={"code": "print(2**64)"})
+    drawn = client.post("/api/situations/draw").json()
+    url = f"/api/situations/{drawn['situation']}/{drawn['seed']}"
+    task = client.get(url).json()
+    assert task["kind"] == "read" and task["solution"] is None and task["example"] is None
+    assert not client.post(f"{url}/check", json={"code": "Jegyek: 0"}).json()["passed"]
+    after = client.get(url).json()
+    assert after["outcome"] == "revealed" and after["solution"]["output"].startswith("Jegyek:")
+    listed = client.get("/api/mistakes").json()["rows"]
+    assert [(m["kind"], m["label"], m["fixed"]) for m in listed] == [("situation", task["title"], None)]
+
+
+def test_the_learner_writes_down_what_a_mistake_taught(client: TestClient) -> None:
+    assert client.get("/api/mistakes").json() == {"rows": [], "open": 0}
+    lesson = {"chapter": "P1", "item": "gy1", "text": "A hatványozás jele két csillag."}
+    assert client.post("/api/mistakes/lesson", json=lesson).status_code == 404
+    client.post("/api/check/P1/gy1", json={"code": "print(2*64)"})
+    row = client.get("/api/mistakes").json()["rows"][0]
+    assert row["item"] == "gy1" and row["what"] and row["fixed"] is None
+    assert client.post("/api/mistakes/lesson", json=lesson).json() == {"status": "ok"}
+    client.post("/api/check/P1/gy1", json={"code": "print(2**64)"})
+    after = client.get("/api/mistakes").json()
+    assert after["open"] == 0 and after["rows"][0]["lesson"] == lesson["text"] and after["rows"][0]["fixed"]
+    # the reader does not take the note for an attempt
+    assert client.get("/api/chapters/P1").json()["progress"]["items"]["gy1"]["attempts"] == 2
 
 
 def test_a_situation_never_given_cannot_be_opened(client: TestClient, tmp_path: Path) -> None:

@@ -7,6 +7,7 @@ import { CodeLines } from "../highlight";
 import { Blocks } from "./Blocks";
 import { Level } from "./CodeCell";
 import { Editor } from "./Editor";
+import { LessonBox } from "./Mistakes";
 import { ErrorExplanation, RunOutput } from "./Output";
 import { ProjectPlan, ProjectReview, usePlan } from "./ProjectPlan";
 import { StdinBox, usesInput } from "./Stdin";
@@ -153,6 +154,9 @@ export function Exercise({ n }: { n: AstNode }) {
           {result && <CheckList r={result} />}
           {planItem && (result?.passed || progress?.solved) && <ProjectReview plan={plan} />}
         </div>
+      )}
+      {checkable && name !== "project" && p.ladder !== "try" && ((result?.passed && attempts > 1) || (revealed && attempts > 0 && !progress?.solved)) && (
+        <div className="hints"><LessonBox chapter={chapter.id} item={id} /></div>
       )}
       {(hints.length > 0 || solution) && (
         <div className="hints">

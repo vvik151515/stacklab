@@ -71,6 +71,12 @@ class ReviewIn(BaseModel):
     confidence: str | None = Field(default=None, max_length=10)
 
 
+class LessonIn(BaseModel):
+    chapter: str = Field(max_length=20)
+    item: str = Field(max_length=80)
+    text: str = Field(max_length=NOTE_MAX)
+
+
 class SaveCodeIn(BaseModel):
     chapter: str = Field(max_length=20)
     item: str = Field(max_length=80)
@@ -276,6 +282,17 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
             raise HTTPException(404, "ez a kérdés nem ismételhető")
         return result
 
+    @app.get("/api/mistakes")
+    def mistake_list(request: Request) -> dict[str, Any]:
+        """What went wrong so far, what became of it, and what the learner wrote about it (ADR 0024)."""
+        return Coach(library, me(request)).mistake_rows()
+
+    @app.post("/api/mistakes/lesson")
+    def mistake_lesson(request: Request, body: LessonIn) -> dict[str, str]:
+        if not Coach(library, me(request)).add_lesson(body.chapter, body.item, body.text):
+            raise HTTPException(404, "ehhez a feladathoz nincs feljegyzett hiba")
+        return {"status": "ok"}
+
     @app.post("/api/situations/draw")
     def situation_draw(request: Request, objective: str | None = None) -> dict[str, Any]:
         drawn = Coach(library, me(request)).draw(objective)
@@ -299,7 +316,14 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     def situation_check(request: Request, sid: str, seed: int, body: CodeIn) -> dict[str, Any]:
         coach, found = attempt(request, sid, seed)
         result = situations.check(coach.known[sid], seed, body.code)
-        me(request).add_event(found.chapter, situations.item_id(sid, seed), "check", {"passed": result["passed"]})
+        if result.get("almost"):
+            return result  # a reading task: the answer is right but for spaces or letter case, so it can be corrected
+        item = situations.item_id(sid, seed)
+        me(request).add_event(
+            found.chapter, item, "check", {"passed": result["passed"], "failed": [result["mistake"] or ""]}
+        )
+        if result.get("settled") and not result["passed"] and found.outcome == "open":
+            me(request).add_event(found.chapter, item, "reveal", {})
         return result
 
     @app.post("/api/situations/{sid}/{seed}/reveal")
@@ -376,7 +400,7 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         if source is None:
             raise HTTPException(404, f"no automatic check for {cid}/{exercise}")
         result = checks.run_checks(source, body.code, data=data_files(cid, body.data))
-        me(request).add_event(cid, exercise, "check", {"passed": result["passed"]})
+        me(request).add_event(cid, exercise, "check", {"passed": result["passed"], "failed": failed_checks(result)})
         return result
 
     @app.post("/api/viz/sampling")
@@ -593,6 +617,13 @@ def answer[T](action: Callable[[], T]) -> T:
         return action()
     except ProfileError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+
+def failed_checks(result: dict[str, Any]) -> list[str]:
+    """What the learner's list of mistakes says about a failed check: the titles, or the error that stopped it."""
+    if result.get("load_error"):
+        return [str(result["load_error"].get("type"))]
+    return [str(c.get("title", ""))[:200] for c in result["checks"] if not c["passed"]][:5]
 
 
 def notes_text(rows: list[dict[str, Any]]) -> str:

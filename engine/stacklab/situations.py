@@ -9,6 +9,10 @@ The learner's program is judged by what it prints. It runs on several inputs,
 of which the task shows only the first, and its output is compared with that
 of the reference solution. If it prints exactly what one of the known mistakes
 prints, the learner is told which mistake that is.
+
+In a reading task (``KIND = "read"``, ADR 0024) it is the other way round: the
+learner sees a program and writes down what it prints. Only the first answer
+counts, because the right one is shown right after it.
 """
 
 from __future__ import annotations
@@ -28,6 +32,7 @@ from stacklab import registry
 from stacklab.core import constructs, syllabus
 from stacklab.core.parse import parse_chapter
 from stacklab.lab import errors, sandbox
+from stacklab.recall import local_day
 
 HARNESS = (Path(__file__).parent / "lab" / "_situation.py").read_text(encoding="utf-8")
 FOLDER = "situations"
@@ -35,6 +40,7 @@ PREFIX = "helyzet"  # event items: helyzet:<situation>:<seed>
 MIN_CASES = 4
 MIN_MISTAKES = 2
 MAX_SEED = 10**6
+REPAIR_DAYS = 3  # wait after seeing the solution before a new variant can make up for a failure (ADR 0024)
 
 
 class SituationError(ValueError):
@@ -100,6 +106,7 @@ def public(s: Situation, seed: int) -> dict[str, Any]:
     """What the learner sees before solving it: no solution, and only the first case."""
     v = variant(s.file, seed)
     first = v["cases"][0]
+    read = v["kind"] == "read"
     return {
         "id": s.id,
         "seed": seed,
@@ -109,7 +116,10 @@ def public(s: Situation, seed: int) -> dict[str, Any]:
         "kind": v["kind"],
         "body": parse_chapter(v["task"]).body.to_dict(),
         "starter": v["starter"],
-        "example": {
+        "program": v["solution"] if read else None,
+        "example": None  # the output is the question
+        if read
+        else {
             "stdin": first.get("stdin"),
             "call": first.get("call"),
             "output": first["expected"]["value"] if "call" in first else first["expected"]["out"],
@@ -119,7 +129,8 @@ def public(s: Situation, seed: int) -> dict[str, Any]:
 
 def solution(s: Situation, seed: int) -> dict[str, Any]:
     v = variant(s.file, seed)
-    return {"code": v["solution"], "why": parse_chapter(v["why"]).body.to_dict()}
+    output = v["cases"][0]["expected"]["out"] if v["kind"] == "read" else None
+    return {"code": v["solution"], "output": output, "why": parse_chapter(v["why"]).body.to_dict()}
 
 
 # --- judging -------------------------------------------------------------------------
@@ -149,8 +160,27 @@ def _described(case: dict[str, Any]) -> dict[str, Any]:
     return {k: case[k] for k in ("stdin", "values", "call") if k in case}
 
 
+def _read_check(v: dict[str, Any], answer: str) -> dict[str, Any]:
+    """The learner's answer to "what does this program print?". A slip in spaces or letter case is not an answer yet."""
+    expected, given = _lines(v["cases"][0]["expected"]["out"]), _lines(answer)
+    passed = given == expected
+    almost = not passed and _alike("\n".join(expected), "\n".join(given))
+    mistake = next((m["why"] for m in v["mistakes"] if _lines(m["outputs"][0]["out"]) == given), None)
+    return {
+        "passed": passed,
+        "right": sum(a == b for a, b in zip(expected, given, strict=False)),
+        "total": len(expected),
+        "failed": None,
+        "mistake": None if passed or almost else mistake,
+        "almost": almost,
+        "settled": not almost,
+    }
+
+
 def check(s: Situation, seed: int, program: str, timeout: float = 10.0) -> dict[str, Any]:
     v = variant(s.file, seed)
+    if v["kind"] == "read":
+        return _read_check(v, program)
     asked = [_described(c) for c in v["cases"]]
     job = json.dumps({"mode": "run", "program": program, "cases": asked}, ensure_ascii=False)
     got, run = _run({"job.json": job}, timeout)
@@ -207,18 +237,23 @@ class Attempt:
     tries: int
     outcome: str  # open, solved, revealed
     ts: str  # when it was settled, or last touched
+    repair: bool = False  # new data for a situation that failed before, drawn days after the solution was shown
 
 
 def attempts(events: Iterable[dict[str, Any]]) -> list[Attempt]:
     """The drawn variants in the order they were started."""
     state: dict[str, dict[str, Any]] = {}
     met: set[str] = set()
+    shown: dict[str, str] = {}  # when the learner last saw the solution
+    known: set[str] = set()  # solved at first sight, or repaired
     for e in events:
         key = parse_item(e["item"])
         if key is None:
             continue
         a = state.get(e["item"])
         if a is None:
+            seen = shown.get(key[0])
+            waited = seen is not None and (local_day(e["ts"]) - local_day(seen)).days >= REPAIR_DAYS
             a = state[e["item"]] = {
                 "situation": key[0],
                 "seed": key[1],
@@ -227,6 +262,7 @@ def attempts(events: Iterable[dict[str, Any]]) -> list[Attempt]:
                 "tries": 0,
                 "outcome": "open",
                 "ts": e["ts"],
+                "repair": waited and key[0] not in known,
             }
             met.add(key[0])
         if a["outcome"] != "open":
@@ -238,6 +274,10 @@ def attempts(events: Iterable[dict[str, Any]]) -> list[Attempt]:
                 a["outcome"] = "solved"
         elif e["kind"] == "reveal":
             a["outcome"] = "revealed"
+        if a["outcome"] != "open":
+            shown[key[0]] = e["ts"]
+            if a["outcome"] == "solved" and (a["new"] or a["repair"]):
+                known.add(key[0])
     return [Attempt(**a) for a in state.values()]
 
 
@@ -282,10 +322,12 @@ def problems(reg: registry.Registry, pack_roots: dict[str, Path], content_root: 
             except SituationError as exc:
                 out.append(str(exc))
                 break
-            tasks.add(json.dumps([v["task"], v["starter"], v["cases"]], sort_keys=True))
+            # the output is the answer of a reading task: a later variant must not be answered from memory
+            drawn = [v["cases"]] if v["kind"] == "read" else [v["task"], v["starter"], v["cases"]]
+            tasks.add(json.dumps(drawn, sort_keys=True))
             out.extend(f"{file.name}, seed {seed}: {p}" for p in _variant_problems(v, reg, pack_roots, syl))
         else:
-            if len(tasks) < seeds:
+            if len(tasks) < (seeds if v["kind"] != "read" else seeds // 2):
                 out.append(f"{file.name}: {seeds} seeds give only {len(tasks)} different variants")
     return list(dict.fromkeys(out))
 
@@ -324,7 +366,10 @@ def _variant_problems(
             continue
         if foreign:
             out.append(f"the {name} uses what {cid} has not taught yet: {', '.join(foreign)}")
-    if len(v["cases"]) < MIN_CASES:
+    if v["kind"] == "read":
+        if v["cases"] != [{"expected": v["cases"][0]["expected"]}]:
+            out.append("a reading task has one case, without input: the program as shown")
+    elif len(v["cases"]) < MIN_CASES:
         out.append(f"{len(v['cases'])} case(s); at least {MIN_CASES} are required")
     for k, c in enumerate(v["cases"]):
         if c["expected"]["error"]:

@@ -81,6 +81,7 @@ def test_suppression_needs_a_reason() -> None:
         ("docs/agent.sqlite", "forbidden-file"),
         ("tests/data/calls.jsonl", "forbidden-file"),
         ("engine/.env", "forbidden-file"),
+        ("docs/adr.zip", "archive"),
         ("random_dir/file.txt", "top-level-not-allowed"),
         ("private/notes.md", "top-level-not-allowed"),
         ("userdata/progress.md", "top-level-not-allowed"),

@@ -376,6 +376,7 @@ def cmd_serve(args: argparse.Namespace) -> int:
 
 
 def cmd_content(args: argparse.Namespace) -> int:
+    from stacklab import measurable, situations
     from stacklab.core import coderef, loader, parse, validate
 
     root = _repo_root()
@@ -414,8 +415,14 @@ def cmd_content(args: argparse.Namespace) -> int:
     problems: list[validate.ContentProblem] = []
     for d in loader.unregistered_folders(reg, load_config(root).pack_roots):
         problems.append(validate.ContentProblem("error", d.name, None, "chapter folder is not in the registry"))
+    known = situations.find(load_config(root).pack_roots).values()
     for src in sources:
         problems.extend(validate.validate_source(src, ctx))
+        parsed = parse.parse_chapter(src.file.read_text(encoding="utf-8"))
+        problems.extend(
+            validate.ContentProblem("error", src.chapter.id, None, message)
+            for message in measurable.problems(src.chapter.id, parsed.meta, parsed.body.to_dict(), known)
+        )
     for p in problems:
         print(p)
     errors = sum(p.severity == "error" for p in problems)

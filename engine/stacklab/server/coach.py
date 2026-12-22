@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import secrets
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
-from stacklab import advice, assess, recall, situations
+from stacklab import advice, assess, mistakes, recall, situations
 from stacklab.server.content import Library
 from stacklab.store import Store
 
@@ -31,7 +31,9 @@ class Coach:
 
     def settled(self) -> list[assess.Settled]:
         return [
-            assess.Settled(a.situation, self.known[a.situation].objectives, a.outcome == "solved", a.new, a.ts)
+            assess.Settled(
+                a.situation, self.known[a.situation].objectives, a.outcome == "solved", a.new, a.ts, a.repair
+            )
             for a in self.attempts
             if a.outcome != "open" and a.situation in self.known
         ]
@@ -52,14 +54,28 @@ class Coach:
             events = assess.parse_events(self.store.events(cid))
             feedback = {f["section"]: f for f in self.store.feedback(cid)}
             items = assess.items(data["body"])
+            assessment = assess.assessment(data, events, feedback, self.settled(), self.covered())
+            for o in assessment["objectives"]:
+                o["repair_from"] = self._repair_from(f"{cid}.{o['id']}") if "repair" in o["missing"] else None
             self._chapters[cid] = {
                 "hu": data["hu"],
+                "body": data["body"],
                 "items": items,
                 "events": events,
                 "observations": assess.observations(events, items),
-                "assessment": assess.assessment(data, events, feedback, self.settled(), self.covered()),
+                "assessment": assessment,
             }
         return self._chapters[cid]
+
+    def _repair_from(self, objective: str) -> str | None:
+        """The first day when a situation of the objective, met before, can make up for a failure."""
+        last = {a.situation: a.ts for a in self.attempts if a.outcome != "open"}
+        days = [
+            recall.local_day(ts) + timedelta(days=situations.REPAIR_DAYS)
+            for sid, ts in last.items()
+            if sid in self.known and objective in self.known[sid].objectives
+        ]
+        return min(days).isoformat() if days else None
 
     def knowledge(self) -> dict[str, Any]:
         rows = []
@@ -153,12 +169,15 @@ class Coach:
         waiting = recall.due(cards, today)
         items = {cid: (self.chapter(cid) or {"items": []})["items"] for cid in chapters}
         last: dict[tuple[str, str], str] = {}
+        missed: set[tuple[str, str]] = set()
         reviewed = 0
         for cid in chapters:
             for os in (self.chapter(cid) or {"observations": {}})["observations"].values():
                 last.update({(cid, o.item): o.ts for o in os})
+                missed.update((cid, o.item) for o in os[-1:] if not o.correct and o.phase != "pre")
                 reviewed += sum(1 for o in os if o.phase == "review" and recall.local_day(o.ts) == today)
-        found = recall.questions(waiting, items, last)
+        found = recall.questions(waiting, items, last, missed)
+        lessons = {(m.chapter, m.item): m.lesson for m in self.mistakes() if m.lesson}
         practice = next((c for c in waiting if c.side == "practice"), None)
         later = sorted(c.due for c in cards if c.due > today)
 
@@ -168,7 +187,14 @@ class Coach:
 
         return {
             "questions": [
-                {**about(q.card), "item": q.item.id, "section": q.item.section, "box": q.card.box}
+                {
+                    **about(q.card),
+                    "item": q.item.id,
+                    "section": q.item.section,
+                    "box": q.card.box,
+                    "missed": (q.chapter, q.item.id) in missed,
+                    "lesson": lessons.get((q.chapter, q.item.id), ""),
+                }
                 for q in recall.mix(found[: recall.SESSION])
             ],
             "waiting": len(found),
@@ -204,6 +230,38 @@ class Coach:
             "box": first.box if first else None,
         }
 
+    # --- the learner's mistakes ----------------------------------------------------------
+
+    def mistakes(self) -> list[mistakes.Mistake]:
+        """Every mistake of the learner: the open ones first, those they were sure about before the rest (ADR 0024)."""
+        chapters, events = self._situation_events()
+        found = mistakes.in_situations(
+            [{"chapter": c, **e} for c, e in zip(chapters, events, strict=True)],
+            {s.id: (s.title, s.objectives) for s in self.known.values()},
+        )
+        solved = [(recall.local_day(s.ts), s.objectives) for s in self.settled() if s.correct]
+        for cid in self.available:
+            c = self.chapter(cid)
+            if c is not None and c["events"]:
+                found.extend(mistakes.in_chapter(cid, c["body"], c["items"], c["events"], solved))
+        found.sort(key=lambda m: m.ts, reverse=True)
+        return sorted(found, key=lambda m: (m.fixed is not None, not m.sure))
+
+    def mistake_rows(self) -> dict[str, Any]:
+        rows = [{**m.row(), "number": self.reg.number(m.chapter)} for m in self.mistakes()]
+        reviewable = {st.id for st in self.states() if st.practised}
+        for r in rows:
+            r["reviewable"] = r["chapter"] in reviewable
+        return {"rows": rows, "open": sum(1 for r in rows if not r["fixed"])}
+
+    def add_lesson(self, chapter: str, item: str, text: str) -> bool:
+        """Save the learner's own words about one of their mistakes; an empty text takes them back."""
+        key = mistakes.key(item)
+        if not any(m.chapter == chapter and mistakes.key(m.item) == key for m in self.mistakes()):
+            return False
+        self.store.add_event(chapter, item, "lesson", {"text": text.strip()})
+        return True
+
     def draw(self, objective: str | None = None) -> dict[str, Any] | None:
         """The unfinished situation, or a new one; ``None`` if no chapter has been practised yet.
 
@@ -233,5 +291,6 @@ class Coach:
         s = self.known[a.situation]
         item = situations.item_id(a.situation, a.seed)
         out = {**situations.public(s, a.seed), **self._row(a), "code": self.store.progress(a.chapter)["code"].get(item)}
+        out["lesson"] = next((m.lesson for m in self.mistakes() if mistakes.key(m.item) == mistakes.key(item)), None)
         out["solution"] = situations.solution(s, a.seed) if a.outcome != "open" else None
         return out

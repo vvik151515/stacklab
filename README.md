@@ -152,9 +152,10 @@ sem szerepelnek: lejáró tanúsítványokat, akkumulátoros üzemidőt, elgépe
 sorozatszámokat. Az adatok minden alkalommal mások. A program olyan
 bemenetekkel is lefut, amelyeket a feladat nem mutat, és ha egy ismert
 hibát követ el, az ellenőrzés megnevezi. Az eredmény a harmadik becslés az
-elmélet és a gyakorlat mellett. Ide csak az első találkozás számít,
-és egy cél addig nem számít elsajátítottnak, amíg egy új helyzetét a tanuló
-meg nem oldotta.
+elmélet és a gyakorlat mellett. Egy cél addig nem számít elsajátítottnak, amíg egy új helyzetét a tanuló
+meg nem oldotta. Ha elsőre nem sikerült, legalább három nappal a megoldás
+megnézése után, új adatokkal pótolhatja. Van olyan helyzet is, amelyben
+nem írni, hanem olvasni kell egy programot, és leírni, mit ír ki.
 
 ![Egy új helyzet: az ellenőrzés megnevezi az ismert hibát](docs/img/helyzet.png)
 
@@ -170,6 +171,20 @@ után a cél az első lépcsőre kerül vissza. Egy menet legfeljebb nyolc kérd
 és egy feladat ([ADR 0019](docs/adr/0019-spaced-review.md)).
 
 ![Egy ismétlő kérdés](docs/img/ismetles.png)
+
+### Tanulás a hibákból
+
+A „Hibáim” oldal összegyűjti, mi nem sikerült: a rosszul megválaszolt
+kérdéseket a választott válasszal, a feladatokat az elbukott
+ellenőrzésekkel. A tanuló egy mondatban leírhatja, mi volt a félreértés, és
+az ismétlés később ezt is megmutatja neki. Egy hiba nem attól lesz
+kijavítva, hogy a tanuló elolvasta a magyarázatot. A feladatot a megoldás
+megnézése nélkül kell megoldania, vagy egy későbbi napon kell jól
+válaszolnia, illetve egy hozzá tartozó új feladatot megoldania. Elöl
+azok állnak, amelyekben a tanuló biztos volt
+([ADR 0024](docs/adr/0024-every-objective-can-be-reached.md)).
+
+![A Hibáim oldal: a rossz válasz és a tanuló saját magyarázata](docs/img/hibaim.png)
 
 ### Tanulói profilok
 
@@ -360,7 +375,8 @@ A kódra egy helyi kapu (`scripts\check.ps1`) vigyáz. Ez lefuttatja:
 - a ruffot és a mypy-t (strict);
 - a teszteket;
 - az adatvédelmi szkennert;
-- a tartalom és az új helyzetek ellenőrzését;
+- a tartalom és az új helyzetek ellenőrzését, köztük azt, hogy minden
+  tanulási cél mérhető és hibázás után is elérhető-e;
 - a webes típusellenőrzést.
 
 A git hookok minden commit és push előtt futtatják a kaput. Saját GitHub
@@ -416,5 +432,5 @@ nem kell AI-modell
 ## Állapot
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
-**v0.3.5** (keresés és saját jegyzetek az olvasóban); a munka a **v0.4**-en folyik. A repó
+**v0.3.6** (tanulás a hibákból, minden célhoz mérés); a munka a **v0.4**-en folyik. A repó
 privát, licenc még nincs választva.

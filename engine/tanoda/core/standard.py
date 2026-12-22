@@ -103,6 +103,7 @@ def check(
     _exercises_and_solutions(rep, nodes)
     if level >= 2:
         _objective_links(rep, nodes, meta)
+        _hint_ladder(rep, nodes)
     if len(_directives(nodes, "practice")) < 1:
         rep.need("practice_examples", "no :::practice (sysadmin or enterprise example)")
     for p in _directives(nodes, "practice"):
@@ -399,6 +400,24 @@ def _exercises_and_solutions(rep: StandardReport, nodes: list[Node]) -> None:
             rep.need("solutions", f"{item.attrs['name']} {iid}: no :::solution")
         elif _blocks(sol) < 2:
             rep.need("solutions", f"{item.attrs['name']} {iid}: the solution needs an explanation, not just an answer")
+
+
+MIN_HINTS = 2
+
+
+def _hint_ladder(rep: StandardReport, nodes: list[Node]) -> None:
+    """Graded hints: each exercise has at least two, from a direction to a concrete step, before the solution."""
+    levels: dict[str, list[int]] = {}
+    for h in _directives(nodes, "hint"):
+        p = h.attrs["params"]
+        levels.setdefault(p.get("for", ""), []).append(int(p["level"]) if p.get("level", "").isdigit() else 0)
+    for e in _directives(nodes, "exercise"):
+        eid = e.attrs["params"].get("id", "")
+        got = levels.get(eid, [])
+        if 0 < len(got) < MIN_HINTS:
+            rep.need("exercises", f"exercise {eid}: {len(got)} hint level(s); at least {MIN_HINTS} are required")
+        if got and got != list(range(1, len(got) + 1)):
+            rep.need("exercises", f"exercise {eid}: hint levels must be 1, 2, ... in order (got {got})")
 
 
 def _objective_links(rep: StandardReport, nodes: list[Node], meta: dict[str, Any]) -> None:

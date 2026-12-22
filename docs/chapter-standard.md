@@ -41,6 +41,7 @@ that every element is present and complete.
 | 22 | Explanation, then guided, then independent practice | `ladder=guided\|independent\|transfer` on every exercise | each rung present, in that order; a guided exercise has numbered steps or starter code; an example comes first | `ladder` |
 | 23 | A program that grows | `:::project thread=<id> builds_on=<previous>`; `projects/<id>.py` | for chapters in a registry thread: the project builds on the previous thread chapter, and the program file exists | `projects` |
 | 24 | What each item measures | `objective="o1 o2"` on `:::check`, `:::exercise`, `:::exam` (optional on `:::prediction`) | standard 2: every check, exercise and exam names known objective ids, and every objective is measured by at least one item; mastery is estimated per objective ([ADR 0011](adr/0011-adaptive-learning.md)) | `quiz_exam`, `exercises` |
+| 25 | Graded hints | `:::hint for=<id> level=1`, `level=2`, … | standard 2: every exercise has at least two hints, numbered 1, 2, … in order, from a direction to a concrete step | `exercises` |
 
 ## Evidence in `claims.yaml` (standard 1)
 

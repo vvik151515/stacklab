@@ -135,6 +135,10 @@ Egy naplófájl bájtméretét egész számként tároljuk; terabájtos fájlná
 A hatványozás operátora a `**`.
 :::
 
+:::hint for=gy1 level=2
+A második, konkrétabb lépés.
+:::
+
 :::solution for=gy1
 A megoldás egyetlen sor: `print(2 ** 64)`.
 
@@ -149,6 +153,10 @@ A `print(Type(5))` hibát ad. Javítsd.
 Nézd meg a beépített függvény nevének betűit.
 :::
 
+:::hint for=gy2 level=2
+A második, konkrétabb lépés.
+:::
+
 :::solution for=gy2
 A hibaüzenet `NameError: name 'Type' is not defined`.
 
@@ -161,6 +169,10 @@ Egy 2 TB-os lemez 1,5 TB-ja foglalt. Írd ki a szabad helyet gigabájtban.
 
 :::hint for=gy3 level=1
 1 TB = 1000 GB.
+:::
+
+:::hint for=gy3 level=2
+A második, konkrétabb lépés.
 :::
 
 :::solution for=gy3

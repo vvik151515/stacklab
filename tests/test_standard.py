@@ -67,7 +67,7 @@ def test_complete_fixture_meets_the_standard(tmp_path: Path) -> None:
             "[line_explanations]: example ex3: lines without explanation: 3",
         ),
         (("kind=debug", "kind=program"), "[exercises]: no debug exercise"),
-        ((":::hint for=gy1 level=1", ":::hint for=gy9 level=1"), "[exercises]: exercise gy1: no :::hint"),
+        ((":::hint for=gy1 level", ":::hint for=gy9 level"), "[exercises]: exercise gy1: no :::hint"),
         (("kind=sysadmin", "kind=hobby"), "[practice_examples]: practice pr1: kind must be sysadmin or enterprise"),
         (("| `float` | gyors | kerekít |\n", ""), ""),  # still a table: no finding expected for alternatives
         ((":::misconception id=m2", ":::check id=k9"), "[misconceptions]: fewer than 2 :::misconception"),
@@ -210,3 +210,11 @@ def test_measured_items_name_the_objectives_they_measure(tmp_path: Path, edit: t
     """ADR 0011: mastery is estimated per objective, so every item says which objectives it measures."""
     problems = _run(tmp_path, edit)
     assert any(expected in p for p in problems), problems
+
+
+def test_hints_are_graded(tmp_path: Path) -> None:
+    """M02: an exercise's hints go from a direction to a concrete step, so one hint is not a ladder."""
+    problems = _run(tmp_path / "a", (":::hint for=gy1 level=2\nA második, konkrétabb lépés.\n:::\n", ""))
+    assert any("exercise gy1: 1 hint level(s); at least 2 are required" in p for p in problems), problems
+    problems = _run(tmp_path / "b", (":::hint for=gy1 level=2", ":::hint for=gy1 level=3"))
+    assert any("exercise gy1: hint levels must be 1, 2" in p for p in problems), problems

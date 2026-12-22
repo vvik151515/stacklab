@@ -750,6 +750,10 @@ if allapot == "FIGYELEM" or allapot == "KRITIKUS":
 Az első hibához: melyik feltétel igaz 95-re elsőként, és megvizsgálja-e a Python utána a többit? A másodikhoz: hogyan olvassa a Python az `allapot == "FIGYELEM" or "KRITIKUS"` kifejezést, és mi az igazságértéke egy nem üres szövegnek?
 :::
 
+:::hint for=gy-riasztas level=2
+Cseréld meg a két feltételt: a szigorúbb, `>= 90` kerüljön előre. Az `or` mindkét oldalára teljes összehasonlítás kell: `allapot == ... or allapot == ...`.
+:::
+
 :::solution for=gy-riasztas
 **Tünet 1:** 95-re `Állapot: FIGYELEM`. **Hipotézis:** a feltételek sorrendje. **Ellenőrzés:** a 95 már a `>= 80` feltételnek megfelel, és az `if` az első igaz ágnál megáll; a `>= 90` ág semmilyen bemenetre nem futhat le. **Javítás:** a `>= 90` kerül előre, a `>= 80` az `elif`-be.
 

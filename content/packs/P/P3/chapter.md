@@ -23,7 +23,7 @@ A [2. fejezet](chapter:P2) szervermonitora bekéri az adatokat és jelentést í
 - hogyan kapcsolsz össze több feltételt (a lemez **vagy** a memória telt meg, **és** nincs karbantartás);
 - hogyan ellenőrzöd a bemenetet, mielőtt számolsz vele.
 
-A fejezet végén a szervermonitor minden mért értékhez állapotot rendel (OK, FIGYELEM, KRITIKUS), és a rossz bemenetre sem omlik össze. Közben a [2. fejezet](chapter:P2) két nyitva hagyott hibája (a pont nélküli gépnév és a `find` −1-es eredménye) is megoldást kap.
+A fejezet végén a szervermonitor minden mért értékhez állapotot rendel (OK, FIGYELEM, KRITIKUS), és az üres névre vagy a nulla méretre érthető üzenetet ad, nem hibát. (Szöveget szám helyett még nem visel el: arról a [4. fejezet](chapter:P4) gondoskodik, ahol a program újra tud kérdezni.) Közben a [2. fejezet](chapter:P2) két nyitva hagyott hibája (a pont nélküli gépnév és a `find` −1-es eredménye) is megoldást kap.
 
 :::prereq chapter=P2
 A [2. fejezetből](chapter:P2) ezekre lesz szükség:
@@ -166,7 +166,7 @@ Az `if`–`elif`–`else` útja 85%-os foglaltságnál (kiemelve). Mindig pontos
 :::
 
 :::claim id=c-if
-Az `if` utasítás a feltételeket sorban értékeli ki, és pontosan egy ág kódját hajtja végre: az első igaz feltételét, vagy ha egyik sem igaz, az `else` ágét.
+Az `if` utasítás a feltételeket sorban értékeli ki, és legfeljebb egy ág kódját hajtja végre: az első igaz feltételét. Ha egyik sem igaz, az `else` ága fut le; ha `else` sincs, egyik ág sem.
 :::
 
 A behúzás a Pythonban a program része. Ha elmarad, a program el sem indul:
@@ -307,7 +307,7 @@ Az `x and y` kifejezés előbb az `x`-et értékeli ki: ha hamis, azt adja vissz
 
 ## Igazságérték: mikor számít igaznak egy szöveg?
 
-Az `if` feltételében nemcsak logikai érték állhat. Bármely érték igaznak vagy hamisnak számít; ez az érték [[igazságérték|igazságértéke]]. A szabály egyszerű: a nulla és az üres szöveg hamis, minden más igaz. A `bool` függvény megmutatja, minek számít egy érték.
+Az `if` feltételében nemcsak logikai érték állhat. Bármely érték igaznak vagy hamisnak számít; ez az érték [[igazságérték|igazságértéke]]. Az eddig tanult értékek között a szabály egyszerű: a `False`, a nulla és az üres szöveg hamis, a többi igaz. A `bool` függvény megmutatja, minek számít egy érték.
 
 ```python id=ex8 level=3
 print(bool(0), bool(42), bool(0.0))
@@ -335,14 +335,13 @@ Szerver neve: Ellenőrzött szerver: web01
 - L3: A név beolvasása és a szélek levágása. Ha a felhasználó csak Entert vagy szóközöket nyom, a `strip()` után üres szöveg marad.
 - L4: Az `if nev:` azt kérdezi, hogy a név nem üres-e. Ugyanaz, mint az `if nev != "":`, csak rövidebb.
 - L5: A kiírás, ha van név.
-- L6: Különben:
-- L7: egy érthető üzenet ahelyett, hogy a program üres névvel dolgozna tovább.
+- L6-7: Különben: egy érthető üzenet ahelyett, hogy a program üres névvel dolgozna tovább.
 :::
 
 :::concept id=fo-igazsag covers="bi:bool" title="Igazságérték és a bool függvény"
 **Milyen problémát old meg?** Sokszor nem az a kérdés, hogy egy szám nagyobb-e valaminél, hanem hogy van-e egyáltalán érték: begépelt-e a felhasználó valamit, nem nulla-e a méret. Az igazságérték ezt röviden kérdezi meg: `if nev:`.
 
-**Hogyan működik?** Minden érték igaznak vagy hamisnak számít, ha feltételben áll. Hamis a `False`, a nulla (`0`, `0.0`) és az üres szöveg (`""`); minden más igaz, a `" "` és a `"0"` szöveg is. A `bool(x)` kifejezetten logikai értékké alakítja az `x`-et. Az összehasonlítások és a `bool` mindig `True`-t vagy `False`-t adnak; az `and` és az `or` viszont az egyik oldalukat adják vissza: a `nev or "ISMERETLEN"` a nevet adja, ha nem üres, különben az `"ISMERETLEN"` szöveget.
+**Hogyan működik?** Minden érték igaznak vagy hamisnak számít, ha feltételben áll. Hamis a `False`, a nulla (`0`, `0.0`) és az üres szöveg (`""`); a többi szám és szöveg igaz, a `" "` és a `"0"` is. Később jön még néhány hamis érték, például a `None` és az üres lista: ami „semmi” vagy „üres”, az rendszerint hamis. A `bool(x)` kifejezetten logikai értékké alakítja az `x`-et. Az összehasonlítások és a `bool` mindig `True`-t vagy `False`-t adnak; az `and` és az `or` viszont az egyik oldalukat adják vissza: a `nev or "ISMERETLEN"` a nevet adja, ha nem üres, különben az `"ISMERETLEN"` szöveget.
 
 **Mire használjuk?** Üres bemenet kiszűrésére (`if not nev:`), hiányzó adat helyettesítésére alapértékkel (`nev = nev or "ISMERETLEN"`), és a nulla kezelésére, mielőtt osztanál vele.
 
@@ -350,7 +349,7 @@ Szerver neve: Ellenőrzött szerver: web01
 :::
 
 :::claim id=c-truth
-A Pythonban hamisnak számít a `False`, a numerikus nulla és az üres szöveg; minden más érték alapértelmezésben igaz.
+A Pythonban hamisnak számít a `False`, a `None`, a numerikus nulla és minden üres sorozat vagy gyűjtemény, például az üres szöveg. Más érték alapértelmezésben igaz.
 :::
 
 ## Tartalmazás: in
@@ -387,8 +386,7 @@ Rövid név: web01
 - L6: Egy pont nélküli gépnév.
 - L7: Csak akkor keressük a pont helyét, ha van pont. Így a `find` soha nem ad −1-et, és a [2. fejezet](chapter:P2) hibája (a −1 mint index) nem fordulhat elő.
 - L8: A pontot tartalmazó név ága.
-- L9: Különben:
-- L10: a név maga a rövid név.
+- L9-10: Különben: a név maga a rövid név.
 :::
 
 :::concept id=fo-in covers="in" title="Tartalmazás: in és not in"
@@ -495,9 +493,7 @@ Visszatérési kód: 2
 - L8: Különben a figyelmeztetési szint.
 - L9: Az állapot szövege.
 - L10: A kódja.
-- L11: Ha egyik küszöböt sem érte el:
-- L12: az állapot OK,
-- L13: a kód 0.
+- L11-13: Ha egyik küszöböt sem érte el: az állapot OK, a kód 0.
 - L14: Az egysoros összefoglaló, ahogy a pluginok szokták: szolgáltatás, állapot, részletek.
 - L15: A kód, amellyel a plugin kilépne.
 :::
@@ -539,14 +535,12 @@ A jelszó nem felel meg:
 - L6: Nem szerepel-e benne a felhasználónév, kis- és nagybetűtől függetlenül.
 - L7: Megfelel, ha mind a négy feltétel igaz.
 - L8: Az elfogadás.
-- L9: Különben:
-- L10: a hibák felsorolása.
+- L9-10: Különben: a hibák felsorolása.
 - L11: Három külön `if`, nem `elif`, mert egyszerre több szabály is sérülhet, és mindet jelezni kell.
 - L12: A hossz hibája (most nem lép fel).
 - L13: A `not (van_kis and van_nagy)` akkor igaz, ha valamelyik hiányzik.
 - L14: A kis- és nagybetű hibája (most nem lép fel).
-- L15: A felhasználónév szerepel a jelszóban:
-- L16: ez a hiba jelenik meg.
+- L15-16: A felhasználónév szerepel a jelszóban: ez a hiba jelenik meg.
 :::
 
 :::alternatives id=alt-dontes
@@ -652,14 +646,12 @@ Lemez mérete (GB): Foglalt hely (GB): Foglaltság: 95.0% - KRITIKUS
 - L6: A hibaüzenet.
 - L7: A foglalt hely nem lehet több a méretnél.
 - L8: A hibaüzenet.
-- L9: Minden ellenőrzés rendben:
-- L10: a foglaltság százalékban.
+- L9-10: Minden ellenőrzés rendben: a foglaltság százalékban.
 - L11: Egy beágyazott `if`: a szigorúbb küszöb áll elöl.
 - L12: Az állapot változóba kerül, mert a kiírás közös.
 - L13: A figyelmeztetési sáv: 80-tól 90-ig, a 90-et már nem beleértve, mert azt az előző ág elkapta.
 - L14: Az állapot.
-- L15: Különben:
-- L16: rendben.
+- L15-16: Különben: rendben.
 - L17: A közös kiírás, a beágyazott `if` után, de még az `else` ágán belül.
 :::
 
@@ -913,7 +905,7 @@ Melyik érték számít hamisnak egy `if` feltételében?
 :::solution for=k-ures
 `""`.
 
-Hamis a `False`, a nulla és az üres szöveg; minden más igaz. A `"0"` szöveg, nem szám, és nem üres, ezért igaz. A `" "` sem üres; a `strip()` után lesz belőle üres szöveg.
+A számok közül a nulla, a szövegek közül az üres szöveg hamis. A `"0"` szöveg, nem szám, és nem üres, ezért igaz. A `" "` sem üres; a `strip()` után lesz belőle üres szöveg.
 :::
 
 :::check id=k-in objective=o4
@@ -1005,8 +997,7 @@ Naplósor: RIASZTÁS 03:14:07: ERROR disk full on /var
 - L8: Az idő (`[11:19]`) és a sor a szinttől (`[20:]`), f-stringben.
 - L9: A figyelmeztetés: `WARN` szint **és** a `disk` az üzenetben, kisbetűsítve keresve.
 - L10: A figyelmeztetés kiírása.
-- L11: Minden más eset:
-- L12: nincs teendő.
+- L11-12: Minden más eset: nincs teendő.
 :::
 
 ## A saját programod
@@ -1014,7 +1005,7 @@ Naplósor: RIASZTÁS 03:14:07: ERROR disk full on /var
 :::project id=pj-monitor builds_on="P2" thread=monitor check=pj_monitor
 **A szervermonitor, 3. változat.** A [2. fejezet](chapter:P2) programja számokat mutat, de a döntést rád hagyja. Mostantól a program mondja meg, van-e baj.
 
-**Mit tudjon a program?** A kérdések és a sorrendjük nem változnak.
+**Mit tudjon a program?** A kérdések és a sorrendjük nem változnak, és az eddig kiírt számok is maradnak.
 
 - 80%-tól `FIGYELEM`, 90%-tól `KRITIKUS`, alatta `OK`. A lemez sorában és a memória sorában is jelenjen meg a saját állapota.
 - Egy `Állapot:` kezdetű sor adja meg a szerver összesített állapotát: a kettő közül a súlyosabbat.
@@ -1041,10 +1032,10 @@ A program négy részre tagolódik: bekérés, számítás, döntés, kiírás. 
 
 :::summary
 - Az összehasonlítás (`<`, `>`, `<=`, `>=`, `==`, `!=`) logikai értéket ad: `True` vagy `False`. Az `=` értékadás, a `==` összehasonlítás. Tört számokat ne vizsgálj pontos egyenlőségre; szövegként tárolt számokat előbb alakíts számmá.
-- Az `if`–`elif`–`else` az első igaz feltétel ágát hajtja végre, pontosan egyet. A kódblokkot a behúzás jelöli. A szigorúbb feltétel kerül előre.
+- Az `if`–`elif`–`else` az első igaz feltétel ágát hajtja végre, a többit kihagyja. Ha egyik feltétel sem igaz, az `else` ága fut; `else` nélkül egyik sem. A kódblokkot a behúzás jelöli. A szigorúbb feltétel kerül előre.
 - A láncolt összehasonlítás (`0 <= x <= 100`) a tartományvizsgálat rövid alakja.
 - Az `and`, az `or` és a `not` feltételeket kapcsol össze. A kiértékelés rövidzáras: a védőfeltétel (`meret > 0 and ...`) megelőzi a nullával osztást. Keveréskor tegyél zárójelet. Az `x == "a" or "b"` mindig igaz.
-- Hamis a `False`, a nulla és az üres szöveg, minden más igaz: `if not nev:` az üres bemenetet szűri.
+- A `False`, a nulla és az üres szöveg hamis, a többi szám és szöveg igaz: `if not nev:` az üres bemenetet szűri.
 - Az `in` részszöveget keres, és logikai értéket ad; a `find` −1-es eredménye így elkerülhető.
 - Az `a if feltétel else b` két érték közül választ; a `pass` egy üres ág helyét tartja.
 - Egy döntést a határértékeken tesztelj: a 79, 80, 89, 90 közötti különbség mutatja meg a sorrendi és a `<`/`<=` hibákat.

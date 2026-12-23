@@ -25,7 +25,7 @@ claims:
   - type: run
     example: ex2
 - id: c-if
-  text: 'The if statement evaluates the conditions in order and runs exactly one suite: the first true one, or else the else suite.'
+  text: 'The if statement evaluates the conditions in order and runs at most one suite: the first true one, or the else suite if there is one.'
   evidence:
   - type: external-doc
     source: Python Language Reference 3.12, 8.1 The if statement
@@ -80,7 +80,7 @@ claims:
   - type: run
     example: ex7
 - id: c-truth
-  text: False, numeric zero and the empty string are false; other objects are true by default.
+  text: False, None, numeric zero and empty sequences and collections are false; other objects are true by default.
   evidence:
   - type: external-doc
     source: Python 3.12, Built-in Types, Truth Value Testing

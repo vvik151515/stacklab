@@ -51,10 +51,9 @@ for ev, vart in [(2024, True), (2023, False), (1900, False), (2000, True)]:
 ```
 
 :::explain for=ex1
-- L1: A kapott függvény.
-- L2: Két feltétel a szabály három részéből.
-- L4: A mi eseteink, a szabályból: egy szökőév, egy nem, és két századforduló.
-- L5: Kiírjuk mindet, nem állunk meg az első eltérésnél.
+- L1-2: A kapott függvény. A szökőévek szabálya három részből áll, ebben csak kettő van meg.
+- L4: A mi eseteink a szabályból jönnek, nem a kódból: egy szökőév, egy közönséges év és két századforduló.
+- L5: Mindet kiírjuk, nem állunk meg az első eltérésnél. A 2000-es sor `HIBA` jelzése mutatja meg a hiányzó harmadik részt.
 :::
 
 A századfordulók közül minden negyedik mégis szökőév: 2000 az volt. A magyarázat meggyőző, a kód egyezik vele, és mindkettő ugyanazt hagyta ki. Három véletlenül választott évvel ezt valószínűleg nem veszed észre: 2001 és 2099 között nincs is olyan év, amelynél kiderülne.
@@ -93,9 +92,8 @@ AttributeError: module 'statistics' has no attribute 'average'
 ```
 
 :::explain for=ex2
-- L1: A modul létezik.
-- L3: Az adatok.
-- L4: A függvény viszont nem: a neve `mean`. Az `average` más programokban szokásos név, ezért „valószínű”.
+- L1-3: A `statistics` modul létezik, a pontok rendben vannak. Idáig semmi sem árulkodik a hibáról.
+- L4: A függvény viszont nem létezik: az igazi neve `mean`. Az `average` más programokban szokásos név, ezért olyan hihető.
 :::
 
 A [[kitalált függvény]] hangosan szól, ezért ez a kisebb baj. Itt is a hivatalos leírás dönt: ha egy nevet nem ismersz, nézd meg, létezik-e, és **mit** tesz.
@@ -216,13 +214,11 @@ páros darabnál: 30
 ```
 
 :::explain for=ex3
-- L1: A kapott függvény.
-- L2: A `sort` a **kapott** listát rendezi át. A magyarázat tehát hamis.
-- L3: A középső elem; páros darabszámnál a felső középső.
-- L5: Időrendben felvett futások.
-- L6: A középső érték jó.
-- L7: Az időrend viszont odalett.
-- L8: Négy számnál a két középső átlaga, 25 lenne a medián.
+- L1-2: A `sort` a **kapott** listát rendezi át. A mellékelt magyarázat szerint a lista nem változik, tehát a magyarázat hamis.
+- L3: A középső elemet adja vissza; páros darabszámnál a felső középsőt.
+- L5-6: Az időrendben felvett futások középső értéke helyes. Aki csak ezt a sort nézi, jónak hiszi a függvényt.
+- L7: A hívás után megnézzük a bemenetet is: az időrend odalett.
+- L8: A második hiba páros darabszámnál látszik: négy számnál a két középső átlaga, 25 lenne a medián.
 :::
 
 :::concept id=fo-olvasas title="Átnézés: mit tesz valójában?"
@@ -302,16 +298,10 @@ a kapott teszt: sikeres
 ```
 
 :::explain for=ex4
-- L1: A kapott függvény.
-- L2: A `round` a felet a páros szomszédhoz kerekíti: 2,5-ből 2 lesz, 3,5-ből 4.
-- L4: A kapott teszt.
-- L5: Ez jó.
-- L6: Ez azt várja, amit a függvény **ad**, nem azt, amit a leírás kér.
-- L7: Ez véletlenül mindkettőnek megfelel.
-- L9: Lefuttatjuk:
-- L10: zöld.
-- L11: A mi eseteink: a várt érték a kérésből, kézzel számolva.
-- L12: A második sorban a kettő eltér.
+- L1-2: A `round` a felet a páros szomszédhoz kerekíti: 2,5-ből 2 lesz, 3,5-ből 4. A leírás viszont fél esetén felfelé kerekítést kér.
+- L4-7: A kapott teszt első esete rendben van. A második azt várja, amit a függvény **ad**, nem azt, amit a leírás kér. A harmadik véletlenül mindkettőnek megfelel.
+- L9-10: A teszt lefut, és sikert jelez, pedig a függvény hibás. Egy ilyen teszt a hibát rögzíti, nem kimutatja.
+- L11-12: A mi eseteinkben a várt érték a kérésből, kézzel számolva készült. A második sorban a kettő eltér.
 :::
 
 Ez a [[körkörös teszt]]: ugyanaz a félreértés írta a függvényt és a tesztet is. A kettő egyetértése semmit nem bizonyít. A várt értéknek a kódtól **független** forrásból kell jönnie: a leírásból, kézi számolásból, vagy egy másik módszerből.
@@ -345,21 +335,12 @@ a legkisebb: [2, 2] kapott: 2 jó: 4
 ```
 
 :::explain for=ex5
-- L1: Véletlen bemenetekhez.
-- L3: A kapott megoldás: rendezés, az utolsó kettő összege.
-- L4: A `set` kidobja az ismétlődőket. A magyarázat szerint ettől gyorsabb.
-- L6: A mi változatunk: minden párt kipróbál.
-- L7: Lassú, de a leírás szó szerinti fordítása.
-- L8: A legnagyobb.
-- L10: Rögzített véletlen, hogy a hiba újra előidézhető legyen.
-- L11: Itt gyűlnek az ellenpéldák.
-- L12: Ötszáz kis feladat.
-- L13: Kevés, kis szám: így sok az ismétlődés, amely a valódi adatokban is előfordul.
-- L14: Ha eltérnek,
-- L15: megjegyezzük.
-- L16: A legrövidebb a legbeszédesebb.
-- L17: Milyen gyakori.
-- L18: Az ellenpélda, amelyet már fejben is ellenőrizhetsz.
+- L1-4: A kapott megoldás rendez, és összeadja az utolsó kettőt. A `set` közben kidobja az ismétlődőket; a magyarázat szerint ettől gyorsabb.
+- L6-8: A mi változatunk minden párt kipróbál, és a legnagyobb összeget választja. Lassú, de a leírás szó szerinti fordítása, ezért könnyű megbízni benne.
+- L10-11: A rögzített mag miatt minden futás ugyanazokat a számokat adja, így a talált hiba újra előidézhető. Az ellenpéldák listába gyűlnek.
+- L12-13: Ötszáz kis feladat, mindegyik kevés és kis számmal. Így sok az ismétlődés, amely a valódi adatokban is előfordul.
+- L14-15: Ha a gyors és a lassú változat mást mond, a bemenet ellenpélda.
+- L16-18: A legrövidebb ellenpélda a legbeszédesebb, mert fejben is ellenőrizhető. Azt is kiírjuk, milyen gyakori az eltérés.
 :::
 
 :::figure id=f-forras src=forras.svg alt="Két ábra egymás mellett. Balra körkörös ellenőrzés: egyetlen kérésből az AI készíti a kódot és a tesztet is, a kettő egymást igazolja. Jobbra független ellenőrzés: a leírásból te készíted a tesztet, az AI a kódot, és a kettő egy összehasonlításnál találkozik."
@@ -478,27 +459,14 @@ print(len(ESETEK), "eset rendben")
 :::
 
 :::explain for=ex6
-- L1: A saját változat.
-- L2: Szavakra vágás, és a szavak széléről le az írásjeleket.
-- L3: A legnagyobb hossz; üres listára a `default` miatt 0.
-- L4: Ide gyűlnek a szavak.
-- L5: Az eredeti sorrendben.
-- L6: Nem üres, elég hosszú, és még nincs benne.
-- L7: Felvesszük.
-- L8: Mindig lista az eredmény.
-- L10: Az esetek a kérés mondataiból.
-- L11: Szokásos eset, ponttal a végén.
-- L12: Három egyforma hosszú, a szöveg sorrendjében.
-- L13: A 6 betűs *macska* nyer az 5 betűs *kutya* ellen, akkor is, ha az kétszer szerepel.
-- L14: A sok írásjel nem hosszabbítja meg a szót.
-- L15: Ismétlés nélkül.
-- L16: Üres szöveg.
-- L17: Csak írásjelek.
-- L18: Vége.
-- L19: A megszokott ciklus.
-- L20: Egy hívás.
-- L21: Beszédes üzenet.
-- L22: Jelzés a végén.
+- L1-2: A saját változat először szavakra vág, és a szavak széléről leveszi az írásjeleket.
+- L3: A legnagyobb hossz. Üres listára a `max` hibát adna, a `default` miatt 0 lesz.
+- L4-7: Az eredeti sorrendben haladunk, és azt a szót vesszük fel, amelyik nem üres, elég hosszú, és még nincs a listában.
+- L8: Mindig lista az eredmény, akkor is, ha egyetlen szó van benne, vagy egy sem.
+- L10-12: Az esetek a kérés mondataiból készültek. Az első szokásos, a másodikban három szó egyforma hosszú, és a szöveg sorrendjében kell állniuk.
+- L13-15: Három hihető félreértés próbája: nem a leggyakoribb szó kell, az írásjel nem számít a hosszba, és egy szó csak egyszer szerepelhet.
+- L16-18: A két különleges eset: üres szöveg, és olyan, amelyben csak írásjelek vannak.
+- L19-22: Minden esetre egy hívás; az üzenet megnevezi a bemenetet, a várt és a kapott eredményt.
 :::
 
 :::exercise id=gy-jelszo objective="o2 o3 o4" kind=debug ladder=guided check=gy_jelszo
@@ -899,26 +867,13 @@ rendben
 :::
 
 :::explain for=ex7
-- L1: A helyes változat.
-- L2: A leírás legfontosabb része.
-- L3: A `zip` párba állítja minden állást a rákövetkezővel. A `% 10000` a negatív különbséget is a 0–9999 közé hozza: −9980-ból 20 lesz.
-- L5: A teszt a kérésből készült.
-- L6: Bemenet és várt eredmény.
-- L7: Üres.
-- L8: Egyetlen állás.
-- L9: Szokásos.
-- L10: Nulla fogyasztás: ez **nem** egy teljes kör.
-- L11: Átfordulás.
-- L12: Átfordulás pont a határon: itt derül ki a 9999 és a 10000 közti tévedés.
-- L13: A lehető legnagyobb fogyasztás.
-- L14: Vége.
-- L15: Esetenként
-- L16: másolat készül az eredetiről,
-- L17: egy hívás,
-- L18: az eredmény vizsgálata,
-- L19: és a mellékhatásé.
-- L21: Futtatás.
-- L22: Jelzés.
+- L1-3: A helyes változat. A `zip` párba állítja minden állást a rákövetkezővel. A `% 10000` a negatív különbséget is a 0–9999 közé hozza: −9980-ból 20 lesz. Ezt a docstring is kimondja, mert a kódból nem magától értetődő.
+- L5-6: A teszt a kérésből készült: bemenet és várt eredmény párjai.
+- L7-9: Nulla és egy állásból nem lesz különbség, háromból kettő lesz.
+- L10: A nulla fogyasztás **nem** egy teljes kör.
+- L11-14: A számláló átfordulása. A `[9999, 0]` pont a határon van: itt derül ki a 9999 és a 10000 közti tévedés. Az utolsó a lehető legnagyobb fogyasztás.
+- L15-19: Minden esetnél két dolgot ellenőrzünk: az eredményt, és hogy a kapott lista nem változott meg. Az utóbbihoz a hívás **előtt** kell másolat.
+- L21-22: Futtatjuk a tesztet, és jelezzük, hogy lefutott.
 :::
 
 ## A saját programod

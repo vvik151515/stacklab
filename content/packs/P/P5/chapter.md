@@ -111,10 +111,8 @@ b fele: 8192.0
 ```
 
 :::explain for=ex2
-- L1: Egy függvény, amely GiB-ot vált át MiB-ra,
-- L2: és az eredményt csak kiírja.
-- L4: A másik változat
-- L5: visszaadja az eredményt, és nem ír ki semmit.
+- L1-2: Egy függvény, amely GiB-ot vált át MiB-ra, és az eredményt csak kiírja.
+- L4-5: A másik változat visszaadja az eredményt, és nem ír ki semmit.
 - L7: A hívás közben megjelenik a 16384. Mivel nincs `return`, az `a` értéke `None`.
 - L8: Itt semmi nem jelenik meg, a 16384 a `b` változóba kerül.
 - L9: Az `a` értéke valóban `None`, a szám elveszett.
@@ -154,13 +152,11 @@ for ertek in range(79, 91):
 
 :::explain for=ex3
 - L1: A függvény egy foglaltsági százalékból állapotot ad.
-- L2: Előbb a súlyosabb eset:
-- L3: ha igaz, a függvény itt véget ér.
+- L2-3: Előbb a súlyosabb eset: ha igaz, a függvény itt véget ér.
 - L4: Ide csak 90 alatti érték jut, ezért elég a 80-at vizsgálni.
 - L5: A második kijárat.
 - L6: Ami idáig eljut, az rendben van. Nem kell hozzá `else`.
-- L8: A kipróbálás: végig a 79 és 90 közötti számokon,
-- L9: de csak a két küszöb két oldalát nézzük meg.
+- L8-9: A kipróbálás: végig a 79 és 90 közötti számokon, de csak a két küszöb két oldalát nézzük meg.
 - L10: Négy sor elég, hogy lásd: a 80 már FIGYELEM, a 90 már KRITIKUS. Mivel a függvény visszaadja az állapotot, ciklusból is ki lehet próbálni, bemenet nélkül.
 :::
 
@@ -194,8 +190,7 @@ A localhost névben nincs tartomány.
 - L1: A függvény egy gépnevet kap.
 - L2: A törzs első sora egy [[dokumentációs szöveg]]: leírja, mit ad vissza a függvény. A programot nem befolyásolja, a `help(tartomany)` ezt mutatja meg.
 - L3: Az első pont indexe, vagy −1.
-- L4: Ha nincs pont,
-- L5: nincs mit visszaadni: `None`.
+- L4-5: Ha nincs pont, nincs mit visszaadni: `None`.
 - L6: Különben a pont utáni rész.
 - L8: Van benne pont: `corp.example`.
 - L9: Nincs benne pont: `None`.
@@ -281,8 +276,7 @@ UnboundLocalError: cannot access local variable 'riasztasok' where it is not ass
 
 :::explain for=ex6
 - L1: Egy számláló a főprogramban.
-- L3: A függvény kiírna egy riasztást,
-- L4: és növelné a számlálót. Itt áll le a program. Mivel a függvényben értékadás történik a `riasztasok` névre, a Python az egész függvényben helyi változónak tekinti, a `+= 1` pedig olvasná a még nem létező helyi értéket.
+- L3-4: A függvény kiírna egy riasztást, és növelné a számlálót. Itt áll le a program. Mivel a függvényben értékadás történik a `riasztasok` névre, a Python az egész függvényben helyi változónak tekinti, a `+= 1` pedig olvasná a még nem létező helyi értéket.
 - L5: Idáig nem jut el.
 - L7: A hívás, amely a hibát kiváltja.
 :::
@@ -314,13 +308,10 @@ Riasztások száma: 2
 
 :::explain for=ex7
 - L1: A számláló.
-- L3: Az első megoldás:
-- L4: a `global` kijelenti, hogy a `riasztasok` a globális változó,
-- L5: ezért most valóban az nő.
+- L3-5: Az első megoldás: a `global` kijelenti, hogy a `riasztasok` a globális változó, ezért most valóban az nő.
 - L6: A riasztás.
 - L8: A második megoldás: a függvény paraméterben kapja meg, hol tart a számláló.
-- L9: Kiírja a riasztást,
-- L10: és visszaadja az új értéket.
+- L9-10: Kiírja a riasztást, és visszaadja az új értéket.
 - L12: Ebből a sorból nem látszik, hogy a `riasztasok` is megváltozik.
 - L13: Ebből viszont igen: a változás az értékadásban van, a hívás helyén.
 - L14: Mindkét hívás eggyel növelte: 2.
@@ -369,10 +360,8 @@ FIGYELEM
 :::explain for=ex8
 - L1: Az első paraméter kötelező, a másik kettőnek alapértéke van.
 - L2: A dokumentációs szöveg.
-- L3: A kritikus küszöb vizsgálata,
-- L4: az első kijárat.
-- L5: A figyelmeztetési küszöb,
-- L6: a második kijárat.
+- L3-4: A kritikus küszöb vizsgálata, az első kijárat.
+- L5-6: A figyelmeztetési küszöb, a második kijárat.
 - L7: A maradék.
 - L9: Csak a kötelező argumentum: a küszöbök 80 és 90.
 - L10: Sorrendben megadva: figyelmeztetés 70-től, kritikus 85-től.
@@ -487,8 +476,7 @@ Ugyanaz: 82 15
 - L8: A `ceil` felfelé: a 7. napon megtelik. Ha a kérdés az, hány **egész** nap kell valamihez, felfelé kerekítünk.
 - L10: A `seed` (mag) rögzíti, honnan induljon a véletlenszám-sorozat.
 - L11: Két szám 1 és 100 között; a `randint` mindkét határt visszaadhatja.
-- L12: Ugyanaz a mag,
-- L13: ugyanaz a két szám. Mag nélkül minden futás mást adna.
+- L12-13: Ugyanaz a mag, ugyanaz a két szám. Mag nélkül minden futás mást adna.
 :::
 
 :::concept id=fo-import covers="import mod:math mod:random" title="Modulok: import, math, random"
@@ -547,14 +535,10 @@ for kliens in range(1, 4):
 - L1: A véletlenszámokhoz.
 - L3: Kötelező a próbálkozás sorszáma; az alapnak és a plafonnak szokásos értéke van.
 - L4: A mértékegység a leírásban szerepel, különben a hívó csak találgatna.
-- L5: A felső határ duplázódik: 2, 4, 8, 16, 32,
-- L6: de a plafonnál
-- L7: megáll.
+- L5-7: A felső határ duplázódik: 2, 4, 8, 16, 32, de a plafonnál megáll.
 - L8: Egy véletlen tört szám 0 és a felső határ között.
 - L10: A rögzített mag csak azért kell, hogy a példa mindig ugyanazt írja ki. Éles programban ezt a sort elhagyod.
-- L11: Három kliens
-- L12: egy-egy sorban;
-- L13: mindegyik öt próbálkozással.
+- L11-13: Három kliens egy-egy sorban; mindegyik öt próbálkozással.
 - L14: A függvény hívása közvetlenül az f-stringben.
 - L15: A sor lezárása. A három kliens idői eltérnek, a terhelés szétterül.
 :::
@@ -684,16 +668,12 @@ Port: 8080, próbálkozások: 3
 - L2: A leírás: mit tesz, és mikor tér vissza.
 - L3: A ciklusból csak a `return` vezet ki.
 - L4: Egy válasz beolvasása.
-- L5: Ha nem csak számjegyekből áll (a mínuszjel sem számjegy),
-- L6: üzenet,
-- L7: és újra a kérdés.
+- L5-7: Ha nem csak számjegyekből áll (a mínuszjel sem számjegy), üzenet, és újra a kérdés.
 - L8: Ide csak számjegyekből álló szöveg jut.
-- L9: Az alsó határ alatt
-- L10: üzenet; a kör véget ér, a ciklus újra kérdez.
+- L9-10: Az alsó határ alatt üzenet; a kör véget ér, a ciklus újra kérdez.
 - L11: A felső határt csak akkor vizsgáljuk, ha van.
 - L12: Üzenet.
-- L13: Minden rendben:
-- L14: a `return` a ciklust és a függvényt is befejezi.
+- L13-14: Minden rendben: a `return` a ciklust és a függvényt is befejezi.
 - L16: Az első használat, sorrendben megadott határokkal.
 - L17: A második: az alsó határ marad 0, a felső kulcsszóval 10.
 - L18: Üres sor a kérdések után.
@@ -1132,19 +1112,13 @@ A MAIL01 sora a kérdezett határeset: 100 GB hely napi 20 GB mellett pontosan 5
 - L1: A `ceil` függvényhez.
 - L3: Az első függvény csak számokkal dolgozik.
 - L4: A leírás mindhárom lehetséges eredményt megnevezi.
-- L5: Ha már tele van,
-- L6: 0 nap.
-- L7: Ha nem nő (vagy csökken),
-- L8: nincs ilyen nap. Ez a vizsgálat az osztást is védi.
+- L5-6: Ha már tele van, 0 nap.
+- L7-8: Ha nem nő (vagy csökken), nincs ilyen nap. Ez a vizsgálat az osztást is védi.
 - L9: A hátralévő hely osztva a napi növekedéssel, felfelé kerekítve.
 - L11: A második függvény a szöveget állítja össze. A növekedés elhagyható.
 - L12: A leírás.
 - L13: Az első függvény hívása.
-- L14: Előbb a hiányzó érték,
-- L15: saját szöveggel;
-- L16: utána a 0,
-- L17: ez a megtelt lemez;
-- L18: végül a szokásos eset.
+- L14-18: Előbb a hiányzó érték, saját szöveggel; utána a 0, ez a megtelt lemez; végül a szokásos eset.
 - L20: (500 − 365) / 20 = 6,75, felfelé 7.
 - L21: A növekedés alapértéke 0, ezért nem telik meg.
 - L22: Tele van.

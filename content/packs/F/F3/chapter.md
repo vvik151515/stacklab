@@ -186,14 +186,10 @@ AC 10101100 folytatás
 :::explain for=ex4
 - L1: Egyetlen bájtról dönt, a szomszédai nélkül.
 - L2: Leírás.
-- L3: 0-val kezdődik:
-- L4: ASCII.
-- L5: `10`-val kezdődik:
-- L6: egy korábban elkezdett karakter része.
-- L7: `110`-val kezdődik:
-- L8: még egy bájt jön utána.
-- L9: `1110`-val kezdődik:
-- L10: még kettő jön.
+- L3-4: 0-val kezdődik: ASCII.
+- L5-6: `10`-val kezdődik: egy korábban elkezdett karakter része.
+- L7-8: `110`-val kezdődik: még egy bájt jön utána.
+- L9-10: `1110`-val kezdődik: még kettő jön.
 - L11: Ami maradt, `11110`-val kezdődik: még három jön.
 - L13: Négy karakter és egy szóköz, összesen nyolc bájt.
 - L14: Bárhol kezded olvasni, legfeljebb három bájtot kell visszalépned a karakter elejéig. A `10` kezdetű bájtok átugrásával karaktereket is számolhatsz.
@@ -278,8 +274,7 @@ Gyõr, fûtés
 - L2: Négy különböző olvasat. A `cp1252` a nyugat-európai, a `cp1250` a közép-európai Windows táblázata, a `cp852` a régi magyar DOS-é.
 - L3: Csak az első helyes. A többi egy bájtot egy karakternek vesz, ezért lett az egy `ő` betűből kettő.
 - L5: Ugyanaz a betű három táblázatban, három különböző bájttal.
-- L6: A fordított eset: régi fájl,
-- L7: nyugati táblázattal olvasva. Ebből lesz a jól ismert `õ` és `û`.
+- L6-7: A fordított eset: régi fájl, nyugati táblázattal olvasva. Ebből lesz a jól ismert `õ` és `û`.
 :::
 
 Az eredmény a [[karakterkrikszkraksz]] (mojibake). A külseje elárulja az okát:
@@ -336,8 +331,7 @@ GyÅ‘r -> Győr
 - L3: Az `ignore` nyom nélkül eldobja. Ez a legveszélyesebb: a `Gyr` hibátlannak látszó, hamis adat.
 - L4: A valódi megoldás: a megfelelő táblázat.
 - L6: Kódoláskor a `replace` kérdőjelet ír.
-- L7: Előállítunk egy tipikus krikszkrakszot,
-- L8: és visszacsináljuk: ugyanazzal a táblázattal vissza bájtokká, majd helyesen dekódolva. Ez azért sikerül, mert egyetlen bájt sem veszett el.
+- L7-8: Előállítunk egy tipikus krikszkrakszot, és visszacsináljuk: ugyanazzal a táblázattal vissza bájtokká, majd helyesen dekódolva. Ez azért sikerül, mert egyetlen bájt sem veszett el.
 :::
 
 :::claim id=c-replace
@@ -429,8 +423,7 @@ True
 - L3: Ahogy a billentyűzeted írja.
 - L4: A `\u0301` egy karakter a kódpontjával megadva: a kombináló éles ékezet. Így érkezhet például egy Mac-ről másolt fájlnév.
 - L5: Két azonosnak látszó név, amely nem egyenlő, és a hosszuk is más.
-- L6: Karakterenként
-- L7: a név is lekérdezhető; ebből kiderül, mi az a láthatatlan különbség.
+- L6-7: Karakterenként a név is lekérdezhető; ebből kiderül, mi az a láthatatlan különbség.
 - L9: A [[normalizálás]] NFC alakja összevonja, amit lehet. Ezután már egyenlők.
 - L10: Az NFD alak szétbontja. A két alak közül bármelyik jó, ha **mindkét** oldalon ugyanazt használod.
 :::
@@ -584,8 +577,7 @@ Alma Zrt. - 2 forrásban
 - L12: Kulcs → az eredeti nevek listája.
 - L13: Mindkét lista egyben.
 - L14: Az azonos kulcsú nevek egy helyre kerülnek.
-- L15: Partnerenként
-- L16: az első forrás írásmódja jelenik meg.
+- L15-16: Partnerenként az első forrás írásmódja jelenik meg.
 :::
 
 :::alternatives id=alt-kodolas
@@ -662,8 +654,7 @@ cp852: 0.67  Hűt§szekrÚny; 2 db
 - L5: A mérce.
 - L6: Leírás.
 - L7: Csak ezek árulkodnak; az ASCII-betűk minden kódlapban azonosak.
-- L8: Ha nincs ilyen,
-- L9: nincs ellenérv.
+- L8-9: Ha nincs ilyen, nincs ellenérv.
 - L10: Az igaz 1-nek, a hamis 0-nak számít az összegben.
 - L12: A három szóba jövő táblázat.
 - L13: Ugyanaz az adat mindegyikkel.
@@ -1127,8 +1118,7 @@ A BOM-os és a UTF-8 eredményben lehet bízni, az ASCII-nál pedig mindegy, mel
 - L6: Ezt szövegszerkesztő írta oda.
 - L7: A UTF-16 BOM-ja két bájt; a sorrendjük a bájtsorrendet is elárulja.
 - L8: A `decode("utf-16")` ezt magától figyelembe veszi.
-- L9: Ha minden bájt 128 alatti,
-- L10: minden szóba jövő olvasat azonos.
+- L9-10: Ha minden bájt 128 alatti, minden szóba jövő olvasat azonos.
 - L11: Oda-vissza alakítva változatlan?
 - L12: Akkor érvényes UTF-8.
 - L13: A maradéknál a több magyar betűt adó táblázat nyer.

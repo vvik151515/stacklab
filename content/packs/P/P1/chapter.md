@@ -159,7 +159,7 @@ A Python `float` típusa a gép kétszeres pontosságú (double precision) lebeg
 :::
 
 :::exercise id=pb-tipus objective="o1 o2" kind=debug ladder=try check=pb_tipus
-**Két mentés együtt.** A két mentés mérete 120 és 30 GB, a program mégis `12030`-at ír ki. Futtasd le, találd ki, miért, és javítsd úgy, hogy `Összesen: 150 GB` legyen a kimenet.
+**Két mentés együtt.** A két mentés mérete 120 és 30 GB, a program mégis `12030`-at ír ki. Futtasd le, találd ki, miért, és javítsd úgy, hogy `Összesen: 150 GB` legyen a kimenet. Az összeget a gép számolja ki a két méretből, ne te írd be.
 :::
 
 ```python starter=pb-tipus
@@ -1048,7 +1048,7 @@ Elég még: 52 teljes napig, utána kb. 5.3 óráig
 - a memória 16 384 MiB, ebből foglalt 11 469 MiB;
 - az üzemidő 1 234 567 másodperc.
 
-**Mit tudjon a program?** Írja ki a szerver nevét (`web01`), a lemez foglaltságát százalékban és a szabad helyet GiB-ban, a memória foglaltságát százalékban, az üzemidőt pedig napokban, órákban és percekben. A tört értékek egy tizedesre legyenek kerekítve. Ha holnap más számok kerülnek a program elejére, a jelentés többi része magától legyen jó.
+**Mit tudjon a program?** Írja ki a szerver nevét (`web01`), a lemez foglaltságát százalékban és a szabad helyet GiB-ban, a memória foglaltságát százalékban, az üzemidőt pedig napokban, órákban és percekben. Minden szám mellől derüljön ki, mire vonatkozik (például a `lemez` vagy a `memória` szóból), és mi a mértékegysége. A tört értékek egy tizedesre legyenek kerekítve. Ha holnap más számok kerülnek a program elejére, a jelentés többi része magától legyen jó.
 
 **Amit te döntesz el:** hogyan nevezed el a változókat, milyen sorrendben számolsz, és hogyan néz ki a jelentés. A kód előtt írd le a tervedet: melyik kiírt számhoz milyen adat és milyen képlet kell? Az ellenőrzés csak azt nézi, mit ír ki a program, a felépítése a te dolgod.
 :::

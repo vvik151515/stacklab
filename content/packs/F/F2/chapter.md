@@ -144,11 +144,9 @@ for alap in (2, 8, 10, 16):
 - L1: A jegyek egy szövegben: a 11. helyen a `B` áll, tehát az index maga az érték.
 - L3: Az alap paraméter, ezért nem kell külön függvény a ketteshez és a tizenhatoshoz.
 - L4: Leírás.
-- L5: A nullánál a ciklus egyszer sem futna le,
-- L6: ezért külön kezeljük.
+- L5-6: A nullánál a ciklus egyszer sem futna le, ezért külön kezeljük.
 - L7: Ide gyűlnek a jegyek.
-- L8: Amíg van mit osztani,
-- L9: az utolsó jegy a maradék. **Elé** írjuk, mert ez a legkisebb helyi értékű.
+- L8-9: Amíg van mit osztani, az utolsó jegy a maradék. **Elé** írjuk, mert ez a legkisebb helyi értékű.
 - L10: A többi jeggyel folytatjuk.
 - L11: A kész szöveg.
 - L13: Négy alap.
@@ -308,8 +306,7 @@ Mielőtt futtatod: mit ír ki a program a 255-ös bájthoz az előjeles oszlopba
 :::explain for=ex7
 - L1: A bájt 0 és 255 közötti szám; a kérdés az, hogyan olvassuk.
 - L2: Leírás.
-- L3: Ha a felső bit be van kapcsolva,
-- L4: a helye +128 helyett −128-at ér. A különbség 256.
+- L3-4: Ha a felső bit be van kapcsolva, a helye +128 helyett −128-at ér. A különbség 256.
 - L5: Különben a két olvasat megegyezik.
 - L7: A határok és egy köztes érték.
 - L8: Ugyanazok a bitek kétféle számot adnak. 127 után −128 következik: itt a túlcsordulás előjelváltást okoz.
@@ -359,8 +356,7 @@ a >> 2 0011  jobbra: egész osztás néggyel, 12 -> 3
 
 :::explain for=ex8
 - L1: Két négybites szám. Úgy választottuk őket, hogy mind a négy párosítás előforduljon.
-- L2: Az első,
-- L3: és alatta a második: oszloponként olvasd.
+- L2-3: Az első, és alatta a második: oszloponként olvasd.
 - L4: Az `&` ott ad 1-et, ahol mindkettő 1. Erre való a kérdezés: „be van-e kapcsolva?”
 - L5: A `|` ott, ahol legalább az egyik 1. Ezzel lehet bekapcsolni.
 - L6: A `^` ott, ahol különböznek. Ezzel lehet átváltani, és két állapot eltérését megmutatni.
@@ -400,9 +396,7 @@ Szabályos leállítás indul.
 ```
 
 :::explain for=ex9
-- L1: Egy szünetmentes tápegység (UPS) jelzései. Az első bit,
-- L2: a második,
-- L3: a harmadik: kettő hatványai, ezért nem keverednek össze.
+- L1-3: Egy szünetmentes tápegység (UPS) jelzései. Az első bit, a második, a harmadik: kettő hatványai, ezért nem keverednek össze.
 - L4: A negyedik.
 - L5: A bitekhez nevek, hogy kiírhatók legyenek.
 - L7: Egy számból olvasható felsorolás lesz.
@@ -467,8 +461,7 @@ Majdnem egyenlő: True
 - L5: Huszonöt tizedesjegyre kiírva kiderül, mi van valójában a memóriában.
 - L6: A 0,75 = 1/2 + 1/4, ezért pontos.
 - L8: Üres összeg.
-- L9: Tízszer
-- L10: egy tized.
+- L9-10: Tízszer egy tized.
 - L11: Az apró hibák összeadódtak. Egy `while osszeg != 1` ciklus itt soha nem állna meg.
 - L12: Az összehasonlítás helyes módja: „elég közel vannak-e?”
 :::
@@ -549,8 +542,7 @@ Nagy elöl: 59395
 - L4: Balról jobbra haladunk.
 - L5: Ugyanaz, mint az `ex1` `ertek * 2 + jegy` sora, csak 256-os alappal: nyolc bittel balra, és a helyére az új bájt.
 - L6: A teljes szám.
-- L8: A másik sorrend
-- L9: leírása.
+- L8-9: A másik sorrend leírása.
 - L10: Megfordítjuk, és ugyanazt a függvényt használjuk.
 - L12: Két bájt egy fájlból, ebben a sorrendben.
 - L13: Ezt akarta tárolni, aki írta.
@@ -599,9 +591,7 @@ Kiosztható gépcímek: 62
 :::explain for=ex13
 - L1: A pontozott alak embernek készült, a gép egyetlen számmal dolgozik.
 - L2: Leírás.
-- L3: Nulláról indulva
-- L4: a négy részt sorban
-- L5: egymás mögé toljuk, nyolc bitenként. A hálózat a nagyobb bájtot írja előre.
+- L3-5: Nulláról indulva a négy részt sorban egymás mögé toljuk, nyolc bitenként. A hálózat a nagyobb bájtot írja előre.
 - L6: Egy 32 bites szám.
 - L8: A fordított irány.
 - L9: Leírás.
@@ -658,8 +648,7 @@ Kerekítve osztva: 99.99
 - L6: Pontos összeg, pontos összehasonlítás.
 - L8: A szétosztás is egészekkel dolgozik.
 - L9: Leírás.
-- L10: Ennyi jut mindenkinek,
-- L11: és ennyi cent marad ki.
+- L10-11: Ennyi jut mindenkinek, és ennyi cent marad ki.
 - L12: A kimaradt centeket egyesével kiosztjuk az elsőknek.
 - L14: 100 euró tízezer cent.
 - L15: Csak a kiíráskor osztunk százzal.
@@ -1206,9 +1195,7 @@ A megoldás kulcsa, hogy a bitek nem sérültek, csak az olvasat volt rossz. Ez�
 - L6: A négy bájt kivágása, fentről lefelé.
 - L8: A fordított irány.
 - L9: Leírás.
-- L10: Üresen indul,
-- L11: és a négy rész
-- L12: egymás mögé kerül.
+- L10-12: Üresen indul, és a négy rész egymás mögé kerül.
 - L13: Ha a felső bit 1, az előjeles olvasat 2³²-vel kisebb.
 - L15: Ugyanaz a cím előjelesen és előjel nélkül, és egy irodai cím.
 - L16: Az első két sor ugyanazt a címet adja.

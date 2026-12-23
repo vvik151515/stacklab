@@ -159,9 +159,7 @@ Lemezméret GB-ban (üres: vége): Lemezméret GB-ban (üres: vége): Összesen:
 - L3: Egy sor beolvasása, levágva a széleit.
 - L4: Üres sor a záró jel.
 - L5: A `break` azonnal kilép a ciklusból; a program a ciklus utáni `print`-tel folytatódik.
-- L6: Ha a szöveg nem csak számjegyekből áll,
-- L7: jelezzük (a `!r` a szöveget idézőjelekkel írja ki, ahogy a `repr`),
-- L8: és a `continue` átugorja a kör hátralévő részét: a hibás érték nem kerül az összegbe, és jön a következő sor.
+- L6-8: Ha a szöveg nem csak számjegyekből áll, jelezzük (a `!r` a szöveget idézőjelekkel írja ki, ahogy a `repr`), és a `continue` átugorja a kör hátralévő részét: a hibás érték nem kerül az összegbe, és jön a következő sor.
 - L9: Ide csak érvényes szám jut: hozzáadjuk az összeghez.
 - L10: A ciklus után az eredmény: 500 + 250 = 750.
 :::
@@ -277,13 +275,11 @@ Rövid név: db-02
 - L1: Egy gépnév.
 - L2: A számjegyek számlálója.
 - L3: A `for` a szöveg minden karakterén végigmegy: `d`, `b`, `-`, `0`, `2`, `.` és így tovább.
-- L4: Ha az aktuális karakter számjegy,
-- L5: a számláló nő.
+- L4-5: Ha az aktuális karakter számjegy, a számláló nő.
 - L6: A ciklus után: a `0` és a `2`, összesen kettő.
 - L7: Egy üres szöveg, amelyhez karakterenként hozzáfűzünk.
 - L8: Újra végig a karaktereken.
-- L9: Az első pontnál
-- L10: kilépünk; a pont és utána semmi nem kerül a rövid névbe.
+- L9-10: Az első pontnál kilépünk; a pont és utána semmi nem kerül a rövid névbe.
 - L11: Minden más karaktert hozzáfűzünk. A `+=` szövegnél összefűz.
 - L12: Az eredmény ugyanaz, mint a [2. fejezetben](chapter:P2) a `find` és a szelet adta, csak itt lépésenként látszik, hogyan jön létre.
 :::
@@ -311,9 +307,7 @@ Tiltott karakter: '_'
 - L1: Egy gépnév aláhúzásjellel. A gépnevekben az aláhúzásjel nem megengedett.
 - L2: A megengedett karakterek egy szövegben: kisbetűk, számjegyek és a kötőjel.
 - L3: Végig a név karakterein.
-- L4: Ha a karakter nincs a megengedettek között (`not in`),
-- L5: kiírjuk,
-- L6: és a keresés véget ér: elég egy tiltott karakter.
+- L4-6: Ha a karakter nincs a megengedettek között (`not in`), kiírjuk, és a keresés véget ér: elég egy tiltott karakter.
 - L7: Az `else` a `for`-hoz tartozik (ugyanannyira van behúzva), nem az `if`-hez. Csak akkor fut le, ha a ciklus végigért, `break` nélkül.
 - L8: Most nem fut le, mert az `_` miatt `break` volt. A `web-01` névre ez a sor jelenne meg.
 :::
@@ -391,8 +385,7 @@ print(f"Összesen legfeljebb {osszesen} s, mielőtt hibát jelez.")
 - L3: A teljes várakozás gyűjtőváltozója.
 - L4: Hat [[újrapróbálás]]: a `range(1, 7)` az 1-től 6-ig adja a sorszámot.
 - L5: A várakozás 2, 4, 8, 16, 32, 64 másodperc lenne.
-- L6: A 64 több a plafonnál,
-- L7: ezért 60-ra vágjuk.
+- L6-7: A 64 több a plafonnál, ezért 60-ra vágjuk.
 - L8: Az összegzés.
 - L9: Soronként egy próbálkozás; a `:>2` két karakter szélesen, jobbra igazít.
 - L10: 2 + 4 + 8 + 16 + 32 + 60 = 122 másodperc.
@@ -423,8 +416,7 @@ Az új felhasználónév: kovacs.anna3
 - L3: Az első jelölt maga az alapnév.
 - L4: A sorszám kezdőértéke.
 - L5: Amíg a jelölt foglalt: a szóközökkel körülvett keresés miatt a `kovacs.anna` nem találja meg magát a `kovacs.anna2` belsejében.
-- L6: A következő sorszám,
-- L7: és belőle az új jelölt.
+- L6-7: A következő sorszám, és belőle az új jelölt.
 - L8: A `kovacs.anna` és a `kovacs.anna2` foglalt, a `kovacs.anna3` szabad.
 :::
 
@@ -517,18 +509,12 @@ Az első hiba ideje: 03:14:07
 - L3: Az első hiba ideje; az üres szöveg jelzi, hogy még nem volt hiba.
 - L4: A ciklus csak `break`-kel ér véget.
 - L5: Egy sor beolvasása minden kör elején: ez viszi tovább a ciklust.
-- L6: Üres sor (a `strip` után üres szöveg hamis):
-- L7: kilépés.
-- L8: Hibasor, a szint szóközökkel határolva:
-- L9: a számláló nő;
-- L10: ha még nem jegyeztünk fel hibát,
-- L11: ez az első: az idő a 11. és a 19. index között.
-- L12: Különben, ha figyelmeztetés:
-- L13: annak a számlálója nő.
+- L6-7: Üres sor (a `strip` után üres szöveg hamis): kilépés.
+- L8-11: Hibasor, a szint szóközökkel határolva: a számláló nő; ha még nem jegyeztünk fel hibát, ez az első: az idő a 11. és a 19. index között.
+- L12-13: Különben, ha figyelmeztetés: annak a számlálója nő.
 - L14: Egy üres sor az összesítés előtt.
 - L15: Az összesítés a ciklus után, egyszer.
-- L16: Csak ha volt hiba,
-- L17: az első hiba ideje.
+- L16-17: Csak ha volt hiba, az első hiba ideje.
 :::
 
 :::exercise id=gy-osszeg objective="o2 o3" kind=program ladder=guided check=gy_osszeg
@@ -930,16 +916,10 @@ A lemez a(z) 16. napon telik meg.
 - L12: Amíg nincs tele, és nem telt el tíz év: két feltétel `and`-del.
 - L13: Egy nap halmozódó növekedése: 2%-nál 1,02-szeres.
 - L14: A nap számlálója.
-- L15: Ha még nem jegyeztük fel, és most érte el a 90%-ot,
-- L16: feljegyezzük.
-- L17: Ha már az elején 90% fölött volt,
-- L18: ezt írjuk ki a 90%-os nap helyett.
-- L19: A ciklus után: ha a lemez megtelt,
-- L20: és a 90% nem az elejétől állt fenn,
-- L21: a 90%-os nap,
-- L22: és mindkét esetben a megtelés napja.
-- L23: Különben a tízéves korlát állította meg a ciklust:
-- L24: az üzenet.
+- L15-16: Ha még nem jegyeztük fel, és most érte el a 90%-ot, feljegyezzük.
+- L17-18: Ha már az elején 90% fölött volt, ezt írjuk ki a 90%-os nap helyett.
+- L19-22: A ciklus után: ha a lemez megtelt, és a 90% nem az elejétől állt fenn, a 90%-os nap, és mindkét esetben a megtelés napja.
+- L23-24: Különben a tízéves korlát állította meg a ciklust: az üzenet.
 :::
 
 ## A saját programod
@@ -950,7 +930,7 @@ A lemez a(z) 16. napon telik meg.
 **Mit tudjon a program?**
 
 - Egymás után több szervert ellenőrizzen. Minden kör a szerver nevével kezdődik; üres névnél a bekérés véget ér.
-- Szerverenként négy számot kérjen, ebben a sorrendben: lemezméret és foglalt hely (GB), memória és foglalt memória (MiB). Az üzemidő kimarad. A nulla és a pozitív egész számok jók; minden más válasznál kérdezze meg újra ugyanazt. A 0 méret foglaltsága továbbra is 0.0.
+- Szerverenként négy számot kérjen, ebben a sorrendben: lemezméret és foglalt hely (GB), memória és foglalt memória (MiB). Az üzemidő kimarad. A nulla és a pozitív egész számok jók; minden más válasznál kérdezze meg újra ugyanazt. A válasz körüli szóközök továbbra sem számítanak. A 0 méret foglaltsága továbbra is 0.0.
 - Minden szerverről egy sort írjon: név, lemez- és memóriafoglaltság, állapot.
 - A végén összesítsen `OK: 2, FIGYELEM: 1, KRITIKUS: 0` alakban, és írja ki, melyik szerveré a `legtelibb` lemez.
 - Ha egyetlen szervert sem adtak meg, akkor se álljon le hibával.

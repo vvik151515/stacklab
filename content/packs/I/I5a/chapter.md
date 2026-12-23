@@ -121,9 +121,8 @@ ValueError  | invalid literal for int() with base 10: '12a' | várt és kapott: 
 
 :::explain for=ex1
 - L1-5: Három valódi üzenet utolsó sora.
-- L6: Soronként.
-- L7: Az **első** kettőspontnál kell vágni: a harmadik üzenetben több is van.
-- L8: A *got* szó jelzi, hogy számot vagy típust hasonlít össze. A két szóköz miatt a *forgot* szó nem téveszti meg.
+- L6-7: Soronként az **első** kettőspontnál vágunk: elöl a hiba fajtája áll, utána a részletek. A harmadik üzenetben több kettőspont is van, ezért nem jó a sima `split`.
+- L8: A *got* szó jelzi, hogy az üzenet a vártat hasonlítja össze a kapottal. A két szóköz miatt a *forgot* szó nem téveszti meg.
 - L9: A fajta 12 betű szélesen, utána a részletek.
 :::
 
@@ -213,10 +212,8 @@ False True
 
 :::explain for=ex2
 - L1: A 6 a végpont, ezért nincs a listában.
-- L2: Két betűs név.
-- L3: *At least 3*: nem teljesül. *At most 20*: teljesül.
-- L4: A négy legfontosabb próbaeset: a két határ, és közvetlenül mellettük egy-egy rossz érték.
-- L5: A 3 és a 20 jó, a 2 és a 21 nem.
+- L2-3: A „Bo” két betű. *At least 3*: nem teljesül. *At most 20*: teljesül.
+- L4-5: A négy legfontosabb próbaeset: a két határ, és közvetlenül mellettük egy-egy rossz érték. A 3 és a 20 jó, a 2 és a 21 nem.
 :::
 
 :::claim id=c-range
@@ -288,12 +285,9 @@ print(szallitas(19_999))
 ```
 
 :::explain for=ex3
-- L1: *If omitted, it defaults to 1 kg*: az alapérték a fejlécben.
-- L2: Leírás.
+- L1-2: *If omitted, it defaults to 1 kg*: az alapérték a fejlécbe kerül.
 - L3: Az *or more* miatt `>=`. Az *unless* a feltétel **tagadása**, `and not` alakban. Így ugyanabban a sorrendben olvasható, mint a mondat.
-- L4: A szabály teljesül,
-- L5: ingyenes.
-- L6: *Otherwise*: minden más.
+- L4-6: Ha a szabály teljesül, a szállítás ingyenes. Az *otherwise* minden más esetet jelent, ezért ahhoz már nem kell feltétel.
 - L8: Pontosan a határon, alapértelmezett súllyal.
 - L9: A *more than 30* miatt a 30 kg még ingyenes, a 31 nem.
 - L10: Egy forinttal a határ alatt.
@@ -415,15 +409,11 @@ a leggyakoribb 20 szó: 74%
 :::explain for=ex4
 - L1: A megszámoló szótár a [7. fejezetből](chapter:P7).
 - L3-14: Tíz sor, leírásokra jellemző fordulatokkal.
-- L15: Írásjelek nélkül, kisbetűvel.
-- L16: Gyakoriság szerint rendezve.
+- L15-16: A szavakat írásjelek nélkül, kisbetűvel számoljuk meg, különben a *The* és a *the* két szó lenne. A `most_common` a leggyakoribbal kezdi.
 - L17: Az összes szó és a különbözők száma.
-- L18: Hány szót ismerünk már fel?
-- L19: A húsz leggyakoribb, sorszámmal.
-- L20: A darabszámok összege.
-- L21: Ötösével
-- L22: kiírjuk, a szöveg hány százalékát fedik le.
-- L23: A lista eleje.
+- L18-20: A húsz leggyakoribb szón megyünk végig, és közben összeadjuk, hány szót ismernénk már fel a szövegből.
+- L21-22: Ötösével kiírjuk, a szöveg hány százalékát fedik le.
+- L23: A tizenkét leggyakoribb szó: ezeket érdemes először megtanulni.
 :::
 
 Húsz szó ismeretével a szöveg közel háromnegyedét felismered. Ez nem jelenti azt, hogy ennyi elég is: éppen a ritka szavakban van a lényeg (*unchanged*, *instead*). Azt viszont megmutatja, hogy a gyakoriakat gyorsan be lehet gyakorolni, és utána már csak a mondat egyetlen fontos szavára kell figyelni.
@@ -467,16 +457,12 @@ for nev in ["  Kovács   Anna ", "Szabó Bertalan", "Nagy Bence 12", "Nagy Bence
 :::
 
 :::explain for=ex5
-- L1: Egy név érkezik,
-- L2: és a leírás első mondata lett a docstring.
-- L3: 2. és 3. mondat egyszerre.
-- L4: *Longer than 12*: szigorú.
-- L5: Tizenegy betű marad, a tizenkettedik helyen pont.
-- L6: *If the result would be empty.*
-- L7: *Instead*: az üres helyett.
-- L8: Minden más esetben a tisztított név.
-- L10: Öt próba, a leírás mondatai szerint.
-- L11: A `repr` idézőjelei miatt a szóközök is látszanak.
+- L1-2: Egy név érkezik, és a leírás első mondata lett a docstring.
+- L3: A 2. és a 3. mondat egyszerre: a `split` a szélekről és a szavak közül is eltünteti a fölösleges szóközöket, a `join` egyet tesz vissza.
+- L4-5: A *longer than 12* szigorú: a 12 betűs név még jó. A hosszabból tizenegy betű marad, és a tizenkettedik helyre pont kerül.
+- L6-7: *If the result would be empty*: az eredményt kell nézni, nem a bemenetet, ezért ez a vizsgálat a tisztítás után áll. Az *instead* azt jelenti, az üres név helyett.
+- L8: Minden más esetben a tisztított név az eredmény.
+- L10-11: Öt próba, a leírás mondatai szerint. A `repr` idézőjelei miatt a szóközök is látszanak.
 :::
 
 ## Ha neked kell írni
@@ -519,11 +505,9 @@ print(darab(3, "entry", "entries"), "skipped")
 ```
 
 :::explain for=ex6
-- L1: A `tobb` elhagyható, mert a legtöbb szó egyszerűen *s* végződést kap.
-- L2: Leírás.
+- L1-2: A `tobb` elhagyható, mert a legtöbb szó egyszerűen *s* végződést kap.
 - L3: Pontosan egynél egyes szám, különben a megadott többes alak, vagy *s* a végén.
-- L5: A három eset, amelyet mindig ki kell próbálni.
-- L6: A nulla is többes számú.
+- L5-6: A három eset, amelyet mindig ki kell próbálni. Az angolban a nulla is többes számú.
 - L7: Az *entry* többes száma *entries*, ezt külön meg kell adni.
 :::
 
@@ -614,6 +598,8 @@ A *more than 99* igaz állítás a 100-ra, a 99-re viszont nem, ezért a feltét
 2. Mi történik 30 percnél? És 31-nél? 90-nél? 91-nél? Írd le a várt díjakat, még a kód előtt.
 3. Írd meg a függvényt az elektromos autók nélkül, és próbáld ki a négy értéket.
 4. Add hozzá az utolsó mondatot. Melyik percszám az *unless* határa, és az melyik oldalhoz tartozik?
+
+A díj mindig egész forint.
 :::
 
 ```python starter=gy-parkolo
@@ -1011,18 +997,14 @@ print(osszeg(2, 6), osszeg(2, 7), osszeg(2, 0))
 :::
 
 :::explain for=ex7
-- L1: A tagság elhagyható.
-- L2: A leírás a különleges esetet is említi.
-- L3: *Up to 6*: a hat még jó. *Fewer than one*: a nulla már nem.
-- L4: A kizárás elöl áll.
-- L5: Alapár: óra és darab.
-- L6: *4 hours or more*.
-- L7: Húsz százalék kedvezmény, egész forintra.
-- L8: *Unless … below 5 000*: a tagadás kiírva, ahogy a mondatban van.
-- L9: A tagok levonása.
-- L10: Nulla óránál az ár magától nulla.
+- L1-2: A tagság elhagyható, az alapérték szerint nem tag. A docstring a különleges esetet, a `None`-t is említi.
+- L3-4: *Up to 6*: a hat még jó. *Fewer than one*: a nulla már nem. A kizárás elöl áll, így utána már csak érvényes darabszámmal kell számolni.
+- L5: Alapár: óra és darab szerint. Nulla óránál magától nulla lesz.
+- L6-7: *4 hours or more*: a négy óra már beletartozik. A húsz százalék kedvezményt egész osztással számoljuk, így egész forint marad.
+- L8-9: *Unless … below 5 000*: a tagadás ugyanúgy van kiírva, ahogy a mondatban. A határ a kedvezmény utáni árra vonatkozik, ezért ez a lépés a második helyen áll.
+- L10: Az ár egész forintban.
 - L12: A négyórás határ két oldala, és két kerékpár.
-- L13: Tag, a határ fölött és alatt; nulla óra.
+- L13: Tagok: a határ fölött, a határ alatt, és nulla óra.
 - L14: Hat, hét és nulla kerékpár.
 :::
 

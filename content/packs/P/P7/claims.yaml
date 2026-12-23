@@ -120,7 +120,7 @@ claims:
   - type: run
     example: ex12
 - id: c-emptyset
-  text: "Only set() creates an empty set; {} is an empty dictionary."
+  text: "An empty set is written set(), because {} is an empty dictionary."
   evidence:
   - type: external-doc
     source: "Python Tutorial 3.12, 5.4 Sets"

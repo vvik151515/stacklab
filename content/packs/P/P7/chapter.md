@@ -109,8 +109,7 @@ mail01 gazdátlan
 - L5: Egy szerver megvan, egy nincs.
 - L6: Az `in` előre megmondja, létezik-e a kulcs.
 - L7: Itt már biztonságos a szögletes zárójel.
-- L8: Ha a hiány maga is jelentenivaló,
-- L9: külön ágat kap.
+- L8-9: Ha a hiány maga is jelentenivaló, külön ágat kap.
 :::
 
 A szótár módosítható, akárcsak a lista. Beállításoknál gyakori, hogy a program alapértékeiből indulunk, és csak az eltéréseket adjuk meg:
@@ -178,7 +177,7 @@ A CPython szótárai átméretezhető hash-táblák; ez a megoldás a keresésre
 
 ### Mi lehet kulcs?
 
-A kulcs lehet szöveg, szám, logikai érték, sőt tuple is. Lista nem, mert a lista megváltozhat, és akkor a szótár rossz helyen keresné.
+A kulcs lehet szöveg, szám, logikai érték, sőt tuple is, ha minden eleme lehetne kulcs. Lista nem, mert a lista megváltozhat, és akkor a szótár rossz helyen keresné.
 
 ```python id=ex5 level=2 expect=error
 kapcsolat = {("web01", 443): "nyitva", ("web01", 22): "zárva"}
@@ -266,8 +265,7 @@ RuntimeError: dictionary changed size during iteration
 :::explain for=ex7
 - L1: Ki hány perce tétlen egy távoli asztalon.
 - L2: A ciklus a szótár kulcsain halad.
-- L3: A 30 percnél régebben tétleneket
-- L4: kiléptetnénk. Az első törlés után a ciklus már nem tud megbízhatóan továbbmenni, ezért a Python leállítja. Megoldás: új szótár, `{nev: perc for nev, perc in tetlen_perc.items() if perc <= 30}`.
+- L3-4: A 30 percnél régebben tétleneket kiléptetnénk. Az első törlés után a ciklus már nem tud megbízhatóan továbbmenni, ezért a Python leállítja. A megoldás egy új szótár: `{nev: perc for nev, perc in tetlen_perc.items() if perc <= 30}`.
 :::
 
 :::claim id=c-changed
@@ -307,8 +305,7 @@ vendeg: 0 összesen: 7
 - L1: A `Counter` a `collections` modulban van.
 - L3: Sikertelen belépési kísérletek, időrendben.
 - L5: Üres szótár: még senkit nem számoltunk.
-- L6: Minden névnél
-- L7: az eddigi darab plusz egy. Az első találkozáskor a `get` 0-t ad, így lesz belőle 1.
+- L6-7: Minden névnél az eddigi darab plusz egy. Az első találkozáskor a `get` 0-t ad, így lesz belőle 1.
 - L8: Az első előfordulás sorrendjében.
 - L10: A `Counter` ugyanezt a számlálást egy hívással végzi el.
 - L11: A `most_common(2)` a két leggyakoribbat adja, (elem, darab) párok listájaként.
@@ -351,8 +348,7 @@ Pécs: 2 szerver (db01, mail01)
 - L8: A kész csoportok bejárása.
 - L9: Darabszám és felsorolás.
 - L11: A `defaultdict(list)` olyan szótár, amely hiányzó kulcsnál magától létrehoz egy üres listát.
-- L12: Ugyanaz a bejárás,
-- L13: de a `setdefault` elmarad.
+- L12-13: Ugyanaz a bejárás, de a `setdefault` elmarad.
 - L14: Ugyanaz a csoport.
 - L15: Itt a buktató: a `csoport["Szeged"]` olvasása is létrehozta a kulcsot.
 :::
@@ -405,8 +401,7 @@ nincs adat
 :::explain for=ex10
 - L1: Egy szerver három nevesített adattal. Az érték bármi lehet, itt az egyik egy lista.
 - L2: Két lépés: előbb a `cimek` lista, abból a 0. elem.
-- L4: [[beágyazott szerkezet|Beágyazott szerkezet]]: a külső szótár kulcsa a szerver neve,
-- L5: az értéke egy belső szótár a szerver adataival.
+- L4-5: [[beágyazott szerkezet|Beágyazott szerkezet]]: a külső szótár kulcsa a szerver neve, az értéke egy belső szótár a szerver adataival.
 - L6: Minden szervernél ugyanazok a belső kulcsok.
 - L7: Itt zárul a külső szótár.
 - L8: Balról jobbra olvasva: a leltárból a `db01`, abból a `lemez`, és ez kap új értéket.
@@ -447,9 +442,7 @@ Mielőtt futtatod: az `adat = {}` sor a ciklus **előtt** áll. Mi lesz az első
 - L1: Három mérés.
 - L3: Az eredmény helye.
 - L4: Egyetlen belső szótár jön létre, a ciklus előtt.
-- L5: Minden körben
-- L6: ugyanazt az egy szótárt írjuk át,
-- L7: és mindhárom névhez ugyanazt kötjük.
+- L5-7: Minden körben ugyanazt az egy szótárt írjuk át, és mindhárom névhez ugyanazt kötjük.
 - L8: Ezért mindenhol az utolsó érték, a 40 látszik.
 - L10: Újrakezdjük.
 - L11: Ugyanaz a bejárás.
@@ -550,7 +543,7 @@ A halmaz ismétlődés nélküli elemek rendezetlen gyűjteménye. Tipikus haszn
 :::
 
 :::claim id=c-emptyset
-Üres halmazt csak a `set()` hoz létre. A `{}` üres szótár.
+Üres halmazt a `set()` hívással hozunk létre, mert a `{}` üres szótárt jelent.
 :::
 
 :::claim id=c-difference
@@ -595,17 +588,13 @@ Változatlan összehasonlítása: []
 - L2: A leírás.
 - L3: A jelentés sorai.
 - L4: A `set(regi)` a kulcsok halmaza. Az unió minden kulcsot tartalmaz, amely bármelyik állapotban szerepel; a rendezéstől a jelentés mindig ugyanolyan sorrendű.
-- L5: Ami a régiben nem volt,
-- L6: az új beállítás.
-- L7: Ami az újban nincs,
-- L8: az eltűnt; a régi értéke még kiolvasható.
-- L9: Ami mindkettőben megvan, de eltér,
-- L10: annál a két érték kell.
+- L5-6: Ami a régiben nem volt, az új beállítás.
+- L7-8: Ami az újban nincs, az eltűnt; a régi értéke még kiolvasható.
+- L9-10: Ami mindkettőben megvan, de eltér, annál a két érték kell.
 - L11: A változatlan kulcs egyik ágba sem jut be, ezért nem szerepel.
 - L13: Egy távoli elérés beállításai tegnap.
 - L14: Ma: a rendszergazdai belépés engedélyezve lett, és eltűnt a próbálkozások korlátja.
-- L15: Minden eltérés
-- L16: egy sor. Biztonsági szempontból a harmadik a legsürgősebb: rendszergazdaként távolról is be lehet lépni.
+- L15-16: Minden eltérés egy sor. Biztonsági szempontból a harmadik a legsürgősebb: rendszergazdaként távolról is be lehet lépni.
 - L17: Ellenőrzés: önmagához képest semmi nem változott.
 :::
 
@@ -645,15 +634,11 @@ Számla: 774.75, felosztva: 774.75
 
 :::explain for=ex15
 - L1: A számla: rekordok listája.
-- L2: Ennek van csapata,
-- L3: ennek a `csapat` kulcsa hiányzik.
-- L4: Egy adatbázis,
-- L5: egy riportkészítő,
-- L6: és még egy gazdátlan tétel.
+- L2-3: Az elsőnek van csapata, a másodiknak a `csapat` kulcsa hiányzik.
+- L4-6: Egy adatbázis, egy riportkészítő, és még egy gazdátlan tétel.
 - L7: A lista vége.
 - L9: Az eredmény kulcsa a csapat.
-- L10: Tételenként
-- L11: a csapat neve, hiánynál egy jól látható helyettesítő. Itt a hiánynak van értelmes jelentése, ezért jó a `get`.
+- L10-11: Tételenként a csapat neve, hiánynál egy jól látható helyettesítő. Itt a hiánynak van értelmes jelentése, ezért jó a `get`.
 - L12: Az első találkozáskor új rekord készül: 0 euró és üres névsor. Utána a meglévőt kapjuk vissza.
 - L13: Az összeg gyűlik. Itt szögletes zárójel áll: ha egy tételnek nincs ára, az hiba, és derüljön ki.
 - L14: A tétel neve is megmarad, hogy utána lehessen nézni.
@@ -747,27 +732,18 @@ for cim, adat in cimek(naplo).items():
 :::
 
 :::explain for=ex16
-- L1: Hét sor. Egy rendes belépés,
-- L2: aztán egy külső címről
-- L3: gyors egymásutánban
-- L4: három hiba,
-- L5: majd egy siker.
-- L6: Valaki elgépelte a jelszavát,
-- L7: és másodjára belépett.
+- L1-5: Hét sor. Egy rendes belépés, aztán egy külső címről gyors egymásutánban három hiba, majd egy siker.
+- L6-7: Valaki elgépelte a jelszavát, és másodjára belépett.
 - L9: A határ paraméter, mert rendszerenként más lehet.
 - L10: A leírás a rekord mezőit is felsorolja.
 - L11: A kulcs a cím lesz.
-- L12: Soronként
-- L13: négy mező.
+- L12-13: Soronként négy mező.
 - L14: Új címnél kezdő rekord készül. A `{…}` minden híváskor új szótár, ezért nem lesz közös.
-- L15: Hibás kísérlet:
-- L16: nő a darab,
-- L17: és a név bekerül a halmazba; ismétlődésnél nem változik.
+- L15-17: Hibás kísérlet: nő a darab, és a név bekerül a halmazba; ismétlődésnél nem változik.
 - L18: Siker, de csak akkor érdekes, ha előtte már elég hiba volt.
 - L19: Kinek a nevében jutott be.
 - L20: A címenkénti rekordok.
-- L22: Végigmegyünk a címeken,
-- L23: és csak a gyanúsakat írjuk ki.
+- L22-23: Végigmegyünk a címeken, és csak a gyanúsakat írjuk ki.
 - L24: Darabszám és a különböző nevek száma.
 - L25: Az `or` akkor adja a `"senki"` szöveget, ha a felsorolás üres.
 :::
@@ -1216,7 +1192,7 @@ A döntést két kérdés viszi: mi alapján keresek, és ismétlődhet-e az. Ha
 2. `szoftverenkent(gepek)`: szoftver → gépek rendezett listája.
 3. `hianyos(gepek, kotelezo)`: azok a gépek, amelyekről legalább egy kötelező szoftver hiányzik; gép → a hiányzók rendezett listája.
 
-A főprogram írja ki a szoftvereket aszerint csökkenő sorrendben, hogy hány gépen vannak fent (egyezésnél név szerint), majd a hiányos gépeket.
+A főprogram írja ki a szoftvereket aszerint csökkenő sorrendben, hogy hány gépen vannak fent (egyezésnél név szerint), majd a hiányos gépeket. Az ellenőrzés a három függvényt próbálja ki; a főprogram kiírását a mintamegoldáshoz hasonlítva te nézd át.
 :::
 
 :::solution for=v-szoftver
@@ -1270,33 +1246,26 @@ A `pc04` a buktató: nincs rajta semmi, a `"".split(",")` mégis egy üres szöv
 :::
 
 :::explain for=ex17
-- L1: Három szoftver egy gépen,
-- L2: egy,
-- L3: egy,
-- L4: és egy üres gép.
+- L1-4: Négy gép: az elsőn három szoftver, a következő kettőn egy-egy, az utolsón semmi.
 - L6: Szövegből szerkezet.
 - L7: A leírás a kulcsot és az értéket nevezi meg.
 - L8: Üres szótár.
-- L9: Soronként
-- L10: az első kettőspontnál vágunk.
+- L9-10: Soronként az első kettőspontnál vágunk.
 - L11: Halmazértelmezés: mint a szótárértelmezés, de csak elemekkel. Az üres darabok kimaradnak.
 - L12: Kész.
 - L14: A megfordítás.
 - L15: A leírás.
 - L16: Üres szótár.
 - L17: Ha a gépeket rendezve járjuk be, a listák maguktól rendezettek lesznek.
-- L18: A gép minden szoftverénél
-- L19: a szoftver csoportjába kerül a gép neve.
+- L18-19: A gép minden szoftverénél a szoftver csoportjába kerül a gép neve.
 - L20: Kész.
 - L22: Az ellenőrzés.
 - L23: A leírás kimondja, hogy a rendben lévők kimaradnak.
 - L24: Halmazkülönbség gépenként; a `difference` irányát a kérdés dönti el.
 - L25: Az üres lista hamisnak számít, ezért csak a hiányosak maradnak.
-- L27: Egyszer olvasunk be,
-- L28: és darabszám szerint csökkenő, azon belül név szerinti sorrendben járjuk be a szoftvereket.
+- L27-28: Egyszer olvasunk be, és darabszám szerint csökkenő, azon belül név szerinti sorrendben járjuk be a szoftvereket.
 - L29: Egy szoftver, egy sor.
-- L30: A hiányos gépek
-- L31: és ami hiányzik róluk.
+- L30-31: A hiányos gépek és ami hiányzik róluk.
 :::
 
 ## A saját programod
@@ -1432,7 +1401,7 @@ print("Kint maradt:", len(kint))
 
 :::summary
 - A szótár kulcshoz értéket rendel. A `d[k]` hiányzó kulcsnál `KeyError`, a `d.get(k, alap)` alapértéket ad. Kötelező adathoz az első való, értelmes hiányhoz a második.
-- Kulcs csak hashelhető érték lehet: szöveg, szám, tuple. Az `in` a kulcsokat nézi.
+- Kulcs csak hashelhető érték lehet: szöveg, szám, vagy olyan tuple, amelynek minden eleme hashelhető. Az `in` a kulcsokat nézi.
 - Bejárás: `items()` párok, `values()` értékek, magában a kulcsok. Bejárás közben ne adj hozzá és ne törölj; készíts új szótárt.
 - Számlálás: `d[k] = d.get(k, 0) + 1` vagy `Counter`. Csoportosítás: `d.setdefault(k, []).append(x)`. A kulcs választása maga a kérdés.
 - Egy dolog adatai: rekord, nevesített mezőkkel. Több dologé: rekordok szótára vagy listája. A belső szótárt a cikluson belül hozd létre.

@@ -329,8 +329,11 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
                 problems.extend(_refused_rewrites(eid, title, text, res["stdout"], accepts))
         if eid in starters:
             started = sandbox.run_code(starters[eid], timeout, stdin_of(source), data)
-            if started.timed_out:
-                problems.append(f"exercise {eid}: the starting code does not end by itself")
+            endless = n.attrs["params"].get("kind") == "debug" and n.attrs["params"].get("endless") == "true"
+            if started.timed_out != endless:
+                problems.append(f"exercise {eid}: the starting code {'ends' if endless else 'does not end'} by itself")
+            elif endless:
+                pass  # finding out why it never stops is the task
             elif n.attrs["params"].get("kind") == "modify" and started.exit_code:
                 problems.append(f"exercise {eid}: a program to change must work before the change")
             elif run_checks(source, starters[eid], timeout, data)["passed"]:

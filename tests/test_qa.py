@@ -211,6 +211,24 @@ def test_the_starting_code_is_run_too(tmp_path: Path, starter: str, problem: str
     assert [p for p in problems if "starting code" in p] == [f"exercise gy1: the starting code {problem}"], problems
 
 
+@pytest.mark.parametrize(("starter", "problems"), [("while True:\n    pass", 0), ("print(1)", 1)])
+def test_a_task_about_an_endless_loop_starts_with_one(tmp_path: Path, starter: str, problems: int) -> None:
+    shutil.copytree(FIXTURE / "P1", tmp_path / "P1")
+    checks = tmp_path / "P1" / "checks"
+    checks.mkdir(exist_ok=True)
+    (checks / "power.py").write_text(
+        "def check_value(solution, stdout):\n    assert stdout.strip() == str(2**64)\n", encoding="utf-8"
+    )
+    text = (FIXTURE / "P1" / "chapter.md").read_text(encoding="utf-8")
+    text = text.replace(
+        ":::exercise id=gy1 objective=o2 kind=program",
+        ":::exercise id=gy1 objective=o2 check=power kind=debug endless=true",
+    )
+    nodes = parse_chapter(f"{text}\n\n```python starter=gy1\n{starter}\n```\n").body.walk()
+    found = [p for p in runner.check_exercises(nodes, tmp_path / "P1", 2) if "starting code" in p]
+    assert len(found) == problems, found
+
+
 LIMIT = "adat = int(input())\nif adat >= 90:\n    print('sok')\nelse:\n    print('jó')\n"
 
 

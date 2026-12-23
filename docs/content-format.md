@@ -287,6 +287,8 @@ The task.
   finds the check file from `check=`.
 - `starter` and `solves` blocks are exercise code: they are not run as
   examples and need no `id`/`level`.
+- The starting code has to end by itself. `kind=debug endless=true` is the
+  exception: there the learner has to find out why it never stops.
 - `kind=modify` is a working program with a different need
   ([ADR 0031](adr/0031-from-following-to-planning.md)). It needs a `starter`,
   which has to run without an error and must not pass yet.

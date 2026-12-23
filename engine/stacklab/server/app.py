@@ -33,7 +33,18 @@ from stacklab.server.coach import Coach
 from stacklab.server.content import Library
 from stacklab.shelf import DOCS, PAGES, SOURCE, Shelf, ShelfError
 from stacklab.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, QUOTE_MAX, Store
-from stacklab.viz import bits, encoding, grammar, jsonscan, nextword, sampling, signature, terminal, tokenizer
+from stacklab.viz import (
+    bits,
+    encoding,
+    grammar,
+    jsonscan,
+    nextword,
+    numberline,
+    sampling,
+    signature,
+    terminal,
+    tokenizer,
+)
 
 TOKEN_HEADER = "x-stacklab-token"  # noqa: S105 - a header name, not a secret
 TOKEN_PLACEHOLDER = "__STACKLAB_TOKEN__"  # noqa: S105 - replaced by the per-start token
@@ -206,6 +217,12 @@ class SignatureIn(BaseModel):
 class GrammarIn(BaseModel):
     rules: str = Field(max_length=1000)
     text: str = Field(max_length=80)
+
+
+class NumberLineIn(BaseModel):
+    test: str = Field(max_length=120)
+    first: int = Field(ge=-100, le=10_000)
+    last: int = Field(ge=-100, le=10_000)
 
 
 class JsonScanIn(BaseModel):
@@ -680,6 +697,13 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     @app.post("/api/viz/grammar")
     def viz_grammar(body: GrammarIn) -> dict[str, Any]:
         return grammar.match(body.rules, body.text)
+
+    @app.post("/api/viz/numberline")
+    def viz_numberline(body: NumberLineIn) -> dict[str, Any]:
+        try:
+            return numberline.fits(body.test, body.first, body.last)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
 
     @app.post("/api/events")
     def event(request: Request, body: EventIn) -> dict[str, str]:

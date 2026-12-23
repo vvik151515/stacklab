@@ -276,3 +276,30 @@ def test_a_wrong_grammar_is_explained(rules: str) -> None:
 
     r = grammar.match(rules, "xx")
     assert (r["ok"], bool(r["error"])) == (False, True)
+
+
+@pytest.mark.parametrize(
+    ("test", "want"),
+    [
+        ("n >= 3", [3, 4, 5]),
+        ("n > 3", [4, 5]),
+        ("2 <= n < 4", [2, 3]),
+        ("not n > 2", [1, 2]),
+        ("n < 2 or n == 5", [1, 5]),
+        ("n % 2 == 0", [2, 4]),
+    ],
+)
+def test_a_number_line_shows_what_the_condition_lets_through(test: str, want: list[int]) -> None:
+    from stacklab.viz import numberline
+
+    assert numberline.fits(test, 1, 5)["fits"] == want
+
+
+@pytest.mark.parametrize("test", ["", "n >", "x > 3", "open('a')", "n.real > 1", "n ** 9 > 1", "n % 0 == 1", "'a' < n"])
+def test_a_number_line_takes_only_a_plain_condition(test: str) -> None:
+    from stacklab.viz import numberline
+
+    with pytest.raises(ValueError):
+        numberline.fits(test, 1, 5)
+    with pytest.raises(ValueError):
+        numberline.fits("n > 1", 1, 200)

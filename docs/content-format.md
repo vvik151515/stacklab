@@ -353,7 +353,7 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   `solution for=` block gives the detailed reasoning.
 - `prediction id= for=<example>`: the learner writes what the example
   prints, then runs it. `lines=N` compares only the first N lines.
-- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar`:
+- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar|numberline|parts`:
   the parameters are a
   ```` ```json ```` block inside the directive; the rest of the body is
   the caption. The data is computed by `stacklab.viz` on the server, so the
@@ -367,6 +367,11 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   `samples` (`{"header": …, "call": …}`) and `goals` (`text`, with `got` for
   the expected values or `says` for a word of the problem). `grammar` measures a
   text against ABNF rules: `rules` (a list, the last one is the goal) and `samples`.
+  On a `numberline` the learner marks the numbers a sentence allows: `first`,
+  `last`, `items` (`{"text": …, "test": "3 <= n < 8", "why": …}`). In `parts`
+  the learner gives a role to every marked part of a sentence: `roles` and
+  `items` (`{"parts": [["text", "role"], ["text"]], "why": …}`); a part without
+  a role is only shown.
 - `walkthrough id= kind=request title=`: the steps are an ordered list;
   each item starts with a bold title, and a `✗` in the title marks a
   failure path. `kind=trace for=<example>` records a real run instead.

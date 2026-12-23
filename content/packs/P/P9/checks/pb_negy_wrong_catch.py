@@ -1,0 +1,5 @@
+a = "kezelni"
+b = "kezelni"
+c = "kezelni"
+d = "kezelni"
+e = "kezelni"

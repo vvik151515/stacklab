@@ -1,87 +1,80 @@
-# ADR 0011: Comprehension measurement and adaptive learning with classical algorithms
+# ADR 0011: A megértés mérése és az alkalmazkodó tanulás klasszikus algoritmusokkal
 
-- Status: accepted
-- Date: 2026-12-21
+[English](0011-adaptive-learning.en.md) (eredeti)
 
-## Context
+- Állapot: elfogadva
+- Dátum: 2026-12-21
 
-The owner wants Tanoda to measure how well each part of a chapter is
-understood, from v0.3. The measurements should also drive a personalised
-learning system:
+## Helyzet
 
-- spotting missing prerequisites and recurring errors;
-- offering alternative explanations and targeted exercises;
-- scheduling reviews and knowledge checks;
-- building a personal learning path;
-- showing a visual competency map;
-- assessing theory and practice separately.
+A tulajdonos kérése, hogy a Tanoda a v0.3-tól mérje, mennyire érthetők egy fejezet részei. A
+mérés egy személyre szabott tanulórendszer alapja is:
 
-ADR 0010 rules out AI at run time, so this must use conventional,
-explainable algorithms.
+- megtalálja a hiányzó előfeltételeket és a visszatérő hibákat;
+- más magyarázatot és célzott feladatot kínál;
+- ütemezi az ismétlést és a tudáspróbákat;
+- személyes tanulási utat állít össze;
+- térképen mutatja a kompetenciákat;
+- külön méri az elméletet és a gyakorlatot.
 
-## Decision
+Az ADR 0010 kizárja a futás közbeni AI-t, ezért ehhez hagyományos, megmagyarázható
+algoritmusok kellenek.
 
-**What is recorded.** Data stays local, in the learner database, outside
-the repository. Tanoda records events per content element. Every objective,
-section, example, exercise, check and misconception already has an id under
-chapter standard 1. The events are:
+## Döntés
 
-- answers, with time taken and the hint level used;
-- "I don't understand" flags per section;
-- pre-tests and post-tests per chapter;
-- code-lab results, with the failing test or error class.
+**Mit jegyez fel.** Az adat helyben marad, a tanulói adatbázisban, a repón kívül. A Tanoda a
+tananyag elemeihez köti az eseményeket. Az 1. fejezetszabvány szerint minden célnak, résznek,
+példának, feladatnak, kérdésnek és tévhitnek van azonosítója. Az események:
 
-**Model of the learner.** Every rule is transparent and has tests.
+- válaszok, a rájuk fordított idővel és a kért segítség szintjével;
+- „nem értem” jelzés részenként;
+- előteszt és utóteszt fejezetenként;
+- a munkafelület eredményei, az elbukott teszttel vagy a hiba fajtájával.
 
-- **Mastery per objective**, with Bayesian Knowledge Tracing. Theory items
-  (checks, predictions) and practice items (programming and debugging
-  exercises) are estimated separately.
-- **Prerequisite gaps.** Low mastery is propagated back along the
-  registry's prerequisite graph. Tanoda then suggests the prerequisite's
-  recap or chapter.
-- **Recurring errors.** Wrong answers and failing tests are mapped to
-  misconception ids, and repeats are counted. A repeated misconception opens
-  its alternative explanation and its targeted exercise.
-- **Reviews.** A Leitner-box or SM-2 schedule decides review times, per
-  objective.
-- **Learning path.** The next item comes from a topological order of the
-  registry, filtered by mastery, prerequisite gaps and due reviews.
-- **Competency map.** Mastery is aggregated per competency and shown as a
-  graph of the registry, with theory and practice side by side.
+**A tanuló modellje.** Minden szabály átlátható, és teszt tartozik hozzá.
 
-**Content side.** Chapter standard 1 already provides objectives, checks,
-exercises and misconceptions with ids. The following are added in later
-versions of the standard:
+- **Elsajátítás célonként**, Bayes-féle tudáskövetéssel (Bayesian Knowledge Tracing). Az
+  elméletet (kérdések, jóslások) és a gyakorlatot (programozás, hibakeresés) külön becsli.
+- **Hiányzó előfeltételek.** A gyenge eredmény visszafelé halad a nyilvántartás
+  előfeltétel-gráfján. A Tanoda ekkor az előfeltétel összefoglalóját vagy fejezetét ajánlja.
+- **Visszatérő hibák.** A rossz válaszok és az elbukott tesztek egy-egy tévhithez tartoznak,
+  és a program számolja az ismétlődést. Az ismétlődő tévhit megnyitja a másik magyarázatot és
+  a hozzá tartozó feladatot.
+- **Ismétlés.** Leitner-doboz vagy SM-2 ütemezés dönt az ismétlés idejéről, célonként.
+- **Tanulási út.** A következő elem a nyilvántartás topologikus sorrendjéből jön, az
+  elsajátítás, a hiányzó előfeltételek és az esedékes ismétlések szerint szűrve.
+- **Kompetenciatérkép.** Az elsajátítás kompetenciánként összesítve jelenik meg a
+  nyilvántartás gráfján, egymás mellett az elmélet és a gyakorlat.
 
-- links from answer options and test failures to misconception ids;
-- an alternative explanation for each misconception;
-- pre-test and post-test items per chapter.
+**A tananyag oldala.** Az 1. fejezetszabvány már azonosítót ad a céloknak, kérdéseknek,
+feladatoknak és tévhiteknek. A szabvány későbbi változataiban ezek jönnek hozzá:
 
-**Teaching methods added with this decision:**
+- a válaszlehetőségek és az elbukott tesztek kapcsolása a tévhitekhez;
+- másik magyarázat minden tévhithez;
+- előteszt és utóteszt fejezetenként.
 
-- **Offline reference shelf.** Local copies of freely licensed official
-  documentation and standards (for example the Python documentation and
-  RFCs), with their licence and version recorded. Claim excerpts link to
-  the shelf, so sources can be read without a network connection.
-- **Faded worked examples.** A worked example is shown in full first. In
-  later variants its steps are removed one at a time, until the learner
-  solves the task alone. Fading follows the learner's mastery.
-- **Item analysis.** Classical test statistics per question, computed from
-  local answers: difficulty (share of correct answers), discrimination
-  (how well the item separates strong and weak results) and distractor
-  use. Items that are too easy, too hard or misleading are listed for
-  revision.
+**Tanítási módszerek, amelyek ezzel a döntéssel kerülnek be:**
 
-**Using the data to improve content.** Sections with many flags or a low
-mastery gain are listed in a content report for revision.
+- **Helyi forráspolc.** Szabadon terjeszthető hivatalos dokumentáció és szabványok helyi
+  példánya (például a Python dokumentációja és az RFC-k), a licencükkel és a változatukkal
+  együtt. Az állítások idézetei ide mutatnak, így a forrás internet nélkül is olvasható.
+- **Halványuló mintapéldák.** A mintapélda először teljes egészében látszik. A későbbi
+  változatokból egyesével eltűnnek a lépések, amíg a tanuló egyedül oldja meg a feladatot. A
+  halványulás a tanuló elsajátítását követi.
+- **Kérdéselemzés.** Klasszikus tesztstatisztika kérdésenként, a helyi válaszokból:
+  nehézség (a jó válaszok aránya), megkülönböztetés (mennyire választja szét az erős és a
+  gyenge eredményt) és a rossz válaszlehetőségek használata. A túl könnyű, túl nehéz vagy
+  félrevezető kérdések javítandóként jelennek meg.
 
-## Consequences
+**Az adat a tananyagot is javítja.** A sok jelzést kapó vagy kevés javulást hozó részek egy
+jelentésbe kerülnek, átdolgozásra.
 
-- The v0.3 assessment core grows to cover the event log, flags, pre-tests
-  and post-tests, and a first mastery estimate. The other features come
-  later:
-  - v0.4: the reference shelf;
-  - v0.5: scheduling, the learning path, faded examples and item analysis;
-  - v0.10: the competency map.
-- All algorithms are deterministic or seeded, so their outputs can be
-  tested and explained to the learner.
+## Következmények
+
+- A v0.3 mérőrésze kibővül: eseménynapló, jelzések, előteszt és utóteszt, és az elsajátítás
+  első becslése. A többi később jön:
+  - v0.4: a forráspolc;
+  - v0.5: az ütemezés, a tanulási út, a halványuló példák és a kérdéselemzés;
+  - v0.10: a kompetenciatérkép.
+- Minden algoritmus determinisztikus vagy rögzített kezdőértékű, ezért az eredménye
+  tesztelhető, és a tanulónak is megmagyarázható.

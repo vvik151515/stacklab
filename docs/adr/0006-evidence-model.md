@@ -1,65 +1,62 @@
-# ADR 0006: Evidence model for content verification
+# ADR 0006: A tananyag ellenőrzésének bizonyítékai
 
-- Status: Accepted
-- Date: 2026-12-21
+[English](0006-evidence-model.en.md) (eredeti)
 
-## Context
+- Állapot: elfogadva
+- Dátum: 2026-12-21
 
-When the same AI pipeline writes the explanation, the model solution, the
-expected output and the tests, one wrong assumption can appear in all of them,
-and everything turns green. Chapter 1, edition 1 had exactly this failure. Its
-exercise solution and its text agreed with each other, but not with the real
-measurement table they claimed to reproduce. A second AI agreeing does not fix
-this: the errors can be correlated.
+## Helyzet
 
-## Decision
+Ha ugyanaz az AI-folyamat írja a magyarázatot, a mintamegoldást, a várt kimenetet és a
+teszteket, akkor egyetlen téves feltevés mindegyikbe bekerülhet, és minden zöld lesz. Az 1.
+fejezet első kiadásában pontosan ez történt. A feladat megoldása és a szöveg egyezett
+egymással, a valódi mérési táblázattal viszont nem, pedig azt kellett volna visszaadniuk. Egy
+második AI egyetértése ezen nem segít: a hibáik összefügghetnek.
 
-1. **Evidence types.** Every claim and every expected result records its
-   evidence type:
+## Döntés
 
-   | Type | Independent of AI? | What it can prove |
+1. **A bizonyítékok fajtái.** Minden állításnál és várt eredménynél fel van jegyezve, milyen
+   bizonyíték áll mögötte:
+
+   | Fajta | Független az AI-tól? | Mit bizonyíthat |
    | --- | --- | --- |
-   | `external-doc` (official documentation, spec, RFC, paper) | yes | documented behaviour, technical facts |
-   | `external-data` (data produced outside this pipeline: the project's own logs, measurements, tests) | yes | measured facts, expected results |
-   | `hand` (the learner's own manual check) | yes | small expected results, a spec's correctness |
-   | `run` (actual execution, environment recorded) | yes, **only** for what the code does | "this snippet prints X" |
-   | `code` (reading the real project's source at a hash) | yes | "the project does X" |
-   | `reference-run` (running the AI-written model solution) | no | — |
-   | `blind-run` (an independent AI solution written from the frozen spec only) | no | supporting check only |
-   | AI review | no | finds problems; never proves correctness |
+   | `external-doc` (hivatalos dokumentáció, szabvány, RFC, tanulmány) | igen | leírt működés, szakmai tények |
+   | `external-data` (a folyamaton kívül keletkezett adat: a projekt saját naplói, mérései, tesztjei) | igen | mért tények, várt eredmények |
+   | `hand` (a tanuló saját, kézi ellenőrzése) | igen | kisebb várt eredmények, egy leírás helyessége |
+   | `run` (tényleges futtatás, feljegyzett környezettel) | igen, de **csak** arról, mit tesz a kód | „ez a részlet X-et ír ki” |
+   | `code` (a valódi projekt forrásának elolvasása, ellenőrző összeggel) | igen | „a projekt X-et tesz” |
+   | `reference-run` (az AI által írt mintamegoldás futtatása) | nem | – |
+   | `blind-run` (független AI-megoldás, csak a lezárt leírásból) | nem | csak kiegészítő ellenőrzés |
+   | átnézés AI-jal | nem | hibát talál, helyességet soha nem bizonyít |
 
-2. **The "verified" status requires at least one AI-independent piece of
-   evidence that bears on the claim itself.** Agreement between two AIs is
-   never sufficient. Running the AI's own solution proves only what that
-   solution does, not that it is correct.
+2. **Az „igazolt” állapothoz legalább egy, az AI-tól független bizonyíték kell, amely magáról
+   az állításról szól.** Két AI egyetértése soha nem elég. Az AI saját megoldásának futtatása
+   csak azt bizonyítja, mit tesz az a megoldás, azt nem, hogy helyes.
 
-3. **AI-internal evidence.** Items with only AI-internal evidence get the
-   status **"AI-n belül igazolt"** (verified within AI only). They may be used
-   for practice, with the label visible. They are excluded from exams, from
-   knowledge checks and from "proven skill" in progress tracking (M09).
+3. **Csak AI-tól származó bizonyíték.** Az ilyen elem állapota **„AI-n belül igazolt”**.
+   Gyakorlásra használható, látható jelöléssel. Nem kerülhet vizsgába és tudáspróbába, és nem
+   számít bizonyított készségnek a haladásban (M09).
 
-4. **Further safeguards** against correlated errors (details in the plan,
-   M11):
-   - specs are written first and frozen by hash;
-   - blind second implementations;
-   - mutation testing of the tests;
-   - known-bad solutions must fail;
-   - alternative correct solutions must pass (an over-fitting check);
-   - property-based and metamorphic tests derived from the spec;
-   - canary set: a fixed set of deliberately broken claims, outputs and tests
-     must be caught on every QA run.
+4. **További védelem** az összefüggő hibák ellen (részletesen a tervben, M11):
+   - a leírás készül el először, és ellenőrző összeg zárja le;
+   - második megvalósítás, amely nem látta az elsőt;
+   - a tesztek próbája elrontott megoldásokkal;
+   - az ismerten rossz megoldásoknak el kell bukniuk;
+   - a másképp megírt jó megoldásoknak át kell menniük;
+   - a leírásból levezetett tulajdonságalapú és metamorf tesztek;
+   - kanári-készlet: szándékosan elrontott állítások, kimenetek és tesztek, amelyeket minden
+     ellenőrzésnek meg kell fognia.
 
-## Alternatives considered
+## Ami még szóba jött
 
-- **Multiple AI reviewers voting.** Rejected as sufficient evidence, because
-  their errors are correlated. We keep it as a way to find problems.
-- **Manual review of everything by the learner.** Rejected as the main
-  mechanism: it does not scale, and the learner is still learning the topic.
-  It is used where no external anchor exists, and for the flagged uncertain
-  points.
+- **Több AI szavaz.** Elégséges bizonyítékként elvetve, mert a hibáik összefüggnek. Hibák
+  keresésére megmarad.
+- **A tanuló mindent kézzel ellenőriz.** Fő módszerként elvetve: nem bírja a mennyiséget, és a
+  tanuló még csak most tanulja a témát. Ott használjuk, ahol nincs külső támpont, és a
+  bizonytalannak jelölt pontokon.
 
-## Consequences
+## Következmények
 
-- Some exercises will stay practice-only until an independent anchor exists.
-  The registry shows this honestly.
-- The learner's manual checks double as prediction exercises.
+- Néhány feladat csak gyakorlásra való marad, amíg nincs hozzá független támpont. A
+  nyilvántartás ezt nyíltan mutatja.
+- A tanuló kézi ellenőrzése egyben jóslási feladat is.

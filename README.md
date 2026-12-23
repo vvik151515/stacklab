@@ -86,7 +86,7 @@ Python 3.12, FastAPI és SQLite a háttérben, React és TypeScript a böngész�
 
 ## Hogyan készül
 
-A StackLab AI-támogatott fejlesztéssel készül. A koncepciót, a követelményeket, a prioritásokat és a fejlesztés irányát én határozom meg. A programkód és a tananyag jelentős részét AI-kódolóasszisztens készíti.
+A StackLab AI-támogatott fejlesztéssel készül. A koncepciót, a követelményeket, a prioritásokat és a fejlesztés irányát én határozom meg. A programkód, a tananyag és a dokumentáció jelentős részét, a commitüzenetekkel együtt, AI-kódolóasszisztens készíti. A kód és a commitok nyelve a szakmai szokás szerint angol, a tananyag és a dokumentáció elsősorban magyar.
 
 Az elkészült részeket tanulóként próbálom ki, és a következő követelmények gyakran ebből születnek. Néhány példa, amely ma a rendszer része:
 

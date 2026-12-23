@@ -1,42 +1,43 @@
-# ADR 0003: Content as data, generic engine
+# ADR 0003: A tananyag adat, a motor általános
 
-- Status: Accepted
-- Date: 2026-12-21
+[English](0003-content-as-data.en.md) (eredeti)
 
-## Context
+- Állapot: elfogadva
+- Dátum: 2026-12-21
 
-The framework must support further courses without engine changes. The same
-chapter must appear in the web reader, in Word, as PDF and as slides. The
-verification pipeline (M11) must be able to inspect claims, code examples and
-exercises mechanically.
+## Helyzet
 
-## Decision
+A keretrendszernek további tananyagokat is ki kell szolgálnia úgy, hogy a motor nem változik.
+Ugyanannak a fejezetnek meg kell jelennie a webes olvasóban, Wordben, PDF-ben és diákon. Az
+ellenőrzésnek (M11) gépi úton kell tudnia megvizsgálni az állításokat, a kódpéldákat és a
+feladatokat.
 
-- **Course packs.** A course is a *pack*: `course.yaml`, chapter folders
-  (`chapter.md`, exercises, quizzes, `claims.yaml`, data, figures) and a
-  glossary.
-- **Locations.** Public packs live in `content/packs/<PACK>/<CHAPTER>/`.
-  Private packs live outside the repository and are referenced from the local
-  config ([ADR 0004](0004-privacy-zones.md)).
-- **Directives.** Chapters are Markdown with directives: `:::exercise`,
-  `:::prediction`, `:::claim`, `:::viz`, `:::walkthrough`, `:::scenario`, and
-  `[[term]]` links. The backend parses them into a JSON AST. The frontend
-  renders the AST, never raw HTML, and the exporters consume the same AST.
-- **Topic-specific widgets.** These come from a pack's widget declarations
-  and the shared widget registry, never from special cases in the engine.
-- **Curriculum registry.** `content/registry.yaml` lists every planned chapter
-  from day one. Completion is computed from content and QA results
-  (`tanoda registry`), never edited by hand.
+## Döntés
 
-## Alternatives considered
+- **Tananyagcsomagok.** Egy tananyag egy *csomag*: `course.yaml`, fejezetmappák
+  (`chapter.md`, feladatok, kérdések, `claims.yaml`, adatok, ábrák) és egy fogalomtár.
+- **Hol vannak.** A nyilvános csomagok helye `content/packs/<PACK>/<CHAPTER>/`. A privát
+  csomagok a repón kívül vannak, a helyi beállítás hivatkozik rájuk
+  ([ADR 0004](0004-privacy-zones.md)).
+- **Direktívák.** A fejezetek Markdown-fájlok, direktívákkal: `:::exercise`,
+  `:::prediction`, `:::claim`, `:::viz`, `:::walkthrough`, `:::scenario`, és `[[term]]`
+  hivatkozások. A háttérrendszer JSON-szintaxisfát készít belőlük. A böngésző ezt a fát
+  jeleníti meg, nyers HTML-t soha, és az exportok is ugyanebből a fából dolgoznak.
+- **Témához illő ábrák.** A csomag jelöli meg, melyik ábrát használja a közös készletből; a
+  motorban nincs egyedi eset.
+- **Tantervi nyilvántartás.** A `content/registry.yaml` az első naptól felsorol minden
+  tervezett fejezetet. Azt, hogy egy fejezet kész-e, a program számolja ki a tartalomból és az
+  ellenőrzés eredményéből (`tanoda registry`); kézzel nem írható be.
 
-- **Chapters as React components.** Rejected: they cannot be exported or
-  verified mechanically, and content would be coupled to engine code.
-- **One big document per course.** Rejected: it gives no per-chapter
-  versioning, QA or prerequisites.
+## Ami még szóba jött
 
-## Consequences
+- **A fejezetek React-komponensek.** Elvetve: nem exportálhatók, gépi úton nem
+  ellenőrizhetők, és a tananyag a motor kódjához kötődne.
+- **Tananyagonként egyetlen nagy dokumentum.** Elvetve: a fejezeteknek így nem volna saját
+  változatuk, ellenőrzésük és előfeltételük.
 
-- The Markdown directive syntax is a contract. It needs a validator and tests.
-- New interactive features need a widget plus a directive. That is a little
-  more work than ad-hoc code, but it keeps the engine generic.
+## Következmények
+
+- A Markdown-direktívák formája szerződés. Ellenőrző és tesztek kellenek hozzá.
+- Egy új interaktív elemhez ábra és direktíva is kell. Ez valamivel több munka, mint egy
+  egyszeri megoldás, de a motor általános marad.

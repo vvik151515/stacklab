@@ -7,7 +7,8 @@ szóba, és mi következik belőle. Ha egy döntés megváltozik, a régi feljeg
 egy újabb egészíti ki. A 0.3.0-s változatig a projekt neve Tanoda volt, ezért a korai
 feljegyzésekben ez a név áll.
 
-A 0001–0040. feljegyzés angolul készült, és úgy is marad. A továbbiak magyarok
+A 0001–0040. feljegyzés angolul készült, és úgy is marad. Öt közülük magyar fordításban
+is olvasható: a 0003., a 0006., a 0010., a 0011. és a 0021. A továbbiak magyarok
 ([0041](0041-hungarian-first.md)).
 
 Ha csak hármat olvasol el, ezek legyenek:

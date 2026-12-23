@@ -1,68 +1,66 @@
-# ADR 0021: Checks and measurement that can be trusted
+# ADR 0021: Megbízható ellenőrzők és mérés
 
-- Status: Accepted
-- Date: 2026-12-22
+[English](0021-checks-and-measurement-that-can-be-trusted.en.md) (eredeti)
 
-## Context
+- Állapot: elfogadva
+- Dátum: 2026-12-22
 
-A review of chapters P1–P7 found mistakes that every existing check had let
-through. Reproducing them showed that they were not single slips but classes
-of mistakes:
+## Helyzet
 
-- **Checks that were too loose.** With every comparison of the reference
-  solutions changed (`>=` to `>`), 31 of 69 changes were noticed by no check.
-  A learner with a mistake at the limit saw "every check passed".
-- **Checks that were too strict.** Some replaced the text `200000` in the
-  learner's program, so a right program with `200_000` was called wrong.
-- **Exams without a check.** The hardest task of each chapter could only be
-  compared with the solution by eye.
-- **Questions that gave themselves away.** In 76 of 100 questions the second
-  answer was the right one. Only the spaced review changed the order.
-- **An estimate that rose from memory.** The post-test repeats questions
-  whose explanation the learner has just read, and it counted as knowledge.
+A P1–P7 fejezet átnézése olyan hibákat talált, amelyeket minden addigi ellenőrzés átengedett.
+Az újbóli előállításuk megmutatta, hogy nem egyedi elírások, hanem hibafajták:
 
-## Decision
+- **Túl engedékeny ellenőrzők.** Ha a mintamegoldások minden összehasonlítását megváltoztattuk
+  (`>=` helyett `>`), 69 változtatásból 31-et egyetlen ellenőrzés sem vett észre. Aki a
+  határértéknél hibázott, azt látta, hogy „minden ellenőrzés sikeres”.
+- **Túl szigorú ellenőrzők.** Néhány a `200000` szöveget cserélte ki a tanuló programjában,
+  ezért a `200_000` alakkal írt jó programot rossznak mondta.
+- **Vizsgafeladat ellenőrzés nélkül.** Minden fejezet legnehezebb feladatát csak szemmel
+  lehetett összevetni a megoldással.
+- **Kérdések, amelyek elárulják magukat.** 100 kérdésből 76-nál a második válasz volt a jó. A
+  sorrend csak az időzített ismétlésnél változott.
+- **Emlékezettől növekvő becslés.** Az utóteszt olyan kérdéseket ismétel, amelyek magyarázatát
+  a tanuló épp most olvasta, mégis tudásnak számított.
 
-1. **Changed comparisons.** `stacklab qa run` changes every `<`, `<=`, `>`
-   and `>=` of a reference solution, one at a time, and requires that a check
-   fails. A change that does not matter is listed in `checks/mutants.yaml`
-   with the reason. An entry that is no longer needed is an error too.
-2. **Right programs written another way.** `checks/<check>_ok_*.py` must
-   pass. A check changes the starting data with `run_with`, which replaces
-   the whole right side of the assignment, never the text of the program.
-3. **Every exam has a check**, except those answered in words
-   (`kind=design` or `kind=analysis`).
-4. **Answers are shuffled** everywhere: while reading, in the tests and in
-   the reviews. The recorded index is the original one, so earlier answers
-   keep their meaning.
-5. **The post-test only shows progress.** It is compared with the pre-test
-   and no longer enters the estimates.
-6. **An unseen situation decides.** An objective that has situations
-   (ADR 0017) counts as mastered only when at least one was solved at first
-   sight. Until then the reader says that this is what is missing.
-7. **`isdecimal`, not `isdigit`.** `"²".isdigit()` is true and `int("²")`
-   fails. The syllabus teaches only `isdecimal`, so the construct check
-   refuses the other one in later chapters.
+## Döntés
 
-The rules are part of the [chapter standard](../authoring/chapter-standard.md) and of
-the QA run, so they hold for every later chapter.
+1. **Megváltoztatott összehasonlítások.** A `stacklab qa run` a mintamegoldás minden `<`,
+   `<=`, `>` és `>=` jelét megváltoztatja, egyszerre egyet, és elvárja, hogy valamelyik
+   ellenőrzés elbukjon. Az a változtatás, amely nem számít, indoklással a
+   `checks/mutants.yaml` fájlba kerül. Hiba az is, ha egy ilyen bejegyzésre már nincs szükség.
+2. **Másképp megírt jó programok.** A `checks/<check>_ok_*.py` programoknak át kell menniük. Az
+   ellenőrző a `run_with` függvénnyel ad más kiinduló adatot, amely az értékadás teljes jobb
+   oldalát cseréli, a program szövegét soha.
+3. **Minden vizsgafeladathoz tartozik ellenőrzés**, kivéve azokat, amelyekre szavakkal kell
+   válaszolni (`kind=design` vagy `kind=analysis`).
+4. **A válaszok sorrendje mindenhol véletlenszerű:** olvasás közben, a tesztekben és az
+   ismétlésnél. A feljegyzett sorszám az eredeti, így a korábbi válaszok jelentése nem változik.
+5. **Az utóteszt csak a haladást mutatja.** Az előteszttel vetjük össze, és a becslésbe már nem
+   számít bele.
+6. **Az új helyzet dönt.** Az a cél, amelyhez tartoznak új helyzetek (ADR 0017), csak akkor
+   számít elsajátítottnak, ha a tanuló legalább egyet elsőre megoldott. Addig az olvasó kiírja,
+   hogy ez hiányzik.
+7. **`isdecimal`, nem `isdigit`.** A `"²".isdigit()` igaz, az `int("²")` pedig hibát ad. A
+   tanterv csak az `isdecimal` függvényt tanítja, ezért a későbbi fejezetekben az elemellenőrző
+   elutasítja a másikat.
 
-## Alternatives
+A szabályok a [fejezetszabvány](../authoring/chapter-standard.md) és az ellenőrzés részei, ezért
+minden későbbi fejezetre érvényesek.
 
-- **A mutation testing tool** (mutmut, cosmic-ray) changes much more than
-  comparisons. It would need the checks as a pytest suite, and it lists many
-  changes that do not matter. Limits are what the chapters teach first and
-  what the review found, so only comparisons are changed for now.
-- **Rewriting the answers in a balanced order** would fix the present
-  questions, but not the next ones.
-- **A second set of questions for the post-test** would measure more, but it
-  needs twice as many questions of equal difficulty. The situations already
-  measure use in a new context.
+## Ami még szóba jött
 
-## Consequences
+- **Kész mutációs tesztelő** (mutmut, cosmic-ray). Az összehasonlításoknál sokkal többet
+  változtat. Pytest-csomagként várná az ellenőrzőket, és sok olyan változtatást sorolna fel,
+  amely nem számít. A fejezetek először a határértékeket tanítják, és az átnézés is ott talált
+  hibát, ezért egyelőre csak az összehasonlítások változnak.
+- **A válaszok kézi átrendezése** a mostani kérdéseket megjavítaná, a következőket nem.
+- **Külön kérdéssor az utóteszthez** többet mérne, de kétszer annyi, azonos nehézségű kérdés
+  kellene hozzá. Az új helyzetek már mérik, használható-e a tudás más környezetben.
 
-- QA of a chapter takes a few seconds longer.
-- Estimates drop where they came from a post-test. No answer is lost: the
-  estimates are computed from the stored events.
-- The checks still cannot prove that a text is right. A wrong sentence, such
-  as "multiply" for "divide", needs a reader (ADR 0014).
+## Következmények
+
+- Egy fejezet ellenőrzése néhány másodperccel tovább tart.
+- A becslés csökken ott, ahol az utótesztből származott. Válasz nem vész el: a becslés az
+  eltárolt eseményekből készül.
+- Az ellenőrzők továbbra sem bizonyítják, hogy a szöveg igaz. Egy rossz mondathoz, például ha
+  „szorzunk” áll „osztunk” helyett, olvasó kell (ADR 0014).

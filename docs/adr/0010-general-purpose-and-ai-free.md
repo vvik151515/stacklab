@@ -1,74 +1,72 @@
-# ADR 0010: A general-purpose, anonymous system that runs without AI
+# ADR 0010: Általános célú, anonim rendszer, amely AI nélkül fut
 
-- Status: accepted
-- Date: 2026-12-21
+[English](0010-general-purpose-and-ai-free.en.md) (eredeti)
 
-## Context
+- Állapot: elfogadva; az anonimitást az
+  [ADR 0039](0039-the-projects-own-story-is-public.md) szűkítette: a projekt szakmai
+  eredete elmondható
+- Dátum: 2026-12-21
 
-The owner set two principles for the whole project:
+## Helyzet
 
-1. **Anonymous content.** Tanoda is a general-purpose learning system. No
-   employer, company name, job advertisement, personal motivation,
-   workplace information or other private data may appear in the source
-   code, the program, documentation, content, test data or exports, nor in
-   the content of older commits. Competencies are described as general
-   industry knowledge that anyone can use. The maintainer's own identity is
-   not hidden: the GitHub account, the author name and the noreply address
-   stay visible, so the project can serve as a professional reference.
-2. **No AI at run time.** Tanoda is conventional interactive learning
-   software. It needs no AI model, model download, training, external AI
-   service or dedicated graphics card, and it works offline on an ordinary
-   computer. AI is used only to develop Tanoda and to draft and check its
-   content.
+A tulajdonos két alapelvet adott az egész projektnek:
 
-An audit found:
+1. **Anonim tartalom.** A Tanoda általános célú tanulórendszer. Munkáltató, cégnév,
+   álláshirdetés, személyes motiváció, munkahelyi információ vagy más privát adat nem
+   szerepelhet a forráskódban, a programban, a dokumentációban, a tananyagban, a
+   tesztadatokban, az exportokban és a régebbi commitok tartalmában sem. A kompetenciák
+   általános iparági tudásként szerepelnek, amelyet bárki használhat. A karbantartó
+   személye nem titkos: a GitHub-fiók, a szerző neve és a noreply cím látható marad, hogy a
+   projekt szakmai referencia lehessen.
+2. **Futás közben nincs AI.** A Tanoda hagyományos interaktív tanulóprogram. Nem kell hozzá
+   AI-modell, modellletöltés, tanítás, külső AI-szolgáltatás vagy külön videokártya, és egy
+   hétköznapi gépen internet nélkül is működik. AI csak a Tanoda fejlesztéséhez, a tananyag
+   megírásához és ellenőrzéséhez használatos.
 
-- a sentence about personal motivation in both READMEs;
-- one specific job title as the goal in the requirements and the
-  competency file;
-- the learner's background and studies in two early planning documents
-  that were later removed from the tree;
-- the private case-study project's name in the registry and config examples.
+Egy átvizsgálás ezeket találta:
 
-## Decision
+- egy mondat a személyes motivációról mindkét README-ben;
+- egy konkrét munkakör célként a követelményekben és a kompetenciák fájljában;
+- a tanuló háttere és tanulmányai két korai tervben, amelyek azóta kikerültek a repóból;
+- a privát esettanulmány-projekt neve a nyilvántartásban és a beállítási példákban.
 
-**Anonymity:**
+## Döntés
 
-- Public text describes the learner and the maintainer in neutral terms.
-  The competency map is a curriculum map, not a job profile.
-- The private case-study project is called "the agent case study" in public
-  material. Its real name and paths live only in local configuration.
-- The repository identity that the visibility guard pins (account,
-  repository, id) is local configuration. It moves to the untracked
-  `.tanoda/local/repo.json`; `.tanoda/repo.example.json` shows the format.
-- Local privacy rules can be scoped to `tree`. Such a rule checks the
-  current tree, staged content and new commit messages, but not older
-  history. The private project's name is a tree-scoped rule. Personal
-  profile phrases are a rule for the whole history.
-- Older commits with private content are rewritten once, keeping authors,
-  dates and the final tree. Authorship itself is not private.
+**Anonimitás:**
 
-**No AI at run time:**
+- A nyilvános szöveg semlegesen beszél a tanulóról és a karbantartóról. A kompetenciatérkép
+  a tanterv térképe, nem egy munkakör leírása.
+- A privát esettanulmány-projekt neve a nyilvános anyagban „az ügynök-esettanulmány”. A
+  valódi neve és az útvonalai csak a helyi beállításban állnak.
+- A repó azonosítása, amelyet a láthatóság őre ellenőriz (fiók, repó, azonosító), helyi
+  beállítás. A nem követett `.tanoda/local/repo.json` fájlba kerül; a formáját a
+  `.tanoda/repo.example.json` mutatja.
+- Egy helyi adatvédelmi szabály hatóköre `tree` is lehet. Az ilyen szabály a jelenlegi
+  fájlokat, a commitra váró tartalmat és az új commitüzeneteket nézi, a régebbi előzményt
+  nem. A privát projekt nevére ilyen szabály vonatkozik. A személyes leírások szabálya a
+  teljes előzményre érvényes.
+- A privát tartalmú régebbi commitokat egyszer átírjuk; a szerzők, a dátumok és a végső
+  állapot megmaradnak. A szerzőség önmagában nem privát adat.
 
-- No runtime dependency on a model, a model file, an inference server, a
-  GPU or an external AI API. The reader, code lab, checks, assessment and
-  personalisation use only conventional code ([ADR 0011](0011-adaptive-learning.md)).
-- The AI tutor (former module M15) is removed from the plan. M15 becomes
-  the adaptive-learning module.
-- AI chapters teach how models work with:
-  - recorded data from real runs (copies with hashes);
-  - small, transparent simulations in plain code, such as softmax,
-    sampling, a toy tokenizer or a bigram counter. They run instantly on a
-    CPU and need no download.
-- Optional labs that would start a real model are not part of the core.
-  Activating one would be a separate owner decision.
+**Futás közben nincs AI:**
 
-## Consequences
+- Futás közben semmi nem függ modelltől, modellfájltól, kiszolgálótól, GPU-tól vagy külső
+  AI-felülettől. Az olvasó, a munkafelület, az ellenőrzések, a mérés és a személyre szabás
+  hagyományos kód ([ADR 0011](0011-adaptive-learning.md)).
+- Az AI-tanár (a korábbi M15 modul) kikerül a tervből. Az M15 az alkalmazkodó tanulás
+  modulja lesz.
+- Az AI-ról szóló fejezetek így mutatják meg, hogyan működik egy modell:
+  - valódi futásokból rögzített adatokkal (másolatok, ellenőrző összeggel);
+  - kis, átlátható szimulációkkal, hagyományos kódban: softmax, mintavétel, játék-tokenizáló
+    vagy szópárszámláló. Ezek processzoron azonnal lefutnak, és semmit nem kell letölteni.
+- Az a gyakorlat, amely valódi modellt indítana, nem része a magnak. A bekapcsolásáról a
+  tulajdonos külön dönt.
 
-- A test keeps the repository identity file untracked. The tree-scoped
-  rules stop identifying details from being added again.
-- The history rewrite cannot reach copies that the hosting service keeps
-  for closed pull requests (`refs/pull/*`). Only the provider's support can
-  remove them.
-- `tests/test_no_ai_runtime.py` fails if `pyproject.toml` or `uv.lock`
-  contains a package that loads, runs, trains or calls AI models.
+## Következmények
+
+- Teszt őrzi, hogy a repó azonosítását tartalmazó fájl ne kerüljön a repóba. A `tree`
+  hatókörű szabályok megakadályozzák, hogy azonosító részletek visszakerüljenek.
+- Az előzmény átírása nem éri el azokat a másolatokat, amelyeket a szolgáltató a lezárt
+  pull requestekről őriz (`refs/pull/*`). Azokat csak az ügyfélszolgálata tudja törölni.
+- A `tests/test_no_ai_runtime.py` elbukik, ha a `pyproject.toml` vagy az `uv.lock` olyan
+  csomagot tartalmaz, amely AI-modellt tölt be, futtat, tanít vagy hív.

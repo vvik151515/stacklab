@@ -19,7 +19,8 @@ from stacklab import situations
 from stacklab.challenges import ended
 from stacklab.core import constructs, files
 
-UNSTEADY = frozenset({"mod:random", "mod:time", "mod:datetime"})  # the same input may print something else
+UNSTEADY = frozenset({"mod:random", "mod:time"})  # the same input may print something else
+CLOCK = frozenset({"now", "today", "utcnow"})  # so may a program that asks for the present moment
 
 
 def form(
@@ -43,7 +44,7 @@ def form(
     called = {
         c.func.id for n in tree.body for c in ast.walk(n) if isinstance(c, ast.Call) and isinstance(c.func, ast.Name)
     }
-    if used & UNSTEADY:
+    if used & UNSTEADY or any(isinstance(n, ast.Attribute) and n.attr in CLOCK for n in ast.walk(tree)):
         return None
     if given:
         writes = written(tree)

@@ -228,6 +228,15 @@ NO_OWN_CASE = {
 }
 
 
+def test_only_the_present_moment_makes_a_program_with_dates_unsteady() -> None:
+    """Times written in the task give the same answer on any day (casebook C086)."""
+    head = "from datetime import date, datetime\nmikor = input()\n"
+    steady = head + 'print(datetime.strptime(mikor, "%Y-%m-%d").weekday())\n'
+    assert planning.form(steady, "") == {"stdin": True, "values": {}}
+    for asks in ("datetime.now()", "date.today()", "datetime.utcnow()"):
+        assert planning.form(head + f"print(mikor, {asks})\n", "") is None, asks
+
+
 def test_every_task_to_program_offers_a_case_of_ones_own() -> None:
     """ADR 0033 promised it for each task; files switched it off without a word (casebook C083)."""
     library = Library.load(ROOT, load_config(ROOT))

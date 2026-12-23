@@ -1,0 +1,149 @@
+{
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "claim": "c-csv-szoveg",
+      "url": "https://docs.python.org/3.12/library/csv.html#csv.reader",
+      "excerpt_sha256": "ddb57b2ab0b001ff6e39580f35179a8a37deb5821f7600069286809d52c78f06",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-csv-szabvany",
+      "url": "https://www.rfc-editor.org/rfc/rfc4180.html",
+      "excerpt_sha256": "c331d2f9b7c6809d944c1cb7a69ca72bf200200925827e32ce500719f0a974d4",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-csv-szabvany",
+      "url": "https://www.rfc-editor.org/rfc/rfc4180.html",
+      "excerpt_sha256": "f3b6cc749cdd886f99953187adf1ed82f1e846787424775de938859f39f5ed36",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-newline",
+      "url": "https://docs.python.org/3.12/library/csv.html",
+      "excerpt_sha256": "505573d562d259de959781b530a39ac03d25d66d80d77df086872b2fd133c855",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-excel",
+      "url": "https://support.microsoft.com/en-us/office/import-or-export-text-txt-or-csv-files-5250ac4c-663c-47ce-937b-339e391393ba",
+      "excerpt_sha256": "deed475b6b357ec66aa0f62b0527cdead43ff105c07b8aa6659bafbe7408f7d5",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-excel",
+      "url": "https://support.microsoft.com/en-us/office/import-or-export-text-txt-or-csv-files-5250ac4c-663c-47ce-937b-339e391393ba",
+      "excerpt_sha256": "fe53040b5fc3f9644637f4bfb981e892977f339dc56b11188585d6bedc19d897",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-excel",
+      "url": "https://support.microsoft.com/en-us/office/keeping-leading-zeros-and-large-numbers-1bf7b935-36e1-4985-842f-5dfa51f85fe7",
+      "excerpt_sha256": "410c79232e66fcf1c36c219fc56ed3d8bb139bd6de68f0e4823b2ca6c8e6c69b",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-ascii",
+      "url": "https://docs.python.org/3.12/library/json.html#json.dump",
+      "excerpt_sha256": "b2bd0fe2a8aa69034051f2e70124e3bd44bb81fcb686a7e3fd3f1a3f33a8258a",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-kulcs",
+      "url": "https://docs.python.org/3.12/library/json.html#json.dumps",
+      "excerpt_sha256": "7ae4dff912387299b0c051c1848aa2707886be34efc3b54e7112b0985137051b",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-kulcs",
+      "url": "https://docs.python.org/3.12/library/json.html#json.dumps",
+      "excerpt_sha256": "102a58cf1a41589efda8cfe22c004d440e773ab59348c38e045656e2102640f2",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-decode",
+      "url": "https://docs.python.org/3.12/library/json.html#json.JSONDecodeError",
+      "excerpt_sha256": "d11cb41bced495210be8e1b5efa56c7ea0c39d228c24b579deb6849f8c9b2710",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-bool",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#numeric-types-int-float-complex",
+      "excerpt_sha256": "d77fe2f03a4a18ca93c9b2d183f070583768f77863f43eee81d132a46e04e013",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-toml",
+      "url": "https://toml.io/en/v1.0.0",
+      "excerpt_sha256": "b9fa48704807f60bc604cabcb53b09c8b3a11c732645be7e2e5a50e5fc038919",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-toml",
+      "url": "https://toml.io/en/v1.0.0",
+      "excerpt_sha256": "b9dd0b78d56577626f896570a1651f5ee41344230773d58782338d843e988d1c",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-toml",
+      "url": "https://toml.io/en/v1.0.0",
+      "excerpt_sha256": "aca041ed9f3745e11eaff25b7d00a8ede664c85df22eb996c217fb69e1e13c69",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-toml",
+      "url": "https://docs.python.org/3.12/library/tomllib.html",
+      "excerpt_sha256": "e76a49bb51b8c9bd6c087537e47bf57674c734f2d3abaa4ae1ad6eddc5712ee2",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-jsonl",
+      "url": "https://jsonlines.org/",
+      "excerpt_sha256": "aa13eca94d0862d75786bbecaa134f8456ba35e1de925d130797181b6fb12722",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-jsonl",
+      "url": "https://jsonlines.org/",
+      "excerpt_sha256": "2ac47cab288caa60f01fe56d0325c64aee3b58db1ee7ddf4a80d6e8b71c9e70b",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-genek",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4994289/fullTextXML",
+      "excerpt_sha256": "3913813760cd6d254b61f8c053854de90ee02bb73ebe0e502c979401fb9c3a23",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-genek",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4994289/fullTextXML",
+      "excerpt_sha256": "df3b7282b19a3dcacc37d655ff612044254f3ad7a8a5c35c95adce978c64fefc",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-genek",
+      "url": "https://rest.genenames.org/fetch/symbol/SEPTIN2",
+      "excerpt_sha256": "2a4f01dd5c4274aabb70f236ec09404da98e4e45fde9073c773b8bd1be901d5f",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-genek",
+      "url": "https://rest.genenames.org/fetch/symbol/SEPTIN2",
+      "excerpt_sha256": "3345d92c85044e5bb61b8e0bbd45b0382206f98af9aff6b23ba1b6bcccfc5a42",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-genek",
+      "url": "https://rest.genenames.org/fetch/symbol/MARCHF1",
+      "excerpt_sha256": "49a22cb477bb9dae8850960c970d7e8f788da8cdf4960ce0b063620152eb2557",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-genek",
+      "url": "https://rest.genenames.org/fetch/symbol/MARCHF1",
+      "excerpt_sha256": "b111da40b3f98caa5d959dbcff2f16e9a40ed60fc17e51d5c833b103babee956",
+      "outcome": "in-section"
+    }
+  ]
+}

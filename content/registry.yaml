@@ -69,7 +69,7 @@ chapters:
   - {id: P7, pack: P, target: v0.4, hu: "Szótárak és halmazok", en: "Dictionaries and sets", prerequisites: [P6], competencies: [python]}
   - {id: P8, pack: P, target: v0.5, hu: "Fájlok és szövegfeldolgozás", en: "Files and text processing", prerequisites: [P7, F3, D1, F7, D2], competencies: [python, linux-cli]}
   - {id: P9, pack: P, target: v0.5, hu: "Kivételek és hibakezelés", en: "Exceptions and error handling", prerequisites: [P8, E1a, D2], competencies: [python, debugging]}
-  - {id: P10, pack: P, target: v0.5, hu: "JSON, CSV és konfigurációs fájlok", en: "JSON, CSV and configuration files", prerequisites: [P9], competencies: [python]}
+  - {id: P10, pack: P, target: v0.5, hu: "JSON, CSV és konfigurációs fájlok", en: "JSON, CSV and configuration files", prerequisites: [P9, D3], competencies: [python]}
   - {id: P11, pack: P, target: v0.5, hu: "Reguláris kifejezések", en: "Regular expressions", prerequisites: [P9], competencies: [python]}
   - {id: P12a, pack: P, target: v0.6, hu: "Modulok és csomagok", en: "Modules and packages", prerequisites: [P10], competencies: [python], cases: [T1], origin: P12}
   - {id: P12b, pack: P, target: v0.6, hu: "Virtuális környezet és függőségek", en: "Virtual environments and dependencies", prerequisites: [P12a, O1a], competencies: [python], cases: [T12], origin: P12}

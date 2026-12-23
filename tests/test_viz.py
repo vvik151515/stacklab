@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import contextlib
 import io
 import json
@@ -665,3 +666,60 @@ console.log(JSON.stringify([reached, [90, 60, 0, -60, 5].map(lasting), [330, -24
     assert reached[0] == ["dates"]  # an ordinary day has no surprise
     assert words == ["1 óra 30 perc", "1 óra", "0 perc", "−1 óra", "5 perc"]
     assert offsets == ["+05:30", "−04:00", "+00:00"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is needed only to build the web page")
+def test_the_path_figure_walks_like_python() -> None:
+    """Every value of the chapter's data, and one more step from each: the same kind, value or error as in Python."""
+    from stacklab.core.parse import parse_chapter
+
+    root = Path(__file__).resolve().parents[1]
+    text = (root / "content" / "packs" / "P" / "P10" / "chapter.md").read_text(encoding="utf-8")
+    figure = next(n for n in parse_chapter(text).body.walk() if n.attrs.get("params", {}).get("kind") == "jsonpath")
+    shown = json.loads(next(n.text for n in figure.walk() if n.type == "code") or "")
+    data, name = shown["value"], shown["name"]
+
+    def below(value: Any, at: list[Any]) -> list[list[Any]]:
+        inner = value.items() if isinstance(value, dict) else enumerate(value) if isinstance(value, list) else ()
+        return [at, *(p for key, v in inner for p in below(v, [*at, key]))]
+
+    paths = below(data, [])
+    paths += [[*p, step] for p in paths for step in ("nincs", 0, 1, 99, -1)]
+    script = f"""
+import {{ met, read, segments, walk, written }} from "{(root / "web/src/pathmodel.ts").as_uri()}";
+let s = ""; for await (const d of process.stdin) s += d;
+const {{ data, paths, name }} = JSON.parse(s);
+const seen = paths.map((p) => {{
+  const typed = written(p, name), w = walk(data, read(typed, name), name);
+  return [typed, w, met(w)];
+}});
+const whole = segments(data).map((x) => x.text).join("");
+const typed = ["{name}[", "{name}.nev", '["a"][0]'].map((t) => read(t, name));
+console.log(JSON.stringify([seen, whole, typed]));
+"""
+    run = subprocess.run(
+        ["node", "--input-type=module", "-e", script],
+        input=json.dumps({"data": data, "paths": paths, "name": name}),
+        capture_output=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert run.returncode == 0, run.stderr
+    seen, whole, typed = json.loads(run.stdout)
+    kinds = {dict: "szótár", list: "lista", str: "szöveg", int: "egész szám", float: "tört szám"}
+    kinds |= {bool: "igaz vagy hamis", type(None): "None"}
+    goals: set[str] = set()
+    for expression, walked, met in seen:
+        goals.update(met)
+        last = walked["places"][-1]
+        try:
+            value = eval(expression, {name: data})  # noqa: S307 - the expression comes from the figure
+        except (KeyError, IndexError, TypeError) as exc:
+            assert walked["error"] == f"{type(exc).__name__}: {exc}", expression
+        else:
+            assert (walked["error"], last["kind"]) == ("", kinds[type(value)]), expression
+            if not isinstance(value, dict | list):
+                assert ast.literal_eval(last["detail"]) == value, expression
+    assert goals == {g["met"] for g in shown["goals"]} == {"deep", "none", "missing", "type"}
+    assert json.loads(whole) == data
+    assert typed == [None, None, ["a", 0]]

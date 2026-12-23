@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ## [Unreleased]
 
 ### Added
+- Chapter 23, JSON, CSV and configuration files: what a format keeps and what it loses, the way to a value inside nested data, malformed files as opposed to wrong contents, settings with defaults and with a word about every unknown name, and choosing a format. It has 31 examples, 26 tasks and fourteen new situations. The monitor reads all its settings from one TOML file, and writes its report as JSON too.
+- A figure for nested data: click a value to see the way to it, or type a way and see what one holds at each step, up to the error Python would give.
+- Tasks that need something from an earlier chapter say so without naming it, and give the way back to it. `stacklab content returns` lists what has been taught but has not been needed since (ADR 0038).
 - Chapter 22, times and time zones: a moment and a length of time, reading and writing dates, offsets and time zones, the two nights when the clocks change, and timestamps. It also teaches how to use a tool known only from its official description. It has 24 examples, 22 tasks and twelve new situations. The monitor now notices a server that has gone silent.
 - A figure with the clocks of several cities: the learner moves one moment through the night of a clock change, and compares the time that passed with what the clock on the wall says.
 - The IANA time zone database as a dependency (`tzdata`), because Windows does not bring one.
@@ -17,6 +20,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - `stacklab content check` refuses an empty section and two sections with the same name.
 
 ### Changed
+- In a test case of the learner's own, a JSON file counts by its data: line breaks and the order of the keys do not matter.
 - The explanations of chapters 20 and 21 are as detailed as those of the best earlier chapters. The chapter standard says that depth does not shrink as the course goes on.
 
 ## [0.4.3] - 2026-12-23

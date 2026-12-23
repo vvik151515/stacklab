@@ -11,7 +11,7 @@ import pytest
 from stacklab import advice, assess, registry, situations
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKS = {"P": ROOT / "content" / "packs" / "P"}
+PACKS = {k: ROOT / "content" / "packs" / k for k in ("P", "D")}  # a situation may count for a chapter of another pack
 
 SUM = '''
 TITLE = "Összeg"

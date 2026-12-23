@@ -144,11 +144,11 @@ végigvezethetők, mielőtt kód születne
 
 ### Kipróbálható ábrák
 
-A 9–22. fejezetben minden témának saját, kipróbálható ábrája van: kapcsolható
+A 9–23. fejezetben minden témának saját, kipróbálható ábrája van: kapcsolható
 bitek, bájtokra bontott szöveg, a Git három helye, tesztesetek rejtett hibás
 programok ellen, egy hiba útja a hívókon át, több város órája az óraátállítás
-éjszakáján. A tanuló dönt, az ábra
-pedig az ő válaszából számol tovább, akkor is, ha az rossz. Az ábrák modelljeit
+éjszakáján, az út egy egymásba ágyazott adat bármelyik értékéhez. A tanuló dönt,
+az ábra pedig az ő válaszából számol tovább, akkor is, ha az rossz. Az ábrák modelljeit
 a tesztek a valódi eszközzel vetik össze
 ([ADR 0034](docs/adr/0034-a-figure-made-for-its-topic.md)).
 
@@ -329,15 +329,16 @@ A profilok elkülönítik a tanulókat, de jelszó nem védi őket
 
 ### Tananyag
 
-A tanulási út első huszonkét fejezete elkészült, és gépileg ellenőrzött: a
+A tanulási út első huszonhárom fejezete elkészült, és gépileg ellenőrzött: a
 Python alapjai, az adatszerkezetek, az, hogyan tárol a gép számot és
 szöveget, egy megszámolt szópárokból álló, saját nyelvi modell, és a saját
 fejlesztői munkahely első része: szerkesztő és terminál, hivatalos leírások,
 műszaki angol, Git, saját tesztek,
 hibakeresés, AI által írt kód ellenőrzése, két régi program továbbfejlesztése.
 A 20. fejezettel elkezdődött az ötödik szakasz: a programok valódi fájlokkal
-dolgoznak, hiba esetén sem rontják el a korábbi eredményt, és több ország
-gépeinek naplóját is egyetlen időrendbe teszik.
+dolgoznak, hiba esetén sem rontják el a korábbi eredményt, több ország
+gépeinek naplóját is egyetlen időrendbe teszik, és más programokkal is
+adatot cserélnek: CSV-, JSON- és TOML-fájlokkal.
 
 | # | Fejezet | Példák (lefuttatva) | Ellenőrzött feladatok |
 | --- | --- | --- | --- |
@@ -363,6 +364,7 @@ gépeinek naplóját is egyetlen időrendbe teszik.
 | 20 | Fájlok és szövegfeldolgozás | 30 | 22 |
 | 21 | Kivételek és hibakezelés | 30 | 20 |
 | 22 | Idő, időzóna, időbélyeg | 24 | 22 |
+| 23 | JSON, CSV és konfigurációs fájlok | 31 | 26 |
 
 A feladatok száma a rövid próbákat, a vizsgafeladatot és a fejezetzáró
 programokat is tartalmazza.
@@ -389,8 +391,9 @@ A fejezetenkénti készültséget a generált
 
 ## Fejlesztés alatt (v0.5)
 
-- **A tanulási út folytatása:** az ötödik szakasz további része: JSON és CSV,
-  naplófeldolgozás, idegen kód olvasása (23–29. fejezet).
+- **A tanulási út folytatása:** az ötödik szakasz további része: keresés
+  szövegben minta alapján, idegen kód olvasása, hálózati alapok
+  (24–29. fejezet).
 - **A korábbi fejezetek bővítése:** minden új fejezet mellett két-négy régebbi
   kap új magyarázatot és gyakorlást ([ütemterv](docs/roadmap.md)).
 

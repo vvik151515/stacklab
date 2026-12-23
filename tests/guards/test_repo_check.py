@@ -1,4 +1,4 @@
-"""The visibility guard must only allow a push on positive proof of privacy."""
+"""The visibility guard must only allow a push on positive proof of the recorded visibility."""
 
 from __future__ import annotations
 
@@ -57,6 +57,24 @@ def test_public_repo_blocks() -> None:
     assert not r.ok
     assert any("private is False" in x for x in r.reasons)
     assert any("visibility is 'public'" in x for x in r.reasons)
+
+
+PUBLIC = Expected(full_name="owner1/repo1", repo_id=111, visibility="public")
+
+
+def test_a_repository_recorded_as_public_is_allowed_only_while_it_is_public() -> None:
+    assert evaluate(200, body(private=False, visibility="public"), PUBLIC, URL).ok
+    r = evaluate(200, body(), PUBLIC, URL)
+    assert not r.ok
+    assert any("visibility is 'private', expected 'public'" in x for x in r.reasons)
+    assert not evaluate(200, body(private=False, visibility="internal"), PUBLIC, URL).ok
+
+
+def test_a_public_repository_is_still_checked_for_its_identity() -> None:
+    public = body(private=False, visibility="public")
+    assert not evaluate(200, public | {"id": 222}, PUBLIC, URL).ok
+    assert not evaluate(200, public, PUBLIC, "https://github.com/owner1/other.git").ok
+    assert not evaluate(404, None, PUBLIC, URL).ok
 
 
 @pytest.mark.parametrize("field", ["private", "visibility", "id", "full_name", "owner"])
@@ -194,6 +212,28 @@ def test_a_public_repository_stops_the_push(github: GitHub, repo: Path, capsys: 
     github.body = body(private=False, visibility="public")
     assert _main(repo) == 1
     assert "BLOCKED" in capsys.readouterr().out
+
+
+def test_the_owner_records_that_the_repository_is_public(
+    github: GitHub, repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    recorded = {"full_name": "owner1/repo1", "id": 111, "visibility": "public"}
+    (repo / "identity.json").write_text(json.dumps(recorded), encoding="utf-8")
+    assert _main(repo) == 1  # it is still private on GitHub
+    github.body = body(private=False, visibility="public")
+    assert _main(repo) == 0
+    assert "verified public" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("written", ["Public", "", None, True])
+def test_an_unknown_visibility_in_the_settings_stops_the_push_without_a_request(
+    github: GitHub, repo: Path, written: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    recorded = {"full_name": "owner1/repo1", "id": 111, "visibility": written}
+    (repo / "identity.json").write_text(json.dumps(recorded), encoding="utf-8")
+    assert _main(repo) == 1
+    assert "must be 'private' or 'public'" in capsys.readouterr().out
+    assert github.asked == []
 
 
 @pytest.mark.parametrize(("status", "answer"), [(404, {}), (500, {}), (200, b"<html>"), (200, [])])

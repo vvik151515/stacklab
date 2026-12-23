@@ -20,4 +20,4 @@ chapter.
 obtained is part of the result. If it is dropped, a later step may draw a
 conclusion that the measurement does not support, and nothing looks wrong.
 
-*Fix: `db8df1c`, decision: [ADR 0036](../adr/0036-reading-is-not-writing.md)*
+*Fix: `8ff7741`, decision: [ADR 0036](../adr/0036-reading-is-not-writing.md)*

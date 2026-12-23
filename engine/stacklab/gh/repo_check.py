@@ -1,10 +1,11 @@
-"""Pre-push guard: refuse to push unless the GitHub repository is provably private.
+"""Pre-push guard: refuse to push unless the GitHub repository is provably the expected one.
 
 An unauthenticated 404 is not proof: a wrong name, a deleted repository or
 missing access look the same. So we query the API with the user's own token
-and require HTTP 200, the expected ``full_name`` and owner, ``private`` and
-``visibility == "private"``, the id recorded in ``.stacklab/local/repo.json`` and a
-matching ``origin`` push URL. Anything else blocks.
+and require HTTP 200, the expected ``full_name`` and owner, the visibility and
+the id recorded in ``.stacklab/local/repo.json`` and a matching ``origin`` push
+URL. Anything else blocks. The expected visibility is private unless the owner
+has written ``"visibility": "public"`` there (ADR 0042).
 
 Standard library only, so the git hook runs without the virtual environment.
 The token (Git Credential Manager locally, ``$STACKLAB_GITHUB_TOKEN`` in CI)
@@ -27,9 +28,14 @@ API_ROOT = "https://api.github.com"
 # The repository's identity is local configuration and is not committed
 # (ADR 0010). `.stacklab/repo.example.json` shows the format.
 CONFIG_RELPATH = Path(".stacklab") / "local" / "repo.json"
+VISIBILITIES = ("private", "public")
 
 
 class ConfigMissing(Exception):
+    pass
+
+
+class ConfigInvalid(Exception):
     pass
 
 
@@ -39,6 +45,7 @@ class Expected:
 
     full_name: str
     repo_id: int | None  # None only before the id has been recorded once
+    visibility: str = "private"
 
     @property
     def owner(self) -> str:
@@ -62,7 +69,7 @@ def evaluate(status: int | None, body: Any, expected: Expected, push_url: str | 
 
     if status is None:
         return CheckResult(
-            False, ["API request failed (network error) - cannot prove the repository is private"], facts
+            False, [f"API request failed (network error) - cannot prove the repository is {expected.visibility}"], facts
         )
     if status != 200:
         hint = {
@@ -92,10 +99,11 @@ def evaluate(status: int | None, body: Any, expected: Expected, push_url: str | 
         reasons.append(f"full_name is {full_name!r}, expected {expected.full_name!r}")
     if owner_login != expected.owner:
         reasons.append(f"owner.login is {owner_login!r}, expected {expected.owner!r}")
-    if private is not True:
-        reasons.append(f"private is {private!r}, expected True")
-    if visibility != "private":
-        reasons.append(f"visibility is {visibility!r}, expected 'private'")
+    expected_private = expected.visibility == "private"
+    if private is not expected_private:
+        reasons.append(f"private is {private!r}, expected {expected_private}")
+    if visibility != expected.visibility:
+        reasons.append(f"visibility is {visibility!r}, expected {expected.visibility!r}")
     if not isinstance(repo_id, int) or isinstance(repo_id, bool):
         reasons.append("id is missing or not an integer")
     elif expected.repo_id is None:
@@ -182,7 +190,10 @@ def load_expected(repo_root: Path) -> Expected:
     if not path.is_file():
         raise ConfigMissing(f"{path} not found; copy .stacklab/repo.example.json there and set full_name")
     data = json.loads(path.read_text(encoding="utf-8"))
-    return Expected(full_name=data["full_name"], repo_id=data.get("id"))
+    visibility = data.get("visibility", "private")
+    if visibility not in VISIBILITIES:
+        raise ConfigInvalid(f"{path}: visibility is {visibility!r}, it must be 'private' or 'public'")
+    return Expected(full_name=data["full_name"], repo_id=data.get("id"), visibility=visibility)
 
 
 def record_id(repo_root: Path, repo_id: int) -> None:
@@ -195,7 +206,7 @@ def record_id(repo_root: Path, repo_id: int) -> None:
 def run(repo_root: Path, record: bool = False) -> CheckResult:
     try:
         expected = load_expected(repo_root)
-    except ConfigMissing as e:
+    except (ConfigMissing, ConfigInvalid) as e:
         return CheckResult(False, [str(e)], {})
     # In CI the workflow passes its own short-lived token; locally we ask GCM.
     token = os.environ.get("STACKLAB_GITHUB_TOKEN") or get_token()
@@ -215,7 +226,7 @@ def run(repo_root: Path, record: bool = False) -> CheckResult:
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
-    parser = argparse.ArgumentParser(description="Verify the GitHub repository is private before pushing.")
+    parser = argparse.ArgumentParser(description="Verify the GitHub repository before pushing.")
     parser.add_argument("--repo-root", type=Path, default=Path.cwd())
     parser.add_argument("--record-id", action="store_true", help="record the repository id on first verified run")
     args = parser.parse_args(argv)
@@ -223,7 +234,7 @@ def main(argv: list[str] | None = None) -> int:
     result = run(args.repo_root.resolve(), record=args.record_id)
     print("repo-check facts:", json.dumps(result.facts, ensure_ascii=False))
     if result.ok:
-        print("repo-check: OK - repository verified private")
+        print(f"repo-check: OK - repository verified {result.facts['visibility']}")
         return 0
     print("repo-check: BLOCKED")
     for reason in result.reasons:

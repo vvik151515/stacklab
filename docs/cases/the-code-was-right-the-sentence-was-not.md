@@ -27,4 +27,4 @@ feltettünk neki. A „minden példa lefut” értékes, de nem ugyanaz, mint a 
 állítás igaz”. Azt is le kell írni, amit csak olvasó vehet észre, különben a zöld
 eredményt többnek nézzük annál, ami.
 
-*Javítás: `1515c83`, olvasási lista: [fejlesztői leírás](../engineering/development.md#hibából-őr)*
+*Javítás: `f50193b`, olvasási lista: [fejlesztői leírás](../engineering/development.md#hibából-őr)*

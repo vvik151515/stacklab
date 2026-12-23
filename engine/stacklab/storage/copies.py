@@ -146,7 +146,8 @@ def update_stable(cfg: Config, root: Path, build: bool = True) -> dict[str, Any]
             raise CopyError(f"a stabil példány változata {before}, ez újabb, mint a {tag}; régebbire nem lép vissza")
         if _git("status", "--porcelain", "--untracked-files=no", cwd=repo):
             raise CopyError(f"a stabil példányban helyi módosítás van; azt a mappát nem szabad szerkeszteni ({repo})")
-        _git("fetch", "--quiet", "--tags", "origin", cwd=repo)
+        # forced: the source decides what a release tag means, also after its history was rewritten
+        _git("fetch", "--quiet", "--tags", "--force", "origin", cwd=repo)
     _git("-c", "advice.detachedHead=false", "checkout", "--quiet", tag, cwd=repo)
     _write_config(base / "config.local.toml", cfg, userdata(cfg, root))
     if build:

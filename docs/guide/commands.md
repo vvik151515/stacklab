@@ -34,15 +34,15 @@ stable: telepítve: nincs, legújabb kiadás: v0.4.3 (<userdata>\stable\repo)
 stable: v0.4.3, itt: <userdata>\stable\repo
 
 > uv run stacklab lab create gyakorlas --at v0.2.0
-lab: elkészült: gyakorlas, innen: v0.2.0 (a10d2ef4548b), itt: <userdata>\labs\gyakorlas\repo
+lab: elkészült: gyakorlas, innen: v0.2.0 (0a6f106cefd4), itt: <userdata>\labs\gyakorlas\repo
      indítás:  uv run --project <userdata>\labs\gyakorlas\repo tanoda serve --port 8790
 
 > uv run stacklab lab list
-gyakorlas            a10d2ef4548b  0 módosított fájl  <userdata>\labs\gyakorlas\repo
+gyakorlas            0a6f106cefd4  0 módosított fájl  <userdata>\labs\gyakorlas\repo
 lab: 1 gyakorlómásolat
 
 > uv run stacklab lab reset gyakorlas
-lab: gyakorlas visszaállítva erre: a10d2ef4548b
+lab: gyakorlas visszaállítva erre: 0a6f106cefd4
 
 > uv run stacklab lab remove gyakorlas
 lab remove: ez törli a másolatot és az adatait; ha biztos vagy benne, ismételd meg a --yes kapcsolóval
@@ -231,13 +231,13 @@ challenges: 8 checked with 4 variant(s) each, 0 problem(s)
 privacy-scan (tracked files; 15 rules, 7 local): 0 finding(s), 0 suppressed
 
 > uv run stacklab repo-check
-repo-check facts: {"http_status": 200, "full_name": "<tulajdonos>/<repó>", …, "private": true, "visibility": "private", "id": <id>}
-repo-check: OK - repository verified private
+repo-check facts: {"http_status": 200, "full_name": "<tulajdonos>/<repó>", …, "private": false, "visibility": "public", "id": <id>}
+repo-check: OK - repository verified public
 ```
 
 A `privacy-scan --staged` a commitra váró változást, a `--history` a teljes
 előzményt vizsgálja. A `repo-check` a saját Git-hitelesítéssel kérdezi le a
-GitHubot, és a repó azonosítóját is ellenőrzi.
+GitHubot, és a repó azonosítóját és feljegyzett láthatóságát is ellenőrzi.
 
 ```console
 > uv run stacklab no-stub

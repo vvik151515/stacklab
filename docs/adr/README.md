@@ -83,3 +83,4 @@ Ha csak hármat olvasol el, ezek legyenek:
 - [0039](0039-the-projects-own-story-is-public.md) A projekt története nyilvános, és az AI
   szerepe is
 - [0041](0041-hungarian-first.md) A szövegek első nyelve a magyar
+- [0042](0042-public-repository.md) Nyilvános repó, változatlan fejlesztéstörténettel

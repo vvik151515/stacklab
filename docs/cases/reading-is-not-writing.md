@@ -21,4 +21,4 @@ megfeledkezni a kérdésről.
 hogyan született. Ha ez elvész, egy későbbi lépés olyan következtetésre juthat, amelyet
 a mérés nem támaszt alá, és semmi nem látszik hibásnak.
 
-*Javítás: `db8df1c`, döntés: [ADR 0036](../adr/0036-reading-is-not-writing.md)*
+*Javítás: `8ff7741`, döntés: [ADR 0036](../adr/0036-reading-is-not-writing.md)*

@@ -70,6 +70,17 @@ def test_stable_copy_follows_a_new_release_and_never_goes_back(origin: Path, cfg
         copies.update_stable(cfg, origin, build=False)
 
 
+def test_stable_copy_follows_release_tags_that_moved(origin: Path, cfg: Config) -> None:
+    """The history of the source was rewritten: the same releases, other commit ids."""
+    copies.update_stable(cfg, origin, build=False)
+    for tag in ("v0.3.0", "v0.3.1", "v0.4.0"):
+        _git(origin, "commit", "-q", "--allow-empty", "-m", f"release {tag}")
+        _git(origin, "tag", "-fa", tag, "-m", tag)
+    r = copies.update_stable(cfg, origin, build=False)
+    assert (r["before"], r["tag"]) == ("v0.3.1", "v0.4.0")
+    assert copies.stable_status(cfg, origin)["installed"] == "v0.4.0"
+
+
 def test_no_stable_copy_before_the_first_release_that_has_it(tmp_path: Path, origin: Path, cfg: Config) -> None:
     for t in ("v0.3.0", "v0.3.1"):
         _git(origin, "tag", "-d", t)

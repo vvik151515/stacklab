@@ -41,7 +41,7 @@ az ki is megy.
 | Python-dokumentáció letöltése (profiloldal vagy `stacklab docs download`) | docs.python.org | csak a tanuló kérésére: a hivatalos leírás helyi példánya, kb. 50 MB |
 | `stacklab sources check` | az idézett oldalak | karbantartói parancs: megvannak-e még az idézett mondatok |
 | `git push`, `git fetch`, pull request | GitHub | verziókezelés |
-| Push előtti ellenőrzés | GitHub API | igazolja, hogy a repó még privát; kapcsolat nélkül a push nem megy ki |
+| Push előtti ellenőrzés | GitHub API | igazolja, hogy a feltöltés a megfelelő repóba megy, és annak a láthatósága a várt; kapcsolat nélkül a push nem megy ki |
 
 ## Mi fut a GitHubon
 
@@ -50,14 +50,15 @@ a repó helyi másolata teljes értékű.
 
 | Funkció | Állapot | Költség |
 | --- | --- | --- |
-| Privát repó, pull request, címkék, kiadások | használatban | ingyenes |
+| Nyilvános repó, pull request, címkék | használatban | ingyenes |
 | Dependabot-riasztás | bekapcsolva | ingyenes |
 | Dependabot verziófrissítés | havonta, csoportosítva | ingyenes, a GitHub szabványos futtatóin nem fogyaszt Actions-percet |
 | Függőségi gráf frissítése | a függőségi fájlok változásakor fut, kb. egy perc | 0 számlázható perc |
 | GitHub Actions (saját munkafolyamat) | kikapcsolva; a `ci.yml` csak minta | – |
 | Pages, Packages, Codespaces, webhook, saját futtató, titkok | nincs | – |
 
-Az adatok a GitHub API-jából valók, 2026-12-22-i lekérdezéssel. Addig
+Az adatok a GitHub API-jából valók, 2026-12-22-i lekérdezéssel, a projekt
+korábbi, privát repójából ([ADR 0042](../adr/0042-public-repository.md)). Addig
 összesen 18 futás volt: 12 gráffrissítés, 4 Dependabot-ellenőrzés és a
 saját CI két sikertelen futása, még az Actions kikapcsolása előtt.
 Mindegyiknél 0 a számlázható idő.

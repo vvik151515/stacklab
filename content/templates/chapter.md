@@ -92,6 +92,18 @@ végül írás (program). Két fogalom után mindig jön egy.>
 | <B> | | | |
 :::
 
+<A 20. fejezettől, ha a téma ad rá okot: két működő példa, ugyanaz a kimenet, legalább három szempont.>
+
+:::compare id=ke-<név> of="ex1 ex2" names="<A program> | <B program>"
+<Mielőtt választasz: mit érdemes kipróbálni mindkettőn?>
+
+- **Átlátható** <A, B vagy egyforma>: <bizonyíték a kódból>
+- **Karbantartható** <A, B vagy egyforma>: <melyik változásnál hány sort kell átírni>
+- **Megbízható** <A, B vagy egyforma>: <melyik bemenetre ad csendben rosszat>
+
+<Mikor volna mégis a másik a jobb?>
+:::
+
 :::misconception id=m1
 **Tévhit:** <...> **Valójában:** <...> **Miért fontos:** <...>
 :::

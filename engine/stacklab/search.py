@@ -5,8 +5,8 @@ installed, stored or sent anywhere. Accents do not matter, and the beginning
 of a word is enough, because Hungarian puts its endings at the end.
 
 What the reader hides until it is asked for (hints, solutions, the check
-questions, the output behind a prediction) is not searchable either, so a
-search never spoils an exercise.
+questions, the output behind a prediction, the verdicts of a comparison) is not
+searchable either, so a search never spoils an exercise.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from stacklab.server.content import Library
 
 LIMIT = 30
 MARK = ("\x02", "\x03")  # around the words found, in Hit["snippet"]
-HIDDEN = frozenset({"hint", "solution", "check", "prediction"})
+HIDDEN = frozenset({"hint", "solution", "check", "prediction", "compare"})
 TASKS = frozenset({"exercise", "exam", "project"})
 STEM = 4  # letters: a shorter word is not cut
 BLOCKS = frozenset({"paragraph", "heading", "list_item", "table_row", "table_cell"})

@@ -90,6 +90,8 @@ A szilvánál a `print(nev, arak[nev])` sorból semmi nem jelent meg, még a né
 
 **Hogyan működik?** A Python elkezdi a `try` blokkot. Ha valamelyik sor kivételt vált ki, a blokk **hátralévő sorai kimaradnak**, és a Python megnézi az `except` ágat, a [[kivételkezelő|kivételkezelőt]]. Ha a megnevezett típus illik a hibára, lefut az ág, és a program utána, a teljes `try` szerkezet **alatt** folytatódik. Ha nem illik, a hiba továbbmegy.
 
+Az `if` **előre** kérdez, a `try` **utólag** értesül. Az `if` ágai közül a feltétel választ, itt viszont a művelet sikere dönt, és erről csak a művelet közben derül ki az igazság.
+
 **Mire használjuk?** Ott, ahol a hiba a program használatának része: hiányzó fájl, hibás sor, nem elérhető szolgáltatás.
 
 **Miről ismered fel?** Meg tudod mondani, mit tegyen a program, ha **ez** a művelet nem sikerül. Ha erre nincs válaszod, nincs mit az `except` ágba írni.
@@ -167,6 +169,37 @@ Az `"x"` már a listában van, amikor az `int` elbukik, és a kivétel nem veszi
 A sorrend dönt: ha előbb alakítasz át, és csak utána teszed be a listába, a hibás tétel ki is marad. Érdemes így írni: előbb az, ami elbukhat, utána az, ami nyomot hagy.
 :::
 
+Hibás adatoknál érdemes **mindkét** fajtát számolni: ami sikerült, és ami nem. A kettő összege elárulja, hogy semmi nem tűnt el útközben:
+
+```python id=exmindketto level=1
+jo = []
+rossz = 0
+for szoveg in ["4", "x", "", "6"]:
+    try:
+        jo.append(int(szoveg))
+    except ValueError:
+        rossz += 1
+    feldolgozva = len(jo) + rossz
+print(jo, rossz, feldolgozva)
+```
+
+```output for=exmindketto
+[4, 6] 2 4
+```
+
+:::explain for=exmindketto
+- L1-2: Két gyűjtő: a jó számok listája és a hibásak száma.
+- L3: Négy szöveg, kettő közülük nem szám.
+- L4-5: Belülről kifelé: előbb az `int` fut le. Ha elbukik, az `append` el sem indul, ezért félkész elem nem kerülhet a listába.
+- L6-7: Csak a hibás szövegnél fut le.
+- L8: Ez már a `try` szerkezet **alatt** áll, ezért minden körben lefut, akár sikerült az átalakítás, akár nem.
+- L9: Négy szöveg jött, négyet dolgoztunk fel. Ha a két szám eltérne, valami csendben kimaradt volna.
+:::
+
+:::trace id=kt-mindketto for=exmindketto watch="jo, rossz, feldolgozva" line=8 first="[4] | 0 | 1"
+Mi van a három változóban minden kör végén? Kód futtatása nélkül töltsd ki. A második és a harmadik körnél állj meg egy pillanatra: melyik sorokon ment végig a program?
+:::
+
 ### Mit mond a hiba?
 
 Az `as` nevet ad a kivételnek, így megnézheted, és kiírhatod, mi volt a baj:
@@ -191,6 +224,16 @@ ValueError -> invalid literal for int() with base 10: ''
 - L4: A kivétel az `hiba` nevet kapja, de csak ezen az ágon belül használható.
 - L5: A `type(hiba).__name__` a típus neve, a `hiba` kiírva pedig az üzenete. Az üzenet idézőjelben mutatja a kapott szöveget, így az üres is látszik.
 :::
+
+Egy ilyen sor három dolgot mond el, és kettőt elhallgat. Vedd külön a részeit:
+
+| Rész | Mire felel? | Amit nem tudsz meg belőle |
+| --- | --- | --- |
+| `ValueError` | milyen **fajta** baj történt | hogy ki tehet róla: az adat vagy a program |
+| `invalid literal for int() with base 10:` | melyik **művelet** bukott el | hogy ki hívta, és miért |
+| `'12.5'` | pontosan milyen **értéket** kapott | hogy honnan jött ez az érték |
+
+A jobb oldali oszlop a te munkád: ezt a kód olvasásával és kiírásokkal deríted ki.
 
 Az üzenet a programozónak szól, angolul. Aki a programodat használja, annak írj sajátot: **mi** nem sikerült, **melyik** adatnál, és mit tehet. Az eredeti üzenetet mellé teheted.
 
@@ -358,6 +401,121 @@ A c) és a d) különbsége a legfontosabb. Az `int` szöveget kap, tehát a tí
 Ebből következik az is, melyiket szokás elkapni. A `ValueError` gyakran a bejövő adat hibája, a `TypeError` szinte mindig a programé.
 :::
 
+### Az üzenettől a javításig
+
+Van egy rossz szokás, amely éppen most a legcsábítóbb: jön egy hibaüzenet, és rögtön `try` kerül a sor köré, hogy ne jöjjön többet. Ezzel az üzenetet tünteted el, nem a hibát. Előbb négy kérdésre felelj, ebben a sorrendben:
+
+1. **Mi történt?** Az utolsó sor: a típus és az üzenet.
+2. **Hol?** A legalsó olyan hely, amelyet te írtál ([17. fejezet](chapter:E1a)).
+3. **Milyen értékkel?** Az üzenet vége gyakran megmondja. Ha nem, írasd ki a sor előtt, `repr` segítségével.
+4. **Jó ez az érték?** Ez a kérdés dönti el, mit kell tenni.
+
+Próbáljuk ki egy bolt havi bevételein:
+
+```file name=merleg.txt for="exmerleg exmerlegjo"
+január;1200
+február;1 150
+március;980
+```
+
+```python id=exmerleg level=2 expect=error
+def bevetel(sor):
+    honap, osszeg = sor.rstrip("\n").split(";")
+    return int(osszeg)
+
+
+osszes = 0
+with open("merleg.txt", encoding="utf-8") as f:
+    for sor in f:
+        osszes += bevetel(sor)
+print("Összesen:", osszes)
+```
+
+```output for=exmerleg
+ValueError: invalid literal for int() with base 10: '1 150'
+```
+
+:::explain for=exmerleg
+- L1-3: Egy sorból a hónap összege. Az átalakítás itt bukik el.
+- L6-9: Az összegző ciklus. A második sornál a `bevetel` félbeszakad, és vele a ciklus is.
+- L10: Ide már nem jut el, összeg tehát nincs.
+:::
+
+*Mi történt?* `ValueError`: az `int` olyan szöveget kapott, amely nem egész szám. *Hol?* A `bevetel` függvény utolsó sorában. *Milyen értékkel?* `'1 150'`, szóközzel a közepén.
+
+*Jó ez az érték?* Itt érdemes megállni. Ember írta, ezres tagolással, és pontosan ezeregyszázötvenet jelent. Az adat tehát **jó**, csak más alakú, mint amire a program számított. Ha az `except ValueError` ágban kihagynád a sort, a februári bevétel eltűnne, és az összeg úgy lenne rossz, hogy közben szépen le van kezelve a hiba.
+
+A negyedik kérdésre háromféle válasz van, és mindegyikhez más teendő tartozik:
+
+| Jó az érték? | Mi a teendő? | Példa |
+| --- | --- | --- |
+| Jó, csak más alakú | **átalakítani**, mielőtt a művelet megkapja | `1 150`, `12,5`, `" igen "` |
+| Nem jó, és kívülről jött | **kezelni**: kihagyni vagy pótolni, és szólni róla | `n/a`, üres mező, hiányzó fájl |
+| Nem jó, és a programod állította elő | **javítani** azt a helyet, ahol elromlott | elírt kulcs, eggyel nagyobb index |
+
+A bevételeknél tehát az első sor igaz, és nem is kell `try`:
+
+```python id=exmerlegjo level=2
+def bevetel(sor):
+    honap, osszeg = sor.rstrip("\n").split(";")
+    return int(osszeg.replace(" ", ""))
+
+
+osszes = 0
+with open("merleg.txt", encoding="utf-8") as f:
+    for sor in f:
+        osszes += bevetel(sor)
+print("Összesen:", osszes)
+```
+
+```output for=exmerlegjo
+Összesen: 3330
+```
+
+:::explain for=exmerlegjo
+- L1-3: A `replace` minden szóközt kivesz, így az `int` már `"1150"` szöveget kap. A szóköz nélküli számokon ez nem változtat.
+- L6-9: A ciklus ugyanaz.
+- L10: Most mindhárom hónap benne van.
+:::
+
+És ha holnap `n/a` áll valamelyik hónapnál? Akkor a `bevetel` továbbra is `ValueError` hibát ad, és ez így jó: az már a táblázat második sora, külön döntés kell hozzá.
+
+:::exercise id=pb-negy objective="o2 o1" kind=design ladder=try check=pb_negy
+**Átalakítani, kezelni vagy javítani?** Öt program állt le. Mindegyiknél ott az üzenet és a sor, amelynél történt. Írd be a teendőt: `"átalakítani"`, `"kezelni"` vagy `"javítani"`.
+
+- **a)** Egy időjárás-program a mérőállomások fájlját olvassa. `ValueError: could not convert string to float: '12,5'`, a sor: `fok = float(mezo)`.
+- **b)** Egy program a saját eredményét írná ki. Korábban ezt tette el: `eredmeny["osszeg"] = 40`. Az üzenet: `KeyError: 'osszes'`, a sor: `print(eredmeny["osszes"])`.
+- **c)** Egy partner minden éjjel feltölti a `mai.txt` fájlt, általában. `FileNotFoundError: [Errno 2] No such file or directory: 'mai.txt'`.
+- **d)** Egy hőmérő `--` jelet ír, ha épp nem tudott mérni. `ValueError: could not convert string to float: '--'`, a sor: `fok = float(mezo)`.
+- **e)** Egy program a lista utolsó elemét venné ki. `IndexError: list index out of range`, a sor: `utolso = nevek[len(nevek)]`.
+:::
+
+```python starter=pb-negy
+a = "?"
+b = "?"
+c = "?"
+d = "?"
+e = "?"
+```
+
+```python solves=pb-negy
+a = "átalakítani"
+b = "javítani"
+c = "kezelni"
+d = "kezelni"
+e = "javítani"
+```
+
+:::hint for=pb-negy level=1
+Mindegyiknél ugyanaz a két kérdés: ki állította elő a rossz értéket, a külvilág vagy a program? És ha a külvilág, el lehet-e belőle olvasni, mit akart mondani?
+:::
+
+:::solution for=pb-negy
+Az a) és a d) hibatípusa és sora ugyanaz, a teendő mégis más. A `12,5` egy jó mérés tizedesvesszővel, a `--` pedig azt jelenti, hogy nincs mérés. Az üzenet típusa tehát önmagában nem dönt, meg kell nézni az **értéket**.
+
+A b) és az e) esetben hiába várnál jobb adatra: a kulcsot és az indexet a program írta rosszul. Ha itt `except` ágat írnál, a program minden futáskor ugyanúgy hibázna, csak nem mondaná.
+:::
+
 ### Több ág, más-más válasz
 
 Egy program a riasztási határt egy fájlból veszi. Két különböző dolog mehet rosszul:
@@ -402,7 +560,17 @@ rossz.txt -> 90
 - L13-14: Három eset: jó fájl, hiányzó fájl, rossz tartalom.
 :::
 
-Az ágakat a Python fentről lefelé nézi, és **az első illő** fut le, legfeljebb egy. Ha két típusra ugyanaz a válasz, zárójelben fel is sorolhatod őket: `except (KeyError, IndexError):`.
+Kövesd végig a három hívást:
+
+| Fájl | Melyik művelet bukik el? | Melyik ág fut le? | Mit ad vissza? |
+| --- | --- | --- | --- |
+| `hatar.txt` | egyik sem | egyik sem, a `return` a `try` blokkból lép ki | 85 |
+| `nincs.txt` | az `open` | `FileNotFoundError` | 90 |
+| `rossz.txt` | az `int` | `ValueError` | 90, előtte üzenettel |
+
+Az ágakat a Python fentről lefelé nézi, és **az első illő** fut le, legfeljebb egy. Ebben az `elif` láncra hasonlít ([3. fejezet](chapter:P3)). Ha egyik sem illik, például mert a fájl kódolása miatt nem olvasható, akkor úgy megy tovább a hiba, mintha `try` sem lenne. Ha két típusra ugyanaz a válasz, zárójelben fel is sorolhatod őket: `except (KeyError, IndexError):`.
+
+Miért nem ad a függvény a hibás fájlnál is csendben 90-et? Mert a két helyzet mást jelent annak, aki a programot használja. Ha nincs fájl, senki nem állított be semmit. Ha viszont van, és el van írva, akkor valaki azt hiszi, hogy a beállítása érvényes. Az ágakat ezért nem a típusok, hanem a **teendők** szerint érdemes szétválasztani.
 
 ### A kivételek családja
 
@@ -471,6 +639,30 @@ A `UnicodeDecodeError` a `ValueError` egyik fajtája.
 
 **Mire figyelj?** Ha a szülő ága van elöl, a gyereké soha nem fut le. A szűkebb típus kerüljön előre.
 :::
+
+Az `elif` láncnál láttad, mi történik, ha a tágabb feltétel kerül előre. Itt ugyanez a helyzet. Tippeld meg, melyik mondat jelenik meg:
+
+```python id=exsorrend level=2
+try:
+    with open("nincs.txt", encoding="utf-8") as f:
+        print(f.read())
+except OSError:
+    print("Valami gond van a fájllal.")
+except FileNotFoundError:
+    print("Nincs nincs.txt. Jó mappában vagy?")
+```
+
+```output for=exsorrend
+Valami gond van a fájllal.
+```
+
+:::explain for=exsorrend
+- L1-3: A megnyitás `FileNotFoundError` kivétellel elbukik.
+- L4-5: A Python itt nézi meg először, illik-e. A `FileNotFoundError` az `OSError` családjába tartozik, ezért igen, és ez az ág lefut.
+- L6-7: Ide soha semmilyen hiba nem juthat el, mert ami ide illene, azt a fenti ág már elvitte. A hasznosabb mondatot senki nem fogja látni.
+:::
+
+Cseréld meg a két ágat, és futtasd újra. A szabály: **előre a szűkebb típus, a végére a tágabb**.
 
 :::exercise id=pb-tul-szeles objective=o2 kind=debug ladder=try check=pb_tul_szeles
 **Minden sor hibás?** A program egy verseny idejeit összesíti, és azt állítja, hogy mind a négy sor rossz. Pedig csak egy az. Szűkítsd a hibakezelést, olvasd el, mi a valódi hiba, és javítsd ki.
@@ -578,7 +770,7 @@ A felső gombokkal azt választod ki, mi romlik el, a három listával azt, hol 
 :::concept id=fo-szint
 **Milyen problémát old meg?** Aki észreveszi a hibát, gyakran nem az, aki tudja, mit kell tenni. Az `ar` függvény tudja, hogy a sor rossz, de azt nem, hogy ez egy próbafájl vagy a havi könyvelés.
 
-**Hogyan működik?** A kivétel addig megy felfelé, amíg valaki válaszol rá. Három szokásos hely: az **átalakításnál** (alapérték kerül a helyére), a **ciklusban** (ez a tétel kimarad, a többi megy), és a **főprogramban** (az egész feladat nem végezhető el, üzenet).
+**Hogyan működik?** A `return` egy szintet lép vissza, a hívóhoz. A kivétel addig megy felfelé, amíg valaki válaszol rá. Három szokásos hely: az **átalakításnál** (alapérték kerül a helyére), a **ciklusban** (ez a tétel kimarad, a többi megy), és a **főprogramban** (az egész feladat nem végezhető el, üzenet).
 
 **Mire használjuk?** Kérdezd meg: ha ez elromlik, **mekkora darab** nélkül van még értelme az eredménynek? Egy érték nélkül? Egy sor nélkül? Vagy semmi nélkül? A `try` ekkora darabot vegyen körül.
 
@@ -709,7 +901,7 @@ Melyik típust váltsd ki? Ha az érték nem jó, `ValueError`; ha egyáltalán 
 :::concept id=fo-raise covers="raise bi:ValueError"
 **Milyen problémát old meg?** Egy rossz adat minél messzebb jut, annál nehezebb megtalálni, honnan jött. A `raise` a **belépésnél** állítja meg.
 
-**Hogyan működik?** A `raise ValueError("üzenet")` kivételt vált ki azon a ponton. Innen minden ugyanúgy megy, mint a Python saját hibáinál: a függvény félbeszakad, a kivétel felfelé indul.
+**Hogyan működik?** A `raise ValueError("üzenet")` kivételt vált ki azon a ponton. Innen minden ugyanúgy megy, mint a Python saját hibáinál: a függvény félbeszakad, a kivétel felfelé indul. A `print` csak a képernyőnek szól, a `return` a hívónak ad egy értéket, a `raise` pedig olyan jelzés a hívónak, amelyet nem lehet véletlenül figyelmen kívül hagyni.
 
 **Mire használjuk?** Olyan függvényeknél, amelyek ígérnek valamit („százalékot adok”), és ezt nem minden bemenetre tudják teljesíteni.
 
@@ -755,7 +947,7 @@ Miért nem elég kiírni a hibát? A `print` után a függvény tovább számoln
 
 ### None vagy kivétel?
 
-Az 5. példa függvénye `None` értéket adott, ha nem sikerült az átalakítás. Mi a különbség? A `None` értéket **el lehet felejteni** megnézni:
+A [6. példa](example:ex5) függvénye `None` értéket adott, ha nem sikerült az átalakítás. Mi a különbség? A `None` értéket **el lehet felejteni** megnézni:
 
 ```python id=ex12 level=2 expect=error
 arak = {"alma": 450, "körte": 620}
@@ -910,11 +1102,50 @@ ValueError: 2. sor ('Béla;kilenc'): invalid literal for int() with base 10: 'ki
 - L14: A második megáll, és most már a sor száma is ott van.
 :::
 
-Ha viszont csak meg akarod nézni a kivételt, és ugyanazt továbbküldeni, elég egy üres `raise` az ágban, adat nélkül.
+A példa alatt csak az üzenet utolsó sora látszik. A terminálban ennél több jelenik meg, és elsőre ijesztő, mert **két** visszakövetés áll egymás alatt:
+
+```terminal id=tketto level=2 files="pontok.py=ex14"
+> python pontok.py
+{'Anna': 12, 'Béla': 9}
+Traceback (most recent call last):
+  File "…\tanulas\pontok.py", line 7, in beolvas
+    pontok[nev] = int(pont)
+                  ^^^^^^^^^
+ValueError: invalid literal for int() with base 10: 'kilenc'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "…\tanulas\pontok.py", line 14, in <module>
+    print(beolvas(["Anna;12", "Béla;kilenc"]))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "…\tanulas\pontok.py", line 9, in beolvas
+    raise ValueError(f"{szam}. sor ({repr(sor)}): {hiba}") from hiba
+ValueError: 2. sor ('Béla;kilenc'): invalid literal for int() with base 10: 'kilenc'
+```
+
+:::explain for=tketto
+- L1: Az első sor még az első hívás eredménye. Utána jön a két visszakövetés, közöttük egy angol mondattal.
+:::
+
+Olvasd ezt is alulról felfelé. **Alul** a te kivételed áll, a sorszámmal: innen tudod, melyik adatot keresd. **Fölötte** az eredeti, az `int` hibája: innen tudod, mi volt a baj vele. A kettőt összekötő mondat azt mondja, hogy a felső volt az alsónak a közvetlen oka. Ezt a `from hiba` írta oda.
+
+Van egy hasonló mondat, amely egészen mást jelent, ezért érdemes megkülönböztetni őket:
+
+| A két visszakövetés között ez áll | Mit jelent? |
+| --- | --- |
+| *The above exception was the direct cause of the following exception* | szándékos: valaki `from` segítségével beszédesebb hibára cserélte |
+| *During handling of the above exception, another exception occurred* | az `except` ág futása **közben** jött egy új hiba; gyakran elírás van az ágban, amelyet addig senki nem próbált ki |
+
+A második esetnél az alsó hibát javítsd ki először, és csak utána foglalkozz a felsővel.
+
+Mikor érdemes átcsomagolni egy kivételt? Ha hozzá tudsz tenni valamit, amit az eredeti nem tudott: a sor számát, a fájl nevét, a szerver nevét. Ha nincs mit hozzátenni, engedd tovább változatlanul. Ha pedig csak meg akarod nézni, és ugyanazt továbbküldeni, elég egy üres `raise` az ágban, adat nélkül.
 
 ### Hogyan próbálod ki, hogy szól-e?
 
-Az `assert` azt nézi, igaz-e valami. Itt az a jó, ha **kivétel** jön. Egy kis segédfüggvény ebből is igazat csinál:
+A függvényed ígér valamit a rossz adatra is: szólni fog. Ezt ugyanúgy ki kell próbálni, mint a jó eredményt, különben egy átalakítás után észrevétlenül elveszhet.
+
+Az `assert` azonban azt nézi, igaz-e valami ([16. fejezet](chapter:D2)). Ha ezt írod: `assert szazalek(300, 200)`, a függvény kivételt vált ki, és a tesztfájl megáll, mielőtt az `assert` bármit megnézhetne. Pont a **jó** működés állítaná le a tesztet. Kell tehát egy kis segédfüggvény, amely a kivételből igaz értéket csinál:
 
 ```python id=ex15 level=2
 def szazalek(resz, egesz):
@@ -956,6 +1187,10 @@ Rendben
 - L20-22: Közvetlenül a határokon túl, és a nullával osztás esete.
 - L23: Minden állítás igaz volt.
 :::
+
+A segédre is igaz, amit a szűk hibakezelésről tanultál. Ha az `except ValueError` helyén `except Exception` állna, egy elírt név is „szólásnak” számítana, és a teszt akkor is átmenne, ha a függvény egyetlen sora sem működik.
+
+És ne csak a rossz adatot próbáld. Egy olyan függvény, amely **mindenre** szól, minden `szol(…)` próbán átmegy. Ezért kell mellé a két határérték, amely még jó.
 
 :::exercise id=pb-proba objective=o4 kind=program ladder=try check=pb_proba
 **Írj rá próbát.** A `jegy(pont)` egy dolgozat pontszámából osztályzatot ad. Szabály: a pont 0 és 100 közé eshet, másra `ValueError` jön. Írj hozzá legalább öt `assert` sort, a `szol` segédfüggvénnyel. A készleted akkor jó, ha átmegy a helyes függvényen, és megfogja azokat a hibás változatokat, amelyeket az ellenőrzés a helyére tesz: ilyen, amelyik nem szól, és ilyen, amelyik jó adatra is szól.
@@ -1009,7 +1244,7 @@ assert szol(101)
 ```
 
 :::hint for=pb-proba level=1
-Először a `szol` törzsét írd meg, a [15. példa](example:ex15) mintájára. Utána a határok: mi az utolsó jó, és mi az első rossz érték, alul és felül?
+Először a `szol` törzsét írd meg, a [20. példa](example:ex15) mintájára. Utána a határok: mi az utolsó jó, és mi az első rossz érték, alul és felül?
 :::
 
 :::solution for=pb-proba
@@ -1049,12 +1284,23 @@ Ez a mérés lezárva.
 
 Mire jó az `else`, ha a `try` blokk végére is írhatnád? Ott a sor az `except` védelme alatt állna, és egy benne lévő hibát is „ez nem szám” üzenettel jeleznél. Az `else` így a szűk `try` blokk párja.
 
+Négy ág, négyféle történet. A táblázatban az látszik, mi fut le és milyen sorrendben:
+
+| Mi történik a `try` blokkban? | Mi fut le ezután? | Hol folytatódik a program? |
+| --- | --- | --- |
+| semmi baj | `else`, majd `finally` | a szerkezet alatt |
+| hiba, és van rá illő `except` | az az ág, majd `finally` | a szerkezet alatt |
+| hiba, és nincs rá illő ág | csak a `finally` | a kivétel felfelé megy tovább |
+| `return` egy függvényben | csak a `finally` | a hívónál, a visszaadott értékkel |
+
+Az utolsó sor a meglepő: a `return` már kimondta az eredményt, a `finally` mégis lefut, mielőtt a függvény tényleg visszatér.
+
 :::concept id=fo-finally covers="try-else finally"
 **Milyen problémát old meg?** Van, amit hiba esetén is el kell végezni: lezárni, letörölni, visszakapcsolni. Ha ezt a `try` blokk végére írod, hibánál kimarad.
 
 **Hogyan működik?** A `finally` ága a szerkezetből kilépve mindig lefut: sikernél, elkapott hibánál, el nem kapott hibánál, sőt `return` esetén is. Utána az el nem kapott kivétel továbbmegy.
 
-**Mire használjuk?** Kézzel felvett dolgok visszaadására. Fájlnál nem kell: a `with` belül pontosan ezt teszi helyetted.
+**Mire használjuk?** Kézzel felvett dolgok visszaadására. Fájlnál nem kell: a `with` belül pontosan ezt teszi helyetted. A [20. fejezet](chapter:P8) táblázatában ezért zárt be hiba és `return` esetén is.
 
 **Miről ismered fel?** A mondatban ott a „mindenképp”: „a végén mindenképp töröld az ideiglenes fájlt”.
 
@@ -1063,6 +1309,56 @@ Mire jó az `else`, ha a `try` blokk végére is írhatnád? Ott a sor az `excep
 
 :::claim id=c-finally
 A `finally` ág akkor is lefut, ha a kivételt senki nem kapta el, és a kivétel ezután halad tovább.
+:::
+
+:::exercise id=pb-utvonalak objective=o1 kind=predict ladder=try check=pb_utvonalak
+**Milyen betűk jelennek meg?** Egy program minden ágában egy betűt ír ki. Írd be, milyen szöveg jelenik meg a három hívásnál, a betűket egymás mellé írva, például `"XYZ"`. A `print` most `end=""` miatt nem kezd új sort.
+
+```python runnable=false
+def proba(szoveg):
+    try:
+        print("A", end="")
+        szam = int(szoveg)
+        print("B", end="")
+    except ValueError:
+        print("C", end="")
+        return 0
+    else:
+        print("D", end="")
+    finally:
+        print("E", end="")
+    print("F", end="")
+    return szam
+
+
+proba("7")      # elso
+proba("hét")    # masodik
+proba([7])      # harmadik: az int listára TypeError kivételt ad
+```
+:::
+
+```python starter=pb-utvonalak
+elso = "?"
+masodik = "?"
+harmadik = "?"
+```
+
+```python solves=pb-utvonalak
+elso = "ABDEF"
+masodik = "ACE"
+harmadik = "AE"
+```
+
+:::hint for=pb-utvonalak level=1
+Tedd az ujjad a kódra, és kövesd soronként. A második hívásnál az `except` ágban `return` van: melyik ág fut le még a kilépés előtt, és melyik sor marad ki?
+:::
+
+:::solution for=pb-utvonalak
+Az első hívásnál nincs hiba: a teljes `try`, az `else`, a `finally`, és utána a szerkezet alatti sor.
+
+A másodiknál az `int` elbukik, ezért a `B` kimarad. Az ág `return` utasítása miatt az `F` is, de az `E` nem.
+
+A harmadiknál `TypeError` jön, erre nincs ág. A `C` tehát nem jelenik meg, a `finally` igen, a kivétel pedig továbbmegy, és ha a hívó sem kapja el, a program leáll.
 :::
 
 ### A tegnapi eredmény is érték
@@ -1312,6 +1608,125 @@ Az üres listát `except ZeroDivisionError` ággal is el lehetne kapni, de az az
 Ha `print` írná ki az üzenetet, a program a kiírás után továbbmenne, és a kilépési kódja 0 lenne. Egy ütemező ebből azt olvasná ki, hogy minden rendben.
 :::
 
+## Két hibakezelés, mindkettő működik
+
+A [20. fejezetben](chapter:P8) öt szempont szerint vetettél össze két programot. Hibakezelésnél ugyanezek a kérdések jönnek elő, csak nehezebb a válasz, mert itt a „jobb” attól függ, mit kérnek tőled legközelebb.
+
+Mindkét program rendelések értékét adja össze. Egy sor: áru, darab, egységár. A hibás sor kimarad, és megjelenik.
+
+```python id=exegyenkent level=3
+def szam(szoveg):
+    """Egész szám, vagy None, ha a szöveg nem az."""
+    try:
+        return int(szoveg)
+    except ValueError:
+        return None
+
+
+osszes = 0
+for sor in ["toll;10;150", "füzet;sok;400", "radír;4;90"]:
+    aru, darab_szoveg, ar_szoveg = sor.split(";")
+    darab = szam(darab_szoveg)
+    if darab is None:
+        print("Kihagyva:", sor)
+        continue
+    ar = szam(ar_szoveg)
+    if ar is None:
+        print("Kihagyva:", sor)
+        continue
+    osszes += darab * ar
+print("Összesen:", osszes)
+```
+
+```output for=exegyenkent
+Kihagyva: füzet;sok;400
+Összesen: 1860
+```
+
+:::explain for=exegyenkent
+- L1-6: Az átalakítás külön függvény. A sikertelenséget `None` jelzi, ezt a hívónak meg kell néznie.
+- L9-11: Három rendelés, a másodiknak rossz a darabszáma.
+- L12-15: Az első mező átalakítása, és mindjárt a vizsgálata.
+- L16-19: Ugyanez a második mezővel.
+- L20: Ide csak akkor jut, ha mindkettő szám.
+- L21: A két jó sor értéke.
+:::
+
+```python id=exegyben level=3
+osszes = 0
+for sor in ["toll;10;150", "füzet;sok;400", "radír;4;90"]:
+    try:
+        aru, darab, ar = sor.split(";")
+        ertek = int(darab) * int(ar)
+    except ValueError:
+        print("Kihagyva:", sor)
+        continue
+    osszes += ertek
+print("Összesen:", osszes)
+```
+
+```output for=exegyben
+Kihagyva: füzet;sok;400
+Összesen: 1860
+```
+
+:::explain for=exegyben
+- L1-2: Ugyanaz a három rendelés.
+- L3-5: Egyetlen blokkban van minden, ami egy soron elbukhat: a darabolás és a két átalakítás. Mindhárom `ValueError` kivételt ad.
+- L6-8: Egy válasz mindhárom bajra.
+- L9: Az összeadás már nincs a `try` blokkban, mert ott nem számítunk hibára.
+- L10: Ugyanaz az összeg.
+:::
+
+:::compare id=ke-rendeles of="exegyenkent exegyben" names="Mezőnként vizsgál | Soronként egy try"
+Mielőtt választasz, próbálj ki mindkettőn egy negyedik sort: `"ceruza;5"`.
+
+- **Átlátható** B: A másodikban egymás alatt áll, mit csinálunk a jó sorral, és utána, mi történik a rosszal. Az elsőben a két dolog mezőnként váltakozik.
+- **Karbantartható** B: Ha a `Kihagyva` szöveg változik, vagy a hibás sorokat listába kell gyűjteni, az elsőben két helyen kell átírni, a másodikban egyen.
+- **Bővíthető** egyforma: Attól függ, mit kérnek. Ha jön egy harmadik számmező, a másodikban két sort kell kiegészíteni, az elsőhöz ezen felül négy új sor is kell. Ha viszont azt kérik, hogy a program mondja meg, **melyik** mező hibás, az első szinte kész, a másodikat pedig szét kellene szedni.
+- **Hatékony** egyforma: Mindkettő egyszer megy végig a sorokon, és mezőnként egyszer alakít át.
+- **Megbízható** B: A `"ceruza;5"` sornál az első leáll, mert a darabolás nincs `try` alatt. A második ezt is kihagyja, és szól róla.
+
+A bővíthetőség sora mutatja, miért kell ismerni a feladatot, mielőtt választasz. Ha azt sem tudod, merre fog változni, válaszd az egyszerűbbet: abból könnyebb elindulni bármerre.
+:::
+
+:::exercise id=pb-melyikbol objective="o3 o2" kind=design ladder=try check=pb_melyikbol
+**Melyikből indulnál el?** Az előző két program közül választhatsz: `"A"` a mezőnként vizsgáló, `"B"` a soronként egy `try`. Mindegyik kéréshez írd be azt, amelyikben **kevesebbet** kell változtatni.
+:::
+
+```python starter=pb-melyikbol
+# A kihagyott sor mellett jelenjen meg, melyik mezővel van baj: "darab" vagy "ár".
+mezo_neve = "?"
+
+# Jön egy negyedik mező, a szállítási díj, amelyet hozzá kell adni a sor értékéhez.
+negyedik_mezo = "?"
+
+# Ha a darabszám hibás, 1 darabbal kell számolni; ha az ár hibás, a sor maradjon ki.
+darab_alapertek = "?"
+
+# Bármi baj van egy sorral, a sorszámát kell egy listába gyűjteni.
+sorszam_lista = "?"
+```
+
+```python solves=pb-melyikbol
+mezo_neve = "A"
+negyedik_mezo = "B"
+darab_alapertek = "A"
+sorszam_lista = "B"
+```
+
+:::hint for=pb-melyikbol level=1
+Kérdezd meg minden kérésnél: a mezőkre **külön** válasz kell, vagy mindegyikre ugyanaz? Az egyik program már most külön kezeli őket.
+:::
+
+:::solution for=pb-melyikbol
+Az első és a harmadik kérésnél a két mező hibájára más a válasz. Az A program ezt már szétválasztotta, csak a két ágat kell átírni.
+
+A másik kettőnél mindenre ugyanaz a válasz. A B programban ez egyetlen hely.
+
+A `try` blokk nagysága tehát ugyanarról szól, mint a szintek: mekkora darabra adsz **egy** közös választ.
+:::
+
 ## A gyakorlatban
 
 A megszakadt kapcsolat gyakran néhány másodperc múlva helyreáll. Ezért hálózati műveletnél szokás újrapróbálni, de **nem örökké**. A példában egy lista játssza el a hálózat válaszait:
@@ -1389,6 +1804,10 @@ A `python -O` kapcsolóval futtatott programból az `assert` utasítások kimara
 
 :::misconception id=m-hiba-nev
 **Tévhit:** Az `except … as hiba` után a `hiba` később is használható. **Valójában:** az ág végén a Python törli ezt a nevet. **Miért fontos:** ha később kell, tedd el az üzenetét az ágon belül: `uzenet = str(hiba)`.
+:::
+
+:::misconception id=m-try-javit
+**Tévhit:** Ha egy sor hibát ad, a `try` a javítás. **Valójában:** a `try` a válasz helye, nem a javításé. Ha az adat jó, csak más alakú, át kell alakítani; ha a program állította elő rosszul, ki kell javítani. **Miért fontos:** a köré írt `try` után a program lefut, és éppen ezért senki nem keresi tovább az okot.
 :::
 
 ## Feladatok
@@ -1561,7 +1980,7 @@ print(f"Átlag: {sum(pontok) / len(pontok):.1f} pont, {len(pontok)} csapat")
 ```
 
 :::hint for=gy-kviz level=1
-Két `try` lesz, két különböző szinten. A külső a hiányzó fájlra felel, a belső egyetlen sorra. A [22. példában](example:ex21) ugyanez a felosztás van.
+Két `try` lesz, két különböző szinten. A külső a hiányzó fájlra felel, a belső egyetlen sorra. A [29. példában](example:ex21) ugyanez a felosztás van.
 :::
 
 :::hint for=gy-kviz level=2
@@ -2028,6 +2447,42 @@ Elvész belőle minden, ami a javításhoz kell.
 Nagyobb programok a váratlan hibát teljes részletességgel naplófájlba írják, és az ügyfélnek adnak rövid üzenetet. Ezt a naplózásról szóló [37. fejezetben](chapter:P13b) építed meg.
 :::
 
+:::check id=k-tizedes objective=o2 kind=choose
+Egy program árakat olvas egy fájlból, és ezzel áll le: `ValueError: could not convert string to float: '1290,50'`. Mit teszel először?
+
+- [ ] `except ValueError: continue`, hogy a többi ár feldolgozható legyen.
+  Ez egy jó árat dobna ki, és az összeg csendben kisebb lenne.
+- [x] Megnézem az értéket: jó ár, tizedesvesszővel. Átalakítás előtt a vesszőt pontra cserélem.
+  Az adat rendben van, a program várt túl szűk alakot.
+- [ ] `except ValueError: ar = 0`, így legalább nem áll le.
+  A nulla is ár. Aki az eredményt olvassa, ajándéknak hiszi.
+- [ ] Kijavítom a fájlban a vesszőt pontra.
+  Ma működne, a holnapi fájl viszont megint vesszővel jön.
+:::
+
+:::solution for=k-tizedes
+Az értéket nézem meg.
+
+A típus és a sor azt mondja meg, hol bukott el a program. Hogy mit kell tenni, azt az dönti el, hogy az érték jó-e, és ki állította elő.
+:::
+
+:::check id=k-ket-uzenet objective=o1
+Egy program két visszakövetést ír ki, közöttük ezzel a mondattal: *During handling of the above exception, another exception occurred*. Az alsó: `NameError: name 'sorr' is not defined`. Mit jelent ez?
+
+- [ ] A program kétszer futott le, és kétszer hibázott.
+  Egyetlen futásról szól mindkettő.
+- [x] Az eredeti hibát egy `except` ág elkapta, de az ágban is van egy elírás.
+  A mondat azt jelenti: az első hiba kezelése közben jött a második.
+- [ ] Valaki szándékosan beszédesebb hibára cserélte az eredetit.
+  Akkor a `direct cause` mondat állna ott, és nem `NameError` lenne alul.
+:::
+
+:::solution for=k-ket-uzenet
+Az ágban van elírás.
+
+Az ilyen hiba sokáig rejtve marad, mert az `except` ág csak akkor fut le, ha baj van. Ezért kell a hibaágakat is kipróbálni, rossz adattal.
+:::
+
 ## Vizsgafeladat
 
 :::exam id=v-utalas objective="o2 o3 o4 o5" check=v_utalas
@@ -2177,7 +2632,7 @@ A 8. változat `rekord` függvénye `None` értékkel jelezte a hibás sort, ez�
 :::
 
 :::hint for=pj-monitor level=2
-A főprogram sorrendje: (1) határok, (2) mérések, (3) a hibás sorok kiírása, (4) van-e jó mérés, (5) a teljes jelentés elkészítése a memóriában, (6) írás `jelentes.uj` néven, majd `replace`, (7) előzmény. A `hatarok(sorok)` függvény a [14. példa](example:ex14) mintájára teszi hozzá a sorszámot. Ha a `HATAROK` szótárat bővíted, az állapotot eldöntő függvényhez nem kell nyúlni.
+A főprogram sorrendje: (1) határok, (2) mérések, (3) a hibás sorok kiírása, (4) van-e jó mérés, (5) a teljes jelentés elkészítése a memóriában, (6) írás `jelentes.uj` néven, majd `replace`, (7) előzmény. A `hatarok(sorok)` függvény a [18. példa](example:ex14) mintájára teszi hozzá a sorszámot. Ha a `HATAROK` szótárat bővíted, az állapotot eldöntő függvényhez nem kell nyúlni.
 :::
 
 :::hint for=pj-monitor level=3
@@ -2198,6 +2653,8 @@ A többi számoló függvény maradt. A hibakezelés a széleken van: ahol az ad
 - Kivételnél a `try` blokk hátralévő része kimarad. Ha egy ág illik rá, lefut, és a program a szerkezet után folytatódik. Ami már megtörtént, az megmarad.
 - Szűk típus, szűk blokk. `except Exception` és `pass` helyett nevezd meg, mire számítasz.
 - Várható baj: kezeld. Programozási hiba: hagyd leállni, és javítsd ki.
+- Hibaüzenetnél négy kérdés: mi történt, hol, milyen értékkel, és jó-e az az érték? Ami jó, csak más alakú, azt átalakítod; ami kívülről jött rosszul, azt kezeled; amit a program rontott el, azt kijavítod.
+- Az ágak közül az első illő fut le: előre a szűkebb típus. Annyi ág kell, ahány **más** teendő van.
 - A kivétel felfelé megy a hívókon át. Ott kapd el, ahol tudod, mekkora darab maradhat ki.
 - `raise ValueError(f"szabály, ez jött: {érték}")`: a függvény így jelzi, hogy nem tudja teljesíteni, amit ígért.
 - `else`: ha nem volt kivétel. `finally`: mindenképp. Fájlnál a `with` elég.

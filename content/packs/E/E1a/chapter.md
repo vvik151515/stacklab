@@ -259,6 +259,114 @@ Az `a` és a `d` megfigyelés: aki ott volt, látta. A `c` és az `f` megnevezi 
 A `b` és az `e` magabiztosan hangzik, de nem következik belőle semmi. Ettől még igaz lehet: feltevés lesz belőle, ha hozzáteszed, mit kellene látni, ha így volna. „Ha a szerver túlterhelt, akkor éjjel gyors.” Ez már ellenőrizhető.
 :::
 
+### Visszafelé: honnan jött ez az érték?
+
+A visszakövetés megmutatja, hol állt meg a program. Az ok keresése innen **visszafelé** halad. Fogd azt az értéket, amelyik nem jó, és kérdezd meg, melyik sor állította elő. Aztán nézd meg, abba a sorba mi érkezett, és így tovább, amíg egy olyan helyre nem érsz, ahol a rossz érték született.
+
+Egy zöldséges a napi bevételét számolja:
+
+```python id=exhonnan level=2 expect=error
+ARAK = {"alma": 450, "körte": 620}
+
+def tetel(sor):
+    aru, darab = sor.split(";")
+    return aru, int(darab)
+
+def bevetel(sorok):
+    osszes = 0
+    for sor in sorok:
+        aru, darab = tetel(sor)
+        ar = ARAK.get(aru)
+        osszes += ar * darab
+    return osszes
+
+print(bevetel(["alma;3", "körte ;2"]))
+```
+
+```output for=exhonnan
+TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'
+```
+
+:::explain for=exhonnan
+- L1: Két áru van, mindkettőnek ismerjük az árát.
+- L3-5: Egy sorból az áru neve és a darabszám lesz.
+- L7-12: Minden sornál előkeresi az árat, és hozzáadja a sor értékét. A `get` nem áll le, ha nincs ilyen kulcs, hanem `None` értéket ad ([7. fejezet](chapter:P7)).
+- L13: Az eredményig már nem jut el.
+- L15: A bemenet két sora. Nézd meg jól a másodikat.
+:::
+
+Az üzenet szerint `None` és egész szám nem szorozható össze. Kövesd visszafelé, és minden lépésnél kérdezd meg, rendben van-e az érték:
+
+| Lépés visszafelé | Az érték itt | Rendben van? | Honnan jött? |
+| --- | --- | --- | --- |
+| `osszes += ar * darab` | `ar=None` | nem, egy árnak kellene lennie | az előtte álló sorból |
+| `ar = ARAK.get(aru)` | `aru='körte '` | nem, **szóköz** van a végén | a `tetel` függvényből |
+| `aru, darab = sor.split(";")` | `sor='körte ;2'` | ilyen a bemenet | aki a sort beírta |
+
+Három lépés, és nem maradt kérdés. A szóközt egy sima `print` nem mutatta volna meg. Az idézőjelek árulják el, ezért ilyenkor `print(f"{aru=}")` vagy `print(repr(aru))` kell.
+
+A lánc bármelyik pontján **lehetne** javítani, de az eredmény nem ugyanaz:
+
+| Hol javítasz? | Mi lesz a `körte ;2` sorral? | És ha holnap elírva, `körde;2` jön? |
+| --- | --- | --- |
+| a megállásnál: `if ar is not None:` | kimarad, az összeg 1350, és erről senki nem tud | az is csendben kimarad |
+| a keresésnél: `ARAK.get(aru, 0)` | nulla forintért megy el, az összeg megint 1350 | az is ingyen van |
+| ahol a név bejön: `return aru.strip(), int(darab)` | jó, az összeg 2590 | újra megáll, és ez így helyes: ilyen áru nincs |
+
+Az első kettő után nincs több hibaüzenet, a bevétel viszont hamis. **Ott javíts, ahol a rossz érték született vagy belépett**, ne ott, ahol kiderült.
+
+:::exercise id=pb-honnan objective=o2 kind=predict ladder=try check=pb_honnan
+**A leghosszabb dal.** Egy lejátszó a dalok hosszát kétféle alakban kapja: `3:20` (perc és másodperc), vagy csak másodpercben: `95`. A program így állt le: `TypeError: '>' not supported between instances of 'NoneType' and 'int'`, az utolsó előtti sorban.
+
+```python runnable=false
+def masodperc(ido):
+    if ":" in ido:
+        perc, mp = ido.split(":")
+        return int(perc) * 60 + int(mp)
+
+def leghosszabb(dalok):
+    hosszak = []
+    for cim, ido in dalok:
+        hosszak.append(masodperc(ido))
+    return max(hosszak)
+
+print(leghosszabb([("Reggel", "3:20"), ("Eső", "95"), ("Part", "4:05")]))
+```
+
+Futtatás nélkül menj visszafelé az értéken.
+:::
+
+```python starter=pb-honnan
+# Mi van a hosszak listában, amikor a max megkapja? (három elem)
+hosszak = "?"
+
+# Melyik dalnál keletkezett a rossz érték?
+dal = "?"
+
+# Melyik függvényben kell javítani: "leghosszabb" vagy "masodperc"?
+hol = "?"
+
+# Mi hiányzik onnan? "egy strip", "egy return" vagy "egy try"
+mi = "?"
+```
+
+```python solves=pb-honnan
+hosszak = [200, None, 245]
+dal = "Eső"
+hol = "masodperc"
+mi = "egy return"
+```
+
+:::hint for=pb-honnan level=1
+Játszd le a `masodperc` függvényt a `"95"` szöveggel. Az `if` hamis. Melyik sor jön ezután, és mit ad vissza egy függvény, amely `return` nélkül ér a végére ([5. fejezet](chapter:P5))?
+:::
+
+:::solution for=pb-honnan
+Visszafelé: a `max` két elemet hasonlított össze, az egyik `None`. A lista elemeit a `masodperc` adta. A kettőspont nélküli időnél egyetlen `return` sem fut le, ezért `None` az eredmény.
+
+A javítás egy sor a függvény végére: `return int(ido)`. Ha a `leghosszabb` függvényben dobnád ki a `None` elemeket, a hibaüzenet eltűnne, de egy 95 másodperces dal soha nem kerülne be a számításba, akkor sem, ha 9500 másodperces volna.
+:::
+
 ## Idézd elő, aztán kicsinyítsd
 
 Amíg nem tudod **bármikor** előidézni a hibát, addig azt sem fogod tudni, megjavítottad-e. Az első cél ezért nem a javítás, hanem egy olyan bemenet, amelynél mindig jelentkezik.
@@ -275,7 +383,113 @@ A legrosszabb pillanat az, amikor a kód jó, az eredmény rossz, és semmi nem 
 4. **Mi a legkisebb bemenet, amellyel még megvan?**
 5. **Melyik az utolsó pont, ahol az érték még biztosan jó?**
 
-Az ötödik kérdésnél már nem ötletre van szükség, csak egy kiíratásra. A fejezet hátralévő része a harmadik, a negyedik és az ötödik kérdés megválaszolásáról szól.
+Az ötödik kérdésnél már nem ötletre van szükség, csak egy kiíratásra. A harmadik, a negyedik és az ötödik kérdéshez külön módszer tartozik. Ezek következnek, ebben a sorrendben.
+
+### Néha jó, néha nem: mi a közös?
+
+A bejelentések többsége így szól: „néha rossz”. A *néha* mögött mindig van egy feltétel, csak a bejelentő nem ismeri. Hogy megtaláld, gyűjts eseteket, és ne csak rosszakat. Egy könyvtár programja azt számolja, hány napig volt valakinél egy könyv:
+
+| Eset | Kivétel | Visszahozás | A program szerint | Kézzel számolva |
+| --- | --- | --- | --- | --- |
+| 1. | március 3. | március 9. | 6 | 6 |
+| 2. | március 28. | április 2. | **−26** | 5 |
+| 3. | március 12. | március 30. | 18 | 18 |
+| 4. | április 10. | április 24. | 14 | 14 |
+| 5. | április 25. | május 1. | **−24** | 6 |
+
+Írd össze, mi lehet a közös a két rosszban, és mindegyik gyanúhoz keress olyan **jó** esetet, amely ellene szól:
+
+| Gyanú | Illik a két rosszra? | Szól ellene jó eset? |
+| --- | --- | --- |
+| a rövid kölcsönzést számolja rosszul | igen, 5 és 6 nap | az 1. is 6 nap, és jó: **elvetve** |
+| az áprilissal van baja | igen, mindkettőben szerepel | a 4. végig április, és jó: **elvetve** |
+| átnyúlik a következő hónapba | igen | nem, egyetlen jó sem ilyen: **marad** |
+
+A munkát a jó esetek végezték el. Ha csak a két rosszat írod fel, könnyen az áprilist hibáztatod. A megmaradt gyanúból pedig azonnal kis példa lesz, a lehető legrövidebb kölcsönzés két hónap határán:
+
+```python id=exkozos level=2
+def napok(kivetel, vissza):
+    """Két (hónap, nap) pár között eltelt napok száma."""
+    return vissza[1] - kivetel[1]
+
+for kivetel, vissza in [((3, 3), (3, 9)), ((4, 10), (4, 24)), ((3, 31), (4, 1))]:
+    print(kivetel, vissza, napok(kivetel, vissza))
+```
+
+```output for=exkozos
+(3, 3) (3, 9) 6
+(4, 10) (4, 24) 14
+(3, 31) (4, 1) -30
+```
+
+:::explain for=exkozos
+- L1-3: Csak a két nap sorszámát vonja ki egymásból. A hónapot, vagyis a párok 0. elemét, meg sem nézi: ez az ok.
+- L5: Két jó eset és a határon lévő.
+- L6: Az utolsónak 1 napot kellene adnia.
+:::
+
+Most, hogy tudod, **mikor** rossz, a kódban már egyetlen kérdéssel jársz: hol kezeli a hónapváltást? Sehol. (A javítása hosszabb, mert a hónapok nem egyforma hosszúak. A [22. fejezetben](chapter:D3) kész eszközt kapsz hozzá.)
+
+:::exercise id=pb-kozos objective=o1 kind=predict ladder=try check=pb_kozos
+**Az uszoda pénztárgépe.** A szabály: 14 év alatt 900 Ft, 65 évtől 1100 Ft, mindenki másnak 1800 Ft, és hétvégén mindegyik 300 forinttal drágább. „Néha rossz árat ír ki”, mondja a pénztáros. Hat nyugtát kértél tőle:
+
+| Sor | Kor | Nap | A gép szerint | A szabály szerint |
+| --- | --- | --- | --- | --- |
+| 1 | 13 | hétfő | 900 | 900 |
+| 2 | 65 | szombat | 2100 | 1400 |
+| 3 | 40 | vasárnap | 2100 | 2100 |
+| 4 | 70 | szombat | 1400 | 1400 |
+| 5 | 65 | szerda | 1800 | 1100 |
+| 6 | 14 | kedd | 1800 | 1800 |
+:::
+
+```python starter=pb-kozos
+# Valaki szerint csak hétvégén rossz. Melyik ROSSZ sor cáfolja meg?
+nem_a_hetvege = "?"
+
+# Más szerint a nyugdíjas kedvezmény egyáltalán nem működik. Melyik JÓ sor cáfolja meg?
+nem_a_kedvezmeny = "?"
+
+# Milyen korral idézed elő biztosan a hibát?
+kor = "?"
+
+# Melyik feltétel állhat a programban? "kor > 65", "kor >= 65" vagy "kor < 65"
+feltetel = "?"
+```
+
+```python solves=pb-kozos
+nem_a_hetvege = 5
+nem_a_kedvezmeny = 4
+kor = 65
+feltetel = "kor > 65"
+```
+
+:::hint for=pb-kozos level=1
+Karikázd be a két rossz sort. Miben egyeznek, és miben különböznek? Amiben különböznek, az nem lehet a feltétel.
+:::
+
+:::solution for=pb-kozos
+A két rossz sorban a nap más, a kor ugyanaz. A 4. sor nyugdíjasa jó árat kapott, tehát a kedvezmény működik, csak a **határon** nem. A program `kor > 65` feltétellel dolgozik a „65 évtől” helyett.
+
+A pénztáros mondatából ez nem derült ki, hat nyugtából igen. Ha legközelebb azt hallod, hogy „néha”, két dolgot kérj: egy rosszat és egy hozzá nagyon hasonló jót.
+:::
+
+### Egyre kisebb bemenet
+
+Egy futóverseny átlagideje néha fél másodperccel kevesebb, mint amit kézzel számolnak. Ezzel a hat idővel biztosan előjön: 24:10, 26:30, 25:05, 31:00, 28:45, 24:59. A program 1604 másodpercet ad, kézzel 1604,83 jön ki.
+
+Hat szám közül melyik számít? Hagyj el sorban egyet-egyet, és minden alkalommal kérdezd meg: megvan-e **még** a hiba?
+
+| Elhagyod | Marad | Program | Kézzel | Megvan a hiba? | Tehát |
+| --- | --- | --- | --- | --- | --- |
+| 24:10 | a másik öt | 1635 | 1635,8 | igen | nem kellett, végleg kimarad |
+| 26:30 | 25:05, 31:00, 28:45, 24:59 | 1647 | 1647,25 | igen | kimarad |
+| 25:05 | 31:00, 28:45, 24:59 | 1694 | 1694,67 | igen | kimarad |
+| 31:00 | 28:45, 24:59 | 1612 | 1612 | **nem** | fontos, visszateszed |
+| 28:45 | 31:00, 24:59 | 1679 | 1679,5 | igen | kimarad |
+| 24:59 | 31:00 | 1860 | 1860 | **nem** | fontos, visszateszed |
+
+Hat próba után két idő maradt. Ennyi lépést papíron is végig lehet vinni, kétszáz futóval már nem. A következő program ugyanezt a táblázatot járja be. Egyetlen új dolog van benne: neki azt is meg kell mondani, **mikor hibás** egy eredmény.
 
 ```python id=ex2 level=2
 def atlag(idok):
@@ -318,7 +532,7 @@ legkisebb: ['31:00', '24:59'] 1679
 - L23: A végeredmény két futó. Ennyi adatnál a hibát már fejben is követni lehet.
 :::
 
-A hat adatból kettő maradt, és ezeket már kézzel is ki lehet számolni: 31:00 az 1860, 24:59 az 1499 másodperc, az összegük 3359, a fele 1679,5. A függvény 1679-et ad: a `//` elhagyja a törtrészt. A kis példa szinte rámutat az okra.
+Ugyanaz a két idő maradt, mint a táblázatban, és ezeket már fejben is ki lehet számolni: 31:00 az 1860, 24:59 az 1499 másodperc, az összegük 3359, a fele 1679,5. A függvény 1679-et ad: a `//` elhagyja a törtrészt. A kis példa szinte rámutat az okra.
 
 :::concept id=fo-elo title="Előidézés és legkisebb példa"
 **Milyen problémát old meg?** A „néha rossz” nem vizsgálható. Amíg a hiba magától jön és megy, minden módosítás után csak reménykedsz.
@@ -513,7 +727,7 @@ Nagy rendszernél a felezés gyorsabb a sorban haladásnál: kettéosztod a rend
 :::
 
 :::exercise id=pb-utvonal objective=o3 kind=predict ladder=try check=pb_utvonal
-**Merre lép?** Tizenhat láda alma közül a sorban valahol megbújik egy romlott, és egy szaglóműszer annyit tud megmondani, van-e romlott az **első n ládában**. A [5. példa](example:ex4) módszerével keresel: `jo = 0`, `rossz = 16`. A romlott a 11. ládában van, de ezt csak mi tudjuk.
+**Merre lép?** Tizenhat láda alma közül a sorban valahol megbújik egy romlott, és egy szaglóműszer annyit tud megmondani, van-e romlott az **első n ládában**. A [7. példa](example:ex4) módszerével keresel: `jo = 0`, `rossz = 16`. A romlott a 11. ládában van, de ezt csak mi tudjuk.
 :::
 
 ```python starter=pb-utvonal
@@ -920,7 +1134,7 @@ Vedd észre, hogy az egyik hiba eltakarta a másikat. A `NAPLO` adataival a kií
 :::
 
 :::exercise id=gy-keret objective=o1 kind=modify follows=pb-kicsi ladder=independent check=gy_keret
-**Véges türelemmel.** A [4. próba](task:pb-kicsi) megoldása jó, csak a valóságban egy próba percekig is tarthat. Két új kérés:
+**Véges türelemmel.** A [6. próba](task:pb-kicsi) megoldása jó, csak a valóságban egy próba percekig is tarthat. Két új kérés:
 
 - A függvény mondja meg, hányszor hívta meg a `hibas` függvényt. Az eredmény ezért egy pár: `(lista, próbák száma)`. Ha az eredeti lista sem hibás, `(None, 1)`.
 - Legyen egy elhagyható, harmadik adata, a `keret`: legfeljebb ennyi próbát tehet, az elsőt is beleszámítva. Ha elfogyott, adja vissza, ameddig eljutott. Keret nélkül addig megy, amíg lehet. A keret legalább 1.
@@ -1347,6 +1561,40 @@ Előbb adatot gyűjtesz.
 A naplózásról a [37. fejezet](chapter:P13b) szól majd részletesen. Addig is elég, ha a program a furcsa pillanatban kiírja a bemenetét egy fájlba.
 :::
 
+:::check id=k-neha objective=o1
+Egy recepteket átszámoló program „néha” rossz mennyiséget ad. Három rossz esetet már ismersz. Mit kérsz a bejelentőtől?
+
+- [ ] Még tíz rossz esetet.
+  Ezekből látszik, mi lehet a közös, de az nem, hogy a közös vonásból melyik számít.
+- [x] Olyan jó eseteket, amelyek a rosszakra nagyon hasonlítanak.
+  Egy hasonló jó eset egyszerre több gyanút is kizárhat.
+- [ ] A program forráskódját.
+  Abból azt látod, mit kellene tennie. Azt, hogy mikor romlik el, az esetek mondják meg.
+:::
+
+:::solution for=k-neha
+Hasonló jó eseteket.
+
+Ha két eset csak egyetlen dologban tér el, és az egyik jó, a másik rossz, akkor az az egy dolog a kulcs. Tíz rossz esetből ez nem derül ki.
+:::
+
+:::check id=k-hol-javits objective=o2 kind=choose
+Egy program `TypeError` hibával áll le, mert `ar` értéke `None`. Az ár egy szótárból jön, a kulcs egy fájlból, és a fájlban a név végén szóköz van. Hol javítod?
+
+- [ ] A leálló sornál: `if ar is not None:`
+  A hibaüzenet eltűnik, és vele a sor is, észrevétlenül.
+- [ ] A keresésnél: `get(nev, 0)`
+  Egy nulla forintos ár jónak látszó, hamis összeget ad.
+- [x] A beolvasásnál: `nev.strip()`
+  Itt lép be a rossz érték a programba, és innentől mindenhol jó lesz.
+:::
+
+:::solution for=k-hol-javits
+A beolvasásnál.
+
+Próba: képzeld el, hogy holnap ugyanezt a nevet egy másik függvény is használja. Az első két javítás azon nem segít, a harmadik igen.
+:::
+
 ## Vizsgafeladat
 
 :::exam id=v-klub objective="o1 o2 o4" check=v_klub
@@ -1448,6 +1696,8 @@ Mérd le magad ezzel: ha a naplót valaki más kapná meg, a program ismerete n�
 :::summary
 - A tünet az, amit látsz; az ok az, ami miatt történt. Az okot javítsd.
 - Visszakövetés: alulról felfelé, az első **saját** sorig.
+- A rossz értéken menj visszafelé: melyik sor állította elő? Ott javíts, ahol született vagy belépett.
+- „Néha rossz”: gyűjts jó eseteket is. Az a gyanú marad, amelynek egyetlen jó eset sem mond ellent.
 - Előbb előidézés, aztán a legkisebb példa, és csak utána a kód.
 - Köztes értéknél előbb mondd ki, mit vársz; az `f"{x=}"` a típust is elárulja.
 - Sok gyanúsítottnál felezz: egy jó és egy rossz pont között mindig középen kérdezz.

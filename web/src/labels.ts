@@ -16,6 +16,25 @@ export function questionTitle(name: string, choose: boolean): string {
   return choose ? `${name}: melyik eszköz kell?` : name;
 }
 
+/** The question behind each viewpoint of a comparison; the same names as in core/compare.py. */
+export const VIEWPOINTS: Record<string, string> = {
+  "átlátható": "Melyiket érti meg hamarabb, aki most látja először?",
+  "karbantartható": "Ha egy szabály változik, melyikben kell kevesebb helyen átírni?",
+  "bővíthető": "Ha új eset jön, melyikhez kell kevesebb új kód?",
+  "hatékony": "Melyik végez kevesebb fölösleges munkát?",
+  "megbízható": "Melyik ad ritkábban csendben rossz eredményt?",
+};
+
+/** One row of a comparison: ``**Átlátható** B: the reason``. */
+export function viewpoint(li: AstNode): { name: string; side: string; why: AstNode[] } {
+  const flat = (nodes: AstNode[]): AstNode[] => nodes.flatMap((c) => (c.type === "inline" || c.type === "paragraph" ? flat(c.children ?? []) : [c]));
+  const inline = flat(li.children ?? []);
+  const at = inline.findIndex((c) => c.type === "strong");
+  const [first, ...rest] = inline.slice(at + 1);
+  const m = /^\s*(A|B|egyforma):\s*/.exec(first?.text ?? "");
+  return { name: textOf(inline[at]).toLowerCase(), side: m?.[1] ?? "", why: [{ ...first, text: (first?.text ?? "").slice(m?.[0].length ?? 0) }, ...rest] };
+}
+
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** An entry of the Ctrl+K list. Of a question only the question: its list marks the right answer. */

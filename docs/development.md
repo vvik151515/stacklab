@@ -72,6 +72,9 @@ What the mistakes found so far led to:
 | a goal that promises a written program, mastered by reading one | `writes: true` or `writes: false` wherever a reading situation belongs to the objective (`stacklab content check`, ADR 0036) |
 | a check that forgets one side of a decision (`max(a, b)`, `a and b`) | programs with a side left out in `stacklab qa run` |
 | a tool that watches a program changes it, or misreads it | every example and a class that notices being asked, watched and run alone (`tests/test_lab.py`) |
+| a heading left twice or without text by an edit | `stacklab content check` (names are unique, no section is empty) |
+| two working programs called better or worse without a reason | `:::compare` needs the same output and a reason for each viewpoint (ADR 0037); whether the reason is good needs a reader |
+| explanations that get thinner as the course goes on | needs a reader: the "Quality comes first" part of the [chapter standard](chapter-standard.md) |
 | an explanation written only to cover a line | whole sentences of at least three words in `stacklab content check` (ADR 0030); its quality needs a reader |
 | a problem that tells which method it needs | word list and rules in `stacklab situations check` (ADR 0025) |
 | an objective that nothing measures, or that cannot be reached after a failure | two made-up learners in `stacklab content check` (ADR 0024) |

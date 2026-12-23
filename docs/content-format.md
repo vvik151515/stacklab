@@ -601,6 +601,33 @@ To print a chapter's AST:
 uv run stacklab content ast P1
 ```
 
+## Two working programs
+
+`:::compare id= of="ex1 ex2" names="Témánként egy ciklus | Egy szótár"` puts two
+examples of the chapter side by side. Both have to work and to give the same
+output. The text before the list is the task, the list holds the verdicts, and
+the text after it appears when every row has been judged:
+
+```
+:::compare id=ke-hivasok of="ex1 ex2" names="Témánként egy ciklus | Egy szótár"
+Válassz mind az öt sorban.
+
+- **Átlátható** egyforma: miért …
+- **Karbantartható** B: miért …
+- **Megbízható** B: miért …
+
+Mikor volna mégis a másik a jobb?
+:::
+```
+
+The viewpoints are *átlátható, karbantartható, bővíthető, hatékony, megbízható*,
+in this order; at least three are needed. A verdict is `A`, `B` or `egyforma`,
+then a colon and the reason. The learner chooses first and sees the verdict and
+the reason afterwards. Nothing is scored or stored
+([ADR 0037](adr/0037-judging-a-program-that-works.md)). A reason names something
+that can be counted or tried: how many lines change, which input goes wrong, how
+often the file is read.
+
 ## Trace tables
 
 `:::trace id= for=<example> watch="i, osszeg" line=3 first="1 | 1"` asks the

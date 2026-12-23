@@ -10,7 +10,7 @@ from typing import Any
 import yaml
 
 from stacklab import registry
-from stacklab.core import coderef, files, knobs, standard, syllabus
+from stacklab.core import coderef, compare, files, knobs, standard, syllabus
 from stacklab.core.loader import ChapterSource
 from stacklab.core.names import EXAMPLE_LINK, TASK_LINK, names
 from stacklab.core.parse import DIRECTIVES, NEEDS_FOR, NO_ID, Node, ParsedChapter, parse_chapter
@@ -98,6 +98,8 @@ def validate_chapter(
     _check_item_references(parsed.body, add)
     _check_outputs(nodes, add)
     _check_trace_tables(nodes, add)
+    _check_comparisons(nodes, add)
+    _check_sections(parsed.body, add)
     for unused in sorted(set(claims or {}) - used_claims):
         add("warning", None, f"claims.yaml entry {unused!r} is not used in the chapter")
     _check_standard(parsed, chapter, chapter_dir, ctx, glossary, claims, add)
@@ -159,6 +161,33 @@ def _check_trace_tables(nodes: list[Node], add: Any) -> None:
                 table.parse(n.attrs["params"], code[target])
             except ValueError as exc:
                 add("error", n.line, f":::trace {exc}")
+
+
+def _check_comparisons(nodes: list[Node], add: Any) -> None:
+    """``:::compare of="ex1 ex2"``: two examples with the same output, and a reason for every viewpoint."""
+    for n in nodes:
+        if n.type == "directive" and n.attrs["name"] == "compare":
+            try:
+                wrong = compare.problem(compare.parse(n), nodes)
+            except ValueError as exc:
+                wrong = str(exc)
+            if wrong:
+                add("error", n.line, f":::compare {wrong}")
+
+
+def _check_sections(body: Node, add: Any) -> None:
+    """Every heading has something under it, and no two sections share a name. A paste can leave a heading twice,
+    and then the table of contents shows a section that is empty."""
+    seen: set[str] = set()
+    for n, after in zip(body.children, [*body.children[1:], None], strict=True):
+        if n.type != "heading":
+            continue
+        name = "".join(x.text or "" for x in n.walk()).strip()
+        if name in seen:
+            add("error", n.line, f"a second section is called {name!r}")
+        seen.add(name)
+        if after is None or (after.type == "heading" and after.attrs["level"] <= n.attrs["level"]):
+            add("error", n.line, f"section {name!r} is empty")
 
 
 def _check_standard(

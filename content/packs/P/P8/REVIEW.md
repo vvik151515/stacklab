@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 20. Fájlok és szövegfeldolgozás (P8)
 
-A fejezet jelenlegi tartalom-hash-e: `5ca8122f38eb`.
+A fejezet jelenlegi tartalom-hash-e: `44b0be3b403c`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T13:45:48Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T14:32:34Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
-- Futtatott példák: 27/27 adta a fejezetben leírt kimenetet.
+- Futtatott példák: 30/30 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 20; ismert hibás megoldás: 71, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 22; ismert hibás megoldás: 77, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 
@@ -43,7 +43,7 @@ Független átnéző az, aki ért a témához, és nem írta a fejezetet. Egy AI
 
 Amit az átnéző ellenőriz, mert a gép nem tudja eldönteni:
 
-- **Fogalmak (9):** szakmailag pontos-e mind a négy rész (probléma, működés, felhasználás, buktatók): `fo-open`, `fo-hely`, `fo-hibas-sor`, `fo-iras`, `fo-ut`, `fo-egyben`, `fo-glob`, `fo-bajt`, `fo-harom`.
+- **Fogalmak (10):** szakmailag pontos-e mind a négy rész (probléma, működés, felhasználás, buktatók): `fo-open`, `fo-hely`, `fo-hibas-sor`, `fo-iras`, `fo-ut`, `fo-egyben`, `fo-glob`, `fo-bajt`, `fo-harom`, `fo-minoseg`.
 - **A jelöletlen magyarázó szöveg:** pontos-e, nincs-e benne félrevezető egyszerűsítés.
 - **A gyakorlati példák:** életszerűek-e, és a számok reálisak-e.
 - **A feladatok és a megoldások:** szakmailag helyes-e a minta és a tipikus hibák leírása.

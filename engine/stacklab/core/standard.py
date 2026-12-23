@@ -136,6 +136,7 @@ def check(
             _tries(rep, nodes, 2 if reworked else MAX_CONCEPTS_WITHOUT_TRY)
         if reworked:
             _thinking(rep, nodes)
+            _judging(rep, nodes, chapter, reg)
         _thread(rep, nodes, chapter, reg, chapter_dir)
     return rep
 
@@ -150,6 +151,8 @@ TRY = "try"  # a short checked task between two explanations (ADR 0022)
 MAX_CONCEPTS_WITHOUT_TRY = 3  # two since ADR 0031
 CUE = "Miről ismered fel?"  # what in a task tells that this tool is needed (ADR 0031)
 MIN_CHOICES = 2
+JUDGING = "P8"  # teaches how two working programs are judged; later chapters build on it (ADR 0037)
+MANY_PROGRAMS = 5  # a chapter with this many written programs is about programming, not only about reading a protocol
 # Chapters that are not reworked for ADR 0031 yet keep the rules they were written with. The lists only shrink.
 NOT_REWORKED = frozenset({"U1"})
 BEFORE_ADR_30 = ("U1",)
@@ -299,6 +302,14 @@ def _thinking(rep: StandardReport, nodes: list[Node]) -> None:
         rep.advice.append("no exercise with follows=<id>: the learner's own solution under a changed requirement")
     if not any(n.type == "code" and n.attrs["params"].get("solves") and n.attrs["params"].get("alt") for n in nodes):
         rep.advice.append("no second solution to compare (python solves=<id> alt=<name>)")
+
+
+def _judging(rep: StandardReport, nodes: list[Node], chapter: registry.Chapter, reg: registry.Registry) -> None:
+    """Once the five viewpoints are taught, programs that work are judged too, not only those that fail (ADR 0037)."""
+    written = [n for n in nodes if n.type == "code" and n.attrs["lang"] == "python" and n.attrs["params"].get("solves")]
+    later = chapter.id == JUDGING or JUDGING in reg.ancestors(chapter.id)
+    if later and len(written) >= MANY_PROGRAMS and not _directives(nodes, "compare"):
+        rep.advice.append("no :::compare: two working programs, and which one takes the next change better")
 
 
 def _thread(

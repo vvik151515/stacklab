@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+### Added
+- Two working programs side by side: the reader judges them from five viewpoints (readable, maintainable, extensible, efficient, reliable), and sees the author's verdict and reason afterwards. Nothing is scored (ADR 0037).
+- Chapter 20 teaches the five questions, with two tasks and two situations about programs that already work and have to take a change.
+- Chapter 21 leads from an error message to its cause with four questions, and tells apart data to be converted, data to be reported and code to be fixed. New parts: the order of the branches, two tracebacks under each other, and two ways of handling the same errors.
+- Chapter 17 teaches how to follow a wrong value back to where it came from, how good cases rule out wrong suspicions when a program fails "sometimes", and how an input is made smaller by hand. Two new tasks and two new questions go with it.
+- `stacklab content check` refuses an empty section and two sections with the same name.
+
+### Changed
+- The explanations of chapters 20 and 21 are as detailed as those of the best earlier chapters. The chapter standard says that depth does not shrink as the course goes on.
+
 ## [0.4.3] - 2026-12-23
 
 The first two chapters of stage 5, and corrections after a review of v0.4.2: in

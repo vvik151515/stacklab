@@ -32,6 +32,7 @@ LABELS = {
     "viz": "Interaktív ábra",
     "walkthrough": "Lépésenként",
     "trace": "Követőtábla",
+    "compare": "Két működő program",
     "explain": "Soronként",
     "exercise": "Feladat",
     "hint": "Segítség",

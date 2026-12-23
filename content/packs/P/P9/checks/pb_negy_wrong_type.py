@@ -1,0 +1,5 @@
+a = "kezelni"
+b = "javítani"
+c = "kezelni"
+d = "kezelni"
+e = "javítani"

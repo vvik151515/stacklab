@@ -6,6 +6,7 @@ import { CodeLines } from "../highlight";
 import { linkProps } from "../router";
 import type { AstNode, Evidence } from "../types";
 import { CodeCell } from "./CodeCell";
+import { Compare } from "./Compare";
 import { Terminal } from "./Terminal";
 import { Exercise } from "./Exercise";
 import { Flow } from "./Flow";
@@ -213,6 +214,8 @@ function Directive({ n }: { n: AstNode }) {
       return <Viz n={n} />;
     case "trace":
       return <TraceTable n={n} />;
+    case "compare":
+      return <Compare n={n} />;
     case "walkthrough":
       return <Walkthrough n={n} />;
     case "code-ref":

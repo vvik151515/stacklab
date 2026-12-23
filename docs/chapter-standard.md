@@ -44,11 +44,35 @@ that every element is present and complete.
 | 25 | Graded hints | `:::hint for=<id> level=1`, `level=2`, … | standard 2: every exercise has at least two hints (a try at least one), numbered 1, 2, … in order, from a direction to a concrete step | `exercises` |
 | 26 | A requirement that changes | `follows=<id>` on an exercise that continues the learner's own solution, or `place=folder` | QA requires that the solution of the earlier task does not pass. Advice: one per chapter | `exercises` |
 
+| 27 | A working program is judged | `:::compare id of="ex1 ex2" names="… \| …"` ([content format](content-format.md#two-working-programs)) | both examples work and give the same output; at least three of the five viewpoints, each with a verdict and a reason. Advice: one in every chapter that builds on chapter 20 and has at least five written programs ([ADR 0037](adr/0037-judging-a-program-that-works.md)) | `alternatives` |
+
 Elements 8, 11, 13, 20, 22, 24 and 26 were extended by
 [ADR 0031](adr/0031-from-following-to-planning.md) and made flexible by
 [ADR 0032](adr/0032-show-what-really-happens.md). *Advice* is printed as a
 warning: the topic decides, and nothing is invented to satisfy it. `NOT_REWORKED` in
 `core/standard.py` lists the chapters that still follow the earlier rules.
+
+## Quality comes first
+
+Depth, clarity and accuracy come before speed, the number of chapters and any
+date ([ADR 0037](adr/0037-judging-a-program-that-works.md)).
+
+- **A new chapter is measured against the best reworked ones.** Read one of
+  them again before writing: P7 (dictionaries), P3 (decisions), F1 (memory) or
+  F2 (bits and figures).
+- **Explanations do not get thinner as the course goes on.** What fades is the
+  help in the tasks. A harder topic gets more explanation, more pictures and
+  more practice than an easy one.
+- **Every new concept answers four questions:** how it works, why it is needed,
+  what it is good for in practice, and how it connects to what the learner
+  already knows. Name the earlier chapter and link it.
+- **A number warns, a reader decides.** Few words, examples or tasks for a
+  concept compared with the best chapters is a reason to read it again. It is
+  not a rule in the validator, because words can be added without explaining
+  anything.
+- **An error message is read before it is explained.** Ask first what happened,
+  where, and with what value. The explanation comes after the learner has had a
+  chance to say it.
 
 ## From following to planning
 

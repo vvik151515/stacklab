@@ -108,6 +108,11 @@ def test_good_chapter_is_clean(tmp_path: Path) -> None:
         (("Írj programot.", "<b>kiemelt</b>"), "raw HTML is not allowed"),
         (("Írj programot.", "![ábra](kep.png)"), "image target not found: kep.png"),
         ((":::claim id=c-int", ":::claim id=c-other"), "claim 'c-other' is not in claims.yaml"),
+        (
+            (":::claim id=c-int", "## Vizsga\n\nEgy.\n\n## Vizsga\n\n:::claim id=c-int"),
+            "a second section is called 'Vizsga'",
+        ),
+        ((":::claim id=c-int", "## Vizsga\n\n## Példa\n\n:::claim id=c-int"), "section 'Vizsga' is empty"),
     ],
 )
 def test_validator_rejects(tmp_path: Path, change: tuple[str, str], expected: str) -> None:

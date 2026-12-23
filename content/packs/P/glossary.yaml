@@ -370,6 +370,10 @@ terms:
     hu: ellenőrzőösszeg
     en: checksum
     definition: "Egy fájl összes bájtjából számolt érték. Ha két fájlé eltér, a tartalmuk biztosan különbözik."
+  kódminőség:
+    hu: kódminőség
+    en: code quality
+    definition: "Mennyire könnyen és mennyire biztonságosan lehet egy működő programot megérteni és megváltoztatni. Öt szempontból érdemes nézni: átlátható, karbantartható, bővíthető, hatékony, megbízható."
   kivétel:
     hu: kivétel
     en: exception

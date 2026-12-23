@@ -11,7 +11,8 @@ objectives:
   - {id: o4, text: "Útvonalat állítasz össze, és egy mappa fájljai közül név vagy minta alapján választasz.", competency: python}
   - {id: o5, text: "Kimutatod, ha két fájl között csak a kódolás vagy a sorvége a különbség, és kezeled.", competency: linux-cli}
   - {id: o6, text: "Fájlfeldolgozó programot tervezel és írsz a saját mappádban: külön részben olvas, számol és ír, és az eredeti adathoz nem nyúl.", competency: python, own_work: true}
-terms: [fájlobjektum, olvasási hely, sorvége jel, megnyitási mód, puffer, attribútum, fájlnévminta, ellenőrzőösszeg]
+  - {id: o7, text: "Két működő programot öt szempont szerint vetsz össze, és egy működő programot úgy alakítasz át, hogy az új esetekhez ne kelljen hozzányúlni.", competency: python, writes: true}
+terms: [fájlobjektum, olvasási hely, sorvége jel, megnyitási mód, puffer, attribútum, fájlnévminta, ellenőrzőösszeg, kódminőség]
 exempt: {}
 ---
 
@@ -47,7 +48,7 @@ A [16. fejezetből](chapter:D2): az `assert` leállítja a programot, ha egy ál
 
 A példák mellett most fájlokat is látsz. Ezek abban a mappában vannak, amelyben a program elindul. Írj hozzájuk egy sort, futtasd újra, és nézd meg, mi változik.
 
-```file name=vendegek.txt for="ex1 ex2 ex3 ex5 pb-meghivo"
+```file name=vendegek.txt for="ex1 ex2 ex3 exzart ex5 pb-meghivo"
 Anna
 Béla
 Csilla
@@ -180,6 +181,35 @@ Zárva: True
 :::
 
 Miért baj, ha a `close` elmarad, vagy egy hiba miatt nem jut el odáig a program? Windowson a nyitott fájlt más program gyakran nem tudja törölni vagy átnevezni, íráskor pedig a szöveg egy része még nem ért a lemezre. A `with` ezt a gondot veszi le rólad, ezért a továbbiakban mindig azt használjuk.
+
+Egy blokkból háromféleképp lehet kijutni, és a különbség éppen ott van, ahol nem számítasz rá:
+
+| Hogyan ér véget a blokk? | A blokk végére írt `close` | A `with` |
+| --- | --- | --- |
+| lefut az utolsó sora is | bezár | bezár |
+| egy függvényben a `return` előbb kilép ([5. fejezet](chapter:P5)) | **kimarad** | bezár |
+| egy hiba félbeszakítja | **kimarad** | bezár |
+
+A bezárás után az `f` név még megvan, de olvasni már nem lehet belőle. Ebbe szinte mindenki belefut egyszer, ezért nézd meg előre:
+
+```python id=exzart level=1 expect=error
+with open("vendegek.txt", encoding="utf-8") as f:
+    elso = f.readline()
+print(repr(elso))
+masodik = f.readline()
+```
+
+```output for=exzart
+ValueError: I/O operation on closed file.
+```
+
+:::explain for=exzart
+- L1-2: Az első sor bekerül az `elso` változóba, aztán a blokk véget ér, és a fájl bezárul.
+- L3: Ez rendben van: az `elso` egy szöveg a memóriában, nincs már köze a fájlhoz.
+- L4: Ez viszont a fájltól kérne egy új sort. Az üzenet szó szerint: bemeneti vagy kimeneti művelet **lezárt fájlon**.
+:::
+
+Két javítás közül választhatsz. Ha a második sor is kell, a `readline` a blokkon **belülre** való. Ha az adatot később használod, a blokkban tedd változóba, és utána már csak a változóval dolgozz. Ami biztosan nem megoldás: elhagyni a `with` szót, hogy „ne záródjon be”.
 
 ## Hol tart az olvasás?
 
@@ -451,6 +481,10 @@ Elindult a szolgáltatás
 - L6-7: A darabok száma most mindig négy, ezért négy névbe kicsomagolható.
 :::
 
+Honnan tudod, hogy éppen 3 kell? Számold meg, hány mező áll a szabad szöveg **előtt**: idő, gép, szint. Ennyi vágás kell, és eggyel több darab lesz belőle. Ha a 3 helyére 2 kerülne, a `HIBA` szó az üzenet elejére ragadna; ha 4, az üzenet első szava leválna a többiről.
+
+A szám azt mondja meg, **legfeljebb** hány vágás legyen. Ha a sorban kevesebb szóköz van, a darab is kevesebb: a `"08:31 web02".split(" ", 3)` két darabot ad. Ezt a négy névbe kicsomagolás `ValueError` hibával jelzi (*not enough values to unpack*, túl kevés érték). A naplóban tehát egyetlen félbemaradt sor is leállítja a programot, és ezzel mindjárt foglalkozunk.
+
 :::exercise id=pb-uzenet objective=o2 kind=program ladder=try check=pb_uzenet
 **Csak a hibák.** Írd ki a `rendszer.log` `HIBA` szintű sorait ebben a formában: `db01: Megtelt a lemez`. Az a sor, amelynek csak az üzenetében szerepel a `HIBA` szó, nem számít.
 :::
@@ -479,7 +513,7 @@ with open("rendszer.log", encoding="utf-8") as f:
 ```
 
 :::hint for=pb-uzenet level=1
-Előbb szedd szét a sort négy névbe, ahogy a [8. példában](example:ex8), és utána már csak egy mezőt kell megnézni. A `"HIBA" in sor` miért nem elég?
+Előbb szedd szét a sort négy névbe, ahogy a [9. példában](example:ex8), és utána már csak egy mezőt kell megnézni. A `"HIBA" in sor` miért nem elég?
 :::
 
 :::solution for=pb-uzenet
@@ -490,7 +524,7 @@ A kérdés egy mezőről szól, ezért a mezőt kell vizsgálni. Ez általában 
 
 ### A valódi fájlban hibás sor is van
 
-A [6. példa](example:ex6) egyetlen elgépelt sortól leáll. Egy ötezer soros exportban viszont biztosan lesz ilyen, és ötezerből egy rossz sor miatt nem érdemes mindent eldobni. Csendben kihagyni sem jó: akkor senki nem tudja meg, hogy az összeg hiányos. A jó program **feldolgozza, amit lehet, és megmondja, melyik sorral nem boldogult**.
+A [7. példa](example:ex6) egyetlen elgépelt sortól leáll. Egy ötezer soros exportban viszont biztosan lesz ilyen, és ötezerből egy rossz sor miatt nem érdemes mindent eldobni. Csendben kihagyni sem jó: akkor senki nem tudja meg, hogy az összeg hiányos. A jó program **feldolgozza, amit lehet, és megmondja, melyik sorral nem boldogult**.
 
 Terv egyetlen sorra:
 
@@ -549,10 +583,16 @@ Kihagyott sorok: 2
 - L14-16: Az eredmény mellett az is látszik, mi maradt ki belőle.
 :::
 
+:::trace id=kt-kiadas for=ex9 watch="szam, osszeg" line=5 first="1 | 0"
+Hol tart a program, amikor egy sort éppen megkapott, de még nem dolgozta fel? Az 5. sor minden körben lefut. Kód futtatása nélkül töltsd ki, mennyi ilyenkor a `szam` és az `osszeg`. Figyeld, melyik körben **nem** változik az összeg, és hogy a sorszám attól még nő-e.
+:::
+
 :::concept id=fo-hibas-sor
 **Milyen problémát old meg?** A bemenetet nem te írtad, ezért nem lehet minden sorában megbízni. A hibás sor ne állítsa le a programot, de ne is tűnjön el nyomtalanul.
 
 **Hogyan működik?** Minden sornál ugyanaz a három kérdés: üres-e, megvan-e minden mezője, és a mezők olyanok-e, amilyeneknek lenniük kell. Ami elbukik, a sorszámával együtt egy listába kerül, a ciklus pedig `continue` után megy tovább.
+
+A [4. fejezetben](chapter:P4) a rossz választ újra megkérdezted. Itt nincs kit megkérdezni, a fájl írója talán már haza is ment. Ezért kap a hiba listát és sorszámot: valaki később ebből fogja kijavítani.
 
 **Mire használjuk?** Exportok, naplók, kézzel szerkesztett listák beolvasásánál.
 
@@ -666,6 +706,16 @@ kenyér     890 Ft
 - L6: `file=` nélkül ismét a képernyő.
 :::
 
+Három módja van tehát annak, hogy sorok kerüljenek a fájlba. A harmadikat a [6. fejezet](chapter:P6) `join` műveletéből rakhatod össze:
+
+| Mit írsz? | Ki teszi hozzá a sorvége jelet? | Mikor kényelmes? |
+| --- | --- | --- |
+| `f.write(szoveg + "\n")` | te, minden sornál | ha kész szöveged van, és minden karakterről te döntesz |
+| `print(a, b, file=f)` | a `print` | ha a sor több értékből áll |
+| `f.write("\n".join(sorok) + "\n")` | a `join` a sorok **közé**, te a legvégére | ha a sorok már egy listában vannak |
+
+A harmadiknál a záró `+ "\n"` könnyen lemarad. A fájl attól még jónak látszik, de aki holnap a végére ír, annak a szövege az utolsó sorhoz ragad.
+
 ### Mi lesz azzal, ami eddig benne volt?
 
 Ez az írás legfontosabb kérdése, mert itt lehet adatot veszíteni. A választ a mód adja meg, már a **megnyitás pillanatában**:
@@ -706,7 +756,7 @@ kedd: rendben
 :::concept id=fo-iras covers="meth:write"
 **Milyen problémát old meg?** Az eredményt a program után is meg kell nézni, el kell küldeni, vagy egy másik programnak kell továbbdolgoznia vele.
 
-**Hogyan működik?** A mód dönti el, honnan indul az írás: `"w"` üres fájlból, `"a"` a meglévő végéről. A `write` pontosan a kapott szöveget írja ki, és megmondja, hány karakter volt. A szöveg előbb a memóriában gyűlik, egy [[puffer|pufferben]], és nagyobb adagokban kerül a lemezre; a bezárás a maradékot is kiírja.
+**Hogyan működik?** A mód dönti el, honnan indul az írás: `"w"` üres fájlból, `"a"` a meglévő végéről. Listával mondva: az `"a"` olyan, mint az `append`, a `"w"` pedig olyan, mint a `lista = []`, amely után újra kell gyűjteni. A `write` pontosan a kapott szöveget írja ki, és megmondja, hány karakter volt. A szöveg előbb a memóriában gyűlik, egy [[puffer|pufferben]], és nagyobb adagokban kerül a lemezre; a bezárás a maradékot is kiírja.
 
 **Mire használjuk?** `"w"`: jelentés, export. `"a"`: napló, előzmény. `"x"`: mentés, amelyet nem szabad felülírni.
 
@@ -910,7 +960,7 @@ Létezik? False
 :::concept id=fo-ut covers="mod:pathlib attribute meth:exists"
 **Milyen problémát old meg?** Az útvonal nem akármilyen szöveg: részei vannak. A `Path` ismeri a részeket, és minden operációs rendszeren a jó elválasztót használja.
 
-**Hogyan működik?** `Path("naplok") / "mai.log"` egy új útvonal. A részeit [[attribútum|attribútumokkal]] kérdezed le: ez az objektumhoz tartozó adat, amelyet ponttal, **zárójel nélkül** érsz el (`ut.name`). A metódus művelet, ahhoz zárójel kell (`ut.exists()`). Az `open` a `Path` értéket ugyanúgy elfogadja, mint a szöveget.
+**Hogyan működik?** `Path("naplok") / "mai.log"` egy új útvonal, az eredeti nem változik, ahogy a `nev.upper()` sem írja át a `nev` szöveget ([2. fejezet](chapter:P2)). A részeit [[attribútum|attribútumokkal]] kérdezed le: ez az objektumhoz tartozó adat, amelyet ponttal, **zárójel nélkül** érsz el (`ut.name`). A metódus művelet, ahhoz zárójel kell (`ut.exists()`). Az `open` a `Path` értéket ugyanúgy elfogadja, mint a szöveget.
 
 **Miről ismered fel?** A fájl neve a program futása közben áll össze, például dátumból vagy egy lista elemeiből.
 
@@ -1441,7 +1491,7 @@ kék: 5
 :::concept id=fo-harom
 **Milyen problémát old meg?** Ahol olvasás, számítás és írás összekeveredik, ott semmit nem lehet külön kipróbálni, és ha holnap máshonnan jön az adat, az egészet át kell írni.
 
-**Hogyan működik?** Három rész: az **olvasás** megnyitja a fájlt, a **feldolgozás** sorokból eredményt számol, az **írás** elkészíti a kimenetet. A középső se nem nyit meg semmit, se nem ír ki semmit.
+**Hogyan működik?** Három rész: az **olvasás** megnyitja a fájlt, a **feldolgozás** sorokból eredményt számol, az **írás** elkészíti a kimenetet. A középső se nem nyit meg semmit, se nem ír ki semmit. Ugyanaz a különbség ez, amelyet az [5. fejezetben](chapter:P5) láttál a `return` és a `print` között: amit egy függvény visszaad, azzal bármit lehet kezdeni, amit kiír, azzal már semmit.
 
 **Mire használjuk?** Minden olyan programnál, amely egy fájlból másikat készít. Ezek teszik ki az automatizálás nagy részét.
 
@@ -1491,6 +1541,226 @@ Az „eddigi legjobb” minta a [6. fejezetből](chapter:P6): kezdj egy üres sz
 A függvény listával is kipróbálható: `leghosszabb(["a\n", "bbb\n"])`.
 
 A sorvége jelet a mérés **előtt** kell levágni, különben az utolsó, sorvége nélküli sor egy karakterrel rövidebbnek számítana a többinél.
+:::
+
+## Két program, mindkettő működik
+
+Egy programról eddig egyetlen dolgot kérdeztél: jó-e az eredménye? Ez marad mindig az első kérdés. De két olyan program között is nagy lehet a különbség, amely ugyanazt a jó eredményt adja. Az egyiket holnap két perc alatt átírod, a másikat fél napig bogarászod.
+
+Egy ügyfélszolgálat minden hívást feljegyez: időpont, szóköz, téma. Melyik témából hány hívás volt?
+
+```file name=hivasok.txt for="exketto exszotar"
+09:02 számla
+09:15 hiba
+09:16 számla
+10:40 hiba
+11:05 számla
+```
+
+Az első program témánként egyszer végigmegy a fájlon:
+
+```python id=exketto level=3
+hibak = 0
+with open("hivasok.txt", encoding="utf-8") as f:
+    for sor in f:
+        if sor.rstrip("\n").split(" ", 1)[1] == "hiba":
+            hibak += 1
+
+szamlak = 0
+with open("hivasok.txt", encoding="utf-8") as f:
+    for sor in f:
+        if sor.rstrip("\n").split(" ", 1)[1] == "számla":
+            szamlak += 1
+
+print("hiba:", hibak)
+print("számla:", szamlak)
+```
+
+```output for=exketto
+hiba: 2
+számla: 3
+```
+
+:::explain for=exketto
+- L1-5: Megszámolja a `hiba` témájú sorokat. A `split` egyetlen vágással két darabot ad, az `[1]` a téma.
+- L7-11: Újra megnyitja ugyanazt a fájlt, és a másik témát számolja. A két blokk egy szó és egy változónév kivételével azonos.
+- L13-14: Témánként egy kiírás.
+:::
+
+A második a [7. fejezet](chapter:P7) számláló mintáját használja:
+
+```python id=exszotar level=3
+darab = {}
+with open("hivasok.txt", encoding="utf-8") as f:
+    for sor in f:
+        ido, tema = sor.rstrip("\n").split(" ", 1)
+        darab[tema] = darab.get(tema, 0) + 1
+
+for tema in sorted(darab):
+    print(f"{tema}: {darab[tema]}")
+```
+
+```output for=exszotar
+hiba: 2
+számla: 3
+```
+
+:::explain for=exszotar
+- L1: Témánként egy szám, a téma neve a kulcs.
+- L2-5: Egyszer megy végig a fájlon. Bármilyen téma jön, a saját számlálója nő.
+- L7-8: Annyi sort ír ki, ahány téma előfordult.
+:::
+
+A két kimenet betűre ugyanaz. Melyiket választanád? A „nekem ez tetszik” nem érv, és az sem, hogy az egyik rövidebb. Öt kérdésre viszont konkrét választ lehet adni:
+
+| Szempont | Angolul | A kérdés | Hogyan döntöd el? |
+| --- | --- | --- | --- |
+| **Átlátható** | *readable* | Megérti, aki most látja először? | Mondd el hangosan, soronként. Hol akadsz el? |
+| **Karbantartható** | *maintainable* | Ha egy szabály változik, hány helyen kell átírni? | Találj ki egy változást, és számold meg a sorokat. |
+| **Bővíthető** | *extensible* | Ha új eset jön, kell-e új kód? | Képzelj el egy új témát, gépet vagy fájlt. |
+| **Hatékony** | *efficient* | Végez-e fölösleges munkát, és számít-e ez itt? | Számold meg, hányszor olvassa végig az adatot. |
+| **Megbízható** | *reliable* | Van-e bemenet, amelyre **csendben** rosszat ad? | Adj neki váratlan adatot, és nézd meg, szól-e. |
+
+Most te döntesz. Mind az öt kérdésre a két programból keress bizonyítékot, ne megérzésből válassz:
+
+:::compare id=ke-hivasok of="exketto exszotar" names="Témánként egy ciklus | Egy szótár"
+Válassz mind az öt sorban. A választásod után jelenik meg, mi mire jutottunk, és miért.
+
+- **Átlátható** egyforma: Az első hosszabb, de csupa olyan elemből áll, amelyet a [4. fejezet](chapter:P4) óta ismersz. A második feleakkora, viszont tudni kell hozzá, mit tesz a `get`. Aki már írt számlálást szótárral, ránézésre felismeri.
+- **Karbantartható** B: Tegyük fel, hogy holnaptól pontosvessző választja el a mezőket. Az elsőben két sort kell átírni, a másodikban egyet. Ahol két hely van, ott az egyiket el lehet felejteni.
+- **Bővíthető** B: Új témához az első még egy ötsoros blokkot és egy új `print` sort kér. A másodikhoz nem kell hozzányúlni.
+- **Hatékony** B: Az első annyiszor olvassa végig a fájlt, ahány téma van. Öt sornál ezt senki nem veszi észre, egy húsz gigabájtos naplónál tíz témával viszont nagyjából tízszer annyit kell várni.
+- **Megbízható** B: Írj a `hivasok.txt` végére egy `11:20 szállítás` sort, és futtasd le mindkettőt. Az első nem szól semmiről, csak éppen kevesebb hívást mutat, mint ahány volt.
+
+Itt a szótár nyert, de nem mindig ő nyer. Ha **egyetlen** téma érdekelne, az első program egyik fele volna a jobb: egy számláló egyszerűbb, mint egy szótár, és nincs mit bővíteni rajta. A jó megoldás mindig egy adott feladathoz jó.
+:::
+
+:::concept id=fo-minoseg
+**Milyen problémát old meg?** Egy program ritkán marad olyan, amilyennek megírták: új fájl, új szabály, új kérés jön. A munka nagyobb része nem az írás, hanem a már működő programok megváltoztatása. A [[kódminőség]] azt jelenti, hogy ez mennyire könnyű, és mennyire biztonságos.
+
+**Hogyan működik?** Három lépésben gondolkodj. *Előbb legyen helyes*: egy szép, de hibás program semmit nem ér. *Aztán menj végig az öt kérdésen*, és mindegyikre bizonyítékkal felelj: sorszámmal, darabszámmal vagy egy bemenettel. *A végén mérlegelj*: egy egyszer futó programnál a bővíthetőség mellékes, egy éjszakánként futónál a megbízhatóság a legfontosabb.
+
+**Mire használjuk?** A saját programod átnézésére, két megoldás közül a választásra, és később mások kódjának véleményezésére.
+
+**Miről ismered fel?** Négy jelnél érdemes megállni: ugyanaz a néhány sor többször szerepel; ugyanaz a szám vagy szöveg több helyre van beírva; egy új esethez új `elif` ág kellene; egy név nem mondja meg, mit tárol. Egyik sem hiba, mindegyik kérdés.
+
+**Mire figyelj?** Olyan változásra ne készülj, amelyet senki nem kért: a „mindenre jó” program hosszabb, nehezebb olvasni, és a felét soha nem használja senki. És működő programot csak úgy alakíts át, hogy utána ellenőrzöd: a régi bemenetekre ugyanazt adja ([16. fejezet](chapter:D2)).
+:::
+
+:::exercise id=pb-ket-penztar objective=o7 kind=design ladder=try check=pb_ket_penztar
+**Két pénztár.** Egy mozi napi bevételét két program is kiszámolja a `jegyek.txt` alapján, amelynek sorai ilyenek: `diák;2400`. Mindkettő jó eredményt ad.
+
+```python runnable=false
+# A program
+osszeg = 0
+with open("jegyek.txt", encoding="utf-8") as f:
+    for sor in f:
+        tipus, ar = sor.rstrip("\n").split(";")
+        if tipus == "teljes":
+            osszeg += int(ar)
+        elif tipus == "diák":
+            osszeg += int(ar) * 0.5
+        elif tipus == "nyugdíjas":
+            osszeg += int(ar) * 0.5
+print("Bevétel:", round(osszeg), "Ft")
+```
+
+```python runnable=false
+# B program
+SZORZO = {"teljes": 1, "diák": 0.5, "nyugdíjas": 0.5}
+osszeg = 0
+with open("jegyek.txt", encoding="utf-8") as f:
+    for sor in f:
+        tipus, ar = sor.rstrip("\n").split(";")
+        osszeg += int(ar) * SZORZO[tipus]
+print("Bevétel:", round(osszeg), "Ft")
+```
+
+Felelj a kérdésekre a kódok alapján, futtatás nélkül.
+:::
+
+```python starter=pb-ket-penztar
+# Bejön a gyerekjegy, 0.3-as szorzóval. Hány ÚJ sor kell az A programba?
+uj_sorok_a = "?"
+
+# És a B programba? (Meglévő sort átírni lehet.)
+uj_sorok_b = "?"
+
+# A fájlban már van egy "gyerek;1800" sor, de a programokhoz még senki nem nyúlt.
+# Melyik program ír ki emiatt csendben rossz bevételt? "A" vagy "B"
+csendben_rossz = "?"
+
+# Milyen hibával áll le a másik? Például "ValueError"
+masik_hibaja = "?"
+
+# Melyik olvassa végig kevesebbszer a fájlt? "A", "B" vagy "egyforma"
+kevesebb_olvasas = "?"
+```
+
+```python solves=pb-ket-penztar
+uj_sorok_a = 2
+uj_sorok_b = 0
+csendben_rossz = "A"
+masik_hibaja = "KeyError"
+kevesebb_olvasas = "egyforma"
+```
+
+:::hint for=pb-ket-penztar level=1
+Játszd el a `gyerek;1800` sort mindkét programban. Az A-ban melyik ág fut le, ha egyik feltétel sem igaz? A B-ben mit csinál a szögletes zárójel, ha nincs ilyen kulcs ([7. fejezet](chapter:P7))?
+:::
+
+:::solution for=pb-ket-penztar
+Az A programba egy `elif` sor és alá egy összeadás kell. A B-ben elég az első sort kiegészíteni: a szabály ott **adat**, nem kód.
+
+A harmadik kérdés a legfontosabb. Az A programban nincs `else`, ezért az ismeretlen típus nyom nélkül kimarad, és a bevétel hihető, de rossz szám lesz. A B `KeyError: 'gyerek'` hibával megáll. Ez kellemetlen, mégis ez a jobb: megmondja, mi hiányzik, és senki nem számol tovább rossz összeggel.
+
+Az utolsónál nincs különbség, mindkettő egyszer olvas. Nem minden szempont dönt minden esetben, és ezt is ki kell tudni mondani.
+:::
+
+:::exercise id=pb-raktar objective="o7 o2" kind=modify ladder=try check=pb_raktar
+**Jön a harmadik raktár.** A program a `keszlet.txt` alapján raktáranként összeadja a darabszámot. Működik, de csak két raktárt ismer, és januárban nyílik a szegedi. Alakítsd át úgy, hogy se ehhez, se egy későbbi raktárhoz ne kelljen hozzányúlni. A raktárak ábécérendben jelenjenek meg, a végén az összes. A mai fájlra a kimenet maradjon pontosan ugyanaz.
+:::
+
+```file name=keszlet.txt for=pb-raktar
+Pécs;15
+Győr;40
+Győr;5
+```
+
+```python starter=pb-raktar
+gyor = 0
+pecs = 0
+with open("keszlet.txt", encoding="utf-8") as f:
+    for sor in f:
+        raktar, darab = sor.rstrip("\n").split(";")
+        if raktar == "Győr":
+            gyor += int(darab)
+        elif raktar == "Pécs":
+            pecs += int(darab)
+print("Győr:", gyor)
+print("Pécs:", pecs)
+print("Összesen:", gyor + pecs)
+```
+
+```python solves=pb-raktar
+keszlet = {}
+with open("keszlet.txt", encoding="utf-8") as f:
+    for sor in f:
+        raktar, darab = sor.rstrip("\n").split(";")
+        keszlet[raktar] = keszlet.get(raktar, 0) + int(darab)
+for raktar in sorted(keszlet):
+    print(f"{raktar}: {keszlet[raktar]}")
+print("Összesen:", sum(keszlet.values()))
+```
+
+:::hint for=pb-raktar level=1
+Jegyezd fel a mostani kimenetet, mielőtt bármit átírsz, mert ehhez kell hasonlítani. Aztán nézd meg, hol szerepel egy raktár neve a kódban: ezeknek a helyére egy szótár kulcsa való.
+:::
+
+:::solution for=pb-raktar
+A raktárak neve eltűnt a kódból, és átkerült oda, ahol a helye van: az adatba. Ezért nem kell hozzányúlni, ha új raktár nyílik.
+
+A régi program az új raktárnál nemcsak hiányos volna, hanem az `Összesen` sora is rossz lenne, és semmi nem jelezné. Az átalakítás után az első próba a **régi** fájl legyen: ha arra betűre ugyanaz jön, a működés megmaradt. Csak utána jön az új raktár.
 :::
 
 ## A gyakorlatban
@@ -1562,6 +1832,10 @@ for uzenet, db in darab.most_common(2):
 
 :::misconception id=m-write-sor
 **Tévhit:** A `write` egy sort ír. **Valójában:** azt a szöveget írja, amit kap, sorvége jel nélkül. **Miért fontos:** hibaüzenet nem jön, csak egyetlen hosszú sor lesz a fájlban, és ezt a következő program veszi észre.
+:::
+
+:::misconception id=m-rovidebb
+**Tévhit:** Két működő program közül a rövidebb a jobb. **Valójában:** a hossz önmagában nem szempont. Egy sorba zsúfolt program rövid, de nehéz olvasni; tizenkétszer lemásolt blokk hosszú, és azért rossz, mert tizenkét helyen kell javítani. **Miért fontos:** ha a rövidségre törekszel, éppen azokat a sorokat hagyod el, amelyek a váratlan adatra figyelnének.
 :::
 
 ## Feladatok
@@ -1734,7 +2008,7 @@ else:
 ```
 
 :::hint for=gy-kiadasok level=1
-A függvény a [9. példa](example:ex9) ciklusa, három mezővel és szótárral. A jelentés a [11. példa](example:ex11) mintája: `print(…, file=f)`.
+A függvény a [10. példa](example:ex9) ciklusa, három mezővel és szótárral. A jelentés a [12. példa](example:ex11) mintája: `print(…, file=f)`.
 :::
 
 :::hint for=gy-kiadasok level=2
@@ -2147,6 +2421,42 @@ A második.
 A függvény se nem nyit meg, se nem ír ki semmit: sorokat kap, eredményt ad vissza.
 :::
 
+:::check id=k-tizenket objective=o7
+Minden hónap bevétele külön fájlban van. Egy program tizenkét egyforma blokkal olvassa be és adja össze őket, az eredménye helyes. Melyik a legerősebb érv az átírása mellett?
+
+- [ ] Túl hosszú.
+  A hossz csak jel. Egy hosszú programban is lehet minden sor a helyén.
+- [ ] A ciklus gyorsabb volna.
+  Ugyanazt a tizenkét fájlt olvasná végig, mindegyiket egyszer.
+- [x] Ha változik az összeadás szabálya, tizenkét helyen kell átírni, és egy kimaradhat.
+  Ez megszámolható, és a kimaradt helyről nem jönne hibaüzenet.
+- [ ] A jó programban vannak függvények.
+  Egy eszköz hiánya önmagában nem hiba. Azt kell megmondani, mi romlik el nélküle.
+:::
+
+:::solution for=k-tizenket
+A tizenkét hely.
+
+Egy érv akkor jó, ha meg lehet mutatni: hány sort kell átírni, melyik bemenetre lesz rossz az eredmény, hányszor olvassa végig a fájlt. A „szebb” és a „modernebb” nem ilyen.
+:::
+
+:::check id=k-ketto-kozul objective="o7 o2" kind=choose
+Egy éjszakánként futó program árfolyamokkal számol át összegeket. Néha olyan pénznem is jön, amely nincs az árfolyamok szótárában. Két jól működő változat közül választhatsz. Melyiket teszed ki?
+
+- [ ] Az ismeretlen pénznemnél `arfolyam.get(nem, 1)` értékkel számol, így soha nem áll le.
+  Ezer jen ezer forintnak látszana, és reggel senki nem tudná, melyik összeg rossz.
+- [x] Az ismeretlen pénznemű sort kihagyja, és a jelentés elejére kiírja, hány sor maradt ki, melyik pénznem miatt.
+  Az eredmény elkészül, és az is látszik belőle, mennyire teljes.
+- [ ] Azt, amelyik rövidebb.
+  A hossz nem mond semmit arról, mi történik éjjel egy váratlan adattal.
+:::
+
+:::solution for=k-ketto-kozul
+Amelyik szól.
+
+A megbízhatóság nem azt jelenti, hogy a program soha nem áll le és soha nem hagy ki semmit. Azt jelenti, hogy ha valami nincs rendben, azt az eredményből meg lehet tudni.
+:::
+
 ## Vizsgafeladat
 
 :::exam id=v-raktar objective="o1 o2 o3 o4" check=v_raktar
@@ -2321,5 +2631,6 @@ Az időpont egyelőre csak szöveg. Hogy két mérés között mennyi idő telt 
 - `Path`: `/` illeszt össze, `name`, `suffix`, `stem`, `parent` zárójel nélkül, `exists()`, `glob()` zárójellel. A `glob` eredményét rendezd.
 - Ha két egyformának látszó fájl eltér, a bájtokat nézd meg: sorvége, kódolás, BOM vagy valódi különbség.
 - Olvasás, számolás, írás külön. A számolás sorokat kap, ezért listával is kipróbálható.
+- Két működő program közül öt kérdés dönt: átlátható, karbantartható, bővíthető, hatékony, megbízható. Mindegyikre bizonyítékkal felelj, ne ízléssel. A szabály jobb helyen van az adatban, mint tíz `elif` ágban.
 - Következik a [21. fejezet](chapter:P9): mit tegyen a program, ha a fájl nincs ott, vagy menet közben történik valami, amire nem számított.
 :::

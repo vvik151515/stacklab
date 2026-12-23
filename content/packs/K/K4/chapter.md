@@ -525,7 +525,15 @@ Az `ajanlat` a `dij` függvényt hívja, nem a szorzást ismétli. Így a késő
 
 ## Az új működés: előbb a teszt
 
-Most jön a tél. Az új esetek kerülnek be **először**, a követelményből számolva, nem a programból. A teszt elbukik, és ez jó hír: azt bizonyítja, hogy az új eset tényleg olyat kérdez, amit a program még nem tud.
+Most jön a tél. Az új esetek kerülnek be **először**, a követelményből számolva, nem a programból. A teszt elbukik, és ez jó hír.
+
+Miért jó hír, és miért számít a sorrend? A végén úgyis mindkettő elkészül. Képzeld el fordítva: megírod a téli szabályt, utána az új eseteket, lefuttatod a tesztet, és `rendben`. Ugyanezt látnád ebben a három, nagyon különböző helyzetben:
+
+- a program jó, és az eset azt kérdezi, amit kell;
+- az új eset **le sem futott**: a lista után került, vagy olyan fájlba, amelyet nem is te indítasz;
+- az eset lefutott, de olyan napot kérdez, amelyre a **régi** program is jól felelt; a téli szabály nélkül is zöld volna.
+
+A zöld szó mindháromnál ugyanaz. Ha viszont a teszt **előbb piros**, a második és a harmadik kiesik: az eset lefutott, és olyat kérdez, amit a program még nem tud. Ha ezután csak a programhoz nyúlsz, és a teszt zöld lesz, akkor a zöldet biztosan a te változtatásod okozta, mert közben semmi más nem változott.
 
 ```terminal id=t4 level=2 start=locsolo_teli_teszt
 > git diff
@@ -555,6 +563,54 @@ AssertionError: 10 -> 15: [] kellene, de ['páfrány'] lett
 :::explain for=t4
 - L1: Négy új sor. A páfrány időköze 3 nap, télen 6: az 5. napon még nem kell víz, a 6. napon már igen. Az utolsó kettő a váltás: az 59. nap még tél, a 60. már nem.
 - L17: Elbukik az első új eseten. A régiek átmentek, különben meg sem érkezett volna idáig.
+:::
+
+Ne állj meg annál, hogy piros. **Olvasd el, miért.** Itt az üzenet pontosan a hiányzó szabályról szól: a 15. napon még nem kellene víz, a program mégis kéri. Egy elgépelt zárójeltől is piros lenne a teszt, csak az semmit nem mondana a télről.
+
+:::exercise id=pb-piros objective=o3 kind=design ladder=try check=pb_piros
+**Mit tudsz meg ebből a futásból?** Az új téli eseteket beírtad a tesztfájlba, a programhoz még nem nyúltál. Öt különböző gépen öt különböző dolog jelenik meg. Mindegyikhez írd be:
+
+- `"hiányzik"`: az új szabály hiányát mutatja, jöhet a program;
+- `"el sem jutott"`: az új esetig el sem jutott, előbb ezt kell rendbe tenni;
+- `"már tudja"`: az új esetre a mostani program is jól felel, tehát más eset kell.
+:::
+
+```python starter=pb-piros
+# AssertionError: 10 -> 15: [] kellene, de ['páfrány'] lett
+a = "?"
+
+# SyntaxError: '(' was never closed
+b = "?"
+
+# rendben
+# (Az új esetet külön is kiírattad: biztosan lefutott.)
+c = "?"
+
+# ModuleNotFoundError: No module named 'locsolas'
+d = "?"
+
+# AssertionError: 56 -> 59: [] kellene, de ['páfrány'] lett
+e = "?"
+```
+
+```python solves=pb-piros
+a = "hiányzik"
+b = "el sem jutott"
+c = "már tudja"
+d = "el sem jutott"
+e = "hiányzik"
+```
+
+:::hint for=pb-piros level=1
+Két kérdés sorban. Eljutott a futás az új esetig? A hibaüzenet típusa elárulja: `AssertionError` csak egy állításnál keletkezik. Ha eljutott odáig: egyezett a várt és a kapott érték?
+:::
+
+:::solution for=pb-piros
+Csak az `a` és az `e` mond valamit a télről. Mindkettőben ott a várt és a kapott érték, és a kettő éppen az új szabályban tér el.
+
+A `b` és a `d` is piros, de más okból. A `b` elgépelés a tesztfájlban. A `d` szerint a Python nem találja a `locsolas.py` fájlt, valószínűleg rossz mappában vagy ([12. fejezet](chapter:D1)). Aki csak annyit néz, hogy „piros, tehát jöhet a program”, itt azt hinné, hogy a tesztje dolgozik.
+
+A `c` a legalattomosabb, mert barátságos. Az eset lefutott, és átment, tehát a program változtatása előtt is igaz volt. Maradhat a tesztben, de az új szabályt nem bizonyítja; keress mellé olyan napot, ahol a tél és a nyár más választ ad.
 :::
 
 Utána a program. A változás most már egyetlen függvényt érint:
@@ -809,6 +865,24 @@ rendben
 
 **Mire figyelj?** Ne emlékezetből ellenőrizd. A szerző fejben mindig hozzáteszi azt, ami a leírásból hiányzik. Másold át a mappát máshová, és ott csak azt tedd, amit a README mond.
 :::
+
+### Ellenőrzőlista átadás előtt
+
+A pilóták évtizedek tapasztalatával is listáról olvassák fel, mit kell megnézni indulás előtt. Nem azért, mert elfelejtették, hanem mert egy fáradt vagy siető ember **biztosnak hiszi**, amit nem nézett meg. Ez a lista a te programjaidhoz való. Minden sorában van egy mozdulat és az, hogy mit kell látnod; ha mást látsz, még nincs kész.
+
+| | Kérdés | Mit tegyél? | Mit kell látnod? |
+| --- | --- | --- | --- |
+| 1 | Minden el van mentve? | `git status --short` | semmit |
+| 2 | Elindul idegen helyen is? | másold a mappát máshová, és másold ki a README indító parancsát | a megszokott eredményt |
+| 3 | Zöld a teszt? | a README tesztparancsa, utána `$LASTEXITCODE` | `rendben` és 0 |
+| 4 | Észrevenné a teszt a bajt? | írj át egy számot a programban, futtasd a tesztet, majd `git restore program.py` | pirosat, a végén pedig megint üres `git status --short` |
+| 5 | Kibírja a szokatlan adatot? | próbáld ki üres, egyelemű és határon lévő adattal | jó választ, vagy egy „ismert korlát” sort a README-ben |
+| 6 | Van benne olyan, ami nem másra tartozik? | olvasd végig a README-t és a programok elejét | jelszó, személyes adat, saját mappád útvonala: egyik sem |
+| 7 | Érthető az előzmény? | `git log --oneline` | soronként egy változást, amelyet a neve alapján meg tudsz különböztetni |
+
+A 4. sort szokták kihagyni, pedig ez a legtanulságosabb. A zöld teszt annyit mond, hogy *most* nem talált hibát. Azt, hogy *találna-e*, csak úgy tudod meg, ha okozol egyet ([16. fejezet](chapter:D2)).
+
+A lista nem végleges. Ha egyszer olyan hibával adtál át valamit, amelyet egyik sor sem fogott meg, írj hozzá egy nyolcadikat. Így lesz a hibából szokás.
 
 :::claim id=c-readme
 A README jellemzően azt írja le, mit csinál a projekt, miért hasznos, és hogyan lehet elkezdeni használni.
@@ -1491,7 +1565,7 @@ Követelmények a közös mappára:
 - valamelyik repóban van `Átalakítás` kezdetű commit: Python-fájl változik benne, teszt nem, és a tesztek ebben az állapotban lefutnak;
 - valamelyik repóban van `Javítás` kezdetű commit: program és teszt is változik benne; a teszt az előző commit programjával elbukik, az új programmal lefut. Az előző programmal a teszt a **hibánál** álljon meg, ne azért, mert egy új függvény ott még nincs meg.
 
-**Amit te döntesz el:** mit változtatsz és miért. Mielőtt elkezded, írd le három mondatban: mi a követelmény, melyik feltételezést töri meg, és milyen commitokra bontod.
+**Amit te döntesz el:** mit változtatsz és miért. Mielőtt elkezded, írd le három mondatban: mi a követelmény, melyik feltételezést töri meg, és milyen commitokra bontod. A végén mindkét programmal menj végig a hétsoros ellenőrzőlistán, és csak utána ellenőriztesd itt.
 :::
 
 :::hint for=pj-ket-program level=1
@@ -1512,7 +1586,7 @@ Utána tegyél még egy próbát: nyisd meg két nap múlva a repót, és csak a
 - Változtatás előtt jellemző teszt: azt rögzíti, ami most van, nem azt, ami jó.
 - A kényelmetlen követelmény egy feltételezést tör meg. Keresd meg, hány helyen épít rá a kód.
 - Átalakítás: új szerkezet, régi viselkedés, változatlan teszt. Az új működés külön commit.
-- Bizonyított javítás: a teszt az előző programmal elbukik, az újjal lefut, és a kettő együtt van.
+- Bizonyított javítás: a teszt az előző programmal elbukik, az újjal lefut, és a kettő együtt van. Olvasd el azt is, **miért** piros.
 - Átadás: tiszta munkamappa, kipróbált parancsok, leírt korlátok.
 - Ezzel a negyedik szakasz lezárult. Következik a [20. fejezet](chapter:P8), ahol a programjaid fájlokat olvasnak és írnak, tehát az adatok végre megmaradnak a leállás után is.
 :::

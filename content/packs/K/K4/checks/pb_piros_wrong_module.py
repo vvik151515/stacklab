@@ -1,0 +1,5 @@
+a = "hiányzik"
+b = "el sem jutott"
+c = "már tudja"
+d = "hiányzik"
+e = "hiányzik"

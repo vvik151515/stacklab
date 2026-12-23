@@ -1,7 +1,7 @@
 #!/bin/sh
 # Pre-push guard (see docs/engineering/development.md):
 #   1. no direct push to main, except the one-time bootstrap of an empty remote;
-#   2. authenticated proof that the GitHub repository is private;
+#   2. authenticated proof of the GitHub repository and its recorded visibility;
 #   3. privacy scan over every blob and commit message in the history;
 #   4. the local quality gate (scripts/check.ps1).
 # Any failure blocks the push. There is no silent bypass.
@@ -39,7 +39,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 done
 
 PYTHONPATH="$ROOT/engine" run_py -s -m stacklab.gh.repo_check --repo-root "$ROOT" || {
-  echo "pre-push: repository visibility could not be verified as private - push blocked." >&2
+  echo "pre-push: repository visibility could not be verified - push blocked." >&2
   exit 1
 }
 

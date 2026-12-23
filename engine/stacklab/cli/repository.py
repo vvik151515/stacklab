@@ -69,7 +69,7 @@ def register(commands: Commands) -> None:
     p = commands.add_parser("no-stub", help="fail if engine code contains placeholders")
     p.set_defaults(run=no_stub)
 
-    p = commands.add_parser("repo-check", help="verify the GitHub repository is private (authenticated)")
+    p = commands.add_parser("repo-check", help="verify the GitHub repository and its visibility (authenticated)")
     p.add_argument("--record-id", action="store_true")
     p.set_defaults(run=repo_check)
 

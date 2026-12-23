@@ -38,7 +38,7 @@ jobs:
       - name: Install dependencies (locked)
         run: uv sync --frozen
 
-      - name: Repository visibility (must be private)
+      - name: Repository identity and visibility
         env:
           STACKLAB_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: uv run --frozen python -m stacklab.gh.repo_check --repo-root .

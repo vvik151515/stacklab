@@ -1,4 +1,5 @@
 {
   "full_name": "<owner>/<repo>",
-  "id": null
+  "id": null,
+  "visibility": "private"
 }

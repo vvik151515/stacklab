@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 from stacklab.lab import checks, errors, trace
 
 
@@ -245,3 +247,10 @@ def test_a_decision_is_one_message_however_it_is_spaced() -> None:
     assert _messages(check, "pass\n") == ["5 GB: ezt vártam: 'Nem fér el.', de ez jött: ''"]
     both = "decides(stdout, 'Indul.', ('Indul.', 'Vár.'), '3 óra')"
     assert "egyszerre több válasz" in _messages(both, "print('Indul.')\nprint('Vár.')\n")[0]
+
+
+def test_a_long_recording_arrives_whole() -> None:
+    """The recording was cut like the output of a program, so 20 examples could not be stepped through (C067)."""
+    t = trace.trace("sor = []\nfor i in range(200):\n    sor.append(i * 1000)\nprint(len(sor))\n")
+    assert t["error"] is None and t["stdout"] == "200\n"
+    assert len(json.dumps(t["steps"])) > 64_000

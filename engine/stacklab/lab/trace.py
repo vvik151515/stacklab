@@ -12,11 +12,15 @@ from typing import Any
 
 from stacklab.lab import errors, sandbox
 
+# the recording is not the program's output: 500 steps with their variables are longer than what a program may print
+MAX_RECORDING = 20_000_000
 TRACER = (Path(__file__).parent / "_tracer.py").read_text(encoding="utf-8")
 
 
 def trace(code: str, timeout: float = 5.0, stdin: str = "") -> dict[str, Any]:
-    run = sandbox.run_files({"tracer.py": TRACER, "learner.py": code}, "tracer.py", timeout, stdin)
+    run = sandbox.run_files(
+        {"tracer.py": TRACER, "learner.py": code}, "tracer.py", timeout, stdin, max_output=MAX_RECORDING
+    )
     if run.timed_out:
         return {
             "steps": [],

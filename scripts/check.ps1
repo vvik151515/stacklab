@@ -12,6 +12,7 @@ function Invoke-Step($name, [scriptblock]$block, $arguments = @()) {
         param($root, $text, $arguments)
         [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
         $env:PYTHONUTF8 = '1'
+        $env:NO_COLOR = '1'
         Set-Location $root
         $global:LASTEXITCODE = 0
         & ([scriptblock]::Create($text)) @arguments 2>&1 | ForEach-Object { "$_" }
@@ -55,7 +56,7 @@ foreach ($step in $steps) {
     $ok = $output.Count -gt 0 -and $output[-1] -eq 'exit:0'
     $lines = @($output | Where-Object { $_ -notmatch '^exit:-?\d+$' })
     Write-Host "== $($step.Name)" -ForegroundColor Cyan
-    if ($ok) { $lines | Select-Object -Last 1 | Write-Host } else { $lines | Write-Host }
+    if ($ok) { $lines | Where-Object { $_.Trim() } | Select-Object -Last 1 | Write-Host } else { $lines | Write-Host }
     foreach ($line in $lines) {
         if ($step.Name -like 'pytest*' -and $line -match '(\d+) passed') { $passed += [int]$Matches[1] }
         if ($step.Name -eq 'web test' -and $line -match 'Tests\D+(\d+) passed') { $web = [int]$Matches[1] }
@@ -63,6 +64,7 @@ foreach ($step in $steps) {
     if (-not $ok) { $failed += $step.Name; Write-Host "   FAILED: $($step.Name)" -ForegroundColor Red }
 }
 Write-Host "tests: $passed passed, from $($testFiles.Count) files; web tests: $web passed"
+if ($web -eq 0 -and (Test-Path 'web/node_modules')) { $failed += 'web tests: none ran' }
 if ($failed.Count -gt 0) {
     Write-Host "check: FAILED ($($failed -join ', '))" -ForegroundColor Red
     exit 1

@@ -4,7 +4,7 @@ import { Mark } from "../icons";
 import { chapterLabel, numbered } from "../labels";
 import { useShortRoute } from "../prefs";
 import { linkProps } from "../router";
-import { NextSteps } from "./Situations";
+import { NextSteps } from "./NextSteps";
 import type { Library, LibraryChapter } from "../types";
 
 // done first, so the bar fills from the left as a chapter is verified
@@ -15,12 +15,12 @@ function Unit({ c, seen }: { c: LibraryChapter; seen?: { items: number } }) {
   const done = states.filter((s) => s === "done").length;
   const body = (
     <>
-      <span className="unit-num" aria-label={chapterLabel(c.number)}>{c.number ?? "+"}</span>
+      <span className="unit-num" role="img" aria-label={chapterLabel(c.number)}>{c.number ?? "+"}</span>
       <span className="unit-title">{c.hu}<span className="unit-en">{c.en}</span></span>
       <span className="unit-meta">
         {seen && <span className="tag">{seen.items} elem gyakorolva</span>}
       </span>
-      <span className="unit-bar" aria-label={`${done} / ${states.length} szempont kész`}>
+      <span className="unit-bar" role="img" aria-label={`${done} / ${states.length} szempont kész`}>
         {[...states].sort((a, b) => STATE_ORDER.indexOf(a) - STATE_ORDER.indexOf(b)).map((s, k) => <i key={k} className={`st-${s}`} />)}
       </span>
     </>

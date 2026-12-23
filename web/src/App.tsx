@@ -1,22 +1,27 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
 import { Dashboard } from "./components/Dashboard";
-import { Reader } from "./components/Reader";
-import { Workspace } from "./components/Workspace";
-import { NotesPage } from "./components/Notes";
-import { Mistakes } from "./components/Mistakes";
 import { Palette, type Command } from "./components/Palette";
-import { Player } from "./components/Player";
-import { ProfilePage } from "./components/ProfilePage";
-import { Review } from "./components/Review";
-import { ChallengePage, Challenges } from "./components/Challenges";
-import { SituationPage, Situations } from "./components/Situations";
 import { Welcome } from "./components/Welcome";
 import { IconBench, IconBook, IconHome, IconMoon, IconNote, IconPath, IconPuzzle, IconRepeat, IconSearch, IconSun, IconUser, Mark } from "./icons";
+import { Boundary, later } from "./later";
 import { usePrefs } from "./prefs";
 import { ProfileContext, chooseProfile, rememberedProfile } from "./profile";
 import { linkProps, navigate, usePath } from "./router";
 import type { ProfileInfo, ProfileList } from "./types";
+
+// Each page is fetched when it is first opened; the overview is the one everybody starts with.
+const Reader = later(() => import("./components/Reader").then((m) => m.Reader));
+const Workspace = later(() => import("./components/Workspace").then((m) => m.Workspace));
+const Player = later(() => import("./components/Player").then((m) => m.Player));
+const Situations = later(() => import("./components/Situations").then((m) => m.Situations));
+const SituationPage = later(() => import("./components/Situations").then((m) => m.SituationPage));
+const Challenges = later(() => import("./components/Challenges").then((m) => m.Challenges));
+const ChallengePage = later(() => import("./components/Challenges").then((m) => m.ChallengePage));
+const Review = later(() => import("./components/Review").then((m) => m.Review));
+const Mistakes = later(() => import("./components/Mistakes").then((m) => m.Mistakes));
+const NotesPage = later(() => import("./components/Notes").then((m) => m.NotesPage));
+const ProfilePage = later(() => import("./components/ProfilePage").then((m) => m.ProfilePage));
 
 /** Asks who is learning, then shows the program for that learner. */
 export function App() {
@@ -101,7 +106,7 @@ function Shell({ profile, first, prefs }: { profile: ProfileInfo; first: string;
   return (
     <div className="shell">
       <nav className="rail" aria-label="Fő navigáció">
-        <a className="rail-mark" {...linkProps("/")} aria-label="StackLab – áttekintés">
+        <a className="rail-mark" href="/" onClick={linkProps("/").onClick} aria-label="StackLab – áttekintés">
           <Mark />
         </a>
         {dest("/", "Áttekintés", <IconHome />, area === "")}
@@ -126,7 +131,7 @@ function Shell({ profile, first, prefs }: { profile: ProfileInfo; first: string;
           <span>{prefs.theme === "dark" ? "Világos" : "Sötét"}</span>
         </button>
       </nav>
-      <main className="view">{view}</main>
+      <main className="view"><Boundary key={path}>{view}</Boundary></main>
       <Palette open={searching} setOpen={setSearching} commands={commands} />
     </div>
   );

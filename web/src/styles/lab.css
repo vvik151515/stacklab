@@ -28,6 +28,7 @@
 .tok-com { color: var(--faint); font-style: italic; }
 .tok-fn { color: var(--violet); }
 .editor { border-top: 0; }
+.editor.waiting pre { margin: 0; padding: 0.6rem 0 0.6rem 2.6rem; font: 0.86rem/1.4 var(--font-code); white-space: pre-wrap; }
 .editor .cm-editor { font-size: 0.86rem; background: var(--sheet); }
 .editor .cm-editor.cm-focused { outline: none; }
 .editor .cm-gutters { background: var(--sheet); border-right: 1px solid var(--rule); color: var(--faint); }

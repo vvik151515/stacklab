@@ -59,6 +59,12 @@ def test_page_follows_a_rebuild(client: TestClient, tmp_path: Path) -> None:
     assert "/assets/new.js" in client.get("/").text
 
 
+def test_a_part_from_before_an_update_is_missing_not_the_page(client: TestClient) -> None:
+    # the page loads its parts when they are needed; an old page has to learn that they are gone
+    assert client.get("/assets/Reader-regi.js").status_code == 404
+    assert client.get("/olvaso/P1").status_code == 200
+
+
 def test_api_needs_the_token(client: TestClient) -> None:
     r = client.get("/api/library", headers={TOKEN_HEADER: "wrong"})
     assert r.status_code == 403

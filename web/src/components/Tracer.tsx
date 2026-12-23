@@ -134,8 +134,9 @@ export function Tracer({ code, trace, flow = false, memory = false }: { code: st
         <button className="btn quiet" onClick={() => go(n - 1)} aria-label="Utolsó lépés" disabled={at >= n - 1}><IconLast /></button>
         {!!trace.memory?.length && <button className="btn quiet" aria-pressed={arrows} onClick={() => setArrows(!arrows)}>Memória</button>}
         {drawable(code) && <button className="btn quiet" aria-pressed={drawn} onClick={() => setDrawn(!drawn)}>Folyamatábra</button>}
-        <span className="pos">{at + 1} / {n}{trace.truncated ? " (levágva)" : ""}</span>
+        <span className="pos">{at + 1} / {n}{trace.truncated ? ", az eleje" : ""}</span>
       </div>
+      {at === n - 1 && trace.truncated && <p className="small muted" style={{ padding: "0 0.8rem" }}>A léptetés itt véget ér, a program viszont még nem: ennyi lépést rögzítünk belőle. A folytatást és a teljes kimenetet a Futtatás gombbal látod.</p>}
       {at === n - 1 && trace.explanation && <div style={{ padding: "0 0.8rem 0.8rem" }}><ErrorExplanation e={trace.explanation} /></div>}
     </div>
   );

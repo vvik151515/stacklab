@@ -1,0 +1,6 @@
+inditas = "igen"
+jelszo = "nem"
+korlat = "nem"
+sor = "nem"
+hely = "nem"
+teszt = "nem"

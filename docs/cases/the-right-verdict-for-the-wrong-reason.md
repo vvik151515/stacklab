@@ -29,6 +29,6 @@ melyik magyarázat tartozik.
 amely rossz ok keresésére küld valakit, rosszabb egy puszta „hibásnál”, mert az
 olvasó hisz neki.
 
-*Javítás: `27af816`, teszt:
+*Javítás: `ed91eaa`, teszt:
 `test_p4_totals_check_names_the_cause_of_each_known_wrong_solution`, a
 [`test_content.py`](../../tests/test_content.py) fájlban*

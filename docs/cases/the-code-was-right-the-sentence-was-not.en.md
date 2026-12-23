@@ -28,4 +28,4 @@ was given. "Every example runs" is worth having, and it is not the same as "ever
 statement is true". The list of what only a reader can find has to be written down
 as well; otherwise the green result is read as more than it is.
 
-*Fix: `1515c83`, reading list: [development guide](../engineering/development.md#hibából-őr) (in Hungarian)*
+*Fix: `f50193b`, reading list: [development guide](../engineering/development.md#hibából-őr) (in Hungarian)*

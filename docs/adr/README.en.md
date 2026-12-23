@@ -89,3 +89,4 @@ If you only read three, read
 - [0039](0039-the-projects-own-story-is-public.md) The project's own story is
   public, and so is the part of AI in it
 - [0041](0041-hungarian-first.md) Hungarian is the first language of the texts
+- [0042](0042-public-repository.md) A public repository with the development history kept

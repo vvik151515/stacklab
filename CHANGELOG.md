@@ -30,6 +30,8 @@ Formátum: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Verziózás
 - A 2–23. fejezet mindegyikében van legalább egy feladat, amelyhez egy korábbi fejezet kell; eddig tizenötben nem volt.
 
 ### Változott
+- A projekt új, nyilvános repóban folytatódik, a teljes fejlesztéstörténetével (ADR 0042). A feltöltés előtti ellenőrzés a tulajdonos által feljegyzett láthatóságot igazolja; eddig csak privát repót engedett.
+- A stabil példány frissítése akkor is működik, ha a kiadások címkéi közben más commitra kerültek.
 - A dokumentáció és a README első nyelve a magyar; az angol változat fájlneve `*.en.md` (ADR 0041).
 - A tanuló által használt parancsok (indítás, profil, mentés, dokumentáció, stabil példány, gyakorlómásolat) magyarul írnak ki mindent; eddig keveredett bennük a két nyelv.
 - A dokumentáció az olvasói szerint tagolódik: `guide`, `authoring`, `engineering`, `project`. Az állapotoldal valódi számokkal sorolja fel a kész fejezeteket. Tesztek követik végig a hivatkozásokat, vetik össze a két nyelvet, és ellenőrzik, hogy az idézett kód és a számok valódiak.

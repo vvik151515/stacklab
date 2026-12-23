@@ -2,7 +2,7 @@
 
 [English](a-404-is-not-proof.en.md)
 
-**Helyzet.** Amíg a repó privát, nem mehet ki belőle feltöltés, ha tévedésből
+**Helyzet.** A repó privátnak indult, és nem mehetett bele feltöltés, ha tévedésből
 nyilvánossá vált. Ezért minden feltöltés előtt lefut egy ellenőrzés.
 
 **Az első terv.** Kérdezzük meg a GitHubot bejelentkezés nélkül. Ha 404 a válasz,
@@ -23,6 +23,10 @@ válasz.
 **Ami ebből máshol is igaz.** Valaminek a hiánya gyenge bizonyíték. Az őrt úgy kell
 megírni, hogy a bizonytalanság megállítsa (fail closed). Fordítva minden esetben
 jól működne, kivéve azt az egyet, amelyre készült.
+
+**Azóta.** A repó a tulajdonos döntése alapján nyilvános
+([döntés](../adr/0042-public-repository.md)). Az őr ugyanúgy működik, csak a várt
+láthatóságot a tulajdonos jegyzi fel, és ha a GitHub mást mond, a feltöltés megáll.
 
 *Kód: [`repo_check.py`](../../engine/stacklab/gh/repo_check.py), tesztek:
 [`test_repo_check.py`](../../tests/guards/test_repo_check.py)*

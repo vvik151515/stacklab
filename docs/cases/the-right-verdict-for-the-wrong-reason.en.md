@@ -29,6 +29,6 @@ solution.
 A message that sends somebody after the wrong cause is worse than a bare "wrong",
 because they believe it.
 
-*Fix: `27af816`, test:
+*Fix: `ed91eaa`, test:
 `test_p4_totals_check_names_the_cause_of_each_known_wrong_solution` in
 [`test_content.py`](../../tests/test_content.py)*

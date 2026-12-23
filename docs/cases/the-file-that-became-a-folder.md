@@ -28,5 +28,5 @@ a valódi repóról teszi fel ugyanezt a kérdést.
 az importokban. Ha pedig a tesztadat a kód feltevését másolja, a teszt nem veheti
 észre, amikor az elromlik. Legalább egy tesztnek a valódi dologhoz kell nyúlnia.
 
-*Javítás: `61829fe`, teszt: `test_the_package_of_a_copy_is_told_by_its_folder`, a
+*Javítás: `d44fcd0`, teszt: `test_the_package_of_a_copy_is_told_by_its_folder`, a
 [`test_copies.py`](../../tests/test_copies.py) fájlban*

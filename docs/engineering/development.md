@@ -137,8 +137,9 @@ rajta:
   commitra igaz, ezért a commitok nem kapnak külön jelölést. A kézzel írt munkák kapnak
   (`hand-written`).
 - Commit a munkával párhuzamosan készül. A hibát új commit vagy `git revert` javítja. A
-  feltöltött előzményt nem írjuk át; az eddigi egyetlen kivételt a változásnapló
-  említi.
+  feltöltött előzményt nem írjuk át; az eddigi két kivételt az
+  [ADR 0010](../adr/0010-general-purpose-and-ai-free.md) és az
+  [ADR 0042](../adr/0042-public-repository.md) írja le.
 
 ## Hookok
 
@@ -146,7 +147,7 @@ rajta:
 | --- | --- |
 | `pre-commit` | adatvédelmi keresés a commitra váró tartalomban |
 | `commit-msg` | adatvédelmi keresés az üzenetben |
-| `pre-push` | tiltja a `main` közvetlen feltöltését; igazolja, hogy a repó privát; átnézi a teljes előzményt; lefuttatja a `scripts\check.ps1` szkriptet |
+| `pre-push` | tiltja a `main` közvetlen feltöltését; igazolja a repó azonosságát és feljegyzett láthatóságát; átnézi a teljes előzményt; lefuttatja a `scripts\check.ps1` szkriptet |
 
 A `pre-push` a `main` ágra két kifejezett kivételt ismer:
 

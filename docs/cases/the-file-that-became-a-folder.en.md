@@ -31,5 +31,5 @@ code too, not only its imports. And if the test data copies the assumption of th
 code, the test cannot notice when it goes wrong. At least one test should touch the
 real thing.
 
-*Fix: `61829fe`, test: `test_the_package_of_a_copy_is_told_by_its_folder` in
+*Fix: `d44fcd0`, test: `test_the_package_of_a_copy_is_told_by_its_folder` in
 [`test_copies.py`](../../tests/test_copies.py)*

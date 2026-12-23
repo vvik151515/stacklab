@@ -220,3 +220,24 @@ ul.tm-goals { margin: 0; padding-left: 1.1rem; line-height: 1.6; }
 .gb-log { height: 13rem; border-top: 1px solid var(--rule); }
 .gb-lost { margin: 0.2rem 0 0; color: var(--red); font: 700 0.84rem/1.5 var(--font-ui); }
 @media (max-width: 40rem) { .gb { grid-template-columns: 1fr; } }
+
+/* test cases against hidden broken programs */
+.cl { font: 0.9rem/1.5 var(--font-ui); }
+.cl-add { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin-bottom: 1rem; }
+.cl-add input, .cl-add select { padding: 0.35rem 0.5rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); color: var(--ink); font: inherit; }
+.cl-add input { width: 5.5rem; }
+.cl-line { position: relative; display: flex; justify-content: space-between; margin: 0 0.4rem 0.9rem; padding-top: 0.75rem; border-top: 2px solid var(--rule-strong); color: var(--graphite); font-size: 0.74rem; line-height: 1; }
+.cl-line i { position: absolute; top: -7px; width: 12px; height: 12px; margin-left: -6px; border: 2px solid var(--sheet); border-radius: 50%; background: var(--petrol); }
+.cl-line i.bad { background: var(--red); }
+.viz ul.cl-cases, .viz ol.cl-broken { margin: 0 0 0.9rem; padding: 0; list-style: none; }
+.cl-cases { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.cl-cases li { display: flex; align-items: center; gap: 0.35rem; margin: 0; padding: 0.15rem 0.25rem 0.15rem 0.6rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); }
+.cl-cases li.none { border: 0; background: none; padding: 0.15rem 0; color: var(--graphite); }
+.cl-cases li.bad { border-color: var(--red); }
+.cl-cases button { width: 1.6rem; height: 1.6rem; border: 0; background: none; color: var(--graphite); font: 1rem/1 var(--font-ui); cursor: pointer; }
+.cl-wrong { margin: 0 0 0.9rem; color: var(--red); }
+.cl-broken { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.5rem; }
+.cl-broken li { display: grid; align-content: start; margin: 0; padding: 0.45rem 0.7rem; border: 1px solid var(--rule); border-left: 3px solid var(--ochre); border-radius: var(--radius-s); background: var(--sheet); }
+.cl-broken li.caught { border-left-color: var(--green); }
+.cl-broken span { color: var(--ochre); } .cl-broken .caught span { color: var(--green); }
+.cl-broken small { color: var(--graphite); font-size: 0.8rem; }

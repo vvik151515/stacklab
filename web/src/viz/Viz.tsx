@@ -13,6 +13,7 @@ import { Grammar } from "./Grammar";
 import { NumberLine } from "./NumberLine";
 import { Parts } from "./Parts";
 import { GitBoard } from "./GitBoard";
+import { CaseLab } from "./CaseLab";
 
 export interface VizProps { data: Record<string, unknown>; id: string }
 
@@ -29,6 +30,7 @@ const KINDS: Record<string, { title: string; C: (p: VizProps) => React.ReactNode
   numberline: { title: "Melyik szám fér bele?", C: NumberLine },
   parts: { title: "Szedd részekre a mondatot", C: Parts },
   gitboard: { title: "A Git három helye", C: GitBoard },
+  caselab: { title: "Mennyit fog meg a készleted?", C: CaseLab },
 };
 
 /** A visualisation reads its settings from a ```json block; the rest of the directive is its written description. */

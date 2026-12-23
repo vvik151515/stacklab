@@ -395,3 +395,36 @@ def test_the_model_of_git_says_what_is_lost() -> None:
     assert (kept["index"], kept["lost"]) == ({"a.py": "1"}, [])
     assert "ezeket a parancsokat" in gitboard.run({}, {}, [first], "git reset --hard")["output"]
     assert "idézőjel" in gitboard.run({}, {}, [], 'git commit -m "x')["output"]
+
+
+def _case_labs() -> list[tuple[str, dict[str, Any]]]:
+    import json
+    import re
+
+    out = []
+    for path in sorted(Path("content/packs").glob("*/*/chapter.md")):
+        text = path.read_text(encoding="utf-8")
+        for m in re.finditer(r":::viz id=(\S+) kind=caselab\n```json\n(.*?)\n```", text, re.S):
+            out.append((f"{path.parent.name} {m[1]}", json.loads(m[2])))
+    return out
+
+
+def test_the_edges_of_the_rule_catch_every_broken_program() -> None:
+    """Both sides of every limit must be enough, or the figure would teach the wrong thing."""
+
+    def answer(steps: list[list[Any]], at: int) -> str:
+        return str([a for start, a in steps if start <= at][-1])
+
+    labs = _case_labs()
+    assert labs
+    for name, lab in labs:
+        edges = {n for start, _ in lab["rule"][1:] for n in (start - 1, start)}
+        middles = {
+            (a + b) // 2
+            for a, b in zip([s for s, _ in lab["rule"]], [s for s, _ in lab["rule"][1:]] + [lab["last"]], strict=True)
+        }
+        assert all(lab["first"] <= n <= lab["last"] for n in edges), name
+        for broken in lab["broken"]:
+            assert any(answer(lab["rule"], n) != answer(broken["steps"], n) for n in edges), (name, broken["why"])
+        missed = [b for b in lab["broken"] if all(answer(lab["rule"], n) == answer(b["steps"], n) for n in middles)]
+        assert len(missed) >= 3, f"{name}: the middles catch too much to show the difference"

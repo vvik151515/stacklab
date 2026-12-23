@@ -35,7 +35,7 @@ yet a requirement that a chapter must meet and that can be checked.
 
 ## Decision
 
-1. **Chapter standard 1** ([docs/chapter-standard.md](../chapter-standard.md))
+1. **Chapter standard 1** ([chapter-standard.md](../authoring/chapter-standard.md))
    defines 18 elements. For each one it fixes how it is written and what the
    validator checks. A chapter declares `standard: 1` in its front matter.
    For chapters that declare it, `tanoda content check` enforces the

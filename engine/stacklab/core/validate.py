@@ -1,4 +1,4 @@
-"""Validate parsed chapters against the content contract (docs/content-format.md)."""
+"""Validate parsed chapters against the content contract (docs/authoring/content-format.md)."""
 
 from __future__ import annotations
 

@@ -36,7 +36,7 @@ az ki is megy.
 
 | Mikor | Mivel kommunikál | Miért |
 | --- | --- | --- |
-| Első telepítés | PyPI, npm; szükség esetén a Python letöltése | a csomagok letöltése |
+| Első telepítés | PyPI; szükség esetén a Python letöltése; a repóból telepítve npm is | a csomagok letöltése |
 | Új kiadás telepítése | alapesetben semmivel | a kód a helyi repóból, a csomagok a helyi gyorsítótárból jönnek; csak a hiányzó csomagot tölti le |
 | Python-dokumentáció letöltése (profiloldal vagy `stacklab docs download`) | docs.python.org | csak a tanuló kérésére: a hivatalos leírás helyi példánya, kb. 50 MB |
 | `stacklab sources check` | az idézett oldalak | karbantartói parancs: megvannak-e még az idézett mondatok |

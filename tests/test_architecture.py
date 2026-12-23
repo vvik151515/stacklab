@@ -1,4 +1,7 @@
-"""Which part of the engine may use which (docs/architecture.md). A new import that breaks the order fails here."""
+"""Which part of the engine may use which (docs/engineering/architecture.md).
+
+A new import that breaks the order fails here.
+"""
 
 from __future__ import annotations
 

@@ -1,10 +1,10 @@
 # Chapter standard (standard 2)
 
 Every chapter in every pack follows this standard. It turns the owner's
-requirements ([requirements](requirements.md), "Chapter content") into
+requirements ([requirements](../engineering/requirements.md), "Chapter content") into
 elements that `stacklab content check` can verify. The decision is recorded
-in [ADR 0009](adr/0009-chapter-standard.md) (standard 1) and
-[ADR 0012](adr/0012-pedagogy-and-learning-path.md) (standard 2, which adds
+in [ADR 0009](../adr/0009-chapter-standard.md) (standard 1) and
+[ADR 0012](../adr/0012-pedagogy-and-learning-path.md) (standard 2, which adds
 elements 19–23). The syntax of each element is in the
 [content format](content-format.md). QA requires standard 2.
 
@@ -23,7 +23,7 @@ that every element is present and complete.
 | 4 | Terms in Hungarian and English | front matter `terms`; glossary entry with `hu`, `en`, `definition` | every listed term is in the glossary, complete, and used as `[[term]]` | `glossary` |
 | 5 | Figures | `:::figure id src alt` (static), `:::viz` (interactive), a ` ```plan ` block or `flow=open` on an example (flowchart) | at least one; the file of a figure exists; `alt` text present | `figures` |
 | 6 | Graded, runnable examples | ` ```python id=… level=… ` or ` ```terminal … ` | at least 3 runnable examples, at least 2 levels, levels never decrease | `code_examples` |
-| 7 | Explanation of the code | `:::explain for=<example id>` with items `L3:` or `L3-5:` | every runnable example has one; the first use of every construct the chapter introduces is explained; an item is a whole sentence of at least three words, and lines that belong together share one item ([ADR 0030](adr/0030-checks-that-see-what-the-learner-sees.md), [ADR 0032](adr/0032-show-what-really-happens.md)) | `line_explanations` |
+| 7 | Explanation of the code | `:::explain for=<example id>` with items `L3:` or `L3-5:` | every runnable example has one; the first use of every construct the chapter introduces is explained; an item is a whole sentence of at least three words, and lines that belong together share one item ([ADR 0030](../adr/0030-checks-that-see-what-the-learner-sees.md), [ADR 0032](../adr/0032-show-what-really-happens.md)) | `line_explanations` |
 | 8 | Programming, changing and debugging | `:::exercise id kind=program\|modify\|debug\|predict\|parsons\|design` | at least one `program` and one `debug`; each has a hint and a solution; the starting program of a `modify` task works. Advice: one `modify` | `exercises` |
 | 9 | Real sysadmin and enterprise examples | `:::practice id kind=sysadmin\|enterprise` | at least one | `practice_examples` |
 | 10 | Analysis of the agent project and StackLab | `:::case` and `:::code-ref` | if the registry entry lists `cases`: at least one; U and T chapters: at least one `code-ref` | `case_analysis` |
@@ -38,25 +38,25 @@ that every element is present and complete.
 | 19 | Only what was taught before | Python blocks; the plan in `content/syllabus.yaml` | every construct the code uses is introduced by this chapter or one of its prerequisites (read with `ast`) | `prerequisites` |
 | 20 | Every new concept explained | `:::concept id covers="…"` with **Milyen problémát old meg?**, **Hogyan működik?**, **Mire használjuk?**, **Miről ismered fel?**, **Mire figyelj?** | at least 2; the first two parts, and at least one of the others; a concept that covers a construct says how to recognise it; every construct the chapter introduces is covered | `theory` |
 | 21 | The thinking from problem to program | `:::worked id` with **A feladat**, **Terv**, **Megvalósítás**, **Ellenőrzés** | at least one, all four parts, before the first exercise (tries do not count) | `ladder` |
-| 22 | Explanation, then guided, then independent practice | `ladder=guided\|independent\|transfer` on every exercise; `ladder=try` for a short task between explanations ([ADR 0022](adr/0022-short-tries-between-explanations.md)) | the three rungs present, in that order; at most two concepts in a row with nothing to do in between (a try, an exercise, a prediction, or an example with `vary=`); a guided exercise has numbered steps or starter code; an example comes before the first task that is answered with a program | `ladder` |
+| 22 | Explanation, then guided, then independent practice | `ladder=guided\|independent\|transfer` on every exercise; `ladder=try` for a short task between explanations ([ADR 0022](../adr/0022-short-tries-between-explanations.md)) | the three rungs present, in that order; at most two concepts in a row with nothing to do in between (a try, an exercise, a prediction, or an example with `vary=`); a guided exercise has numbered steps or starter code; an example comes before the first task that is answered with a program | `ladder` |
 | 23 | A program that grows | `:::project thread=<id> builds_on=<previous>`; `projects/<id>.py` | for chapters in a registry thread: the project builds on the previous thread chapter, the program file exists, the project has a `check`, at least two hints and a solution (ADR 0018); the project chapter of a stage (`project` in the registry) also has an independent program: a `:::project` with `check` and without `thread` | `projects` |
-| 24 | What each item measures | `objective="o1 o2"` on `:::check`, `:::exercise`, `:::exam` (optional on `:::prediction`) | standard 2: every check, exercise and exam names known objective ids, and every objective is measured by at least one item; mastery is estimated per objective ([ADR 0011](adr/0011-adaptive-learning.md)); every objective has two different situations, and can be mastered also after a failure ([ADR 0024](adr/0024-every-objective-can-be-reached.md)); an objective that promises a way of working has `own_work: true` and a `place=folder` task that is not guided ([ADR 0030](adr/0030-checks-that-see-what-the-learner-sees.md)); an objective with a reading situation says `writes: true` or `writes: false` ([ADR 0036](adr/0036-reading-is-not-writing.md)) | `quiz_exam`, `exercises` |
+| 24 | What each item measures | `objective="o1 o2"` on `:::check`, `:::exercise`, `:::exam` (optional on `:::prediction`) | standard 2: every check, exercise and exam names known objective ids, and every objective is measured by at least one item; mastery is estimated per objective ([ADR 0011](../adr/0011-adaptive-learning.md)); every objective has two different situations, and can be mastered also after a failure ([ADR 0024](../adr/0024-every-objective-can-be-reached.md)); an objective that promises a way of working has `own_work: true` and a `place=folder` task that is not guided ([ADR 0030](../adr/0030-checks-that-see-what-the-learner-sees.md)); an objective with a reading situation says `writes: true` or `writes: false` ([ADR 0036](../adr/0036-reading-is-not-writing.md)) | `quiz_exam`, `exercises` |
 | 25 | Graded hints | `:::hint for=<id> level=1`, `level=2`, … | standard 2: every exercise has at least two hints (a try at least one), numbered 1, 2, … in order, from a direction to a concrete step | `exercises` |
 | 26 | A requirement that changes | `follows=<id>` on an exercise that continues the learner's own solution, or `place=folder` | QA requires that the solution of the earlier task does not pass. Advice: one per chapter | `exercises` |
 
-| 27 | A working program is judged | `:::compare id of="ex1 ex2" names="… \| …"` ([content format](content-format.md#two-working-programs)) | both examples work and give the same output; at least three of the five viewpoints, each with a verdict and a reason. Advice: one in every chapter that builds on chapter 20 and has at least five written programs ([ADR 0037](adr/0037-judging-a-program-that-works.md)) | `alternatives` |
-| 28 | Earlier knowledge comes back | `recalls="P7.o5"` on an exercise or exam | the objective exists in an earlier chapter; the text does not name the chapter, a hint does. Advice: two such tasks in every chapter that builds on chapter 20 ([ADR 0038](adr/0038-introduced-is-not-learned.md)) | `exercises` |
+| 27 | A working program is judged | `:::compare id of="ex1 ex2" names="… \| …"` ([content format](content-format.md#two-working-programs)) | both examples work and give the same output; at least three of the five viewpoints, each with a verdict and a reason. Advice: one in every chapter that builds on chapter 20 and has at least five written programs ([ADR 0037](../adr/0037-judging-a-program-that-works.md)) | `alternatives` |
+| 28 | Earlier knowledge comes back | `recalls="P7.o5"` on an exercise or exam | the objective exists in an earlier chapter; the text does not name the chapter, a hint does. Advice: two such tasks in every chapter that builds on chapter 20 ([ADR 0038](../adr/0038-introduced-is-not-learned.md)) | `exercises` |
 
 Elements 8, 11, 13, 20, 22, 24 and 26 were extended by
-[ADR 0031](adr/0031-from-following-to-planning.md) and made flexible by
-[ADR 0032](adr/0032-show-what-really-happens.md). *Advice* is printed as a
+[ADR 0031](../adr/0031-from-following-to-planning.md) and made flexible by
+[ADR 0032](../adr/0032-show-what-really-happens.md). *Advice* is printed as a
 warning: the topic decides, and nothing is invented to satisfy it. `NOT_REWORKED` in
 `core/standard.py` lists the chapters that still follow the earlier rules.
 
 ## Quality comes first
 
 Depth, clarity and accuracy come before speed, the number of chapters and any
-date ([ADR 0037](adr/0037-judging-a-program-that-works.md)).
+date ([ADR 0037](../adr/0037-judging-a-program-that-works.md)).
 
 - **A new chapter is measured against the best reworked ones.** Read one of
   them again before writing: P7 (dictionaries), P3 (decisions), F1 (memory) or
@@ -80,7 +80,7 @@ date ([ADR 0037](adr/0037-judging-a-program-that-works.md)).
 
 ## From following to planning
 
-A chapter leads through six steps ([ADR 0031](adr/0031-from-following-to-planning.md)).
+A chapter leads through six steps ([ADR 0031](../adr/0031-from-following-to-planning.md)).
 They are the backbone when a chapter is planned:
 
 | Step | What the learner does | Element |
@@ -127,7 +127,7 @@ Rules for the text:
 
 ## Evidence in `claims.yaml` (standard 1)
 
-The evidence types come from [ADR 0006](adr/0006-evidence-model.md). Each
+The evidence types come from [ADR 0006](../adr/0006-evidence-model.md). Each
 claim needs at least one AI-independent entry: `external-doc`,
 `external-data`, `hand`, `run` or `code`.
 
@@ -181,7 +181,7 @@ claims:
   calls wherever the topic allows.
 - **Programs that grow.** Nine threads run through the learning path, from
   the server monitor to a small language model with fixed numbers
-  ([ADR 0020](adr/0020-growing-programs-for-every-topic.md)). Each chapter's project starts
+  ([ADR 0020](../adr/0020-growing-programs-for-every-topic.md)). Each chapter's project starts
   from the previous version of the same program.
 - **Independent programs.** The project chapter of a stage closes it
   with a program that has no starting code, no named parts and no similar
@@ -202,8 +202,8 @@ and give each part of a compound claim its own excerpt.
 
 ## Checks that can be trusted
 
-From [ADR 0021](adr/0021-checks-and-measurement-that-can-be-trusted.md) and
-[ADR 0030](adr/0030-checks-that-see-what-the-learner-sees.md).
+From [ADR 0021](../adr/0021-checks-and-measurement-that-can-be-trusted.md) and
+[ADR 0030](../adr/0030-checks-that-see-what-the-learner-sees.md).
 `stacklab qa run` verifies the first three:
 
 - **Both sides of every limit.** A check tries the value at the limit and the
@@ -251,15 +251,15 @@ Then, is it true?
 ## New situations
 
 A chapter with programming exercises needs at least three situations in the
-pack's `situations/` folder ([ADR 0017](adr/0017-new-situations.md)), and every
+pack's `situations/` folder ([ADR 0017](../adr/0017-new-situations.md)), and every
 objective needs two that differ in the problem, not only in the numbers
-([ADR 0031](adr/0031-from-following-to-planning.md)). Take a
+([ADR 0031](../adr/0031-from-following-to-planning.md)). Take a
 context the chapter does not use, and write the mistakes a learner is likely
 to make. The format is in [content-format.md](content-format.md).
 
 When a stage closes, it also gets at least one challenge that combines its
 chapters with earlier ones
-([ADR 0025](adr/0025-problems-that-do-not-name-their-method.md)). A pair with
+([ADR 0025](../adr/0025-problems-that-do-not-name-their-method.md)). A pair with
 the same input and different questions is worth more than two unrelated
 stories.
 
@@ -277,8 +277,8 @@ judges whether it is justified. An exemption needs a reason.
 
 ## Review
 
-Four kinds of verification are kept apart ([ADR 0013](adr/0013-review-records.md),
-[ADR 0014](adr/0014-four-kinds-of-verification.md)):
+Four kinds of verification are kept apart ([ADR 0013](../adr/0013-review-records.md),
+[ADR 0014](../adr/0014-four-kinds-of-verification.md)):
 
 1. **Automatic checks:** `stacklab qa run`.
 2. **Source-backed checks:** the claims and their evidence (`source_verification`).

@@ -1,7 +1,7 @@
 # Content format
 
 This is the contract between content packs and the engine
-([ADR 0003](adr/0003-content-as-data.md)):
+([ADR 0003](../adr/0003-content-as-data.md)):
 
 - `stacklab.core.parse` turns a chapter into a JSON AST;
 - `stacklab content check` validates the AST against the rules below;
@@ -21,7 +21,7 @@ This is the contract between content packs and the engine
 
 - **Public packs:** `content/packs/<PACK>/`.
 - **Private packs:** outside the repository, listed in `config.local.toml`
-  ([ADR 0004](adr/0004-privacy-zones.md)).
+  ([ADR 0004](../adr/0004-privacy-zones.md)).
 - **Registry check:** a folder that starts with its pack letter must be in
   the registry.
 
@@ -180,7 +180,7 @@ for item in ...:
 ### Files next to a program
 
 A `file` block is a file in the folder where a program starts
-([ADR 0035](adr/0035-files-next-to-the-program.md)):
+([ADR 0035](../adr/0035-files-next-to-the-program.md)):
 
 ````
 ```file name=belepes.log for="ex1 gy-hibas"
@@ -208,7 +208,7 @@ anna: 1
 ### Values to change, flowcharts and plans
 
 `vary=` on an example names the values the reader may change on the spot
-([ADR 0032](adr/0032-show-what-really-happens.md)):
+([ADR 0032](../adr/0032-show-what-really-happens.md)):
 
 ````
 ```python id=ex3 level=2 vary="szazalek:60:100:0.5, nev:web01|db01"
@@ -323,7 +323,7 @@ The task.
 - The starting code has to end by itself. `kind=debug endless=true` is the
   exception: there the learner has to find out why it never stops.
 - `kind=modify` is a working program with a different need
-  ([ADR 0031](adr/0031-from-following-to-planning.md)). It needs a `starter`,
+  ([ADR 0031](../adr/0031-from-following-to-planning.md)). It needs a `starter`,
   which has to run without an error and must not pass yet.
 - `wording=own` says that the task leaves the words after a colon to the
   learner ("write in your own words why the line is wrong"). In the learner's own
@@ -332,7 +332,7 @@ The task.
   learner's own solution of it, or from the reference if they looked at that.
   QA requires that the earlier reference does not pass here.
 - `recalls="P7.o5"` names objectives of earlier chapters that an exercise or
-  exam needs ([ADR 0038](adr/0038-introduced-is-not-learned.md)). The text must
+  exam needs ([ADR 0038](../adr/0038-introduced-is-not-learned.md)). The text must
   not link to that chapter, and one of the hints must. The reader says at first
   only that earlier knowledge is needed; which one appears with the solution,
   after the task is solved, or after three attempts.
@@ -343,7 +343,7 @@ The task.
 ### Terminal sessions
 
 A `terminal` block shows what the learner sees in Windows PowerShell
-([ADR 0029](adr/0029-work-in-the-learners-own-folder.md)):
+([ADR 0029](../adr/0029-work-in-the-learners-own-folder.md)):
 
 ````
 ```terminal id=t2 level=1 files="lakat.py=ex3" after=t1
@@ -455,7 +455,7 @@ their own editor and terminal, then names the folder. The checks run on a copy.
 
 A private pack lives outside the repository. Its folder is named in
 `config.local.toml` and holds the chapter folders, `glossary.yaml` and a
-`registry.yaml` ([ADR 0028](adr/0028-learning-path-of-small-steps.md)):
+`registry.yaml` ([ADR 0028](../adr/0028-learning-path-of-small-steps.md)):
 
 ```yaml
 schema: 1
@@ -531,7 +531,7 @@ is a warning.
 
 ## `situations/<name>.py`
 
-A new situation ([ADR 0017](adr/0017-new-situations.md)): a practical task
+A new situation ([ADR 0017](../adr/0017-new-situations.md)): a practical task
 outside the chapters, with data drawn from a seed. The file sits in the pack
 folder, next to the chapter folders. It runs in the same isolated process as
 an example.
@@ -541,7 +541,7 @@ an example.
 | `TITLE`, `TASK`, `WHY` | title, task text and explanation of the solution (Markdown, Hungarian) |
 | `CHAPTER` | the chapter after which it opens |
 | `OBJECTIVES` | full ids, `"P3.o2 P2.o4"`; at least one from its own chapter |
-| `KIND` | `program` (default), `debug` or `read`; an objective with a `read` situation needs `writes: true` or `writes: false` in the front matter of its chapter ([ADR 0036](adr/0036-reading-is-not-writing.md)) |
+| `KIND` | `program` (default), `debug` or `read`; an objective with a `read` situation needs `writes: true` or `writes: false` in the front matter of its chapter ([ADR 0036](../adr/0036-reading-is-not-writing.md)) |
 | `STARTER` | the code the learner starts from; may be missing |
 | `DESCRIBED` | constructs not taught yet, `"meth:center"`; the task quotes their description in a `>` block, because reading it is the task |
 | `SOLUTION` | the reference program; its output is the expected output |
@@ -558,7 +558,7 @@ that are not UTF-8). The files a program writes, changes or deletes are compared
 and so is the text of a `SystemExit`, if the program stops itself.
 
 In a `read` task the learner writes down what a program prints
-([ADR 0024](adr/0024-every-objective-can-be-reached.md)). `SOLUTION` is the
+([ADR 0024](../adr/0024-every-objective-can-be-reached.md)). `SOLUTION` is the
 program shown, each program in `MISTAKES` prints a typical wrong answer, and
 `cases` returns `[{}]`. The drawn values must change the output, so that a
 later variant cannot be answered from memory.
@@ -567,7 +567,7 @@ later variant cannot be answered from memory.
 
 ## `challenges/<name>.py`
 
-A challenge ([ADR 0025](adr/0025-problems-that-do-not-name-their-method.md)):
+A challenge ([ADR 0025](../adr/0025-problems-that-do-not-name-their-method.md)):
 a problem that combines several chapters. The format is that of a situation,
 with these differences:
 
@@ -637,7 +637,7 @@ The viewpoints are *átlátható, karbantartható, bővíthető, hatékony, megb
 in this order; at least three are needed. A verdict is `A`, `B` or `egyforma`,
 then a colon and the reason. The learner chooses first and sees the verdict and
 the reason afterwards. Nothing is scored or stored
-([ADR 0037](adr/0037-judging-a-program-that-works.md)). A reason names something
+([ADR 0037](../adr/0037-judging-a-program-that-works.md)). A reason names something
 that can be counted or tried: how many lines change, which input goes wrong, how
 often the file is read.
 

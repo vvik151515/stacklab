@@ -1,4 +1,4 @@
-# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+# Átírások, amelyek nem rontják el a programot (a fejezetszabvány 8. pontja).
 - program: gy-parkolo
   change: "perc <= 30 -> perc < 30"
   why: 30 percnél nulla fizetendő óra marad, így a díj akkor is nulla, ha a külön ág nem fut le

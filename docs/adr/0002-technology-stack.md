@@ -1,6 +1,9 @@
 # ADR 0002: Technology stack
 
-- Status: Accepted
+- Status: Accepted. Not everything planned here came into use: there is no Radix, visx,
+  Playwright, hypothesis or py-fsrs, and the TypeScript types are written by hand. What is
+  used today is in the [architecture](../engineering/architecture.md); the web tools
+  were decided in [ADR 0040](0040-quality-tools-for-the-web-part.md).
 - Date: 2026-12-21
 
 ## Context

@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 8. Hogyan működik a számítógép (F1)
 
-A fejezet jelenlegi tartalom-hash-e: `a27fb4829857`.
+A fejezet jelenlegi tartalom-hash-e: `8df437c3dde6`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T18:29:40Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T21:07:24Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 21/21 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

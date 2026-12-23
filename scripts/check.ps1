@@ -12,6 +12,7 @@ function Invoke-Step($name, [scriptblock]$block, $arguments = @()) {
         param($root, $text, $arguments)
         [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
         $env:PYTHONUTF8 = '1'
+        $env:NO_COLOR = '1'
         Set-Location $root
         $global:LASTEXITCODE = 0
         & ([scriptblock]::Create($text)) @arguments 2>&1 | ForEach-Object { "$_" }
@@ -41,7 +42,8 @@ Invoke-Step 'no-stub'        { uv run --frozen stacklab no-stub }
 # the web reader is optional: without `npm ci` in web/ its steps are skipped, not failed
 foreach ($task in 'typecheck', 'lint', 'test') {
     Invoke-Step "web $task" {
-        if (Test-Path 'web/node_modules') { npm --prefix web run --silent @args }
+        # npm.cmd, because npm.ps1 reads the command as text and loses @args: it then lists the scripts and succeeds
+        if (Test-Path 'web/node_modules') { npm.cmd --prefix web run --silent @args }
         else { '   skipped: web/node_modules not installed'; $global:LASTEXITCODE = 0 }
     } @($task)
 }
@@ -55,7 +57,7 @@ foreach ($step in $steps) {
     $ok = $output.Count -gt 0 -and $output[-1] -eq 'exit:0'
     $lines = @($output | Where-Object { $_ -notmatch '^exit:-?\d+$' })
     Write-Host "== $($step.Name)" -ForegroundColor Cyan
-    if ($ok) { $lines | Select-Object -Last 1 | Write-Host } else { $lines | Write-Host }
+    if ($ok) { $lines | Where-Object { $_.Trim() } | Select-Object -Last 1 | Write-Host } else { $lines | Write-Host }
     foreach ($line in $lines) {
         if ($step.Name -like 'pytest*' -and $line -match '(\d+) passed') { $passed += [int]$Matches[1] }
         if ($step.Name -eq 'web test' -and $line -match 'Tests\D+(\d+) passed') { $web = [int]$Matches[1] }
@@ -63,6 +65,7 @@ foreach ($step in $steps) {
     if (-not $ok) { $failed += $step.Name; Write-Host "   FAILED: $($step.Name)" -ForegroundColor Red }
 }
 Write-Host "tests: $passed passed, from $($testFiles.Count) files; web tests: $web passed"
+if ($web -eq 0 -and (Test-Path 'web/node_modules')) { $failed += 'web tests: none ran' }
 if ($failed.Count -gt 0) {
     Write-Host "check: FAILED ($($failed -join ', '))" -ForegroundColor Red
     exit 1

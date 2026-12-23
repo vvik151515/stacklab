@@ -1,4 +1,4 @@
-# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+# Átírások, amelyek nem rontják el a programot (a fejezetszabvány 8. pontja).
 - program: pj-nevsor
   change: "ord(karakter) > 255 -> ord(karakter) >= 255"
   why: a 255-ös bájt UTF-8-ban nem fordul elő, ezért az ilyen név visszaalakítva sem változik

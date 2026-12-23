@@ -1,4 +1,4 @@
-"""Learning works on this machine alone: no external service, no request to the internet (docs/halozat.md)."""
+"""Learning works on this machine alone: no external service, no request to the internet (docs/guide/network.md)."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ROOT / "engine" / "stacklab"
 LOCAL = ("127.0.0.1", "::1", "localhost")
 
-# Who may open a connection, and why. A new line here belongs in docs/halozat.md too.
+# Who may open a connection, and why. A new line here belongs in docs/guide/network.md too.
 NETWORK_CODE = {
     "gh/repo_check.py",  # before a push: is the repository still private?
     "qa/sources.py",  # `stacklab sources check`, run by the maintainer

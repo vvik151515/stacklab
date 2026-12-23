@@ -32,7 +32,7 @@ learner needs, and most of the cited pages belong to it.
 ## Consequences
 
 - `shelf.py` is one more module that may open a connection
-  (`docs/halozat.md`, `tests/test_offline.py`).
+  ([network.md](../guide/network.md), `tests/test_offline.py`).
 - When the chapters move to another Python version, `DOCS` in `shelf.py` moves
   with them.
 - The other sources have licences of their own. The RFCs can come next; the

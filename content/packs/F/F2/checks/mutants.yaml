@@ -1,4 +1,4 @@
-# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+# Átírások, amelyek nem rontják el a programot (a fejezetszabvány 8. pontja).
 - program: pj-vizsgalo
   change: "input('Méret vagy szám (üres: vége): ').strip() -> input('Méret vagy szám (üres: vége): ')"
   why: a split a szóközöket úgyis eldobja, a csupa szóközös sorról pedig a feladat nem beszél

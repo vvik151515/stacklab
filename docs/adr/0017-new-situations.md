@@ -17,7 +17,7 @@ The program runs without an AI model (ADR 0010), so it cannot invent tasks.
    in `<pack>/situations/`: a task text, a reference solution, typical
    mistakes, and two functions that draw the variable values and the test
    cases from a seed. The format is in
-   [content-format.md](../content-format.md). This is template-based item
+   [content-format.md](../authoring/content-format.md). This is template-based item
    generation, a known method in test theory.
 2. **They stand outside the chapters.** The reader neither shows nor links
    them. They use another context than the chapter's exercises, and may

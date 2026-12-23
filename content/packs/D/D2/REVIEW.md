@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 16. Első saját tesztek: assert, határértékek, regresszió (D2)
 
-A fejezet jelenlegi tartalom-hash-e: `f0c8545f34d8`.
+A fejezet jelenlegi tartalom-hash-e: `d7d3ad11ecc5`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T18:51:59Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T21:06:28Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 12/12 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

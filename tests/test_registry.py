@@ -11,6 +11,7 @@ import yaml
 
 from stacklab import registry
 from stacklab.config import load_config
+from stacklab.qa import curriculum
 from stacklab.registry import State
 
 REPO = Path(__file__).resolve().parents[1]
@@ -97,9 +98,9 @@ def test_real_path_starts_from_zero() -> None:
 
 def test_generated_report_is_up_to_date() -> None:
     reg = registry.load(REPO / "content")
-    statuses = registry.compute(reg, load_config(REPO).pack_roots)
-    current = (REPO / "docs" / "curriculum" / "STATUS.md").read_text(encoding="utf-8")
-    assert current == registry.render_markdown(reg, statuses), "run `stacklab registry report`"
+    roots = load_config(REPO).pack_roots
+    current = (REPO / "docs" / "project" / "curriculum-status.md").read_text(encoding="utf-8")
+    assert current == curriculum.render(reg, registry.compute(reg, roots), roots), "run `stacklab registry report`"
 
 
 # --- validation -----------------------------------------------------------------

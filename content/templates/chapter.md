@@ -1,5 +1,5 @@
 ---
-# Chapter standard 2 template (docs/chapter-standard.md). Copy to <pack>/<ID>/chapter.md.
+# Chapter standard 2 template (docs/authoring/chapter-standard.md). Copy to <pack>/<ID>/chapter.md.
 id: X0
 title: <a fejezet címe magyarul>
 title_en: <chapter title in English>
@@ -67,7 +67,7 @@ végül írás (program). Két fogalom után mindig jön egy.>
 <Ahol a kimenetből nem látszik, mi történt közben: a tanuló írja le a változók értékét körről körre.>
 :::
 
-:::viz id=v-<név> kind=<a témához illő ábra, docs/content-format.md>
+:::viz id=v-<név> kind=<a témához illő ábra, docs/authoring/content-format.md>
 <```json blokk a paraméterekkel, utána a képaláírás: mit próbáljon ki, és mit figyeljen meg.>
 :::
 

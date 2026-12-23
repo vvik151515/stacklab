@@ -19,7 +19,7 @@ def next_step(devnotes: Path | None) -> str:
     """The next step from the private handover notes, if configured."""
     handover = devnotes / "HANDOVER.md" if devnotes else None
     if handover is None or not handover.is_file():
-        return "next step: see docs/roadmap.md (no local handover notes configured)"
+        return "next step: see docs/project/roadmap.md (no local handover notes configured)"
     text = handover.read_text(encoding="utf-8")
     if NEXT_STEP_MARKER not in text:
         return f"next step: {handover.name} has no '{NEXT_STEP_MARKER}' section"

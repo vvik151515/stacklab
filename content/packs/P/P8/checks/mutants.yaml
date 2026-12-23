@@ -1,4 +1,4 @@
-# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+# Átírások, amelyek nem rontják el a programot (a fejezetszabvány 8. pontja).
 - program: pb-naplozo
   change: "input('Mi történt? ').strip() -> input('Mi történt? ')"
   why: a csupa szóközből álló válaszról a feladat nem beszél

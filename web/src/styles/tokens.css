@@ -1,7 +1,7 @@
 /* StackLab design tokens. Concept: a stack of frames. Knowledge is built from the
    bottom up, each layer resting on the ones below; amber marks the frame on top,
    the place where the learner is now. The evidence colours say how a statement was
-   verified. See docs/design-system.md. */
+   verified. See docs/engineering/design-system.md. */
 :root {
   color-scheme: light;
   --ground: #eaf0f2;

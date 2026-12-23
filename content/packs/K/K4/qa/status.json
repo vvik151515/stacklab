@@ -2,7 +2,7 @@
   "schema": 1,
   "chapter": "K4",
   "content_hash": "fc45fe2d2863d1b1d41c9ae8957afb889b46fc313a2d9a5012d9ca0f95cb1794",
-  "checked": "2026-12-23T18:52:15Z",
+  "checked": "2026-12-23T21:08:52Z",
   "environment": {
     "python": "3.12.10",
     "implementation": "CPython",

@@ -50,7 +50,7 @@ the purpose got lost.
    Chapters 1 to 10 keep their words until a learner has tried the first two.
 7. **A check of the purpose.** Before a chapter is ready, the author writes a
    wrong sample for every requirement of a task, and reads the chapter with the
-   questions in the [chapter standard](../chapter-standard.md).
+   questions in the [chapter standard](../authoring/chapter-standard.md).
 
 ## Alternatives
 

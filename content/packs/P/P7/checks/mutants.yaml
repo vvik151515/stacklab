@@ -1,4 +1,4 @@
-# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+# Átírások, amelyek nem rontják el a programot (a fejezetszabvány 8. pontja).
 - program: v-szoftver
   part: main
   why: a főprogram adatait a tanuló választja, ezért a kiírását ő nézi át; a feladat szövege ezt meg is mondja

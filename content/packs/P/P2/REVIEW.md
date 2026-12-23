@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 2. Típusok, szövegek, bemenet és átalakítás (P2)
 
-A fejezet jelenlegi tartalom-hash-e: `823c9fdde222`.
+A fejezet jelenlegi tartalom-hash-e: `2687a1aa355f`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T18:53:50Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T21:09:15Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 17/17 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

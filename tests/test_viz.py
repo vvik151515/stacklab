@@ -450,3 +450,18 @@ def test_the_steps_of_a_probe_really_give_what_they_show() -> None:
                 if i in faults:
                     assert repr(right) == step["want"], name
             assert repr(right) == item["want"], name
+
+
+def test_a_review_shows_what_the_received_code_really_gives() -> None:
+    figures = _figures("review")
+    assert figures
+    for name, data in figures:
+        for item in data["items"]:
+            space: dict[str, Any] = {}
+            exec("\n".join(item["code"]), space)  # noqa: S102 - the chapter's own code
+            for need in item["needs"]:
+                assert repr(eval(need["call"], space)) == need["got"], (name, need["call"])  # noqa: S307
+                assert (need["got"] == need["want"]) == need["holds"], (name, need["text"])
+                assert all(1 <= n <= len(item["code"]) for n in need["lines"]), (name, need["text"])
+                assert need["lines"] or not need["holds"], (name, need["text"])
+            assert {need["holds"] for need in item["needs"]} == {True, False}, name

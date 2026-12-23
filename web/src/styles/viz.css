@@ -257,3 +257,19 @@ ul.tm-goals { margin: 0; padding-left: 1.1rem; line-height: 1.6; }
 .pr-judge p { flex-basis: 100%; margin: 0; }
 .pr dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.8rem; margin: 0.6rem 0 0; } .pr dd { margin: 0; } .pr dt { color: var(--graphite); }
 @media (max-width: 40rem) { .pr li { grid-template-columns: 1fr; } .pr dl { grid-template-columns: 1fr; } }
+
+/* a request read against the code that came for it */
+.rv { font: 0.9rem/1.5 var(--font-ui); }
+.rv-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 0.8rem; margin-bottom: 0.9rem; }
+.viz .rv ol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; align-content: start; margin: 0; padding: 0; list-style: none; } .viz .rv li { margin: 0; }
+.rv-needs button { display: grid; width: 100%; padding: 0.4rem 0.65rem; border: 1px solid var(--rule-strong); border-left-width: 3px; border-radius: var(--radius-s); background: var(--sheet); color: var(--ink); font: 0.92rem/1.45 var(--font-ui); text-align: left; cursor: pointer; }
+.rv-needs button[aria-pressed="true"] { border-color: var(--petrol); box-shadow: inset 0 0 0 1px var(--petrol); }
+.rv-needs button.right { border-left-color: var(--green); } .rv-needs .right small { color: var(--green); }
+.rv-needs button.wrong { border-left-color: var(--red); } .rv-needs .wrong small { color: var(--red); }
+.rv-code { display: grid; margin-bottom: 0.6rem; padding: 0.3rem 0; border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--sheet); overflow-x: auto; }
+.rv-code button { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.22rem 0.5rem; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.rv-code button:disabled { cursor: default; } .rv-code button:not(:disabled):hover { background: var(--ground); }
+.rv-code button[aria-pressed="true"] { background: var(--ground); box-shadow: inset 3px 0 0 var(--petrol); }
+.rv-code small { min-width: 1.1rem; color: var(--graphite); text-align: right; }
+.viz .rv .rv-code code { padding: 0; background: none; white-space: pre; font: 0.84rem/1.5 var(--font-code); }
+@media (max-width: 40rem) { .rv-two { grid-template-columns: minmax(0, 1fr); } }

@@ -353,7 +353,7 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   `solution for=` block gives the detailed reasoning.
 - `prediction id= for=<example>`: the learner writes what the example
   prints, then runs it. `lines=N` compares only the first N lines.
-- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar|numberline|parts|gitboard|caselab|probe`:
+- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar|numberline|parts|gitboard|caselab|probe|review`:
   the parameters are a
   ```` ```json ```` block inside the directive; the rest of the body is
   the caption. The data is computed by `stacklab.viz` on the server, so the
@@ -381,6 +381,10 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   calculation: `input`, the result `want`ed, and `steps` (`does`, `code` with `x` as
   the value of the step before, `value`); the faulty step also has `want`, and the
   item its `fixed` code. The tests run every `code` and compare the values.
+  `review` puts a received function next to its request: `items` with `request`,
+  `code` (a list of lines) and `needs` (`text`, the `lines` that decide about it,
+  empty if there is none, `holds`, and a `call` with what it `got` and what the
+  request `want`s). The tests run the calls here too.
 - `walkthrough id= kind=request title=`: the steps are an ordered list;
   each item starts with a bold title, and a `✗` in the title marks a
   failure path. `kind=trace for=<example>` records a real run instead.

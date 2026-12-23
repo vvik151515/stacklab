@@ -42,7 +42,8 @@ Invoke-Step 'no-stub'        { uv run --frozen stacklab no-stub }
 # the web reader is optional: without `npm ci` in web/ its steps are skipped, not failed
 foreach ($task in 'typecheck', 'lint', 'test') {
     Invoke-Step "web $task" {
-        if (Test-Path 'web/node_modules') { npm --prefix web run --silent @args }
+        # npm.cmd, because npm.ps1 reads the command as text and loses @args: it then lists the scripts and succeeds
+        if (Test-Path 'web/node_modules') { npm.cmd --prefix web run --silent @args }
         else { '   skipped: web/node_modules not installed'; $global:LASTEXITCODE = 0 }
     } @($task)
 }

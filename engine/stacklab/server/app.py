@@ -33,7 +33,7 @@ from stacklab.server.coach import Coach
 from stacklab.server.content import Library
 from stacklab.shelf import DOCS, PAGES, SOURCE, Shelf, ShelfError
 from stacklab.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, QUOTE_MAX, Store
-from stacklab.viz import bits, encoding, jsonscan, nextword, sampling, terminal, tokenizer
+from stacklab.viz import bits, encoding, grammar, jsonscan, nextword, sampling, signature, terminal, tokenizer
 
 TOKEN_HEADER = "x-stacklab-token"  # noqa: S105 - a header name, not a secret
 TOKEN_PLACEHOLDER = "__STACKLAB_TOKEN__"  # noqa: S105 - replaced by the per-start token
@@ -196,6 +196,16 @@ class TerminalIn(BaseModel):
     files: dict[Name, Annotated[str, Field(max_length=600)]] = Field(default={}, max_length=40)
     cwd: Name
     line: str = Field(max_length=120)
+
+
+class SignatureIn(BaseModel):
+    header: str = Field(max_length=300)
+    call: str = Field(max_length=200)
+
+
+class GrammarIn(BaseModel):
+    rules: str = Field(max_length=1000)
+    text: str = Field(max_length=80)
 
 
 class JsonScanIn(BaseModel):
@@ -659,6 +669,17 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     @app.post("/api/viz/terminal")
     def viz_terminal(body: TerminalIn) -> dict[str, Any]:
         return terminal.run(body.dirs, body.files, body.cwd, body.line)
+
+    @app.post("/api/viz/signature")
+    def viz_signature(body: SignatureIn) -> dict[str, Any]:
+        try:
+            return signature.read(body.header, body.call)
+        except SyntaxError as exc:
+            raise HTTPException(422, "Ez a fejléc nem Python-fejléc.") from exc
+
+    @app.post("/api/viz/grammar")
+    def viz_grammar(body: GrammarIn) -> dict[str, Any]:
+        return grammar.match(body.rules, body.text)
 
     @app.post("/api/events")
     def event(request: Request, body: EventIn) -> dict[str, str]:

@@ -191,3 +191,88 @@ def test_the_tree_changes_only_where_the_command_says() -> None:
     assert "tanulas/tura/uj.py" in typed("ren pakolas.py uj.py")["files"]
     assert typed("mkdir")["dirs"] == sorted(DIRS)
     assert typed("dir -Name")["output"] == "regi\nhibas.py\npakolas.py"
+
+
+SORTED = "sorted(iterable, /, *, key=None, reverse=False)"
+
+
+@pytest.mark.parametrize(
+    ("header", "call"),
+    [
+        (SORTED, "sorted([3, 1])"),
+        (SORTED, "sorted([3, 1], True)"),
+        (SORTED, "sorted([3, 1], reverse=True)"),
+        (SORTED, "sorted(iterable=[1])"),
+        (SORTED, "sorted()"),
+        (SORTED, "sorted([1], rev=True)"),
+        ("draw(shape, /, colour='black', *, width=1)", "draw(1, 2, width=3)"),
+        ("draw(shape, /, colour='black', *, width=1)", "draw(1, 2, colour=3)"),
+        ("show(*objects, sep=' ', end='')", "show(1, 2, 3, sep='-')"),
+        ("show(*objects, sep=' ', end='')", "show(1, objects=2)"),
+        ("keep(name, **more)", "keep(1, a=2, b=3)"),
+        ("keep(name, **more)", "keep(a=2)"),
+    ],
+)
+def test_the_reader_of_a_call_agrees_with_python(header: str, call: str) -> None:
+    """The figure never runs the function; Python itself says here whether the call is right."""
+    from stacklab.viz import signature
+
+    space: dict[str, Any] = {}
+    exec(f"def {header}: return dict(locals())", space)  # noqa: S102 - the headers are written above
+    r = signature.read(header, call)
+    assert r["unclear"] is None
+    try:
+        got = eval(call, space)  # noqa: S307 - and so are the calls
+    except TypeError:
+        assert r["problem"]
+        return
+    assert r["problem"] is None
+    for p in r["params"]:
+        if not p["many"]:
+            assert eval(p["got"] or p["default"]) == got[p["name"]]  # noqa: S307
+
+
+def test_an_unfinished_call_is_no_error() -> None:
+    from stacklab.viz import signature
+
+    assert "még nem teljes" in signature.read(SORTED, "sorted([1, 2")["unclear"]
+    assert "sorted(" in signature.read(SORTED, "print(1)")["unclear"]
+    assert signature.read(SORTED, "sorted(*x)")["unclear"]
+
+
+DATE = """date-fullyear = 4DIGIT
+date-month = 2DIGIT ; 01-12
+date-mday = 2DIGIT
+full-date = date-fullyear "-" date-month "-" date-mday"""
+
+
+def test_a_grammar_tells_which_rule_took_what() -> None:
+    from stacklab.viz import grammar
+
+    r = grammar.match(DATE, "2027-03-05")
+    assert [(p["name"], p["text"]) for p in r["parts"]][:3] == [
+        ("date-fullyear", "2027"),
+        ("full-date", "-"),
+        ("date-month", "03"),
+    ]
+    assert grammar.match(DATE, "2027-02-31")["ok"]  # the shape is right, the day does not exist
+
+
+def test_a_grammar_tells_where_the_text_broke() -> None:
+    from stacklab.viz import grammar
+
+    r = grammar.match(DATE, "2027-3-5")
+    assert (r["ok"], r["good"], r["bad"], r["wanted"]) == (False, "2027-3", "-5", ["egy számjegy"])
+    alarm = '2DIGIT ":" 2DIGIT [ "!" ]'
+    assert grammar.match(f"alarm = {alarm}", "06:30!")["ok"]
+    assert grammar.match(f"alarm = {alarm}", "06:30!!")["wanted"] == ["a szöveg vége"]
+    choice = 'way = 1*DIGIT ("km" / "m")'
+    assert [grammar.match(choice, t)["ok"] for t in ("12km", "5m", "km", "5 m")] == [True, True, False, False]
+
+
+@pytest.mark.parametrize("rules", ["", "x", "a = b", "a = 2", 'a = "x', 'a = a "x"', 'a = ("x"', 'a = "x" )'])
+def test_a_wrong_grammar_is_explained(rules: str) -> None:
+    from stacklab.viz import grammar
+
+    r = grammar.match(rules, "xx")
+    assert (r["ok"], bool(r["error"])) == (False, True)

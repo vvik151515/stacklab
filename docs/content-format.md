@@ -353,7 +353,8 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   `solution for=` block gives the detailed reasoning.
 - `prediction id= for=<example>`: the learner writes what the example
   prints, then runs it. `lines=N` compares only the first N lines.
-- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal`: the parameters are a
+- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar`:
+  the parameters are a
   ```` ```json ```` block inside the directive; the rest of the body is
   the caption. The data is computed by `stacklab.viz` on the server, so the
   same code is unit-tested. `bits` is a row of switches: `width` (4, 8 or 16),
@@ -462,6 +463,7 @@ an example.
 | `OBJECTIVES` | full ids, `"P3.o2 P2.o4"`; at least one from its own chapter |
 | `KIND` | `program` (default), `debug` or `read` |
 | `STARTER` | the code the learner starts from; may be missing |
+| `DESCRIBED` | constructs not taught yet, `"meth:center"`; the task quotes their description in a `>` block, because reading it is the task |
 | `SOLUTION` | the reference program; its output is the expected output |
 | `MISTAKES` | at least two pairs of (explanation, wrong program) |
 | `make(rng)` | the drawn values; `$name` in the texts and programs stands for them |

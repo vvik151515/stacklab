@@ -8,6 +8,8 @@ import { JsonScan } from "./JsonScan";
 import { Bits } from "./Bits";
 import { Encoding } from "./Encoding";
 import { NextWord } from "./NextWord";
+import { Signature } from "./Signature";
+import { Grammar } from "./Grammar";
 
 export interface VizProps { data: Record<string, unknown>; id: string }
 
@@ -19,6 +21,8 @@ const KINDS: Record<string, { title: string; C: (p: VizProps) => React.ReactNode
   encoding: { title: "Szövegből bájt", C: Encoding },
   nextword: { title: "Te választod a következő szót", C: NextWord },
   terminal: { title: "Szimulált terminál", C: Terminal },
+  signature: { title: "Melyik érték hová kerül?", C: Signature },
+  grammar: { title: "Megfelel a nyelvtannak?", C: Grammar },
 };
 
 /** A visualisation reads its settings from a ```json block; the rest of the directive is its written description. */

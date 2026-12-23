@@ -99,7 +99,7 @@ span.bit { min-height: 2rem; border-style: dashed; }
 .viz-controls select { font: inherit; width: 100%; min-width: 0; padding: 0.3rem 0.4rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); color: var(--ink); }
 
 /* the learner writes a sentence word by word; under each word the sentences it was seen in */
-.nw-lines { margin: 0 0 0.9rem; padding: 0.5rem 0.8rem 0.5rem 2.2rem; border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--sheet); columns: 2 16rem; font: 0.86rem/1.6 var(--font-ui); }
+ol.nw-lines { margin: 0 0 0.9rem; padding: 0.5rem 0.8rem 0.5rem 2.2rem; border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--sheet); columns: 2 16rem; font: 0.86rem/1.6 var(--font-ui); }
 .nw-lines li.same { color: var(--green); font-weight: 700; }
 .viz-controls > .btn-row { grid-column: 1 / -1; }
 .nw-path { display: flex; flex-wrap: wrap; gap: 0.35rem; min-height: 3.4rem; align-items: start; margin-bottom: 0.8rem; }
@@ -119,3 +119,35 @@ span.bit { min-height: 2rem; border-style: dashed; }
 .viz-controls textarea { width: 100%; margin: 0.4rem 0; }
 @media (max-width: 40rem) { .nw-options button { grid-template-columns: 1fr; gap: 0.2rem; } }
 @media print { .nw-options button { break-inside: avoid; } }
+
+/* a terminal to practise in: the tree on the left, the talk on the right */
+.tm { display: grid; grid-template-columns: minmax(11rem, 15rem) 1fr; }
+ul.tm-tree, .tm-tree ul { list-style: none; margin: 0; padding: 0; }
+.tm-tree { padding: 0.9rem 1rem; border-right: 1px solid var(--rule); background: var(--ground); font: 0.86rem/1.9 var(--font-ui); }
+.tm .tm-tree ul { margin-left: 0.45rem; padding-left: 0.8rem; border-left: 1px solid var(--rule-strong); }
+.tm-dir { font-weight: 700; }
+.tm-dir::after { content: "\\"; color: var(--graphite); font-weight: 400; }
+.tm-dir b { margin-left: 0.45rem; padding: 0.05rem 0.45rem; border-radius: 1rem; background: var(--ochre); color: var(--sheet); font-size: 0.7rem; }
+.here > .tm-dir::after { content: none; }
+.tm-file { color: var(--graphite); }
+.tm-log { height: 21rem; overflow-y: auto; padding: 0.8rem 1rem; background: var(--sheet); font: 0.82rem/1.5 var(--font-code); }
+.tm-line { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.tm-line span, .tm-line label { color: var(--petrol); font-weight: 400; }
+.tm-line input { flex: 1 1 12rem; min-width: 0; padding: 0.1rem 0.3rem; border: 0; border-bottom: 2px solid var(--petrol); background: none; color: var(--ink); font: 600 1em/1.5 var(--font-code); }
+.tm-entry { margin-bottom: 0.8rem; }
+.tm-entry pre { margin: 0.15rem 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.tm-entry small, .tm-error { font: 0.74rem/1.4 var(--font-ui); color: var(--graphite); }
+.tm-entry small::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 0.35rem; border-radius: 2px; background: var(--rule-strong); }
+.tm-entry.by-python small::before { background: var(--ochre); }
+.tm-entry.by-program small::before { background: var(--green); }
+.tm-entry.by-code small::before, .tm-error { background: none; color: var(--red); }
+.tm-entry.by-code small::before { background: var(--red); }
+.tm-steps { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; margin: 0.15rem 0; font: 0.76rem/1.5 var(--font-ui); color: var(--graphite); }
+.tm-steps span + span::before { content: "\203A"; margin-right: 0.9rem; }
+.tm-steps code { padding: 0 0.3em; border-radius: 3px; background: var(--petrol-soft); color: var(--petrol); }
+.tm-foot { grid-template-columns: 1fr auto; align-items: start; }
+ol.tm-goals { margin: 0; padding-left: 1.3rem; line-height: 1.6; }
+.tm-goals .done { color: var(--graphite); }
+.tm-goals b { color: var(--green); }
+@media (max-width: 40rem) { .tm { grid-template-columns: 1fr; } .tm-tree { border-right: 0; border-bottom: 1px solid var(--rule); } .tm-log { height: 18rem; } }
+@media print { .tm-log { height: auto; } }

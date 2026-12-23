@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from typing import Any
 
 import pytest
 
@@ -148,3 +149,45 @@ def test_a_circle_of_words_stops_at_the_limit() -> None:
     round_and_round = nextword.show("és az és az", ["és", "az"] * 20)
     assert (len(round_and_round["steps"]), round_and_round["full"]) == (nextword.MAX_WORDS, True)
     assert nextword.show("", [])["options"] == []
+
+
+DIRS = ["tanulas", "tanulas/tura", "tanulas/tura/regi", "tanulas/zene"]
+FILES = {"tanulas/tura/pakolas.py": "3 dolog", "tanulas/tura/hibas.py": "SyntaxError: '(' was never closed"}
+
+
+def typed(line: str, cwd: str = "tanulas/tura") -> dict[str, Any]:
+    from stacklab.viz import terminal
+
+    return terminal.run(DIRS, FILES, cwd, line)
+
+
+def test_a_path_is_read_step_by_step_from_where_you_stand() -> None:
+    r = typed("cd ..\\..\\zene", "tanulas/tura/regi")
+    assert [s["at"] for s in r["steps"]] == ["tanulas/tura", "tanulas", "tanulas/zene"]
+    assert (r["cwd"], r["output"]) == ("tanulas/zene", "")
+    lost = typed("cd ..\\zene", "tanulas/tura/regi")
+    assert "tura\\zene' because it does not exist" in lost["output"]
+    assert lost["cwd"] == "tanulas/tura/regi"  # a failed step leaves you where you were
+    assert typed("cd TURA", "tanulas")["cwd"] == "tanulas/tura"
+    assert typed("cd ../../..")["cwd"] == "tanulas/tura"
+
+
+def test_the_answer_tells_who_speaks() -> None:
+    assert typed("pyton pakolas.py")["who"] == "terminal"
+    assert typed("python nincs.py")["who"] == "python"
+    assert typed("python hibas.py")["who"] == "code"
+    ok = typed("python tura/pakolas.py", "tanulas")
+    assert (ok["who"], ok["ran"], ok["output"]) == ("program", "tanulas/tura/pakolas.py", "3 dolog")
+    assert "accepts argument 'fajlok'" in typed("cd program fajlok")["output"]
+
+
+def test_the_tree_changes_only_where_the_command_says() -> None:
+    made = typed("mkdir kepek")
+    assert "tanulas/tura/kepek" in made["dirs"]
+    copied = typed('copy pakolas.py "regi/pakolas elso.py"')["files"]
+    assert {"tanulas/tura/pakolas.py", "tanulas/tura/regi/pakolas elso.py"} <= set(copied)
+    moved = typed("move pakolas.py regi")["files"]
+    assert "tanulas/tura/regi/pakolas.py" in moved and "tanulas/tura/pakolas.py" not in moved
+    assert "tanulas/tura/uj.py" in typed("ren pakolas.py uj.py")["files"]
+    assert typed("mkdir")["dirs"] == sorted(DIRS)
+    assert typed("dir -Name")["output"] == "regi\nhibas.py\npakolas.py"

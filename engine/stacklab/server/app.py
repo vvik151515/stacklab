@@ -33,7 +33,7 @@ from stacklab.server.coach import Coach
 from stacklab.server.content import Library
 from stacklab.shelf import DOCS, PAGES, SOURCE, Shelf, ShelfError
 from stacklab.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, QUOTE_MAX, Store
-from stacklab.viz import bits, encoding, jsonscan, nextword, sampling, tokenizer
+from stacklab.viz import bits, encoding, jsonscan, nextword, sampling, terminal, tokenizer
 
 TOKEN_HEADER = "x-stacklab-token"  # noqa: S105 - a header name, not a secret
 TOKEN_PLACEHOLDER = "__STACKLAB_TOKEN__"  # noqa: S105 - replaced by the per-start token
@@ -186,6 +186,16 @@ class NextWordIn(BaseModel):
     text: str = Field(max_length=1000)
     path: list[Annotated[str, Field(max_length=60)]] = Field(default=[], max_length=40)
     context: int = Field(default=1, ge=1, le=3)
+
+
+Name = Annotated[str, Field(max_length=200)]
+
+
+class TerminalIn(BaseModel):
+    dirs: list[Name] = Field(min_length=1, max_length=40)
+    files: dict[Name, Annotated[str, Field(max_length=600)]] = Field(default={}, max_length=40)
+    cwd: Name
+    line: str = Field(max_length=120)
 
 
 class JsonScanIn(BaseModel):
@@ -645,6 +655,10 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     @app.post("/api/viz/nextword")
     def viz_nextword(body: NextWordIn) -> dict[str, Any]:
         return nextword.show(body.text, body.path, body.context)
+
+    @app.post("/api/viz/terminal")
+    def viz_terminal(body: TerminalIn) -> dict[str, Any]:
+        return terminal.run(body.dirs, body.files, body.cwd, body.line)
 
     @app.post("/api/events")
     def event(request: Request, body: EventIn) -> dict[str, str]:

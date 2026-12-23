@@ -2,6 +2,7 @@ import { params } from "../chapter";
 import type { AstNode } from "../types";
 import { Blocks } from "../components/Blocks";
 import { Sampling } from "./Sampling";
+import { Terminal } from "./Terminal";
 import { Bpe } from "./Bpe";
 import { JsonScan } from "./JsonScan";
 import { Bits } from "./Bits";
@@ -17,6 +18,7 @@ const KINDS: Record<string, { title: string; C: (p: VizProps) => React.ReactNode
   bits: { title: "Kapcsolgasd a biteket", C: Bits },
   encoding: { title: "Szövegből bájt", C: Encoding },
   nextword: { title: "Te választod a következő szót", C: NextWord },
+  terminal: { title: "Szimulált terminál", C: Terminal },
 };
 
 /** A visualisation reads its settings from a ```json block; the rest of the directive is its written description. */

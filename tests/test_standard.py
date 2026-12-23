@@ -311,6 +311,15 @@ def test_a_try_does_not_replace_a_rung_and_needs_one_hint(tmp_path: Path) -> Non
     assert any("exercise pb1: no :::hint" in f for f in _run(tmp_path / "b", (before, task + solution + before)))
 
 
+def test_only_a_task_with_a_program_needs_an_example_first(tmp_path: Path) -> None:
+    rest = ":::hint for=pb1 level=1\nNézd meg újra.\n:::\n\n:::solution for=pb1\nÍgy.\n\nEzért.\n:::\n\n"
+    before = "```python id=ex1 "
+    for kind, too_early in (("predict", False), ("design", False), ("program", True)):
+        task = f":::exercise id=pb1 objective=o1 kind={kind} ladder=try\nHol van most?\n:::\n\n{rest}"
+        needs = _needs(_run(tmp_path / kind, (before, task + before)))
+        assert any("before any example" in n for n in needs) is too_early, kind
+
+
 def test_an_explanation_is_a_whole_sentence(tmp_path: Path) -> None:
     """C064: sentences were cut into pieces so that every line has an explanation of its own."""
     cut = ("- L2: kiírja a kétszeresét.", "- L2: kiírja a")

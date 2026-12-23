@@ -1,0 +1,47 @@
+{
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "claim": "c-try",
+      "url": "https://docs.python.org/3.12/tutorial/errors.html",
+      "excerpt_sha256": "c6a883feafa6e5e6e5afdf988f58f69eb0628030da0e13702749069cf68b8640",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-csalad",
+      "url": "https://docs.python.org/3.12/tutorial/errors.html",
+      "excerpt_sha256": "5329a151fff6e81ffa81056abac41ae8b204e682eaa683a854a6d677068e9500",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-unicode",
+      "url": "https://docs.python.org/3.12/library/exceptions.html",
+      "excerpt_sha256": "531bed8d73e78e80241436ea0addc5ff3ea3a742a7979802fdcbbe2de45ae44c",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-finally",
+      "url": "https://docs.python.org/3.12/tutorial/errors.html",
+      "excerpt_sha256": "75ccaa958e4df1b145b7284256b94f6022d32562da24ce93421eb81657518bbd",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-replace",
+      "url": "https://docs.python.org/3.12/library/pathlib.html",
+      "excerpt_sha256": "f57b4e064c56307c2c5c3bd4bf110c4d03aa766ec27e98bcb17f1a2a85b18484",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-exit",
+      "url": "https://docs.python.org/3.12/library/exceptions.html",
+      "excerpt_sha256": "1bdc677b1dedef3696bcc2bc063fb052e5898f3b74c5d52b92a576f5bcd896a6",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-assert",
+      "url": "https://docs.python.org/3.12/reference/simple_stmts.html",
+      "excerpt_sha256": "f95887c08e3a070c229beac56e2cd55d005e0640986ce0666785c3d515f67ab9",
+      "outcome": "in-section"
+    }
+  ]
+}

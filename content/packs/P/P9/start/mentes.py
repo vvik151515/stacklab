@@ -1,0 +1,5 @@
+folder.write("lista.txt", "# amit este menteni kell\nnaplo.txt\ncimek.txt\n\nterv.txt")
+folder.write("forras/naplo.txt", "hétfő: szerelés\nkedd: új nyomtató")
+folder.write("forras/cimek.txt", "Anna, Fő utca 1.\nBéla, Kis köz 4.")
+folder.write("mentes/naplo.txt", "hétfő: szerelés")
+folder.write("mentes/terv.txt", "1. leltár\n2. festés")

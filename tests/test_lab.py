@@ -324,8 +324,10 @@ def test_watching_a_program_does_not_change_it() -> None:
         if t["truncated"]:
             return None
         error = (t["error"] or {}).get("type")
+        if error == "SystemExit":  # what the reader sees is the text alone
+            error = t["error"]["message"].partition(":")[0]
         same = (
-            error == shown.partition(":")[0]
+            error == shown.partition(":")[0].rstrip()
             if expect == "error"
             else (error, t["stdout"].rstrip()) == (None, shown.rstrip())
         )

@@ -1,0 +1,6 @@
+a = "LookupError"
+b = "KeyError"
+c = "ValueError"
+d = "TypeError"
+e = "ValueError"
+f = "OSError"

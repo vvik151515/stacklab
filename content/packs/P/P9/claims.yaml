@@ -1,0 +1,79 @@
+claims:
+- id: c-try
+  text: "If an exception occurs in the try clause, the rest of the clause is skipped; if the type matches, the except clause runs, and execution continues after the try statement."
+  evidence:
+  - type: external-doc
+    source: "Python Tutorial 3.12, Handling Exceptions"
+    url: https://docs.python.org/3.12/tutorial/errors.html
+    excerpt: "If an exception occurs during execution of the try clause, the rest of the clause is skipped."
+    excerpt_sha256: c6a883feafa6e5e6e5afdf988f58f69eb0628030da0e13702749069cf68b8640
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex3
+- id: c-csalad
+  text: "An except clause matches instances of the named class and of the classes derived from it, not the other way around."
+  evidence:
+  - type: external-doc
+    source: "Python Tutorial 3.12, Handling Exceptions"
+    url: https://docs.python.org/3.12/tutorial/errors.html
+    excerpt: "A class in an except clause matches exceptions which are instances of the class itself or one of its derived classes"
+    excerpt_sha256: 5329a151fff6e81ffa81056abac41ae8b204e682eaa683a854a6d677068e9500
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex8
+- id: c-unicode
+  text: "UnicodeDecodeError is a subclass of UnicodeError, which is a subclass of ValueError."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, Built-in Exceptions"
+    url: https://docs.python.org/3.12/library/exceptions.html
+    excerpt: "Raised when a Unicode-related encoding or decoding error occurs. It is a subclass of ValueError."
+    excerpt_sha256: 531bed8d73e78e80241436ea0addc5ff3ea3a742a7979802fdcbbe2de45ae44c
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex8
+- id: c-finally
+  text: "The finally clause runs even if nobody caught the exception, which goes on afterwards."
+  evidence:
+  - type: external-doc
+    source: "Python Tutorial 3.12, Defining Clean-up Actions"
+    url: https://docs.python.org/3.12/tutorial/errors.html
+    excerpt: "If the exception is not handled by an except clause, the exception is re-raised after the finally clause has been executed."
+    excerpt_sha256: 75ccaa958e4df1b145b7284256b94f6022d32562da24ce93421eb81657518bbd
+    checked: '2026-12-23'
+    version: '3.12'
+- id: c-replace
+  text: "Path.replace overwrites an existing target file."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, pathlib"
+    url: https://docs.python.org/3.12/library/pathlib.html
+    excerpt: "If target points to an existing file or empty directory, it will be unconditionally replaced."
+    excerpt_sha256: f57b4e064c56307c2c5c3bd4bf110c4d03aa766ec27e98bcb17f1a2a85b18484
+    checked: '2026-12-23'
+    version: '3.12'
+- id: c-exit
+  text: "SystemExit with a text prints the text and ends the program with exit status 1."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, Built-in Exceptions"
+    url: https://docs.python.org/3.12/library/exceptions.html
+    excerpt: "if it has another type (such as a string), the object’s value is printed and the exit status is one."
+    excerpt_sha256: 1bdc677b1dedef3696bcc2bc063fb052e5898f3b74c5d52b92a576f5bcd896a6
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex19
+- id: c-assert
+  text: "With python -O the assert statements are left out of the program."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12 Language Reference, The assert statement"
+    url: https://docs.python.org/3.12/reference/simple_stmts.html
+    excerpt: "The current code generator emits no code for an assert statement when optimization is requested at compile time."
+    excerpt_sha256: f95887c08e3a070c229beac56e2cd55d005e0640986ce0666785c3d515f67ab9
+    checked: '2026-12-23'
+    version: '3.12'

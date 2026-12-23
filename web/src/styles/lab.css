@@ -92,8 +92,11 @@
 .wide .tracer { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 .wide .tracer .code { max-height: calc(100vh - 13rem); }
 .wide .state { font-size: 0.9rem; max-height: calc(100vh - 13rem); overflow: auto; }
+/* Rows as high as what is in them: otherwise a grid as high as the window squeezes the cell, and cuts off its results. */
+.task.wide { grid-auto-rows: max-content; }
 .task.wide > * { width: 100%; box-sizing: border-box; }
-.task.wide > .plan { width: auto; }
+/* These two have margins at the sides, so with the full width they would run over the edge. */
+.task.wide > .plan, .task.wide > .cell { width: auto; }
 @media (min-width: 70rem) {
   /* the task stays in sight on the left while one works on the right */
   .task.wide { display: grid; grid-template-columns: minmax(20rem, 0.75fr) minmax(0, 1.25fr); align-content: start; }

@@ -1,0 +1,85 @@
+claims:
+- id: c-with
+  text: "The with statement closes the file after its block even if an exception was raised."
+  evidence:
+  - type: external-doc
+    source: "Python Tutorial 3.12, Reading and Writing Files"
+    url: https://docs.python.org/3.12/tutorial/inputoutput.html
+    excerpt: "The advantage is that the file is properly closed after its suite finishes, even if an exception is raised at some point."
+    excerpt_sha256: 34a2cd66a3b7fee819f04aba67483c105d0b29f8be7545b0d74d2d9665ee3d59
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex3
+- id: c-encoding
+  text: "Without encoding, open uses an encoding that depends on the locale of the machine."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, Built-in Functions, open"
+    url: https://docs.python.org/3.12/library/functions.html#open
+    excerpt: "if encoding is not specified the encoding used is platform-dependent: locale.getencoding() is called to get the current locale encoding."
+    excerpt_sha256: 43e99c11dfd9361b6e34804696d9bb33dc655179c1c072c7a1356c50c6e50dc6
+    checked: '2026-12-23'
+    version: '3.12'
+- id: c-forward
+  text: "Windows system calls accept forward slashes in paths."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, Design and History FAQ"
+    url: https://docs.python.org/3.12/faq/design.html
+    excerpt: "note that all Windows system calls accept forward slashes too"
+    excerpt_sha256: 89dd72b87b5a172d26e88ae1ccc5808e754a984651b7b90f2f289edcb9c6e427
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex16
+- id: c-w-truncate
+  text: "Mode w truncates an existing file on opening, a appends to its end, x fails if the file exists."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, Built-in Functions, open"
+    url: https://docs.python.org/3.12/library/functions.html#open
+    excerpt: "'w' for writing (truncating the file if it already exists), 'x' for exclusive creation, and 'a' for appending"
+    excerpt_sha256: b959156a99903311e47a760976622dfc9854e04cc99d5f2897df913d35f10b8a
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: external-doc
+    source: "Python 3.12, Built-in Functions, open"
+    url: https://docs.python.org/3.12/library/functions.html#open
+    excerpt: "FileExistsError is now raised if the file opened in exclusive creation mode ('x') already exists."
+    excerpt_sha256: b5d0811d0e5271da212649602d5d442ac06db9536a3c73fa19107e4f6b92dc1f
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex12
+  - type: run
+    example: ex13
+- id: c-glob-order
+  text: "iterdir yields the entries of a folder in arbitrary order."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, pathlib, Path.iterdir"
+    url: https://docs.python.org/3.12/library/pathlib.html
+    excerpt: "The children are yielded in arbitrary order"
+    excerpt_sha256: 5505c10d26a1aa6aa80a8923ec489aa0ce6f7a3e18150a44ef80e2f1f27588ce
+    checked: '2026-12-23'
+    version: '3.12'
+- id: c-newline
+  text: "In text mode line endings become \\n when reading, and \\n becomes the line ending of the platform when writing, unless newline says otherwise."
+  evidence:
+  - type: external-doc
+    source: "Python Tutorial 3.12, Reading and Writing Files"
+    url: https://docs.python.org/3.12/tutorial/inputoutput.html
+    excerpt: "When writing in text mode, the default is to convert occurrences of \\n back to platform-specific line endings."
+    excerpt_sha256: d9c7e89b386492dd2bb2f0257664a9a0541a37740b900df8db27728dd4a2cf98
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: external-doc
+    source: "Python 3.12, Built-in Functions, open"
+    url: https://docs.python.org/3.12/library/functions.html#open
+    excerpt: "If newline is '' or '\\n', no translation takes place."
+    excerpt_sha256: 2afdefc7ed6354f79b8f3bce3987b602fe823abc4379e45d33a1b4f46909a8c4
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex20

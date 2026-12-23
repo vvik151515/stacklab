@@ -1,0 +1,53 @@
+{
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "claim": "c-with",
+      "url": "https://docs.python.org/3.12/tutorial/inputoutput.html",
+      "excerpt_sha256": "34a2cd66a3b7fee819f04aba67483c105d0b29f8be7545b0d74d2d9665ee3d59",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-encoding",
+      "url": "https://docs.python.org/3.12/library/functions.html#open",
+      "excerpt_sha256": "43e99c11dfd9361b6e34804696d9bb33dc655179c1c072c7a1356c50c6e50dc6",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-forward",
+      "url": "https://docs.python.org/3.12/faq/design.html",
+      "excerpt_sha256": "89dd72b87b5a172d26e88ae1ccc5808e754a984651b7b90f2f289edcb9c6e427",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-w-truncate",
+      "url": "https://docs.python.org/3.12/library/functions.html#open",
+      "excerpt_sha256": "b959156a99903311e47a760976622dfc9854e04cc99d5f2897df913d35f10b8a",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-w-truncate",
+      "url": "https://docs.python.org/3.12/library/functions.html#open",
+      "excerpt_sha256": "b5d0811d0e5271da212649602d5d442ac06db9536a3c73fa19107e4f6b92dc1f",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-glob-order",
+      "url": "https://docs.python.org/3.12/library/pathlib.html",
+      "excerpt_sha256": "5505c10d26a1aa6aa80a8923ec489aa0ce6f7a3e18150a44ef80e2f1f27588ce",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-newline",
+      "url": "https://docs.python.org/3.12/tutorial/inputoutput.html",
+      "excerpt_sha256": "d9c7e89b386492dd2bb2f0257664a9a0541a37740b900df8db27728dd4a2cf98",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-newline",
+      "url": "https://docs.python.org/3.12/library/functions.html#open",
+      "excerpt_sha256": "2afdefc7ed6354f79b8f3bce3987b602fe823abc4379e45d33a1b4f46909a8c4",
+      "outcome": "in-section"
+    }
+  ]
+}

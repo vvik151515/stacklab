@@ -67,7 +67,7 @@ chapters:
   - {id: P5, pack: P, target: v0.4, hu: "Függvények", en: "Functions", prerequisites: [P4], competencies: [python]}
   - {id: P6, pack: P, target: v0.4, hu: "Listák és tuple-ök", en: "Lists and tuples", prerequisites: [P5], competencies: [python]}
   - {id: P7, pack: P, target: v0.4, hu: "Szótárak és halmazok", en: "Dictionaries and sets", prerequisites: [P6], competencies: [python]}
-  - {id: P8, pack: P, target: v0.5, hu: "Fájlok és szövegfeldolgozás", en: "Files and text processing", prerequisites: [P7, F3, D1], competencies: [python, linux-cli]}
+  - {id: P8, pack: P, target: v0.5, hu: "Fájlok és szövegfeldolgozás", en: "Files and text processing", prerequisites: [P7, F3, D1, F7, D2], competencies: [python, linux-cli]}
   - {id: P9, pack: P, target: v0.5, hu: "Kivételek és hibakezelés", en: "Exceptions and error handling", prerequisites: [P8], competencies: [python, debugging]}
   - {id: P10, pack: P, target: v0.5, hu: "JSON, CSV és konfigurációs fájlok", en: "JSON, CSV and configuration files", prerequisites: [P9], competencies: [python]}
   - {id: P11, pack: P, target: v0.5, hu: "Reguláris kifejezések", en: "Regular expressions", prerequisites: [P9], competencies: [python]}

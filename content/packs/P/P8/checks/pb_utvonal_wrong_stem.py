@@ -1,0 +1,5 @@
+nev = "tenger.part.jpg"
+veg = ".jpg"
+alap = "tenger"
+mappa = "nyaralas"
+masik = "hegy.jpg"

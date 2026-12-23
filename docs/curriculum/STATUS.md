@@ -6,7 +6,7 @@ Engine feature level: **v0.4**. Chapters: **186**.
 
 Legend: · not_available · ○ planned · ◐ in_progress · ✗ failed · ↻ stale · ● done
 
-Totals (chapter × dimension): not_available 558, planned 3173, in_progress 19, done 342
+Totals (chapter × dimension): not_available 558, planned 3154, in_progress 20, done 360
 
 Chapters are listed in the recommended learning order; the number is the position in it.
 
@@ -31,7 +31,7 @@ Chapters are listed in the recommended learning order; the number is the positio
 | 17 | E1a | Hibakeresés I: előidézés, szűkítés, nyomkövetés / Debugging I: reproduce, narrow down, trace | E | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 18 | E2a | AI által írt kód ellenőrzése I: egyetlen függvény / Checking AI-written code I: a single function | E | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 19 | K4 | Projektszakasz: két régi program saját repóban / Stage project: two earlier programs in a repository of their own | K | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 20 | P8 | Fájlok és szövegfeldolgozás / Files and text processing | P | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
+| 20 | P8 | Fájlok és szövegfeldolgozás / Files and text processing | P | v0.5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 21 | P9 | Kivételek és hibakezelés / Exceptions and error handling | P | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
 | 22 | D3 | Idő, időzóna, időbélyeg / Time, time zones and timestamps | D | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
 | 23 | P10 | JSON, CSV és konfigurációs fájlok / JSON, CSV and configuration files | P | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |

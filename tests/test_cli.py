@@ -129,34 +129,39 @@ def test_sources_and_situations(
 
 
 def test_profile_and_backup(userdata: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    assert run(capsys, "backup", "create") == (1, "backup: no profile yet; start the app and make one\n")
+    assert run(capsys, "backup", "create") == (
+        1,
+        "backup: még nincs profil; indítsd el az alkalmazást, és hozz létre egyet\n",
+    )
     anna = Profiles(userdata).create("Anna")
     assert "Anna" in run(capsys, "profile", "list")[1]
 
     out_file = tmp_path / "anna.stacklab"
     assert run(capsys, "profile", "export", str(out_file))[0] == 0 and out_file.stat().st_size > 0
-    assert run(capsys, "profile", "export", str(out_file)) == (1, f"profile: {out_file} already exists\n")
+    assert run(capsys, "profile", "export", str(out_file)) == (1, f"profile: már létezik: {out_file}\n")
     assert run(capsys, "profile", "import")[0] == 2
-    assert "imported as Béla" in run(capsys, "profile", "import", str(out_file), "--profile", "Béla")[1]
-    assert run(capsys, "backup", "list")[1].startswith("backup: there are several profiles")
-    assert run(capsys, "backup", "create", "--profile", "Cili") == (1, "backup: no profile called Cili\n")
+    assert "a neve Béla" in run(capsys, "profile", "import", str(out_file), "--profile", "Béla")[1]
+    assert run(capsys, "backup", "list")[1].startswith("backup: több profil is van")
+    assert run(capsys, "backup", "create", "--profile", "Cili") == (1, "backup: nincs Cili nevű profil\n")
 
     assert run(capsys, "backup", "create", "--profile", anna["id"])[0] == 0
     listed = run(capsys, "backup", "list", "--profile", "Anna")[1]
-    assert "1 backup(s)" in listed
+    assert "1 mentés" in listed and "0 esemény" in listed
     assert run(capsys, "backup", "restore", "--profile", "Anna")[0] == 2
-    assert run(capsys, "backup", "restore", listed.split()[0], "--profile", "Anna")[1].startswith("backup: restored")
+    assert run(capsys, "backup", "restore", listed.split()[0], "--profile", "Anna")[1].startswith(
+        "backup: visszaállítva"
+    )
 
 
 def test_docs_status_without_a_download(userdata: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    assert run(capsys, "docs", "status") == (0, "docs: not installed\n")
+    assert run(capsys, "docs", "status") == (0, "docs: nincs letöltve\n")
 
 
 # --- the copies of the program -----------------------------------------------------
 
 
 def test_lab_asks_for_a_name_and_a_confirmation(userdata: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    assert run(capsys, "lab", "list") == (0, "lab: 0 practice copies\n")
+    assert run(capsys, "lab", "list") == (0, "lab: 0 gyakorlómásolat\n")
     assert run(capsys, "lab", "create")[0] == 2
     code, out = run(capsys, "lab", "remove", "proba")
     assert code == 2 and "--yes" in out
@@ -167,11 +172,11 @@ def test_lab_asks_for_a_name_and_a_confirmation(userdata: Path, capsys: pytest.C
 def test_stable_does_not_update_under_a_running_app(
     userdata: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert run(capsys, "stable", "status")[1].startswith("stable: installed none")
+    assert run(capsys, "stable", "status")[1].startswith("stable: telepítve: nincs")
     monkeypatch.setattr(copies, "is_running", lambda: True)
     monkeypatch.setattr(copies, "pending_release", lambda cfg, root: "v9.9.9")
     code, out = run(capsys, "stable", "update")
-    assert code == 1 and "close its window first" in out
+    assert code == 1 and "előbb zárd be az ablakát" in out
 
 
 def test_learn_opens_the_running_app_instead_of_a_second_one(
@@ -196,7 +201,7 @@ def test_learn_starts_the_old_version_when_the_update_fails(
     monkeypatch.setattr(copies, "update_stable", fail)
     monkeypatch.setattr(copies, "learn_command", lambda cfg, root: ([sys.executable, "-c", ""], root, "test copy"))
     code, out = run(capsys, "learn")
-    assert code == 0 and "nincs hálózat" in out and out.endswith("starting from the test copy\n")
+    assert code == 0 and "nincs hálózat" in out and out.endswith("innen indul: test copy\n")
 
 
 def test_serve_needs_the_built_page(
@@ -204,7 +209,7 @@ def test_serve_needs_the_built_page(
 ) -> None:
     monkeypatch.setattr(common, "repo_root", lambda: tmp_path)
     code, out = run(capsys, "serve")
-    assert code == 2 and "not built yet" in out
+    assert code == 2 and "még nincs kész" in out
 
 
 # --- the repository ----------------------------------------------------------------

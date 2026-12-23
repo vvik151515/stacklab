@@ -9,7 +9,7 @@ beköt, ott a fejezetszámok nagyobbak.
 
 ```console
 > uv run stacklab serve --open
-StackLab: http://127.0.0.1:8765/  (stop with Ctrl+C)
+StackLab: http://127.0.0.1:8765/  (leállítás: Ctrl+C)
 ```
 
 Csak a `127.0.0.1` címen figyel, és minden API-hívás egy indításonként új
@@ -28,27 +28,27 @@ próbamappából valók (`<userdata>`):
 
 ```console
 > uv run stacklab stable status
-stable: installed none, newest release v0.4.3 (<userdata>\stable\repo)
+stable: telepítve: nincs, legújabb kiadás: v0.4.3 (<userdata>\stable\repo)
 
 > uv run stacklab stable update
-stable: v0.4.3 in <userdata>\stable\repo
+stable: v0.4.3, itt: <userdata>\stable\repo
 
 > uv run stacklab lab create gyakorlas --at v0.2.0
-lab: created gyakorlas at v0.2.0 (a10d2ef4548b) in <userdata>\labs\gyakorlas\repo
-     run it:  uv run --project <userdata>\labs\gyakorlas\repo stacklab serve --port 8790
+lab: elkészült: gyakorlas, innen: v0.2.0 (a10d2ef4548b), itt: <userdata>\labs\gyakorlas\repo
+     indítás:  uv run --project <userdata>\labs\gyakorlas\repo tanoda serve --port 8790
 
 > uv run stacklab lab list
-gyakorlas            a10d2ef4548b  0 changed file(s)  <userdata>\labs\gyakorlas\repo
-lab: 1 practice copy
+gyakorlas            a10d2ef4548b  0 módosított fájl  <userdata>\labs\gyakorlas\repo
+lab: 1 gyakorlómásolat
 
 > uv run stacklab lab reset gyakorlas
-lab: gyakorlas is back at a10d2ef4548b
+lab: gyakorlas visszaállítva erre: a10d2ef4548b
 
 > uv run stacklab lab remove gyakorlas
-lab remove: this deletes the copy and its data; repeat with --yes to confirm
+lab remove: ez törli a másolatot és az adatait; ha biztos vagy benne, ismételd meg a --yes kapcsolóval
 
 > uv run stacklab lab remove gyakorlas --yes
-lab: removed <userdata>\labs\gyakorlas
+lab: törölve: <userdata>\labs\gyakorlas
 ```
 
 A `lab diff <név>` mindent mutat, ami a kiindulás óta változott, az új
@@ -63,14 +63,14 @@ elérhető. Parancssorból (a kimenet próbaprofilokból való):
 
 ```console
 > uv run stacklab profile list
-566e5f40d15e  Anna                     1 chapter(s), last used 2026-12-22T14:51:00Z
-profile: 1 profile(s) in <userdata>\profiles
+d847d96fc115  Anna                     1 fejezet, utoljára használva: 2026-12-23T22:13:42Z
+profile: 1 profil, itt: <userdata>\profiles
 
 > uv run stacklab profile export anna.stacklab
-profile: wrote anna.stacklab (1316 B)
+profile: elkészült: anna.stacklab (1477 B)
 
 > uv run stacklab profile import anna.stacklab
-profile: imported as Anna (2) (4172b5366b10) {'events': 1, 'code': 1, 'position': 0, 'feedback': 0}
+profile: beolvasva, a neve Anna (2) (0abed313f986): 1 esemény, 1 mentett kód, 0 jegyzet, 0 visszajelzés
 ```
 
 Az `import` mindig új profilt készít, meglévőt nem ír felül. Mentésfájlt
@@ -81,16 +81,18 @@ profil van, a `backup` parancsnak meg kell adni, melyikről van szó:
 
 ```console
 > uv run stacklab backup create
-backup: there are several profiles; name one with --profile (see `stacklab profile list`)
+backup: több profil is van; nevezd meg az egyiket a --profile kapcsolóval (lista: `stacklab profile list`)
 
 > uv run stacklab backup create --profile Anna
-backup: wrote <userdata>\profiles\566e5f40d15e\backups\stacklab-2026-12-22T14-51-01Z-manual.sqlite ({'events': 1, 'code': 1, 'feedback': 0})
+backup: elkészült: <userdata>\profiles\d847d96fc115\backups\stacklab-2026-12-23T22-13-45Z-manual.sqlite (1 esemény, 1 mentett kód, 0 visszajelzés)
 
 > uv run stacklab backup list --profile Anna
-stacklab-2026-12-22T14-51-01Z-manual.sqlite      36864 B  {'events': 1, 'code': 1, 'feedback': 0}
-backup: 1 backup(s) in <userdata>\profiles\566e5f40d15e\backups
+stacklab-2026-12-23T22-13-45Z-manual.sqlite      45056 B  1 esemény, 1 mentett kód, 0 visszajelzés
+backup: 1 mentés, itt: <userdata>\profiles\d847d96fc115\backups
 
-> uv run stacklab backup restore stacklab-2026-12-22T14-51-01Z-manual.sqlite --profile Anna
+> uv run stacklab backup restore stacklab-2026-12-23T22-13-45Z-manual.sqlite --profile Anna
+backup: visszaállítva: stacklab-2026-12-23T22-13-45Z-manual.sqlite (1 esemény, 1 mentett kód, 0 visszajelzés)
+        az előző állapot mentése: stacklab-2026-12-23T22-13-46Z-before-restore.sqlite
 ```
 
 Visszaállítás és újrakezdés előtt a mostani állapotról is mentés készül
@@ -105,14 +107,14 @@ tölt le a docs.python.org oldalról; a többihez nem kell internet.
 
 ```console
 > uv run stacklab docs status
-docs: not installed
+docs: nincs letöltve
 
 > uv run stacklab docs download
-docs: downloading https://docs.python.org/3.12/archives/python-3.12-docs-html.zip
+docs: letöltés: https://docs.python.org/3.12/archives/python-3.12-docs-html.zip
 docs: Python 3.12.16, 10 MB, <userdata>\shelf\python-3.12.zip
 
 > uv run stacklab docs remove
-docs: not installed
+docs: nincs letöltve
 ```
 
 ## Tananyag-nyilvántartás

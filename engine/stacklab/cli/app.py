@@ -20,11 +20,13 @@ def serve(args: argparse.Namespace) -> int:
     course = Course.here()
     dist = course.root / "web" / "dist"
     if not (dist / "index.html").is_file():
-        print("serve: the web reader is not built yet; run: npm --prefix web ci; npm --prefix web run build")
+        print(
+            "serve: a webes felület még nincs kész; ezek készítik el: npm --prefix web ci; npm --prefix web run build"
+        )
         return 2
     app = create_app(course.root, course.config, dist, args.port)
     url = f"http://127.0.0.1:{args.port}/"
-    print(f"StackLab: {url}  (stop with Ctrl+C)")
+    print(f"StackLab: {url}  (leállítás: Ctrl+C)")
     if args.open:
         webbrowser.open(url)
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
@@ -66,7 +68,7 @@ def learn(_: argparse.Namespace) -> int:
     command, folder, what = copies.learn_command(course.config, course.root)
     if folder == course.root and not _page_ready(course.root):
         return 2
-    print(f"StackLab: starting from the {what}")
+    print(f"StackLab: innen indul: {what}")
     return subprocess.run(command, cwd=folder, check=False).returncode
 
 

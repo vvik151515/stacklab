@@ -74,6 +74,9 @@ def check_unknown(solution, stdout):
     out = _run(LOG, "leállt.", "az")
     _expect(out, "Nem tudom:", "Nem tudom: .", "a 'leállt.' kérés")
     assert _after(out, "az ->"), "a 'Nem tudom' után a program dolgozza fel a következő kérést is"
+    for request in ("írj 3", "adj 3 7", "írj sok 7", "írj 3 sok", "írj 3 7 5"):
+        last = request.split()[-1]
+        _expect(_run(LOG, request), "Nem tudom:", f"Nem tudom: {last}", f"{request!r} nem írást kér, hanem a {last!r} folytatását:")
 
 
 def check_writing(solution, stdout):

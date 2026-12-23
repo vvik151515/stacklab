@@ -82,7 +82,7 @@ def check_reading(solution, stdout):
 
 def check_unknown(solution, stdout):
     """hibás sorra: Nem értem, és tovább kérdez"""
-    for text in ("szöveg", "bájtok", "bájtok 5", "bájtok 1FF", "bájtok ZZ", "bájtok 41 4", "szám alma", "alma"):
+    for text in ("szöveg", "bájtok", "bájtok 5", "bájtok 1FF", "bájtok ZZ", "bájtok 41 4", "szám alma", "szám", "szám 0x", "alma", "5 alma"):
         try:
             out = _run(text, "szöveg ok", "")
         except Exception as exc:

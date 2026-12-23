@@ -69,8 +69,9 @@ def check_list(solution, stdout):
 
 
 def check_empty_list(solution, stdout):
-    """üres lista"""
-    _has(_run("lista"), "Minden eszköz bent van.", ["lista"])
+    """üres lista: a lista és az emberek parancsnál is"""
+    for command in ("lista", "emberek"):
+        _has(_run(command), "Minden eszköz bent van.", [command])
 
 
 def check_people(solution, stdout):

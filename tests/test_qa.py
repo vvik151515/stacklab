@@ -325,6 +325,8 @@ def test_the_mistakes_beginners_make_are_tried() -> None:
     changes = {v.change for v in mutants.variants(source)}
     assert changes == {
         "a and (not b) -> a or not b",
+        "a and (not b) -> a",
+        "a and (not b) -> not b",
         "not b -> b",
         "a - b -> a + b",
         "a - b -> -(a - b)",
@@ -335,6 +337,20 @@ def test_the_mistakes_beginners_make_are_tried() -> None:
         "nev -> -nev",
         "input().strip() -> input()",
     }
+
+
+def test_a_forgotten_side_is_tried() -> None:
+    """A monitor that looked at the disk only passed in three chapters (casebook C081)."""
+    source = "def f(a, b):\n    return max(a, b) if a or b else max([a, b])\n\nassert f(1, 2) and f(2, 1)\n"
+    changes = [v.change for v in mutants.variants(source)]
+    assert sorted(changes) == [
+        "a or b -> a",
+        "a or b -> a and b",
+        "a or b -> b",
+        "f(1, 2) and f(2, 1) -> f(1, 2) or f(2, 1)",
+        "max(a, b) -> a",
+        "max(a, b) -> b",
+    ]
 
 
 def test_trial_calls_and_test_messages_are_not_spoiled() -> None:

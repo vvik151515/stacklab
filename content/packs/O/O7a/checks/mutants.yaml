@@ -1,0 +1,4 @@
+# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+- program: v-git
+  change: "parancs == 'restore --staged' and mi in utolso -> mi in utolso"
+  why: ide még csak az üres commit juthat el, akkor pedig az előkészített és az utolsó állapot azonos

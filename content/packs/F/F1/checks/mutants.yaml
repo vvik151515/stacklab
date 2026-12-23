@@ -17,3 +17,6 @@
 - program: gy-ablak
   change: "mbit * 1000 ** 2 * szazalek / 100 -> round(mbit * 1000 ** 2 * szazalek / 100)"
   why: bit per másodpercben ez milliós egész szám, a kerekítése nem látszik
+- program: gy-aramszunet
+  change: "muvelet == 'töröl' and nev in memoria -> nev in memoria"
+  why: az írás már az előző ágban elfogyott, a kiürítés és az áramszünet neve pedig üres, ilyen nevű fájl nincs

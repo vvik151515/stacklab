@@ -397,14 +397,15 @@ def test_the_model_of_git_says_what_is_lost() -> None:
     assert "idézőjel" in gitboard.run({}, {}, [], 'git commit -m "x')["output"]
 
 
-def _case_labs() -> list[tuple[str, dict[str, Any]]]:
+def _figures(kind: str) -> list[tuple[str, dict[str, Any]]]:
+    """Every figure of this kind in the chapters, with its data."""
     import json
     import re
 
     out = []
     for path in sorted(Path("content/packs").glob("*/*/chapter.md")):
         text = path.read_text(encoding="utf-8")
-        for m in re.finditer(r":::viz id=(\S+) kind=caselab\n```json\n(.*?)\n```", text, re.S):
+        for m in re.finditer(rf":::viz id=(\S+) kind={kind}\n```json\n(.*?)\n```", text, re.S):
             out.append((f"{path.parent.name} {m[1]}", json.loads(m[2])))
     return out
 
@@ -415,7 +416,7 @@ def test_the_edges_of_the_rule_catch_every_broken_program() -> None:
     def answer(steps: list[list[Any]], at: int) -> str:
         return str([a for start, a in steps if start <= at][-1])
 
-    labs = _case_labs()
+    labs = _figures("caselab")
     assert labs
     for name, lab in labs:
         edges = {n for start, _ in lab["rule"][1:] for n in (start - 1, start)}
@@ -428,3 +429,24 @@ def test_the_edges_of_the_rule_catch_every_broken_program() -> None:
             assert any(answer(lab["rule"], n) != answer(broken["steps"], n) for n in edges), (name, broken["why"])
         missed = [b for b in lab["broken"] if all(answer(lab["rule"], n) == answer(b["steps"], n) for n in middles)]
         assert len(missed) >= 3, f"{name}: the middles catch too much to show the difference"
+
+
+def test_the_steps_of_a_probe_really_give_what_they_show() -> None:
+    """The code shown at the end is run, so the values between the steps are Python's own."""
+    from ast import literal_eval
+
+    figures = _figures("probe")
+    assert figures
+    for name, data in figures:
+        for item in data["items"]:
+            wrong = right = literal_eval(item["input"])
+            faults = [i for i, step in enumerate(item["steps"]) if "want" in step]
+            assert len(faults) == 1, name
+            for i, step in enumerate(item["steps"]):
+                wrong = eval(step["code"], {"x": wrong})  # noqa: S307 - the chapter's own code
+                right = eval(item["fixed"] if i in faults else step["code"], {"x": right})  # noqa: S307
+                assert repr(wrong) == step["value"], (name, i + 1)
+                assert (wrong == right) == (i < faults[0]), (name, i + 1, "the fault must stay visible to the end")
+                if i in faults:
+                    assert repr(right) == step["want"], name
+            assert repr(right) == item["want"], name

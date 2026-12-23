@@ -317,6 +317,10 @@ Megvan: True
 - L10: A kihúzott fiókon belül már össze kell hasonlítani a neveket, de ott csak egy-kettő van.
 :::
 
+:::trace id=kt-fiokok for=ex18 watch="nev, hely" line=4
+Melyik név melyik fiókba kerül? A `hely` kiszámítása: a név hossza, öttel osztva a maradék. Kód futtatása nélkül töltsd ki. Van olyan fiók, amelybe két név is jut?
+:::
+
 Nézd meg a `web01` és az `fw01` esetét is. A `db01` és az `fw01` egyforma hosszú, ezért közös fiókba kerültek, és ott kettő közül kell választani.
 
 A Python ennél jobb számot képez: a kulcs teljes tartalmából készít egyet, ennek **hash** a neve, és ha a szekrény telni kezd, több fiókot vesz fel. *(egyszerűsítés)* Így ritkán jut kettő egy helyre, és tízezer szervernél is körülbelül annyi munka megtalálni egyet, mint tíznél.

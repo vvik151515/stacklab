@@ -161,7 +161,7 @@ is kipróbálja (rövidítve):
 
 ```console
 > uv run stacklab qa run P4
-qa P4: content_hash 2f6473785889
+qa P4: content_hash 219c9e92bc66
   examples: 16/16 passed
   alternatives: done
   …

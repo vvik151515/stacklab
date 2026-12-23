@@ -407,6 +407,10 @@ Bejárás közben törölve: ['web01', 'teszt2', 'db01']
 - L10-11: Ami marad, az az újba kerül. A feltétel is megfordult: nem azt írjuk le, mit törlünk, hanem azt, mit tartunk meg.
 :::
 
+:::trace id=kt-torles for=ex5 watch="nev" line=3
+Kövesd az első, hibás ciklust: melyik nevet nézi meg a program az egyes körökben? A lista közben rövidül, a ciklus viszont mindig a következő **helyre** lép. Írd fel papírra a négy nevet, húzd ki a töröltet, és tedd az ujjad a következő helyre.
+:::
+
 :::claim id=c-iterate
 Az a kód, amely bejárás közben módosítja ugyanazt a gyűjteményt, könnyen hibás lesz. Egyszerűbb a gyűjtemény másolatán végigmenni, vagy új gyűjteményt készíteni.
 :::

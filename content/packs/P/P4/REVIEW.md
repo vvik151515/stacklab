@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 4. Ismétlés: ciklusok (P4)
 
-A fejezet jelenlegi tartalom-hash-e: `2f6473785889`.
+A fejezet jelenlegi tartalom-hash-e: `219c9e92bc66`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T02:17:22Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T05:37:29Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 16/16 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

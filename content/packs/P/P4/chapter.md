@@ -568,6 +568,12 @@ Rövid név: db-02
 - L11: A `+=` szövegnél a végére fűz. Lépésenként nézve látszik, ahogy a név karakterenként nő.
 :::
 
+:::trace id=kt-rovid for=ex5 watch="karakter, rovid" line=11 first="d | d"
+**Játszd el te a gépet.** A követőtáblában egy sor egy kör: azt írod bele, mennyi az értéke a változóknak, amikor az adott sor éppen lefutott. A programozók is így keresik a hibát papíron, ha a futtatásból nem derül ki, mi történt közben.
+
+A második ciklust kövesd, az eredeti `db-02.corp` névvel. Mit ér a két változó minden egyes alkalommal, amikor a `rovid += karakter` sor lefutott? Az első sort megadtuk. Annyi sort írj, ahányszor ez a sor lefut; a szövegekhez nem kell idézőjel.
+:::
+
 A rövid nevet a [2. fejezetben](chapter:P2) a `find` és egy szelet adta meg, egyetlen sorban. Az ottani a jobb megoldás; ez azt mutatja meg, mi történik közben a gépben. Karakterenként akkor érdemes haladni, ha minden karakterről külön kell dönteni:
 
 :::exercise id=pb-takaras objective=o4 kind=program ladder=try check=pb_takaras
@@ -903,6 +909,10 @@ print(f"Összesen legfeljebb {osszesen} s, mielőtt hibát jelez.")
 - L4: Hat [[újrapróbálás]], a sorszámuk 1-től 6-ig megy.
 - L5-7: A várakozás 2, 4, 8, 16, 32, 64 volna. Az utolsó több a plafonnál, ezért 60 lesz belőle.
 - L9: A `:>2` két karakter szélesen, jobbra igazít, hogy a számok egymás alá kerüljenek.
+:::
+
+:::trace id=kt-varakozas for=ex8 watch="kiserlet, varakozas, osszesen" line=8
+Az `osszesen` értékét a program csak a legvégén írja ki. Kövesd végig, hogyan gyűlik: mennyi a három változó minden kör végén, a kiinduló értékekkel (`alap = 2`, `plafon = 60`)? Figyelj az utolsó körre.
 :::
 
 :::practice id=pr-felhasznalonev kind=enterprise

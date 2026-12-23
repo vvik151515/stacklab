@@ -634,6 +634,10 @@ A végén közel van: [1, 2]
 - L12-13: Ha nem fér el, a legrégebben behozott sor kiesik. A 17. címnél ez a 0. sor.
 :::
 
+:::trace id=kt-gyorsitotar for=ex18 watch="cim, gyorsitotar" line=7 first="0 | []"
+**Légy te a gyorsítótár.** Az `if` sornál, az eredeti értékekkel (8 rekeszes sorok, két hely): melyik címet kéri a processzor, és mi van ekkor a gyorsítótárban? A listát úgy írd, ahogy a Python: `[0, 1]`.
+:::
+
 Állítsd a `sor_hossz` értékét 1-re: ilyenkor a szomszédok nem jönnek, és minden új cím lassú. Aztán a `helyek` értékét 1-re, és nézd meg, mi történik a második 0. címnél.
 
 :::exercise id=pb-talalat objective=o2 kind=predict ladder=try check=pb_talalat

@@ -615,6 +615,10 @@ None
 - L7: Az eredmény a ciklus után jön, a `for`-ral egy szinten.
 :::
 
+:::trace id=kt-legtelibb for=ex9 watch="ertek, eddigi" line=5
+**Mit lát a feltétel?** Az `if` sort nézzük, mindhárom hívásban, egymás után. Mennyi a két változó abban a pillanatban, amikor a program a kérdést felteszi, tehát még mielőtt az `eddigi` megváltozna? Két dologra figyelj: mi történik az `eddigi` értékével, amikor új hívás kezdődik, és hányszor fut le a sor a harmadik, üres hívásnál.
+:::
+
 :::concept id=fo-csillag covers="star-args" title="Változó számú argumentum: *args"
 **Milyen problémát old meg?** Van, amikor a függvény írásakor nem tudod, hány értéket kap: két lemez, tíz lemez, egy naplósor négy mezője. A csillagos paraméterrel nem kell mindegyik esetre külön függvény.
 

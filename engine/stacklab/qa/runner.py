@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from stacklab import registry
-from stacklab.core import coderef, standard, syllabus
+from stacklab.core import coderef, knobs, standard, syllabus
 from stacklab.core.parse import Node, parse_chapter
 from stacklab.core.validate import Context, load_claims, load_glossary, validate_chapter
 from stacklab.lab import folder, sandbox, terminal
@@ -127,8 +127,26 @@ def run_examples(
             if _normalise(actual) != _normalise(expected[eid]):
                 run.passed = False
                 run.problem = f"output differs: expected {_normalise(expected[eid])!r}, got {_normalise(actual)!r}"
+        if run.passed and params.get("vary"):
+            run.problem = _vary_problem(n.text or "", params["vary"], timeout, data, stdins.get(str(eid), ""))
+            run.passed = not run.problem
         runs.append(run)
     return runs
+
+
+def _vary_problem(code: str, vary: str, timeout: float, data: dict[str, str] | None, stdin: str) -> str:
+    """The values offered for an experiment must run, and change what the reader sees (ADR 0032)."""
+    for knob in knobs.parse(vary):
+        outputs = set()
+        for value in knob.samples():
+            exit_code, out, err, _ = run_example(knobs.with_value(code, knob.name, value), timeout, data, stdin)
+            if exit_code != 0:
+                last = err.strip().splitlines()[-1] if err.strip() else "timed out"
+                return f"vary=: the program fails with {knob.name} = {value}: {last}"
+            outputs.add(out)
+        if len(outputs) == 1:
+            return f"vary=: {knob.name} changes nothing in the output"
+    return ""
 
 
 def run_terminals(nodes: list[Node], chapter_dir: Path) -> list[ExampleRun]:

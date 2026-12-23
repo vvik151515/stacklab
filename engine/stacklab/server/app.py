@@ -470,8 +470,10 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         }
 
     @app.post("/api/trace")
-    def trace_code(body: CodeIn) -> dict[str, Any]:
-        return trace.trace(body.code, stdin=body.stdin)
+    def trace_code(body: RunIn) -> dict[str, Any]:
+        data = trace.trace(body.code, stdin=body.stdin, files=data_files(body.chapter, body.data))
+        del data["steps"]  # the page shows the views made from them
+        return data
 
     @app.post("/api/check/{cid}/{exercise}")
     def check(request: Request, cid: str, exercise: str, body: CodeIn) -> dict[str, Any]:

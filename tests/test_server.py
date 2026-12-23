@@ -110,7 +110,7 @@ def test_run_and_explain(client: TestClient) -> None:
 
 def test_trace_endpoint(client: TestClient) -> None:
     t = client.post("/api/trace", json={"code": "a = 1\nb = a + 1\n"}).json()
-    assert [s["line"] for s in t["steps"] if s["event"] == "line"] == [1, 2]
+    assert [(v["line"], v["rows"]) for v in t["views"]] == [(1, []), (2, [{"expr": "1 + 1", "value": "2"}])]
 
 
 def test_exercise_check_is_recorded(client: TestClient) -> None:

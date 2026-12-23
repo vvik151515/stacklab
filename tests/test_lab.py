@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
+from stacklab.core.parse import parse_chapter
 from stacklab.lab import checks, errors, trace
 
 
@@ -249,8 +252,82 @@ def test_a_decision_is_one_message_however_it_is_spaced() -> None:
     assert "egyszerre több válasz" in _messages(both, "print('Indul.')\nprint('Vár.')\n")[0]
 
 
+def test_a_view_shows_a_line_with_the_values_after_it() -> None:
+    """Python reports a line before it runs; shown like that, a value seemed to come from the next line (C068)."""
+    t = trace.trace("a = 2\na = a * 3\n")
+    first, second = t["views"]
+    assert (first["line"], first["locals"]["a"]["repr"], first["before"]) == (1, "2", {})
+    assert (second["line"], second["locals"]["a"]["repr"], second["before"]) == (2, "6", {"a": "2"})
+    assert second["rows"] == [{"expr": "2 * 3", "value": "6"}]
+
+
+def test_a_line_is_shown_operation_by_operation() -> None:
+    t = trace.trace('sz = "443"\nport = int(sz) if sz.isdecimal() else -1\n')
+    assert t["views"][1]["rows"] == [
+        {"expr": "'443'.isdecimal()", "value": "True"},
+        {"expr": "int('443')", "value": "443"},
+        {"expr": "443 if True else -1", "value": "443"},
+        {"skipped": "-1", "why": "if"},
+    ]
+    t = trace.trace("x = -3\ny = (x + 1) * 2 - x ** 2\n")
+    assert [r["expr"] for r in t["views"][1]["rows"]] == ["-3 + 1", "-2 * 2", "(-3) ** 2", "-4 - 9"]
+
+
+def test_a_part_left_out_is_named_with_its_reason() -> None:
+    t = trace.trace('meret = 0\nif meret > 0 and 9 / meret > 1:\n    print("sok")\nelse:\n    print("kevés")\n')
+    decision = t["views"][1]
+    assert decision["rows"][-1] == {"skipped": "9 / meret > 1", "why": "and"}
+    assert decision["test"] is False and decision["skip"] == [3, 3]
+    t = trace.trace("a = 5\nif a > 1:\n    b = 1\nelif a > 2:\n    b = 2\nelse:\n    b = 3\n")
+    assert t["views"][1]["skip"] == [4, 7]
+
+
+def test_the_operation_that_failed_is_pointed_at() -> None:
+    t = trace.trace("n = 0\nz = 1 + 10 / n\n")
+    assert t["views"][-1]["rows"] == [{"expr": "10 / 0", "failed": True}]
+    assert t["views"][-1]["exception"].startswith("ZeroDivisionError")
+
+
+def test_a_call_goes_in_and_comes_back() -> None:
+    t = trace.trace("def f(x):\n    return x * 2\n\na = f(3) + 1\n")
+    assert [(v["line"], v["phase"]) for v in t["views"]] == [(1, "whole"), (4, "into"), (2, "whole"), (4, "back")]
+    assert t["views"][2]["value"]["repr"] == "6"
+    assert t["views"][3]["rows"] == [{"expr": "f(3)", "value": "6"}, {"expr": "6 + 1", "value": "7"}]
+
+
 def test_a_long_recording_arrives_whole() -> None:
     """The recording was cut like the output of a program, so 20 examples could not be stepped through (C067)."""
     t = trace.trace("sor = []\nfor i in range(200):\n    sor.append(i * 1000)\nprint(len(sor))\n")
     assert t["error"] is None and t["stdout"] == "200\n"
     assert len(json.dumps(t["steps"])) > 64_000
+
+
+def test_watching_a_program_does_not_change_it() -> None:
+    """Every example behaves the same when it is stepped through. QA has compared the same outputs with a plain run."""
+    programs = []
+    for file in sorted((Path(__file__).parents[1] / "content" / "packs").glob("*/*/chapter.md")):
+        code = [n for n in parse_chapter(file.read_text(encoding="utf-8")).body.walk() if n.type == "code"]
+        text = {(n.attrs["lang"], n.attrs["params"].get("for")): n.text or "" for n in code}
+        for n in code:
+            p = n.attrs["params"]
+            shown = text.get(("output", p.get("id")))
+            if n.attrs["lang"] == "python" and p.get("id") and shown is not None and not p.get("data"):
+                stdin = text.get(("stdin", p["id"]), "")
+                programs.append((f"{file.parent.name} {p['id']}", n.text or "", stdin, shown, p.get("expect")))
+    assert len(programs) > 200
+
+    def differs(program: tuple[str, str, str, str, str | None]) -> str | None:
+        name, code, stdin, shown, expect = program
+        t = trace.trace(code, stdin=stdin)
+        if t["truncated"]:
+            return None
+        error = (t["error"] or {}).get("type")
+        same = (
+            error == shown.partition(":")[0]
+            if expect == "error"
+            else (error, t["stdout"].rstrip()) == (None, shown.rstrip())
+        )
+        return None if same else f"{name}: {error} {t['stdout'][-80:]!r}"
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        assert [d for d in pool.map(differs, programs) if d] == []

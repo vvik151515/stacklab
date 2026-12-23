@@ -1,0 +1,5 @@
+anna = "dir -Name"
+bence = "dir -Name"
+csilla = "mentsd el"
+dani = "mentsd el"
+emese = "python --version"

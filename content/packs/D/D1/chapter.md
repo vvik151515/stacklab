@@ -74,6 +74,34 @@ Ha a `python` szóra azt a választ kapod, hogy *is not recognized*, vagy megny�
 **Mire figyelj?** A parancs azonnal végrehajtódik, és a törlésnél nincs mindig visszaút. Olyan parancsot, amelyet nem értesz, ne illessz be egy weboldalról.
 :::
 
+:::exercise id=pb-szavak objective=o2 kind=design ladder=try check=pb_szavak
+**Melyik szó mi?** Egy leírásban ez a sor áll: `> python pakolas.py --proba`. Döntsd el a négy részről, micsoda: `"program"`, `"adat"`, `"kapcsoló"` vagy `"nem gépelem be"`.
+:::
+
+```python starter=pb-szavak
+jel = "?"          # >
+elso_szo = "?"     # python
+masodik = "?"      # pakolas.py
+harmadik = "?"     # --proba
+```
+
+```python solves=pb-szavak
+jel = "nem gépelem be"
+elso_szo = "program"
+masodik = "adat"
+harmadik = "kapcsoló"
+```
+
+:::hint for=pb-szavak level=1
+A sor elején álló jelet a terminál írja ki. A parancs első szava mindig ugyanazt a szerepet tölti be.
+:::
+
+:::solution for=pb-szavak
+A `>` a terminálé, azt nem gépeled be. Az első szó a **program**: a `python` indul el. A `pakolas.py` neki szóló adat, a `--proba` pedig kapcsoló, amely a működését állítja.
+
+Meglepő lehet, hogy a `pakolas.py` itt nem program, hanem adat. A Windows szempontjából a `python` fut, és ő olvassa be a te fájlodat.
+:::
+
 ## Hol vagyok?
 
 A fájlok a lemezen **mappákba** vannak rendezve, és egy [[mappa]] további mappákat is tartalmazhat. A terminál mindig **benne áll** az egyikben. Ez az [[aktuális mappa]]. Minden, amit fájlnévként beírsz, innen számít. A `pwd` parancs kiírja, hol állsz, az `mkdir` új mappát készít, a `cd` pedig átlép egy másikba:
@@ -136,6 +164,13 @@ cd : Cannot find path '…\tanulas\tura\zene' because …
 - L8: A `regi` szülője a `tura`, és abban nincs `zene`. Az üzenetben ott a **teljes** útvonal, ahol a gép keresett: ebből látszik, hol gondolkodtunk máshogy.
 :::
 
+:::viz id=v-mappak kind=terminal
+```json
+{"title": "Járd be te is", "cwd": "tanulas/tura/regi", "dirs": ["tanulas", "tanulas/tura", "tanulas/tura/regi", "tanulas/zene"], "files": {"tanulas/tura/pakolas.py": "3 dolog a listán"}, "goals": [{"text": "Lépj ki a tura mappába.", "cwd": "tanulas/tura"}, {"text": "Írasd ki, mi van benne: dir -Name", "says": "pakolas.py"}, {"text": "Menj vissza a regi mappába.", "cwd": "tanulas/tura/regi"}, {"text": "Innen egyetlen paranccsal juss a zene mappába.", "cwd": "tanulas/zene"}, {"text": "Készíts itt egy album nevű mappát.", "has": "tanulas/zene/album"}, {"text": "Lépj be a pakolas.py mappájába, megint egyetlen paranccsal.", "cwd": "tanulas/tura"}]}
+```
+Ez csak egy ábra: bátran elronthatsz benne bármit. A bal oldalon látod, hol állsz. Ha az útvonal több lépésből áll, a parancs alatt megjelenik, melyik résznél hová jutott a gép. Írj be szándékosan egy rossz utat is, és nézd meg, melyik lépésnél tértél el tőle.
+:::
+
 :::concept id=fo-mappa title="Aktuális mappa és relatív útvonal"
 **Milyen problémát old meg?** Ha minden fájlt teljes útvonallal kellene megadni, a parancsok hosszúak volnának, és egy másik gépen egyik sem működne, mert ott máshol van a mappa.
 
@@ -144,6 +179,41 @@ cd : Cannot find path '…\tanulas\tura\zene' because …
 **Mire használjuk?** Projekten belül mindig relatív útvonalat adunk meg, hogy a projekt áthelyezhető legyen. Teljes útvonal oda való, ahol nem tudod, honnan indul a parancs: ütemezett feladatba, parancsikonba.
 
 **Mire figyelj?** Az aktuális mappa **nem** az a mappa, ahol a programfájl van. A kettő csak akkor egyezik, ha odaléptél. Bizonytalan esetben ne találgass: `pwd`.
+:::
+
+:::exercise id=pb-hova objective=o1 kind=predict ladder=try check=pb_hova
+**Hol kötsz ki?** A fenti mappafán (`tanulas`, benne `tura` és `zene`, a `tura` mappában `regi`) sorban ezeket a parancsokat adod ki. A `tura` mappában állsz. Írd be, melyik mappában leszel mindegyik **után**; elég a mappa neve.
+:::
+
+```python starter=pb-hova
+# cd regi
+elso = "?"
+
+# cd ..\..\zene
+masodik = "?"
+
+# cd ..
+harmadik = "?"
+
+# cd .
+negyedik = "?"
+```
+
+```python solves=pb-hova
+elso = "regi"
+masodik = "zene"
+harmadik = "tanulas"
+negyedik = "tanulas"
+```
+
+:::hint for=pb-hova level=1
+Minden parancs onnan indul, ahová az előző vitt. Rajzold le a fát, és tedd rá az ujjad.
+:::
+
+:::solution for=pb-hova
+`regi`, `zene`, `tanulas`, `tanulas`.
+
+A második parancs a `regi` mappából indul: ki a `tura`, ki a `tanulas` mappába, be a `zene` mappába. A `cd .` helyben hagy, mert a `.` az a mappa, ahol éppen állsz.
 :::
 
 :::claim id=c-relativ
@@ -278,9 +348,41 @@ Ha a Python-értelmező egy fájl nevét kapja argumentumként, a fájlban lév�
 
 **Hogyan működik?** Amit a szerkesztőben gépelsz, az először csak a szerkesztő **memóriájában** van. A Ctrl+S írja ki a fájlba. A `python pakolas.py` új folyamatot indít, amely a **fájlt** olvassa be. A szerkesztő ablakáról nem tud semmit.
 
-**Mire használjuk?** Ebből következik a munka ritmusa: írás, mentés, futtatás. A legtöbb szerkesztő jelzi, ha van nem mentett változás; a VS Code például egy ponttal a fájl neve mellett.
+**Miről ismered fel?** Ugyanazt a hibát kapod, az üzenetben ugyanazzal a régi kódsorral, pedig már kijavítottad. Vagy a program úgy viselkedik, mintha az utolsó változtatásod meg sem történt volna.
 
 **Mire figyelj?** Az automatikus mentés kényelmes, de a félkész változatot is kiírja. És ha a javításod „nem hat”, két kérdéssel kezdd: elmentettem? Ezt a fájlt futtatom, vagy egy másik példányt egy másik mappában?
+:::
+
+:::exercise id=pb-mentes objective=o2 kind=predict ladder=try check=pb_mentes
+**Melyik változat fut?** A `szo.py` egyetlen sora `print("egy")`, és el van mentve. Sorban ezek történnek. Mit ír ki a program a három futtatáskor?
+:::
+
+```python starter=pb-mentes
+# Átírod a szót kettőre, de nem mentesz. Futtatás: python szo.py
+elso = "?"
+
+# Ctrl+S. Futtatás: python szo.py
+masodik = "?"
+
+# copy szo.py masolat.py, aztán a szo.py-ban háromra írod a szót, és mentesz.
+# Futtatás: python masolat.py
+harmadik = "?"
+```
+
+```python solves=pb-mentes
+elso = "egy"
+masodik = "kettő"
+harmadik = "kettő"
+```
+
+:::hint for=pb-mentes level=1
+Minden futtatásnál azt kérdezd: mi van ebben a pillanatban a **lemezen**, abban a fájlban, amelyiknek a nevét beírtad?
+:::
+
+:::solution for=pb-mentes
+`egy`, `kettő`, `kettő`.
+
+Az elsőnél a változás még csak a szerkesztő memóriájában van. A harmadiknál jó helyre mentettél, de nem azt a fájlt futtattad: a másolat a másolás pillanatát őrzi.
 :::
 
 ## Kinek a hibája?
@@ -324,6 +426,15 @@ SyntaxError: '(' was never closed
 | `can't open file … No such file` | a Python | a fájl neve vagy a hely | `pwd`, majd `dir -Name` |
 | `File "…", line 1` és a hiba neve | a Python | a program szövege | nyisd meg a megadott sort |
 | semmi hiba, de rossz eredmény | senki | a program logikája | erről szól a [17. fejezet](chapter:E1a) |
+
+Mindhárom üzenetet ki is próbálhatod:
+
+:::viz id=v-kibeszel kind=terminal
+```json
+{"title": "Ki válaszol?", "cwd": "munka", "dirs": ["munka", "munka/bolt"], "files": {"munka/bolt/arak.py": "Összesen: 1940 Ft", "munka/bolt/regi.py": "  File \"…\\munka\\bolt\\regi.py\", line 3\n    print(\"Összesen:\", penz\n         ^\nSyntaxError: '(' was never closed"}, "goals": [{"text": "Érd el, hogy a terminál ne ismerje a parancsot.", "says": "not recognized"}, {"text": "Érd el, hogy a Python ne találja a fájlt.", "says": "can't open file"}, {"text": "Indíts el egy hibás szövegű programot.", "who": "code"}, {"text": "Futtasd le hibátlanul az arak.py programot.", "who": "program"}]}
+```
+Négyféle választ kell kicsalnod, sorrendben. Minden válasz alatt ott áll, kitől jött. Hibaüzenetet szándékosan előidézni jó gyakorlás: élesben már ismerős lesz.
+:::
 
 A második sorban a `dir -Name` gyakran meglepetést hoz. A Windows Fájlkezelője alapból **elrejti** az ismert [[kiterjesztés|kiterjesztéseket]]. Ha a Jegyzettömbbel mentesz, a fájl neve könnyen `pakolas.py.txt` lesz, a Fájlkezelő pedig `pakolas.py` néven mutatja. A terminál a valódi nevet írja ki.
 
@@ -422,6 +533,51 @@ Inditas: python pakolas.py
 **Mire figyelj?** Mappa- és fájlnévben kerüld a szóközt és az ékezetet: a parancssorban a szóköz két külön adatot jelent, ezért idézőjel kell köré. Projektet ne tegyél felhőbe szinkronizált mappába, mert a szinkronizáló félkész állapotot is elvihet. És ne adj a programodnak olyan nevet, mint a `random.py`: a Python akkor a tiédet találja meg az igazi helyett.
 :::
 
+:::exercise id=pb-nevek objective=o3 kind=program ladder=try check=pb_nevek
+**Jó lesz fájlnévnek?** Írj `gond(nev)` függvényt, amely egy Python-fájl nevéről megmondja, van-e vele baj. Sorban ezeket nézze, és az elsőt adja vissza, amelyik illik rá: `"szóköz"`, ha van benne szóköz; `"ékezet"`, ha van benne nem ASCII-karakter; `"foglalt"`, ha a Python egyik beépített moduljának a neve (a listát megadtuk); különben `"rendben"`.
+:::
+
+```python starter=pb-nevek
+FOGLALT = {"random.py", "math.py", "statistics.py"}
+
+
+def gond(nev):
+    return "rendben"
+
+
+for nev in ("heti menü.py", "etkezés.py", "random.py", "etkezes.py"):
+    print(nev, "->", gond(nev))
+```
+
+```python solves=pb-nevek
+FOGLALT = {"random.py", "math.py", "statistics.py"}
+
+
+def gond(nev):
+    if " " in nev:
+        return "szóköz"
+    for karakter in nev:
+        if ord(karakter) >= 128:
+            return "ékezet"
+    if nev in FOGLALT:
+        return "foglalt"
+    return "rendben"
+
+
+for nev in ("heti menü.py", "etkezés.py", "random.py", "etkezes.py"):
+    print(nev, "->", gond(nev))
+```
+
+:::hint for=pb-nevek level=1
+Három kérdés egymás után, mindegyik saját `return`-nel. Az ASCII határát a [10. fejezetben](chapter:F3) már használtad: a kódpont kisebb-e 128-nál.
+:::
+
+:::solution for=pb-nevek
+A sorrend a feladat része: a `heti menü.py` névben szóköz és ékezet is van, és az elsőt kell jelezni.
+
+A ciklusban csak akkor van `return`, ha **találtunk** ékezetet. Ha az `else` ágba `return "rendben"` kerülne, a függvény már az első betű után befejezné a vizsgálatot.
+:::
+
 Lássuk az utolsó figyelmeztetést egy programmal. Amikor azt írod, `import random`, a Python sorban végignéz néhány mappát, és az **első** találatot használja. Az első hely a te programod mappája:
 
 ```python id=ex4 level=3
@@ -432,12 +588,13 @@ def elso_talalat(mappak, fajl):
             return mappa
     return None
 
+sajat = {"dobokocka.py"}
 sorrend = [
-    ("a programod mappája", {"dobokocka.py"}),
+    ("a programod mappája", sajat),
     ("a Python saját moduljai", {"random.py", "math.py", "statistics.py"}),
 ]
 print(elso_talalat(sorrend, "random.py"))
-sorrend[0][1].add("random.py")
+sajat.add("random.py")
 print(elso_talalat(sorrend, "random.py"))
 print(elso_talalat(sorrend, "kocka.py"))
 ```
@@ -452,10 +609,11 @@ None
 - L1-2: A függvény mappák sorozatát kapja, és azt mondja meg, melyikben van meg **először** a keresett fájl. A sorrend számít, ezért lista kell, nem halmaz.
 - L3-5: Minden elem egy pár: a mappa neve és a benne lévő fájlok. Ha a fájl itt megvan, a `return` azonnal véget vet a keresésnek, a későbbi mappákat meg sem nézzük.
 - L6: Ide csak akkor jutunk, ha a ciklus végigment, és egyik mappában sem volt ilyen fájl.
-- L8-11: Két hely, a keresés sorrendjében: előbb a programod mappája, utána a Python sajátjai.
-- L12: Rendes eset: a `random.py` csak a Python saját moduljai között van meg.
-- L13-14: Valaki `random.py` néven menti el a gyakorlóprogramját a saját mappájába. Mostantól az `import random` ezt a fájlt találja meg, mert előbb kerül sorra, és a `random.randint` „eltűnik”.
-- L15: Ilyen fájl sehol nincs, ezért `None` jön vissza. A valódi `import` ilyenkor ad `ModuleNotFoundError` hibát.
+- L8-12: Két hely, a keresés sorrendjében: előbb a programod mappája, utána a Python sajátjai.
+- L13: Rendes eset: a `random.py` csak a Python saját moduljai között van meg.
+- L14: Valaki `random.py` néven menti el a gyakorlóprogramját. A `sajat` ugyanaz a halmaz, amely a listában is van, ezért a változás ott is látszik.
+- L15: Mostantól az `import random` a rossz fájlt találja meg, mert az előbb kerül sorra, és a `random.randint` „eltűnik”.
+- L16: Ilyen fájl sehol nincs, ezért `None` jön vissza. A valódi `import` ilyenkor ad `ModuleNotFoundError` hibát.
 :::
 
 ## Melyik program indul el?
@@ -480,7 +638,7 @@ Honnan tudja a terminál, hol van a `python`? Nem adtál meg útvonalat, csak eg
 
 **Hogyan működik?** A `PATH` egy mappalista. Ha a parancsban nincs útvonal, a rendszer sorban végignézi a lista mappáit, és az első egyező nevű programot indítja. A telepítők azért ajánlják fel, hogy „hozzáadják a PATH-hoz”, hogy a program a neve alapján elérhető legyen.
 
-**Mire használjuk?** Hibakeresésre. Ha „nálam működik, nálad nem”, az egyik első kérdés: ugyanaz a program indul el? A `python --version` és a `Get-Command` pár másodperc alatt megmondja.
+**Miről ismered fel?** Telepítettél valamit, mégis a régi változat indul, vagy a terminál azt mondja, nincs ilyen parancs. A „nálam működik, nálad nem” esetén is ez az egyik első kérdés: a `python --version` és a `Get-Command` pár másodperc alatt megmondja, ugyanaz a program indul-e el.
 
 **Mire figyelj?** A lista a terminál **indulásakor** rögzül, ezért telepítés után új ablakot kell nyitni. A Windows 10-ben és 11-ben van egy `python.exe` nevű helyettesítő is, amely a Store-t nyitja meg; ha ez áll elöl, a telepített Python nem indul el. A PowerShell az aktuális mappában lévő programot szándékosan nem indítja el puszta névre, csak `.\nev` alakban.
 :::
@@ -491,6 +649,41 @@ A `PATH` környezeti változó azoknak a mappáknak a listája, amelyekben az op
 
 :::claim id=c-pontper
 Az aktuális mappában lévő futtatható fájl indításához a PowerShellben a teljes útvonalat vagy a `.\` kezdetű relatív útvonalat kell megadni.
+:::
+
+:::exercise id=pb-elso objective=o4 kind=predict ladder=try check=pb_elso
+**Melyik mappából indul?** A keresési útvonal három mappája, sorrendben: `rendszer` (benne `tar.exe`), `python39` (benne `python.exe`), `python312` (benne `python.exe` és `pythonw.exe`). Írd be a mappa nevét, vagy azt, hogy `"sehonnan"`.
+:::
+
+```python starter=pb-elso
+# python
+elso = "?"
+
+# pythonw
+masodik = "?"
+
+# pyton
+harmadik = "?"
+
+# Valaki a python312 mappát a lista elejére teszi. A már nyitva lévő terminálban: python
+negyedik = "?"
+```
+
+```python solves=pb-elso
+elso = "python39"
+masodik = "python312"
+harmadik = "sehonnan"
+negyedik = "python39"
+```
+
+:::hint for=pb-elso level=1
+A keresés az első találatnál megáll. A negyedikhez olvasd el újra, mikor kapja meg a terminál a listát.
+:::
+
+:::solution for=pb-elso
+`python39`, `python312`, `sehonnan`, `python39`.
+
+Az első kettő mutatja, hogy nem mappa nyer, hanem mindig az adott **név** első találata. A negyedik a tanulságos: a változtatás jó, de a nyitott terminál a régi listával dolgozik. Új ablakban már a 3.12 indulna.
 :::
 
 ## A gyakorlatban
@@ -548,11 +741,16 @@ def hova(itt, ut):
 
 def relativ(itt, cel):
     """A legrövidebb relatív útvonal az aktuális mappából a célhoz."""
-    innen, oda = itt.split("/"), cel.split("/")
+    innen = itt.split("/")
+    oda = cel.split("/")
     kozos = 0
-    while kozos < min(len(innen), len(oda) - 1) and innen[kozos] == oda[kozos]:
+    for egyik, masik in zip(innen, oda[:-1]):
+        if egyik != masik:
+            break
         kozos += 1
-    return "/".join([".."] * (len(innen) - kozos) + oda[kozos:])
+    felfele = [".."] * (len(innen) - kozos)
+    lefele = oda[kozos:]
+    return "/".join(felfele + lefele)
 
 def valasz(itt, ut, fajl):
     if hova(itt, ut) == fajl:
@@ -576,12 +774,14 @@ itt kereste: tanulas/zene/pakolas.py; helyesen: python ../../tura/pakolas.py
 
 :::explain for=ex5
 - L1-9: A `hova` függvény a rövid próbából: megmondja, melyik helyre mutat egy relatív útvonal.
-- L11-13: Most a fordított feladat jön: adott a cél, és az utat keressük hozzá. Ehhez mindkét helyet mappák listájára bontjuk, mert így szintenként összehasonlíthatók.
-- L14-16: Megszámoljuk, hány mappa egyezik az elején. Addig megyünk, amíg van mit összehasonlítani, és a két név azonos. A cél utolsó eleme a fájl neve, az nem számít mappának, ezért áll ott a `- 1`.
-- L17: Annyi `..` kell, ahány szinttel feljebb van az utolsó közös mappa; utána a cél maradék része következik.
-- L19-21: Ha a program ott kereste a fájlt, ahol az valóban van, a résztvevőnek nincs teendője.
-- L22: Különben két dolgot érdemes megtudnia: hol keresett, és mit kellett volna beírnia.
-- L24-27: A fájl valódi helye, majd három résztvevő: az egyik jó mappában állt, a másik eggyel kijjebb, a harmadik egészen máshol.
+- L11-14: Most a fordított feladat jön: adott a cél, és az utat keressük hozzá. Ehhez mindkét helyet mappák listájára bontjuk.
+- L16: Párhuzamosan haladunk a két listán. A cél utolsó eleme a fájl neve, az nem mappa, ezért marad ki.
+- L17-19: Az első eltérésnél megállunk. Addig minden egyező mappa eggyel növeli a közös részt.
+- L20: Annyi `..` kell, ahány szinttel feljebb van az utolsó közös mappa.
+- L21-22: Onnan lefelé a cél maradék része következik, és a kettő együtt az út.
+- L24-26: Ha a program ott kereste a fájlt, ahol az valóban van, a résztvevőnek nincs teendője.
+- L27: Különben két dolgot érdemes megtudnia: hol keresett, és mit kellett volna beírnia.
+- L29-32: A fájl valódi helye, majd három résztvevő: az egyik jó mappában állt, a másik eggyel kijjebb, a harmadik egészen máshol.
 :::
 
 :::exercise id=gy-projekt objective="o3" kind=program ladder=guided check=gy_projekt place=folder
@@ -636,6 +836,57 @@ A három hiba, sorrendben:
 3. **A program hibája.** Az üzenet: *NameError: name 'penz' is not defined*, a sor számával. A ciklus az `osszeg` változót tölti, a kiírás viszont `penz` néven keresi.
 
 Figyeld meg, hogy a harmadik hibát addig **nem láthattad**, amíg az első kettő fennállt. Ezért kell egyszerre egy dolgot javítani, és utána újra futtatni.
+:::
+
+:::exercise id=gy-diagnozis objective=o2 kind=design ladder=independent check=gy_diagnozis
+**Mivel kezded?** Öt ismerősöd kér segítséget. Mindegyiknél egyetlen kérést küldhetsz vissza először, azt, amelyik a leggyorsabban eldönti, merre keress tovább. Válassz ezek közül: `"pwd"`, `"dir -Name"`, `"mentsd el"`, `"python --version"`, `"olvasd el a jelzett sort"`.
+:::
+
+```python starter=gy-diagnozis
+# „can't open file '…\\tanulas\\leltar.py'. Pedig én a leltar mappában vagyok!”
+anna = "?"
+
+# „can't open file '…\\leltar\\leltar.py'. És tényleg ott állok, a pwd is ezt írja.”
+bence = "?"
+
+# „NameError: name 'darab' is not defined, és azt írja, line 12.”
+csilla = "?"
+
+# „Kijavítottam a 12. sort, de az üzenetben még a régi sor látszik.”
+dani = "?"
+
+# „Ugyanazt a fájlt futtatjuk. A kollégámnál megy, nálam SyntaxError egy olyan sorra, ami nála jó.”
+emese = "?"
+```
+
+```python solves=gy-diagnozis
+anna = "pwd"
+bence = "dir -Name"
+csilla = "olvasd el a jelzett sort"
+dani = "mentsd el"
+emese = "python --version"
+```
+
+:::hint for=gy-diagnozis level=1
+Nézd meg, mit tud már az üzenet: elindult a Python? Megtalálta a fájlt? Olvasta a programot? Az első „nem” előtt kell keresni.
+:::
+
+:::hint for=gy-diagnozis level=2
+Annánál az üzenetben lévő mappa nem az, amelyikre számít. Bencénél a mappa jó, tehát a fájl **neve** lehet más. Emesénél a fájl azonos, így a másik résztvevőben, a Pythonban kell keresni a különbséget.
+:::
+
+:::solution for=gy-diagnozis
+**Anna** nem ott áll, ahol gondolja: az üzenet a `tanulas` mappát mutatja. A `pwd` ezt azonnal eldönti.
+
+**Bence** jó helyen áll, de ilyen nevű fájl nincs ott. A `dir -Name` megmutatja a valódi nevet, például `leltar.py.txt`.
+
+**Csilla** programja elindult, tehát a parancs és az útvonal jó. Az üzenet megadja a sort.
+
+**Dani** üzenete a fájlból idéz. Ha ott a régi sor van, a javítás nem került a lemezre.
+
+**Emese** esetében a programszöveg ugyanaz, az eredmény más: régebbi Python nem ismer minden újabb nyelvi elemet.
+
+Egy kérdés akkor jó, ha a válasza **kizár** valamit. A „telepítsd újra” semmit sem zár ki, csak időt visz el.
 :::
 
 :::exercise id=gy-melyik objective="o4" kind=program ladder=transfer check=gy_melyik
@@ -707,12 +958,137 @@ A két függvény ugyanabból a listából dolgozik: az összes találatból, a 
 A külső ciklus a mappákon megy végig, a belső a szóba jövő neveken (`.exe`, `.cmd`), mert a mappa sorrendje az erősebb. A neveket előre egy listába teszed: pont esetén egyetlen elem, különben kettő.
 :::
 
+```python solves=gy-melyik alt="a két függvény külön, ciklusokkal"
+UTVONAL = [
+    ("rendszer", {"where.exe", "tar.exe"}),
+    ("python312", {"python.exe", "pythonw.exe"}),
+    ("eszkozok", {"code.cmd", "python.cmd"}),
+    ("python39", {"python.exe"}),
+]
+
+
+def nevek(parancs):
+    parancs = parancs.lower()
+    if "." in parancs:
+        return [parancs]
+    return [parancs + ".exe", parancs + ".cmd"]
+
+
+def indul(utvonal, parancs):
+    for mappa, fajlok in utvonal:
+        for nev in nevek(parancs):
+            if nev in fajlok:
+                return mappa + "/" + nev
+    return None
+
+
+def rejtve(utvonal, parancs):
+    tovabbiak = []
+    elso = indul(utvonal, parancs)
+    for mappa, fajlok in utvonal:
+        for nev in nevek(parancs):
+            hely = mappa + "/" + nev
+            if nev in fajlok and hely != elso:
+                tovabbiak.append(hely)
+    return tovabbiak
+
+
+print(indul(UTVONAL, "python"))
+print(rejtve(UTVONAL, "python"))
+print(indul(UTVONAL, "Code"))
+```
+
 :::solution for=gy-melyik
 A `talalatok` adja a teljes listát; az `indul` az első eleme, a `rejtve` a maradék. Így a két válasz biztosan nem mond ellent egymásnak.
+
+**A két megoldás.** A második külön keres a két kérdésre. Az `indul` így rögtön megáll az első találatnál, viszont a dupla ciklus kétszer szerepel, és ha a szabály változik, mindkettőt át kell írni. Az elsőben egyetlen hely van, ahol a sorrend eldől.
 
 Tipikus hiba, ha a két ciklus fordítva van egymásban: akkor minden mappa `.exe` fájlja megelőz minden `.cmd` fájlt, és a sorrend máshogy alakul, mint a valóságban.
 
 A való életben a `rejtve` eredménye magyarázza meg, miért fut „a régi” verzió telepítés után is: az új program fent van, csak nem ő áll elöl. *(egyszerűsítés)* A Windows a kiterjesztések listáját is beállításból veszi (`PATHEXT`), és kettőnél több van benne.
+:::
+
+:::exercise id=gy-pontper objective=o4 kind=modify follows=gy-melyik ladder=transfer check=gy_pontper
+**És ami itt van a mappában?** Az osztály új kérést küld: a program számoljon az **aktuális mappával** is, úgy, ahogy a PowerShell. Alakítsd át a kész programot:
+
+- Az `indul(utvonal, parancs, itt)` harmadik adata az aktuális mappa fájljainak halmaza. Ha a parancs `./` jellel kezdődik, csak ebben a halmazban keressen, ugyanazokkal a végződésszabályokkal; az eredmény ilyenkor `"itt/<fájl>"` vagy `None`. Ha a parancs nem így kezdődik, az aktuális mappát **ne** vegye figyelembe.
+- Az új `tanacs(utvonal, parancs, itt)` akkor segít, ha a puszta névre semmi sem indul el, de a fájl itt van a mappában: ilyenkor a helyes parancsot adja vissza, `"./"` és a beírt parancs. Minden más esetben `None`.
+:::
+
+```python starter=gy-pontper
+UTVONAL = [
+    ("rendszer", {"where.exe", "tar.exe"}),
+    ("python312", {"python.exe", "pythonw.exe"}),
+]
+
+
+def talalatok(utvonal, parancs):
+    """Minden illeszkedő fájl, a keresés sorrendjében."""
+    parancs = parancs.lower()
+    nevek = [parancs] if "." in parancs else [f"{parancs}.exe", f"{parancs}.cmd"]
+    return [f"{mappa}/{nev}" for mappa, fajlok in utvonal for nev in nevek if nev in fajlok]
+
+
+def indul(utvonal, parancs):
+    mind = talalatok(utvonal, parancs)
+    return mind[0] if mind else None
+
+
+print(indul(UTVONAL, "tar"))
+print(indul(UTVONAL, "mentes"))
+```
+
+```python solves=gy-pontper
+UTVONAL = [
+    ("rendszer", {"where.exe", "tar.exe"}),
+    ("python312", {"python.exe", "pythonw.exe"}),
+]
+
+
+def talalatok(utvonal, parancs):
+    """Minden illeszkedő fájl, a keresés sorrendjében."""
+    parancs = parancs.lower()
+    nevek = [parancs] if "." in parancs else [f"{parancs}.exe", f"{parancs}.cmd"]
+    return [f"{mappa}/{nev}" for mappa, fajlok in utvonal for nev in nevek if nev in fajlok]
+
+
+def indul(utvonal, parancs, itt):
+    """Az induló fájl; az aktuális mappa csak ./ kezdetnél számít."""
+    if parancs.startswith("./"):
+        mind = talalatok([("itt", itt)], parancs[2:])
+    else:
+        mind = talalatok(utvonal, parancs)
+    return mind[0] if mind else None
+
+
+def tanacs(utvonal, parancs, itt):
+    """A helyes parancs, ha a fájl csak az aktuális mappában van meg."""
+    if parancs.startswith("./") or indul(utvonal, parancs, itt):
+        return None
+    if indul(utvonal, "./" + parancs, itt):
+        return "./" + parancs
+    return None
+
+
+print(indul(UTVONAL, "tar", {"mentes.cmd"}))
+print(indul(UTVONAL, "mentes", {"mentes.cmd"}))
+print(tanacs(UTVONAL, "mentes", {"mentes.cmd"}))
+```
+
+:::hint for=gy-pontper level=1
+Az aktuális mappa is csak egy mappa: ha egyelemű keresési útvonalnak tekinted, a meglévő `talalatok` változatlanul használható rá.
+:::
+
+:::hint for=gy-pontper level=2
+A `./` két karakter, ezt vágd le a keresés előtt, különben a benne lévő pont miatt a program teljes fájlnévnek hiszi. A `tanacs` két kérdés az `indul` függvényhez: elindul-e így, és elindulna-e `./` jellel.
+:::
+
+:::solution for=gy-pontper
+A `talalatok` egyetlen sora sem változott. Az új követelmény csak azt dönti el, **melyik mappalistát** kapja: az igazit vagy az egyelemű `[("itt", itt)]` listát.
+
+A leggyakoribb hiba a pont: a `./mentes` szövegben van pont, ezért a levágás nélkül a program `./mentes` nevű fájlt keresne.
+
+Miért ilyen szigorú a PowerShell? Ha az aktuális mappa magától számítana, valaki egy megosztott mappába tehetne egy `tar.exe` nevű programot, és aki ott állva a `tar` parancsot írja be, azt indítaná el. A `./` azt mondja ki: tudom, hogy ezt innen akarom.
 :::
 
 ## Ellenőrző kérdések
@@ -853,6 +1229,40 @@ Telepítetted a Pythont, bejelölted az *Add python.exe to PATH* lehetőséget, 
 Minden folyamat az indulásakor kapja meg a környezetét. A későbbi változásokról a már futó terminál nem értesül.
 :::
 
+:::check id=k-valaszt-ut objective="o1 o3" kind=choose
+Egy jelentésprogram a saját mappájában lévő `adat.csv` fájlt olvassa majd. A projektet több kolléga is letölti, mindenki máshová. Hogyan hivatkozz a fájlra?
+
+- [ ] A saját géped teljes útvonalával, mert az mindig egyértelmű
+  A te gépeden igen. Másnál ez a mappa nem létezik.
+- [x] Relatív útvonallal, a projekt mappájából nézve
+  Így mindegy, hová másolják a projektet, amíg a mappája egyben van.
+- [ ] Sehogy; mindenki írja át a programban a saját útvonalára
+  Ettől annyi különböző változat lenne, ahány kolléga.
+:::
+
+:::solution for=k-valaszt-ut
+Relatív útvonallal.
+
+Teljes útvonal oda való, ahol nem tudod, honnan indul a parancs, például az ütemezett feladat beállításába. Az a beállítás viszont a gépé, nem a projekté.
+:::
+
+:::check id=k-valaszt-inditas objective=o2 kind=choose
+Egy program minden nap lefut nálad kézzel indítva, és most egy kolléga is szeretné használni. Ha hibát kap, neked kell segítened. Mit írj a leírásba?
+
+- [ ] Kattints duplán a fájlra
+  Hiba esetén az ablak azonnal bezárul, és nem tudja elküldeni az üzenetet.
+- [ ] Nyisd meg a szerkesztőben, és nyomd meg a Futtatás gombot
+  Szerkesztő sem biztos, hogy van nála, és nem látszik, honnan indult a program.
+- [x] Lépj a projekt mappájába a terminálban, és írd be: `python jelentes.py`
+  Leírható, megismételhető, és az üzenet ott marad a képernyőn.
+:::
+
+:::solution for=k-valaszt-inditas
+Terminálból, a mappával együtt megadva.
+
+A saját gyors kipróbálásodhoz a szerkesztő gombja is jó. Amit másnak írsz le, ott a hely és a parancs is kell.
+:::
+
 ## Vizsgafeladat
 
 :::exam id=v-indit objective="o1 o2" check=v_indit
@@ -884,6 +1294,13 @@ def hova(itt, ut):
             mappak.append(resz)
     return "/".join(mappak)
 
+def van_mappa(fajlok, mappa):
+    """Van olyan fájl, amely ebben a mappában vagy beljebb van?"""
+    for fajl in fajlok:
+        if fajl.startswith(mappa + "/"):
+            return True
+    return False
+
 def terminal(fajlok, itt, sorok):
     """A parancsok válaszai, sorban."""
     valaszok = []
@@ -893,7 +1310,7 @@ def terminal(fajlok, itt, sorok):
         cel = hova(itt, szavak[-1])
         if parancs == "pwd":
             valaszok.append(itt)
-        elif parancs == "cd" and any(fajl.startswith(cel + "/") for fajl in fajlok):
+        elif parancs == "cd" and van_mappa(fajlok, cel):
             itt = cel
         elif parancs == "cd":
             valaszok.append(f"nincs ilyen mappa: {cel}")
@@ -906,7 +1323,8 @@ def terminal(fajlok, itt, sorok):
     return valaszok
 
 FAJLOK = {"munka/bolt/ar.py", "munka/bolt/regi/ar.py", "munka/leiras.md"}
-for valasz in terminal(FAJLOK, "munka", ["python ar.py", "cd bolt", "python ar.py", "cd ../polc", "pwd", "pyton ar.py"]):
+PARANCSOK = ["python ar.py", "cd bolt", "python ar.py", "cd ../polc", "pwd", "pyton ar.py"]
+for valasz in terminal(FAJLOK, "munka", PARANCSOK):
     print(valasz)
 ```
 
@@ -925,16 +1343,14 @@ ismeretlen parancs: pyton
 
 :::explain for=ex6
 - L1-9: A `hova` függvény változatlanul.
-- L11-13: Az `itt` paraméter a kezdő mappa, de menet közben változni fog, ahogy a terminálban is. A válaszokat listába gyűjtjük.
-- L14-17: Minden sornál az első szó a parancs, az utolsó az útvonal, és rögtön kiszámoljuk, hová mutat. A `pwd` parancsnak nincs útvonala, ott a `cel` értelmetlen, de nem is használjuk.
-- L18-19: A `pwd` válasza az aktuális mappa.
-- L20-21: A `cd` csak létező mappába léphet. Egy mappa akkor létezik, ha valamelyik fájl útja ezzel és egy `/` jellel kezdődik. Siker esetén csak az `itt` változik, válasz nincs.
-- L22-23: Ide akkor jutunk, ha a parancs `cd`, de a mappa nem létezik. Ilyenkor az `itt` marad, ami volt.
-- L24-27: A `python` akkor indít el valamit, ha a kiszámolt helyen van fájl. Ha nincs, a mi üzenetünk ugyanazt mondja, amit a valódi Python: hol kereste.
-- L28-29: Minden más parancs ismeretlen, például az elgépelt is.
-- L30: A függvény nem ír ki semmit, a válaszok listáját adja vissza. Így könnyebb ellenőrizni.
-- L32: Három fájl, két mappa és egy almappa.
-- L33-34: Hat parancs egymás után: indítás rossz helyről, belépés, indítás jó helyről, nem létező mappa, hely kiírása, elgépelés. Öt sor jelenik meg, mert a sikeres `cd` nem ad választ.
+- L11-16: Egy mappa akkor létezik, ha valamelyik fájl útja ezzel és egy `/` jellel kezdődik. A perjel nélkül a `munka/bo` is mappának látszana.
+- L18-20: Az `itt` paraméter a kezdő mappa, de menet közben változni fog, ahogy a terminálban is. A válaszokat listába gyűjtjük.
+- L21-24: Minden sornál az első szó a parancs, az utolsó az útvonal, és rögtön kiszámoljuk, hová mutat. A `pwd` parancsnak nincs útvonala, ott a `cel` értelmetlen, de nem is használjuk.
+- L25-28: A `pwd` kiírja a helyet. A `cd` csak létező mappába léphet; siker esetén csak az `itt` változik, válasz nincs.
+- L29-30: Ide akkor jutunk, ha a parancs `cd`, de a mappa nem létezik. Ilyenkor az `itt` marad, ami volt.
+- L31-34: A `python` akkor indít el valamit, ha a kiszámolt helyen van fájl. Ha nincs, a mi üzenetünk ugyanazt mondja, amit a valódi Python: hol kereste.
+- L35-36: Minden más parancs ismeretlen, például az elgépelt is.
+- L40-42: Hat parancs egymás után, de csak öt sor jelenik meg, mert a sikeres `cd` nem ad választ.
 :::
 
 ## A saját programod

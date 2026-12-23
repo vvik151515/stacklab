@@ -1,0 +1,4 @@
+# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+- program: pb-nevek
+  change: "ord(karakter) >= 128 -> ord(karakter) > 128"
+  why: a 128-as kódpont láthatatlan vezérlőjel, fájlnévben nem fordul elő

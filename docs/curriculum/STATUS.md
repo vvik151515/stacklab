@@ -6,7 +6,7 @@ Engine feature level: **v0.4**. Chapters: **186**.
 
 Legend: · not_available · ○ planned · ◐ in_progress · ✗ failed · ↻ stale · ● done
 
-Totals (chapter × dimension): not_available 558, planned 3173, in_progress 19, stale 18, done 324
+Totals (chapter × dimension): not_available 558, planned 3173, in_progress 19, done 342
 
 Chapters are listed in the recommended learning order; the number is the position in it.
 
@@ -23,7 +23,7 @@ Chapters are listed in the recommended learning order; the number is the positio
 | 9 | F2 | Számrendszerek és adatábrázolás / Number systems and data representation | F | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 10 | F3 | Szövegkódolás: ASCII, Unicode, UTF-8 / Text encoding: ASCII, Unicode, UTF-8 | F | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 11 | M1 | Az első nyelvi modell: a következő szó megszámolva / A first language model: counting the next word | M | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 12 | D1 | Saját szerkesztő, terminál és projektmappa / Your own editor, terminal and project folder | D | v0.4 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 12 | D1 | Saját szerkesztő, terminál és projektmappa / Your own editor, terminal and project folder | D | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 13 | F7 | Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása / Learning on your own: reading documentation, standards and RFCs | F | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 14 | I5a | Műszaki angol I: hibaüzenetek és dokumentáció / Technical English I: error messages and documentation | I | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 15 | O7a | Git I: saját előzmények a gépen / Git I: a history of your own on your machine | O | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |

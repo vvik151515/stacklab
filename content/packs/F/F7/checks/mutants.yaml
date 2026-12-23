@@ -1,4 +1,4 @@
-# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+# Átírások, amelyek nem rontják el a programot (a fejezetszabvány 8. pontja).
 - program: pb-nyelvtan
   change: "jel == ':' and ket_szamjegy(ora) and ket_szamjegy(perc) -> ket_szamjegy(ora) and ket_szamjegy(perc)"
   why: kettőspont nélkül a partition a percet üresen adja vissza, és az úgysem két számjegy

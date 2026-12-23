@@ -1,4 +1,4 @@
-# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+# Átírások, amelyek nem rontják el a programot (a fejezetszabvány 8. pontja).
 - program: pb-leallasok
   change: "kezdete is None or hossz > leghosszabb -> hossz > leghosszabb"
   why: csak nulla hosszú leállásnál térne el, arról a feladat nem beszél

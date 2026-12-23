@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 11. Az első nyelvi modell: a következő szó megszámolva (M1)
 
-A fejezet jelenlegi tartalom-hash-e: `116cd1e10570`.
+A fejezet jelenlegi tartalom-hash-e: `6c6a89d7af27`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T18:43:50Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T21:08:28Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 22/22 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

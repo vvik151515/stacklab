@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 7. Szótárak és halmazok (P7)
 
-A fejezet jelenlegi tartalom-hash-e: `af19609655b4`.
+A fejezet jelenlegi tartalom-hash-e: `17664a8995ca`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T18:26:09Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T21:10:46Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 27/27 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

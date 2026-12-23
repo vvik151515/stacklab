@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 6. Listák és tuple-ök (P6)
 
-A fejezet jelenlegi tartalom-hash-e: `70623dab59f0`.
+A fejezet jelenlegi tartalom-hash-e: `7b2d3c70dc68`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T18:54:15Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T21:10:26Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 20/20 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

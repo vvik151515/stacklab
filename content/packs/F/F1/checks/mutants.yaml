@@ -1,4 +1,4 @@
-# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+# Átírások, amelyek nem rontják el a programot (a fejezetszabvány 8. pontja).
 - program: gy-szivargas
   change: "(meret - foglalt) // novekedes -> (meret - foglalt) / novekedes"
   why: az int ugyanúgy lefelé kerekíti a pozitív hányadost

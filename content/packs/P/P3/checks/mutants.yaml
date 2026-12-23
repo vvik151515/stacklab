@@ -1,4 +1,4 @@
-# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+# Átírások, amelyek nem rontják el a programot (a fejezetszabvány 8. pontja).
 - program: gy-port
   change: "input('Port: ').strip() -> input('Port: ')"
   why: a kiinduló kód része, a feladat nem beszél róla

@@ -1,4 +1,4 @@
-# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+# Átírások, amelyek nem rontják el a programot (a fejezetszabvány 8. pontja).
 - program: gy-osszeg
   change: "szam > legnagyobb -> szam >= legnagyobb"
   why: egyenlő értéknél a legnagyobb nem változik

@@ -2,7 +2,7 @@
   "schema": 1,
   "chapter": "E2a",
   "content_hash": "15827002d681585e1b34cde4115c31aa67dd0c637f97fe9bceab7db73502618e",
-  "checked": "2026-12-23T18:58:25Z",
+  "checked": "2026-12-23T21:06:27Z",
   "environment": {
     "python": "3.12.10",
     "implementation": "CPython",

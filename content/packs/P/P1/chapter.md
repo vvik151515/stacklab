@@ -71,7 +71,7 @@ A második és a harmadik sor különbsége a fejezet egyik legfontosabb gondola
 :::concept id=fo-print covers="bi:print" title="Kiírás: print"
 **Milyen problémát old meg?** A program kiszámol valamit, de a számítás eredménye a gép memóriájában marad, és te nem látod. A `print` teszi láthatóvá: a program eredményét kiírja a kimenetre, ami általában a terminál ablaka.
 
-**Hogyan működik?** A `print` után zárójelben adod meg, mit írjon ki. Ezt a zárójeles alakot hívásnak nevezzük: a `print` egy beépített függvény, amelyet a Python magától tud, és a zárójelben átadott értékekkel dolgozik. Több értéket vesszővel választasz el: a `print("Szabad:", 135, "GB")` a három értéket egy-egy szóközzel elválasztva egy sorba írja (`Szabad: 135 GB`), és a kiírás végére pedig sortörést tesz. Ezért alapbeállítás szerint a következő `print` már új sorba ír.
+**Hogyan működik?** A `print` után zárójelben adod meg, mit írjon ki. Ezt a zárójeles alakot hívásnak nevezzük: a `print` egy beépített függvény, amelyet a Python magától tud, és a zárójelben átadott értékekkel dolgozik. Több értéket vesszővel választasz el: a `print("Szabad:", 135, "GB")` a három értéket egy-egy szóközzel elválasztva egy sorba írja (`Szabad: 135 GB`), a végére pedig sortörést tesz. Ezért alapbeállítás szerint a következő `print` már új sorba ír.
 
 **Mire használjuk?** Egy szkript eredményének közlésére: hány gigabájt szabad, hány hibasor van a naplóban, mennyi ideje fut a szerver. Egy másik program (például egy monitorozó rendszer) is ezt a kimenetet olvassa be. Fejlesztés közben pedig a `print` a legegyszerűbb hibakereső eszköz: kiírod vele egy részeredményt, és megnézed, az-e, amire számítottál.
 
@@ -487,7 +487,7 @@ A 6. sor a változók akkori értékével számol: 70 − 50. Aki az eredeti 100
 :::concept id=fo-novel covers="augassign" title="Növelés helyben: +=, -= és társaik"
 **Milyen problémát old meg?** Sokszor egy változót a saját értékéhez képest kell módosítani: egy számlálót eggyel növelni, egy összeghez hozzáadni a következő tételt, a maradék keretből levonni a felhasználtat. A `szamlalo = szamlalo + 1` alak hosszú, és a név kétszer szerepel benne, ami elírásra ad alkalmat.
 
-**Hogyan működik?** A `x += 5` ugyanazt jelenti, mint az `x = x + 5`: kiszámolja a régi érték és az 5 összegét, és az eredményt visszaköti az `x` névhez. Minden számtani operátornak van ilyen párja: `-=`, `*=`, `/=`, `//=`, `%=`, `**=`. A változónak előtte már léteznie kell, különben nincs mihez hozzáadni.
+**Hogyan működik?** Az `x += 5` ugyanazt jelenti, mint az `x = x + 5`: kiszámolja a régi érték és az 5 összegét, és az eredményt visszaköti az `x` névhez. Minden számtani operátornak van ilyen párja: `-=`, `*=`, `/=`, `//=`, `%=`, `**=`. A változónak előtte már léteznie kell, különben nincs mihez hozzáadni.
 
 **Mire használjuk?** Számlálásra (`hibak += 1` minden hibás naplósornál), összegzésre (`osszes_bajt += fajl_merete`), keretfigyelésre (`marad_kvota -= felhasznalt`). A [4. fejezet](chapter:P4) ciklusaiban ez lesz a leggyakoribb sor.
 
@@ -674,17 +674,45 @@ SyntaxError: '(' was never closed
 - L2: Itt hiányzik a záró zárójel. Az üzenet szerint a `(` soha nem lett lezárva. Ilyenkor a hiba gyakran az üzenetben megadott sor elején vagy az előző sor végén van.
 :::
 
-Menet közbeni hibát minden programozó naponta lát. A [[hibaüzenet]] (angolul traceback) több sorból áll, és **alulról felfelé** érdemes olvasni:
+### Egy teljes hibaüzenet
 
-- az utolsó sor a hiba fajtája és rövid leírása, például `NameError: name 'szabad_GB' is not defined`;
-- fölötte a fájl neve és a sor száma (`line 2`), ahol a hiba történt;
-- alatta maga a hibás sor, gyakran `^` jelekkel aláhúzva a pontos helyet.
+Menet közbeni hibát minden programozó naponta lát. A Python ilyenkor [[hibaüzenet|hibaüzenetet]] ír ki (angolul traceback). Valaki elindította a `jelentes.py` nevű programot, és ez jelent meg a terminálban:
 
-A leggyakoribb kezdő hiba az elírt változónév:
+```text
+Indul a jelentés
+Traceback (most recent call last):
+  File "jelentes.py", line 3, in <module>
+    print("Szabad:", szabad_GB)
+                     ^^^^^^^^^
+NameError: name 'szabad_GB' is not defined. Did you mean: 'szabad_gb'?
+```
+
+Elsőre ijesztő, pedig csak néhány hasznos adat van benne. Mielőtt továbbolvasol, keresd meg rá a választ:
+
+1. Mi a baj?
+2. Hányadik sornál állt meg a program?
+3. Lefutott-e valami, mielőtt megállt?
+
+A választ **alulról felfelé** haladva találod meg a leggyorsabban:
+
+| Az üzenet része, alulról | Mit tudsz meg belőle? |
+| --- | --- |
+| `NameError: name 'szabad_GB' is not defined.` | Mi a baj. A kettőspont előtt a hiba fajtája áll, utána a leírása: ezt a nevet a Python nem ismeri. |
+| `Did you mean: 'szabad_gb'?` | Egy javaslat: „erre gondoltál?” Nem mindig van, és nem mindig talál. |
+| `^^^^^^^^^` | A sor melyik részénél akadt el. |
+| `print("Szabad:", szabad_GB)` | Maga a sor, ahogy a fájlban áll. |
+| `File "jelentes.py", line 3` | Hol van ez a sor: melyik fájlban, és hányadik. |
+| `Traceback (most recent call last):` | Csak bevezeti az üzenetet. |
+| `Indul a jelentés` | Ez már nem a hibaüzenet. A program írta ki, még az elakadás előtt, tehát az eleje lefutott. |
+
+A terminálban a fájl neve előtt a teljes mappa is ott áll, ezért az a sor hosszabb. A StackLab a te programodat `main.py` néven futtatja, a hibaüzeneteiben ezt a nevet látod.
+
+Most nézd meg a programot is, amely ezt írta. Az üzenet a 3. sorra mutat. Elég azt az egy sort megnézni?
 
 ```python id=ex8 level=3 expect=error
+print("Indul a jelentés")
 szabad_gb = 135
-print(szabad_GB)
+print("Szabad:", szabad_GB)
 ```
 
 ```output for=ex8
@@ -692,11 +720,12 @@ NameError: name 'szabad_GB' is not defined. Did you mean: 'szabad_gb'?
 ```
 
 :::explain for=ex8
-- L1: A változó neve kisbetűs: `szabad_gb`.
-- L2: Itt nagybetűvel szerepel. Ez a Pythonnak egy másik név, amelynek soha nem adtunk értéket, ezért `NameError` hibával leáll. A 3.10-es verziótól a hibaüzenet javaslatot is tesz: „Did you mean: 'szabad_gb'?”, vagyis „erre gondoltál?”.
+- L1: Ez lefutott, ezért jelent meg a szövege az üzenet előtt.
+- L2: Itt kapott nevet az érték, csupa kisbetűvel: `szabad_gb`.
+- L3: Itt nagybetűvel szerepel. Ez a Pythonnak egy másik név, amelynek soha nem adtunk értéket. Az üzenet erre a sorra mutat, de az elírást csak úgy látod meg, ha a 2. sorral hasonlítod össze.
 :::
 
-A második gyakori hiba, hogy egy érték típusa nem az, amire számítottál:
+A következő kettőt már te fejtsd meg. Futtasd le a programot, és olvasd el az üzenetet, mielőtt a magyarázatot kinyitod. Mi a baj, hányadik sorban, és **melyik sort** kellene kijavítani?
 
 ```python id=ex-tipushiba level=3 expect=error
 meret = "500"
@@ -709,10 +738,10 @@ TypeError: unsupported operand type(s) for /: 'str' and 'int'
 
 :::explain for=ex-tipushiba
 - L1: Az idézőjel miatt a `meret` értéke szöveg, nem szám.
-- L2: Szöveget nem lehet elosztani, ezért a program itt leáll. A `TypeError` azt jelenti, hogy a művelet ilyen típusokkal nem működik; az üzenet végén ott a két oldal típusa: `str` és `int`. A javítás helye mégis az 1. sor, ahol az érték született.
+- L2: Itt áll meg a program. A `TypeError` azt jelenti, hogy a művelet ilyen típusokkal nem működik. Az üzenet végén ott a művelet jele (`/`) és a két oldal típusa: `str` és `int`. Szöveget nem lehet elosztani. A javítás helye mégis az 1. sor, ahol az érték született: ott kell elhagyni az idézőjelet.
 :::
 
-A harmadik a nullával osztás. Ez ritkán így, egyenesen történik; általában egy változó értéke lesz váratlanul nulla:
+Ez a program azt számolja, hány nap múlva telik meg a lemez. Itt minden érték szám, mégis megáll. Mi a baj, és **mikor** fordulhat elő a valóságban?
 
 ```python id=ex9 level=3 expect=error
 napi_novekedes_mb = 0
@@ -725,7 +754,7 @@ ZeroDivisionError: division by zero
 
 :::explain for=ex9
 - L1: Ezen a napon a lemez egyáltalán nem telt, a napi növekedés 0.
-- L2: Ha azt akarjuk kiszámolni, hány nap múlva telik meg, nullával kellene osztani. A matematikában ez értelmetlen, ezért a Python `ZeroDivisionError` hibával megáll. Az ilyen esetet egy döntéssel kell elkerülni („ha a növekedés 0, a lemez nem telik meg”); ezt a [3. fejezet](chapter:P3) tanítja.
+- L2: Nullával kellene osztani. Ennek a matematikában sincs értelme, ezért a Python `ZeroDivisionError` hibával megáll. Ritkán ír valaki szándékosan nullát egy osztásba. Általában egy mért érték lesz egyszer váratlanul nulla, és a program addig hibátlanul működött. Az ilyen esetet egy döntéssel kell elkerülni („ha a növekedés 0, a lemez nem telik meg”); ezt a [3. fejezet](chapter:P3) tanítja.
 :::
 
 A hibaüzenet olvasásának menete:

@@ -95,13 +95,13 @@ Az elkészült részeket tanulóként próbálom ki, és a következő követelm
 - a lépésenkénti nézet azt mutassa, mit tett egy sor, ne az előtte lévő állapotot ([eset](docs/cases/the-value-from-before-the-line.md));
 - a repó láthatóságát csak pozitív bizonyíték igazolja ([eset](docs/cases/a-404-is-not-proof.md)).
 
-A változtatásokat automatizált tesztek, a tananyagot forrásalapú ellenőrzés is kíséri. Egy hiba javításához teszt tartozik, a tanulságosabbakról pedig [külön leírás](docs/cases/README.md) készül.
+A változtatásokat automatizált tesztek kísérik, a tananyag állításait a program a forrásaikkal is összeveti. Minden hibajavításhoz teszt tartozik, a tanulságosabbakról pedig [külön leírás](docs/cases/README.md) készül.
 
 ## Állapot
 
 Az első 23 fejezet kész: Python-alapok, adatábrázolás, fejlesztői munkahely, tesztelés, hibakeresés, fájlok, kivételek, adatformátumok. Ez 439 lefuttatott példa és 462 ellenőrzött feladat. A teljes tanulási út 186 fejezet; a folytatás az [ütemtervben](docs/project/roadmap.md) van.
 
-A tananyag és a felület magyar nyelvű. Független szakmai felülvizsgálat még nem készült róla, ezt az alkalmazás minden fejezetnél jelzi.
+A tananyag és a felület magyar nyelvű. Az [állapotoldal](docs/project/curriculum-status.md) felsorolja a fejezeteket, és azt is, hogy bennük mi van már ellenőrizve és mi nincs.
 
 ## Kipróbálás
 

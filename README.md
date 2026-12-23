@@ -95,13 +95,13 @@ I try the finished parts as a learner, and the next requirements often come from
 - the step-by-step view shows what a line did, not the state before it ([case](docs/cases/the-value-from-before-the-line.md));
 - only positive proof counts when the visibility of the repository is checked ([case](docs/cases/a-404-is-not-proof.md)).
 
-Changes go with automated tests, and the course material with a check against its sources. Every bug fix has a test, and the more instructive ones have a [write-up](docs/cases/README.md).
+Automated tests accompany the changes, and the course material is checked against its sources. Every bug fix has a test, and the more instructive ones have a [write-up](docs/cases/README.md).
 
 ## Status
 
 The first 23 chapters are ready: Python basics, data representation, a developer's workplace, testing, debugging, files, exceptions, data formats. That is 439 examples that are run and 462 exercises that are checked. The whole path has 186 chapters; what comes next is in the [roadmap](docs/project/roadmap.md).
 
-An independent expert has not reviewed the course yet, and the application says so in every chapter.
+The [curriculum status](docs/project/curriculum-status.md) lists every chapter, and what has and has not been checked in it.
 
 ## Try it
 

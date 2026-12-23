@@ -8,6 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ### Added
 - A README in English next to the full Hungarian one, with a short recording of the application.
 - A code tour: one press of *Check* followed from the browser to the stored result, in English and in Hungarian. Eight problems from the development are written up for readers in `docs/cases/`.
+- `NOTICE.md` names what belongs to others. The web build collects the licences of its fonts and packages in `licenses.md`, and no download of a release is made without it.
 - Indexes for the documentation, the decisions and the course folder; pages of their own for the features and for the installation.
 - `StackLab.cmd` is enough for the first start: it builds the web page when it is missing or older than its source. `stacklab package` writes the download of a release, with the page built in, so whoever only learns needs neither Git nor Node.js.
 - Chapter 23, JSON, CSV and configuration files: what a format keeps and what it loses, the way to a value inside nested data, malformed files as opposed to wrong contents, settings with defaults and with a word about every unknown name, and choosing a format. It has 31 examples, 26 tasks and fourteen new situations. The monitor reads all its settings from one TOML file, and writes its report as JSON too.

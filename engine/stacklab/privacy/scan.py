@@ -37,6 +37,7 @@ ALLOWED_TOP_LEVEL = frozenset(
         ".github",
         ".stacklab",
         "CHANGELOG.md",
+        "NOTICE.md",
         "README.md",
         "README.hu.md",
         "StackLab.cmd",  # double-click launcher for learners (C029)

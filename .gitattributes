@@ -5,3 +5,12 @@
 *.jpg binary
 *.docx binary
 *.pdf binary
+
+# On GitHub: the language bar counts the program without the course's example files,
+# and generated files are folded in a diff.
+content/** linguist-documentation
+content/packs/*/*/REVIEW.md linguist-generated
+content/packs/*/*/qa/*.json linguist-generated
+docs/project/curriculum-status.md linguist-generated
+uv.lock linguist-generated
+web/package-lock.json linguist-generated

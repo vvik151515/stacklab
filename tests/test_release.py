@@ -43,6 +43,7 @@ def _build(repo: Path) -> None:
     (repo / "web" / "dist" / "assets").mkdir(parents=True)
     (repo / "web" / "dist" / "index.html").write_text("page", encoding="utf-8")
     (repo / "web" / "dist" / "assets" / "a.js").write_text("part", encoding="utf-8")
+    (repo / "web" / "dist" / "licenses.md").write_text("licences", encoding="utf-8")
 
 
 def test_the_download_holds_the_committed_files_and_the_page(repo: Path, tmp_path: Path) -> None:
@@ -60,6 +61,7 @@ def test_the_download_holds_the_committed_files_and_the_page(repo: Path, tmp_pat
         "web/src/main.tsx",
         "web/dist/index.html",
         "web/dist/assets/a.js",
+        "web/dist/licenses.md",
     }
     assert len(times) == 1  # otherwise the first start would build the page again
 
@@ -70,6 +72,13 @@ def test_no_download_without_a_page_or_with_uncommitted_changes(repo: Path, tmp_
     _build(repo)
     (repo / "StackLab.cmd").write_text("changed", encoding="utf-8")
     with pytest.raises(release.NotReady, match="not committed"):
+        release.package(repo, tmp_path)
+
+
+def test_no_download_without_the_licences_of_the_fonts_and_packages(repo: Path, tmp_path: Path) -> None:
+    _build(repo)
+    (repo / "web" / "dist" / "licenses.md").unlink()
+    with pytest.raises(release.NotReady, match=r"licenses\.md"):
         release.package(repo, tmp_path)
 
 

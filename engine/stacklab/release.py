@@ -31,6 +31,8 @@ def package(root: Path, folder: Path) -> Path:
         raise NotReady("there are changes that are not committed; the download is made from a commit")
     if not copies.web_is_built(root):
         raise NotReady("the page is missing or older than its source; run: npm --prefix web run build")
+    if not (root / "web" / "dist" / "licenses.md").is_file():
+        raise NotReady("the page has no licenses.md, and its fonts and packages may only be passed on with it")
     # One time for every file: the page must not look older than its source after unpacking.
     y, mo, d, h, mi, sec = time.gmtime(int(_git(root, "show", "-s", "--format=%ct", "HEAD")))[:6]
     name = f"StackLab-{__version__}"

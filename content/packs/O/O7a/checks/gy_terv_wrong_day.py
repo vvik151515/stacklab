@@ -1,0 +1,5 @@
+elso = ".gitignore és a program"
+kesz = "kihagyjuk"
+jelszo = "kihagyjuk"
+egyseg = "egy nap munkája"
+elotte = "git restore"

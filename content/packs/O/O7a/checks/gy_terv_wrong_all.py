@@ -1,0 +1,5 @@
+elso = "minden fájl"
+kesz = "kihagyjuk"
+jelszo = "kihagyjuk"
+egyseg = "egy cikk vagy egy javítás"
+elotte = "commit"

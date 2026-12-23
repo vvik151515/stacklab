@@ -1,0 +1,5 @@
+elso = ".gitignore és a program"
+kesz = "követjük"
+jelszo = "kihagyjuk"
+egyseg = "egy cikk vagy egy javítás"
+elotte = "commit"

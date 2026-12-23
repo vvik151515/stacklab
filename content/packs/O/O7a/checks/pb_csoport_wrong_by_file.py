@@ -1,0 +1,5 @@
+a = "pontozás"
+b = "kérdések"
+c = "pontozás"
+d = "pontozás"
+e = "kérdések"

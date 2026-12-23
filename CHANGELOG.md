@@ -31,6 +31,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ### Fixed
 
 - Search finds a term by a form with an ending („függvényről”, „CSV-ről”) even when a task uses that very form. Until now the one exact match kept the term out of the list.
+- A task whose program draws lots takes a test case of the learner's own for the functions that always answer the same. The parity task of chapter 9 had none.
 
 ## [0.4.3] - 2026-12-23
 

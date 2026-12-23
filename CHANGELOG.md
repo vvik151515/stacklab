@@ -9,6 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - Chapter 20, files and text processing: reading and writing, the reading place, paths and folders, line endings and encodings in real files, and calculations kept apart from the files. It has 27 examples, 20 tasks and eight new situations, and the monitor now reads its data from a file and writes a report.
 - Chapter 21, exceptions and error handling: which error to catch and at which level, functions that refuse bad data, results that survive a failed run, and programs that stop with a message and an exit code. It has 23 examples, 17 tasks and nine new situations. The monitor now runs unattended: it names what is wrong, and reads its limits from a file.
 - Files next to the examples, tasks and situations. The learner can rewrite them, and sees which files a run made or changed. Every run has a temporary folder of its own (ADR 0035).
+- Examples of one's own before the code also for tasks that work with files: the learner rewrites a file or takes it away, and says what appears on the screen and what each written file will hold.
 - A figure of an open file: the reading place, what is on the disk, and what still waits in the memory.
 - A figure of an exception on its way up: the learner picks what goes wrong and who catches it.
 - A program that stops itself with a message is a result in tasks and situations, and a function may be expected to raise an exception.

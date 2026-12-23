@@ -6,6 +6,9 @@ const token = document.querySelector<HTMLMetaElement>('meta[name="stacklab-token
 let profile = "";
 export function setProfile(id: string) { profile = id; }
 
+/** What the server needs of a test case; `catches` stays on the page. */
+const sentCase = ({ stdin, values, call, expected, files, written, unsaid }: OwnCase) => ({ stdin, values, call, expected, files, written, unsaid });
+
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`/api/${path}`, {
     ...init,
@@ -57,8 +60,8 @@ export const api = {
   library: () => call<Library>("library"),
   chapter: (id: string) => call<Chapter>(`chapters/${encodeURIComponent(id)}`),
   run: (code: string, opts: { chapter?: string; data?: string; stdin?: string; files?: GivenFile[] } = {}) => post<RunResult>("run", { code, ...opts }),
-  planTrial: (cid: string, id: string, c: OwnCase) => post<CaseResult>(`plan/${cid}/${encodeURIComponent(id)}/trial`, { stdin: c.stdin, values: c.values, call: c.call, expected: c.expected }),
-  planRun: (cid: string, id: string, code: string, cases: OwnCase[]) => post<TrialRun[]>(`plan/${cid}/${encodeURIComponent(id)}/run`, { code, trials: cases.map(({ stdin, values, call, expected }) => ({ stdin, values, call, expected })) }),
+  planTrial: (cid: string, id: string, c: OwnCase) => post<CaseResult>(`plan/${cid}/${encodeURIComponent(id)}/trial`, sentCase(c)),
+  planRun: (cid: string, id: string, code: string, cases: OwnCase[]) => post<TrialRun[]>(`plan/${cid}/${encodeURIComponent(id)}/run`, { code, trials: cases.map(sentCase) }),
   puzzle: (cid: string, id: string) => call<PuzzleData>(`puzzle/${encodeURIComponent(cid)}/${encodeURIComponent(id)}`),
   checkPuzzle: (cid: string, id: string, placed: { text: string; depth: number }[], data?: string) =>
     post<{ result: CheckResult; right: number }>(`puzzle/${encodeURIComponent(cid)}/${encodeURIComponent(id)}`, { placed, data }),

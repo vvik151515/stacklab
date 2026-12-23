@@ -121,7 +121,10 @@ function Cases({ id, shape, cases, set, alone = false }: { id: string; shape: Tr
   const { chapter } = useChapter();
   const names = Object.keys(shape.values);
   const call = shape.call?.[0];
-  const empty: OwnCase = { stdin: "", call: "", values: Object.fromEntries(names.map((n) => [n, ""])), expected: "" };
+  const empty: OwnCase = {
+    stdin: "", call: "", values: Object.fromEntries(names.map((n) => [n, ""])), expected: "",
+    ...(shape.files && { files: Object.fromEntries(shape.files.map((f) => [f.name, f.text])), written: {} }),
+  };
   const [now, setNow] = useState<OwnCase>(empty);
   const [result, setResult] = useState<CaseResult | null>(null);
   const [error, setError] = useState("");
@@ -133,21 +136,21 @@ function Cases({ id, shape, cases, set, alone = false }: { id: string; shape: Tr
     try {
       const r = await api.planTrial(chapter.id, id, now);
       setResult(r);
-      if (r.verdict === "right") { set([...cases, { ...now, catches: r.catches }]); setNow(empty); }
+      if (r.verdict === "right") { set([...cases, { ...now, catches: r.catches, unsaid: r.unsaid }]); setNow(empty); }
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
   return (
     <div className="plan-cases">
       {!alone && <b>2. Találj ki próbaeseteket.</b>}
-      <span className="small muted">{call ? "Írj egy hívást, és mellé azt az értéket, amelyet vissza kell adnia." : `${shape.stdin ? "Írj egy bemenetet" : "Adj más értékeket a változóknak"}, és mellé azt, amit a programnak erre ki kell írnia.`} Kód még nem kell hozzá, papíron is kiszámolhatod. Legyen köztük olyan is, amelynél könnyű tévedni.</span>
+      <span className="small muted">{call ? "Írj egy hívást, és mellé azt az értéket, amelyet vissza kell adnia." : shape.files ? "Írd át a bemenetet, és mellé azt, aminek erre történnie kell." : `${shape.stdin ? "Írj egy bemenetet" : "Adj más értékeket a változóknak"}, és mellé azt, amit a programnak erre ki kell írnia.`} Kód még nem kell hozzá, papíron is kiszámolhatod. Legyen köztük olyan is, amelynél könnyű tévedni.</span>
       {cases.length > 0 && (
         <ul className="trials">
           {cases.map((c, k) => (
-            <li key={k}><pre>{caseText(c)}</pre><pre>{c.expected.trim()}</pre><button className="btn quiet small" aria-label={`${k + 1}. próbaeset törlése`} onClick={() => set(cases.filter((_, j) => j !== k))}>törlés</button></li>
+            <li key={k}><pre>{caseText(c)}</pre><pre>{outcomeText(c)}</pre><button className="btn quiet small" aria-label={`${k + 1}. próbaeset törlése`} onClick={() => set(cases.filter((_, j) => j !== k))}>törlés</button></li>
           ))}
         </ul>
       )}
-      <div className="trial-new">
+      {shape.files ? <FileCase shape={shape} now={now} edit={edit} /> : <div className="trial-new">
         {call ? (
           <label><span className="small">Hívás</span><textarea rows={2} maxLength={1000} spellCheck={false} placeholder={`${call}(…)`} value={now.call} onChange={(e) => edit({ call: e.target.value })} /></label>
         ) : shape.stdin ? (
@@ -158,10 +161,10 @@ function Cases({ id, shape, cases, set, alone = false }: { id: string; shape: Tr
           </div>
         )}
         <label><span className="small">{call ? "Ezt kell visszaadnia" : "Ezt kell kiírnia"}</span><textarea rows={call ? 2 : 3} maxLength={4000} spellCheck={false} value={now.expected} onChange={(e) => edit({ expected: e.target.value })} /></label>
-      </div>
-      <button className="btn small" onClick={send} disabled={busy || !now.expected.trim()}>Jól gondolom?</button>
+      </div>}
+      <button className="btn small" onClick={send} disabled={busy || ![now.expected, ...Object.values(now.written ?? {})].some((t) => t.trim())}>Jól gondolom?</button>
       <div role="status">
-        {result && <p className={`diagnosis ${result.verdict === "right" ? "good" : ""}`}>{VERDICT[result.verdict]}{result.verdict === "right" && worth(result)}</p>}
+        {result && <p className={`diagnosis ${result.verdict === "right" ? "good" : ""}`}>{result.off?.length ? `Még nem egyezik: ${result.off.map(partName).join(", ")}. ` : ""}{VERDICT[result.verdict]}{result.verdict === "right" && worth(result)}{result.unsaid?.length ? ` Erre az esetre más is történik, amiről nem írtál: ${result.unsaid.map(partName).join(", ")}. Azzal együtt az eset többet mond.` : ""}</p>}
         {error && <p className="diagnosis">{error}</p>}
       </div>
     </div>
@@ -171,7 +174,51 @@ function Cases({ id, shape, cases, set, alone = false }: { id: string; shape: Tr
 const worth = (r: CaseResult) =>
   r.mistakes === 0 ? "" : r.catches === 0 ? " A gyakori hibák egyikét sem venné észre. Hol vált át a szabály? Egy ottani érték többet mond." : ` Ez az eset ${r.mistakes} gyakori hibából ${r.catches} hibát leleplezne.`;
 
-export const caseText = (c: OwnCase): string => c.call || c.stdin.trim() || Object.entries(c.values).filter(([, v]) => v !== "").map(([k, v]) => `${k} = ${v}`).join("\n") || "(üres sor)";
+const partName = (part: string) => part || "képernyő";
+const block = ([name, text]: [string, string | null]) => (text === null ? `${name}: nincs ott` : `${name}:\n${text.trim() || "(üres)"}`);
+const outcomeText = (c: OwnCase): string =>
+  [c.expected.trim(), ...Object.entries(c.written ?? {}).filter(([, t]) => t.trim()).map(block)].filter(Boolean).join("\n\n");
+
+/** A case of a task with files: what lies in the folder, and what the program must leave there (ADR 0033, 0035).
+ *  A file the program writes may lie there already from an earlier run. */
+function FileCase({ shape, now, edit }: { shape: TrialShape; now: OwnCase; edit: (c: Partial<OwnCase>) => void }) {
+  const rows = (text: string) => Math.min(9, Math.max(2, text.split("\n").length));
+  const inFolder = [...shape.files!.map((f) => ({ name: f.name, text: f.text })), ...shape.writes!.filter((w) => !shape.files!.some((f) => f.name === w)).map((name) => ({ name, text: "" }))];
+  const put = (name: string, text: string | null) => edit({ files: { ...now.files, [name]: text } });
+  return (
+    <div className="trial-new">
+      <div>
+        {shape.stdin && <label className="case-file"><span className="small">Bemenet, soronként egy válasz</span><textarea rows={2} maxLength={4000} spellCheck={false} value={now.stdin} onChange={(e) => edit({ stdin: e.target.value })} /></label>}
+        <b className="small">Ami a mappában van</b>
+        {inFolder.map((f) => {
+          const text = now.files?.[f.name] ?? null;
+          return (
+            <div key={f.name} className="case-file">
+              <span className="files-head">
+                <b className="file-name">{f.name}</b>
+                <label className="small"><input type="checkbox" checked={text === null} onChange={(e) => put(f.name, e.target.checked ? null : f.text)} /> nincs ott</label>
+              </span>
+              {text !== null && <textarea aria-label={`${f.name} tartalma a próbaesetben`} rows={rows(text)} maxLength={4000} wrap="off" spellCheck={false} value={text} onChange={(e) => put(f.name, e.target.value)} />}
+            </div>
+          );
+        })}
+      </div>
+      <div>
+        <b className="small">Aminek történnie kell</b>
+        <label className="case-file"><span className="small">A képernyőn, a leállás üzenetével</span><textarea rows={rows(now.expected)} maxLength={4000} wrap="off" spellCheck={false} value={now.expected} onChange={(e) => edit({ expected: e.target.value })} /></label>
+        {shape.writes!.map((name) => (
+          <label key={name} className="case-file">
+            <span className="small"><b className="file-name">{name}</b> a futás végén</span>
+            <textarea rows={rows(now.written?.[name] ?? "")} maxLength={4000} wrap="off" spellCheck={false} value={now.written?.[name] ?? ""} onChange={(e) => edit({ written: { ...now.written, [name]: e.target.value } })} />
+          </label>
+        ))}
+        <p className="small muted">{shape.writes!.length > 0 && "Ha egy fájl nem jön létre vagy nem változik, hagyd üresen a mezőjét."}{shape.own_words && " Ahol a feladat a te szavaidat kéri, ott a sor kettőspont előtti része számít."}</p>
+      </div>
+    </div>
+  );
+}
+
+export const caseText = (c: OwnCase): string => c.files ? [c.stdin.trim(), ...Object.entries(c.files).map(block)].filter(Boolean).join("\n\n") : c.call || c.stdin.trim() || Object.entries(c.values).filter(([, v]) => v !== "").map(([k, v]) => `${k} = ${v}`).join("\n") || "(üres sor)";
 
 /** Before a smaller task: one's own example with its result, checked without any code (ADR 0033). */
 export function Understood({ id, plan, shape }: { id: string; plan: Plan; shape: TrialShape }) {

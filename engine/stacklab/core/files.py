@@ -53,6 +53,20 @@ def given(nodes: Iterable[Node], target: str | None) -> dict[str, bytes]:
     }
 
 
+def shown(nodes: Iterable[Node], target: str) -> list[dict[str, str]]:
+    """The same files as texts, with how each is stored: what a page shows, and what a test case starts from."""
+    return [
+        {
+            "name": p["name"],
+            "text": (n.text or "").rstrip("\n") + "\n" if (n.text or "").strip("\n") else "",
+            "encoding": p.get("encoding", "utf-8"),
+            "newline": p.get("newline", "lf"),
+        }
+        for n in blocks(nodes)
+        if target in (p := n.attrs["params"]).get("for", "").split()
+    ]
+
+
 def expected(nodes: Iterable[Node], target: str | None) -> dict[str, bytes]:
     """The files an example must have written."""
     return {

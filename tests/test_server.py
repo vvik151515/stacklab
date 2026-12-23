@@ -419,15 +419,40 @@ def test_only_a_solved_exercise_can_be_written_again(client: TestClient) -> None
     assert client.get("/api/chapters/P1").json()["progress"]["items"]["gy1"]["attempts"] == 1
 
 
-def test_an_exercise_in_the_learners_own_folder(tmp_path: Path) -> None:
-    packs = {"D": REPO / "content" / "packs" / "D"}
+def _chapters(tmp_path: Path, pack: str) -> TestClient:
+    """A learner with the real chapters of one pack."""
     dist = tmp_path / "dist"
     dist.mkdir()
     (dist / "index.html").write_text("", encoding="utf-8")
+    packs = {pack: REPO / "content" / "packs" / pack}
     cfg = Config(repo_root=REPO, config_file=None, pack_roots=packs, userdata=tmp_path / "userdata")
     c = TestClient(create_app(REPO, cfg, dist, PORT, token=TOKEN), base_url=f"http://127.0.0.1:{PORT}")
     c.headers[TOKEN_HEADER] = TOKEN
     c.headers[PROFILE_HEADER] = c.post("/api/profiles", json={"name": "Teszt"}).json()["id"]
+    return c
+
+
+def test_a_case_with_files_is_judged_and_then_run_on_the_learners_program(tmp_path: Path) -> None:
+    """The report must stay when a line is wrong: chapter 21, checked by a case of the learner's own (C083)."""
+    client = _chapters(tmp_path, "P")
+    url = "/api/plan/P9/gy-koteg"
+    case = {"files": {"pontok.txt": "Rókák;30\nMedvék;sok\n", "rangsor.txt": "Rókák: 12\n"}}
+    assert client.post(f"{url}/trial", json=case).status_code == 422  # nothing is said about the result
+    said = "2. sor hibás: Medvék;sok\n1 hibás sor, a rangsor nem változott."
+    good = client.post(f"{url}/trial", json={**case, "expected": said}).json()
+    assert (good["verdict"], good["unsaid"]) == ("right", []) and 0 < good["catches"] <= good["mistakes"]
+    wrote = client.post(f"{url}/trial", json={**case, "expected": said, "written": {"rangsor.txt": "Rókák: 30"}}).json()
+    assert (wrote["verdict"], wrote["off"]) == ("wrong", ["rangsor.txt"])
+
+    empties = 'open("rangsor.txt", "w").close()\nprint("2. sor hibás: Medvék;sok")\n'
+    empties += 'raise SystemExit("1 hibás sor, a rangsor nem változott.")\n'
+    (row,) = client.post(f"{url}/run", json={"code": empties, "trials": [{**case, "expected": said}]}).json()
+    assert not row["passed"] and "Medvék;sok" in row["stdin"]
+    assert row["actual"] == "rangsor.txt:\n(üres)" and row["expected"] == "rangsor.txt:\n(nem változik)"
+
+
+def test_an_exercise_in_the_learners_own_folder(tmp_path: Path) -> None:
+    c = _chapters(tmp_path, "D")
 
     place = tmp_path / "kassza"
     made = c.post("/api/folder/D1/gy-nemindul", json={"code": str(place)})

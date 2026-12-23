@@ -385,10 +385,12 @@ export interface ChallengeView extends ChallengeRow {
   review: { code: string; why: AstNode; tools: string[]; own_tools: string[]; mistakes: { why: string; caught: boolean }[] } | null;
 }
 export interface TrialResult { verdict: "right" | "wrong" | "almost" | "undefined" | "example"; catches: number }
-/** What a test case of a chapter's task consists of: keyboard input, the starting values with their examples, or a call. */
-export interface TrialShape { stdin: boolean; values: Record<string, string | number>; call?: string[] }
-export interface OwnCase { stdin: string; values: Record<string, string>; call: string; expected: string; catches?: number }
-export interface CaseResult extends TrialResult { mistakes: number }
+/** What a test case of a chapter's task consists of: keyboard input, the starting values with their examples, a call,
+ *  or the files next to the program, with the ones it writes. */
+export interface TrialShape { stdin: boolean; values: Record<string, string | number>; call?: string[]; files?: GivenFile[]; writes?: string[]; own_words?: boolean }
+/** `files`: null for one that is not there; `unsaid`: what the program does and the learner said nothing about ("" is the screen) */
+export interface OwnCase { stdin: string; values: Record<string, string>; call: string; expected: string; catches?: number; files?: Record<string, string | null>; written?: Record<string, string>; unsaid?: string[] }
+export interface CaseResult extends TrialResult { mistakes: number; off?: string[]; unsaid?: string[] }
 export interface TrialRun { stdin: string; expected: string; passed: boolean; actual: string; error: { type: string; message: string; line: number | null } | null }
 export interface SituationResult {
   passed: boolean;

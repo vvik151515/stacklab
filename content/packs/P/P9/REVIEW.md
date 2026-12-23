@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 21. Kivételek és hibakezelés (P9)
 
-A fejezet jelenlegi tartalom-hash-e: `3c5146a3f4fd`.
+A fejezet jelenlegi tartalom-hash-e: `1b67c78e174e`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T13:45:56Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T14:11:58Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 23/23 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

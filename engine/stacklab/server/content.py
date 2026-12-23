@@ -186,12 +186,13 @@ class Library:
             p = n.attrs.get("params") or {}
             if n.type != "directive" or n.attrs["name"] not in ("exercise", "exam", "project") or not p.get("check"):
                 continue
-            if p.get("data") or p.get("place") == "folder" or files.given(nodes, p["id"]):
+            if p.get("data") or p.get("place") == "folder":
                 continue
             reference, starter = self._programs(cid, src, nodes, p)
             words = {x.text for x in n.walk() if x.type == "inline_code"}
             told = frozenset(w.partition("(")[0] for w in words if w)
-            if shape := planning.form(reference, starter, told):
+            given = files.shown(nodes, p["id"])
+            if shape := planning.form(reference, starter, told, given, p.get("wording") == "own"):
                 out[p["id"]] = shape
         return out
 

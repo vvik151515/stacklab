@@ -10,7 +10,7 @@ import { ErrorExplanation } from "./Output";
 function Value({ v, before }: { v: TraceValue; before?: string }) {
   return (
     <td>
-      {before !== undefined && <><s aria-label={`előtte: ${before}`}>{before}</s> <span aria-hidden="true">→</span> </>}
+      {before !== undefined && <><span className="sr-only">előtte: </span><s>{before}</s> <span aria-hidden="true">→</span> </>}
       {v.repr}
       {v.same && <div className="same">ugyanaz a {KIND[v.type] ?? "objektum"}: {v.same.join(", ")}</div>}
     </td>
@@ -29,7 +29,7 @@ export function Calculation({ rows }: { rows: CalcRow[] }) {
         ) : (
           <li key={k} className={r.failed ? "stuck" : ""}>
             <code>{r.expr}</code>
-            {r.failed ? <span>itt akadt el</span> : r.value === null ? <span>kiírja</span> : <span className="gives"><span aria-label="eredménye">=</span> <code>{r.value}</code></span>}
+            {r.failed ? <span>itt akadt el</span> : r.value === null ? <span>kiírja</span> : <span className="gives"><span role="img" aria-label="eredménye">=</span> <code>{r.value}</code></span>}
           </li>
         ))}
       </ol>
@@ -47,6 +47,7 @@ export function Tracer({ code, trace, flow = false, memory = false }: { code: st
   const view = trace.views[at];
   const prev = at > 0 ? trace.views[at - 1] : undefined;
   const go = useCallback((to: number) => setI(Math.max(0, Math.min(n - 1, to))), [n]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new recording starts from its first step
   useEffect(() => setI(0), [trace]);
   const marks = useMemo(() => lineMarks(trace.views, at), [trace, at]);
 
@@ -76,6 +77,7 @@ export function Tracer({ code, trace, flow = false, memory = false }: { code: st
   const globals = pictured ? [] : Object.entries(view.globals ?? {});
   const note = stepNote(view, code);
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: the arrow keys work anywhere in it, the buttons do the same
     <div onKeyDown={onKey}>
       <div className="tracer">
         <CodeLines code={code} current={view.line} errLine={view.exception ? view.line : null} marks={marks} />

@@ -52,7 +52,7 @@ export function article(n: number | null | undefined): string {
 
 /** "2. példa" -> "a 2. példához" */
 export function toExample(name: string | undefined): string {
-  return name ? `${article(parseInt(name))} ${name.replace(/példa$/, "példához")}` : "a példához";
+  return name ? `${article(Number.parseInt(name, 10))} ${name.replace(/példa$/, "példához")}` : "a példához";
 }
 
 /** "5. fejezet"; a chapter of a private pack has no number and is called an insert. */

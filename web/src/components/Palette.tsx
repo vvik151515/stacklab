@@ -72,12 +72,15 @@ export function Palette({ open, setOpen, commands }: { open: boolean; setOpen: (
     navigate(`/olvaso/${h.chapter}#${h.anchor}`);
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the chosen row is looked up in the page
   useEffect(() => { list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" }); }, [sel]);
   if (!open) return null;
   const total = jumps.length + hits.length;
   const item = (k: number) => ({ id: `palette-${k}`, role: "option" as const, "aria-selected": k === sel, onMouseMove: () => setSel(k), onClick: () => choose(k) });
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: Esc closes it as well
     <div className="palette-back" onClick={() => setOpen(false)}>
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: only keeps the click from closing the window */}
       <div className="palette" role="dialog" aria-modal="true" aria-label="Keresés" onClick={(e) => e.stopPropagation()}>
         <input
           ref={input}
@@ -96,6 +99,7 @@ export function Palette({ open, setOpen, commands }: { open: boolean; setOpen: (
           aria-controls="palette-list"
           aria-activedescendant={total ? `palette-${sel}` : undefined}
         />
+        {/* biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: a list box, steered from the search field */}
         <ul id="palette-list" role="listbox" ref={list}>
           {jumps.map((c, k) => (
             <li key={c.id} {...item(k)}><span className="muted small">{c.group}</span> {c.label}</li>

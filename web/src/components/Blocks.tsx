@@ -53,7 +53,7 @@ function InlineNode({ n }: { n: AstNode }) {
 /** A chapter that is not written yet is named, but there is nothing to open. */
 function ChapterLink({ id, children }: { id: string; children: ReactNode }) {
   const { chapter } = useChapter();
-  return chapter.path.available.includes(id) ? <a {...linkProps(`/olvaso/${id}`)}>{children}</a> : <>{children}</>;
+  return chapter.path.available.includes(id) ? <a {...linkProps(`/olvaso/${id}`)}>{children}</a> : children;
 }
 
 function Term({ term, label }: { term: string; label: string }) {

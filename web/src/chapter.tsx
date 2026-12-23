@@ -58,6 +58,11 @@ export function slug(s: string): string {
     .slice(0, 60);
 }
 
+function add<T>(lists: Record<string, T[]>, key: string, item: T) {
+  if (lists[key]) lists[key].push(item);
+  else lists[key] = [item];
+}
+
 export function buildIndex(body: AstNode): ChapterIndex {
   const ix: ChapterIndex = { examples: {}, outputs: {}, inputs: {}, files: {}, explains: {}, hints: {}, solutions: {}, starters: {}, references: {}, others: {} };
   const walk = (n: AstNode) => {
@@ -65,7 +70,7 @@ export function buildIndex(body: AstNode): ChapterIndex {
     if (n.type === "code") {
       const lang = n.attrs?.lang;
       if (lang === "python" && p.starter) ix.starters[p.starter] = n.text ?? "";
-      else if (lang === "python" && p.solves && p.alt) (ix.others[p.solves] ??= []).push({ name: p.alt, code: n.text ?? "" });
+      else if (lang === "python" && p.solves && p.alt) add(ix.others, p.solves, { name: p.alt, code: n.text ?? "" });
       else if (lang === "python" && p.solves) ix.references[p.solves] = n.text ?? "";
       else if (lang === "python" && p.id) ix.examples[p.id] = n;
       else if (lang === "output" && p.for) ix.outputs[p.for] = n.text ?? "";
@@ -73,13 +78,13 @@ export function buildIndex(body: AstNode): ChapterIndex {
       else if (lang === "file" && p.for) {
         const text = (n.text ?? "").replace(/\n+$/, "");
         const file = { name: p.name, text: text ? `${text}\n` : "", ...(p.encoding && { encoding: p.encoding }), ...(p.newline && { newline: p.newline }) };
-        for (const target of p.for.split(/\s+/)) (ix.files[target] ??= []).push(file);
+        for (const target of p.for.split(/\s+/)) add(ix.files, target, file);
       }
     }
     if (n.type === "directive") {
       const name = n.attrs?.name;
       if (name === "explain" && p.for) ix.explains[p.for] = n;
-      if (name === "hint" && p.for) (ix.hints[p.for] ??= []).push(n);
+      if (name === "hint" && p.for) add(ix.hints, p.for, n);
       if (name === "solution" && p.for) ix.solutions[p.for] = n;
     }
     (n.children ?? []).forEach(walk);

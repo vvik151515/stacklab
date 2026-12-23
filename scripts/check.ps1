@@ -38,10 +38,12 @@ Invoke-Step 'content'        { uv run --frozen stacklab content check }
 Invoke-Step 'situations'     { uv run --frozen stacklab situations check --seeds 8 }
 Invoke-Step 'review sheets'  { uv run --frozen stacklab review sheet --check }
 Invoke-Step 'no-stub'        { uv run --frozen stacklab no-stub }
-Invoke-Step 'web typecheck'  {
-    # the web reader is optional: without `npm ci` in web/ the step is skipped, not failed
-    if (Test-Path 'web/node_modules') { npm --prefix web run --silent typecheck }
-    else { '   skipped: web/node_modules not installed'; $global:LASTEXITCODE = 0 }
+# the web reader is optional: without `npm ci` in web/ its steps are skipped, not failed
+foreach ($task in 'typecheck', 'lint', 'test') {
+    Invoke-Step "web $task" {
+        if (Test-Path 'web/node_modules') { npm --prefix web run --silent @args }
+        else { '   skipped: web/node_modules not installed'; $global:LASTEXITCODE = 0 }
+    } @($task)
 }
 
 $failed = @()

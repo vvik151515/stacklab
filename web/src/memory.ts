@@ -23,7 +23,7 @@ export function columnsOf(picture: MemoryPicture): number[][] {
   while (next.length > 0) {
     const column = [...new Set(next)].filter((k): k is number => k !== null && !seen.has(k)).sort((a, b) => a - b);
     if (column.length === 0) break;
-    column.forEach((k) => seen.add(k));
+    for (const k of column) seen.add(k);
     out.push(column);
     next = column.flatMap((k) => picture.objects[k].cells.map(([, c]) => pointsTo(c)));
   }

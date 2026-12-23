@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import type { Backup } from "../types";
 
@@ -15,8 +15,8 @@ export function DataPanel() {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const load = () => api.backups().then((r) => { setList(r.backups); setFolder(r.folder); }).catch((e) => setStatus(String(e.message ?? e)));
-  useEffect(() => { load(); }, []);
+  const load = useCallback(() => api.backups().then((r) => { setList(r.backups); setFolder(r.folder); }).catch((e) => setStatus(String(e.message ?? e))), []);
+  useEffect(() => { void load(); }, [load]);
 
   const make = async () => {
     setBusy(true);

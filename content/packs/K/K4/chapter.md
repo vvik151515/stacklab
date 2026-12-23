@@ -5,10 +5,10 @@ title_en: "Stage project: two earlier programs in a repository of their own"
 standard: 2
 status: complete
 objectives:
-  - {id: o1, text: "Mielőtt egy működő programhoz nyúlsz, jellemző teszttel rögzíted, mit csinál most.", competency: software-testing}
-  - {id: o2, text: "Egy kényelmetlen követelményt két lépésre bontasz: átalakítás változatlan viselkedéssel, aztán az új működés, külön commitban.", competency: git-github}
-  - {id: o3, text: "Hibát úgy javítasz, hogy előbb elbukó tesztet írsz, és az előzményből bizonyítható, hogy a javítás oldotta meg.", competency: software-testing}
-  - {id: o4, text: "Olyan állapotban adod át a repót, hogy más a leírás alapján elindítja és ellenőrzi.", competency: developer-tools}
+  - {id: o1, text: "Mielőtt egy működő programhoz nyúlsz, jellemző teszttel rögzíted, mit csinál most.", competency: software-testing, own_work: true}
+  - {id: o2, text: "Egy kényelmetlen követelményt két lépésre bontasz: átalakítás változatlan viselkedéssel, aztán az új működés, külön commitban.", competency: git-github, own_work: true}
+  - {id: o3, text: "Hibát úgy javítasz, hogy előbb elbukó tesztet írsz, és az előzményből bizonyítható, hogy a javítás oldotta meg.", competency: software-testing, own_work: true}
+  - {id: o4, text: "Olyan állapotban adod át a repót, hogy más a leírás alapján elindítja és ellenőrzi.", competency: developer-tools, own_work: true}
 terms: [jellemző teszt, követelmény, átalakítás, előkészítő átalakítás, bizonyított javítás, átadás]
 exempt: {}
 ---
@@ -117,15 +117,10 @@ for ma in range(100, 120):
 
 :::explain for=ex1
 - L1: Az időközök napokban.
-- L3: A vizsgált függvény, változtatás nélkül.
-- L4: Akinél eltelt az időköz.
-- L6: Mindhármat a 100. napon locsoltuk.
-- L7: Az előző nap eredménye.
-- L8: Húsz napot végigjátszunk.
-- L9: A mai eredmény.
-- L10: Csak akkor írjuk ki, ha **változott**:
-- L11: ezek a váltások.
-- L12: Holnap ez lesz az előző.
+- L3-4: A vizsgált függvény, változtatás nélkül: azokat a növényeket adja vissza, amelyeknél eltelt az időköz.
+- L6-7: Mindhármat a 100. napon locsoltuk. Az `elozo` az előző nap eredményét őrzi, eleinte üres.
+- L8-9: Húsz napot végigjátszunk, és minden napra megkérdezzük a függvényt.
+- L10-12: Csak akkor írunk ki valamit, ha az eredmény **változott**. Ezek a váltások a függvény határai, és éppen ezekre érdemes jellemző tesztet írni.
 :::
 
 Három váltás van, tehát ezekből és az előttük lévő napokból lesz a teszt. Új fájlba kerül, és **önálló commitként** megy be. A program ebben a commitban egyetlen betűt sem változik.
@@ -249,18 +244,12 @@ eltérés: 0
 
 :::explain for=ex2
 - L1: A tárolt adat nem változik.
-- L3: A régi változat, az összehasonlításhoz.
-- L4: Közvetlenül olvassa a számot.
-- L6: Az új, közös hely. A `ma` paramétert még nem használja: ez a hely, amelyet a télnek csinálunk.
-- L7: Egyelőre a régi válasz.
-- L9: Az új változat
-- L10: az időközt már a függvénytől kérdezi.
-- L12: Itt számoljuk az eltéréseket.
-- L13: Az év minden napján locsolhattunk utoljára,
-- L14: és minden későbbi nap lehet a mai.
-- L15: Egy lehetséges helyzet.
-- L16: Az összehasonlítás `True` vagy `False`; összeadva 1 vagy 0.
-- L17: A mintegy 67 ezer helyzetben egyszer sem tér el.
+- L3-4: A régi változat az összehasonlításhoz marad meg. Közvetlenül a szótárból olvassa a számot.
+- L6-7: Az új, közös hely, ahol az időköz eldől. Egyelőre a régi választ adja, a `ma` paramétert még nem használja: azt a téli szabály fogja.
+- L9-10: Az új változat az időközt már a függvénytől kérdezi. Minden más ugyanaz.
+- L12-15: Végigmegyünk az év minden napján, mintha akkor locsoltunk volna utoljára, és minden későbbi napon, mintha az lenne a mai.
+- L16: Az összehasonlítás `True` vagy `False`; összeadva 1 vagy 0, tehát az eltéréseket számoljuk.
+- L17: A mintegy 67 ezer helyzetben egyszer sem tér el. Ez a bizonyíték arra, hogy az átalakítás tényleg csak átalakítás volt.
 :::
 
 :::concept id=fo-elokeszito title="Előkészítő átalakítás"
@@ -686,23 +675,14 @@ for nev, gyoztesek in [("átalakítás", gyoztesek_1), ("új működés", gyozte
 :::
 
 :::explain for=ex3
-- L1: A mostani változat.
-- L2: Egyetlen nevet választ; holtversenynél az elsőt.
-- L4: Első lépés: ugyanaz,
-- L5: csak listában.
-- L7: Második lépés: az új működés.
-- L8: A legnagyobb pont.
-- L9: Mindenki, akinek ennyi van.
-- L11: A közlemény az átalakítástól kezdve ilyen.
-- L12: Listát kap.
-- L13: Egy győztes:
-- L14: a régi szöveg.
-- L15: Több győztes: az első lépésben ide még soha nem jut el.
-- L17: Szokásos helyzet, egyetlen játékos, holtverseny.
-- L18: A jellemző teszt várt értékei a régiből.
-- L19: Mindkét lépést megmérjük.
-- L20: A mostani eredmények.
-- L21: Csak az eltérő párok.
+- L1-2: A mostani változat egyetlen nevet választ; holtversenynél az elsőt.
+- L4-5: Az első lépés ugyanezt a nevet adja, csak listában. A viselkedés még nem változik, a szerkezet már igen.
+- L7-9: A második lépés az új működés: mindenki győztes, akinek a legtöbb pontja van.
+- L11-12: A közlemény paraméterként kapja, melyik változat válassza ki a győzteseket, így mindkettővel kipróbálható.
+- L13-14: Egy győztesnél a régi szöveg marad.
+- L15: Több győztesnél új szöveg kell. Az első lépésben ide még soha nem jut el a program.
+- L17-18: Szokásos helyzet, egyetlen játékos és holtverseny. A jellemző teszt várt értékeit a régi változat adja.
+- L19-21: Mindkét lépést lemérjük, és csak az eltérő párokat írjuk ki. Az átalakításnál üres listát várunk, az új működésnél pontosan egy eltérést, a holtversenynél.
 :::
 
 :::exercise id=gy-konyvtar objective="o1 o2" kind=program ladder=guided check=gy_konyvtar place=folder start=konyvtar
@@ -1022,35 +1002,21 @@ rendben
 :::
 
 :::explain for=ex4
-- L1: Külön függvény: ez az egyetlen hely, amely a félórákról tud.
-- L2: Felfelé kerekítő osztás, úgy, mint a zsákoknál a [17. fejezetben](chapter:E1a).
-- L4: Az alapérték miatt a régi hívások érvényesek.
-- L5: A megkezdett félórák.
-- L6: Bérlettel, ha van miből,
-- L7: eggyel kevesebb.
-- L8: Az összeg.
-- L10: A teszt.
-- L11: Perc, alapdíj, díj bérlettel.
-- L12: Nulla perc: mindenkinek ingyen.
-- L13: Az első perc már egy félóra.
-- L14: A határ előtt.
-- L15: A határon: itt tévedett a régi program.
-- L16: A határ után.
-- L17: A bejelentés esete.
-- L18: És az utána következő perc.
-- L19: Vége.
-- L20: Minden sorból két hívás lesz.
-- L21: A régi formájú hívás.
-- L22: Beszédes üzenet.
-- L23: Az új formájú.
-- L24: Ugyanúgy.
-- L26: Futtatás.
-- L27: Jelzés.
+- L1-2: Felfelé kerekítő osztás, úgy, mint a zsákoknál a [17. fejezetben](chapter:E1a). Külön függvény lett belőle, mert ez az egyetlen hely, amely a félórákról tud.
+- L4: Az alapérték miatt a régi, egy argumentumos hívások érvényesek maradnak.
+- L5-7: A megkezdett félórákból a bérlet egyet vesz le, ha van miből. A feltétel nélkül nulla percért negatív díj járna.
+- L8: A fizetendő félórák ára.
+- L10-11: Egy eset három számból áll: perc, alapdíj, díj bérlettel. Így minden időtartamra mindkét szabály ellenőrzést kap.
+- L12-14: Nulla percért senki nem fizet; az első perc már egy félóra; a 29. még ugyanaz.
+- L15-16: Az első határ: pontosan 30 percnél tévedett a régi program, 31 percnél már valóban két félóra jár.
+- L17-19: A bejelentett eset, a pontosan egy óra, és az utána következő perc.
+- L20-24: Minden sorból két hívás lesz: a régi formájú, és az új, bérlettel. Az üzenetből kiderül, melyik tért el.
+- L26-27: Futtatjuk a tesztet, és jelezzük, hogy lefutott.
 :::
 
 ## A saját programod
 
-:::project id=pj-ket-program builds_on="O7a D2" check=pj_ket_program place=folder
+:::project id=pj-ket-program objective="o1 o2 o3 o4" builds_on="O7a D2" check=pj_ket_program place=folder
 **A szakasz záró projektje.** Vedd elő a közös mappát, amelyben a [12. fejezet](chapter:D1) óta a két saját programod él. Mindkettőnek van már repója és tesztje. Most mindkettő kap egy valódi változást, és mindkettőt átadható állapotba hozod.
 
 Az egyik programhoz válassz egy **kényelmetlen követelményt**: olyat, amely legalább két helyet érintene, vagy megtöri a program egyik feltételezését. Ha nincs ötleted: *eddig egy volt belőle, mostantól több lehet; eddig mindenkire ugyanaz a szabály vonatkozott, mostantól függ valamitől; eddig a képernyőre írt, mostantól az eredményt máshol is használni kell*.
@@ -1060,9 +1026,9 @@ A másikban keress egy **valódi hibát**. Próbáld ki üres, ismétlődő, for
 Követelmények a közös mappára:
 
 - mindkét program külön repó, tiszta munkamappával;
-- mindkettőben van `README.md`, amelyben szerepel az indítás és a teszt futtatása, külön sorban, `python …` alakban; mindkét parancsban létező fájl áll, és a teszt hiba nélkül lefut;
+- mindkettőben van `README.md`, amelyben szerepel az indítás és a teszt futtatása, külön sorban, `python …` alakban; mindkét parancsban létező fájl áll, a program hibaüzenet nélkül elindul, és a teszt hiba nélkül lefut;
 - valamelyik repóban van `Átalakítás` kezdetű commit: Python-fájl változik benne, teszt nem, és a tesztek ebben az állapotban lefutnak;
-- valamelyik repóban van `Javítás` kezdetű commit: program és teszt is változik benne; a teszt az előző commit programjával elbukik, az új programmal lefut.
+- valamelyik repóban van `Javítás` kezdetű commit: program és teszt is változik benne; a teszt az előző commit programjával elbukik, az új programmal lefut. Az előző programmal a teszt a **hibánál** álljon meg, ne azért, mert egy új függvény ott még nincs meg.
 
 **Amit te döntesz el:** mit változtatsz és miért. Mielőtt elkezded, írd le három mondatban: mi a követelmény, melyik feltételezést töri meg, és milyen commitokra bontod.
 :::

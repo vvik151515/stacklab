@@ -39,7 +39,7 @@ def state(cid: str, number: int | None, hu: str, chapter: dict[str, Any], events
     items, assessment, obs = chapter["items"], chapter["assessment"], chapter["observations"]
     exercises = [i.id for i in items if i.kind == "exercise" and i.checked]
     post = bool(assessment["tests"]["post"] and assessment["tests"]["post"]["done"])
-    anchor = {"check": "kerdes", "exercise": "feladat", "exam": "feladat"}
+    anchor = {"check": "kerdes", "exercise": "feladat", "exam": "feladat", "project": "feladat"}
     return ChapterState(
         id=cid,
         number=number,

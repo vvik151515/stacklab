@@ -7,7 +7,7 @@ status: complete
 objectives:
   - {id: o1, text: "Egy függvényhez assert utasításokkal tesztet írsz, és egy elbukott tesztből megmondod, mi volt az elvárás és mi lett helyette.", competency: software-testing}
   - {id: o2, text: "Egy leírásból kiválasztod a tesztelendő eseteket: egyet-egyet minden csoportból, és mindkét oldalt minden határon.", competency: software-testing}
-  - {id: o3, text: "Hibajavítás előtt tesztet írsz, amely kimutatja a hibát, és a javítás után is megőrzöd.", competency: software-testing}
+  - {id: o3, text: "Hibajavítás előtt tesztet írsz, amely kimutatja a hibát, és a javítás után is megőrzöd.", competency: software-testing, own_work: true}
   - {id: o4, text: "Elrontott változatokkal megméred, mennyit ér egy tesztkészlet, és pótolod, ami hiányzik belőle.", competency: software-testing}
 terms: [teszt, állítás, várt érték, értékcsoport, határérték, regresszió, regressziós teszt, tesztkészlet, elrontott változat, törékeny teszt]
 exempt: {}
@@ -50,15 +50,8 @@ minden rendben
 ```
 
 :::explain for=ex1
-- L1: A vizsgált függvény.
-- L2: 6 alatt
-- L3: ingyenes.
-- L4: Két csoport, azonos ár:
-- L5: gyerekek és idősek.
-- L6: Mindenki más.
-- L8: Állítás: a 4 évesek ingyen mennek. Ha igaz, **semmi** nem történik.
-- L9: Ugyanígy.
-- L10: És még egy.
+- L1-6: A vizsgált függvény a korból jegyárat számol. Hat év alatt ingyenes a belépés; a 18 év alattiak és a 65 évesek vagy idősebbek 1200, mindenki más 2400 forintot fizet.
+- L8-10: Három állítás, mindhárom csoportra egy. Az első ezt mondja: „a 4 évesekre a `jegyar` 0-t ad”. Ha ez igaz, a program szó nélkül továbbmegy a következő sorra.
 - L11: Idáig csak akkor jut el a program, ha mindhárom állítás igaz volt.
 :::
 
@@ -82,15 +75,11 @@ AssertionError: 6 évesen 1200 kellene, de 0 lett
 ```
 
 :::explain for=ex2
-- L1: Ugyanaz a függvény,
-- L2: egyetlen jellel több.
-- L3: A 6 évesek is ingyen mennek.
-- L4: A többi
-- L5: sor
-- L6: változatlan.
-- L8: Ez az állítás igaz, a program továbbmegy.
-- L9: Ez hamis. A vessző utáni szöveg a hibaüzenetbe kerül: mit vártál, és mit kaptál.
-- L10: Idáig nem jut el.
+- L1-3: A függvény majdnem ugyanaz, de az első feltételben `<` helyett `<=` áll. Emiatt a 6 évesek is az ingyenes ágba kerülnek, pedig nekik már fizetniük kellene.
+- L4-6: A többi feltétel jó. Ezért a hibás függvény a legtöbb korra helyes árat ad, és kevés próbával könnyű jónak hinni.
+- L8: Harminc évesen mindkét feltétel hamis, ezért 2400 az eredmény, ahogy kell. Ez az állítás igaz, de a hibáról semmit nem árul el, mert nem abba a csoportba tartozik, ahol a hiba van.
+- L9: Hat évesen a függvény 0-t ad 1200 helyett, tehát az állítás hamis, és a program itt megáll. A vessző utáni szöveg a hibaüzenetbe kerül: mit vártál, és mit kaptál.
+- L10: Ez a sor már nem fut le, ezért nem látod a „minden rendben” szöveget.
 :::
 
 :::concept id=fo-assert title="Az assert állítás" covers="assert"
@@ -120,7 +109,7 @@ Mostantól a tesztet is függvénybe tesszük, és a vizsgált függvényt **par
 :::exercise id=pb-honap objective="o1" kind=program ladder=try check=pb_honap
 **Hány napos a hónap?** Valaki írt egy `napok(honap)` függvényt, amely az 1–12 számhoz megadja, hány napos a hónap egy **nem** szökőévben. Írj hozzá tesztet: a `teszt(napok)` hibával álljon meg, ha a kapott függvény rossz, és csendben fusson végig, ha jó.
 
-Legyen benne legalább egy 31, egy 30 napos hónap és a február. Az ellenőrzés egy jó és több rossz `napok` függvényt is odaad a tesztednek.
+Legyen benne legalább egy 31, egy 30 napos hónap és a február. Az ellenőrzés egy jó és több rossz `napok` függvényt is odaad a tesztednek: a jót át kell engednie, a rosszakat mind meg kell fognia. Köztük van egy olyan is, amelyik a legtöbb hónapra jó választ ad.
 :::
 
 ```python starter=pb-honap
@@ -216,19 +205,11 @@ print(len(ESETEK), "eset rendben")
 ```
 
 :::explain for=ex3
-- L1: Az esetek: bemenet és várt érték.
-- L2: Az első csoport két széle.
-- L3: A második.
-- L4: A harmadik.
-- L5: A negyediknek csak alsó széle van.
-- L6: Vége a táblázatnak.
-- L8: A teszt a vizsgált függvényt kapja meg.
-- L9: Végigmegy az eseteken.
-- L10: Egyszer hívja meg, és megjegyzi az eredményt.
+- L1-6: A táblázat minden sora egy csoport, minden pár egy eset: a kor és a hozzá várt ár. Csoportonként a legkisebb és a legnagyobb értéket vettük fel, mert a hibák a határokon szoktak lenni. A legidősebbeknek csak alsó határuk van.
+- L8-10: A teszt paraméterként kapja meg a vizsgált függvényt, így bármelyik változatra ráereszthető. Minden esetnél egyszer hívja meg, és megjegyzi az eredményt, mert az üzenetben is szükség lesz rá.
 - L11: Az üzenet megnevezi, **melyik** eset bukott el. Enélkül a táblázatban kellene keresgélni.
 - L13-18: A vizsgált függvény.
-- L20: A teszt futtatása.
-- L21: Ha idáig eljut, mind a hét jó.
+- L20-21: Lefuttatjuk a tesztet. Ha a program a kiírásig eljut, mind a hét eset jó.
 :::
 
 Új eset felvétele mostantól egyetlen sor. Ennyibe kerül, ha legközelebb eszedbe jut valami.
@@ -297,15 +278,10 @@ javított 120 jó  2:00
 ```
 
 :::explain for=ex4
-- L1: A bejelentett változat.
-- L2: A percet úgy írja ki, ahogy kijön: 5, és nem 05.
-- L4: A javítás.
-- L5: A `:02` legalább két jegyre egészít ki, nullával.
-- L7: A jelentésben szereplő eset, egy, amelyik eddig is jó volt, és egy rokon: kerek óra.
-- L8: Mindkét változaton végigmegyünk.
-- L9: Az eseteken is.
-- L10: Itt kiírjuk az eredményt, nem állunk meg az első hibánál, mert mindet látni akarjuk.
-- L11: Egy sor esetenként.
+- L1-2: A bejelentett változat. A percet úgy írja ki, ahogy kijön: 5-nek, és nem 05-nek.
+- L4-5: A javításban a `:02` legalább két jegyre egészíti ki a számot, nullával.
+- L7: Három eset: a bejelentésben szereplő, egy olyan, amelyik eddig is jó volt, és egy rokona, a kerek óra.
+- L8-11: Mindkét változatot minden eseten kipróbáljuk. Most nem `assert` dönt, hanem kiírjuk az eredményt, mert nem akarunk megállni az első hibánál: látni szeretnénk, melyik eset volt rossz a javítás előtt, és mi lett belőle utána.
 :::
 
 A régi változat két esetben is hibás. A rokon esetet (120 perc) senki nem jelentette, a teszt mégis megtalálta. A 90 perces azt őrzi, hogy a javítás ne rontsa el, ami eddig jó volt.
@@ -442,17 +418,11 @@ erős: 7 eset, átengedett hibák: []
 ```
 
 :::explain for=ex5
-- L1: Négy rossz függvény, mindegyik egy hihető tévedés. A név azt mondja meg, mi a baj vele.
-- L2: Az első határ téves.
-- L3: A második határ téves.
-- L4: Egy egész csoport hiányzik.
-- L5: Egy másik csoport hiányzik.
-- L6: Vége a szótárnak.
-- L7: Három eset, mind egy csoport közepéről.
-- L8: Hét eset, a határok két oldaláról.
-- L10: Mindkét készletet kipróbáljuk.
-- L11: Átment az a változat, amelynél **minden** eset a várt értéket adta: a teszt nem vette észre a hibát.
-- L12: Az üres lista a jó eredmény.
+- L1-6: Négy szándékosan elrontott függvény, mindegyik egy hihető tévedés. A név mondja meg, mi a baj vele: az első kettőben egy-egy határ csúszott el eggyel, a másik kettőből egy egész csoport hiányzik.
+- L7: A gyenge készlet három esete mind egy csoport közepéről való.
+- L8: Az erős készlet hét esete a határok két oldaláról való.
+- L10-11: Mindkét készletet mind a négy rossz függvényen kipróbáljuk. Az a változat „ment át”, amelynél **minden** eset a várt értéket adta, vagyis a teszt nem vette észre a hibát.
+- L12: Itt az üres lista a jó hír: egyetlen rossz függvény sem csúszott át.
 :::
 
 :::concept id=fo-ertek title="Elrontott változat"
@@ -584,26 +554,13 @@ rendben
 :::
 
 :::explain for=ex6
-- L1: A teszt, paraméterként a vizsgált függvénnyel.
-- L2: Szándékosan rendezetlen menetrend.
-- L3: Négy adat egy esethez: a két bemenet, a várt érték, és hogy **miért** van itt ez az eset.
-- L4: Szokásos eset.
-- L5: A határ egyik oldala.
-- L6: A határ másik oldala.
-- L7: A „ma már nincs” csoport.
-- L8: Egyelemű lista.
-- L9: Üres lista.
-- L10: Hat eset, hat ok.
-- L11: Végigmegyünk rajtuk.
-- L12: Egy hívás.
-- L13: Az üzenet az okkal kezdődik.
+- L1-2: A teszt a vizsgált függvényt kapja paraméterként. A menetrendet szándékosan összekevertük, mert a leírás nem ígéri, hogy rendezett.
+- L3-10: Egy eset négy adatból áll: a két bemenet, a várt érték, és hogy **miért** van itt. Az okok együtt a leírás ellenőrző listáját adják: szokásos eset, a „most” határ két oldala, az utolsó járat utáni idő, az egyetlen járat és az üres lista.
+- L11-13: Minden esetre egy hívás. Az üzenet az okkal kezdődik, ezért egy elbukott tesztből rögtön kiderül, a leírás melyik mondata sérült.
 - L15: A függvény csak a teszt után készült el.
-- L16: A leírás utolsó feltétele
-- L17: itt elsőként jön, mert üres listából nincs mit kiválasztani.
-- L18: A „nem korábbi” fordítása: `>=`.
-- L19: Ha a mai lista üres, az `or` a teljes menetrendet adja tovább.
-- L21: A teszt futtatása.
-- L22: Csend helyett egy szó, hogy tudjuk: lefutott.
+- L16-17: A leírás utolsó feltétele itt elsőként jön, mert üres listából nincs mit kiválasztani.
+- L18-19: A „nem korábbi” fordítása `>=`. Ha ma már nincs ilyen járat, a `maiak` üres, tehát hamis, és az `or` a teljes menetrendet adja tovább. Annak a legkisebb eleme a holnapi első járat.
+- L21-22: Futtatjuk a tesztet. A csend helyett egy szót írunk ki, hogy tudjuk: tényleg lefutott.
 :::
 
 :::exercise id=gy-rekesz objective="o1 o2" kind=program ladder=guided check=gy_rekesz
@@ -1014,39 +971,18 @@ rendben
 :::
 
 :::explain for=ex7
-- L1: A vizsgált függvény.
-- L2: Egysoros leírás.
-- L3: Belső segédfüggvény, mert kétszer kell, két különböző határral.
-- L4: Hány meleg nap van most egymás után?
-- L5: Végig a napokon.
-- L6: Meleg nap: eggyel több. Más nap: elölről kezdődik.
-- L7: Megvan a három:
-- L8: nem kell továbbmenni.
-- L9: Nem volt ilyen sorozat.
-- L11: A legmagasabb fokkal kezdünk,
-- L12: így az első találat a jó.
-- L13: Aztán a második.
-- L14: Megvan.
-- L15: Végül: volt-e egyáltalán meleg nap? Üres listára az `any` hamis.
-- L17: A teszt.
-- L18: Bemenet, várt fok, ok.
-- L19: Különleges eset.
-- L20: A 25-ös határ alsó oldala.
-- L21: A 25-ös határ felső oldala.
-- L22: A „három” határ alsó oldala.
-- L23: Az egymásutániság.
-- L24: Két határ egyszerre.
-- L25: A „legalább három” felső oldala.
-- L26: A 27-es határ, kevés nappal.
-- L27: A legmagasabb fok éppen teljesül.
-- L28: Nem az elején és nem a végén.
-- L29: Megszakítva, magas értékekkel.
-- L30: Vége.
-- L31: Végigmegyünk az eseteken.
-- L32: Egy hívás.
-- L33: Az ok, a várt, a kapott és a bemenet egy mondatban.
-- L35: Futtatás.
-- L36: Jelzés.
+- L1-3: A függvény 0 és 3 közötti fokot ad. A „három egymást követő nap” vizsgálata kétszer kell, két különböző határral, ezért külön belső függvény lett belőle.
+- L4-6: A `sor` azt számolja, hány meleg nap van éppen egymás után. Meleg napnál eggyel nő, más napnál elölről kezdődik.
+- L7-9: Ha elérte a hármat, megvan a válasz, nem kell továbbmenni. Ha a ciklus végigért, nem volt ilyen sorozat.
+- L11-14: A legmagasabb fokkal kezdjük, így az első találat a helyes válasz. Fordított sorrendben egy 27 fokos hétre is 2 lenne az eredmény.
+- L15: Végül azt nézzük, volt-e egyáltalán meleg nap. Üres listára az `any` hamis, ezért 0 az eredmény.
+- L17-19: A teszt esetei három adatból állnak: a napok, a várt fok és az ok. Az első a különleges eset, az üres lista.
+- L20-21: A 25 fokos határ két oldala.
+- L22-25: A „legalább három egymást követő nap” próbái: kevés nap; elég nap, de megszakítva; pontosan három; négy.
+- L26-27: Ugyanez a felső, 27 fokos határral: két nap még kevés, három már elég.
+- L28-29: Két eset, amelyet könnyű kihagyni: a hőhullám a hét közepén van, illetve nagyon meleg napok, de megszakítva.
+- L30-33: Minden esetre egy hívás. Az üzenetben egy mondatban áll az ok, a várt és a kapott érték, valamint a bemenet.
+- L35-36: Futtatjuk a tesztet, és jelezzük, hogy lefutott.
 :::
 
 ## A saját programod

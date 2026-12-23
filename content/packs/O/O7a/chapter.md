@@ -6,7 +6,7 @@ standard: 2
 status: complete
 objectives:
   - {id: o1, text: "Megmondod, hol tart egy változás (munkamappa, előkészítő terület, commit), és mi kerül a következő commitba.", competency: git-github}
-  - {id: o2, text: "Egy projektből áttekinthető commitokat készítesz: egy commit egy gondolat, érthető üzenettel, fölösleges és bizalmas fájlok nélkül.", competency: git-github}
+  - {id: o2, text: "Egy projektből áttekinthető commitokat készítesz: egy commit egy gondolat, érthető üzenettel, fölösleges és bizalmas fájlok nélkül.", competency: git-github, own_work: true}
   - {id: o3, text: "Két állapotot összehasonlítasz, és az előzményekből megkeresed, melyik commit hozott egy változást.", competency: git-github}
   - {id: o4, text: "Kiválasztod a helyzethez illő visszaállítást, és előre megmondod, mi vész el végleg.", competency: git-github}
 terms: [verziókezelés, repó, commit, munkamappa, előkészítő terület, különbség, commitüzenet, commitazonosító, HEAD, .gitignore, visszaállítás, visszavonó commit]
@@ -173,18 +173,11 @@ a lemezen: 4 tárgy
 ```
 
 :::explain for=ex1
-- L1: A munkamappa: fájlnév és tartalom.
-- L2: Az előkészítő terület még üres.
-- L3: A commitok sora is.
-- L5: Az `add`
-- L6: a mostani **tartalmat** másolja.
-- L8: A `commit` nem a munkamappát nézi,
-- L9: hanem az előkészített tartalomról készít másolatot. A `dict(…)` új szótár, így a kép később sem változik.
-- L11: Kiválasztjuk a fájlt.
-- L12: Utána még átírjuk.
-- L13: Elkészül a kép.
-- L14: A képen a régi tartalom van,
-- L15: a lemezen az új. A `git status` ilyenkor ugyanazt a fájlt **mindkét** csoportban kiírja.
+- L1-3: A Git három helyének modellje: a munkamappa (fájlnév és tartalom), az előkészítő terület és a commitok sora. Az utóbbi kettő még üres.
+- L5-6: Az `add` a mostani **tartalmat** másolja.
+- L8-9: A `commit` nem a munkamappát nézi, hanem az előkészített tartalomról készít másolatot. A `dict(…)` új szótár, így a kép később sem változik.
+- L11-13: Kiválasztjuk a fájlt, **utána** még átírjuk, és csak ezután készül a commit. A sorrend a lényeg.
+- L14-15: A képen a régi tartalom van, a lemezen az új. A `git status` ilyenkor ugyanazt a fájlt **mindkét** csoportban kiírja.
 :::
 
 :::claim id=c-add
@@ -242,7 +235,7 @@ index 76478d2..44e841e 100644
 
 :::explain for=t4
 - L1: Rövid állapot: `M` = módosított (*modified*). A betű előtti szóköz azt jelzi, hogy még nincs előkészítve.
-- L3: A különbség soronként.
+- L3: A különbség soronként: a `-` kezdetű sor az előző, a `+` kezdetű a mostani változat. A jel nélküli sorok nem változtak, csak a helyet mutatják.
 :::
 
 Ezt a kimenetet elsőre nehéz olvasni, pedig csak négy dolgot kell megnézni rajta:
@@ -279,10 +272,9 @@ beb0247 Kiírja a csomaglistát
 ```
 
 :::explain for=t5
-- L1: Előkészítve.
-- L2: Üres: a munkamappa és az előkészített állapot megegyezik.
+- L1-2: Előkészítettük a változást, ezért a `git diff` most üres: a munkamappa és az előkészített állapot megegyezik.
 - L3: Az előkészített rész összefoglalva. A `--stat` fájlonként egy sort ír.
-- L6: Rögzítve.
+- L6: A változás bekerült az előzményekbe, saját üzenettel.
 - L9: Az előzmények, a legfrissebb elöl. Soronként egy azonosító és egy üzenet.
 :::
 
@@ -384,7 +376,7 @@ index f884ada..9cbd1bd 100644
 :::concept id=fo-azonosito title="Azonosító és HEAD"
 **Milyen problémát old meg?** Meg kell tudni nevezni egy régi állapotot. A sorszám nem jó: két gépen készült két előzményben is lenne „a 12-es”.
 
-**Hogyan működik?** A [[commitazonosító]] egy 40 jegyű hexadecimális szám. A Git a commit **tartalmából** számolja ki: a fájlokból, a szerzőből, az időből, az üzenetből és az előző commit azonosítójából. Ha bármelyik egyetlen betűben más volna, az azonosító is más lenne. Az első hét jegy általában elég a megnevezéséhez. A [[HEAD]] mindig azt a commitot jelöli, amelyikre a munkád épül, rendszerint az utolsót. A `HEAD~1` az eggyel korábbi, a `HEAD~2` a kettővel.
+**Hogyan működik?** A [[commitazonosító]] hosszú hexadecimális szám, a szokásos repókban 40 jegyű. A Git a commit **tartalmából** számolja ki: a fájlokból, a szerzőből, az időből, az üzenetből és az előző commit azonosítójából. Ha bármelyik egyetlen betűben más volna, az azonosító is más lenne. Az első hét jegy általában elég a megnevezéséhez. A [[HEAD]] mindig azt a commitot jelöli, amelyikre a munkád épül, rendszerint az utolsót. A `HEAD~1` az eggyel korábbi, a `HEAD~2` a kettővel.
 
 **Mire használjuk?** `git show`, `git diff`, `git restore --source=…`: mindegyiknek meg kell mondani, melyik állapotról beszélsz.
 
@@ -392,7 +384,7 @@ index f884ada..9cbd1bd 100644
 :::
 
 :::claim id=c-azonosito
-A Git mindent ellenőrző összeggel azonosít: egy 40 jegyű hexadecimális számmal, amelyet a tartalomból számol.
+A Git mindent ellenőrző összeggel azonosít: egy hexadecimális számmal, amelyet a tartalomból számol. Ez a szokásos (SHA-1) repókban 40, az újabb SHA-256 formátumúakban 64 jegyű.
 :::
 
 :::concept id=fo-jo-commit title="Egy commit, egy gondolat"
@@ -515,10 +507,8 @@ M  README.md
 
 :::explain for=t8
 - L1: Két módosított fájl. A README az első oszlopban kap `M` jelet: elő van készítve. A program a másodikban: csak a lemezen változott.
-- L4: Kivesszük az előkészítettek közül.
-- L5: A módosítás megvan, csak átkerült a második oszlopba.
-- L8: A programot visszaállítjuk. **Kérdés és figyelmeztetés nélkül** felülírja, ami a lemezen volt.
-- L9: A program eltűnt a listáról: megegyezik az utolsó committal.
+- L4-5: A README-t kivesszük az előkészítettek közül. A módosítás megvan, csak átkerült a második oszlopba.
+- L8-9: A programot visszaállítjuk. **Kérdés és figyelmeztetés nélkül** felülírja, ami a lemezen volt, ezért a program eltűnt a listáról: megegyezik az utolsó committal.
 :::
 
 :::claim id=c-restore
@@ -652,22 +642,15 @@ print(len(hosszu), "commit,", elso_rossz(hosszu)[2], "próba")
 
 :::explain for=ex2
 - L1-7: Öt commit: azonosító, üzenet, és a projekt akkori tartalma.
-- L9: Külön függvény dönti el, jó-e egy állapot. Más hibához csak ezt kell cserélni.
-- L10: Most a kávé ára a mérce.
-- L12: A keresés.
-- L13: A feltétel fontos: ha az első is rossz, nincs mit keresni.
+- L9-10: Külön függvény dönti el, jó-e egy állapot; most a kávé ára a mérce. Más hibához csak ezt kell cserélni.
+- L12-13: A keresésnek van egy feltétele: az első állapot jó, az utolsó rossz. Ha már az első is rossz, nincs mit keresni.
 - L14: Két hely: az egyikről tudjuk, hogy jó, a másikról, hogy rossz.
-- L15: Amíg van köztük ismeretlen,
-- L16: a középsőt nézzük.
-- L17: Számoljuk a próbákat.
-- L18: Az állapot vizsgálata.
-- L19: Jó: a hiba később keletkezett.
-- L20: Rossz:
-- L21: a hiba itt van, vagy korábban.
-- L22: Már szomszédosak: a rossz az első rossz.
-- L24: Öt commitnál két próba.
-- L25: Egy mesterséges, hosszú előzmény.
-- L26: Ezernél is több commit, tíz próba.
+- L15-17: Amíg van köztük ismeretlen, a középsőt nézzük. A `probak` csak azt számolja, hányszor kellett.
+- L18-19: Ha a középső jó, a hiba később keletkezett.
+- L20-21: Ha rossz, a hiba itt van, vagy korábban.
+- L22: A két hely már szomszédos, ezért a `rossz_hely` az első rossz commit.
+- L24: Öt commitnál két próba elég.
+- L25-26: Egy mesterséges, hosszú előzmény: ezernél is több commit, és mégis csak tíz próba.
 :::
 
 :::exercise id=gy-elso objective="o1 o2" kind=program ladder=guided check=gy_elso place=folder start=tura_uj
@@ -1020,24 +1003,15 @@ print(futtat(lepesek))
 :::
 
 :::explain for=ex3
-- L1: Lépések listája be, állapot ki.
-- L2: Leírás.
-- L3: A három terület és az üzenetek.
-- L4: Sorban.
-- L5: A lépés neve, és hogy mire vonatkozik.
-- L6: Szerkesztés és mentés:
-- L7: csak a munkamappa változik.
-- L8: Előkészítés:
-- L9: a mostani tartalom másolata.
-- L10: Csak akkor lesz commit, ha van mit rögzíteni.
-- L11: Másolat, hogy a későbbi `add` ne írja át a régi commitot.
-- L12: Az üzenet a listába kerül.
-- L13: Visszaállítás:
-- L14: az előkészített tartalom felülírja a munkamappát.
-- L15: Az előkészítés visszavonása, ha volt már ilyen fájl a commitban.
-- L16: Onnan másoljuk vissza.
-- L17: Új fájlnál
-- L18: egyszerűen kikerül. A `None` miatt akkor sincs hiba, ha nem volt ott.
+- L1-2: Lépések listája érkezik, és a végállapotot kérjük.
+- L3: A három terület és az üzenetek, eleinte mind üres.
+- L4-5: Minden lépés a nevével kezdődik, utána az áll, mire vonatkozik.
+- L6-7: Szerkesztés és mentés: csak a munkamappa változik.
+- L8-9: Előkészítés: a mostani tartalom másolata.
+- L10-12: Commit csak akkor készül, ha van mit rögzíteni. Másolatot teszünk el, hogy a későbbi `add` ne írja át a régi commitot, és az üzenet is a listába kerül.
+- L13-14: Visszaállítás: az előkészített tartalom felülírja a munkamappát.
+- L15-16: Az előkészítés visszavonása: ha a fájl szerepelt már commitban, az ottani tartalom kerül vissza az előkészítő területre.
+- L17-18: Új fájlnál egyszerűen kikerül. A `None` miatt akkor sincs hiba, ha nem volt ott.
 - L19: A három kért érték.
 - L21-25: Kilenc lépés: két valódi commit, egy üres, egy visszaállítás.
 - L26: A `restore` előtt: a lemezen `"3"`, a commitban `"2"`.
@@ -1046,7 +1020,7 @@ print(futtat(lepesek))
 
 ## A saját programod
 
-:::project id=pj-elozmenyek builds_on="D1" check=pj_elozmenyek place=folder
+:::project id=pj-elozmenyek objective="o2" builds_on="D1" check=pj_elozmenyek place=folder
 **Előzmények a műhelyben.** A [12. fejezetben](chapter:D1) két programodat költöztetted ki a saját gépedre. Mostantól mindkettőnek legyen saját előzménye, és **minden** további munkád így készüljön.
 
 Követelmények a közös mappára (például `muhely`), amelyet a végén megadsz:

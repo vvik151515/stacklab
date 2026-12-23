@@ -274,3 +274,23 @@ def test_a_try_does_not_replace_a_rung_and_needs_one_hint(tmp_path: Path) -> Non
     before = ":::worked"
     assert _run(tmp_path / "a", (before, task + hint + solution + before)) == []
     assert any("exercise pb1: no :::hint" in f for f in _run(tmp_path / "b", (before, task + solution + before)))
+
+
+def test_an_explanation_is_a_whole_sentence(tmp_path: Path) -> None:
+    """C064: sentences were cut into pieces so that every line has an explanation of its own."""
+    cut = ("- L2: kiírja a kétszeresét.", "- L2: kiírja a")
+    assert any("L2: is not a whole sentence" in p for p in _run(tmp_path, cut))
+
+
+def test_an_explanation_does_more_than_name_the_line(tmp_path: Path) -> None:
+    named = ("- L2: kiírja a kétszeresét.", "- L2: a kiírás.")
+    later = dataclasses.replace(REG.chapter("P1"), id="M1")
+    assert any("only names the line" in p for p in _run(tmp_path / "later", named, later))
+    # the first ten chapters wait for a learner's feedback (ADR 0022, ADR 0030)
+    assert not any("only names the line" in p for p in _run(tmp_path / "first", named))
+
+
+def test_an_objective_about_a_way_of_working_needs_work_of_its_own(tmp_path: Path) -> None:
+    """C065: a Git objective could be mastered without a single commit."""
+    marked = ('szám.", competency: python}', 'szám.", competency: python, own_work: true}')
+    assert any("objective o2: own_work needs a place=folder task" in p for p in _run(tmp_path, marked))

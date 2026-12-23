@@ -7,7 +7,7 @@ status: complete
 objectives:
   - {id: o1, text: "Megmondod, melyik mappában dolgozik a terminál, és hová mutat egy relatív útvonal, a `..` lépésekkel együtt.", competency: developer-tools}
   - {id: o2, text: "Programot indítasz a terminálból, és a hibaüzenetből eldöntöd, hogy a parancs, az útvonal vagy maga a program hibás.", competency: developer-tools}
-  - {id: o3, text: "Projektmappát alakítasz ki, amelyben a program, a leírás és a régi anyag a helyén van, és más is el tudja indítani a programot.", competency: developer-tools}
+  - {id: o3, text: "Projektmappát alakítasz ki, amelyben a program, a leírás és a régi anyag a helyén van, és más is el tudja indítani a programot.", competency: developer-tools, own_work: true}
   - {id: o4, text: "Kideríted, melyik telepített program indul el egy parancsra, és megmagyarázod, miért éppen az.", competency: developer-tools}
 terms: [terminál, parancs, parancssor, mappa, aktuális mappa, útvonal, teljes útvonal, relatív útvonal, keresési útvonal, szerkesztő, kiterjesztés, projektmappa]
 exempt: {}
@@ -46,7 +46,9 @@ Három eszköz, mindhárom ingyenes: egy [[terminál]], a Python és egy [[szerk
 | Python | futtatja a programodat | a python.org oldalról telepíthető |
 | Szerkesztő | megírod és elmented a programot | például Visual Studio Code |
 
-Az első kettőt ellenőrizd a terminálban:
+Az első kettőt ellenőrizd a terminálban. Nyisd meg, írd be a `python --version` parancsot, és nyomj Entert.
+
+A példákban a parancs előtt egy `>` jel áll. Ezt **ne** gépeld be: a terminál írja ki, amikor várja a parancsot. A tiéd hosszabb lesz: előtte áll a `PS` és egy mappa neve, például `PS …\tanulas>`. Ez a mappanév lesz a fejezet főszereplője.
 
 ```terminal id=t1 level=1
 > python --version
@@ -61,8 +63,6 @@ Python 3.12.…
 :::
 
 Ha a `python` szóra azt a választ kapod, hogy *is not recognized*, vagy megnyílik a Microsoft Store, akkor a Python nincs telepítve, vagy a terminál nem találja. Telepítéskor jelöld be az **Add python.exe to PATH** lehetőséget, és utána nyiss **új** terminálablakot. Hogy mi az a PATH, arról a fejezet vége szól.
-
-A `>` jelet **ne** gépeld be. Az a terminál jelzése, hogy várja a parancsot. A tiéd hosszabb: előtte áll a `PS` és egy mappa neve, például `PS …\tanulas>`. Ez a mappanév lesz a fejezet főszereplője.
 
 :::concept id=fo-terminal title="Terminál"
 **Milyen problémát old meg?** Egy ablakos programban csak azt teheted meg, amire gombot készítettek. A saját programodhoz nincs gomb. Kell egy hely, ahol bármelyik programot elindíthatod, átadhatsz neki adatokat, és elolvashatod, mit írt ki.
@@ -101,10 +101,9 @@ regi
 - L1: *Print working directory*: írd ki a munkamappát. Nálad az elején más mappák állnak.
 - L5: *Make directory*: új mappa, itt helyben. Válaszul egy kis táblázatot kapsz a mappa adatairól.
 - L7: *Change directory*: belépünk. Nincs válasz: a parancssorban ez azt jelenti, hogy sikerült.
-- L8: Az útvonal eggyel hosszabb lett.
+- L8: Az útvonal eggyel hosszabb lett, tehát tényleg beléptünk.
 - L12: A mappa tartalma, csak nevekkel. Most még üres, ezért semmi sem jelenik meg.
-- L13: Még egy mappa, ezúttal már a `tura` mappán belül.
-- L15: Most látszik.
+- L13-15: Még egy mappa készül, ezúttal már a `tura` mappán belül, ezért ugyanaz a `dir` parancs most már kiír valamit.
 :::
 
 Egy fájl vagy mappa helyét megadó szöveg neve [[útvonal]]. Kétféle van:
@@ -132,9 +131,7 @@ cd : Cannot find path '…\tanulas\tura\zene' because …
 ```
 
 :::explain for=t3
-- L1: Lefelé egyet.
-- L2: Felfelé kettőt: előbb a `tura`, aztán a `tanulas`.
-- L3: Ellenőrzés: visszaértünk az induló mappába.
+- L1-3: Előbb egy szintet lefelé, aztán a két `..` kettőt vissza felfelé: a `regi`-ből a `tura`-ba, onnan a `tanulas`-ba. A `pwd` igazolja, hogy visszaértünk az induló mappába.
 - L7: Egyszerre kettőt lefelé. A mappák neve közé fordított perjel kerül.
 - L8: A `regi` szülője a `tura`, és abban nincs `zene`. Az üzenetben ott a **teljes** útvonal, ahol a gép keresett: ebből látszik, hol gondolkodtunk máshogy.
 :::
@@ -172,13 +169,9 @@ tanulas/zene
 ```
 
 :::explain for=ex1
-- L1: Egy hely: egymásba ágyazott mappák nevei. Itt `/` választja el őket, mert ez Python-szövegben kényelmesebb. A Windows a legtöbb helyen a `/` jelet is elfogadja a `\` helyett.
-- L2: Három mappa, kívülről befelé.
-- L3: A `..` lépés: az utolsó név kikerül.
-- L4: Egy szinttel kijjebb vagyunk.
-- L5: Még egy `..`,
-- L6: aztán egy lépés befelé.
-- L7: Ez a `../../zene` eredménye.
+- L1-2: Egy hely nem más, mint egymásba ágyazott mappák nevei, kívülről befelé, ezért lista lesz belőle. Itt `/` választja el a neveket, mert ez Python-szövegben kényelmesebb. A Windows a legtöbb helyen a `/` jelet is elfogadja a `\` helyett.
+- L3-4: A `..` lépés a listában annyi, hogy az utolsó név kikerül. A kiírás mutatja, hogy egy szinttel kijjebb vagyunk.
+- L5-7: Még egy `..`, aztán egy lépés befelé, a `zene` mappába. Együtt a két `pop` és az `append` pontosan azt teszi, amit a terminálban a `cd ../../zene`.
 :::
 
 :::exercise id=pb-ut objective="o1" kind=debug ladder=try check=pb_ut
@@ -246,8 +239,7 @@ for targy in csomag:
 :::explain for=ex2
 - L1: A lista a [6. fejezetből](chapter:P6).
 - L2: A darabszámot a program számolja.
-- L3: Minden tárgy
-- L4: külön sorba kerül.
+- L3-4: Minden tárgy külön sorba kerül.
 :::
 
 Mentsd el (Ctrl+S), majd indítsd el a terminálból:
@@ -270,10 +262,8 @@ Mentsd el (Ctrl+S), majd indítsd el a terminálból:
 ```
 
 :::explain for=t4
-- L1: Belépünk a program mappájába.
-- L2: A `python` programnak átadjuk a fájl nevét. Beolvassa, és felülről lefelé végrehajtja, ahogy eddig a StackLab tette.
-- L7: Kilépünk a mappából.
-- L8: Ugyanaz a parancs most hibát ad. A fájl megvan, csak nem **itt**. Az üzenet pontosan megmondja, hol kereste a Python: a `tanulas` mappában.
+- L1-2: Belépünk a program mappájába, és a `python` programnak átadjuk a fájl nevét. A Python beolvassa a fájlt, és felülről lefelé végrehajtja, ahogy eddig a StackLab tette.
+- L7-8: Kilépünk a mappából, és ugyanaz a parancs most hibát ad. A fájl megvan, csak nem **itt**. Az üzenet pontosan megmondja, hol kereste a Python: a `tanulas` mappában.
 - L10: Relatív útvonallal innen is elindul.
 :::
 
@@ -459,17 +449,13 @@ None
 ```
 
 :::explain for=ex4
-- L1: A mappák sorrendje számít, ezért lista kell, nem halmaz.
-- L2: Leírás.
-- L3: Minden elem egy pár: a mappa neve és a benne lévő fájlok.
-- L4: Ha itt megvan,
-- L5: azonnal vége; a későbbi mappákat meg sem nézzük.
-- L6: Egyikben sem volt.
-- L8-11: Két hely, a keresés sorrendjében.
-- L12: Rendes eset: a Python saját `random` modulja.
-- L13: Valaki `random.py` néven menti el a gyakorlóprogramját a saját mappájába.
-- L14: Mostantól az `import random` ezt a fájlt találja meg, és a `random.randint` „eltűnik”.
-- L15: Ilyen sehol nincs: ebből lesz a `ModuleNotFoundError`.
+- L1-2: A függvény mappák sorozatát kapja, és azt mondja meg, melyikben van meg **először** a keresett fájl. A sorrend számít, ezért lista kell, nem halmaz.
+- L3-5: Minden elem egy pár: a mappa neve és a benne lévő fájlok. Ha a fájl itt megvan, a `return` azonnal véget vet a keresésnek, a későbbi mappákat meg sem nézzük.
+- L6: Ide csak akkor jutunk, ha a ciklus végigment, és egyik mappában sem volt ilyen fájl.
+- L8-11: Két hely, a keresés sorrendjében: előbb a programod mappája, utána a Python sajátjai.
+- L12: Rendes eset: a `random.py` csak a Python saját moduljai között van meg.
+- L13-14: Valaki `random.py` néven menti el a gyakorlóprogramját a saját mappájába. Mostantól az `import random` ezt a fájlt találja meg, mert előbb kerül sorra, és a `random.randint` „eltűnik”.
+- L15: Ilyen fájl sehol nincs, ezért `None` jön vissza. A valódi `import` ilyenkor ad `ModuleNotFoundError` hibát.
 :::
 
 ## Melyik program indul el?
@@ -589,22 +575,13 @@ itt kereste: tanulas/zene/pakolas.py; helyesen: python ../../tura/pakolas.py
 :::
 
 :::explain for=ex5
-- L1-9: A `hova` függvény a rövid próbából.
-- L11: A fordított feladat: adott a cél, kell az út.
-- L12: Leírás.
-- L13: Mindkét hely mappák listájaként.
-- L14: Hány mappa egyezik az elején?
-- L15: Addig megyünk, amíg van mit összehasonlítani, és egyezik. A cél utolsó eleme a fájl neve, az nem számít mappának.
-- L16: Még egy közös szint.
-- L17: Annyi `..`, ahány szinttel feljebb van a közös mappa, utána a cél maradék része.
-- L19: A válasz a résztvevőnek.
-- L20: Ott kereste, ahol a fájl van?
-- L21: Akkor nincs teendő.
-- L22: Különben mindkét információ kell: hol járt, és mi lett volna a jó.
-- L24: A fájl valódi helye.
-- L25: Jó helyről, jó névvel.
-- L26: Egy mappával kijjebb állt.
-- L27: Egészen máshol állt.
+- L1-9: A `hova` függvény a rövid próbából: megmondja, melyik helyre mutat egy relatív útvonal.
+- L11-13: Most a fordított feladat jön: adott a cél, és az utat keressük hozzá. Ehhez mindkét helyet mappák listájára bontjuk, mert így szintenként összehasonlíthatók.
+- L14-16: Megszámoljuk, hány mappa egyezik az elején. Addig megyünk, amíg van mit összehasonlítani, és a két név azonos. A cél utolsó eleme a fájl neve, az nem számít mappának, ezért áll ott a `- 1`.
+- L17: Annyi `..` kell, ahány szinttel feljebb van az utolsó közös mappa; utána a cél maradék része következik.
+- L19-21: Ha a program ott kereste a fájlt, ahol az valóban van, a résztvevőnek nincs teendője.
+- L22: Különben két dolgot érdemes megtudnia: hol keresett, és mit kellett volna beírnia.
+- L24-27: A fájl valódi helye, majd három résztvevő: az egyik jó mappában állt, a másik eggyel kijjebb, a harmadik egészen máshol.
 :::
 
 :::exercise id=gy-projekt objective="o3" kind=program ladder=guided check=gy_projekt place=folder
@@ -948,34 +925,21 @@ ismeretlen parancs: pyton
 
 :::explain for=ex6
 - L1-9: A `hova` függvény változatlanul.
-- L11: A kezdő mappa paraméter, és menet közben változik.
-- L12: Leírás.
-- L13: Ide gyűlnek a válaszok.
-- L14: Parancsonként.
-- L15: Az első szó a parancs, az utolsó az út.
-- L16: A parancs neve.
-- L17: A `pwd` parancsnál ez az érték értelmetlen, de ott nem is használjuk.
-- L18: Hol vagyok?
-- L19: Az aktuális mappa a válasz.
-- L20: Létezik a célmappa? Akkor igen, ha valamelyik fájl útja ezzel és egy `/` jellel kezdődik.
-- L21: Átlépünk, válasz nélkül.
-- L22: Ide csak akkor jutunk, ha a mappa nem létezik.
-- L23: A hely nem változik.
-- L24: A program a kiszámolt helyen van?
-- L25: Elindul.
-- L26: Nincs ott.
-- L27: Ezt írná ki a Python is.
-- L28: Minden más parancs
-- L29: ismeretlen.
-- L30: A lista a hívóé.
+- L11-13: Az `itt` paraméter a kezdő mappa, de menet közben változni fog, ahogy a terminálban is. A válaszokat listába gyűjtjük.
+- L14-17: Minden sornál az első szó a parancs, az utolsó az útvonal, és rögtön kiszámoljuk, hová mutat. A `pwd` parancsnak nincs útvonala, ott a `cel` értelmetlen, de nem is használjuk.
+- L18-19: A `pwd` válasza az aktuális mappa.
+- L20-21: A `cd` csak létező mappába léphet. Egy mappa akkor létezik, ha valamelyik fájl útja ezzel és egy `/` jellel kezdődik. Siker esetén csak az `itt` változik, válasz nincs.
+- L22-23: Ide akkor jutunk, ha a parancs `cd`, de a mappa nem létezik. Ilyenkor az `itt` marad, ami volt.
+- L24-27: A `python` akkor indít el valamit, ha a kiszámolt helyen van fájl. Ha nincs, a mi üzenetünk ugyanazt mondja, amit a valódi Python: hol kereste.
+- L28-29: Minden más parancs ismeretlen, például az elgépelt is.
+- L30: A függvény nem ír ki semmit, a válaszok listáját adja vissza. Így könnyebb ellenőrizni.
 - L32: Három fájl, két mappa és egy almappa.
-- L33: Hat parancs egymás után: rossz helyről, belépés, jó helyről, nem létező mappa, hely, elgépelés.
-- L34: A válaszok; a sikeres `cd` nem ad sort.
+- L33-34: Hat parancs egymás után: indítás rossz helyről, belépés, indítás jó helyről, nem létező mappa, hely kiírása, elgépelés. Öt sor jelenik meg, mert a sikeres `cd` nem ad választ.
 :::
 
 ## A saját programod
 
-:::project id=pj-muhely builds_on="P7" check=pj_muhely place=folder
+:::project id=pj-muhely objective="o3" builds_on="P7" check=pj_muhely place=folder
 **A műhelyed.** Költöztesd ki a StackLabból két eddigi programodat a saját gépedre: a rendszerfigyelő legutóbbi változatát, és még egyet, amelyet a legszívesebben továbbfejlesztenél (például az eszköznyilvántartót vagy a nyelvi modellt).
 
 Követelmények a közös mappára, amelyet a végén megadsz:

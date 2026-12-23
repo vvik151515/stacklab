@@ -1,21 +1,24 @@
-# Reading a program is not writing one
+# Olvasni nem ugyanaz, mint írni
 
-**Symptom.** Four objectives promise that the learner can *write* a certain kind of
-program. All four could be reached without writing one: right answers to the
-questions, plus one exercise that asks what a given program prints.
+[English](reading-is-not-writing.en.md)
 
-**Cause.** The record of a solved problem said which objective it belonged to,
-whether it was right, and whether the problem was new. It did not say *how* it was
-solved. By the time the estimate was computed, reading and writing looked the same.
+**Tünet.** Négy tanulási cél azt ígéri, hogy a tanuló *írni* tud egy bizonyos fajta
+programot. Mind a négyet el lehetett érni anélkül, hogy bárki írt volna egyet: elég
+volt a kérdésekre jól felelni, és megoldani egy feladatot, amely azt kérdezi, mit ír ki
+egy kész program.
 
-**The fix.** The record now says when a problem was only read. An objective that
-promises writing is marked `writes: true` in the chapter, and needs a program the
-learner wrote without help. The course check requires the mark wherever a reading
-problem belongs to an objective, so the question cannot be forgotten in a new
-chapter.
+**Ok.** Egy megoldott feladat bejegyzése azt tárolta, melyik célhoz tartozik, jó lett-e,
+és új volt-e a feladat. Azt nem, hogy *hogyan* oldotta meg a tanuló. Mire a becslés
+elkészült, az olvasás és az írás egyformának látszott.
 
-**What it says beyond this project.** When a result is passed on, the way it was
-obtained is part of the result. If it is dropped, a later step may draw a
-conclusion that the measurement does not support, and nothing looks wrong.
+**A javítás.** A bejegyzés most azt is tárolja, ha a feladatot csak olvasni kellett. Az
+írást ígérő cél a fejezetben `writes: true` jelölést kap, és olyan program kell hozzá,
+amelyet a tanuló segítség nélkül írt. A tananyag ellenőrzése ott követeli meg a
+jelölést, ahol egy célhoz olvasós feladat is tartozik, így új fejezetnél sem lehet
+megfeledkezni a kérdésről.
 
-*Fix: `db8df1c`, decision: [ADR 0036](../adr/0036-reading-is-not-writing.md)*
+**Ami ebből máshol is igaz.** Amikor egy eredményt továbbadunk, az is hozzátartozik,
+hogyan született. Ha ez elvész, egy későbbi lépés olyan következtetésre juthat, amelyet
+a mérés nem támaszt alá, és semmi nem látszik hibásnak.
+
+*Javítás: `db8df1c`, döntés: [ADR 0036](../adr/0036-reading-is-not-writing.md)*

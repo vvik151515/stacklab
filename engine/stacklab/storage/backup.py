@@ -62,7 +62,7 @@ def create(db: Path, reason: str = "manual") -> dict[str, Any]:
     if reason not in ("manual", "auto", "before-restore", "before-reset"):
         raise BackupError(f"unknown reason {reason!r}")
     if not db.is_file():
-        raise BackupError("there is no learner database yet")
+        raise BackupError("még nincsenek tanulói adatok")
     out = folder(db)
     out.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H-%M-%SZ")
@@ -107,22 +107,22 @@ def _check(path: Path) -> None:
     try:
         with closing(sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)) as db:
             if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-                raise BackupError(f"{path.name} is damaged")
+                raise BackupError(f"{path.name} sérült")
             tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     except sqlite3.DatabaseError as exc:
-        raise BackupError(f"{path.name} is not a learner database: {exc}") from exc
+        raise BackupError(f"{path.name} nem tanulói adatbázis: {exc}") from exc
     missing = [t for t in REQUIRED_TABLES if t not in tables]
     if missing:
-        raise BackupError(f"{path.name} is not a learner database (missing: {', '.join(missing)})")
+        raise BackupError(f"{path.name} nem tanulói adatbázis (hiányzik belőle: {', '.join(missing)})")
 
 
 def restore(db: Path, name: str) -> dict[str, Any]:
     """Replace the learner database with a backup, after backing up the current state."""
     if not NAME.match(name):
-        raise BackupError(f"not a backup name: {name!r}")
+        raise BackupError(f"ez nem egy mentés neve: {name!r}")
     src = folder(db) / name
     if not src.is_file():
-        raise BackupError(f"no backup called {name}")
+        raise BackupError(f"nincs ilyen nevű mentés: {name}")
     _check(src)
     before = create(db, "before-restore") if db.is_file() else None
     copy_database(src, db)

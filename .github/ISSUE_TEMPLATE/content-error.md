@@ -1,17 +1,17 @@
 ---
-name: Content error
-about: A wrong, unclear or unverifiable statement in course material
+name: Hiba a tananyagban
+about: Hibás, érthetetlen vagy nem ellenőrizhető állítás egy fejezetben
 labels: content
 ---
 
-## Where
+## Hol
 
-<!-- Chapter id and section, e.g. U1 / 1.3 -->
+<!-- A fejezet és a rész száma, például: 3. fejezet, 5. rész -->
 
-## What is wrong
+## Mi a hiba
 
-## Evidence
+## Miből látszik
 
-<!-- Source, run output or counterexample. -->
+<!-- Forrás, egy futás kimenete vagy ellenpélda. -->
 
-## Expected fix
+## Mi volna a helyes

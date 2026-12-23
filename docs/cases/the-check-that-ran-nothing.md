@@ -1,38 +1,40 @@
-# The check that ran nothing
+# Az ellenőrzés, amely nem futtatott semmit
 
-**Situation.** The gate that runs before every push got three new steps for the
-web part: types, linter, tests. It printed their names, and ended with "all steps
-passed". Two pull requests were merged that way.
+[English](the-check-that-ran-nothing.en.md)
 
-**Symptom.** The summary was extended with the number of web tests, and said:
+**Helyzet.** A minden feltöltés előtt lefutó kapu három új lépést kapott a webes
+részhez: típusok, linter, tesztek. Kiírta a nevüket, és a végén azt, hogy „all steps
+passed”. Két pull request így került be.
+
+**Tünet.** Az összesítésbe bekerült a webes tesztek száma is, és ez állt benne:
 
 ```text
 tests: 903 passed, from 46 files; web tests: 0 passed
 check: all steps passed
 ```
 
-**The wrong explanation.** Run by hand, the tests passed, all 30 of them. So the
-counting had to be at fault, probably because of the colour codes in the output.
-That sounded right, and was written into the pull request without being tried.
+**A téves magyarázat.** Kézzel futtatva mind a 30 teszt sikeres volt. Akkor tehát a
+számolás rossz, valószínűleg a kimenetben lévő színkódok miatt. Ez jól hangzott, és
+kipróbálás nélkül bekerült a pull request leírásába.
 
-**What was done instead of arguing.** The colours were switched off, and the gate
-was changed to fail when no web test ran. The next push was refused, still with
-0.
+**Mi történt találgatás helyett.** Kikapcsoltuk a színeket, és a kapu szabályt kapott:
+bukjon el, ha egyetlen webes teszt sem futott. A következő feltöltést visszautasította,
+továbbra is 0-val.
 
-**Cause.** In PowerShell `npm` starts `npm.ps1`. That script reads its own command
-back as text and evaluates it again, in a place where `@args` is empty. The name of
-the task was lost on the way. `npm run` without a name lists the available tasks
-and succeeds; with `--silent` it does not even print them. By hand the name was
-written out, so by hand it worked.
+**Ok.** PowerShellben az `npm` az `npm.ps1` fájlt indítja. Ez a szkript a saját hívását
+szövegként olvassa vissza, és újra kiértékeli, egy olyan helyen, ahol az `@args` üres.
+A feladat neve útközben elveszett. Az `npm run` név nélkül felsorolja a feladatokat,
+és sikerrel tér vissza; `--silent` mellett a listát sem írja ki. Kézzel a név ki volt
+írva, ezért kézzel működött.
 
-**The fix.** The gate calls `npm.cmd`, which passes the arguments on. A test asks
-for a task that does not exist and expects a failure. The web part of both merged
-pull requests was checked afterwards; it had no errors.
+**A javítás.** A kapu az `npm.cmd` fájlt hívja, amely továbbadja az argumentumokat. Egy
+teszt nem létező feladatot kér, és hibát vár. A két beolvasztott pull request webes
+részét utólag ellenőriztük, nem volt benne hiba.
 
-**What it says beyond this project.** "No error" and "it ran" are two statements.
-A step has to show that it did something: a count, a name, a file. And an
-explanation that fits the symptom is only a guess until it has been tried.
+**Ami ebből máshol is igaz.** A „nincs hiba” és a „lefutott” két külön állítás. Egy
+lépésnek meg kell mutatnia, hogy csinált valamit: egy darabszámmal, egy névvel, egy
+fájllal. A tünetre illő magyarázat pedig addig feltevés, amíg ki nem próbáltuk.
 
-*Fix: test
-`test_the_web_step_passes_the_name_of_the_task_on` in
-[`test_gate.py`](../../tests/guards/test_gate.py)*
+*Javítás: teszt
+`test_the_web_step_passes_the_name_of_the_task_on`, a
+[`test_gate.py`](../../tests/guards/test_gate.py) fájlban*

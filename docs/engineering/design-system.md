@@ -1,91 +1,86 @@
-# Design system
+# A felület szabályai
 
-StackLab is named after two things: the stack, where each frame rests on the
-ones below it, and the lab, where things are tried out and checked. The look
-follows from the first. **Knowledge is a stack built from the bottom up, and
-amber marks the frame on top**: the place where the learner is now. The rest
-is quiet, because the app is built for long study sessions. The tokens live
-in `web/src/styles/tokens.css`.
+A StackLab két dologról kapta a nevét. A stack a verem, amelyben minden keret az
+alatta lévőkön nyugszik. A lab a labor, ahol kipróbálunk és ellenőrzünk dolgokat. A
+megjelenés az elsőből következik: **a tudás alulról felfelé épülő verem, és a
+borostyánszín a legfelső keretet jelöli**, vagyis azt, ahol a tanuló most tart. Minden
+más visszafogott, mert az alkalmazás hosszú tanuláshoz készül. A színek és méretek a
+`web/src/styles/tokens.css` fájlban vannak.
 
-## Mark
+## Jel
 
-An S made of two stacked frames. The upper, amber one is the frame that was
-just put on top. The files are `web/public/favicon.svg`,
-`docs/img/stacklab-vilagos.svg` and `docs/img/stacklab-sotet.svg` (for light
-and dark backgrounds); in the app it is the `Mark` icon. The name is written
-StackLab, in Archivo Bold at 118% width.
+Egy S betű két egymásra tett keretből. A felső, borostyánszínű az, amelyik épp a
+tetejére került. A fájlok: `web/public/favicon.svg`,
+`docs/img/stacklab-vilagos.svg` és `docs/img/stacklab-sotet.svg` (világos és sötét
+háttérre); az alkalmazásban a `Mark` ikon. A név írásmódja StackLab, Archivo Bold
+betűvel, 118 százalékos szélességgel.
 
-## Colour
+## Színek
 
-| Token | Light | Use |
+| Név | Világos | Mire való |
 | --- | --- | --- |
-| `--ground` | `#eaf0f2` | page background |
-| `--sheet` | `#fdfefe` | cards, code cells, boxes |
-| `--ink` | `#10242e` | text |
-| `--graphite` | `#4a606b` | secondary text, captions |
-| `--rule` | `#cfdade` | hairlines, borders |
-| `--petrol` | `#0b5a75` | actions, links, the learner's own marks |
-| `--amber` | `#f5a800` | "you are here": the current stage, the section being read, continuing |
-| `--red` | `#b3261e` | errors, failed checks, misconceptions |
-| `--green` | `#22704d` | a real run, passed checks |
-| `--ochre` | `#855600` | recorded or measured data |
-| `--violet` | `#66469a` | simulations and code from a source repository |
+| `--ground` | `#eaf0f2` | az oldal háttere |
+| `--sheet` | `#fdfefe` | kártyák, kódcellák, dobozok |
+| `--ink` | `#10242e` | szöveg |
+| `--graphite` | `#4a606b` | másodlagos szöveg, feliratok |
+| `--rule` | `#cfdade` | hajszálvonalak, keretek |
+| `--petrol` | `#0b5a75` | műveletek, hivatkozások, a tanuló saját jelölései |
+| `--amber` | `#f5a800` | „itt tartasz”: az aktuális szakasz, az olvasott rész, a folytatás |
+| `--red` | `#b3261e` | hibák, sikertelen ellenőrzések, tévhitek |
+| `--green` | `#22704d` | valódi futás, sikeres ellenőrzés |
+| `--ochre` | `#855600` | rögzített vagy mért adat |
+| `--violet` | `#66469a` | szimuláció és forrásrepóból vett kód |
 
-Amber is always a surface or a bar, never a text colour, and it means one
-thing only, so it stays noticeable. Text on amber uses `--on-amber`.
+A borostyánszín mindig felület vagy sáv, soha nem betűszín, és egyetlen dolgot jelent,
+ezért marad feltűnő. A rajta lévő szöveg színe `--on-amber`.
 
-The green, ochre and violet badges say *where a figure's data comes from*
-(a real run, a recording, a simulation). They are information, not
-decoration, and keep the same meaning everywhere. Every colour has a dark
-theme counterpart; `?tema=vilagos` or `?tema=sotet` forces one, for
-screenshots.
+A zöld, az okker és az ibolya címke azt mondja meg, *honnan van egy ábra adata* (valódi
+futás, felvétel, szimuláció). Információ, nem díszítés, és mindenhol ugyanazt jelenti.
+Minden színnek van sötét párja. A `?tema=vilagos` és a `?tema=sotet` rögzíti a témát,
+képernyőképekhez.
 
-## Type
+## Betűk
 
-- **Literata** for reading text, at 18 px, line height 1.72, measure 40 rem.
-- **Archivo** (variable, weight and width) for headings and the interface.
-  Headings are set slightly wider (112%), which sets them apart from labels
-  without another typeface.
-- **JetBrains Mono** for code, with ligatures off so `->` and `>=` look
-  the way they are typed.
-- Scale: ratio 1.25 from the reading size. Sentence case everywhere; no
-  all-caps labels.
+- **Literata** az olvasnivalóhoz: 18 px, 1,72-es sormagasság, 40 rem széles hasáb.
+- **Archivo** (változtatható vastagság és szélesség) a címekhez és a felülethez. A címek
+  kicsit szélesebbek (112%), így külön betűtípus nélkül is elválnak a feliratoktól.
+- **JetBrains Mono** a kódhoz, ligatúrák nélkül, hogy a `->` és a `>=` úgy látsszon,
+  ahogy be kell gépelni.
+- Méretek: az olvasási mérettől 1,25-ös arányban. Csupa nagybetűs felirat nincs.
 
-All fonts are bundled (`@fontsource`), so the app works offline.
+Minden betűtípus a program része (`@fontsource`), ezért internet nélkül is működik.
 
-## Layout
+## Elrendezés
 
 ```
-┌──┬──────────┬────────────────────────────┬──────────────┐
-│ra│ contents │ reading column (40 rem)    │ evidence     │
-│il│ 1 …      │ text, code cells, figures, │ margin:      │
-│  │ 2 …      │ exercises, quizzes         │ claim stamps │
-└──┴──────────┴────────────────────────────┴──────────────┘
+┌──┬───────────┬────────────────────────────┬──────────────┐
+│sá│ tartalom  │ olvasóhasáb (40 rem)       │ bizonyítékok │
+│v │ 1 …       │ szöveg, kódcellák, ábrák,  │ margója:     │
+│  │ 2 …       │ feladatok, kvízek          │ pecsétek     │
+└──┴───────────┴────────────────────────────┴──────────────┘
 ```
 
-- The section numbers in the contents also stand at the left of each
-  heading, so a reference like "8. rész" can be followed on screen and in
-  the Word export.
-- Below 1280 px the evidence margin folds into the text; below 900 px the
-  contents collapse behind a button and the rail moves to the top.
-- Text is left-aligned. Tables scroll sideways on narrow screens.
+- A tartalomjegyzék sorszámai a címek bal oldalán is ott vannak, így egy „8. rész”
+  típusú hivatkozás a képernyőn és a Word-exportban is követhető.
+- 1280 px alatt a margó a szövegbe húzódik; 900 px alatt a tartalomjegyzék gomb mögé
+  kerül, a sáv pedig felülre.
+- A szöveg balra zárt. A táblázatok keskeny képernyőn oldalra görgethetők.
 
-## Principles
+## Alapelvek
 
-1. **The stack shows where you are.** The overview draws the learning path as
-   a stack of its stages, the first at the bottom.
-2. **The margin shows the evidence.** Claims carry a stamp in the margin that
-   opens it (source excerpt, measured data, a run or the code).
-3. **Feedback explains.** A failed check says what was expected and why; a
-   wrong quiz option explains itself; an exception gets a plain-language
-   explanation. Feedback never just says "wrong".
-4. **Motion answers the learner.** No decorative animation. Steps move only
-   when the learner plays or steps them; `prefers-reduced-motion` is
-   respected.
-5. **Honest labels.** Status says what was actually checked ("Gépi
-   ellenőrzés: 17 / 17 szempont rendben"), and a figure says whether it
-   shows a real run or a simulation.
-6. **Keyboard first.** Ctrl+Enter runs code, arrow keys step a trace,
-   Ctrl+K searches and jumps anywhere; focus is always visible.
-7. **Amber is the learner's.** Where they are now, and what they marked or
-   wrote themselves.
+1. **A verem mutatja, hol tartasz.** Az áttekintés a tanulási utat a szakaszok
+   vermeként rajzolja ki, legalul az elsővel.
+2. **A margó mutatja a bizonyítékot.** Az állítások mellett pecsét áll, amely megnyitja,
+   mire épülnek (forrásidézet, mért adat, futás vagy kód).
+3. **A visszajelzés magyaráz.** Egy sikertelen ellenőrzés megmondja, mit várt és miért;
+   egy rossz kvízválasz megindokolja magát; egy kivételhez közérthető magyarázat jár. A
+   visszajelzés soha nem áll meg annyinál, hogy „hibás”.
+4. **A mozgás a tanulónak felel.** Díszítő animáció nincs. A lépések csak akkor
+   haladnak, ha a tanuló lejátssza vagy lépteti őket, és a felület figyelembe veszi a
+   `prefers-reduced-motion` beállítást.
+5. **Őszinte feliratok.** Az állapot azt írja ki, amit tényleg ellenőriztünk („Gépi
+   ellenőrzés: 17 / 17 szempont rendben”), egy ábra pedig azt, hogy valódi futást vagy
+   szimulációt mutat.
+6. **Billentyűzettel is.** A Ctrl+Enter futtat, a nyilak léptetnek, a Ctrl+K keres és
+   bárhová odaugrik; a fókusz mindig látszik.
+7. **A borostyánszín a tanulóé.** Ahol most tart, és amit ő maga jelölt meg vagy írt.

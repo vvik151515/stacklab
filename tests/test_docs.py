@@ -15,8 +15,10 @@ REPO = Path(__file__).resolve().parents[1]
 DOCS = REPO / "docs"
 REG = registry.load(REPO / "content")
 PAGES = sorted(p for p in [*REPO.glob("*.md"), REPO / "content" / "README.md", *DOCS.rglob("*.md")])
-TOURS = [DOCS / "engineering" / "code-tour.md", DOCS / "engineering" / "code-tour.hu.md"]
-READMES = [REPO / "README.md", REPO / "README.hu.md"]
+# Hungarian first; a page for readers from outside has an English twin called ``x.en.md`` (ADR 0041).
+PAIRS = [(p.with_name(p.name.replace(".en.md", ".md")), p) for p in PAGES if p.name.endswith(".en.md")]
+TOURS = [DOCS / "engineering" / "code-tour.md", DOCS / "engineering" / "code-tour.en.md"]
+READMES = [REPO / "README.md", REPO / "README.en.md"]
 
 LINK = re.compile(r"\]\(([^)\s]+)\)|(?:href|src|srcset)=\"([^\"]+)\"")
 FENCE = re.compile(r"^```.*?^```$", re.M | re.S)
@@ -73,8 +75,16 @@ def test_every_link_leads_somewhere(page: Path) -> None:
 def test_an_index_lists_every_page_of_its_folder(index: str, folder: str) -> None:
     page = REPO / index
     listed = {(page.parent / x.partition("#")[0]).resolve() for x in links(page)}
-    missing = [name(p) for p in (REPO / folder).glob("*.md") if p != page and p.resolve() not in listed]
+    pages = [p for p in (REPO / folder).glob("*.md") if not p.name.endswith(".en.md")]
+    missing = [name(p) for p in pages if p != page and p.resolve() not in listed]
     assert not missing
+
+
+def test_an_english_page_leads_to_english_pages_where_there_are_any() -> None:
+    twins = {hungarian.resolve() for hungarian, _ in PAIRS}
+    for hungarian, english in PAIRS:
+        targets = {(english.parent / x.partition("#")[0]).resolve() for x in links(english) if x[0] != "#"}
+        assert targets & twins == {hungarian.resolve()}, name(english)
 
 
 def test_the_guide_to_the_course_names_every_pack() -> None:
@@ -110,18 +120,23 @@ def shape(page: Path) -> list[str]:
     return [x.split(" ")[0] if x[0] == "#" else starts[k] for x in lines for k in starts if x.startswith(k)]
 
 
-@pytest.mark.parametrize("pair", [READMES, TOURS], ids=["README", "code tour"])
-def test_both_languages_say_the_same_thing_in_the_same_order(pair: list[Path]) -> None:
-    assert shape(pair[0]) == shape(pair[1])
-    english, magyar = (sorted(re.sub(r"[.-]hu(?=[.-])", "", x) for x in links(p) if x[0] != "#") for p in pair)
-    assert english == magyar
+def same_target(link: str) -> str:
+    """A link without the marks of the language: ``x.en.md`` and ``x.md``, ``architecture-hu``, a heading's name."""
+    return re.sub(r"\.en(?=\.md)|-hu(?=-)|(?<=#).*", "", link)
+
+
+@pytest.mark.parametrize("pair", PAIRS, ids=lambda pair: name(pair[0]))
+def test_both_languages_say_the_same_thing_in_the_same_order(pair: tuple[Path, Path]) -> None:
+    hungarian, english = pair
+    assert shape(hungarian) == shape(english)
+    assert sorted(map(same_target, links(hungarian))) == sorted(map(same_target, links(english)))
 
 
 def test_the_readmes_give_the_real_numbers() -> None:
     folders = [REPO / "content" / "packs" / c.pack / c.id for c in REG.chapters]
     ready = [curriculum.counted(f) for f in folders if (f / "chapter.md").is_file()]
     chapters, examples, tasks = len(ready), sum(e for e, _ in ready), sum(t for _, t in ready)
-    english, magyar = (text_of(p) for p in READMES)
+    magyar, english = (text_of(p) for p in READMES)
     assert f"The first {chapters} chapters are ready" in english
     assert f"{examples} examples that are run and {tasks} exercises that are checked" in english
     assert f"The whole path has {len(REG.path)} chapters" in english

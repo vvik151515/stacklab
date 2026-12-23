@@ -43,7 +43,7 @@ def test_restore_refuses_a_file_that_is_not_a_learner_database(db: Path) -> None
     backup.folder(db).mkdir(parents=True, exist_ok=True)
     bad = backup.folder(db) / "stacklab-2026-12-22T03-14-07Z-manual.sqlite"
     bad.write_bytes(b"not a database at all, just text" * 10)
-    with pytest.raises(backup.BackupError, match="not a learner database"):
+    with pytest.raises(backup.BackupError, match="nem tanulói adatbázis"):
         backup.restore(db, bad.name)
     assert Store(db).progress("P1")["items"]["k1"]["attempts"] == 1  # untouched
 

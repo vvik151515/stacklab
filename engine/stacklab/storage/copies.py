@@ -102,7 +102,7 @@ def releases(source: Path) -> list[str]:
 def _version(tag: str) -> tuple[int, int, int]:
     m = TAG.match(tag)
     if not m:
-        raise CopyError(f"not a release tag: {tag}")
+        raise CopyError(f"ez nem egy kiadás címkéje: {tag}")
     return int(m.group(1)), int(m.group(2)), int(m.group(3))
 
 
@@ -133,7 +133,7 @@ def update_stable(cfg: Config, root: Path, build: bool = True) -> dict[str, Any]
     available = [t for t in releases(root) if _version(t) >= MIN_STABLE]
     if not available:
         floor = "v{}.{}.{}".format(*MIN_STABLE)
-        raise CopyError(f"no release with the stable channel yet (it needs {floor} or later)")
+        raise CopyError(f"még nincs olyan kiadás, amelyből stabil példány készülhet (legalább {floor} kell)")
     tag = available[0]
     base = stable_dir(cfg, root)
     repo = base / "repo"
@@ -143,9 +143,9 @@ def update_stable(cfg: Config, root: Path, build: bool = True) -> dict[str, Any]
     else:
         before = _git("describe", "--tags", "--exact-match", cwd=repo) if _has_head(repo) else None
         if before and TAG.match(before) and _version(before) > _version(tag):
-            raise CopyError(f"the stable copy is at {before}, newer than {tag}; it never moves backwards")
+            raise CopyError(f"a stabil példány változata {before}, ez újabb, mint a {tag}; régebbire nem lép vissza")
         if _git("status", "--porcelain", "--untracked-files=no", cwd=repo):
-            raise CopyError(f"the stable copy has local changes; it is not for editing ({repo})")
+            raise CopyError(f"a stabil példányban helyi módosítás van; azt a mappát nem szabad szerkeszteni ({repo})")
         _git("fetch", "--quiet", "--tags", "origin", cwd=repo)
     _git("-c", "advice.detachedHead=false", "checkout", "--quiet", tag, cwd=repo)
     _write_config(base / "config.local.toml", cfg, userdata(cfg, root))
@@ -207,12 +207,14 @@ def _run_steps(steps: list[Step], cwd: Path) -> None:
     for cmd, fallback in steps:
         exe = shutil.which(cmd[0])  # npm is npm.cmd on Windows; resolving it avoids a shell
         if exe is None:
-            raise CopyError(f"{cmd[0]} is not installed; it is needed once per release to build the page")
+            raise CopyError(f"nincs telepítve: {cmd[0]}. Kiadásonként egyszer kell, a webes felület elkészítéséhez")
         r = subprocess.run([exe, *cmd[1:]], cwd=cwd, capture_output=True, text=True, check=False)
         if r.returncode != 0 and fallback:
             r = subprocess.run([exe, *fallback[1:]], cwd=cwd, capture_output=True, text=True, check=False)
         if r.returncode != 0:
-            raise CopyError(f"{' '.join(cmd)} failed in {cwd}:\n{(r.stderr or r.stdout).strip()[-1500:]}")
+            raise CopyError(
+                f"ez a parancs nem sikerült: {' '.join(cmd)} (mappa: {cwd})\n{(r.stderr or r.stdout).strip()[-1500:]}"
+            )
 
 
 def command_name(repo: Path) -> str:
@@ -232,12 +234,12 @@ def learn_command(cfg: Config, root: Path) -> tuple[list[str], Path, str]:
         return (
             [*OFFLINE_RUN, str(repo), "python", "-m", f"{command_name(repo)}.cli", "serve", "--open"],
             repo,
-            f"stable channel, {tag}",
+            f"a stabil példány, {tag}",
         )
     return (
         [*OFFLINE_RUN, str(root), "python", "-m", "stacklab.cli", "serve", "--open"],
         root,
-        "this checkout (no stable copy yet)",
+        "ez a mappa (stabil példány még nincs)",
     )
 
 
@@ -250,14 +252,16 @@ def labs_dir(cfg: Config, root: Path) -> Path:
 
 def _lab(cfg: Config, root: Path, name: str) -> Path:
     if not NAME.match(name):
-        raise CopyError("a lab name is 1-40 lowercase letters, digits or hyphens, starting with a letter or digit")
+        raise CopyError(
+            "a gyakorlómásolat neve 1-40 kisbetű, számjegy vagy kötőjel lehet, és betűvel vagy számjeggyel kezdődik"
+        )
     return labs_dir(cfg, root) / name
 
 
 def create_lab(cfg: Config, root: Path, name: str, at: str = "HEAD") -> dict[str, Any]:
     base = _lab(cfg, root, name)
     if base.exists():
-        raise CopyError(f"lab {name} already exists ({base})")
+        raise CopyError(f"már van {name} nevű gyakorlómásolat ({base})")
     commit = _git("rev-parse", "--verify", f"{at}^{{commit}}", cwd=root)
     repo = base / "repo"
     try:
@@ -287,7 +291,7 @@ def _info(cfg: Config, root: Path, name: str) -> tuple[Path, dict[str, Any]]:
     base = _lab(cfg, root, name)
     mark = base / MARK
     if not mark.is_file():
-        raise CopyError(f"no lab called {name}")
+        raise CopyError(f"nincs {name} nevű gyakorlómásolat")
     return base, json.loads(mark.read_text(encoding="utf-8"))
 
 
@@ -312,7 +316,7 @@ def remove_lab(cfg: Config, root: Path, name: str) -> str:
     base, _ = _info(cfg, root, name)
     labs = labs_dir(cfg, root).resolve()
     if base.resolve().parent != labs:
-        raise CopyError(f"refusing to remove {base}: not directly under {labs}")
+        raise CopyError(f"nem törlöm: {base} nem közvetlenül a gyakorlómásolatok mappájában van ({labs})")
     shutil.rmtree(base, onexc=_writable)
     return str(base)
 

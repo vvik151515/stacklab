@@ -1,70 +1,69 @@
-# Roadmap
+# Ütemterv
 
-StackLab grows along its learning path: a feature is built when a chapter needs
-it. The first four stages are finished, the fifth is in progress. Which chapters
-are ready is in the [curriculum status](curriculum-status.md).
+A StackLab a tanulási úttal együtt nő: egy funkció akkor készül el, amikor egy
+fejezetnek szüksége van rá. Az első négy szakasz kész, az ötödik folyamatban van. Hogy
+melyik fejezet van meg, azt a [tananyag állapota](curriculum-status.md) mutatja.
 
-## Milestones
+## Mérföldkövek
 
-A milestone closes when its chapters are complete and verified, and its features
-work from end to end (`stacklab registry gate --milestone vX.Y`).
+Egy mérföldkő akkor zárul le, ha a fejezetei teljesek és ellenőrzöttek, a funkciói pedig
+elejétől a végéig működnek (`stacklab registry gate --milestone vX.Y`).
 
-| Milestone | Scope | Status |
+| Mérföldkő | Tartalom | Állapot |
 | --- | --- | --- |
-| **v0.1** Foundations | content format, validator, curriculum registry, guards and the local gate | released |
-| **v0.2** One chapter from end to end | the reader, the verification pipeline, chapter standard, Word export | released |
-| **v0.3** First learning release | stage 1; editor, runner, step-by-step view, checked exercises, measurement, learner profiles, the stable copy | released |
-| **v0.4** The developer's workplace | stages 2–4; search and notes, spaced review, new situations, challenges, work in the learner's own folder, offline Python documentation | released (v0.4.3) |
-| **v0.5** | stage 5: files, errors, times, data formats, reading a program, a first small agent. Chapters 20 to 23 are ready | in progress |
-| v0.6 | stage 6: Linux, Bash, scheduling, modules, command-line programs, the first weeks of operation | planned |
-| v0.7 | stage 7: modular design, classes, types, pytest, Git branches, refactoring, a release | planned |
-| v0.8 | stage 8: algorithms, unfamiliar code, bisection, sampling, capstone X1 | planned |
-| v0.9 | stage 9: SQL, networks, HTTP, REST | planned |
-| v0.10 | stage 10: observability, threats, concurrency, tool calls, a service with a database in operation | planned |
-| v0.11 | stage 11: the inside of a language model | planned |
-| v0.12 | stage 12: containers, PostgreSQL, CI/CD, capstone X2 | planned |
-| v0.13 | stage 13: web and desktop interfaces | planned |
-| v0.14 | stage 14: system design, security, incidents, a feature of one's own in StackLab | planned |
-| v0.15 | stage 15: search, RAG, agents, evaluation | planned |
-| v0.16 | stage 16: large agent systems and unfamiliar large projects, capstone X5 | planned |
-| v0.17 | stage 17: Kubernetes, Terraform, cloud, capstone X3 | planned |
-| v0.18 | stage 18: operating an AI platform | planned |
-| **v1.0** | stage 19, slides; full regression and QA run; **every registered chapter complete and verified in every dimension** | planned |
+| **v0.1** Alapok | tartalomformátum, ellenőrző, nyilvántartás, őrök és a helyi kapu | kiadva |
+| **v0.2** Egy fejezet elejétől a végéig | az olvasó, az ellenőrzési folyamat, a fejezetszabvány, Word-export | kiadva |
+| **v0.3** Az első kiadás tanuláshoz | 1. szakasz; szerkesztő, futtató, lépésenkénti nézet, ellenőrzött feladatok, mérés, tanulói profilok, stabil példány | kiadva |
+| **v0.4** A fejlesztő munkahelye | 2–4. szakasz; keresés és jegyzetek, időzített ismétlés, új helyzetek, összetett feladatok, munka a tanuló saját mappájában, internet nélküli Python-dokumentáció | kiadva (v0.4.3) |
+| **v0.5** | 5. szakasz: fájlok, hibák, idő, adatformátumok, programolvasás, egy első kis ügynök. A 20–23. fejezet kész | folyamatban |
+| v0.6 | 6. szakasz: Linux, Bash, ütemezés, modulok, parancssori programok, az üzemeltetés első hetei | tervezett |
+| v0.7 | 7. szakasz: moduláris tervezés, osztályok, típusok, pytest, Git-ágak, átszervezés, egy kiadás | tervezett |
+| v0.8 | 8. szakasz: algoritmusok, ismeretlen kód, felezéses keresés, mintavételezés, X1 záróprojekt | tervezett |
+| v0.9 | 9. szakasz: SQL, hálózatok, HTTP, REST | tervezett |
+| v0.10 | 10. szakasz: megfigyelhetőség, fenyegetések, párhuzamosság, eszközhívás, egy működő szolgáltatás adatbázissal | tervezett |
+| v0.11 | 11. szakasz: a nyelvi modell belseje | tervezett |
+| v0.12 | 12. szakasz: konténerek, PostgreSQL, CI/CD, X2 záróprojekt | tervezett |
+| v0.13 | 13. szakasz: webes és asztali felületek | tervezett |
+| v0.14 | 14. szakasz: rendszertervezés, biztonság, incidensek, egy saját funkció a StackLabban | tervezett |
+| v0.15 | 15. szakasz: keresés, RAG, ügynökök, kiértékelés | tervezett |
+| v0.16 | 16. szakasz: nagy ügynökrendszerek és ismeretlen nagy projektek, X5 záróprojekt | tervezett |
+| v0.17 | 17. szakasz: Kubernetes, Terraform, felhő, X3 záróprojekt | tervezett |
+| v0.18 | 18. szakasz: egy AI-platform üzemeltetése | tervezett |
+| **v1.0** | 19. szakasz, diák; teljes regressziós és QA-futás; **minden nyilvántartott fejezet kész, és minden szempontból ellenőrzött** | tervezett |
 
-From v0.5 a milestone needs the chapters of its stage that belong to the
-shorter route; the others may follow until v1.0
-([ADR 0028](../adr/0028-learning-path-of-small-steps.md)). Checks for services
-come in v0.9, Docker labs in v0.12.
+A v0.5-től egy mérföldkőhöz a szakasz azon fejezetei kellenek, amelyek a rövidebb
+útvonalhoz tartoznak; a többi a v1.0-ig követheti
+([ADR 0028](../adr/0028-learning-path-of-small-steps.md)). A szolgáltatások ellenőrzése a
+v0.9-ben, a Docker-laborok a v0.12-ben érkeznek.
 
-## Teaching: what is planned, and where
+## A tanítás: mi készül, és hol
 
-Depth and clarity come before the number of chapters and any date
-([chapter standard](../authoring/chapter-standard.md#quality-comes-first)). Chapters 1 to
-23 have been gone through again before chapter 24 is started. From then on, each
-new chapter is written together with a second look at two to four finished ones,
-so that new ways of teaching reach the earlier chapters too.
+A részletesség és az érthetőség előbbre való a fejezetek számánál és minden határidőnél
+([fejezetszabvány](../authoring/chapter-standard.md#a-minőség-az-első)). Az 1–23.
+fejezetet újra végignéztük, mielőtt a 24. elkezdődne. Onnantól minden új fejezettel
+együtt két-négy kész fejezet is újra sorra kerül, így az új tanítási módok a korábbi
+fejezetekbe is eljutnak.
 
-| What | State | Where it continues |
+| Mi | Hol tart | Hol folytatódik |
 | --- | --- | --- |
-| Earlier knowledge in a new setting ([ADR 0038](../adr/0038-introduced-is-not-learned.md)) | chapters 2-23 | at least two such tasks in every programming chapter from 20 on; `stacklab content returns` is read before a chapter is planned |
-| Judging a program that works ([ADR 0037](../adr/0037-judging-a-program-that-works.md)) | chapters 20-23; one question of it in chapter 18 | one comparison in every programming chapter; a list for reviewing one's own program in chapter 29; two designs from chapter 57 on |
-| Advice on the learner's own solution | planned for v0.5, after chapter 24 | after the task is solved, and only with constructs already taught. What can be shown from the code or by running it (a value never used, the same block twice, a measured slow step) is stated: what is there and in which line, why it matters, what can be done. What depends on the situation is put as a question. One or two remarks at a time, never a score. A rule that speaks up without reason in more than 2% of the sample solutions is left out |
-| From an error message to its cause | chapters 17 and 21 teach the method; chapters 1-23 ask before they explain; the lab explains the concrete message, on request | the help fades with the chapters |
-| Trace tables ([ADR 0033](../adr/0033-practice-between-hint-and-solution.md)) | 24 in 15 chapters | new chapters where a line repeats |
-| Named steps in worked examples | started in chapter 22 | the same step has the same name in the code of every worked example |
-| Learning something new alone | chapters 13, 14, 22 and 23 | a small task per chapter with a tool known only from its description; trials in chapters 26, 59 and later |
-| Seeing the same structure in another story | started in chapter 23 | one question per chapter: which earlier program has the same skeleton? |
-| Small design decisions | started in chapter 23: which format, and what it loses | from chapter 24 a decision in three sentences; from chapter 28 a table of what happens when a part fails |
-| Requirements with a gap, or that change later | `follows=` tasks; challenges ([ADR 0025](../adr/0025-problems-that-do-not-name-their-method.md)) | chapter 29 and every stage project |
-| Broken systems to repair | planned | with files and settings in chapter 29, with services from stage 6, a change in a live system in chapter 109, incidents in stage 14 |
-| What learners report | in the reader | decides which explanations are rewritten and where the text is too long |
+| Korábbi tudás új környezetben ([ADR 0038](../adr/0038-introduced-is-not-learned.md)) | 2–23. fejezet | a 20.-tól minden programozási fejezetben legalább két ilyen feladat; tervezés előtt a `stacklab content returns` mutatja, mi hiányzik |
+| Egy működő program megítélése ([ADR 0037](../adr/0037-judging-a-program-that-works.md)) | 20–23. fejezet; egy kérdése a 18.-ban | minden programozási fejezetben egy összevetés; a 29.-ben lista a saját program átnézéséhez; az 57.-től két terv összevetése |
+| Tanács a tanuló saját megoldásához | a v0.5-ben, a 24. fejezet után | a feladat megoldása után, és csak már tanított elemekkel. Amit a kód vagy a futása bizonyít (nem használt érték, kétszer leírt blokk, mért lassú lépés), azt állítja: mi van ott, melyik sorban, miért számít, mit lehet tenni. Ami a helyzettől függ, azt kérdésként teszi fel. Egyszerre egy-két megjegyzés, pontszám soha. Kimarad az a szabály, amely a mintamegoldások több mint 2 százalékánál ok nélkül szólal meg |
+| A hibaüzenettől az okig | a módszert a 17. és a 21. fejezet tanítja; az 1–23. fejezet magyarázat előtt kérdez; a labor kérésre a konkrét üzenetet magyarázza el | a segítség fejezetről fejezetre csökken |
+| Nyomtáblák ([ADR 0033](../adr/0033-practice-between-hint-and-solution.md)) | 24 tábla 15 fejezetben | új fejezetekben, ahol egy sor ismétlődik |
+| Megnevezett lépések a kidolgozott példákban | a 22. fejezettől | ugyanannak a lépésnek minden példa kódjában ugyanaz a neve |
+| Új dolog önálló megtanulása | 13., 14., 22. és 23. fejezet | fejezetenként egy kis feladat olyan eszközzel, amelyet csak a leírásából ismer a tanuló; próbák a 26., az 59. és későbbi fejezetekben |
+| Ugyanaz a szerkezet egy másik történetben | a 23. fejezettől | fejezetenként egy kérdés: melyik korábbi programnak ugyanez a váza? |
+| Kis tervezési döntések | a 23. fejezettől: melyik formátum, és mit veszít el | a 24.-től egy döntés három mondatban; a 28.-tól táblázat arról, mi történik, ha egy rész elromlik |
+| Hiányos vagy később változó követelmények | `follows=` feladatok; összetett feladatok ([ADR 0025](../adr/0025-problems-that-do-not-name-their-method.md)) | a 29. fejezet és minden szakaszzáró projekt |
+| Javításra váró, elromlott rendszerek | tervezett | fájlokkal és beállításokkal a 29. fejezetben, szolgáltatásokkal a 6. szakasztól, működő rendszer módosításával a 109. fejezetben, incidensekkel a 14. szakaszban |
+| Amit a tanulók jeleznek | az olvasóban | ez dönti el, melyik magyarázatot írjuk újra, és hol túl hosszú a szöveg |
 
-## Decided separately
+## Amiről külön döntés kell
 
-These belong to no milestone, and none of them is started without a decision of
-its own:
+Ezek egyik mérföldkőhöz sem tartoznak, és egyik sem kezdődik el saját döntés nélkül:
 
-- the licence;
-- anything that costs money, such as cloud resources;
-- an optional lab that starts a real AI model;
-- Kubernetes, Terraform and similar tools on the development machine.
+- a licenc;
+- minden, ami pénzbe kerül, például a felhőerőforrások;
+- egy választható labor, amely valódi AI-modellt indít;
+- Kubernetes, Terraform és hasonló eszközök a fejlesztői gépen.

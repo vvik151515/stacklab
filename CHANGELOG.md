@@ -1,52 +1,55 @@
-# Changelog
+# Változásnapló
 
-Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
-[SemVer](https://semver.org/).
+Formátum: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Verziózás:
+[SemVer](https://semver.org/). A 0.4.3-as változatig a bejegyzések angolul készültek, és
+úgy is maradnak ([ADR 0041](docs/adr/0041-hungarian-first.md)).
 
-## [Unreleased]
+## [Készülő változat]
 
-### Added
-- A README in English next to the full Hungarian one, with a short recording of the application.
-- A code tour: one press of *Check* followed from the browser to the stored result, in English and in Hungarian. Eight problems from the development are written up for readers in `docs/cases/`.
-- `NOTICE.md` names what belongs to others. The web build collects the licences of its fonts and packages in `licenses.md`, and no download of a release is made without it.
-- Indexes for the documentation, the decisions and the course folder; pages of their own for the features and for the installation.
-- `StackLab.cmd` is enough for the first start: it builds the web page when it is missing or older than its source. `stacklab package` writes the download of a release, with the page built in, so whoever only learns needs neither Git nor Node.js.
-- Chapter 23, JSON, CSV and configuration files: what a format keeps and what it loses, the way to a value inside nested data, malformed files as opposed to wrong contents, settings with defaults and with a word about every unknown name, and choosing a format. It has 31 examples, 26 tasks and fourteen new situations. The monitor reads all its settings from one TOML file, and writes its report as JSON too.
-- A figure for nested data: click a value to see the way to it, or type a way and see what one holds at each step, up to the error Python would give.
-- Tasks that need something from an earlier chapter say so without naming it, and give the way back to it. `stacklab content returns` lists what has been taught but has not been needed since (ADR 0038).
-- Chapter 12 shows how to tell a file with wrong letters from a program that reads a good file wrongly. Chapter 14 leads from a description to a program in five named steps, ending with cases chosen before the code. Chapter 15 explains why a commit carries a name and an address, and which of two settings counts. Chapter 20 stops reading at the first hit. Each has a new task.
-- Chapter 22, times and time zones: a moment and a length of time, reading and writing dates, offsets and time zones, the two nights when the clocks change, and timestamps. It also teaches how to use a tool known only from its official description. It has 24 examples, 22 tasks and twelve new situations. The monitor now notices a server that has gone silent.
-- A figure with the clocks of several cities: the learner moves one moment through the night of a clock change, and compares the time that passed with what the clock on the wall says.
-- The IANA time zone database as a dependency (`tzdata`), because Windows does not bring one.
-- Chapter 16 shows what the line with `import` really does, and why the tested functions get a file of their own. Chapter 18 has two correct answers to one request, and asks which of them the learner could change. Chapter 19 explains why the new test has to fail first, and for the right reason, and ends with a checklist before handing a program over. Each has a new task.
-- Two working programs side by side: the reader judges them from five viewpoints (readable, maintainable, extensible, efficient, reliable), and sees the author's verdict and reason afterwards. Nothing is scored (ADR 0037).
-- Chapter 20 teaches the five questions, with two tasks and two situations about programs that already work and have to take a change.
-- Chapter 21 leads from an error message to its cause with four questions, and tells apart data to be converted, data to be reported and code to be fixed. New parts: the order of the branches, two tracebacks under each other, and two ways of handling the same errors.
-- Chapter 17 teaches how to follow a wrong value back to where it came from, how good cases rule out wrong suspicions when a program fails "sometimes", and how an input is made smaller by hand. Two new tasks and two new questions go with it.
-- `stacklab content check` refuses an empty section and two sections with the same name.
-- The explanation of an error in the learner's own program takes the concrete message apart: which name, which value, which types. It stays closed until the learner asks for it.
-- A second look at chapters 1 to 23, in the order of learning. The text asks a question before it explains an error message. Chapters 4, 6, 7, 8 and 9 follow a changing value line by line in new trace tables. Chapter 10 explains UTF-16, the encoding older Windows terminals write. Chapter 11 compares the most frequent next word with a drawn one. Chapter 13 gives a name to the six steps of getting to know an unfamiliar function, and uses it in the later tasks.
-- Every chapter from 2 to 23 has at least one task that needs something from an earlier chapter; until now fifteen had none.
+### Új
+- Rövid felvétel az alkalmazásról a README elején, és egy teljes angol README a magyar mellett.
+- Kódséta: egyetlen *Ellenőrzés* gombnyomás útja a böngészőtől az eltárolt eredményig, magyarul és angolul. A `docs/cases/` mappában a fejlesztés nyolc problémája olvasható, külső olvasónak megírva.
+- A `NOTICE.md` megnevezi, mi az, ami másoké. A webes build a `licenses.md` fájlba gyűjti a betűtípusok és a csomagok licencét, és enélkül nem készül letölthető kiadás.
+- Tárgymutató a dokumentációhoz, a döntésekhez és a tananyag mappájához; külön oldal a funkcióknak és a telepítésnek.
+- Az első indításhoz elég a `StackLab.cmd`: elkészíti a webes felületet, ha hiányzik vagy régebbi a forrásánál. A `stacklab package` letölthető csomagot készít egy kiadásból, benne a kész felülettel, így aki csak tanulni szeretne, annak sem Git, sem Node.js nem kell.
+- 23. fejezet, JSON, CSV és beállítófájlok: mit őriz meg és mit veszít el egy formátum, az értékhez vezető út egymásba ágyazott adatban, hibás alakú fájl és hibás tartalom, beállítások alapértékekkel és figyelmeztetéssel minden ismeretlen névre, formátumválasztás. 31 példa, 26 feladat és tizennégy új helyzet. A szervermonitor minden beállítását egyetlen TOML-fájlból olvassa, a jelentését pedig JSON-ban is kiírja.
+- Ábra az egymásba ágyazott adathoz: egy értékre kattintva látszik a hozzá vezető út, egy begépelt útnál pedig az, hogy lépésenként mi van ott, egészen addig a hibáig, amelyet a Python adna.
+- Ha egy feladathoz korábbi fejezet tudása kell, a feladat ezt jelzi, de nem nevezi meg, melyiké, és visszavezet hozzá. A `stacklab content returns` felsorolja, mit tanítottunk már, amire azóta nem volt szükség (ADR 0038).
+- A 12. fejezet megmutatja, hogyan különböztethető meg a rossz betűket tartalmazó fájl attól a programtól, amely egy jó fájlt olvas rosszul. A 14. fejezet öt megnevezett lépésben jut el egy leírástól a programig, a végén a kód előtt kiválasztott esetekkel. A 15. fejezet elmagyarázza, miért van egy commiton név és cím, és két beállítás közül melyik számít. A 20. fejezet az első találatnál abbahagyja az olvasást. Mindegyikhez új feladat tartozik.
+- 22. fejezet, idők és időzónák: pillanat és időtartam, dátumok olvasása és írása, eltolás és időzóna, az óraátállítás két éjszakája, időbélyegek. Azt is megtanítja, hogyan használható egy olyan eszköz, amelyet csak a hivatalos leírásából ismerünk. 24 példa, 22 feladat és tizenkét új helyzet. A szervermonitor már azt is észreveszi, ha egy szerver elhallgatott.
+- Ábra több város óráival: a tanuló egyetlen pillanatot visz végig az óraátállítás éjszakáján, és összeveti az eltelt időt azzal, amit a falióra mutat.
+- Az IANA időzóna-adatbázis függőségként (`tzdata`), mert a Windowsban nincs ilyen.
+- A 16. fejezet megmutatja, mit tesz valójában az `import` sora, és miért kerülnek külön fájlba a tesztelt függvények. A 18. fejezetben két jó válasz van ugyanarra a kérésre, és az a kérdés, melyiket tudná a tanuló módosítani. A 19. fejezet elmagyarázza, miért kell az új tesztnek előbb elbuknia, méghozzá a jó okból, és egy listával zárul, amelyen a program átadása előtt érdemes végigmenni. Mindegyikhez új feladat tartozik.
+- Két működő program egymás mellett: az olvasó öt szempontból ítéli meg őket (átlátható, karbantartható, bővíthető, hatékony, megbízható), és utána látja a szerző ítéletét és indokát. Pontszám nincs (ADR 0037).
+- A 20. fejezet megtanítja az öt kérdést, két feladattal és két helyzettel olyan programokról, amelyek már működnek, de módosítani kell őket.
+- A 21. fejezet négy kérdéssel jut el egy hibaüzenettől az okáig, és elkülöníti az átalakítandó adatot, a jelzendő adatot és a javítandó kódot. Új részek: az ágak sorrendje, két egymás alatti traceback, és ugyanazoknak a hibáknak kétféle kezelése.
+- A 17. fejezet megtanítja, hogyan követhető vissza egy rossz érték oda, ahonnan jött, hogyan zárják ki a jól választott esetek a téves gyanúkat, ha egy program „néha” hibázik, és hogyan kicsinyíthető le kézzel egy bemenet. Két új feladat és két új kérdés tartozik hozzá.
+- A `stacklab content check` nem fogad el üres részt és két azonos nevű részt.
+- A tanuló saját programjában keletkezett hiba magyarázata a konkrét üzenetet bontja szét: melyik név, melyik érték, milyen típusok. Addig zárva marad, amíg a tanuló nem kéri.
+- Az 1–23. fejezet újbóli átnézése, a tanulás sorrendjében. A szöveg előbb kérdez, és csak utána magyaráz meg egy hibaüzenetet. A 4., 6., 7., 8. és 9. fejezetben új nyomtáblák követik soronként egy változó értéket. A 10. fejezet elmagyarázza az UTF-16-ot, amelyet a régebbi Windows-terminálok írnak. A 11. fejezet összeveti a leggyakoribb következő szót egy kisorsolttal. A 13. fejezet nevet ad annak a hat lépésnek, amellyel egy ismeretlen függvény megismerhető, és a későbbi feladatokban használja is.
+- A 2–23. fejezet mindegyikében van legalább egy feladat, amelyhez egy korábbi fejezet kell; eddig tizenötben nem volt.
 
-### Changed
-- The documentation is arranged by reader: `guide`, `authoring`, `engineering`, `project`. The status page lists the finished chapters with their real counts. Tests follow every link, compare the two languages, and check that the code and the numbers quoted are the real ones.
-- The learning app no longer installs the development tools (tests, linters).
-- The web page loads its pages and the code editor when they are first needed: 257 kB at the start instead of 873 kB. An error in one page no longer takes the whole program down.
-- The web part is checked by a linter (Biome) and by tests of its own (Vitest), on data made by the engine (ADR 0040).
-- The engine is arranged by task: `learning`, `storage` and `qa` have packages of their own, the server has one router per topic, and the commands one module per area. The API and the commands are the same as before. Tests check which package may use which, and the lint step limits how complex a function may be.
-- The project's professional origin may be told in public, and the README says which part AI has in it. The commit hook no longer looks for AI attribution (ADR 0039).
-- In a test case of the learner's own, a JSON file counts by its data: line breaks and the order of the keys do not matter.
-- Enumerations squeezed into one paragraph are lists now, in all chapters.
-- The explanations of chapters 20 and 21 are as detailed as those of the best earlier chapters. The chapter standard says that depth does not shrink as the course goes on.
+### Változott
+- A dokumentáció és a README első nyelve a magyar; az angol változat fájlneve `*.en.md` (ADR 0041).
+- A tanuló által használt parancsok (indítás, profil, mentés, dokumentáció, stabil példány, gyakorlómásolat) magyarul írnak ki mindent; eddig keveredett bennük a két nyelv.
+- A dokumentáció az olvasói szerint tagolódik: `guide`, `authoring`, `engineering`, `project`. Az állapotoldal valódi számokkal sorolja fel a kész fejezeteket. Tesztek követik végig a hivatkozásokat, vetik össze a két nyelvet, és ellenőrzik, hogy az idézett kód és a számok valódiak.
+- A tanuláshoz használt példány már nem telepíti a fejlesztői eszközöket (teszteket, kódellenőrzőket).
+- A webes felület akkor tölti be az oldalait és a kódszerkesztőt, amikor először kellenek: indításkor 873 kB helyett 257 kB-ot. Egy oldal hibája már nem viszi magával az egész programot.
+- A webes részt kódellenőrző (Biome) és saját tesztek (Vitest) vizsgálják, a motor által készített adatokon (ADR 0040).
+- A motor feladatok szerint tagolódik: a `learning`, a `storage` és a `qa` saját csomagot kapott, a szerverben témánként egy router, a parancsoknál területenként egy modul van. Az API és a parancsok nem változtak. Tesztek ellenőrzik, melyik csomag melyiket használhatja, a kódellenőrzés pedig korlátozza egy függvény bonyolultságát.
+- A projekt szakmai eredete nyilvánosan elmondható, és a README leírja az AI szerepét. A commit-hook már nem keres AI-megjelölést (ADR 0039).
+- A tanuló saját próbaeseteiben egy JSON-fájl az adata szerint számít: a sortörések és a kulcsok sorrendje közömbös.
+- Az egy bekezdésbe zsúfolt felsorolások minden fejezetben listák lettek.
+- A 20. és a 21. fejezet magyarázatai ugyanolyan részletesek, mint a legjobb korábbi fejezeteké. A fejezetszabvány kimondja, hogy a mélység a tananyag haladtával nem csökken.
 
-### Fixed
-- When the learner's program lacks a variable or function the task asks for, the check names it in plain words. It used to show Python's own message about a module called `solution`.
-- The three web steps of the local gate ran nothing and reported success: `npm.ps1` lost the name of the task. They run now, and the gate fails when no web test ran.
-- In the large view of an exercise, the result of a check and the buttons were cut off when they did not fit into the window, and could not be scrolled to. The editor also ran over the right edge.
-- The next release would not have started from the stable copy: the program looked for a file that has become a folder.
-- The JSON figure can be used with the keyboard too; until now only the mouse could go through its characters.
-- Search finds a term by a form with an ending („függvényről”, „CSV-ről”) even when a task uses that very form. Until now the one exact match kept the term out of the list.
-- A task whose program draws lots takes a test case of the learner's own for the functions that always answer the same. The parity task of chapter 9 had none.
+### Javítva
+- Ha a tanuló programjából hiányzik egy változó vagy függvény, amelyet a feladat kér, az ellenőrzés közérthetően megnevezi. Eddig a Python saját üzenete jelent meg egy `solution` nevű modulról.
+- A helyi kapu három webes lépése semmit nem futtatott, mégis sikert jelzett: az `npm.ps1` elvesztette a feladat nevét. Most már lefutnak, és a kapu elbukik, ha egyetlen webes teszt sem futott.
+- Egy feladat nagy nézetében az ellenőrzés eredménye és a gombok lemaradtak, ha nem fértek be az ablakba, és görgetni sem lehetett hozzájuk. A szerkesztő a jobb szélen is túllógott.
+- A következő kiadás a stabil példányból nem indult volna el: a program egy olyan fájlt keresett, amelyből azóta mappa lett.
+- A JSON-ábra billentyűzettel is használható; eddig csak egérrel lehetett végigmenni a karakterein.
+- A kereső ragozott alakból is megtalál egy szakkifejezést („függvényről”, „CSV-ről”) akkor is, ha egy feladat épp ezt az alakot használja. Eddig az egyetlen pontos találat miatt a kifejezés kimaradt a listából.
+- Ha egy feladat programja véletlen számokat húz, a tanuló saját próbaesete azokra a függvényekre megadható, amelyek mindig ugyanazt felelik. A 9. fejezet párosságos feladatánál eddig nem lehetett ilyet írni.
 
 ## [0.4.3] - 2026-12-23
 

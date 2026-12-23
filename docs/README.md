@@ -1,40 +1,39 @@
-# Documentation
+# Dokumentáció
 
-The guide is written for learners, in Hungarian like the course. Everything about
-the development is in English.
+[English](README.en.md)
 
-## Using StackLab (in Hungarian)
+Magyarul olvasható minden, ami a StackLab használatáról, a tananyagról és a
+fejlesztésről szól. A README-nek, a kódsétának, az architektúrának és az eseteknek angol
+változata is van. A döntések törzse angol, magyar tárgymutatóval.
 
-- [Features](guide/features.md): what the application can do, with pictures
-- [Installation and data](guide/installation.md): the first start, updates,
-  backups, where the data is
-- [Commands](guide/commands.md): everything the command line can do, with real
-  output
-- [Network](guide/network.md): what works offline, and what connects where
+## A StackLab használata
 
-## How it is built
+- [Funkciók](guide/features.md): mit tud az alkalmazás, képekkel
+- [Telepítés és adatok](guide/installation.md): első indítás, frissítés, mentések, hol
+  vannak az adatok
+- [Parancsok](guide/commands.md): minden, amit a parancssor tud, valódi kimenettel
+- [Hálózat](guide/network.md): mi működik internet nélkül, és mi hová kapcsolódik
 
-- [Code tour](engineering/code-tour.md): one click followed through the program
-  ([magyarul](engineering/code-tour.hu.md))
-- [Architecture](engineering/architecture.md): the parts, the rules between them,
-  and the limits
-- [Decisions](adr/README.md): why it was made this way, with the alternatives
-- [Cases](cases/README.md): eight problems, their causes, and what came of them
-- [Development guide](engineering/development.md): setup, checks, commits,
-  releases
-- [Requirements](engineering/requirements.md) and
-  [design system](engineering/design-system.md)
+## Hogyan épül fel
 
-## Writing a chapter
+- [Kódséta](engineering/code-tour.md): egyetlen kattintás útja a programban
+- [Architektúra](engineering/architecture.md): a részek, a köztük lévő szabályok és a
+  korlátok
+- [Döntések](adr/README.md): miért így készült, és mi volt még a lehetőségek között
+- [Esetek](cases/README.md): nyolc probléma, az okuk, és ami lett belőlük
+- [Fejlesztői leírás](engineering/development.md): beállítás, ellenőrzések, commitok,
+  kiadások
+- [Követelmények](engineering/requirements.md) és
+  [a felület szabályai](engineering/design-system.md)
 
-- [Chapter standard](authoring/chapter-standard.md): what a finished chapter has
-  to have
-- [Content format](authoring/content-format.md): how a chapter is written down
-- [The course folder](../content/README.md): what is where in `content/`
+## Fejezetírás
 
-## Where the project is
+- [Fejezetszabvány](authoring/chapter-standard.md): mi kell egy kész fejezetbe
+- [Tartalomformátum](authoring/content-format.md): hogyan kell leírni egy fejezetet
+- [A tananyag mappája](../content/README.md): mi hol van a `content/` mappában
 
-- [Curriculum status](project/curriculum-status.md): every chapter, finished or
-  planned
-- [Roadmap](project/roadmap.md)
-- [Changelog](../CHANGELOG.md)
+## Hol tart a projekt
+
+- [A tananyag állapota](project/curriculum-status.md): minden kész és tervezett fejezet
+- [Ütemterv](project/roadmap.md)
+- [Változásnapló](../CHANGELOG.md)

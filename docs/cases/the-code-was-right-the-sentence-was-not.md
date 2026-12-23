@@ -1,29 +1,30 @@
-# The code was right, the sentence was not
+# A kód jó volt, a mondat nem
 
-**Symptom.** Two mistakes came through every automatic check:
+[English](the-code-was-right-the-sentence-was-not.en.md)
 
-- In chapter 2 the solution divided by `1024 ** 3`, correctly. The sentence below
-  it said that the result was `1024 ** 3` *times* the value.
-- In chapter 3 the model solution looked for errors in a log with
-  `" ERROR " in sor`. It raised an alarm for this line:
+**Tünet.** Két hiba minden gépi ellenőrzésen átjutott:
+
+- A 2. fejezetben a megoldás helyesen osztott az `1024 ** 3` értékkel. Az alatta
+  lévő mondat szerint viszont az eredmény az érték `1024 ** 3`-*szorosa* volt.
+- A 3. fejezetben a mintamegoldás a `" ERROR " in sor` feltétellel kereste a hibákat
+  egy naplóban. Erre a sorra is riasztott:
 
 ```text
 2026-12-22 03:14:07 INFO previous ERROR resolved
 ```
 
-**Cause.** The first is a gap that cannot be closed by running anything: a program
-does not know what is written about it. In the second, the example was run, and
-its output was compared with the text. Both contained the same mistake, so they
-agreed.
+**Ok.** Az elsőt semmilyen futtatás nem zárja ki: a program nem tudja, mit írtak róla.
+A másodiknál lefutott a példa, és a kimenetét össze is vetettük a szöveggel. Csakhogy
+mindkettőben ugyanaz a hiba volt, ezért egyeztek.
 
-**The fix.** The level is now cut out by its position in the line. The old solution
-was kept among the known wrong ones, so the check has to refuse it from now on. The
-question "does the text do the same calculation as the code?" went onto the
-reading list for every new chapter.
+**A javítás.** A program most a sorban elfoglalt helye szerint vágja ki a naplószintet. A
+régi megoldás az ismert hibásak közé került, tehát az ellenőrzésnek mostantól el kell
+utasítania. Az új fejezetek olvasási listájára felkerült a kérdés: „a szöveg ugyanazt
+a számítást írja le, mint a kód?”
 
-**What it says beyond this project.** An automatic check answers the question it
-was given. "Every example runs" is worth having, and it is not the same as "every
-statement is true". The list of what only a reader can find has to be written down
-as well; otherwise the green result is read as more than it is.
+**Ami ebből máshol is igaz.** Egy gépi ellenőrzés arra a kérdésre felel, amelyet
+feltettünk neki. A „minden példa lefut” értékes, de nem ugyanaz, mint a „minden
+állítás igaz”. Azt is le kell írni, amit csak olvasó vehet észre, különben a zöld
+eredményt többnek nézzük annál, ami.
 
-*Fix: `1515c83`, reading list: [development guide](../engineering/development.md#from-a-mistake-to-a-guard)*
+*Javítás: `1515c83`, olvasási lista: [fejlesztői leírás](../engineering/development.md#hibából-őr)*

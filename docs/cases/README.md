@@ -1,21 +1,23 @@
-# Cases
+# Esetek
 
-Eight problems from the development of StackLab, with their causes and what was
-changed so that they do not come back. They were chosen because each one says
-something that is true outside this project too.
+[English](README.en.md)
 
-| Case | About | Found by |
+Nyolc probléma a StackLab fejlesztéséből: mi volt az oka, és mi változott azért,
+hogy ne térjen vissza. Azok kerültek ide, amelyek ezen a projekten kívül is
+tanulságosak.
+
+| Eset | Miről szól | Hogyan derült ki |
 | --- | --- | --- |
-| [A 404 is not proof](a-404-is-not-proof.md) | security: what counts as evidence | the maintainer, reading a plan |
-| [The value from before the line](the-value-from-before-the-line.md) | a correct display that answers another question | the maintainer, learning with it |
-| [The right verdict for the wrong reason](the-right-verdict-for-the-wrong-reason.md) | testing a test | a screenshot |
-| [The code was right, the sentence was not](the-code-was-right-the-sentence-was-not.md) | what running the code cannot show | an outside review |
-| [The check that ran nothing](the-check-that-ran-nothing.md) | a gate that is green because it is empty | a count that was 0 |
-| [Reading a program is not writing one](reading-is-not-writing.md) | measuring the wrong thing | an outside review |
-| [Two processes for every object](two-processes-for-every-object.md) | performance: measure first | a push that took minutes |
-| [The file that became a folder](the-file-that-became-a-folder.md) | refactoring, and tests that repeat the assumption | reading the code again |
+| [A 404 nem bizonyíték](a-404-is-not-proof.md) | biztonság: mi számít bizonyítéknak | a tulajdonos vette észre a terv olvasásakor |
+| [A sor előtti érték](the-value-from-before-the-line.md) | egy helyes kijelzés, amely másik kérdésre felel | a tulajdonos vette észre tanulás közben |
+| [Jó ítélet, rossz indoklás](the-right-verdict-for-the-wrong-reason.md) | hogyan tesztelünk egy tesztet | egy képernyőkép készítésekor |
+| [A kód jó volt, a mondat nem](the-code-was-right-the-sentence-was-not.md) | amit a kód futtatása nem mutat meg | külső átnézéskor |
+| [Az ellenőrzés, amely nem futtatott semmit](the-check-that-ran-nothing.md) | egy kapu, amely azért zöld, mert üres | egy darabszámból, amely 0 volt |
+| [Olvasni nem ugyanaz, mint írni](reading-is-not-writing.md) | amikor nem azt mérjük, amit ígérünk | külső átnézéskor |
+| [Két folyamat minden objektumhoz](two-processes-for-every-object.md) | teljesítmény: előbb mérni | egy percekig tartó feltöltésből |
+| [A fájl, amelyből mappa lett](the-file-that-became-a-folder.md) | átszervezés, és tesztek, amelyek megismétlik a feltevést | a kód újraolvasásakor |
 
-During development every problem of this kind gets a record: the symptom with its
-exact output, the cause, the fix, and the check that would find it next time. The
-rule for the last part is in the
-[development guide](../engineering/development.md#from-a-mistake-to-a-guard).
+A fejlesztés közben minden ilyen problémáról feljegyzés készül: a tünet a pontos
+kimenettel, az ok, a javítás, és az az ellenőrzés, amely legközelebb megtalálná.
+Az utolsó rész szabálya a
+[fejlesztői leírásban](../engineering/development.md#hibából-őr) van.

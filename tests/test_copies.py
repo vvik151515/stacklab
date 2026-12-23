@@ -66,14 +66,14 @@ def test_stable_copy_follows_a_new_release_and_never_goes_back(origin: Path, cfg
     r = copies.update_stable(cfg, origin, build=False)
     assert (r["before"], r["tag"]) == ("v0.3.1", "v0.4.0")
     _git(origin, "tag", "-d", "v0.4.0")  # the newest release disappears from the source
-    with pytest.raises(copies.CopyError, match="never moves backwards"):
+    with pytest.raises(copies.CopyError, match="régebbire nem lép vissza"):
         copies.update_stable(cfg, origin, build=False)
 
 
 def test_no_stable_copy_before_the_first_release_that_has_it(tmp_path: Path, origin: Path, cfg: Config) -> None:
     for t in ("v0.3.0", "v0.3.1"):
         _git(origin, "tag", "-d", t)
-    with pytest.raises(copies.CopyError, match=r"needs v0\.3\.0 or later"):
+    with pytest.raises(copies.CopyError, match=r"legalább v0\.3\.0 kell"):
         copies.update_stable(cfg, origin, build=False)
 
 
@@ -138,7 +138,7 @@ def test_lab_names_cannot_leave_the_labs_folder(origin: Path, cfg: Config, name:
 
 def test_lab_create_refuses_an_existing_name_and_a_bad_start(origin: Path, cfg: Config) -> None:
     copies.create_lab(cfg, origin, "a")
-    with pytest.raises(copies.CopyError, match="already exists"):
+    with pytest.raises(copies.CopyError, match="már van"):
         copies.create_lab(cfg, origin, "a")
     with pytest.raises(copies.CopyError):
         copies.create_lab(cfg, origin, "b", at="nincs-ilyen")
@@ -195,7 +195,7 @@ def test_the_page_is_built_again_when_its_source_is_newer(tmp_path: Path) -> Non
 
 def test_a_missing_program_is_named(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(copies.shutil, "which", lambda name: None)
-    with pytest.raises(copies.CopyError, match="npm is not installed"):
+    with pytest.raises(copies.CopyError, match="nincs telepítve: npm"):
         copies.build_web(tmp_path)
 
 

@@ -1,54 +1,55 @@
-# The course
+# A tananyag
 
-Everything the learner reads is in this folder, and nothing here is program code
-of StackLab: the engine reads these files, checks them and runs the examples in
-them ([decision](../docs/adr/0003-content-as-data.md)).
+Ebben a mappában van minden, amit a tanuló olvas, és semmi nem a StackLab programkódja:
+a motor ezeket a fájlokat olvassa be, ellenőrzi, és futtatja a bennük lévő példákat
+([döntés](../docs/adr/0003-content-as-data.md)).
 
 | | |
 | --- | --- |
-| [`registry.yaml`](registry.yaml) | every planned chapter: order, prerequisites, stage, milestone |
-| [`syllabus.yaml`](syllabus.yaml) | which chapter teaches which element of Python. An example may only use what came before it |
-| [`competencies.yaml`](competencies.yaml) | the skills the chapters belong to |
-| [`packs/`](packs) | the finished chapters |
-| [`templates/`](templates) | the starting point of a new chapter |
+| [`registry.yaml`](registry.yaml) | minden tervezett fejezet: sorrend, előfeltételek, szakasz, mérföldkő |
+| [`syllabus.yaml`](syllabus.yaml) | melyik fejezet tanítja a Python melyik elemét. Egy példa csak azt használhatja, ami előtte volt |
+| [`competencies.yaml`](competencies.yaml) | a készségek, amelyekhez a fejezetek tartoznak |
+| [`packs/`](packs) | a kész fejezetek |
+| [`templates/`](templates) | egy új fejezet kiindulópontja |
 
-## Packs
+## Csomagok
 
-A chapter id is the letter of its pack and a number: `P3` is the third chapter
-planned in *Programming foundations*. The id says where a chapter belongs, not
-when it is read; the order of learning is in the registry, and with titles in the
-[curriculum status](../docs/project/curriculum-status.md).
+Egy fejezet azonosítója a csomag betűje és egy szám: a `P3` a *Programozási alapok*
+harmadik tervezett fejezete. Az azonosító azt mondja meg, hová tartozik a fejezet, nem
+azt, mikor kerül sorra. A tanulás sorrendje a nyilvántartásban van, címekkel együtt pedig
+a [tananyag állapota](../docs/project/curriculum-status.md) oldalon.
 
-| Pack | Topic | | Pack | Topic |
+| Csomag | Téma | | Csomag | Téma |
 | --- | --- | --- | --- | --- |
-| `P` | Programming foundations | | `O` | Operations and platform |
-| `F` | Computing foundations | | `L` | Operations practice |
-| `D` | Developer practice | | `W` | Web frontend |
-| `E` | Engineering practice | | `S` | Security and reliability |
-| `R` | Reading unfamiliar code | | `K` | Stage projects |
-| `M` | First model | | `N` | On your own |
-| `A` | AI foundations | | `X` | Capstone projects |
-| `G` | MiniAgent | | `I` | Professional communication and career |
-| `T` | StackLab as a case study | | | |
+| `P` | Programozási alapok | | `O` | Üzemeltetés és platform |
+| `F` | Számítástechnikai alapok | | `L` | Üzemeltetési gyakorlatok |
+| `D` | Fejlesztői gyakorlat | | `W` | Webes frontend |
+| `E` | Mérnöki gyakorlat | | `S` | Biztonság és megbízhatóság |
+| `R` | Idegen kód olvasása | | `K` | Szakaszprojektek |
+| `M` | Első modell | | `N` | Önálló próbák |
+| `A` | AI-alapok | | `X` | Záróprojektek |
+| `G` | MiniAgent | | `I` | Szakmai kommunikáció és karrier |
+| `T` | A StackLab mint esettanulmány | | | |
 
-A pack has a folder here from its first finished chapter on.
+Egy csomagnak az első kész fejezetétől van itt mappája.
 
-## A chapter folder
+## Egy fejezet mappája
 
-[`packs/P/P3`](packs/P/P3), for example:
+Például a [`packs/P/P3`](packs/P/P3):
 
 | | |
 | --- | --- |
-| `chapter.md` | the text, the examples, the exercises, the hints and the solutions |
-| `claims.yaml` | the key statements with their sources: address, quoted sentence, date of the check |
-| `checks/` | what judges each exercise. `_wrong_` and `_ok_` files are known wrong and unusual right solutions, which the checks are tried on |
-| `projects/` | the program that grows from chapter to chapter |
-| `data/`, `start/` | files that belong to an example or an exercise |
-| `qa/` | results written by `stacklab qa run`, never by hand |
-| `REVIEW.md` | a generated sheet: what a machine has checked, and what a reviewer still has to read |
+| `chapter.md` | a szöveg, a példák, a feladatok, a segítségek és a megoldások |
+| `claims.yaml` | a kiemelt állítások és a forrásaik: cím, szó szerinti idézet, az ellenőrzés dátuma |
+| `checks/` | ami a feladatokat elbírálja. A `_wrong_` és `_ok_` fájlok ismert hibás és szokatlan, de jó megoldások, ezeken próbáljuk ki az ellenőrzőket |
+| `projects/` | a fejezetről fejezetre növekvő program |
+| `data/`, `start/` | egy példához vagy feladathoz tartozó fájlok |
+| `qa/` | a `stacklab qa run` által írt eredmények, soha nem kézzel |
+| `REVIEW.md` | generált lap: mit ellenőrzött a gép, és mit kell még embernek elolvasnia |
 
-Next to the chapters, a pack holds its `glossary.yaml`, its `situations/` (problems
-no chapter shows) and its `challenges/` (problems that need several chapters).
+A fejezetek mellett egy csomagban van a `glossary.yaml` (szójegyzék), a `situations/`
+(helyzetek, amelyeket egyik fejezet sem mutat meg) és a `challenges/` (feladatok,
+amelyekhez több fejezet kell).
 
-The rules are in the [content format](../docs/authoring/content-format.md) and the
-[chapter standard](../docs/authoring/chapter-standard.md).
+A szabályok a [tartalomformátumban](../docs/authoring/content-format.md) és a
+[fejezetszabványban](../docs/authoring/chapter-standard.md) vannak.

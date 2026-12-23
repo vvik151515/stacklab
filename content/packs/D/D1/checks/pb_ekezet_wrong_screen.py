@@ -1,0 +1,5 @@
+anna = "a fájl jó"
+bence = "átmenteni"
+csilla = "újra beírni"
+dani = "újra beírni"
+emese = "újra beírni"

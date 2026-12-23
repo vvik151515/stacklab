@@ -32,6 +32,15 @@ claims:
     excerpt_sha256: 16a5689fae9057aae4aeadb2c5bca1c8a5758dd967e037d9bed6aaf9240b4e89
     checked: '2026-12-22'
     version: '3.12'
+- id: c-atment
+  text: The VS Code status bar shows the encoding of the file and offers to reopen or save it with another one.
+  evidence:
+  - type: external-doc
+    source: Visual Studio Code documentation, Basic editing, File encoding support
+    url: https://code.visualstudio.com/docs/editing/codebasics
+    excerpt: Click on the encoding button in the status bar to reopen or save the active file with a different encoding.
+    excerpt_sha256: 5f8b804fbb975c121ad533c270cc34301993eacd44e15300a735b7351b607fd6
+    checked: '2026-12-23'
 - id: c-path
   text: PATH is the list of folders the operating system searches for executable files.
   evidence:

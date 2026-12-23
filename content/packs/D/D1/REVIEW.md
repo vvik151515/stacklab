@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 12. Saját szerkesztő, terminál és projektmappa (D1)
 
-A fejezet jelenlegi tartalom-hash-e: `a1474a109a5d`.
+A fejezet jelenlegi tartalom-hash-e: `af1060afdd00`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T13:45:55Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T17:44:53Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
-- Futtatott példák: 14/14 adta a fejezetben leírt kimenetet.
+- Futtatott példák: 15/15 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 14; ismert hibás megoldás: 43, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 15; ismert hibás megoldás: 47, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 
@@ -23,12 +23,13 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 | `c-relativ`: PowerShell identifies an item relative to the current working location; . is the current location, .. its parent. | Microsoft, about_Path_Syntax (kivonat, webes, olvasva 2026-12-22); futtatás: `t3` |
 | `c-script`: With a file name argument the interpreter reads and executes a script from that file. | Python 3.12 Tutorial, Using the Python Interpreter (kivonat, webes, olvasva 2026-12-22); futtatás: `t4` |
 | `c-utf8`: Python source files are treated as UTF-8 by default. | Python 3.12 Tutorial, Source Code Encoding (kivonat, webes, olvasva 2026-12-22) |
+| `c-atment`: The VS Code status bar shows the encoding of the file and offers to reopen or save it with another one. | Visual Studio Code documentation, Basic editing, File encoding support (kivonat, webes, olvasva 2026-12-23) |
 | `c-path`: PATH is the list of folders the operating system searches for executable files. | Microsoft, about_Environment_Variables (kivonat, webes, olvasva 2026-12-22); futtatás: `t8` |
 | `c-pontper`: An executable in the current directory needs the full path or the relative path .\ in PowerShell. | Microsoft, about_Command_Precedence (kivonat, webes, olvasva 2026-12-22) |
 
-Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (5) csak a kivonat hash-ét ellenőrzi.
+Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (6) csak a kivonat hash-ét ellenőrzi.
 
-Összevetés az élő oldalakkal (2026-12-23): 5 idézetből 5 a megjelölt helyen áll.
+Összevetés az élő oldalakkal (2026-12-23): 6 idézetből 6 a megjelölt helyen áll.
 
 Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 

@@ -29,6 +29,8 @@ DIRECTIVES = frozenset(
         "concept", "worked",
         # practice (ADR 0033)
         "trace",
+        # two working programs side by side (ADR 0037)
+        "compare",
     }
 )  # fmt: skip
 ATTACHED = frozenset({"explain", "hint", "solution"})  # shown at the element that for= names

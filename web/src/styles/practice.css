@@ -38,3 +38,24 @@
 .trace-table td.given code { padding: 0 0.45rem; color: var(--graphite); }
 @media (max-width: 40rem) { .trace-table table, .trace-table input { width: 100%; } .trace-table th, .trace-table td { padding: 0.25rem 0.2rem; } .trace-table .btn.small { padding: 0.2rem; } }
 @media print { .trace-table .btn-row, .puzzle { display: none; } }
+
+/* two working programs side by side; on a wide window they use the margin too */
+.sidebyside { margin: 1.8rem 0; padding: 0 1.1rem 1rem; border: 1px solid var(--rule); border-left: 3px solid var(--petrol); border-radius: var(--radius-m); background: var(--sheet); }
+.sidebyside .task-head { padding-left: 0; padding-right: 0; }
+.sidebyside-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 0.8rem; }
+.sidebyside-side { min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius-s); overflow: hidden; }
+.sidebyside-side pre.code { margin: 0; font-size: 0.8rem; }
+.sidebyside-name { display: flex; gap: 0.5rem; align-items: baseline; padding: 0.4rem 0.7rem; border-bottom: 1px solid var(--rule); font: 0.85rem/1.4 var(--font-ui); }
+.sidebyside > p { margin-top: 1rem; }
+.sidebyside-name b, .sidebyside-ask b { color: var(--petrol); }
+.sidebyside-name a { margin-left: auto; font-size: 0.78rem; white-space: nowrap; }
+.sidebyside-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem 1rem; align-items: center; padding: 0.6rem 0; border-top: 1px solid var(--rule); font: 0.9rem/1.5 var(--font-ui); }
+.sidebyside-pick { display: flex; gap: 0.3rem; }
+.sidebyside-pick .btn { font-family: var(--font-ui); }
+.sidebyside-pick .btn[aria-pressed="true"] { border-color: var(--petrol); background: var(--petrol-soft); color: var(--petrol); }
+.sidebyside-why { grid-column: 1 / -1; }
+.sidebyside-why p { margin: 0 0 0.3rem; }
+.sidebyside-end { padding-top: 0.6rem; border-top: 1px solid var(--rule); }
+@media (min-width: 1281px) { .sidebyside { margin-right: -19rem; } }
+@media (max-width: 52rem) { .sidebyside-pair { grid-template-columns: minmax(0, 1fr); } .sidebyside-row { grid-template-columns: minmax(0, 1fr); } }
+@media print { .sidebyside { margin-right: 0; } .sidebyside-pick { display: none; } }

@@ -31,6 +31,8 @@ def names(nodes: Iterable[Node]) -> dict[str, str]:
             word = "próba" if params.get("ladder") == "try" else "feladat"
         elif n.type == "directive" and n.attrs["name"] == "trace":
             word = "követőtábla"
+        elif n.type == "directive" and n.attrs["name"] == "compare":
+            word = "összehasonlítás"
         elif n.type == "directive" and n.attrs["name"] in ALONE:
             out[cid] = ALONE[n.attrs["name"]]
             continue

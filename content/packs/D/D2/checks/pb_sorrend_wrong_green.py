@@ -1,0 +1,5 @@
+elso = "új teszt"
+masodik = "elbukik-e"
+harmadik = "javítás"
+negyedik = "minden teszt"
+zold = "javítok"

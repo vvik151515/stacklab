@@ -1,0 +1,6 @@
+a = "táblázat"
+b = "táblázat"
+c = "szemmel"
+d = "szemmel"
+e = "táblázat"
+elso = "a"

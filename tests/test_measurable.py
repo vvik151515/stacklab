@@ -30,9 +30,9 @@ Feladat.
 META = {"objectives": [{"id": "o1", "text": "cél"}]}
 
 
-def _problems(objectives: str) -> list[str]:
-    s = situations.Situation("a", Path(), "P1", tuple(objectives.split()), "a")
-    return measurable.problems("P1", META, parse_chapter(BODY).body.to_dict(), [s])
+def _problems(objectives: str, stories: str = "ab") -> list[str]:
+    known = [situations.Situation(s, Path(), "P1", tuple(objectives.split()), s) for s in stories]
+    return measurable.problems("P1", META, parse_chapter(BODY).body.to_dict(), known)
 
 
 def test_a_situation_makes_the_objective_reachable_for_everyone() -> None:
@@ -47,9 +47,9 @@ def test_an_objective_without_a_situation_is_named() -> None:
 
 def test_one_story_does_not_show_a_skill(monkeypatch: pytest.MonkeyPatch) -> None:
     """ADR 0031: 73 of the 90 objectives could be mastered with a single story."""
-    assert _problems("P1.o1") == [], "a chapter that is not reworked yet keeps the old rule"
-    monkeypatch.setattr(measurable, "NOT_REWORKED", frozenset())
-    assert _problems("P1.o1") == ["objective P1.o1 has one situation only (a): it needs a different one too"]
+    assert _problems("P1.o1", "a") == ["objective P1.o1 has one situation only (a): it needs a different one too"]
+    monkeypatch.setattr(measurable, "NOT_REWORKED", frozenset({"P1"}))
+    assert _problems("P1.o1", "a") == [], "a chapter that is not reworked yet keeps the old rule"
 
 
 def test_a_rule_that_closes_the_way_after_a_failure_is_found(monkeypatch: pytest.MonkeyPatch) -> None:

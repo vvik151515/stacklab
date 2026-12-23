@@ -7,6 +7,14 @@ terms:
     hu: értelmező
     en: interpreter
     definition: Program, amely egy másik program forrásszövegét beolvassa és végrehajtja. A Python értelmezője a python (Windowson py) parancs.
+  értéktábla:
+    hu: értéktábla
+    en: trace table
+    definition: Táblázat, amelyben egy program minden lefutott sora után felírod a változók értékét és a kimenetet. Papíron ugyanazt adja, mint a lépésenkénti futtatás.
+  szintaktikai hiba:
+    hu: szintaktikai hiba
+    en: syntax error
+    definition: Hiba a program leírásában, például hiányzó zárójel vagy idézőjel. A Python a végrehajtás előtt találja meg, ezért ilyenkor egyetlen sor sem fut le.
   utasítás:
     hu: utasítás
     en: statement

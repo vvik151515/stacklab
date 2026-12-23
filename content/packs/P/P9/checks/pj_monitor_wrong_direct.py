@@ -10,8 +10,8 @@ SULY = {"KRITIKUS": 0, "FIGYELEM": 1, "OK": 2}
 
 
 def szazalek(resz, egesz):
-    """Hány százaléka a rész az egésznek."""
-    return resz / egesz * 100
+    """Hány százaléka a rész az egésznek. Előbb szoroz: 58 / 100 * 100 értéke 57.99999999999999 lenne."""
+    return resz * 100 / egesz
 
 
 def rekord(mezok):

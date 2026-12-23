@@ -43,6 +43,39 @@ def _summary(out):
     return tuple(int(x) for x in found.groups()) if found else None
 
 
+def _servers(lines):
+    """Szerepkörök, és mindkét határ mindkét oldala: egyszer a lemez, egyszer a memória éri el."""
+    out = []
+    for role, low, high in lines:
+        for used, state in ((low - 1, "OK"), (low, "FIGYELEM"), (high - 1, "FIGYELEM"), (high, "KRITIKUS")):
+            for disk, memory in ((10, used), (used, 10)):
+                out.append((f"GEP{len(out) + 1:02}", role, disk, memory, state))
+    return out
+
+
+def _judge(out, servers):
+    """Minden szerver állapota, és ugyanez az összesítésben, a sorrendben, a szerepköröknél és a teendőknél."""
+    for name, role, disk, memory, state in servers:
+        rows = _server(out, name)
+        what = f"{role}, lemez {disk}%, memória {memory}%"
+        assert len(rows) == 1 and _state(rows[0]) == state, f"{what}: {state} kellene, mert a rosszabbik számít; ez lett: {rows}"
+    count = tuple(sum(s[4] == state for s in servers) for state in ("OK", "FIGYELEM", "KRITIKUS"))
+    assert _summary(out) == count, f"az összesítés (OK, FIGYELEM, KRITIKUS) {count} kellene, ez lett: {_summary(out)}"
+    want = [s[0] for s in sorted(servers, key=lambda s: (STATES.index(s[4]), -max(s[2], s[3]), s[0]))]
+    names = {s[0] for s in servers}
+    got = [word for line in _lines(out) if _state(line) for word in line.split() if word in names]
+    assert got == want, f"egy állapoton belül a rosszabbik érték dönt a sorrendről, egyezésnél a név: {want} kellene, ez lett: {got}"
+    for role in {s[1] for s in servers}:
+        assert any(line.startswith(f"{role}:") and "KRITIKUS" in line for line in _lines(out)), f"{role}: ennek a szerepkörnek a legrosszabb állapota KRITIKUS"
+    todo = next((line for line in _lines(out) if line.startswith("Teendő")), "")
+    listed = [name for name in want if name in todo]
+    need = [s[0] for s in servers if s[4] != "OK"]
+    assert sorted(listed) == sorted(need), f"a Teendő sorban ezek kellenének: {need}, de ez áll ott: {todo!r}"
+
+
+ROLES = (("web", 80, 90), ("adatbázis", 70, 85), ("mentés", 90, 95))
+
+
 STDIN = (
     "web01\nweb\n500\n365\n16384\n12288\n"
     "db01\nadatbázis\n1000\n860\n100\n40\n"
@@ -83,6 +116,13 @@ def check_edges(solution, stdout):
     ):
         rows = _server(_run("gep1", role, 100, used, 100, 5, ""), "GEP1")
         assert rows and _state(rows[0]) == state, f"{role}, {used}%: {state} kellene, de ez lett: {rows[:1]}"
+
+
+def check_worse_of_the_two(solution, stdout):
+    """a lemez és a memória közül a rosszabbik dönt"""
+    servers = _servers(ROLES)
+    answers = [a for name, role, disk, memory, _ in servers for a in (name, role, 100, disk, 100, memory)]
+    _judge(_run(*answers, ""), servers)
 
 
 def check_summary(solution, stdout):

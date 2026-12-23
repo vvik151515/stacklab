@@ -2151,7 +2151,8 @@ Két fájl írása között elmehet az áram, és akkor a napló már új, az eg
 - Ha nincs egyetlen jó mérés sem, a hibás sorok után a program ezzel áll le: `Nincs érvényes mérés.` A tegnapi `jelentes.txt` megmarad; a 8. változat ezt még felülírta.
 - A határértékek egy `hatarok.txt` fájlból is jöhetnek, soronként `szerepkör;figyelmeztetés;kritikus`: `web;70;80`. Ami nincs benne, arra a beépített határ érvényes. Ha a fájl hiányzik, az nem hiba. Üres és `#` jellel kezdődő sor lehet benne.
 - Ha a `hatarok.txt` valamelyik sora rossz (nem három mező, nem egész szám, vagy nem igaz, hogy 0 < figyelmeztetés < kritikus ≤ 100), a program leáll, az üzenet eleje: `hatarok.txt, 2. sor:`. Ilyenkor semmilyen fájl nem változik.
-- A `jelentes.txt` soha ne lehessen félkész.
+- A határértéket mostantól más írja be, ezért bármilyen egész szám jöhet. Ami pontosan a határon áll, az már számít: `web;58;70` esetén a 100-ból 58 foglalt `FIGYELEM`. Próbáld ki éppen ezt a számot.
+- A `jelentes.txt` soha ne lehessen félkész, és a csere pillanatáig a tegnapi legyen a helyén.
 
 **Amit te döntesz el:** melyik függvény szóljon kivétellel, és melyik szint válaszoljon rá. Gondold végig azt is, miért áll le a program egy rossz határértéknél, ha egy rossz mérésnél nem. Írás előtt készíts táblázatot: mi romolhat el, mekkora darabot érint, mi történjen.
 :::
@@ -2176,7 +2177,11 @@ A 8. változat `rekord` függvénye `None` értékkel jelezte a hibás sort, ez�
 :::
 
 :::hint for=pj-monitor level=2
-A főprogram sorrendje: (1) határok, (2) mérések, (3) a hibás sorok kiírása, (4) van-e jó mérés, (5) a teljes jelentés elkészítése a memóriában, (6) írás `jelentes.uj` néven, majd `replace`, (7) előzmény. A `hatarok(sorok)` függvény a [14. példa](example:ex14) mintájára teszi hozzá a sorszámot. Ha a `HATAROK` szótárat bővíted, a többi függvényhez nem kell nyúlni.
+A főprogram sorrendje: (1) határok, (2) mérések, (3) a hibás sorok kiírása, (4) van-e jó mérés, (5) a teljes jelentés elkészítése a memóriában, (6) írás `jelentes.uj` néven, majd `replace`, (7) előzmény. A `hatarok(sorok)` függvény a [14. példa](example:ex14) mintájára teszi hozzá a sorszámot. Ha a `HATAROK` szótárat bővíted, az állapotot eldöntő függvényhez nem kell nyúlni.
+:::
+
+:::hint for=pj-monitor level=3
+Ha az 58%-os próba `OK` állapotot ad, írasd ki a számolt százalékot formázás nélkül. A `58 / 100 * 100` értéke `57.99999999999999`, mert már az osztás eredménye is kerekített, és a szorzás ezt a hibát viszi tovább ([3. fejezet](chapter:P3)). Írd fel ugyanezt úgy, hogy az osztás maradjon a végére.
 :::
 
 :::solution for=pj-monitor
@@ -2184,7 +2189,9 @@ Miért áll le a program egy rossz határértéknél? Egy rossz mérés egyetlen
 
 A `jelentes.txt` ideiglenes fájlon át készül, így aki közben megnyitja, vagy a tegnapi teljes jelentést látja, vagy a mait.
 
-A 8. és a 9. változat között a számoló függvények közül egy sem változott. A hibakezelés a széleken van: ahol az adat bejön, és ahol az eredmény kimegy.
+A számoló függvények közül egyetlen sor változott, a `szazalek` függvényé: `resz * 100 / egesz`. Az egész számok szorzata pontos, és csak egy osztás marad, ezért ha a foglaltság éppen egész százalék, az eredmény is pontosan annyi. A régi sorrend 58%-nál `57.99999999999999`-et adott, a táblázatban pedig `58.0%` látszott: a jelentés 58%-ot mutatott, és mégis `OK` állt mellette. Eddig ez nem jöhetett elő, mert a beépített határok (70, 80, 85, 90, 95) mindkét sorrenddel pontosak. **Amikor egy rögzített szám beállítássá válik, a számítást is újra kell próbálni**, nem csak a beolvasást.
+
+A többi számoló függvény maradt. A hibakezelés a széleken van: ahol az adat bejön, és ahol az eredmény kimegy.
 :::
 
 :::summary

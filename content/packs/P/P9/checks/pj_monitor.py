@@ -55,6 +55,43 @@ def _summary(out):
     return tuple(int(x) for x in found.groups()) if found else None
 
 
+def _servers(lines):
+    """Szerepkörök, és mindkét határ mindkét oldala: egyszer a lemez, egyszer a memória éri el."""
+    out = []
+    for role, low, high in lines:
+        for used, state in ((low - 1, "OK"), (low, "FIGYELEM"), (high - 1, "FIGYELEM"), (high, "KRITIKUS")):
+            for disk, memory in ((10, used), (used, 10)):
+                out.append((f"GEP{len(out) + 1:02}", role, disk, memory, state))
+    return out
+
+
+def _judge(out, servers):
+    """Minden szerver állapota, és ugyanez az összesítésben, a sorrendben, a szerepköröknél és a teendőknél."""
+    for name, role, disk, memory, state in servers:
+        rows = _server(out, name)
+        what = f"{role}, lemez {disk}%, memória {memory}%"
+        assert len(rows) == 1 and _state(rows[0]) == state, f"{what}: {state} kellene, mert a rosszabbik számít; ez lett: {rows}"
+    count = tuple(sum(s[4] == state for s in servers) for state in ("OK", "FIGYELEM", "KRITIKUS"))
+    assert _summary(out) == count, f"az összesítés (OK, FIGYELEM, KRITIKUS) {count} kellene, ez lett: {_summary(out)}"
+    want = [s[0] for s in sorted(servers, key=lambda s: (STATES.index(s[4]), -max(s[2], s[3]), s[0]))]
+    names = {s[0] for s in servers}
+    got = [word for line in _lines(out) if _state(line) for word in line.split() if word in names]
+    assert got == want, f"egy állapoton belül a rosszabbik érték dönt a sorrendről, egyezésnél a név: {want} kellene, ez lett: {got}"
+    for role in {s[1] for s in servers}:
+        assert any(line.startswith(f"{role}:") and "KRITIKUS" in line for line in _lines(out)), f"{role}: ennek a szerepkörnek a legrosszabb állapota KRITIKUS"
+    todo = next((line for line in _lines(out) if line.startswith("Teendő")), "")
+    listed = [name for name in want if name in todo]
+    need = [s[0] for s in servers if s[4] != "OK"]
+    assert sorted(listed) == sorted(need), f"a Teendő sorban ezek kellenének: {need}, de ez áll ott: {todo!r}"
+
+
+ROLES = (("web", 80, 90), ("adatbázis", 70, 85), ("mentés", 90, 95))
+
+
+def _log(servers):
+    return "".join(f"t {name} {role} 100 {disk} 100 {memory}\n" for name, role, disk, memory, _ in servers)
+
+
 def check_limits_by_role(solution, stdout):
     """a jelentésben minden szerver állapota, a szerepköre szerint"""
     report = _run(LOG)[1]
@@ -64,6 +101,12 @@ def check_limits_by_role(solution, stdout):
     for role, used, state in (("adatbázis", 70, "FIGYELEM"), ("mentés", 95, "KRITIKUS"), ("web", 90, "KRITIKUS")):
         rows = _server(_run(f"t gep1 {role} 100 {used} 100 5\n")[1], "GEP1")
         assert rows and _state(rows[0]) == state, f"{role}, {used}%: {state} kellene, ez lett: {rows}"
+
+
+def check_worse_of_the_two(solution, stdout):
+    """a lemez és a memória közül a rosszabbik dönt"""
+    servers = _servers(ROLES)
+    _judge(_run(_log(servers))[1], servers)
 
 
 def check_percents(solution, stdout):
@@ -171,6 +214,19 @@ def check_limits_file(solution, stdout):
     assert rows and _state(rows[0]) == "FIGYELEM", f"kamera;1;100 határral 3%: FIGYELEM kellene, ez lett: {rows}"
 
 
+def check_exact_limits(solution, stdout):
+    """a pontosan a határon álló foglaltság már számít, bármilyen határnál"""
+    for limit in (29, 57, 58):
+        log = f"t gep1 web 100 {limit} 100 1\nt gep2 web 200 {2 * limit - 1} 100 1\n"
+        report = _run(log, hatarok=f"web;{limit};99\n")[1]
+        for name, state in (("GEP1", "FIGYELEM"), ("GEP2", "OK")):
+            row = _server(report, name)[0]
+            assert _state(row) == state, (
+                f"{limit}%-os határnál {name} állapota {state} kellene: {row!r}. A 100-ból {limit} pontosan {limit}%, "
+                f"de {limit} / 100 * 100 értéke {limit / 100 * 100!r}"
+            )
+
+
 def check_bad_limits(solution, stdout):
     """hatarok.txt rossz sora: a sorszámmal leáll, és semmi nem változik"""
     for row in ("web;70", "web;70;80;90", "web;x;80", "web;0;80", "web;80;80", "web;90;80", "web;70;101"):
@@ -178,23 +234,34 @@ def check_bad_limits(solution, stdout):
 
 
 def check_whole_report(solution, stdout):
-    """a jelentes.txt soha nem félkész: másik névről kerül a helyére"""
+    """a jelentes.txt soha nem félkész: a cseréig a tegnapi, utána a teljes mai"""
+    yesterday = "tegnapi jelentés\n"
     moved = []
+
+    def read(path):
+        with open(path, encoding="utf-8") as f:
+            return f.read()
 
     def watch(real):
         def step(source, target, **options):
-            if os.path.basename(os.fspath(target)) == "jelentes.txt":
-                with open(source, encoding="utf-8") as f:
-                    moved.append(f.read())
-            return real(source, target, **options)
+            if os.path.basename(os.fspath(target)) != "jelentes.txt":
+                return real(source, target, **options)
+            there = read(target) if os.path.exists(target) else None
+            text = read(source)
+            done = real(source, target, **options)
+            moved.append((there, text))
+            return done
 
         return step
 
     before = os.replace, os.rename
     os.replace, os.rename = watch(os.replace), watch(os.rename)
     try:
-        report = _run(LOG)[1].replace("\r\n", "\n")
+        report = _run(LOG, jelentes=yesterday)[1].replace("\r\n", "\n")
     finally:
         os.replace, os.rename = before
-    assert moved, "a jelentés közvetlenül a jelentes.txt fájlba készül; írd másik névre, és a kész fájlt tedd a helyére"
-    assert moved[-1] == report, "az áthelyezés pillanatában a jelentés még nem volt teljes"
+    assert moved, "a jelentés nem egyetlen cserével kerül a helyére; írd másik névre, és a kész fájlt a replace tegye a jelentes.txt helyére"
+    there, text = moved[-1]
+    assert text == report, "az áthelyezés pillanatában a jelentés még nem volt teljes"
+    assert there is not None, "a program a csere előtt törli a tegnapi jelentést: ha épp ott szakad meg, egyik sem marad. A replace a meglévő fájl helyére is tud tenni"
+    assert there == yesterday, f"a csere pillanatáig a tegnapi jelentésnek kell a helyén állnia, de addigra ez lett belőle: {there!r}"

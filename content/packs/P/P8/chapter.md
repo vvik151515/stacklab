@@ -143,7 +143,7 @@ Ha a felkiáltójel új sorba kerül, a név végén még ott van valami. Nézd 
 :::
 
 :::solution for=pb-meghivo
-A `sor` értéke `"Anna\n"`, ezért a `f"Kedves {sor}!"` a felkiáltójelet a következő sorba tenné.
+A `sor` értéke `"Anna\n"`, ezért az `f"Kedves {sor}!"` a felkiáltójelet a következő sorba tenné.
 
 Előbb le kell vágni a sorvége jelet. A `strip()` is jó, csak többet tesz: a név eleji és végi szóközöket is levágja.
 :::
@@ -190,7 +190,7 @@ Egy blokkból háromféleképp lehet kijutni, és a különbség éppen ott van,
 | egy függvényben a `return` előbb kilép ([5. fejezet](chapter:P5)) | **kimarad** | bezár |
 | egy hiba félbeszakítja | **kimarad** | bezár |
 
-A bezárás után az `f` név még megvan, de olvasni már nem lehet belőle. Ebbe szinte mindenki belefut egyszer, ezért nézd meg előre:
+A bezárás után az `f` név még megvan, de olvasni már nem lehet belőle. Ebbe szinte mindenki belefut egyszer, ezért nézd meg előre. Az utolsó két sor a blokk **után** áll. Melyiknél áll meg a program, és miért csak annál?
 
 ```python id=exzart level=1 expect=error
 with open("vendegek.txt", encoding="utf-8") as f:
@@ -373,6 +373,8 @@ A leggyakoribb hiba az, hogy a `Nincs cserekérés.` az `if` mellé kerül, `els
 :::
 
 ### Amikor a fájl nincs ott
+
+Az eddigi példák vendéglistáját szeretnénk megint kiírni. Futtasd, és olvasd el az üzenetet: melyik nevet kereste a Python, és mi a fájl igazi neve?
 
 ```python id=ex5 level=2 expect=error
 with open("vendeg.txt", encoding="utf-8") as f:
@@ -820,7 +822,7 @@ kedd: rendben
 
 **Miről ismered fel?** Kérdezd meg: ha a programot kétszer futtatom, egy vagy két példány legyen az eredményből? Egy: `"w"`. Kettő: `"a"`.
 
-**Mire figyelj?** A `write` csak szöveget fogad el: a `f.write(42)` hiba, `str(42)` vagy f-string kell. Az `encoding="utf-8"` íráskor is kötelező.
+**Mire figyelj?** A `write` csak szöveget fogad el: az `f.write(42)` hiba, `str(42)` vagy f-string kell. Az `encoding="utf-8"` íráskor is kötelező.
 :::
 
 :::claim id=c-w-truncate
@@ -828,7 +830,7 @@ A `"w"` mód a megnyitáskor kiüríti a meglévő fájlt, az `"a"` a végére �
 :::
 
 :::exercise id=pb-modok objective=o3 kind=predict ladder=try check=pb_modok
-**Mi marad a fájlban?** A `x.txt` kezdetben nem létezik. A négy blokk egymás után fut le. Írd be mindegyik után, mi van a fájlban. A sorvége jelet is írd: `"a\n"`.
+**Mi marad a fájlban?** Az `x.txt` kezdetben nem létezik. A négy blokk egymás után fut le. Írd be mindegyik után, mi van a fájlban. A sorvége jelet is írd: `"a\n"`.
 
 ```python runnable=false
 with open("x.txt", "a", encoding="utf-8") as f:
@@ -1217,6 +1219,76 @@ A kulcs `ut.suffix.lower()`.
 A `collections.Counter` is jó. Ha a kiterjesztést a név utolsó pontja alapján, `split(".")` segítségével keresnéd, a pont nélküli fájlnál külön eset kellene; a `suffix` ott üres szöveget ad.
 :::
 
+:::exercise id=pb-atnevez objective=o4 kind=program ladder=try check=pb_atnevez recalls="F7.o2 P6.o4"
+**Átnevezési terv.** A telefon `IMG_7.jpg`, `IMG_12.jpg`, `IMG_103.jpg` néven menti a képeket, és a mappában a 103-as áll legelöl, mert a nevek szövegként rendeződnek. A képek új neve `tura_007.jpg`, `tura_012.jpg`, `tura_103.jpg` lesz: a szám mindig három jegyű.
+
+Átnevezni még ne nevezz át semmit. Írd ki a **tervet**, hogy valaki előbb átnézhesse, soronként így: `IMG_7.jpg -> tura_007.jpg`, az új név szerint rendezve. Csak azok a `.jpg` fájlok kellenek, amelyeknek a neve `IMG_` kezdetű.
+
+Nullákkal kiegészíteni és egy szöveg elejét levágni többféleképp lehet. Ha nem jut eszedbe kész művelet, keresd meg a leírásokban, és próbáld ki egy külön sorban.
+:::
+
+```file name=kepek/IMG_7.jpg for=pb-atnevez
+(kép)
+```
+
+```file name=kepek/IMG_12.jpg for=pb-atnevez
+(kép)
+```
+
+```file name=kepek/IMG_103.jpg for=pb-atnevez
+(kép)
+```
+
+```file name=kepek/terkep.png for=pb-atnevez
+(térkép)
+```
+
+```python starter=pb-atnevez
+from pathlib import Path
+
+for ut in sorted(Path("kepek").iterdir()):
+    print(ut.name)
+```
+
+```python solves=pb-atnevez
+from pathlib import Path
+
+terv = []
+for ut in Path("kepek").glob("IMG_*.jpg"):
+    szam = ut.stem.removeprefix("IMG_")
+    terv.append((f"tura_{szam.zfill(3)}.jpg", ut.name))
+for uj, regi in sorted(terv):
+    print(f"{regi} -> {uj}")
+```
+
+```python solves=pb-atnevez alt="számmá alakítva"
+from pathlib import Path
+
+
+def sorszam(ut):
+    return int(ut.stem.split("_")[1])
+
+
+for ut in sorted(Path("kepek").glob("IMG_*.jpg"), key=sorszam):
+    print(f"{ut.name} -> tura_{sorszam(ut):03}.jpg")
+```
+
+:::hint for=pb-atnevez level=1
+Bontsd három lépésre: a fájlnév kiterjesztés nélkül, abból a szám, a számból a három jegyű szöveg. Az elsőt az útvonal egyik része adja. A sorrendhez az kell, hogy előbb minden pár elkészüljön: a rendezést a [6. fejezetből](chapter:P6) ismered.
+:::
+
+:::hint for=pb-atnevez level=2
+A szöveg elejének levágását és a kiegészítést a [13. fejezetben](chapter:F7) a hivatalos leírásukból ismerted meg: `"IMG_7".removeprefix("IMG_")` és `"7".zfill(3)`. Ha számmá alakítod, az f-string is kiegészíti: `f"{7:03}"`.
+:::
+
+:::solution for=pb-atnevez
+A két megoldás ugyanazt adja. Az első végig szöveggel dolgozik, és a kész neveket rendezi: a nullák miatt az ábécérend és a számok sorrendje egybeesik, éppen ezért kellettek. A második számot készít, és a szám szerint rendez.
+
+A második megáll, ha van egy `IMG_uj.jpg` is, mert abból nem lesz szám. Az első átengedné, és `tura_0uj.jpg` lenne belőle. A képernyőn mindkettő azonnal kiderül. Ha a program rögtön átnevezne, a másodiknál a fájlok fele már az új nevén volna, a másik fele a régin.
+
+Ezért szokás minden olyan programnál, amely fájlokat nevez át, mozgat vagy töröl, előbb csak a tervet kiírni. Az üzemeltetők *dry run* néven keresik, vagyis száraz próbának: a program mindent kiszámol, de semmihez nem nyúl.
+:::
+
 ## Mi van valójában a fájlban?
 
 A [10. fejezetben](chapter:F3) láttad, mi történik, ha a bájtokat rossz táblázattal olvassák. Fájlnál ez így jelentkezik:
@@ -1225,6 +1297,8 @@ A [10. fejezetben](chapter:F3) láttad, mi történik, ha a bájtokat rossz táb
 Győr;12
 Pécs;7
 ```
+
+Futtasd, és keresd ki az üzenetből ugyanazt, mint akkor: melyik bájtnál akadt el a Python, és hányadik helyen? Melyik betű áll ott a fájl első sorában?
 
 ```python id=ex18 level=2 expect=error
 with open("regi_export.txt", encoding="utf-8") as f:
@@ -1237,7 +1311,7 @@ UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf5 in position 2: invalid 
 
 :::explain for=ex18
 - L1: A megnyitás még sikerül, mert ekkor a Python egyetlen bájtot sem olvasott.
-- L2: Az olvasásnál derül ki, hogy a bájtok nem érvényes UTF-8 kódok.
+- L2: Az olvasásnál derül ki, hogy a bájtok nem érvényes UTF-8 kódok. A 2. helyen, nullától számolva, az `f5` bájt áll: ez a `Győr` harmadik betűje, az `ő`.
 :::
 
 Ez a jobbik eset: hiba jött, nem krikszkraksz. A fájl egy régi magyar Windows-programból származik, amely a `cp1250` kódolást használja. A bájtokból ezt közvetlenül is látni:
@@ -2175,7 +2249,7 @@ Három eltérés van: BOM, `\r\n` és egy szóköz az egyik név után. Az első
 :::
 
 :::solution for=gy-ketlista
-Az `utf-8-sig` BOM nélküli fájlra is jó, ezért mindkettőt ugyanaz a függvény olvassa. Ha a `strip` előtt a `lstrip("\ufeff")` hívással vágnád le a BOM-ot, az is működne, csak a következő olvasónak nehezebb kitalálni, miért van ott.
+Az `utf-8-sig` BOM nélküli fájlra is jó, ezért mindkettőt ugyanaz a függvény olvassa. Ha a `strip` előtt az `lstrip("\ufeff")` hívással vágnád le a BOM-ot, az is működne, csak a következő olvasónak nehezebb kitalálni, miért van ott.
 
 A nyomozás sorrendje ennél a feladatnál fontosabb, mint a kód: előbb a bájtok, aztán a magyarázat, és csak utána a javítás.
 :::
@@ -2600,7 +2674,13 @@ csavar: 70
 2027-03-02.txt, 4. sor: el;csavar;5
 ```
 
-Értékelési szempontok: (1) több fájl egyetlen közös készletet épít; (2) a túl nagy kivitel hibás sor, és nem változtat semmit; (3) a hibák helye pontos, az üres sorok beleszámítanak a sorszámba; (4) a `hibak.txt` hiba nélkül is létrejön, így a tegnapi hibák nem maradnak ott; (5) a könyvelés fájl nélkül is kipróbálható.
+Értékelési szempontok:
+
+- több fájl egyetlen közös készletet épít;
+- a túl nagy kivitel hibás sor, és nem változtat semmit;
+- a hibák helye pontos, az üres sorok beleszámítanak a sorszámba;
+- a `hibak.txt` hiba nélkül is létrejön, így a tegnapi hibák nem maradnak ott;
+- a könyvelés fájl nélkül is kipróbálható.
 :::
 
 ```file name=mozgasok/2027-03-01.txt for=ex27
@@ -2669,7 +2749,13 @@ A 7. változatból az `egesz_bekeres`, a `szerver_bekeres` és a kérdező ciklu
 :::
 
 :::hint for=pj-monitor level=2
-Haladj ebben a sorrendben: (1) `beolvas(sorok)`, amely a szervereket, a hibás sorokat és az utolsó időpontot adja vissza, három `assert` próbával; (2) a jelentés sorai egy listába kerüljenek, és a végén egyszerre írd ki; (3) az előzmény, `"a"` móddal. A „később álló számít” szabályhoz nem kell külön vizsgálat: mit tesz az értékadás egy meglévő kulccsal?
+Haladj ebben a sorrendben:
+
+1. `beolvas(sorok)`, amely a szervereket, a hibás sorokat és az utolsó időpontot adja vissza, három `assert` próbával.
+2. A jelentés sorai egy listába kerüljenek, és a végén egyszerre írd ki.
+3. Az előzmény, `"a"` móddal.
+
+A „később álló számít” szabályhoz nem kell külön vizsgálat: mit tesz az értékadás egy meglévő kulccsal?
 :::
 
 :::solution for=pj-monitor

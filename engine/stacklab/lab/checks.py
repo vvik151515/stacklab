@@ -59,5 +59,7 @@ def run_checks(
         return {"loaded": False, "load_error": {"type": "HarnessError", "message": last}, "checks": [], "passed": False}
     result["passed"] = bool(result["loaded"] and result["checks"] and all(c["passed"] for c in result["checks"]))
     if result.get("load_error"):
-        result["explanation"] = errors.explain_type(str(result["load_error"].get("type")))
+        result["explanation"] = errors.explain_type(
+            str(result["load_error"].get("type")), str(result["load_error"].get("message") or "")
+        )
     return result

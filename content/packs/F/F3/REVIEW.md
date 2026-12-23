@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 10. Szövegkódolás: ASCII, Unicode, UTF-8 (F3)
 
-A fejezet jelenlegi tartalom-hash-e: `f037e2eb2cc7`.
+A fejezet jelenlegi tartalom-hash-e: `7a8cf98c3e89`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T13:45:40Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T18:40:01Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
-- Futtatott példák: 22/22 adta a fejezetben leírt kimenetet.
+- Futtatott példák: 23/23 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 20; ismert hibás megoldás: 51, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 23; ismert hibás megoldás: 63, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 
@@ -33,10 +33,12 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 | `c-normalize`: normalize converts strings to a normal form in which a letter plus combining character becomes a single character, so comparisons do not falsely report inequality. | Python 3.12, Unicode HOWTO (2 kivonat, webes, olvasva 2026-12-22); futtatás: `ex10` |
 | `c-canonical`: Canonically equivalent sequences represent the same abstract character and look the same when displayed. | Unicode Standard Annex #15, Unicode Normalization Forms (kivonat, webes, olvasva 2026-12-22); futtatás: `ex10` |
 | `c-excel`: Excel opens a UTF-8 CSV file normally if it was saved with a BOM. | Microsoft Support, Opening CSV UTF-8 files correctly in Excel (kivonat, webes, olvasva 2026-12-22) |
+| `c-utf16`: The byte order of UTF-16 data is recognised from the BOM (U+FEFF) at its start. | Python 3.12, codecs (kivonat, webes, olvasva 2026-12-23) |
+| `c-pwsh`: In Windows PowerShell Out-File and the redirection operators write UTF-16LE. | Microsoft Learn, about_Character_Encoding (PowerShell 5.1) (kivonat, webes, olvasva 2026-12-23) |
 
-Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (13) csak a kivonat hash-ét ellenőrzi.
+Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (15) csak a kivonat hash-ét ellenőrzi.
 
-Összevetés az élő oldalakkal (2026-12-23): 17 idézetből 17 a megjelölt helyen áll.
+Összevetés az élő oldalakkal (2026-12-23): 19 idézetből 17 a megjelölt helyen áll, 2 azóta változott vagy új.
 
 Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 

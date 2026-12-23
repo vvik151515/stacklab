@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 22. Idő, időzóna, időbélyeg (D3)
 
-A fejezet jelenlegi tartalom-hash-e: `41a0d3f9de46`.
+A fejezet jelenlegi tartalom-hash-e: `30643ec53a78`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T17:42:31Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T18:54:31Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 24/24 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

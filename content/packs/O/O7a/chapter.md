@@ -863,7 +863,12 @@ Ha bizonytalan vagy, előbb commitolj. Onnantól bármelyik tévedés visszaford
 :::worked id=mo-mikor
 **A feladat** A büfé programja ma rossz végösszeget ír ki, két hete még jó volt. Azóta sok commit készült. Melyik rontotta el?
 
-**Terv** (1) Meg kell tudni állapítani egy állapotról, hogy jó-e: most az, hogy a kávé ára 450. (2) A commitok időrendben állnak, tehát végignézzük őket, és az **első** rosszat keressük, amelyik előtt még jó volt. (3) Az eredmény nem elég, ha csak egy sorszám: az üzenet segít megérteni, mi volt a szándék. (4) Mennyi munka ez száz commitnál? A sorrend miatt felezni is lehet: ha a középső jó, a hiba a második felében van.
+**Terv**
+
+1. Meg kell tudni állapítani egy állapotról, hogy jó-e: most az, hogy a kávé ára 450.
+2. A commitok időrendben állnak, tehát végignézzük őket, és az **első** rosszat keressük, amelyik előtt még jó volt.
+3. Az eredmény nem elég, ha csak egy sorszám: az üzenet segít megérteni, mi volt a szándék.
+4. Mennyi munka ez száz commitnál? A sorrend miatt felezni is lehet: ha a középső jó, a hiba a második felében van.
 
 **Megvalósítás** A valódi repóban a `git log` és a `git show` adja az adatokat; itt egy rövidített előzménnyel dolgozunk. A második függvény felez, és megszámolja a próbákat:
 

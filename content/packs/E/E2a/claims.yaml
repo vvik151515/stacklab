@@ -38,3 +38,13 @@ claims:
     excerpt: Users are responsible for reviewing and validating suggestions before accepting them to ensure they are accurate and appropriate.
     excerpt_sha256: ec173f7c4e1b49d51d7548038534373c5db3100140d2422f22e6eb23abdd38fc
     checked: '2026-12-22'
+- id: c-sum
+  text: Since Python 3.12 sum() adds floats with a more accurate algorithm.
+  evidence:
+  - type: external-doc
+    source: Python 3.12, Built-in Functions, sum()
+    url: https://docs.python.org/3.12/library/functions.html
+    excerpt: Summation of floats switched to an algorithm that gives higher accuracy on most builds.
+    excerpt_sha256: 9e4fafea478778acd2aba9351dc4995bf521bb6f4cc19dedc2eb2b5fbf1ac5a3
+    checked: '2026-12-23'
+    version: '3.12'

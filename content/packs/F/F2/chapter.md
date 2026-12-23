@@ -100,6 +100,10 @@ for jegy in jegyek:
 - L5: A közbenső értékek mutatják, hogyan épül fel a szám.
 :::
 
+:::trace id=kt-ertek for=ex1 watch="jegy, ertek" line=4
+**Légy te a program.** Mi van a két változóban, mielőtt a 4. sor lefut? Az eredeti `1011` értékkel számolj. A következő sor `ertek` oszlopát mindig az előzőből kapod: szorozd kettővel, és add hozzá a jegyet.
+:::
+
 Ellenőrzésképpen ugyanez helyi értékekkel: az `1011` = 8 + 2 + 1 = 11. Két különböző út, egy eredmény; így érdemes ellenőrizni a saját átváltásodat is.
 
 :::exercise id=pb-alap objective=o1 kind=modify ladder=try check=pb_alap
@@ -288,6 +292,10 @@ while szam > 0:
 :::explain for=ex18
 - L3: Az utolsó bit: 0, ha a szám páros, 1, ha páratlan.
 - L4-6: Minden más bit a felében van benne. Ezzel folytatjuk.
+:::
+
+:::trace id=kt-osztas for=ex18 watch="szam, maradek, fele" line=5
+Ugyanez üres táblázattal, a 13-ra. A `fele` oszlop mindig a következő sor `szam` értéke lesz. Ha kész, a `maradek` oszlopot olvasd össze alulról felfelé.
 :::
 
 Az utolsó bit jött ki elsőnek. A maradékokat ezért **alulról felfelé** kell összeolvasni: a 13 kettes alakja `1101`.
@@ -1610,6 +1618,44 @@ Igen, nem, 14.
 70 és 100 is 64 és 127 közé esik, a maszk után mindkettőből 64 marad. A 60-ból 0. A `/28` négy bitet hagy: 16 cím, kettő foglalt.
 :::
 
+:::exercise id=pb-cimek objective=o2 kind=program ladder=try recalls="P7.o3 P7.o5" check=pb_cimek
+**Melyik cím szabad?** Egy kis hálózatban kézzel osztják ki a címeket, és két dolgot kérdeznek tőled: melyik cím szabad még, és van-e olyan, amelyet két gép is megkapott. Az utóbbi címütközés, ettől akad el mindkét gép hálózata.
+
+Írj egy `cimek(halozat, hossz, kiosztva)` függvényt. Az első szám a hálózat címének utolsó bájtja, a második a hossz (25 és 30 között), a harmadik a kiosztott címek utolsó bájtjainak listája. Az eredmény egy pár: a szabad címek és az ütközők rendezett listája.
+
+A `cimek(16, 29, [17, 20, 18, 20])` értéke `([19, 21, 22], [20])`. A hálózat saját címe (16) és a szórási cím (23) nem osztható ki.
+:::
+
+```python starter=pb-cimek
+print(cimek(16, 29, [17, 20, 18, 20]))
+```
+
+```python solves=pb-cimek
+def cimek(halozat, hossz, kiosztva):
+    """(szabad címek, ütköző címek), az utolsó bájtokkal."""
+    darab = 2 ** (32 - hossz)
+    kioszthato = set(range(halozat + 1, halozat + darab - 1))
+    szabad = sorted(kioszthato.difference(kiosztva))
+    hanyszor = {}
+    for cim in kiosztva:
+        hanyszor[cim] = hanyszor.get(cim, 0) + 1
+    utkozo = sorted([cim for cim, db in hanyszor.items() if db > 1])
+    return szabad, utkozo
+
+
+print(cimek(16, 29, [17, 20, 18, 20]))
+```
+
+:::hint for=pb-cimek level=1
+Két külön kérdés, két külön eszköz a [7. fejezetből](chapter:P7). A „mi hiányzik” két gyűjtemény összevetése. A „mi szerepel többször” viszont darabszámot kér, és azt az első eszköz éppen eldobja. Előbb számold ki, hány cím van összesen a megadott hosszon.
+:::
+
+:::solution for=pb-cimek
+A kiosztható címek a hálózat címe utániaktól a szórási cím előttiekig tartanak. A `range` vége nem számít bele, ezért a `halozat + darab - 1` éppen a szórási címet hagyja ki.
+
+A szabad címekhez halmazkülönbség kell. Az ütközéshez a halmaz nem jó, mert abban a 20 csak egyszer szerepel, és ezzel éppen a baj tűnne el. Oda számláló kell.
+:::
+
 :::practice id=pr-szamla kind=enterprise
 **Egy centes eltérés.** A könyvelés és a webáruház összege eltér: a program szerint a befizetés nem egyezik a számlával, pedig mindkettő 3,30 euró. A hiba nem a pénzben van, hanem a tárolásában. A második gond a szétosztás: 100 eurót három részlegre kell terhelni, és a részek összegének **pontosan** 100-nak kell lennie.
 :::
@@ -1772,7 +1818,13 @@ nyers      2300000   helyes  2300000 bájt
 1000 Mbit/s: egy kör 34 s
 ```
 
-**Ellenőrzés** Kézzel: a körig 4294967296 − 4294900000 = 67 296 bájt hiányzott, utána még 1 200 000 jött, összesen 1 267 296. Egyezik. A második ciklus megmutatja a megoldás határát is: 1 Gbit/s-on a számláló **34 másodpercenként** körbeér, a percenkénti kiolvasás tehát egy teljes kört is elveszíthet, és ezt semmilyen számítás nem hozza vissza. Ilyenkor a 64 bites számlálót kell olvasni. A tanulság: (1) a gyanús számot vesd össze kettő hatványaival; (2) az adat eldobása elrejti a hibát, nem javítja; (3) egy jó képletnek is van érvényességi határa, ezt írd mellé.
+**Ellenőrzés** Kézzel: a körig 4294967296 − 4294900000 = 67 296 bájt hiányzott, utána még 1 200 000 jött, összesen 1 267 296. Egyezik. A második ciklus megmutatja a megoldás határát is: 1 Gbit/s-on a számláló **34 másodpercenként** körbeér, a percenkénti kiolvasás tehát egy teljes kört is elveszíthet, és ezt semmilyen számítás nem hozza vissza. Ilyenkor a 64 bites számlálót kell olvasni.
+
+A tanulság:
+
+- a gyanús számot vesd össze kettő hatványaival;
+- az adat eldobása elrejti a hibát, nem javítja;
+- egy jó képletnek is van érvényességi határa, ezt írd mellé.
 :::
 
 :::explain for=ex15
@@ -1849,7 +1901,7 @@ print(szovegbe(200, 2, 8), szovegbe(5, 16, 2))
 ```
 
 :::hint for=gy-atvalto level=1
-Az első függvény az [1. példa](example:ex1), a harmadik a [5. példa](example:ex3) általánosítása. Az új rész a hibás jegy felismerése: a `JEGYEK` melyik része érvényes kettes, és melyik tizenhatos alapnál? A nullánál gondold végig, mit ad a ciklus.
+Az első függvény az [1. példa](example:ex1), a harmadik az [5. példa](example:ex3) általánosítása. Az új rész a hibás jegy felismerése: a `JEGYEK` melyik része érvényes kettes, és melyik tizenhatos alapnál? A nullánál gondold végig, mit ad a ciklus.
 :::
 
 :::hint for=gy-atvalto level=2
@@ -1859,7 +1911,13 @@ Az első függvény az [1. példa](example:ex1), a harmadik a [5. példa](exampl
 :::solution for=gy-atvalto
 A két irány tükörkép: az egyik szoroz és hozzáad, a másik oszt és maradékot vesz. A `JEGYEK` szöveg mindkettőben a fordítótábla, ezért nincs külön ág a betűknek.
 
-Tipikus hibák: (1) a jegy ellenőrzése a teljes `JEGYEK` alapján, így a `"12"` kettesben 4 lesz; (2) a maradékok fordított sorrendben; (3) kisbetűk elutasítása; (4) a nulla üres szöveg; (5) a túl hosszú szám levágása, amitől csendben másik szám lesz.
+Tipikus hibák:
+
+- a jegy ellenőrzése a teljes `JEGYEK` alapján, így a `"12"` kettesben 4 lesz;
+- a maradékok fordított sorrendben;
+- kisbetűk elutasítása;
+- a nulla üres szöveg;
+- a túl hosszú szám levágása, amitől csendben másik szám lesz.
 :::
 
 :::exercise id=gy-kupon objective="o1 o2" kind=modify follows=gy-atvalto ladder=guided check=gy_kupon
@@ -1996,15 +2054,104 @@ A lekérdezéshez az `&` kell, nem az `and`. A második hiba: a `"754"` nyolcas 
 :::
 
 :::solution for=gy-jogok
-**Az első hiba:** az `ertek and 4` minden nem nulla jegynél 4, tehát igaz. **Ellenőrzés:** `5 and 2` értéke 2, `5 & 2` értéke 0. **Javítás:** `&` mindhárom helyen.
+**Miért kap mindenki minden jogot?** Az `ertek and 4` minden nem nulla jegynél 4, tehát igaz. Egyetlen jegyen kipróbálva látszik a különbség: az `5 and 2` értéke 2, az `5 & 2` értéke 0. Mindhárom helyre `&` kell.
 
-**A második hiba:** az `int("754")` a hétszázötvennégy, nem a `0o754`. **Ellenőrzés:** `bin(754)` vége `10`, ezért a 2-es bit bekapcsoltnak látszik; a helyes `bin(0o754)` vége `100`. **Javítás:** `int(mod, 8)`. Ugyanilyen jó megoldás az utolsó jegy vizsgálata: `int(mod[-1]) & 2`.
+**Miért összevissza a figyelmeztetés?** Az `int("754")` a hétszázötvennégy, nem a `0o754`. A `bin(754)` vége `10`, ezért a 2-es bit bekapcsoltnak látszik, a helyes `bin(0o754)` vége viszont `100`. A javítás `int(mod, 8)`. Ugyanilyen jó az utolsó jegy vizsgálata: `int(mod[-1]) & 2`.
 
 A második hiba veszélyesebb, mert néha helyes választ ad: a `640` és a `666` esetén a program véletlenül jót mond, a `777` fájlra viszont hallgat, pedig éppen arra kellene szólnia. Egy ellenőrző programot mindig olyan esettel is próbálj ki, ahol a válasz „nem”, és olyannal is, ahol „igen”.
 :::
 
 :::claim id=c-chmod
 A `chmod` számjegyei nyolcas számjegyek (0–7), amelyek a 4, 2 és 1 értékű bitek összegei: olvasás 4, írás 2, végrehajtás 1.
+:::
+
+:::exercise id=gy-paritas objective=o4 kind=program ladder=independent recalls="P5.o5" check=gy_paritas
+**Megsérült útközben?** Egy zajos vonalon néha megfordul egy bit. A küldő ezért minden bájt mellé tesz egy kilencedik, ellenőrző bitet: úgy választja meg, hogy a kilenc bitben **páros** számú egyes legyen. Ez a paritásbit. A fogadó megszámolja az egyeseket, és ha páratlan, tudja, hogy hiba történt.
+
+Írj három függvényt, és a végén végezz velük kísérletet:
+
+1. `paritassal(bajt)`: a kilencbites csomag. A bájt nyolc bitje van felül, a paritásbit a legalsó helyen. A `paritassal(0b00000111)` kettes alakja `000001111`.
+2. `hibatlan(csomag)`: `True`, ha az egyesek száma páros, különben `False`.
+3. `elront(csomag)`: a zajos vonal. A kilenc bit közül **egyet, véletlenszerűen** megfordít, és az új csomagot adja vissza.
+4. A kísérlet: ezer elrontott csomagból hányat vesz észre a `hibatlan`? És hány csúszik át hibátlanként, ha mindegyiket kétszer egymás után rontod el? A program két utolsó sora ez legyen, a kapott számokkal: `Egy hiba, észrevette: …` és `Két hiba, átcsúszott: …`.
+
+A futtatás előtt írd le, mit vársz a kísérlettől.
+:::
+
+```python starter=gy-paritas
+def paritassal(bajt):
+    """A bájt, mögötte a paritásbit: kilenc bit."""
+    return bajt
+
+
+def hibatlan(csomag):
+    """Páros számú egyes van-e a csomagban?"""
+    return True
+
+
+def elront(csomag):
+    """Egy véletlenül kiválasztott bitet megfordít."""
+    return csomag
+
+
+csomag = paritassal(0b00000111)
+print(f"{csomag:09b}", hibatlan(csomag))
+```
+
+```python solves=gy-paritas
+import random
+
+
+def egyesek(szam):
+    """Hány bekapcsolt bit van a számban?"""
+    darab = 0
+    while szam > 0:
+        darab += szam & 1
+        szam >>= 1
+    return darab
+
+
+def paritassal(bajt):
+    """A bájt, mögötte a paritásbit: kilenc bit."""
+    return bajt << 1 | egyesek(bajt) % 2
+
+
+def hibatlan(csomag):
+    """Páros számú egyes van-e a csomagban?"""
+    return egyesek(csomag) % 2 == 0
+
+
+def elront(csomag):
+    """Egy véletlenül kiválasztott bitet megfordít."""
+    return csomag ^ (1 << random.randint(0, 8))
+
+
+csomag = paritassal(0b00000111)
+eszrevett = 0
+atcsuszott = 0
+for _ in range(1000):
+    if not hibatlan(elront(csomag)):
+        eszrevett += 1
+    if hibatlan(elront(elront(csomag))):
+        atcsuszott += 1
+print("Egy hiba, észrevette:", eszrevett)
+print("Két hiba, átcsúszott:", atcsuszott)
+```
+
+:::hint for=gy-paritas level=1
+Mindhárom függvényhez van a fejezetben recept: bitek megszámolása, két adat egymás mellé tétele, egyetlen bit átváltása. A véletlen helyhez az [5. fejezet](chapter:P5) egyik modulja kell. Hány különböző hely van, és mi a legkisebb sorszám?
+:::
+
+:::hint for=gy-paritas level=2
+Az egyesek számolását tedd külön függvénybe, mert két helyen is kell. A paritásbit az egyesek számának kettővel vett maradéka. A megfordítás: `csomag ^ (1 << hely)`, ahol a `hely` 0 és 8 közötti véletlen szám.
+:::
+
+:::solution for=gy-paritas
+Az egyesek számát a külön `egyesek` függvény adja. A `bin(csomag).count("1")` ugyanolyan jó.
+
+A kísérlet eredménye: egy hibánál mind az ezret észreveszi, kettőnél mind az ezer **átcsúszik**. Egy fordulás a párosból páratlant csinál, a második visszacsinálja. A paritás tehát jelzi, hogy baj van, de csak akkor, ha páratlan számú bit sérült, és azt sosem mondja meg, melyik. Ezért ott, ahol a vonal rosszabb, vagy a tévedés drágább, több ellenőrző bitet használnak.
+
+Véletlennel dolgozó függvényt egyetlen futással nem lehet kipróbálni. Két jó kérdés van helyette: mi az, ami **mindig** igaz (itt: pontosan egy bit tér el), és sok futásból előkerül-e minden lehetőség (itt: mind a kilenc hely)?
 :::
 
 :::exercise id=gy-kassza objective=o5 kind=program ladder=independent check=gy_kassza
@@ -2097,7 +2244,12 @@ Bontsd fel a szöveget a pontnál. Hány darabot kaphatsz jó összegnél, és m
 :::solution for=gy-kassza
 Három lépés van: ellenőrzés, átalakítás egészre, és csak a legvégén vissza szövegre. A kettő között minden szám egész, ezért nincs mit kerekíteni.
 
-Tipikus hibák: (1) a `"0.7"` hét cent lesz hetven helyett; (2) a `"3.05"` kiírva `3.5`, mert hiányzik a `:02`; (3) `int(float("19.99") * 100)`, amely 1998-at ad, mert a szorzat egy hajszállal 1999 alatt van, és az `int` levágja; (4) a hibás tétel nullának számít, és senki nem veszi észre.
+Tipikus hibák:
+
+- a `"0.7"` hét cent lesz hetven helyett;
+- a `"3.05"` kiírva `3.5`, mert hiányzik a `:02`;
+- `int(float("19.99") * 100)`, amely 1998-at ad, mert a szorzat egy hajszállal 1999 alatt van, és az `int` levágja;
+- a hibás tétel nullának számít, és senki nem veszi észre.
 
 **A második megoldás** törtté alakít, majd `round`-dal kerekít centre. Itt ez is helyes, mert egyetlen átváltás hibája sokkal kisebb fél centnél, és összeadni már egészeket ad össze. Az első mégis könnyebben védhető: benne sehol nem szerepel közelítés, tehát nem kell végiggondolni, elég kicsi-e a hiba.
 :::
@@ -2162,7 +2314,12 @@ A rajzon jelöld be, hányadik bitnél kezdődik az egyes mezők alja: 0, 1 és 
 :::solution for=gy-csomag
 A `-5, 40, True` csomagja `1111101101010001`, azaz 64337. Olvasd vissza a rajzról: `11111011` = 251 = −5, `0101000` = 40, `1` = riasztás.
 
-Tipikus hibák: (1) a negatív hőmérséklet vágás nélkül: a −5 felső bitjei végtelen sok egyes, és az eredmény negatív; (2) kibontáskor kimarad az előjel, és 251 fok jön ki; (3) a pára maszk nélkül, ezért a hőmérséklet is benne marad; (4) a riasztás `1` és nem `True`.
+Tipikus hibák:
+
+- a negatív hőmérséklet vágás nélkül: a −5 felső bitjei végtelen sok egyes, és az eredmény negatív;
+- kibontáskor kimarad az előjel, és 251 fok jön ki;
+- a pára maszk nélkül, ezért a hőmérséklet is benne marad;
+- a riasztás `1` és nem `True`.
 
 Mindkét függvényt együtt érdemes ellenőrizni: ami becsomagolva, majd kibontva visszaadja az eredetit, az jó eséllyel helyes. De ez egyedül kevés, mert ha mindkettő ugyanúgy hibás, a próba akkor is sikerül. Ezért kell legalább egy kézzel kiszámolt csomag is.
 :::

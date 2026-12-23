@@ -244,6 +244,57 @@ def test_the_written_files_are_read_from_the_program(program: str, names: list[s
     assert planning.written(ast.parse(program)) == names
 
 
+LOTS = """import random
+from datetime import date
+
+ALAP = 3
+huzott = random.randint(1, 6)
+
+
+def dupla(x):
+    return x * 2
+
+
+def negyszer(x):
+    return dupla(dupla(x)) + ALAP
+
+
+def dob():
+    return random.randint(1, 6)
+
+
+def ketto():
+    return dob() + dob()
+
+
+def huzas(x):
+    return x + huzott
+
+
+def ev():
+    return date.today().year
+
+
+x = dob()
+print(negyszer(x), huzas(x))
+"""
+
+
+def test_a_program_that_draws_lots_still_has_functions_to_call() -> None:
+    """One function of the parity task (F2) draws lots; the other two always answer the same."""
+    told = frozenset({"dupla", "negyszer", "dob", "ketto", "huzas", "ev"})
+    shape = planning.form(LOTS, "", told)
+    assert shape == {"stdin": False, "values": {}, "call": ["dupla", "negyszer"]}
+    case = planning.case_of(shape, "", {}, "negyszer(1)")
+    wrong = [LOTS.replace("x * 2", "x + 2")]
+    assert planning.try_out(shape, LOTS, wrong, case, "7") == {"verdict": "right", "catches": 1, "mistakes": 1}
+    assert planning.form(LOTS, "", frozenset({"dob", "ketto", "huzas", "ev"})) is None
+    assert (
+        planning.form(LOTS.replace("import random", "from random import randint").replace("random.", ""), "", told)
+        == shape
+    )
+
+
 # tasks to program without a case of one's own, and why
 NO_OWN_CASE = {
     ("P1", "v-jelentes"): "the editor is empty, so the names of the values are the learner's",

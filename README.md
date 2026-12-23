@@ -343,26 +343,26 @@ adatot cserélnek: CSV-, JSON- és TOML-fájlokkal.
 | # | Fejezet | Példák (lefuttatva) | Ellenőrzött feladatok |
 | --- | --- | --- | --- |
 | 1 | Az első program: kifejezések, változók, kiírás | 16 | 16 |
-| 2 | Típusok, szövegek, bemenet és átalakítás | 16 | 16 |
-| 3 | Döntések: feltételek és logikai kifejezések | 18 | 19 |
-| 4 | Ismétlés: ciklusok | 16 | 17 |
-| 5 | Függvények | 16 | 14 |
-| 6 | Listák és tuple-ök | 20 | 22 |
-| 7 | Szótárak és halmazok | 26 | 23 |
-| 8 | Hogyan működik a számítógép | 21 | 24 |
-| 9 | Számrendszerek és adatábrázolás | 31 | 26 |
-| 10 | Szövegkódolás: ASCII, Unicode, UTF-8 | 22 | 20 |
-| 11 | Az első nyelvi modell: a következő szó megszámolva | 21 | 19 |
+| 2 | Típusok, szövegek, bemenet és átalakítás | 17 | 16 |
+| 3 | Döntések: feltételek és logikai kifejezések | 20 | 21 |
+| 4 | Ismétlés: ciklusok | 17 | 19 |
+| 5 | Függvények | 18 | 16 |
+| 6 | Listák és tuple-ök | 20 | 24 |
+| 7 | Szótárak és halmazok | 27 | 25 |
+| 8 | Hogyan működik a számítógép | 21 | 26 |
+| 9 | Számrendszerek és adatábrázolás | 31 | 28 |
+| 10 | Szövegkódolás: ASCII, Unicode, UTF-8 | 23 | 23 |
+| 11 | Az első nyelvi modell: a következő szó megszámolva | 22 | 21 |
 | 12 | Saját szerkesztő, terminál és projektmappa | 15 | 15 |
-| 13 | Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása | 13 | 16 |
+| 13 | Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása | 13 | 18 |
 | 14 | Műszaki angol I: hibaüzenetek és dokumentáció | 9 | 17 |
 | 15 | Git I: saját előzmények a gépen | 13 | 16 |
-| 16 | Első saját tesztek: assert, határértékek, regresszió | 12 | 16 |
-| 17 | Hibakeresés I: előidézés, szűkítés, nyomkövetés | 10 | 18 |
-| 18 | AI által írt kód ellenőrzése I: egyetlen függvény | 8 | 15 |
-| 19 | Projektszakasz: két régi program saját repóban | 12 | 15 |
-| 20 | Fájlok és szövegfeldolgozás | 30 | 23 |
-| 21 | Kivételek és hibakezelés | 30 | 20 |
+| 16 | Első saját tesztek: assert, határértékek, regresszió | 12 | 17 |
+| 17 | Hibakeresés I: előidézés, szűkítés, nyomkövetés | 10 | 19 |
+| 18 | AI által írt kód ellenőrzése I: egyetlen függvény | 8 | 16 |
+| 19 | Projektszakasz: két régi program saját repóban | 12 | 16 |
+| 20 | Fájlok és szövegfeldolgozás | 30 | 24 |
+| 21 | Kivételek és hibakezelés | 30 | 21 |
 | 22 | Idő, időzóna, időbélyeg | 24 | 22 |
 | 23 | JSON, CSV és konfigurációs fájlok | 31 | 26 |
 
@@ -391,11 +391,13 @@ A fejezetenkénti készültséget a generált
 
 ## Fejlesztés alatt (v0.5)
 
+- **Az 1–23. fejezet átnézése, az elsőtől sorban:** részletesebb magyarázatok,
+  kérdés a hibaüzenetek előtt, nyomkövető táblázatok és olyan feladatok,
+  amelyekhez régebbi fejezet tudása is kell ([ütemterv](docs/roadmap.md)). Új
+  fejezet csak ez után készül.
 - **A tanulási út folytatása:** az ötödik szakasz további része: keresés
   szövegben minta alapján, idegen kód olvasása, hálózati alapok
   (24–29. fejezet).
-- **A korábbi fejezetek bővítése:** minden új fejezet mellett két-négy régebbi
-  kap új magyarázatot és gyakorlást ([ütemterv](docs/roadmap.md)).
 
 ## Tervezett
 
@@ -467,7 +469,7 @@ bizonyítékok és a feladat-ellenőrzések (rövidítve):
 
 ```console
 > uv run stacklab qa run P4
-qa P4: content_hash bc49f1bea864
+qa P4: content_hash f36ee1e43619
   examples: 16/16 passed
   …
 qa P4: OK

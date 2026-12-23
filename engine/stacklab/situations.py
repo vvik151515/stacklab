@@ -228,7 +228,9 @@ def check(s: Situation, seed: int, program: str, timeout: float = 10.0) -> dict[
         "stop": case["expected"].get("stop"),
         "stopped": mine.get("stop"),
         "error": mine["error"],
-        "explanation": errors.explain_type(mine["error"]["type"]) if mine["error"] else None,
+        "explanation": errors.explain_type(mine["error"]["type"], str(mine["error"].get("message") or ""))
+        if mine["error"]
+        else None,
         "almost": not mine["error"]
         and alike(expected, actual)
         and _written(case["expected"]) == _written(mine)

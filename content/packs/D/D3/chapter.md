@@ -91,7 +91,7 @@ print(elindult - leallt)
 - L7: Két időpont között már van kivonás. Az eredmény óra:perc:másodperc alakban jelenik meg, tehát 40 perc.
 :::
 
-A két egyforma név az első napokban mindenkit megtréfál. Ha csak `import datetime` áll a program elején, ez történik:
+A két egyforma név az első napokban mindenkit megtréfál. Ha csak `import datetime` áll a program elején, a program megáll. Futtasd, és nézd meg az üzenetben: mit próbáltunk meghívni, és mi az valójában?
 
 ```python id=ex3 level=1 expect=error
 import datetime
@@ -1105,7 +1105,7 @@ Az eltolást ismerő időpont egyetlen, félreérthetetlen pillanatot jelöl. Az
 
 ### Amikor hiányzik az eltolás
 
-Az eddigi időpontjaink a fejezet első felében [[zóna nélküli időpont|zóna nélküliek]] voltak. Mi történik, ha egy ilyet és egy eltolással megadottat vonunk ki egymásból?
+Az eddigi időpontjaink a fejezet első felében [[zóna nélküli időpont|zóna nélküliek]] voltak. Mi történik, ha egy ilyet és egy eltolással megadottat vonunk ki egymásból? Az üzenetben két új szó lesz. Próbáld kitalálni, melyik illik a `budapest`, és melyik a `masik` névre:
 
 ```python id=ex14 level=2 expect=error
 from datetime import datetime
@@ -1320,7 +1320,7 @@ Rule  EU   1981  max   Mar  lastSun  1:00u  1:00
 Rule  EU   1996  max   Oct  lastSun  1:00u  0
 ```
 
-Próbáld elolvasni, mielőtt továbbmész. Segítség: a `u` a világidő jele, a `max` azt jelenti, *amíg nem döntenek másképp*. Az utolsó oszlop az, ami a téli eltoláshoz hozzáadódik.
+Próbáld elolvasni, mielőtt továbbmész. Segítség: az `u` a világidő jele, a `max` azt jelenti, *amíg nem döntenek másképp*. Az utolsó oszlop az, ami a téli eltoláshoz hozzáadódik.
 
 A két sor tehát ezt mondja: 1981 óta március utolsó vasárnapján, 1996 óta október utolsó vasárnapján, világidő szerint 1 órakor változik az eltolás, előbb egy órával több lesz, aztán visszaáll. Az egész unió ugyanabban a pillanatban vált, ezért Budapest és Párizs között átállás közben sincs különbség.
 
@@ -2573,7 +2573,13 @@ db01: 0 perc, áll 2026-03-29 03:10 óta
 web01: 330 perc
 ```
 
-Értékelési szempontok: (1) a rendezés időpont szerint történik, nem szövegként; (2) az eltelt idő világidőben számolódik, ezért a `web01` 330 percet állt, nem 390-et; (3) a hiányzó eltolás hiba, nem találgatás; (4) az ismételt `LEÁLLT` nem kezdi újra a mérést; (5) a még tartó leállás nem kerül az összegbe, de látszik.
+Értékelési szempontok:
+
+- a rendezés időpont szerint történik, nem szövegként;
+- az eltelt idő világidőben számolódik, ezért a `web01` 330 percet állt, nem 390-et;
+- a hiányzó eltolás hiba, nem találgatás;
+- az ismételt `LEÁLLT` nem kezdi újra a mérést;
+- a még tartó leállás nem kerül az összegbe, de látszik.
 
 A negyediknél segít a `setdefault`: csak akkor írja be az időpontot, ha a gép még nincs a szótárban, tehát az **első** leállás marad meg. Aki `leallt[gep] = mikor` alakot ír, annál a második `LEÁLLT` eltünteti az addigi állásidőt.
 :::

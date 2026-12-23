@@ -19,14 +19,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - Chapter 21 leads from an error message to its cause with four questions, and tells apart data to be converted, data to be reported and code to be fixed. New parts: the order of the branches, two tracebacks under each other, and two ways of handling the same errors.
 - Chapter 17 teaches how to follow a wrong value back to where it came from, how good cases rule out wrong suspicions when a program fails "sometimes", and how an input is made smaller by hand. Two new tasks and two new questions go with it.
 - `stacklab content check` refuses an empty section and two sections with the same name.
+- The explanation of an error in the learner's own program takes the concrete message apart: which name, which value, which types. It stays closed until the learner asks for it.
+- A second look at chapters 1 to 23, in the order of learning. The text asks a question before it explains an error message. Chapters 4, 6, 7, 8 and 9 follow a changing value line by line in new trace tables. Chapter 10 explains UTF-16, the encoding older Windows terminals write. Chapter 11 compares the most frequent next word with a drawn one. Chapter 13 gives a name to the six steps of getting to know an unfamiliar function, and uses it in the later tasks.
+- Every chapter from 2 to 23 has at least one task that needs something from an earlier chapter; until now fifteen had none.
 
 ### Changed
 - In a test case of the learner's own, a JSON file counts by its data: line breaks and the order of the keys do not matter.
+- Enumerations squeezed into one paragraph are lists now, in all chapters.
 - The explanations of chapters 20 and 21 are as detailed as those of the best earlier chapters. The chapter standard says that depth does not shrink as the course goes on.
 
 ### Fixed
 
 - Search finds a term by a form with an ending („függvényről”, „CSV-ről”) even when a task uses that very form. Until now the one exact match kept the term out of the list.
+- A task whose program draws lots takes a test case of the learner's own for the functions that always answer the same. The parity task of chapter 9 had none.
 
 ## [0.4.3] - 2026-12-23
 

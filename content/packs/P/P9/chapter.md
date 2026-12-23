@@ -37,7 +37,7 @@ A [16. fejezetből](chapter:D2): az `assert` a tesztben megáll, ha egy állít�
 
 ## Amikor a program megáll
 
-Egy piaci árus az árakat szótárban tartja. A vásárló olyat is kér, ami nincs:
+Egy piaci árus az árakat szótárban tartja. A vásárló olyat is kér, ami nincs. Futtatás előtt tippelj: hány sort ír ki a program, mielőtt megáll, és látod-e a körte árát?
 
 ```python id=ex1 level=1 expect=error
 arak = {"alma": 450, "körte": 620}
@@ -221,7 +221,7 @@ ValueError -> invalid literal for int() with base 10: ''
 :::explain for=ex4
 - L1: Egy jó és két rossz szöveg.
 - L2-3: Az első átmegy rajta.
-- L4: A kivétel az `hiba` nevet kapja, de csak ezen az ágon belül használható.
+- L4: A kivétel a `hiba` nevet kapja, de csak ezen az ágon belül használható.
 - L5: A `type(hiba).__name__` a típus neve, a `hiba` kiírva pedig az üzenete. Az üzenet idézőjelben mutatja a kapott szöveget, így az üres is látszik.
 :::
 
@@ -410,7 +410,7 @@ Van egy rossz szokás, amely éppen most a legcsábítóbb: jön egy hibaüzenet
 3. **Milyen értékkel?** Az üzenet vége gyakran megmondja. Ha nem, írasd ki a sor előtt, `repr` segítségével.
 4. **Jó ez az érték?** Ez a kérdés dönti el, mit kell tenni.
 
-Próbáljuk ki egy bolt havi bevételein:
+Próbáljuk ki egy bolt havi bevételein. Futtasd a programot, és felelj te a négy kérdésre, mielőtt továbbolvasol:
 
 ```file name=merleg.txt for="exmerleg exmerlegjo"
 január;1200
@@ -947,7 +947,7 @@ Miért nem elég kiírni a hibát? A `print` után a függvény tovább számoln
 
 ### None vagy kivétel?
 
-A [6. példa](example:ex5) függvénye `None` értéket adott, ha nem sikerült az átalakítás. Mi a különbség? A `None` értéket **el lehet felejteni** megnézni:
+A [6. példa](example:ex5) függvénye `None` értéket adott, ha nem sikerült az átalakítás. Mi a különbség? A `None` értéket **el lehet felejteni** megnézni. A következő program két ár összegét kéri. Futtasd, és nézd meg, kiderül-e az üzenetből, melyik áru hiányzik:
 
 ```python id=ex12 level=2 expect=error
 arak = {"alma": 450, "körte": 620}
@@ -1069,7 +1069,7 @@ TypeError: számok listája kell, nem szöveg: '34'
 
 ### Többet tudsz, mint aki szólt
 
-Az `int` csak a szöveget látja, azt nem tudja, melyik sorból jött. Aki a sorokat olvassa, ezt hozzáteheti: elkapja a kivételt, és egy beszédesebbet vált ki helyette.
+Az `int` csak a szöveget látja, azt nem tudja, melyik sorból jött. Aki a sorokat olvassa, ezt hozzáteheti: elkapja a kivételt, és egy beszédesebbet vált ki helyette. Futtasd, és válaszd ketté az üzenetet: melyik részét írta a `beolvas`, és melyiket az `int`?
 
 ```python id=ex14 level=2 expect=error
 def beolvas(sorok):
@@ -1099,7 +1099,7 @@ ValueError: 2. sor ('Béla;kilenc'): invalid literal for int() with base 10: 'ki
 - L8-9: Új kivétel, a hiba helyével együtt. A `from hiba` megőrzi az eredetit is, így a teljes hibaüzenetben mindkettő látszik.
 - L10: Ez csak akkor fut le, ha minden sor jó volt.
 - L13: Az első hívás rendben megy.
-- L14: A második megáll, és most már a sor száma is ott van.
+- L14: A második megáll. A sorszámot és az idézett sort a `beolvas` írta az üzenetbe, a kettőspont utáni angol mondat az `int` eredeti panasza.
 :::
 
 A példa alatt csak az üzenet utolsó sora látszik. A terminálban ennél több jelenik meg, és elsőre ijesztő, mert **két** visszakövetés áll egymás alatt:
@@ -2138,6 +2138,81 @@ A `percek` nem tudja, mi lesz a hibás járattal, és nem is dolga. A főprogram
 Az éjfélnél a különbség negatív, ezért hozzá kell adni 1440 percet. A maradékos osztás ezt feltétel nélkül elintézi: a `-1390 % 1440` értéke 50. Az `if perc < 0: perc += 1440` ugyanolyan jó, és talán könnyebb olvasni.
 :::
 
+:::exercise id=gy-kartyak objective="o4 o2" kind=program ladder=transfer check=gy_kartyak recalls="F2.o1 P7.o5"
+**Hány kártya van a leltárban?** Egy cég leltárában a hálózati kártyák címét többen, többféleképp írták be: `3C:52:82:0A:F1:07` és `3c-52-82-0a-f1-07` **ugyanaz** a kártya. Egy cím hat bájt, mindegyik pontosan két tizenhatos jegy. Az elválasztó `:` vagy `-`, de egy címen belül végig ugyanaz.
+
+1. Írj `egyseges(cim)` függvényt: a címet nagybetűvel, kettőspontokkal adja vissza. Ha a szöveg nem cím, `ValueError` jöjjön, és az üzenetben szerepeljen a kapott szöveg.
+2. A főprogram a `CIMEK` listából írja ki a hibás címeket, soronként egyet, `Hibás: ` kezdettel, utána az üzenettel. A végén írja ki, hány különböző kártya van: `Kártyák: 2`.
+
+Próbáld ki a függvényt olyan szövegekkel is, amelyek majdnem jók. Gondolj arra, amit egy fáradt ember gépel: egy bájt kimarad, `0` helyett `O`, szóköz kerül egy jegy helyére.
+:::
+
+```python starter=gy-kartyak
+CIMEK = [
+    "3C:52:82:0A:F1:07",
+    "3c-52-82-0a-f1-07",
+    "00:1A:2B:3C:4D:5E",
+    "3C:52:82:0A:F1",
+    "3C:52:82:OA:F1:07",
+]
+
+
+def egyseges(cim):
+    """A cím nagybetűvel, kettőspontokkal; ValueError, ha nem cím."""
+    return cim
+
+
+print("Kártyák:", len(CIMEK))
+```
+
+```python solves=gy-kartyak
+CIMEK = [
+    "3C:52:82:0A:F1:07",
+    "3c-52-82-0a-f1-07",
+    "00:1A:2B:3C:4D:5E",
+    "3C:52:82:0A:F1",
+    "3C:52:82:OA:F1:07",
+]
+JEGYEK = "0123456789ABCDEF"
+
+
+def egyseges(cim):
+    """A cím nagybetűvel, kettőspontokkal; ValueError, ha nem cím."""
+    jel = "-" if "-" in cim else ":"
+    bajtok = cim.upper().split(jel)
+    if len(bajtok) != 6:
+        raise ValueError(f"hat bájt kell: {repr(cim)}")
+    for bajt in bajtok:
+        if len(bajt) != 2 or bajt[0] not in JEGYEK or bajt[1] not in JEGYEK:
+            raise ValueError(f"nem két tizenhatos jegy ({repr(bajt)}): {repr(cim)}")
+    return ":".join(bajtok)
+
+
+kartyak = set()
+for cim in CIMEK:
+    try:
+        kartyak.add(egyseges(cim))
+    except ValueError as hiba:
+        print("Hibás:", hiba)
+print("Kártyák:", len(kartyak))
+```
+
+:::hint for=gy-kartyak level=1
+Két kérdés van egymás után. Hány részre esik a szöveg az elválasztónál? És jó-e mindegyik rész? A tizenhatos jegyeket a [9. fejezetben](chapter:F2) használtad, a különböző elemek megszámolására a [7. fejezet](chapter:P7) adott eszközt.
+:::
+
+:::hint for=gy-kartyak level=2
+Kézenfekvő az `int(bajt, 16)`, és arra várni, hogy ő szóljon. Próbáld ki előbb ezeket: `int(" A", 16)`, `int("+A", 16)`. Mit adnak? Ha a jegyeket egyenként nézed meg, ilyen meglepetés nincs.
+:::
+
+:::solution for=gy-kartyak
+Az egységes alak az, ami miatt a halmaz jól számol: két írásmódból egyetlen szöveg lesz, és az ismétlődés magától kiesik.
+
+A buktató az `int`. A `"nyolc"` szövegre valóban szól, de a `" A"` és a `"+A"` szövegre nem: a szélső szóközt és az előjelet elnézi, és 10-et ad. Átalakításnak ez kényelmes, **ellenőrzésnek** kevés. Mielőtt egy beépített műveletre bíznád, hogy elutasítsa a rosszat, próbáld ki néhány majdnem jó szöveggel.
+
+Az üzenetben két dolog áll: mi a baj, és melyik szöveggel. A főprogramnak ezért nem kell tudnia, hányféle hiba van, csak kiírja, amit kapott.
+:::
+
 :::exercise id=gy-koteg objective="o3 o5" kind=modify ladder=independent follows=gy-kviz check=gy_koteg recalls="P6.o4"
 **Megváltozott a kérés: csak hibátlan listából készüljön eredmény.** A vetélkedő szervezői nem szeretnék, ha hiányos rangsor kerülne ki a falra. A program a `pontok.txt` alapján mostantól egy `rangsor.txt` fájlt ír, de csak akkor, ha **minden** sor jó:
 
@@ -2571,7 +2646,13 @@ Kati: 12000
 Bence: 8000
 ```
 
-Értékelési szempontok: (1) minden vizsgálat megelőzi az első írást; (2) minden hibás sor megjelenik, nem csak az első; (3) a várható bajok egy-egy mondattal, hibát jelző kilépési kóddal zárulnak; (4) nincs `except Exception`; (5) a 0 és a negatív összeg is hibás.
+Értékelési szempontok:
+
+- minden vizsgálat megelőzi az első írást;
+- minden hibás sor megjelenik, nem csak az első;
+- a várható bajok egy-egy mondattal, hibát jelző kilépési kóddal zárulnak;
+- nincs `except Exception`;
+- a 0 és a negatív összeg is hibás.
 
 Két fájl írása között elmehet az áram, és akkor a napló már új, az egyenleg még régi. Ezt fájlokkal nem lehet teljesen megoldani. Erre valók az adatbázisok tranzakciói, amelyekről később lesz szó.
 :::
@@ -2632,7 +2713,17 @@ A 8. változat `rekord` függvénye `None` értékkel jelezte a hibás sort, ez�
 :::
 
 :::hint for=pj-monitor level=2
-A főprogram sorrendje: (1) határok, (2) mérések, (3) a hibás sorok kiírása, (4) van-e jó mérés, (5) a teljes jelentés elkészítése a memóriában, (6) írás `jelentes.uj` néven, majd `replace`, (7) előzmény. A `hatarok(sorok)` függvény a [18. példa](example:ex14) mintájára teszi hozzá a sorszámot. Ha a `HATAROK` szótárat bővíted, az állapotot eldöntő függvényhez nem kell nyúlni.
+A főprogram sorrendje:
+
+1. Határok.
+2. Mérések.
+3. A hibás sorok kiírása.
+4. Van-e jó mérés?
+5. A teljes jelentés elkészítése a memóriában.
+6. Írás `jelentes.uj` néven, majd `replace`.
+7. Előzmény.
+
+A `hatarok(sorok)` függvény a [18. példa](example:ex14) mintájára teszi hozzá a sorszámot. Ha a `HATAROK` szótárat bővíted, az állapotot eldöntő függvényhez nem kell nyúlni.
 :::
 
 :::hint for=pj-monitor level=3

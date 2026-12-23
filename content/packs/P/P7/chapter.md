@@ -64,7 +64,7 @@ True False
 - L9: Az `in` a **kulcsok** között keres. A 22 érték, nem kulcs, ezért a második válasz hamis.
 :::
 
-Ha olyan kulcsot kérsz, amely nincs a szótárban, a program leáll:
+Az `ftp` nincs a szótárban. Szövegben a `find` ilyenkor −1-et adott, a lista a rossz indexnél leállt. Mit tesz a szótár? Tippelj, futtasd, és nézd meg, mit nevez meg az üzenet:
 
 ```python id=ex2 level=1 expect=error
 portok = {"ssh": 22, "dns": 53, "https": 443}
@@ -76,7 +76,7 @@ KeyError: 'ftp'
 ```
 
 :::explain for=ex2
-- L2: Az `ftp` nincs a három kulcs között. A hibaüzenet a hiányzó kulcsot nevezi meg, ezért gyorsan megtalálod, mit keresett a program.
+- L2: Az `ftp` nincs a három kulcs között, ezért a program leáll. A *KeyError* után maga a **hiányzó kulcs** áll, nem egy mondat. Idézőjelben van, tehát szöveget kerestél. Ez sokszor elárulja a bajt: a `KeyError: 'Ssh'` a nagybetűt, a `KeyError: '22'` azt, hogy szám helyett szöveggel kerestél.
 :::
 
 Ez sokszor jó így: ha egy kötelező adat hiányzik, derüljön ki azonnal. Ha viszont a hiány természetes, kérdezz rá előbb, vagy kérj alapértéket:
@@ -327,7 +327,9 @@ A Python ennél jobb számot képez: a kulcs teljes tartalmából készít egyet
 
 ### Mi lehet kulcs?
 
-Az előző szekrényből már következik a válasz. Ha egy kulcs megváltozhatna, a fiókja is más lenne, és a szótár a régi helyén hiába keresné. Ezért kulcs csak olyan érték lehet, amelyik nem tud megváltozni: szöveg, szám, logikai érték, vagy olyan tuple, amelynek minden eleme ilyen. A lista nem ilyen.
+Az előző szekrényből már következik a válasz. Ha egy kulcs megváltozhatna, a fiókja is más lenne, és a szótár a régi helyén hiába keresné. Ezért kulcs csak olyan érték lehet, amelyik nem tud megváltozni.
+
+A következő programban két adat **együtt** a kulcs: a gép és a port. Három sorban szerepel ilyen kulcs. Melyiknél tiltakozik a Python, és miben más az a sor?
 
 ```python id=ex5 level=2 expect=error
 kapcsolat = {("web01", 443): "nyitva", ("web01", 22): "zárva"}
@@ -342,8 +344,10 @@ TypeError: unhashable type: 'list'
 :::explain for=ex5
 - L1: Két adat együtt azonosít: a gép **és** a port. Az ilyen összetett kulcs tuple.
 - L2: Az olvasás ugyanígy megy; ez a sor még lefut, és kiírja, hogy `nyitva`.
-- L3: Szögletes zárójellel lista lenne a kulcs. Az üzenet szerint a lista nem [[hashelhető]].
+- L3: Szögletes zárójellel lista lenne a kulcs. Az üzenet utolsó szava, a `'list'` nevezi meg a bajt okozó típust. Az *unhashable* azt jelenti, hogy nem [[hashelhető]]: a Python nem tud belőle állandó fiókszámot képezni.
 :::
+
+Kulcs lehet tehát a szöveg, a szám, a logikai érték, és az olyan tuple, amelynek minden eleme ilyen. A lista és a szótár nem, mert mindkettő módosítható.
 
 :::claim id=c-hashable
 Szöveg és szám mindig lehet kulcs, tuple akkor, ha csak ilyen, nem módosítható elemekből áll. Lista nem lehet kulcs, mert helyben módosítható.
@@ -386,7 +390,15 @@ A függvény a hívó szótárát módosítja, nem másolatot. Itt ez a cél: a 
 
 ## Végigmenni egy szótáron
 
-Egy szótárban kétféle adat van, ezért háromféleképpen lehet végigmenni rajta: a kulcsokon, az értékeken vagy a párokon.
+Egy listán végigmenni egyértelmű: minden kör egy elemet ad. A szótárban viszont kétféle adat van, ezért a `for` sorában el kell döntened, melyikre van szükséged. A szótár elején a `web01` áll, 73-mal. Az első körben ezt kapja a ciklusváltozó:
+
+| Így írod | Az első kör | Mikor jó? |
+| --- | --- | --- |
+| `for nev in foglaltsag:` | `nev` = `"web01"` | elég a kulcs |
+| `for szazalek in foglaltsag.values():` | `szazalek` = `73` | mindegy, melyik érték kié |
+| `for nev, szazalek in foglaltsag.items():` | `nev` = `"web01"`, `szazalek` = `73` | mindkettő kell |
+
+Mielőtt futtatod, számold meg: hány sort ír ki összesen a három ciklus?
 
 ```python id=ex6 level=2
 foglaltsag = {"web01": 73, "db01": 91, "mail01": 40}
@@ -418,6 +430,30 @@ mail01   40%
 - L4-5: A `values()` csak az értékeket adja; hogy melyik kié, azt nem.
 - L6-7: Az `items()` kulcs–érték párokat ad. Minden kör egy kételemű tuple, amelyet a két név rögtön kicsomagol, ahogy az `enumerate` párjait is.
 - L9: Az átlaghoz a nevek nem kellenek, elég az értékek összege és a párok száma.
+:::
+
+:::trace id=kt-items for=ex6 watch="nev, szazalek" line=7
+A harmadik ciklust kövesd. Melyik nevet és melyik számot kapja a két változó az egyes körökben? A párok sorrendje az, ahogyan a szótárban állnak.
+:::
+
+A harmadik ciklust az elsővel is meg lehetne írni: ha megvan a `nev`, a `foglaltsag[nev]` megadja a számot. Az `items()` ezt a külön keresést spórolja meg, és a `for` sorából rögtön látszik, hogy a ciklus mindkettőt használja.
+
+**Mi van, ha az `items()` lemarad?** Ez gyakori elírás, és furcsa módon nem mindig ad hibát. Futtasd, és két dolgot nézz meg: mit írt ki az első kör, és melyik kulcsnál állt le a második.
+
+```python id=ex27 level=2 expect=error
+foglaltsag = {"mx": 55, "db01": 91}
+for nev, szazalek in foglaltsag:
+    print(f"{nev}: {szazalek}%")
+```
+
+```output for=ex27
+ValueError: too many values to unpack (expected 2)
+```
+
+:::explain for=ex27
+- L1: Az első kulcs két karakter, a második négy.
+- L2: A `for` magán a szótáron kulcsot ad, tehát egy szöveget. A két név ezt próbálja szétszedni, karakterenként. A `"mx"` éppen kettő, ezért hiba nélkül szétesik: a `nev` értéke `m`, a `szazalek` értéke `x`. A `"db01"` négy karakter, és négy érték nem fér két névbe; ezt mondja az üzenet.
+- L3: Az első körben ez jelenik meg: `m: x%`. Ha minden kulcs kétbetűs volna, például országkód, a program hiba nélkül írna ki értelmetlen sorokat.
 :::
 
 :::exercise id=pb-bevasarlas objective=o2 kind=program ladder=try check=pb_bevasarlas
@@ -558,7 +594,7 @@ A harmadik kör felülírta Annát, hibaüzenet nélkül. Megfordítani csak akk
 **Mire figyelj?** A `for nev, szazalek in foglaltsag:` hibás, hiányzik róla az `.items()`: a Python ilyenkor a kulcsot próbálja kétfelé szedni. Érték alapján a szótár nem tud keresni, ahhoz végig kell menni rajta. Ha ezt gyakran teszed, valószínűleg más kulcsot érdemes választani.
 :::
 
-A [6. fejezet](chapter:P6) szabálya itt is él: amin éppen végigmész, abból ne törölj. A lista csendben hibázott, a szótár legalább szól:
+A [6. fejezetben](chapter:P6) a bejárás közben törölt lista csendben hibázott: kihagyott egy elemet. Mit vársz a szótártól? Futtasd, és keresd meg az üzenetben, **mi** változott meg, és **mikor**:
 
 ```python id=ex7 level=2 expect=error
 tetlen_perc = {"anna": 5, "bela": 120, "csilla": 45}
@@ -573,7 +609,7 @@ RuntimeError: dictionary changed size during iteration
 
 :::explain for=ex7
 - L2: A ciklus a szótár kulcsain halad.
-- L3-4: A 30 percnél régebben tétleneket kiléptetnénk. Az első törlés után a ciklus már nem tudna megbízhatóan továbbmenni, ezért a Python leállítja.
+- L3-4: A 30 percnél régebben tétleneket kiléptetnénk. A `bela` törlése után a szótár kisebb lett (*changed size*), miközben a ciklus még járta (*during iteration*). Innen már nem tudna megbízhatóan továbbmenni, ezért a Python leállítja. A szabály tehát közös: amin éppen végigmész, abból ne törölj. A szótár annyival jobb, hogy szól.
 :::
 
 :::claim id=c-changed
@@ -1591,7 +1627,13 @@ for cim, adat in cimek(naplo).items():
   SÜRGŐS, bejutott: csilla
 ```
 
-**Ellenőrzés** Kézzel: a `203.0.113.9` címről három hiba, három különböző névvel, és utána `csilla` belépett. A `10.0.0.8` egy elgépelt jelszó, egy hibával, nem gyanús. A `10.0.0.7` hibátlan. A tanulság: (1) a csoportosítás kulcsa a kérdés fordítása, és ha rossz, a program hibaüzenet nélkül ad téves megnyugvást; (2) ha egy kulcshoz több adat kell, az érték legyen rekord; (3) a nevek halmazban vannak, mert az számít, hány **különböző** nevet próbáltak.
+**Ellenőrzés** Kézzel: a `203.0.113.9` címről három hiba, három különböző névvel, és utána `csilla` belépett. A `10.0.0.8` egy elgépelt jelszó, egy hibával, nem gyanús. A `10.0.0.7` hibátlan.
+
+A tanulság:
+
+- a csoportosítás kulcsa a kérdés fordítása, és ha rossz, a program hibaüzenet nélkül ad téves megnyugvást;
+- ha egy kulcshoz több adat kell, az érték legyen rekord;
+- a nevek halmazban vannak, mert az számít, hány **különböző** nevet próbáltak.
 :::
 
 :::explain for=ex16
@@ -1682,7 +1724,13 @@ A három függvény három külön kérdés: mit írt a felhasználó, mi érvé
 
 A második változat halmaz és `update` nélkül, ciklusokkal teszi ugyanezt. Hosszabb, de minden lépése látszik, és kevés kulcsnál semmivel sem rosszabb.
 
-Tipikus hibák: (1) `eredmeny = alap` másolás nélkül, ekkor az első hívás átírja a program alapértékeit; (2) fordított sorrendű `update`, ekkor az alapérték győz; (3) `split("=")` a `split("=", 1)` helyett, amely az `=` jelet tartalmazó értéknél `ValueError`; (4) az üres szöveg nincs kezelve; (5) `alap.difference(sajat)` irányban a kihagyott, nem az ismeretlen kulcsokat kapod.
+Tipikus hibák:
+
+- `eredmeny = alap` másolás nélkül, ekkor az első hívás átírja a program alapértékeit;
+- fordított sorrendű `update`, ekkor az alapérték győz;
+- `split("=")` a `split("=", 1)` helyett, amely az `=` jelet tartalmazó értéknél `ValueError`;
+- az üres szöveg nincs kezelve;
+- `alap.difference(sajat)` irányban a kihagyott, nem az ismeretlen kulcsokat kapod.
 :::
 
 ```python solves=gy-beallitas alt="Ciklussal, halmaz és update nélkül"
@@ -1716,6 +1764,70 @@ sajat = beolvas("port=9000; naplzas=debug; cel=http://10.0.0.5/?q=1")
 print(kiegeszit(sajat, ALAP))
 print("Ismeretlen beállítás:", ismeretlen(sajat, ALAP))
 ```
+
+:::exercise id=gy-visszajaro objective="o1" kind=program ladder=independent recalls="P1.o2 P5.o3" check=gy_visszajaro
+**Visszajáró.** Egy jegyautomata készpénzt fogad el. Írj egy `visszajaro(ar, bedobott)` függvényt, amely megmondja, melyik címletből hányat adjon vissza, a lehető legkevesebb darabbal. Az eredmény szótár: címlet → darab, és csak az szerepel benne, amiből valóban ad.
+
+- `visszajaro(3480, 5000)` → `{1000: 1, 500: 1, 20: 1}`
+- `visszajaro(500, 500)` → `{}`, mert nem jár vissza semmi
+- `visszajaro(500, 200)` → `None`, mert a bedobott pénz kevés
+
+Az összegek öttel oszthatók. Használd a megadott címleteket, a legnagyobbtól lefelé.
+:::
+
+```python starter=gy-visszajaro
+CIMLETEK = [10000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10, 5]
+
+
+eredmeny = visszajaro(3480, 5000)
+print(eredmeny)
+```
+
+```python solves=gy-visszajaro
+CIMLETEK = [10000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10, 5]
+
+
+def visszajaro(ar, bedobott):
+    """Címlet -> darab, a legkevesebb pénzdarabbal; None, ha a pénz kevés."""
+    if bedobott < ar:
+        return None
+    marad = bedobott - ar
+    darabok = {}
+    for cimlet in CIMLETEK:
+        darab = marad // cimlet
+        if darab > 0:
+            darabok[cimlet] = darab
+        marad = marad % cimlet
+    return darabok
+
+
+eredmeny = visszajaro(3480, 5000)
+print(eredmeny)
+```
+
+:::hint for=gy-visszajaro level=1
+Számold végig kézzel az 1520 forintot. Hány ezres fér bele, és mennyi marad utána? Ugyanezzel a két művelettel bontottad napokra és órákra az üzemidőt az [1. fejezetben](chapter:P1). A „nincs eredmény” jelzéséről az [5. fejezet](chapter:P5) szól.
+:::
+
+:::hint for=gy-visszajaro level=2
+Egy ciklus megy a címleteken. Minden körben: `darab = marad // cimlet`, aztán a maradék `marad % cimlet`. A szótárba csak akkor kerül bejegyzés, ha a `darab` nagyobb nullánál. A kevés pénzt még a ciklus előtt vizsgáld meg.
+:::
+
+:::solution for=gy-visszajaro
+Az 1520 útja a címleteken:
+
+| Címlet | `marad` előtte | `darab` | `marad` utána |
+| --- | --- | --- | --- |
+| 10000, 5000, 2000 | 1520 | 0 | 1520 |
+| 1000 | 1520 | 1 | 520 |
+| 500 | 520 | 1 | 20 |
+| 200, 100, 50 | 20 | 0 | 20 |
+| 20 | 20 | 1 | 0 |
+
+**Két különböző „semmi” van a feladatban.** Az üres szótár azt jelenti: rendben van, nem jár vissza pénz. A `None` azt jelenti: a vásárlás nem jött létre. Aki a függvényt hívja, és ennyit ír: `if not eredmeny:`, az a kettőt összekeveri, mert mindkettő hamisnak számít. Itt `if eredmeny is None:` kell.
+
+A legnagyobbtól lefelé haladás azért ad kevés darabot, mert a forint címletei jól egymásra épülnek. Ez nem minden pénzrendszerben volna igaz: ha 1-es, 3-as és 4-es érme létezne, a 6-hoz ez az eljárás három darabot adna (4, 1, 1), pedig kettő is elég (3, 3).
+:::
 
 :::exercise id=gy-leltar objective="o3 o4" kind=debug ladder=independent check=gy_leltar
 **Minden szerver egyforma?** A leltárkészítő program három különböző szervert kap, mégis mindegyiknél ugyanaz az adat jelenik meg. A szerepkörök összesítésében egyetlen szerepkör látszik, egy géppel, pedig két webszerver és egy adatbázis van. Hibaüzenet nincs. Két hiba van, függvényenként egy. Fogalmazd meg előbb, mit vártál és mit kaptál, aztán keresd meg az okot. A függvények neve és paraméterei maradjanak.
@@ -1779,9 +1891,9 @@ Az `adat = {}` a ciklus előtt áll, ezért egyetlen szótár van, és mindháro
 :::
 
 :::solution for=gy-leltar
-**Tünet:** mindenhol a `db01` adatai állnak. **Hipotézis:** egyetlen közös belső szótár van. **Ellenőrzés:** `gepek["web01"] is gepek["db01"]` értéke `True`. **Javítás:** a belső szótár a cikluson belül jön létre.
+**Miért egyforma mindegyik?** Mindenhol a `db01` adatai állnak, vagyis az utolsóé. Ilyenkor egyetlen közös belső szótárra érdemes gyanakodni, és ezt egy sorral meg lehet kérdezni: a `gepek["web01"] is gepek["db01"]` értéke `True`. A javítás: a belső szótár a cikluson belül jön létre.
 
-**A második hiba** csak ezután látszik: a kimenet `{'web': 1, 'adatbázis': 1}`, pedig két webszerver van. **Ok:** az értékadás felülír, nem számol. **Javítás:** `darab.get(szerep, 0) + 1`.
+**Miért csak egy webszerver?** Ez a hiba csak az első javítása után látszik: a kimenet `{'web': 1, 'adatbázis': 1}`. Az `= 1` értékadás minden alkalommal felülírja a régi számot, és nem hozzáad. A javítás: `darab.get(szerep, 0) + 1`.
 
 Érdemes megfigyelni, hogy a két hiba takarja egymást: amíg a leltár rossz, a szerepkörök összesítése is értelmetlen (`{'adatbázis': 1}`), akármilyen jó a számlálás. Több hibánál az adat keletkezésének helyétől haladj a kiírás felé, és minden javítás után futtass újra.
 :::
@@ -1836,7 +1948,12 @@ A nevek: `set(kell).union(van)`. Egy névnél `szukseges = set(kell.get(nev, [])
 :::solution for=gy-jogok
 A nevek uniója biztosítja, hogy senki nem marad ki: a `dani` csak az elvárt, a `csilla` csak a tényleges oldalon szerepel. Egy embernél a kérdés halmazkülönbség, mindkét irányban. A `get(nev, [])` itt indokolt: aki az egyik oldalon hiányzik, annak ott valóban nincs egyetlen csoportja sem.
 
-Tipikus hibák: (1) csak a `kell` bejárása: a kilépett munkatárs megmaradt jogai, a legveszélyesebb eset, nem derülnek ki; (2) a két irány felcserélése; (3) listák összehasonlítása `==`-vel: más sorrend vagy ismétlődés is eltérésnek látszik; (4) az eltérés nélküliek is bekerülnek, két üres listával, és elfedik a lényeget.
+Tipikus hibák:
+
+- csak a `kell` bejárása: a kilépett munkatárs megmaradt jogai, a legveszélyesebb eset, nem derülnek ki;
+- a két irány felcserélése;
+- listák összehasonlítása `==`-vel: más sorrend vagy ismétlődés is eltérésnek látszik;
+- az eltérés nélküliek is bekerülnek, két üres listával, és elfedik a lényeget.
 
 A `fölös` oldal a fontosabb: a legkisebb jogosultság elve szerint mindenkinek csak annyi hozzáférése legyen, amennyi a feladatához kell.
 :::
@@ -1921,6 +2038,70 @@ A régi szótár megfordul: ami eddig belül állt, a csoport, az lesz a kulcs. 
 A `felulvizsgal` egyetlen sora sem változott. Azért lehetett rá építeni, mert adatot ad vissza, nem kiír. Ha a hiányzókat ott rögtön kiírtad volna, most az egészet át kellene alakítani.
 
 Tipikus hiba: ha a két listát külön szótárban gyűjtöd, a végén össze kell fésülni őket, és az a csoport, amely csak az egyikben szerepel, `KeyError` hibát ad.
+:::
+
+:::exercise id=gy-egyforma objective="o1 o3" kind=program ladder=independent recalls="P6.o3" check=gy_egyforma
+**Kik dolgoznak ugyanazzal?** Ha többen pontosan ugyanazokat a csoporttagságokat kapták, érdemes nekik közös szerepkört létrehozni, és azt karbantartani. Írj egy `azonosak(tagsag)` függvényt. A `tagsag` kulcsa a felhasználó, az értéke a csoportjai listája. Az eredmény nevek listáiból álló lista: egy belső listában azok állnak, akiknek ugyanazok a csoportjaik.
+
+- A felsorolás sorrendje és az ismétlődés nem számít: a `["vpn", "raktár"]` és a `["raktár", "vpn", "vpn"]` ugyanaz.
+- Akinek nincs párja, az maradjon ki.
+- A belső listák név szerint rendezettek, a külső pedig az első nevük szerint.
+- A kapott szótár és a listái nem változhatnak meg.
+
+A lenti adatokra `[["anna", "csaba"], ["bela", "eva"]]` a jó válasz.
+:::
+
+```python starter=gy-egyforma
+tagsag = {
+    "eva": ["vpn"],
+    "anna": ["vpn", "raktár"],
+    "bela": ["vpn"],
+    "csaba": ["raktár", "vpn", "vpn"],
+    "dora": ["pénzügy"],
+}
+print(azonosak(tagsag))
+```
+
+```python solves=gy-egyforma
+def azonosak(tagsag):
+    """Azok a nevek együtt, akiknek ugyanazok a csoportjaik."""
+    egyutt = {}
+    for nev in sorted(tagsag):
+        kulcs = tuple(sorted(set(tagsag[nev])))
+        egyutt.setdefault(kulcs, []).append(nev)
+    return [nevek for nevek in egyutt.values() if len(nevek) > 1]
+
+
+tagsag = {
+    "eva": ["vpn"],
+    "anna": ["vpn", "raktár"],
+    "bela": ["vpn"],
+    "csaba": ["raktár", "vpn", "vpn"],
+    "dora": ["pénzügy"],
+}
+print(azonosak(tagsag))
+```
+
+:::hint for=gy-egyforma level=1
+„Kiknek közös a …” – ez csoportosítás. Mi legyen a kulcs? Ha egyszerűen a listát teszed oda, a [6. példa](example:ex5) hibaüzenetét kapod. Milyen alakra kell hozni a csoportokat, hogy kulcs lehessen belőlük, és két embernél pontosan akkor legyen egyforma, amikor a tagságuk is az?
+:::
+
+:::hint for=gy-egyforma level=2
+Az ismétlődést egy halmaz szűri ki, a sorrendet a `sorted` egységesíti, de az listát ad. Listából nem módosítható sorozatot a `tuple(...)` készít, ezt a [6. fejezetben](chapter:P6) láttad. Ha a neveket rendezve járod be, a listák maguktól jó sorrendben lesznek.
+:::
+
+:::solution for=gy-egyforma
+A nehéz rész a kulcs. Három lépés készíti el, és mindegyik egy akadályt hárít el:
+
+| Lépés | `csaba` esetén | Mire jó? |
+| --- | --- | --- |
+| `set(...)` | `{"vpn", "raktár"}` | eltűnik az ismétlődés |
+| `sorted(...)` | `["raktár", "vpn"]` | mindenkinél ugyanaz a sorrend |
+| `tuple(...)` | `("raktár", "vpn")` | nem változhat meg, tehát lehet kulcs |
+
+Ha a `sorted` kimarad, a program többnyire jónak látszik. A halmaz sorrendje azonban nem garantált, és két azonos tagság két külön kulcs lehet. Az ilyen hiba egyszer jelentkezik, másszor nem.
+
+Kulcs nélkül is megy: minden embert minden másikkal összehasonlítasz, két egymásba tett ciklussal. Húsz embernél ez 190 összehasonlítás, kétezernél már közel kétmillió. A szótárral mindkét esetben egyszer mész végig a neveken.
 :::
 
 ## Ellenőrző kérdések
@@ -2248,7 +2429,14 @@ pc04: hiányzik: vedelem
 
 A `pc04` a buktató: nincs rajta semmi, a `"".split(",")` mégis egy üres szöveget ad. Szűrés nélkül egy névtelen szoftver jelenne meg a jelentésben.
 
-Értékelési szempontok: (1) az üres gép kezelve van, és a hiányosak között szerepel; (2) a megfordításnál több gép is gyűlik egy szoftverhez, nem írja felül egyik a másikat; (3) a halmazt kiírás előtt rendezted; (4) a rendezés két szempontú; (5) a függvények nem írnak a képernyőre; (6) a kapott adatok nem változnak.
+Értékelési szempontok:
+
+- az üres gép kezelve van, és a hiányosak között szerepel;
+- a megfordításnál több gép is gyűlik egy szoftverhez, nem írja felül egyik a másikat;
+- a halmazt kiírás előtt rendezted;
+- a rendezés két szempontú;
+- a függvények nem írnak a képernyőre;
+- a kapott adatok nem változnak.
 :::
 
 :::explain for=ex17

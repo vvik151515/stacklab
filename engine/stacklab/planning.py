@@ -36,7 +36,8 @@ def form(
     a function that the task names (``told``: the names in its text), or the files ``given`` next to the program.
     With ``own_words`` the task leaves the wording after a colon to the learner.
 
-    ``None`` when a case cannot be put into a form, or the same case may give something else next time.
+    ``None`` when a case cannot be put into a form, or the same case may give something else next time. In a program
+    that draws lots, the functions that always answer the same can still be called.
     """
     try:
         tree, used = ast.parse(reference), constructs.used(reference)
@@ -47,7 +48,9 @@ def form(
         c.func.id for n in tree.body for c in ast.walk(n) if isinstance(c, ast.Call) and isinstance(c.func, ast.Name)
     }
     if used & UNSTEADY or any(isinstance(n, ast.Attribute) and n.attr in CLOCK for n in ast.walk(tree)):
-        return None
+        steady = [] if given or "input" in called or "open" in called else _steady(tree)
+        asked = [f.name for f in steady if f.name in told and _gives(f)]
+        return {"stdin": False, "values": {}, "call": asked} if asked else None
     if given:
         writes = written(tree)
         if writes is None:
@@ -98,6 +101,40 @@ def written(tree: ast.Module) -> list[str] | None:
     if None in made or None in moved:
         return None
     return list(dict.fromkeys(m for m in made if m is not None and m not in moved))
+
+
+def _steady(tree: ast.Module) -> list[ast.FunctionDef]:
+    """The functions that have nothing to do with chance or the clock, not even through another name of the program."""
+    functions = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
+    main = [n for n in tree.body if not isinstance(n, ast.FunctionDef)]
+    own = set().union(*(_set_in(n) for n in main))
+    shaky: set[str] = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import | ast.ImportFrom):
+            home = n.module if isinstance(n, ast.ImportFrom) else None
+            shaky |= {a.asname or a.name for a in n.names if f"mod:{home or a.name}" in UNSTEADY}
+
+    def touched(part: ast.AST) -> bool:
+        # a parameter may have the name of something else in the main program
+        inside = _set_in(part) if isinstance(part, ast.FunctionDef) else set()
+        return any(
+            (isinstance(n, ast.Name) and n.id in shaky - inside) or (isinstance(n, ast.Attribute) and n.attr in CLOCK)
+            for n in ast.walk(part)
+        )
+
+    before = -1
+    while len(shaky) > before:
+        before = len(shaky)
+        for part in filter(touched, tree.body):
+            names = {n.id for n in ast.walk(part) if isinstance(n, ast.Name)} & own
+            shaky |= {part.name} if isinstance(part, ast.FunctionDef) else names
+    return [f for f in functions if f.name not in shaky]
+
+
+def _set_in(part: ast.AST) -> set[str]:
+    """The names that get their value here, the parameters of a function included."""
+    stored = {n.id for n in ast.walk(part) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
+    return stored | {n.arg for n in ast.walk(part) if isinstance(n, ast.arg)}
 
 
 def _gives(f: ast.FunctionDef) -> bool:

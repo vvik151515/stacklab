@@ -94,5 +94,7 @@ def trace(
         data = {"steps": [], "stdout": "", "truncated": False, "error": {"type": "TracerError", "message": last}}
     data["views"] = views(data["steps"])
     if data.get("error"):
-        data["explanation"] = errors.explain_type(str(data["error"].get("type")))
+        data["explanation"] = errors.explain_type(
+            str(data["error"].get("type")), str(data["error"].get("message") or "")
+        )
     return data

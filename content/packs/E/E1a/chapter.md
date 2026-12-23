@@ -263,7 +263,7 @@ A `b` és az `e` magabiztosan hangzik, de nem következik belőle semmi. Ettől 
 
 A visszakövetés megmutatja, hol állt meg a program. Az ok keresése innen **visszafelé** halad. Fogd azt az értéket, amelyik nem jó, és kérdezd meg, melyik sor állította elő. Aztán nézd meg, abba a sorba mi érkezett, és így tovább, amíg egy olyan helyre nem érsz, ahol a rossz érték született.
 
-Egy zöldséges a napi bevételét számolja:
+Egy zöldséges a napi bevételét számolja. Futtasd, és az üzenetből mondd meg: a szorzás melyik oldala `None`, és melyik sor adta neki ezt az értéket?
 
 ```python id=exhonnan level=2 expect=error
 ARAK = {"alma": 450, "körte": 620}
@@ -676,6 +676,73 @@ A `return` azonnal kilép, ezért a hibás érték nem jut tovább.
 A fejben végzett munka itt a `vartak` lista: a gép csak összehasonlít. Aki nem tudja megmondani, minek kellene lennie a 2. lépés után, az még nem a hibát keresi, hanem a feladatot tanulja. Ez is hasznos, csak jó tudni, melyiknél tartasz.
 :::
 
+:::exercise id=pb-ugyanaz objective=o2 kind=debug ladder=try recalls="F3.o4" check=pb_ugyanaz
+**Megvan, mégsem találja.** Egy könyvtárban az olvasó nevét a pultnál gépelik be, a kölcsönzések listája egy másik gépről érkezik. A bejelentés: *„Kiss Rékánál két könyv van, a program mégis üres listát ad. Nagy Gábornál jó.”* Valaki már kiíratta a két nevet, és ezt látta:
+
+```text
+nev='Kiss Réka' olvaso='Kiss Réka' egyezik: False
+```
+
+1. Keress egy másik kiíratást, amely már **különbséget** mutat a két név között.
+2. Javítsd ki a `konyvei` függvényt. A másféle írás bármelyik oldalon előfordulhat. Ami viszont valóban más név, az maradjon más: `Kiss Réka` és `Kiss Reka` két külön olvasó.
+:::
+
+```python starter=pb-ugyanaz
+KOLCSONZESEK = ["Nagy Gábor;Dűne", "Kiss Réka;Rumini", "Kiss Réka;Momo"]
+
+
+def konyvei(nev, sorok):
+    cimek = []
+    for sor in sorok:
+        olvaso, cim = sor.split(";")
+        if olvaso == nev:
+            cimek.append(cim)
+    return cimek
+
+
+print(konyvei("Nagy Gábor", KOLCSONZESEK))
+print(konyvei("Kiss Réka", KOLCSONZESEK))
+```
+
+```python solves=pb-ugyanaz
+import unicodedata
+
+KOLCSONZESEK = ["Nagy Gábor;Dűne", "Kiss Réka;Rumini", "Kiss Réka;Momo"]
+
+
+def egyseges(szoveg):
+    return unicodedata.normalize("NFC", szoveg)
+
+
+def konyvei(nev, sorok):
+    cimek = []
+    for sor in sorok:
+        olvaso, cim = sor.split(";")
+        if egyseges(olvaso) == egyseges(nev):
+            cimek.append(cim)
+    return cimek
+
+
+print(konyvei("Nagy Gábor", KOLCSONZESEK))
+print(konyvei("Kiss Réka", KOLCSONZESEK))
+```
+
+:::hint for=pb-ugyanaz level=1
+A kiírás szerint a két szöveg egyforma, az `==` szerint nem. Mit lehet még kérdezni egy szövegről azon kívül, hogy hogyan néz ki? Kezdd a legegyszerűbbel: hány karakterből áll?
+:::
+
+:::hint for=pb-ugyanaz level=2
+Kilenc és tíz. Az `ascii(olvaso)` a helyét is megmutatja. Hogy miért áll egy `é` néha két karakterből, és hogyan lesz a két írásmódból egy, azt a [10. fejezetben](chapter:F3) láttad.
+:::
+
+:::solution for=pb-ugyanaz
+A `len` az egyik névre 9, a másikra 10. Az `ascii(olvaso)` eredménye `'Kiss Re\u0301ka'`: az `é` itt egy `e` betű és egy külön ékezet. Gábor azért volt jó, mert az ő nevében az `á` mindkét gépen egyetlen karakter.
+
+Az `f"{x=}"` elárulja a típust és a felesleges szóközt, de ezt nem, mert a képernyő a két írásmódot ugyanúgy rajzolja ki. Ha egy köztes érték jónak **látszik**, a gép mégsem egyezteti, kérdezz rá másképp ugyanarra az értékre: `len`, `type`, `ascii`.
+
+Az ékezetek teljes elhagyása is megoldaná Réka gondját, csak összekeverné Kiss Rékát Kiss Rekával. A javítás akkor jó, ha a hibát tünteti el, a valódi különbséget nem.
+:::
+
 ## Szűkíts: mindig a felét
 
 Egy napi fájlban háromezer mérés van, és valahol az egyik elrontja az összesítést. Egyenként kipróbálni reménytelen. Kérdezd meg inkább ezt: **az első ezerötszázzal** is jelentkezik?
@@ -986,7 +1053,11 @@ Ha a várt sort is odaírta volna, valószínűleg maga is meglátja: csak a 11.
 :::worked id=mo-beosztas
 **A feladat** Egy könyvesbolt heti beosztást készít. A bejelentés: *„Annát hétfő délelőttre írtam be, és minden napra beírta.”*
 
-**Terv** (1) Előidézés: a lehető legkisebb hét, egyetlen beírás. (2) Feltevések, mindegyikhez egy jóslat. A: a beíró függvény minden napon végigmegy. Ekkor a kódban ciklus van a beírásnál. B: a napok ugyanazt a listát használják. Ekkor bármelyik nap módosítása mindet módosítja, akkor is, ha a beíró függvény ki van hagyva. (3) A próba: beírás a függvény **nélkül**, közvetlenül.
+**Terv**
+
+1. Előidézés: a lehető legkisebb hét, egyetlen beírás.
+2. Feltevések, mindegyikhez egy jóslat. A: a beíró függvény minden napon végigmegy. Ekkor a kódban ciklus van a beírásnál. B: a napok ugyanazt a listát használják. Ekkor bármelyik nap módosítása mindet módosítja, akkor is, ha a beíró függvény ki van hagyva.
+3. A próba: beírás a függvény **nélkül**, közvetlenül.
 
 **Megvalósítás** A próba a B feltevést igazolja. Az `is` megmutatja, hogy a két nap ugyanaz a lista. A javítás minden napnak saját listát készít:
 
@@ -1651,7 +1722,11 @@ print(eredmeny(["Anna;Macskafogó;5", "Péter;Liliomfi;4", "Anna;Macskafogó;2",
 [('Liliomfi', 2), ('Macskafogó', 2)]
 ```
 
-**A naplósorok.** (1) Két szavazat ugyanattól ugyanarra: a `get(…) + pont` összeadott, pedig felülírni kellett volna. (2) Két film azonos ponttal: a `reverse=True` a pontot **és** a nevet is megfordította. (3) Ugyanaz a név kétféle betűvel: a kulcsba az eredeti írásmód került.
+**A naplósorok.**
+
+1. Két szavazat ugyanattól ugyanarra: a `get(…) + pont` összeadott, pedig felülírni kellett volna.
+2. Két film azonos ponttal: a `reverse=True` a pontot **és** a nevet is megfordította.
+3. Ugyanaz a név kétféle betűvel: a kulcsba az eredeti írásmód került.
 
 **Értékelés.** A megoldás jó, ha mindhárom bejelentett esetet javítja, és közben egy tag több filmre, több tag ugyanarra a filmre továbbra is szavazhat. A naplósorok akkor jók, ha a bemenetből semmit nem lehet elhagyni, és az ok a kódról szól, nem a tünetről („kétszer számolta” még tünet).
 :::

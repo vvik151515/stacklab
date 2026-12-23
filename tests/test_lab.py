@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
+import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import pytest
 
 from stacklab.core import files
 from stacklab.core.parse import parse_chapter
@@ -159,6 +162,69 @@ def test_error_catalogue_reads_tracebacks() -> None:
     assert errors.explain_stderr("no exception here") is None
     for entry in errors.CATALOGUE.values():
         assert entry["title"] and entry["meaning"] and entry["causes"] and entry["check"]
+
+
+MISTAKES = [  # a program that goes wrong, and what the explanation has to name
+    ("szabad = 1\nprint(szabd)", "szabd. Van viszont egy hasonló: szabad."),
+    ("print(qqq)", "nem ismeri: qqq."),
+    ("n = 0\ndef f():\n    n = n + 1\nf()", "értéke: n."),
+    ("print('500' / 2)", "jele: /. A bal oldalán ez áll: szöveg (str), a jobb oldalán ez: egész szám (int)"),
+    ("print('a' + 1)", "a jobb oldalán ez: egész szám (int)"),
+    ("print(3 > '2')", "jele: >. A bal oldalán ez áll: egész szám (int)"),
+    ("for i in 5:\n    pass", "de az ez: egész szám (int)"),
+    ("print(None[0])", "nincs érték (NoneType)"),
+    ("x = 2(3)", "értéke ez: egész szám (int)"),
+    ("t = (1, 2)\nt[0] = 5", "érték ez: tuple"),
+    ("d = {[1]: 2}", "Ez viszont: lista (list)"),
+    ("def f(a, b):\n    pass\nf(1)", "A f() hívásából kimaradt, ami ehhez a paraméterhez tartozik: 'b'"),
+    ("def f(a):\n    pass\nf(1, 2)", "ennyi értéket vár: 1. A hívás ennyit adott át: 2."),
+    ("len(5)", "A len() ezt kapta: egész szám (int)"),
+    ("int('365 GB')", "ezt a szöveget kapta: '365 GB'"),
+    ("float('3,5')", "ezt a szöveget kapta: '3,5'"),
+    ("a, b, c = [1, 2]", "ennyi név áll: 3. A jobb oldalon csak ennyi érték van: 2."),
+    ("a, b = [1, 2, 3]", "ennyi név áll: 2."),
+    ("{'http': 80}['ftp']", "nincs ilyen kulcs: 'ftp'"),
+    ("[1, 2, 3][3]", "olyan helyet kért, amely nincs"),
+    ("(5).append(1)", "egész szám (int). Ennek nincs ilyen nevű művelete vagy adata: append"),
+    ("import nincs_ilyen", "nem találta: nincs_ilyen"),
+    ("szotar = {1: 2}\nfor k in szotar:\n    szotar[k + 1] = 0", "végigment a szótáron"),
+    ("print((1 + 2", "nincs párja: ("),
+    ("print('a)", "záró idézőjele hiányzik"),
+    ("if 1 > 0\n    pass", "Ide kettőspont kellene"),
+    ("a = 1\nif a = 1:\n    pass", "Egyetlen = áll ott"),
+    ("a = 0047", "nullával kezdődik"),
+    ("if 1:\nprint(1)", "ez után a sor után: 1."),
+    ("a = 1\n  b = 2", "nem nyílt új blokk"),
+    ("if 1:\n    a = 1\n  b = 2", "egyik fölötte lévő blokk sem"),
+]
+
+
+@pytest.mark.parametrize(("code", "named"), MISTAKES)
+def test_an_explanation_puts_the_message_itself_into_words(code: str, named: str) -> None:
+    """The messages are Python's own, so a new version that words them differently is noticed here."""
+    try:
+        exec(compile(code, "main.py", "exec"), {})  # noqa: S102
+    except Exception as exc:
+        message = exc.msg if isinstance(exc, SyntaxError) else str(exc)
+        found = errors.explain_type(type(exc).__name__, message)
+        printed = errors.explain_stderr("".join(traceback.format_exception(exc)))  # with „Did you mean” at the end
+    assert found is not None and printed is not None
+    assert named in printed["meaning"] and printed["check"] and printed["causes"] == []
+    assert found["causes"] == []  # the step view and the checks know the message without the suggestion
+
+
+def test_every_reading_belongs_to_a_known_error_and_is_tried() -> None:
+    assert {kind for kind, *_ in errors.READINGS} <= set(errors.CATALOGUE)
+    assert len(MISTAKES) >= len(errors.READINGS)
+    general = errors.explain_type("ValueError", "a saját üzenetem")
+    assert general is not None and general["causes"]
+
+
+def test_the_message_names_the_file_as_the_chapters_do() -> None:
+    for code in ("a = 1\nprint(a / 0)\n", "a = 1\nprint((a)\n"):
+        r = sandbox.run_code(code, timeout=20)
+        assert 'File "main.py", line 2' in r.stderr
+        assert "stacklab-run" not in r.stderr
 
 
 def test_check_file_gives_the_program_its_input() -> None:

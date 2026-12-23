@@ -523,6 +523,94 @@ Az ellenőrzés a `napidij` függvényedet kicserélte egy másikra, és megnéz
 Az `ajanlat` a `dij` függvényt hívja, nem a szorzást ismétli. Így a későbbi szabályok (kedvezmény, felső határ) is maguktól megjelennek az ajánlatban.
 :::
 
+:::exercise id=pb-gyorsit objective="o1 o2" kind=modify ladder=try recalls="P7.o3" check=pb_gyorsit
+**Gyorsabb, de ugyanaz.** Egy parkolóház naplójából ez a függvény keresi ki azokat a rendszámokat, amelyek többször is behajtottak. Jól működik, csak lassú: minden sornál elölről végignézi a naplót. Az eredményét egy másik program soronként feldolgozza, ezért kívülről **semmi** nem változhat, a sorrend sem.
+
+1. Rögzítsd, mit csinál most. Az `ESETEK` listába írj legalább három `(napló, eredmény)` párt. Legyen köztük olyan, amelyből kiderül, milyen **sorrendben** adja vissza a rendszámokat. Az eredményeket a mostani függvénnyel számoltasd ki.
+2. Írd át a függvényt úgy, hogy a naplón csak egyszer menjen végig. Az eseteid módosítás nélkül maradjanak igazak.
+:::
+
+```python starter=pb-gyorsit
+def visszatero(naplo):
+    lista = []
+    for i in range(len(naplo)):
+        for j in range(i):
+            if naplo[i] == naplo[j] and naplo[i] not in lista:
+                lista.append(naplo[i])
+    return lista
+
+
+ESETEK = [
+    (["ABC123"], []),
+]
+for naplo, vart in ESETEK:
+    kapott = visszatero(naplo)
+    assert kapott == vart, f"{naplo}: {vart} kellene, de {kapott} lett"
+print("rendben")
+```
+
+```python solves=pb-gyorsit
+def visszatero(naplo):
+    darab = {}
+    lista = []
+    for rendszam in naplo:
+        darab[rendszam] = darab.get(rendszam, 0) + 1
+        if darab[rendszam] == 2:
+            lista.append(rendszam)
+    return lista
+
+
+ESETEK = [
+    ([], []),
+    (["A", "B", "A", "A"], ["A"]),
+    (["A", "B", "B", "A"], ["B", "A"]),
+]
+for naplo, vart in ESETEK:
+    kapott = visszatero(naplo)
+    assert kapott == vart, f"{naplo}: {vart} kellene, de {kapott} lett"
+print("rendben")
+```
+
+```python solves=pb-gyorsit alt="két halmazzal"
+def visszatero(naplo):
+    latott = set()
+    jelzett = set()
+    lista = []
+    for rendszam in naplo:
+        if rendszam in latott and rendszam not in jelzett:
+            lista.append(rendszam)
+            jelzett.add(rendszam)
+        latott.add(rendszam)
+    return lista
+
+
+ESETEK = [
+    ([], []),
+    (["A", "B", "A", "A"], ["A"]),
+    (["A", "B", "B", "A"], ["B", "A"]),
+]
+for naplo, vart in ESETEK:
+    kapott = visszatero(naplo)
+    assert kapott == vart, f"{naplo}: {vart} kellene, de {kapott} lett"
+print("rendben")
+```
+
+:::hint for=pb-gyorsit level=1
+Játszd le a függvényt az `["A", "B", "B", "A"]` naplóval. Melyik rendszám kerül be előbb: amelyik először érkezett, vagy amelyik először tért **vissza**?
+:::
+
+:::hint for=pb-gyorsit level=2
+Azt, hogy egy rendszám szerepelt-e már, nem a naplóból kell újra kikeresni. Jegyezd fel útközben, ahogy a [7. fejezetben](chapter:P7) az elemek megszámolásánál. Melyik darabszámnál kell egy rendszámot a listára tenni, hogy pontosan egyszer kerüljön oda?
+:::
+
+:::solution for=pb-gyorsit
+A szótár minden rendszámhoz tudja, hányszor járt itt. A második érkezésnél kerül a listára, és mivel a darabszám csak egyszer lesz pontosan 2, a harmadik érkezés már nem teszi be újra.
+
+A csapda a sorrend. Kézenfekvő volna előbb mindent megszámolni, és a végén kiválogatni, amelyikből legalább kettő van. Az is egyszer olvasná végig a naplót, de az **első** érkezés sorrendjét adná, az eredeti pedig a második érkezését. Az `["A", "B", "B", "A"]` esetben a kettő különbözik, az `["A", "B", "A", "B"]` esetben nem. Ezért kérte a feladat, hogy a sorrendet az átírás **előtt** rögzítsd: utána már könnyű azt hinni, hogy „nyilván” így volt eddig is.
+
+Hogy a mostani sorrend jó-e, arról ez a teszt semmit nem mond. Ha a másik program jobban járna az érkezési sorrenddel, az egy új kérés, és külön commit.
+:::
+
 ## Az új működés: előbb a teszt
 
 Most jön a tél. Az új esetek kerülnek be **először**, a követelményből számolva, nem a programból. A teszt elbukik, és ez jó hír.
@@ -966,7 +1054,13 @@ A jelszó sehová nem kerülhet a repóban: a Git a törlés után is megőrzi a
 :::worked id=mo-jatek
 **A feladat** Egy társasjátékos program a pontokból egy győztest hirdet: `kozlemeny({"Anna": 12, "Béla": 9})` → `Győztes: Anna`. Új követelmény: *„Holtversenynél minden győztest írjon ki, ábécérendben: Győztesek: Anna, Béla.”*
 
-**Terv** (1) Melyik feltételezés törik meg? *Pontosan egy győztes van.* (2) Rögzítem a mostani viselkedést, a holtversenyt is. (3) Átalakítás: a győztes keresése külön függvénybe, amely már **listát** ad, de még egyetlen névvel. (4) Új működés: a lista több nevet is tartalmazhat. (5) Megnézem, mely rögzített sorok változtak: csak a holtverseny változhat.
+**Terv**
+
+1. Melyik feltételezés törik meg? *Pontosan egy győztes van.*
+2. Rögzítem a mostani viselkedést, a holtversenyt is.
+3. Átalakítás: a győztes keresése külön függvénybe, amely már **listát** ad, de még egyetlen névvel.
+4. Új működés: a lista több nevet is tartalmazhat.
+5. Megnézem, mely rögzített sorok változtak: csak a holtverseny változhat.
 
 **Megvalósítás** A három változat egymás mellett, hogy össze lehessen vetni őket; a repóban ez három commit volna:
 
@@ -1531,7 +1625,14 @@ print("rendben")
 rendben
 ```
 
-**A szöveges kérdés.** Egy jó felbontás: (1) *Jellemző teszt a díjszámításhoz*: 1, 29, 31 és 59 perc; mind lefut a régi programon. (2) *Javítás: egész félóránál nem számol pluszt*: a 30 és a 60 perces eset az előző programmal elbukik, a javítottal lefut. (3) *Átalakítás: a félórák száma külön függvényben*: a teszt nem változik. (4) *Az első félóra bérlettel ingyenes*: új esetek a bérletre, és a régiek változatlanul átmennek. A 3. lépés elhagyható, ha megindokolod, hogy a követelmény enélkül is egy helyen elfér.
+**A szöveges kérdés.** Egy jó felbontás:
+
+1. *Jellemző teszt a díjszámításhoz*: 1, 29, 31 és 59 perc; mind lefut a régi programon.
+2. *Javítás: egész félóránál nem számol pluszt*: a 30 és a 60 perces eset az előző programmal elbukik, a javítottal lefut.
+3. *Átalakítás: a félórák száma külön függvényben*: a teszt nem változik.
+4. *Az első félóra bérlettel ingyenes*: új esetek a bérletre, és a régiek változatlanul átmennek.
+
+A 3. lépés elhagyható, ha megindokolod, hogy a követelmény enélkül is egy helyen elfér.
 
 **Értékelés.** A megoldás jó, ha a határok (0, 30, 60) és a bérlet is helyes, a régi hívás működik, a teszt pedig mind a hat hibás változatot megfogja. A szöveges rész akkor teljes, ha a javítás és az új működés **külön** commit, és a javításnál leírod, hogy a teszt az előző változaton elbukik.
 :::

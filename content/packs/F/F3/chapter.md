@@ -158,6 +158,54 @@ True
 - L3-4: Szövegként a `"10"` kisebb, mert már az első karakter eldönti: 49 kisebb 57-nél. Ha számokat akarsz sorba rakni, előbb alakítsd őket számmá.
 :::
 
+:::exercise id=pb-elrejt objective=o1 kind=program ladder=try recalls="F2.o2 P2.o1" check=pb_elrejt
+**Ne áruld el a végét!** Fórumokon a film végét úgy szokás elrejteni, hogy minden betű helyére az ábécében későbbi kerül, például 13 hellyel. Aki véletlenül ránéz, nem érti; aki kíváncsi, visszatolja. Ez nem titkosítás: 25 próbálkozással bárki megfejti.
+
+Írj egy `elrejt(szoveg, lepes)` függvényt. Csak az angol betűket tolja el: a kisbetűből kisbetű, a nagybetűből nagybetű lesz, és a `z` után újra az `a` következik. Minden más karakter marad, az ékezetes betű is. Az `elrejt("Xena, 9 óra", 13)` értéke `"Kran, 9 óen"`. A `lepes` negatív is lehet, ezzel lehet visszafejteni.
+:::
+
+```python starter=pb-elrejt
+rejtve = elrejt("Xena, 9 óra", 13)
+print(rejtve)
+print(elrejt(rejtve, -13))
+```
+
+```python solves=pb-elrejt
+def elrejt(szoveg, lepes):
+    """Az angol betűket eltolja az ábécében, a végén körbefordul."""
+    eredmeny = ""
+    for karakter in szoveg:
+        if "a" <= karakter <= "z":
+            elso = ord("a")
+        elif "A" <= karakter <= "Z":
+            elso = ord("A")
+        else:
+            eredmeny += karakter
+            continue
+        hely = (ord(karakter) - elso + lepes) % 26
+        eredmeny += chr(elso + hely)
+    return eredmeny
+
+
+rejtve = elrejt("Xena, 9 óra", 13)
+print(rejtve)
+print(elrejt(rejtve, -13))
+```
+
+:::hint for=pb-elrejt level=1
+Számold végig papíron az `x` betűt. Hányadik az ábécében, ha az `a` a nulladik? Mennyi lesz 13-mal több, és mit kellene kapnod helyette? Ugyanez a kérdés a [9. fejezetben](chapter:F2) is előkerült, amikor egy szám nem fért el, és elölről kezdődött. Ott 256 érték volt, itt mennyi?
+:::
+
+:::hint for=pb-elrejt level=2
+Négy lépés egy betűre: a kódpontból kivonod az első betű kódpontját, hozzáadod a lépést, veszed a 26-tal vett maradékot, és visszaadod az első betű kódpontját. Az első betű kisbetűnél `a`, nagybetűnél `A`. Ha a kódpontok számításánál elakadsz, nézd meg újra a [2. példát](example:ex16); a szöveg és a szám közötti átalakítás a [2. fejezetben](chapter:P2) kezdődött.
+:::
+
+:::solution for=pb-elrejt
+A trükk az, hogy a számolás idejére a betű **sorszámot** kap 0 és 25 között. Azon már működik a maradék: 23 + 13 = 36, és 36 % 26 = 10, vagyis a `k`. Ha a maradékot rögtön a kódponttal számolnád, a 26 más helyen fordulna körbe, és betű helyett írásjelet is kaphatnál.
+
+A negatív lépéshez nem kell külön ág. A Python maradéka pozitív osztónál sosem negatív, ezért `(0 - 13) % 26` értéke 13. Az `ó` és az `ő` azért marad ki, mert a kódpontja a `z` után áll.
+:::
+
 :::exercise id=pb-idegen objective=o1 kind=program ladder=try check=pb_idegen
 **Melyik karakter nem ASCII?** Egy régi rendszer csak ASCII-szöveget fogad el. Írj `idegenek(szoveg)` függvényt, amely a nem ASCII-karakterek kódpontjait adja listában, `"U+0151"` alakban, az előfordulás sorrendjében. Az `idegenek("Győr, Pécs")` eredménye `["U+0151", "U+00E9"]`, az `idegenek("Eger")` eredménye üres lista.
 :::
@@ -577,7 +625,12 @@ A csúnyább szöveg a jobb hír. A `Ã³` és az `Õ` egy-egy konkrét bájtbó
 
 ### Amikor a Python megáll
 
-A UTF-8 szabályait nem minden bájtsorozat teljesíti. A Python ilyenkor alapból nem találgat, hanem hibával leáll:
+A UTF-8 szabályait nem minden bájtsorozat teljesíti. A Python ilyenkor alapból nem találgat, hanem hibával leáll. Futtasd, és az üzenetből válaszolj négy kérdésre, mielőtt a magyarázatot elolvasod:
+
+1. Melyik irányban dolgozott: kódolt vagy dekódolt?
+2. Melyik szabály szerint próbálta olvasni a bájtokat?
+3. Melyik bájtnál akadt el, és hányadik az a sorban?
+4. Mit várt azon a helyen? Az üzenet vége és az előbbi táblázat a bájtok elejéről együtt segít.
 
 ```python id=ex7 level=2 expect=error
 regi = "Győr".encode("cp1250")
@@ -591,8 +644,12 @@ UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf5 in position 2: invalid 
 
 :::explain for=ex7
 - L1: Négy bájt: az `ő` ebben a táblázatban egyetlen bájt, az `F5`.
-- L3: Az `F5` kettes alakban `11110101`; ilyen bájt érvényes UTF-8 szövegben soha nem fordul elő. A hibaüzenet megmondja a bájtot (`0xf5`) és a helyét (2, nullától számolva).
+- L3: **Dekódolt**, mert `can't decode` áll benne, és a `'utf-8'` szabállyal próbálkozott. Az `F5` bájtnál (`0xf5`) akadt el, amely a 2. helyen áll, nullától számolva, vagyis a harmadik. Ott egy karakter **elejét** várta; ezt mondja az `invalid start byte`.
 :::
+
+A negyedik kérdésnél egy csapda is van. Az `F5` kettes alakban `11110101`, tehát a táblázat szerint négy bájtos karakter eleje lehetne. Csakhogy a belőle kijövő kódpont nagyobb volna az 1 114 111-es felső határnál, ezért az `F5` érvényes UTF-8 szövegben soha nem fordul elő.
+
+Ugyanez a négy kérdés minden kódolási hibánál jó. A bájt és a helye együtt már sokat elárul a fájl eredetéről: magyar szövegben az `f5` a cp1250 szerinti `ő`, a legelső helyen álló `ff` pedig egészen másra utal, erről hamarosan szó lesz.
 
 :::claim id=c-ervenytelen
 A UTF-8 dekódolónak kötelező elutasítania az érvénytelen bájtsorozatokat.
@@ -745,6 +802,38 @@ b'\xef\xbb\xbfn\xc3\xa9v;kor'
 A Microsoft által bevezetett, a Pythonban `utf-8-sig` nevű változat a fájl elejére az `EF BB BF` bájtokat írja.
 :::
 
+Van egy szabály, amely nem fér bele a fenti képbe, pedig Windowson könnyen összefutsz vele. Az **UTF-16** a legtöbb karakternek két bájtot ad, az angol betűknek is. A Windows PowerShell például ilyen fájlt készít, ha egy parancs kimenetét a `>` jellel mented el. Mielőtt futtatod, tippelj: a `Győr` hány bájt lesz?
+
+```python id=ex23 level=2
+adat = "Győr".encode("utf-16")
+print(adat)
+print(len(adat), "bájt")
+print(ascii(adat.decode("cp1250")))
+print(adat.decode("utf-16"))
+```
+
+```output for=ex23
+b'\xff\xfeG\x00y\x00Q\x01r\x00'
+10 bájt
+'\u02d9\u0163G\x00y\x00Q\x01r\x00'
+Győr
+```
+
+:::explain for=ex23
+- L2: Az első két bájt, az `FF FE`, itt is BOM. Utána karakterenként két bájt jön. Az `ő` kódpontja U+0151, a fájlban mégis `51 01` áll (az `51` éppen a `Q` betű kódja, ezért látszik `Q`): a **kisebb** helyi értékű bájt van elöl, ahogy a [9. fejezetben](chapter:F2) a PC-k memóriájában.
+- L3: Négyszer kettő és a BOM.
+- L4: Más táblázattal olvasva minden betű után egy nulla értékű karakter áll. A képernyőn sokszor szóköznek vagy semminek látszik, ezért nem találja meg a kereső a `Győr` szót.
+- L5: Az `utf-16` a BOM-ból tudja a bájtok sorrendjét, és le is veszi.
+:::
+
+:::claim id=c-utf16
+A UTF-16 bájtsorrendjét a szöveg elejére tett BOM alapján lehet felismerni.
+:::
+
+:::claim id=c-pwsh
+A Windows PowerShellben az `Out-File` parancs és a `>` átirányítás UTF-16 (kisebb bájt elöl) kódolású fájlt készít.
+:::
+
 :::exercise id=pb-bom objective=o3 kind=debug ladder=try check=pb_bom
 **Nincs név oszlop?** Egy program pontosvesszővel tagolt fájl első sorát olvassa, és megnézi, benne van-e a keresett oszlop. A táblázatkezelőből mentett fájlra azt mondja, hogy nincs `név` oszlop, pedig a képernyőn ott áll az elsőként. A többi oszlopot megtalálja. Javítsd ki úgy, hogy BOM-mal és anélkül is működjön.
 :::
@@ -847,7 +936,7 @@ A `len` a kódpontokat számolja. A `\u0301` egyetlen kódpont, akkor is, ha a p
 Az egyik egy kódpont, a másik kettő. A hosszuk már elárulja, hogy nem lehetnek egyenlők.
 :::
 
-A megoldás a [[normalizálás]]: összehasonlítás előtt mindkét szöveget ugyanarra az alakra hozzuk. Ehhez a Python beépített Unicode-táblázata, a `unicodedata` kell.
+A megoldás a [[normalizálás]]: összehasonlítás előtt mindkét szöveget ugyanarra az alakra hozzuk. Ehhez a Python beépített Unicode-táblázata, az `unicodedata` kell.
 
 ```python id=ex20 level=2
 import unicodedata
@@ -873,7 +962,7 @@ LATIN SMALL LETTER A 0
 ```
 
 :::explain for=ex20
-- L1: A `unicodedata` modul nem végez cserét a szövegeiden magától; te kéred meg egy-egy átalakításra vagy kérdezed meg egy karakterről.
+- L1: Az `unicodedata` modul nem végez cserét a szövegeiden magától; te kéred meg egy-egy átalakításra vagy kérdezed meg egy karakterről.
 - L5: Az NFC alak összevonja, amit lehet: betű és ékezet egy kódpont lesz.
 - L8: Az NFD alak szétbontja. Bármelyik jó, ha **mindkét** oldalon ugyanazt használod; a szokásos az NFC.
 - L11: A `name` a karakter hivatalos neve. A `combining` a kombináló jeleknél nem nulla, minden másnál nulla: erről ismered fel őket programból.
@@ -882,7 +971,7 @@ LATIN SMALL LETTER A 0
 :::concept id=fo-normalizalas covers="mod:unicodedata" title="Normalizálás, unicodedata"
 **Milyen problémát old meg?** Ugyanaz az írásjel több kódpontsorozattal is leírható. Az `==` a kódpontokat hasonlítja össze, ezért két azonos név különbözőnek számíthat.
 
-**Hogyan működik?** A `unicodedata.normalize("NFC", szoveg)` egységes, összevont alakra hozza a szöveget, az `"NFD"` betűre és jelre bontja. A `unicodedata.name(kar)` a karakter hivatalos nevét, a `unicodedata.combining(kar)` kombináló jelnél nem nulla számot ad.
+**Hogyan működik?** Az `unicodedata.normalize("NFC", szoveg)` egységes, összevont alakra hozza a szöveget, az `"NFD"` betűre és jelre bontja. Az `unicodedata.name(kar)` a karakter hivatalos nevét, az `unicodedata.combining(kar)` kombináló jelnél nem nulla számot ad.
 
 **Miről ismered fel?** Két szöveg azonosnak látszik, de az `==` hamis, vagy a hosszuk eltér. Összehasonlítás, keresés, szótárkulcs és ismétlődésszűrés előtt érdemes megelőzni: előbb NFC, aztán a szóközök, utána kisbetű, és csak a végén `==`.
 
@@ -895,6 +984,52 @@ A `normalize` olyan egységes alakra hozza a szöveget, amelyben a betű és az 
 
 :::claim id=c-canonical
 Kanonikusan egyenértékűek azok a karaktersorozatok, amelyek ugyanazt az elvont karaktert jelölik, és helyesen megjelenítve mindig ugyanúgy néznek ki.
+:::
+
+:::exercise id=pb-szinkron objective=o4 kind=program ladder=try recalls="P7.o5" check=pb_szinkron
+**Tényleg hiányzik?** Egy mappát Mac-ről másoltak egy szerverre. Az ellenőrző program szerint a `köszöntő.docx` hiányzik a szerverről, és van ott egy ismeretlen `köszöntő.docx`. A két név ránézésre azonos.
+
+Írj egy `osszevet(mac, szerver)` függvényt, amely két fájlnévlistát kap, és egy párt ad vissza: hány fájl van meg **mindkét** helyen, és melyek azok, amelyek csak az egyiken. Az utóbbi rendezett lista legyen, benne összevont ékezetű nevekkel.
+:::
+
+```python starter=pb-szinkron
+mac = ["ko\u0308szo\u0308nto\u030b.docx", "a\u0301rlista.xlsx", "logo.png"]
+szerver = ["köszöntő.docx", "logo.png", "régi.txt"]
+print(osszevet(mac, szerver))
+```
+
+```python solves=pb-szinkron
+import unicodedata
+
+
+def egyseges(nevek):
+    """A nevek halmaza, összevont ékezetekkel."""
+    return {unicodedata.normalize("NFC", nev) for nev in nevek}
+
+
+def osszevet(mac, szerver):
+    """(közös fájlok száma, a csak egyik helyen lévők)"""
+    itt = egyseges(mac)
+    ott = egyseges(szerver)
+    kozos = itt.intersection(ott)
+    return len(kozos), sorted(itt.symmetric_difference(ott))
+
+
+mac = ["ko\u0308szo\u0308nto\u030b.docx", "a\u0301rlista.xlsx", "logo.png"]
+szerver = ["köszöntő.docx", "logo.png", "régi.txt"]
+print(osszevet(mac, szerver))
+```
+
+:::hint for=pb-szinkron level=1
+Két külön munka: előbb a neveket kell egyforma alakra hozni, utána két gyűjteményt összevetni. Az elsőhöz ebben a szakaszban van eszköz, a másodikhoz a [7. fejezetben](chapter:P7) láttál olyan szerkezetet, amely egyetlen művelettel megmondja, mi közös, és mi van csak az egyikben.
+:::
+
+:::solution for=pb-szinkron
+Az eredmény `(2, ['régi.txt', 'árlista.xlsx'])`. A `köszöntő.docx` tehát megvan mindkét helyen, a valódi eltérés két másik fájl.
+
+A normalizálásnak az összevetés **előtt** kell állnia, és mindkét listán. A `symmetric_difference` azokat adja, amelyek pontosan az egyik halmazban vannak; ugyanez a két irányú különbség egyesítve. Ha azt is tudni kell, **melyik** oldalon hiányzik a fájl, a két különbséget külön kell kiírni.
+
+A `régi.txt` azért áll az `árlista.xlsx` előtt, mert a `sorted` a kódpontok szerint rendez, és az `á` a `z` után jön.
 :::
 
 **A második ok a [[láthatatlan karakter]].** A leggyakoribbak:
@@ -1205,7 +1340,11 @@ Az elsőnél a fájl jó, a programban már rossz: a beolvasás használt rossz 
 :::worked id=mo-export
 **A feladat** Egy raktárprogram havi kimutatást ad. A jelentésben a `Hűtőszekrény` szó `H�t�szekr�ny` alakban jelenik meg. A beolvasó sor így néz ki: `adat.decode("utf-8", errors="replace")`. Mi volt az eredeti kódolás, és hogyan kell olvasni?
 
-**Terv** A rombuszos jelentésből nem lehet visszafelé dolgozni, mert ott a bájtok már elvesztek. Az eredeti adat kell. Utána: (1) megnézzük a nyers bájtokat; (2) kizárjuk a UTF-8-at; (3) végigpróbáljuk a szóba jövő kódlapokat, és a tartalom alapján döntünk.
+**Terv** A rombuszos jelentésből nem lehet visszafelé dolgozni, mert ott a bájtok már elvesztek. Az eredeti adat kell. Utána:
+
+1. Megnézzük a nyers bájtokat.
+2. Kizárjuk a UTF-8-at.
+3. Végigpróbáljuk a szóba jövő kódlapokat, és a tartalom alapján döntünk.
 
 **Megvalósítás** A döntést rábízhatjuk a szemünkre, de száz fájlnál ez nem megy. Kell valami, ami méri, „mennyire magyar” az eredmény. Egyszerű mérce: a nem ASCII-karakterek közül hány magyar ékezetes betű.
 
@@ -1237,7 +1376,13 @@ cp1250: 1.00  Hűtőszekrény; 2 db
 cp852: 0.67  Hűt§szekrÚny; 2 db
 ```
 
-**Ellenőrzés** A `cp1250` minden betűje magyar, és a szó értelmes. A `cp1252` majdnem jó, éppen ezért csalóka: az `é` mindkettőben ugyanott van, csak az `ő` és az `ű` árulja el. A `cp852` 0,67 pontot kapott, pedig értelmetlen: a pontszám javaslat, a győztest szemmel is meg kell nézni. Ha a kimutatásban véletlenül csak `á` és `é` lett volna, a két olvasat azonos, és nem is lehetne dönteni. A tanulság: (1) mindig a nyers bájtoktól indulj, ne a megjelenített szövegtől; (2) a `replace` a beolvasásnál csendben tönkretette az adatot, hibaüzenettel az első napon kiderült volna; (3) a mérce becslés, ezért az eredményt valódi `ő` és `ű` betűt tartalmazó szövegen ellenőrizd.
+**Ellenőrzés** A `cp1250` minden betűje magyar, és a szó értelmes. A `cp1252` majdnem jó, éppen ezért csalóka: az `é` mindkettőben ugyanott van, csak az `ő` és az `ű` árulja el. A `cp852` 0,67 pontot kapott, pedig értelmetlen: a pontszám javaslat, a győztest szemmel is meg kell nézni. Ha a kimutatásban véletlenül csak `á` és `é` lett volna, a két olvasat azonos, és nem is lehetne dönteni.
+
+A tanulság:
+
+- mindig a nyers bájtoktól indulj, ne a megjelenített szövegtől;
+- a `replace` a beolvasásnál csendben tönkretette az adatot, hibaüzenettel az első napon kiderült volna;
+- a mérce becslés, ezért az eredményt valódi `ő` és `ű` betűt tartalmazó szövegen ellenőrizd.
 :::
 
 :::explain for=ex14
@@ -1342,7 +1487,12 @@ Három bájt: `0b11100000 | (kod >> 12)`, majd `0b10000000 | ((kod >> 6) & 0b111
 :::solution for=gy-utf8
 A négy ág ugyanazt csinálja, csak egyre több hatbites darabbal: a legfelső darab megkapja a hosszt jelző kezdetet, a többi a `10`-et. A folytató bájt összerakása hatszor fordul elő, ezért kapott saját függvényt: a négy ág így olvasható, és a maszkot csak egy helyen lehet elrontani.
 
-Tipikus hibák: (1) kimarad a maszk a középső bájtoknál, és a felső bitek belelógnak a jelzésbe; (2) a határ `< 0x7FF`, ezért éppen a határon lévő karakter rossz ágra kerül; (3) `append` az `extend` helyett, és listák listája lesz belőle; (4) a karakterek számlálása a `bajt < 128` feltétellel, ami az ékezetes betűket kihagyja.
+Tipikus hibák:
+
+- kimarad a maszk a középső bájtoknál, és a felső bitek belelógnak a jelzésbe;
+- a határ `< 0x7FF`, ezért éppen a határon lévő karakter rossz ágra kerül;
+- `append` az `extend` helyett, és listák listája lesz belőle;
+- a karakterek számlálása a `bajt < 128` feltétellel, ami az ékezetes betűket kihagyja.
 
 Ugyanezt a munkát az `encode` egy lépésben elvégzi. Saját programban azt használd; ezt azért volt érdemes megírni, mert mostantól a `C5 91` nem varázsszó.
 :::
@@ -1410,13 +1560,75 @@ A korlát bájtban van, tehát a kódolt alak hosszát kell mérni. A levágásn
 :::
 
 :::solution for=gy-levag
-**Az első hiba:** a `len(szoveg)` karaktert mér. **Ellenőrzés:** az `Őry Örs` 7 karakter, de 9 bájt. **Javítás:** `len(szoveg.encode("utf-8"))`.
+**Miért dobja vissza a rendszer a nevet?** A `len(szoveg)` karaktert mér, a korlát viszont bájtban van. Az `Őry Örs` 7 karakter, de 9 bájt, ezért egy 8 bájtos mezőnél a program azt hiszi, hogy elfér. A kódolt alakot kell mérni: `len(szoveg.encode("utf-8"))`.
 
-**A második hiba:** a `replace` a kettévágott karakter helyére `�` jelet tesz, amely ráadásul **három** bájt, így az eredmény hosszabb lehet a megengedettnél. **Javítás:** `errors="ignore"`. Itt ez biztonságos, mert a bemenet érvényes szöveg volt, tehát hibás bájt csak a vágás helyén lehet.
+**Miért áll `�` a végén?** A vágás kettészelt egy karaktert, és a `replace` a csonka darab helyére ezt a jelet tette. A jel ráadásul **három** bájt, így az eredmény a megengedettnél hosszabb is lehet. Itt az `errors="ignore"` a jó választás, és biztonságos is: a bemenet érvényes szöveg volt, tehát hibás bájt csak a vágás helyén lehet.
 
 **A második megoldás** karakterenként építi az eredményt, és megáll, mielőtt túllépné a helyet. Hosszabb és lassabb, mert minden lépésben újra kódol, viszont nem kell hozzá tudni, mit csinál az `ignore`, és nem is kerülhet bele csonka karakter. Rövid neveknél a sebesség nem számít: válaszd azt, amelyiket fél év múlva is elsőre megérted.
 
 Vigyázz a látszatmegoldással: a `szoveg[:hely]` karaktert vág, és ékezetes neveknél túl hosszú marad. A `szoveg[: hely // 2]` pedig mindig elfér, de fölöslegesen rövidít.
+:::
+
+:::exercise id=gy-vegyes objective=o3 kind=program ladder=independent recalls="P6.o1 P6.o3" check=gy_vegyes
+**Kétféle sor egy fájlban.** Egy vendégkönyvet húsz éve ugyanabba a fájlba ír egy program. A régi verziója cp1250 szerint írt, az új UTF-8 szerint. A fájlt egészben egyik szabállyal sem lehet helyesen elolvasni, soronként viszont igen.
+
+Írj egy `olvas(sorok)` függvényt. A bemenet a fájl sorainak listája, bájtsorozatként. Az eredmény egy pár:
+
+- a sorok listája, szövegként, helyes ékezetekkel;
+- azoknak a soroknak a száma (1-től számozva), amelyeket cp1250 szerint kellett olvasni.
+
+A csak ASCII-karakterekből álló sor nem számít réginek. A program soha ne álljon le, és egyetlen betű se tűnjön el nyomtalanul: ha egy bájt a cp1250 táblázatában sincs benne, a helyén `�` legyen.
+
+Mielőtt írni kezdesz, döntsd el: melyik szabállyal próbálkozol először, és miért nem fordítva?
+:::
+
+```python starter=gy-vegyes
+def olvas(sorok):
+    """(szövegek, a régi sorok sorszáma)"""
+    return [], []
+
+
+sorok = [b"Sz\xe9p hely!", b"K\xc3\xb6sz\xc3\xb6nj\xc3\xbck", b"OK"]
+print(olvas(sorok))
+```
+
+```python solves=gy-vegyes
+def olvas(sorok):
+    """(szövegek, a régi sorok sorszáma)"""
+    szovegek = []
+    regiek = []
+    for sorszam, sor in enumerate(sorok, start=1):
+        szoveg = sor.decode("utf-8", errors="replace")
+        if szoveg.encode("utf-8") != sor:
+            szoveg = sor.decode("cp1250", errors="replace")
+            regiek.append(sorszam)
+        szovegek.append(szoveg)
+    return szovegek, regiek
+
+
+sorok = [b"Sz\xe9p hely!", b"K\xc3\xb6sz\xc3\xb6nj\xc3\xbck", b"OK"]
+print(olvas(sorok))
+```
+
+:::hint for=gy-vegyes level=1
+Az egyik szabály szigorú, és észreveszi, ha nem hozzá való a bájtsor. A másik szinte mindent elfogad, és csendben rossz betűket ad. Melyiket érdemes elsőnek kérdezni? A sorszámozott bejárás és a két érték visszaadása a [6. fejezetből](chapter:P6) való.
+:::
+
+:::hint for=gy-vegyes level=2
+Azt, hogy egy sor érvényes UTF-8-e, a [12. példa](example:ex9) módszere eldönti: dekódolás, visszakódolás, összehasonlítás. Ha nem érvényes, jöhet a `sor.decode("cp1250", errors="replace")`, és a sorszám a második listába.
+:::
+
+:::solution for=gy-vegyes
+A sorrend a lényeg. A cp1250 szinte minden bájthoz ad valamilyen betűt, ezért ha azzal kezdenéd, a UTF-8 sorokból is „sikeres” olvasat lenne, csak krikszkraksz. A szigorú szabály ad megbízható nemet, tehát az az első.
+
+Tipikus hibák:
+
+- az egész fájlra egyetlen döntés születik, és a sorok egy része elromlik;
+- a sorszám nullától indul, így a hibát mindenki eggyel feljebb keresi;
+- az ASCII-sor is réginek számít, pedig az mindkét táblázatban ugyanaz;
+- `errors="ignore"` a hibás sornál: a program lefut, a betűk pedig eltűnnek.
+
+Biztos-e az eredmény? Majdnem. Egy nagyon rövid régi sor véletlenül érvényes UTF-8 is lehet, ezért a listát érdemes átfutni. Azt viszont, hogy melyik sorokat kell megnézni, a program már megmondta.
 :::
 
 :::exercise id=gy-kereso objective="o4" kind=program ladder=transfer check=gy_kereso
@@ -1482,7 +1694,12 @@ print(keres(cimek, "arvizturo"))
 :::solution for=gy-kereso
 A kulcs itt szándékosan **többet** mos össze, mint a partnerlistánál: a `kor` és a `kór` is azonos lesz. Keresésnél ez hasznos, mert a látogató kiválasztja a jót. Azonosságnál (ugyanaz a partner-e?) hiba volna: `Kovács` és `Kovacs` lehet két ember. Mindig a feladat dönti el, mit tekintesz egyformának.
 
-Tipikus hibák: (1) kézzel írt cseretábla, amelyből kimarad az `ű` vagy a nagybetűk; (2) az eredménybe a kulcs kerül az eredeti cím helyett; (3) üres mintára minden cím megjelenik; (4) csak a címet vagy csak a mintát alakítja át.
+Tipikus hibák:
+
+- kézzel írt cseretábla, amelyből kimarad az `ű` vagy a nagybetűk;
+- az eredménybe a kulcs kerül az eredeti cím helyett;
+- üres mintára minden cím megjelenik;
+- csak a címet vagy csak a mintát alakítja át.
 :::
 
 :::exercise id=gy-ekezetes objective=o4 kind=modify follows=gy-kereso ladder=transfer check=gy_ekezetes
@@ -1557,7 +1774,11 @@ Kell egy második alak, amelyben az ékezet megmarad: NFC, kisbetű, rendezett s
 :::solution for=gy-ekezetes
 A régi függvény nem lett rossz, csak nem elég: a `kulcs` mellé kell egy enyhébb alak, amely az ékezetet megtartja. A kettő összevetése azt is elárulja, volt-e a mintában ékezet.
 
-Tipikus hibák: (1) az ékezetet a `ord(k) >= 128` feltétellel keresi, és a bontott ékezetnél vagy az `ß` betűnél téved; (2) csak a mintát hozza az új alakra, a címet nem, ezért a nagybetűs `KÓR` cím kimarad; (3) a bontott ékezettel írt mintát nem ismeri fel azonosnak.
+Tipikus hibák:
+
+- az ékezetet az `ord(k) >= 128` feltétellel keresi, és a bontott ékezetnél vagy az `ß` betűnél téved;
+- csak a mintát hozza az új alakra, a címet nem, ezért a nagybetűs `KÓR` cím kimarad;
+- a bontott ékezettel írt mintát nem ismeri fel azonosnak.
 
 Figyeld meg, mennyit segített, hogy a szabály egyetlen, névvel ellátott függvényben állt. A `keres` szerkezete alig változott.
 :::
@@ -1681,6 +1902,23 @@ Egy számlázó importja `UnicodeDecodeError` hibával leáll. Mi a helyes első
 Megkeresni az okot.
 
 A hibaüzenetben ott a bájt és a helye. Ha például `0xf5` és magyar a forrás, jó tipp a cp1250.
+:::
+
+:::check id=k-utf16 objective=o3 kind=choose
+Egy parancs kimenetét a Windows PowerShell `>` jelével mentetted el. A programod UTF-8-ként olvasná, és rögtön megáll: `can't decode byte 0xff in position 0`. Mi a legjobb tipp?
+
+- [ ] A fájl megsérült mentés közben.
+  Nincs rá jel, és egy sérülés ritkán esik éppen az első bájtra.
+- [ ] cp1250 kódolású, mert az egybájtos.
+  Akkor az első ékezetes betűnél állna meg, nem a legelső bájtnál.
+- [x] UTF-16, és az első két bájt a BOM.
+  Az `FF FE` a fájl elején ennek a jele, és a PowerShell `>` ilyet ír.
+:::
+
+:::solution for=k-utf16
+UTF-16.
+
+A hiba helye itt is nyom: a 0. bájt a fájl legeleje, ott pedig BOM szokott állni. A teendő a `decode("utf-16")`.
 :::
 
 :::check id=k-normal objective=o4

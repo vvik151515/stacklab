@@ -170,3 +170,23 @@ claims:
     excerpt: "You can open a CSV file encoded with UTF-8 normally if it was saved with BOM (Byte Order Mark)."
     excerpt_sha256: 2c4b91e39236a0a36cd7c4fe0c8a632070923bf77ef1fd53556e8f933708bf97
     checked: '2026-12-22'
+- id: c-utf16
+  text: "The byte order of UTF-16 data is recognised from the BOM (U+FEFF) at its start."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, codecs"
+    url: https://docs.python.org/3.12/library/codecs.html
+    excerpt: "To be able to detect the endianness of a UTF-16 or UTF-32 byte sequence, there’s the so called BOM"
+    excerpt_sha256: 3fb725db831b819d8858faee8c8d28d95fb0ecafb3f4ac27d9a423982bc86595
+    checked: '2026-12-23'
+    version: '3.12'
+- id: c-pwsh
+  text: "In Windows PowerShell Out-File and the redirection operators write UTF-16LE."
+  evidence:
+  - type: external-doc
+    source: "Microsoft Learn, about_Character_Encoding (PowerShell 5.1)"
+    url: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding?view=powershell-5.1
+    excerpt: "Out-File and the redirection operators > and >> create UTF-16LE"
+    excerpt_sha256: 0821a43a6d2f96fe96ca5a03cd25f3461c3bbc03c2390600aeca4c2c6806e5e2
+    checked: '2026-12-23'
+    version: '5.1'

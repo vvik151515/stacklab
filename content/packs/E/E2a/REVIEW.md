@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 18. AI által írt kód ellenőrzése I: egyetlen függvény (E2a)
 
-A fejezet jelenlegi tartalom-hash-e: `9fad376edc83`.
+A fejezet jelenlegi tartalom-hash-e: `15827002d681`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T15:18:18Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T18:58:25Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 8/8 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 15; ismert hibás megoldás: 61, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 16; ismert hibás megoldás: 66, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 
@@ -24,10 +24,11 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 | `c-majdnem`: 66% of developers name almost-right AI solutions as a frustration. | Stack Overflow Developer Survey 2025, AI (kivonat, webes, olvasva 2026-12-22) |
 | `c-helyben`: list.sort() modifies the list in place; sorted() builds a new list. | Python 3.12, Sorting Techniques (kivonat, webes, olvasva 2026-12-22); futtatás: `ex3` |
 | `c-atnezes`: The user is responsible for reviewing and validating suggestions before accepting them. | GitHub Docs, Responsible use of Copilot code completion (kivonat, webes, olvasva 2026-12-22) |
+| `c-sum`: Since Python 3.12 sum() adds floats with a more accurate algorithm. | Python 3.12, Built-in Functions, sum() (kivonat, webes, olvasva 2026-12-23) |
 
-Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (4) csak a kivonat hash-ét ellenőrzi.
+Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (5) csak a kivonat hash-ét ellenőrzi.
 
-Összevetés az élő oldalakkal (2026-12-23): 4 idézetből 4 a megjelölt helyen áll.
+Összevetés az élő oldalakkal (2026-12-23): 5 idézetből 4 a megjelölt helyen áll, 1 azóta változott vagy új.
 
 Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 

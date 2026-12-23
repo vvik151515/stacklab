@@ -46,17 +46,18 @@ input files in v0.5, checks for services in v0.9, Docker labs in v0.12.
 ### Teaching: what is planned, and where
 
 Depth and clarity come before the number of chapters and any date
-([chapter standard](chapter-standard.md#quality-comes-first)). Each new chapter
-is written together with a second look at two to four finished ones, so that
-new ways of teaching reach the earlier chapters too.
+([chapter standard](chapter-standard.md#quality-comes-first)). Chapters 1 to
+23 are brought in order before chapter 24 is started. After that, each new
+chapter is written together with a second look at two to four finished ones, so
+that new ways of teaching reach the earlier chapters too.
 
 | What | State | Where it continues |
 | --- | --- | --- |
-| Earlier knowledge in a new setting ([ADR 0038](adr/0038-introduced-is-not-learned.md)) | chapters 12, 14, 15 and 20-23 | at least two such tasks in every programming chapter from 20 on; the others at their second look; `stacklab content returns` is read before a chapter is planned |
+| Earlier knowledge in a new setting ([ADR 0038](adr/0038-introduced-is-not-learned.md)) | chapters 2-23 | at least two such tasks in every programming chapter from 20 on; `stacklab content returns` is read before a chapter is planned |
 | Judging a program that works ([ADR 0037](adr/0037-judging-a-program-that-works.md)) | chapters 20-23; one question of it in chapter 18 | one comparison in every programming chapter; a list for reviewing one's own program in chapter 29; two designs from chapter 57 on |
 | Advice on the learner's own solution | planned for v0.5, after chapter 24 | after the task is solved, and only with constructs already taught. What can be shown from the code or by running it (a value never used, the same block twice, a measured slow step) is stated: what is there and in which line, why it matters, what can be done. What depends on the situation is put as a question. One or two remarks at a time, never a score. A rule that speaks up without reason in more than 2% of the sample solutions is left out |
-| From an error message to its cause | chapters 17 and 21 teach the method | v0.5: the lab asks first (which line, what value, is the value right?) and explains the concrete message on request; the help fades with the chapters |
-| Trace tables ([ADR 0033](adr/0033-practice-between-hint-and-solution.md)) | 13 | chapters 4, 6, 8 and 9 at their second look; new chapters where a line repeats |
+| From an error message to its cause | chapters 17 and 21 teach the method; chapters 1-23 ask before they explain; the lab explains the concrete message, on request | the help fades with the chapters |
+| Trace tables ([ADR 0033](adr/0033-practice-between-hint-and-solution.md)) | 24 in 15 chapters | new chapters where a line repeats |
 | Named steps in worked examples | started in chapter 22 | the same step has the same name in the code of every worked example |
 | Learning something new alone | chapters 13, 14, 22 and 23 | a small task per chapter with a tool known only from its description; trials in chapters 26, 59 and later |
 | Seeing the same structure in another story | started in chapter 23 | one question per chapter: which earlier program has the same skeleton? |

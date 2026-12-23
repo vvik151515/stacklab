@@ -36,6 +36,7 @@ from stacklab.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, QUOTE
 from stacklab.viz import (
     bits,
     encoding,
+    gitboard,
     grammar,
     jsonscan,
     nextword,
@@ -217,6 +218,22 @@ class SignatureIn(BaseModel):
 class GrammarIn(BaseModel):
     rules: str = Field(max_length=1000)
     text: str = Field(max_length=80)
+
+
+Texts = Annotated[dict[Name, Annotated[str, Field(max_length=200)]], Field(max_length=20)]
+
+
+class CommitIn(BaseModel):
+    id: str = Field(max_length=40)
+    message: str = Field(max_length=200)
+    files: Texts
+
+
+class GitBoardIn(BaseModel):
+    work: Texts = {}
+    index: Texts = {}
+    commits: list[CommitIn] = Field(default=[], max_length=60)
+    line: str = Field(max_length=200)
 
 
 class NumberLineIn(BaseModel):
@@ -697,6 +714,10 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     @app.post("/api/viz/grammar")
     def viz_grammar(body: GrammarIn) -> dict[str, Any]:
         return grammar.match(body.rules, body.text)
+
+    @app.post("/api/viz/gitboard")
+    def viz_gitboard(body: GitBoardIn) -> dict[str, Any]:
+        return gitboard.run(body.work, body.index, [c.model_dump() for c in body.commits], body.line)
 
     @app.post("/api/viz/numberline")
     def viz_numberline(body: NumberLineIn) -> dict[str, Any]:

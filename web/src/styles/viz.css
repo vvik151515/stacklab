@@ -204,3 +204,19 @@ ul.tm-goals { margin: 0; padding-left: 1.1rem; line-height: 1.6; }
 .pt-line button.right { border-color: var(--green); } .pt-line button.right small { color: var(--green); font-weight: 700; }
 .pt-line button.wrong { border-color: var(--red); } .pt-line button.wrong small { color: var(--red); font-weight: 700; }
 .pt-roles { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.8rem; }
+
+/* the three places of Git */
+.gb { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; align-items: start; }
+.gb section { display: grid; gap: 0.5rem; min-width: 0; }
+.gb h5 { margin: 0; font: 700 0.86rem/1.4 var(--font-ui); }
+.gb section > div, .gb section > label { display: grid; gap: 0.1rem; min-width: 0; padding: 0.45rem 0.65rem 0.5rem; border: 1px solid var(--rule); border-left: 3px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); font: 0.84rem/1.5 var(--font-ui); overflow-wrap: anywhere; }
+.gb section > .differs { border-left-color: var(--ochre); }
+.gb section > p { margin: 0; color: var(--graphite); font: 0.84rem/1.5 var(--font-ui); }
+.gb b { font: 700 0.84rem/1.5 var(--font-ui); }
+.gb span, .gb input { font: 0.84rem/1.5 var(--font-code); }
+.gb input { width: 100%; min-width: 0; padding: 0.15rem 0.35rem; border: 1px solid var(--rule-strong); border-radius: 3px; background: var(--ground); color: var(--ink); }
+.gb small { color: var(--graphite); font-size: 0.72rem; }
+.gb .differs small { color: var(--ochre); }
+.gb-log { height: 13rem; border-top: 1px solid var(--rule); }
+.gb-lost { margin: 0.2rem 0 0; color: var(--red); font: 700 0.84rem/1.5 var(--font-ui); }
+@media (max-width: 40rem) { .gb { grid-template-columns: 1fr; } }

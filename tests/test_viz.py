@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import math
+import shlex
+import subprocess
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -303,3 +306,92 @@ def test_a_number_line_takes_only_a_plain_condition(test: str) -> None:
         numberline.fits(test, 1, 5)
     with pytest.raises(ValueError):
         numberline.fits("n > 1", 1, 200)
+
+
+GIT_LINES = """
+git status --short
+git add a.py
+write a.py 2
+git status --short
+git commit -m "First"
+git commit -m "Nothing new"
+git add .
+git commit -m "Second"
+write a.py 3
+git add a.py
+write a.py 4
+git restore a.py
+git restore --staged a.py
+git restore a.py
+write c.py new
+git add c.py
+git restore --staged c.py
+git restore c.py
+git add c.py
+git commit -m "Third"
+git revert --no-edit HEAD~1
+git revert --no-edit HEAD
+git restore --source=HEAD~1 a.py
+git commit -m "Not staged"
+git revert --no-edit HEAD
+git add a.py
+git commit -m "Back"
+git revert --no-edit HEAD~3
+del b.md
+git status --short
+git add b.md
+git restore --staged b.md
+git restore b.md
+git restore nincs.py
+git add nincs.py
+git revert --no-edit HEAD~20
+"""
+
+
+def test_the_model_of_git_does_what_git_does(tmp_path: Path) -> None:
+    """The same lines in a real repository: the status, the files and the messages must agree after every one."""
+    from stacklab.viz import gitboard
+
+    def git(*args: str) -> subprocess.CompletedProcess[str]:
+        name = ["-c", "user.name=T", "-c", "user.email=t@example.com", "-c", "core.autocrlf=false"]
+        return subprocess.run(["git", *name, *args], cwd=tmp_path, capture_output=True, encoding="utf-8", check=False)
+
+    git("init", "-b", "main")
+    state: dict[str, Any] = {"work": {"a.py": "1", "b.md": "x"}, "index": {}, "commits": []}
+    for name, text in state["work"].items():
+        (tmp_path / name).write_text(text + "\n", encoding="utf-8")
+    refused = 0
+    for line in GIT_LINES.split("\n")[1:-1]:
+        words = shlex.split(line)
+        if words[0] == "write":
+            state["work"][words[1]] = words[2]
+            (tmp_path / words[1]).write_text(words[2] + "\n", encoding="utf-8")
+            continue
+        r = gitboard.run(state["work"], state["index"], state["commits"], line)
+        if words[0] == "del":
+            (tmp_path / words[1]).unlink()
+        else:
+            real = git(*words[1:])
+            assert (real.returncode == 0) == r["ok"], (line, real.stdout, real.stderr, r["output"])
+            if not r["ok"] and words[1] == "revert":
+                git("revert", "--abort")
+        refused += not r["ok"]
+        assert git("status", "--short").stdout.rstrip("\n") == r["status"], line
+        files = {p.name: p.read_text(encoding="utf-8").strip() for p in tmp_path.iterdir() if p.is_file()}
+        assert files == r["work"], line
+        messages = git("log", "--format=%s", "--reverse").stdout.splitlines()
+        assert messages == [c["message"] for c in r["commits"]], line
+        state = {key: r[key] for key in ("work", "index", "commits")}
+    assert refused >= 5  # the refusals are compared too
+
+
+def test_the_model_of_git_says_what_is_lost() -> None:
+    from stacklab.viz import gitboard
+
+    first = {"id": "abc1234", "message": "First", "files": {"a.py": "1"}}
+    two_hours = gitboard.run({"a.py": "2"}, {"a.py": "1"}, [first], "git restore a.py")
+    assert (two_hours["work"], two_hours["lost"]) == ({"a.py": "1"}, ["2"])
+    kept = gitboard.run({"a.py": "2"}, {"a.py": "2"}, [first], "git restore --staged a.py")
+    assert (kept["index"], kept["lost"]) == ({"a.py": "1"}, [])
+    assert "ezeket a parancsokat" in gitboard.run({}, {}, [first], "git reset --hard")["output"]
+    assert "idézőjel" in gitboard.run({}, {}, [], 'git commit -m "x')["output"]

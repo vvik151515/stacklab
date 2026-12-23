@@ -353,7 +353,7 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   `solution for=` block gives the detailed reasoning.
 - `prediction id= for=<example>`: the learner writes what the example
   prints, then runs it. `lines=N` compares only the first N lines.
-- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar|numberline|parts`:
+- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar|numberline|parts|gitboard`:
   the parameters are a
   ```` ```json ```` block inside the directive; the rest of the body is
   the caption. The data is computed by `stacklab.viz` on the server, so the
@@ -371,7 +371,10 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   `last`, `items` (`{"text": …, "test": "3 <= n < 8", "why": …}`). In `parts`
   the learner gives a role to every marked part of a sentence: `roles` and
   `items` (`{"parts": [["text", "role"], ["text"]], "why": …}`); a part without
-  a role is only shown.
+  a role is only shown. `gitboard` is a model of the three places of Git, with one
+  text per file: `work`, `index`, `commits` (`{"id": …, "message": …, "files": …}`)
+  and `goals`, met one after the other (`text`, with `status`, `commits`, `lost`,
+  `work` or `ran` as the condition).
 - `walkthrough id= kind=request title=`: the steps are an ordered list;
   each item starts with a bold title, and a `✗` in the title marks a
   failure path. `kind=trace for=<example>` records a real run instead.

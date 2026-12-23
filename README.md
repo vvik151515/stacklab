@@ -429,8 +429,7 @@ A fejezetenkénti készültséget a generált
 
 Kell hozzá:
 
-- Windows 10/11 (a parancssor és a tesztek Linuxon és macOS-en is
-  futnak);
+- Windows 10/11 (Linuxon és macOS-en még nem próbáltuk);
 - Python 3.12 és [uv](https://docs.astral.sh/uv/);
 - Git;
 - Node.js 24 a webes felület egyszeri felépítéséhez (futtatáshoz nem kell).

@@ -28,7 +28,7 @@ export function RunOutput({ result, expected, expectError }: { result: RunResult
         {expected !== undefined && !expectError && (
           <span className={`verdict ${matches ? "ok" : "bad"}`}>{matches ? "✓ Egyezik a várt kimenettel" : "✗ Eltér a várt kimenettől"}</span>
         )}
-        {expectError && <span className={`verdict ${failed ? "ok" : "bad"}`}>{failed ? "✓ A várt hiba jelentkezett" : "✗ Hibát vártunk, de lefutott"}</span>}
+        {expectError && <span className={`verdict ${failed ? "ok" : "bad"}`}>{failed ? "✓ Úgy állt le, ahogy vártuk" : "✗ Le kellett volna állnia, de lefutott"}</span>}
         <span>{result.timed_out ? "időtúllépés" : `kilépési kód ${result.exit_code}`}</span>
         <span>{result.seconds.toFixed(2)} s</span>
       </div>

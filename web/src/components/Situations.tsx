@@ -178,6 +178,7 @@ function Situation({ view, onChange }: { view: SituationView; onChange: (v: Situ
         {example.stdin !== null && example.stdin !== undefined && <div><div className="small muted">Ha a bemenet ez:</div><pre>{example.stdin || "(üres sor)"}</pre></div>}
         <div><div className="small muted">{example.call ? <>A <code>{example.call}</code> hívás értéke:</> : example.stdin != null ? "a program ezt írja ki:" : "A program kimenete ezekkel az adatokkal:"}</div><pre>{example.output || "(semmit)"}</pre></div>
         {Object.entries(example.written ?? {}).map(([name, text]) => <div key={name}><div className="small muted">{text === null ? <>Ez a fájl törlődik: <b>{name}</b></> : <><b>{name}</b>, a futás után:</>}</div>{text !== null && <pre>{text || "(üres)"}</pre>}</div>)}
+        {example.stop && <div><div className="small muted">A program ezután leáll, 1-es kilépési kóddal és ezzel az üzenettel:</div><pre>{example.stop}</pre></div>}
       </div>
       <p className="small muted">{example.call ? "Az ellenőrzés meghívja a függvényedet, és a visszaadott értéket nézi, nem a kiírást. A függvény neve és a paraméterei pontosan a feladat szerintiek legyenek." : "A kiírt soroknak pontosan így kell kinézniük."}{example.stdin != null && <> Az <code>input()</code> kérdései nem számítanak a kimenetbe, azokat szabadon fogalmazhatod.</>}</p>
       <div className="cell">
@@ -249,6 +250,12 @@ export function Verdict({ r }: { r: SituationResult }) {
               <div><div className="small muted">{name}, ahogy kellene</div><pre>{fileText(f.written, name)}</pre></div>
             </div>
           ))}
+          {!f.error && f.stop !== f.stopped && (
+            <div className="compare">
+              <div><div className="small muted">Így ért véget</div><pre>{f.stopped ?? "(végigfutott, 0-s kilépési kóddal)"}</pre></div>
+              <div><div className="small muted">Így kellene véget érnie</div><pre>{f.stop ?? "(végigfut, 0-s kilépési kóddal)"}</pre></div>
+            </div>
+          )}
           {f.almost && <p className="small">Csak a szóközökben vagy a kis- és nagybetűkben tér el.</p>}
         </>
       )}

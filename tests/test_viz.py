@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import math
 import shlex
 import shutil
 import subprocess
+import sys
 from collections.abc import Iterator
 from itertools import combinations, product
 from pathlib import Path
@@ -553,3 +556,52 @@ console.log(JSON.stringify(orders.map((moves) => {{
                 real = f"{type(exc).__module__}.".replace("builtins.", "") + f"{type(exc).__name__}: {exc}"
             assert (answer, disk) == (real, path.read_bytes().decode()), moves_
         f.close()
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is needed only to build the web page")
+def test_the_exception_figure_does_what_python_does(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every fault with every choice of except lines: the output, the error that is left, and the lines that ran."""
+    script = f"""
+import {{ reached, rows, run }} from "{(Path(__file__).resolve().parents[1] / "web/src/excmodel.ts").as_uri()}";
+const kinds = ["", "ValueError", "OSError", "Exception"], all = [];
+const faults = ["none", "file", "value", "typo"];
+for (const fault of faults) for (const inner of kinds) for (const loop of kinds) for (const main of kinds) {{
+  const s = {{ inner, loop, main }}, goals = ["row", "file", "hidden", "honest"].filter((g) => reached(g, fault, s));
+  all.push({{ fault, rows: rows(fault), goals, ...run(fault, s) }});
+}}
+console.log(JSON.stringify(all));
+"""
+    node = ["node", "--input-type=module", "-e", script]
+    done = subprocess.run(node, capture_output=True, text=True, encoding="utf-8", check=False)
+    assert done.returncode == 0, done.stderr
+    monkeypatch.chdir(tmp_path)
+    cases = json.loads(done.stdout)
+    assert len(cases) == 256
+    for case in cases:
+        file = tmp_path / "adatok.txt"
+        file.unlink(missing_ok=True)
+        if case["fault"] != "file":
+            file.write_text("".join(f"{r}\n" for r in case["rows"]), encoding="utf-8")
+        ran: set[int] = set()
+
+        def tracer(frame: Any, event: str, _: Any, ran: set[int] = ran) -> Any:
+            if frame.f_code.co_filename != "figure.py":
+                return None
+            if event == "line":
+                ran.add(frame.f_lineno)
+            return tracer
+
+        out, error, before = io.StringIO(), "", sys.gettrace()
+        code = compile("\n".join(line["text"] for line in case["lines"]), "figure.py", "exec")
+        sys.settrace(tracer)
+        try:
+            with contextlib.redirect_stdout(out):
+                exec(code, {})  # noqa: S102 - the program comes from the figure
+        except Exception as exc:
+            error = type(exc).__name__
+        finally:
+            sys.settrace(before)
+        assert (out.getvalue().splitlines(), error) == (case["output"], case["error"]), case
+        assert ran == {i for i, line in enumerate(case["lines"], 1) if line["state"] != "skipped"}, case
+        assert (case["climb"] == []) == (case["fault"] == "none")
+    assert {g for case in cases for g in case["goals"]} == {"row", "file", "hidden", "honest"}

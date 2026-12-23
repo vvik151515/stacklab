@@ -354,7 +354,7 @@ export interface SituationView extends SituationRow {
   body: AstNode;
   starter: string;
   program: string | null; // a reading task: the program to follow
-  example: { stdin?: string | null; call?: string | null; output: string; files?: Record<string, string>; encodings?: Record<string, string>; written?: Record<string, string | null> } | null;
+  example: { stdin?: string | null; call?: string | null; output: string; files?: Record<string, string>; encodings?: Record<string, string>; written?: Record<string, string | null>; stop?: string | null } | null;
   code: string | null;
   lesson: string | null; // null: there was no mistake in it
   solution: { code: string; output: string | null; why: AstNode } | null;
@@ -402,6 +402,8 @@ export interface SituationResult {
     files?: Record<string, string>;
     written?: Record<string, string | null>;
     wrote?: Record<string, string | null>;
+    stop?: string | null; // the message the program should stop itself with
+    stopped?: string | null;
     values?: Record<string, unknown>;
     call?: string;
     shown: boolean;

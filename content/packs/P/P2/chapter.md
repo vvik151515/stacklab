@@ -23,7 +23,7 @@ Az [1. fejezet](chapter:P1) programja mindig ugyanazokkal a számokkal dolgozott
 - hogyan tisztítod meg, alakítod át és keresel benne;
 - hogyan írsz szép, igazított kimenetet.
 
-A fejezet végén a szervermonitor kérdez, és formázott jelentést ír.
+Az utolsó részek már nem új eszközökről szólnak, hanem arról, hogyan olvasol el egy zsúfolt sort, és hogyan tervezed meg egy szöveg szétszedését. A fejezet végén a szervermonitor kérdez, és formázott jelentést ír.
 
 :::prereq chapter=P1
 Az [1. fejezetből](chapter:P1) ezekre lesz szükség:
@@ -55,10 +55,8 @@ print(type(8 / 2))
 ```
 
 :::explain for=ex1
-- L1: A `type(42)` eredménye az `int` típus; a `print` `<class 'int'>` alakban írja ki. A „class” itt típust jelent.
-- L2: A tizedespont miatt `float`.
-- L3: Az idézőjel miatt `str`, akármi áll benne.
-- L4: A `type` egy kifejezés eredményét is megmondja: az osztás mindig `float`, ezért a `4.0` típusa `float`.
+- L1-3: A „class” itt típust jelent. A leírt alak dönt: tizedespont nélkül `int`, tizedesponttal `float`, idézőjelben `str`, akármi áll benne.
+- L4: A zárójelben számítás is állhat. Előbb az készül el, és a kérdés az eredményéről szól: a 4.0 típusa `float`.
 :::
 
 :::concept id=fo-type covers="bi:type" title="A típus lekérdezése: type"
@@ -67,6 +65,8 @@ print(type(8 / 2))
 **Hogyan működik?** A `type(érték)` visszaadja az érték típusát. Kiírva `<class 'int'>`, `<class 'float'>` vagy `<class 'str'>` alakú. A típust az érték hordozza, nem a változó: ugyanaz a név egyszer egy számra, később egy szövegre is mutathat.
 
 **Mire használjuk?** Hibakeresésre: egy gyanús változó elé teszel egy `print(type(valtozo))` sort, és megnézed, valóban szám-e. A felhasználótól beolvasott értékeknél ez különösen gyakori kérdés, ahogy a fejezet következő része mutatja.
+
+**Miről ismered fel?** Egy eredmény furcsa, de nincs hibaüzenet: két szám összege helyett egymás mellé írt számjegyek jönnek, vagy egy szorzás ismétel. Ilyenkor ne a képletet nézd át először, hanem az értékek típusát.
 
 **Mire figyelj?** A `type` vizsgálat, nem átalakítás: a típust megmondja, de nem változtatja meg. Az átalakításra az `int`, a `float` és a `str` való.
 :::
@@ -123,11 +123,43 @@ ValueError: invalid literal for int() with base 10: '365 GB'
 
 **Mire használjuk?** A felhasználói bemenet és a beolvasott adat feldolgozására: egy portszám (`int("8080")`), egy terhelési érték (`float("0.75")`), egy mért méret. A `str` a kiíráshoz kell, ha egy számot szöveghez akarsz illeszteni; ezt a fejezet végén az f-string kényelmesebben megoldja.
 
+**Miről ismered fel?** Az adat szövegként érkezett (begépelték, fájlból vagy egy parancs kimenetéből jön), és a feladat számolni akar vele: összead, átlagol, szoroz. Ha csak kiírod, keresel benne vagy összefűzöd, maradhat szöveg.
+
 **Mire figyelj?** A mértékegységet és a számjegyek közötti szóközt előbb el kell távolítani, a magyar tizedesvesszőt pedig pontra kell cserélni (erre a szövegmetódusok valók, lent). A csere és a törlés nem ugyanaz: a `"3,5"`-ből pontra cserélve `3.5` lesz, a vesszőt törölve viszont `35`, hibaüzenet nélkül. Az `int(3.9)` 3, nem 4: ha kerekíteni akarsz, a `round` kell. Ha nem biztos, hogy a szöveg szám, az átalakítás leállíthatja a programot; ennek az elkerülését a [21. fejezet](chapter:P9) (kivételek) tanítja.
 :::
 
 :::claim id=c-int-truncate
 Az `int` tört számot a nulla felé vágva alakít egész számmá, szöveget pedig akkor, ha egy egész szám leírása.
+:::
+
+:::exercise id=pb-tipusok objective="o1" kind=predict ladder=try check=pb_tipusok
+**Öt átalakítás fejben.** Futtatás nélkül írd a `"?"` helyére, mi lesz az eredmény. Figyelj arra is, hogy szám vagy szöveg: a szöveg köré idézőjel kell. Az egyik sor hibával áll le; oda ezt írd: `"hiba"`.
+:::
+
+```python starter=pb-tipusok
+elso = "?"      # int("12") + 3
+masodik = "?"   # "12" + "3"
+harmadik = "?"  # int(7.9)
+negyedik = "?"  # str(5) + "0"
+otodik = "?"    # int("7.9")
+```
+
+```python solves=pb-tipusok
+elso = 15
+masodik = "123"
+harmadik = 7
+negyedik = "50"
+otodik = "hiba"
+```
+
+:::hint for=pb-tipusok level=1
+Mindegyiknél két kérdésre felelj, sorban: milyen típusú a két oldal, amikor a művelethez ér a Python, és mit csinál a művelet ezzel a típussal? A harmadik és az ötödik nem ugyanaz: az egyik számot kap, a másik szöveget.
+:::
+
+:::solution for=pb-tipusok
+`15`, `"123"`, `7`, `"50"`, és az ötödik hiba.
+
+Az `int(7.9)` egy tört **számot** kap, és levágja a tört részét. Az `int("7.9")` egy **szöveget** kap, és abban egész szám leírását várja; a pont miatt `ValueError` jön. Ha a `"7.9"`-ből egész kell, két lépésben megy: `int(float("7.9"))`.
 :::
 
 :::exercise id=pb-szam objective="o1" kind=debug ladder=try check=pb_szam
@@ -177,11 +209,10 @@ Foglaltság: 73.0 %
 ```
 
 :::explain for=ex4
-- L1: Az `input` kiírja a kérdést (sortörés nélkül, hogy a válasz mellé kerüljön), és megvárja a választ. A begépelt `500` szövegként kerül a `meret` változóba.
-- L2: A második kérdés és válasz: `"365"`.
-- L3: A típus `str`, akkor is, ha számjegyeket gépeltek be. Ezért kell az átalakítás.
-- L4: Számolás előtt mindkét szöveget egész számmá alakítjuk: 365 / 500 · 100 = 73,0.
-- L5: Az eredmény kiírása. A kimenet első sorában a két kérdés egymás mellett áll, mert a válaszokat (és az Enter sortörését) a kimenet nem tartalmazza.
+- L1-2: Az `input` a kérdést sortörés nélkül írja ki, hogy a válasz mellé kerüljön, aztán megáll, és vár. Amit begépelsz, az a két névhez kerül.
+- L3: A típus `str`, hiába gépeltél számjegyeket. Ha a következő sorban nem volna `int`, a program ott állna le.
+- L4: Két átalakítás és két művelet egy sorban. Előbb a két `int` készül el (365 és 500), utána az osztás, végül a szorzás.
+- L5: A kimenetben a két kérdés egymás mellett áll, mert a válaszok és az Enter sortörése nem részei a program kimenetének.
 :::
 
 :::figure id=f-bemenet src=bemenet-atalakitas.svg alt="Négy doboz balról jobbra, nyilakkal. Billentyűzet: 5 0 0 és Enter. input(): az 500 szöveg, típusa str. int(): az 500 szám, típusa int. Számolás: 365 / 500 * 100. Alul egy kódsor, amely a beolvasást és az átalakítást egy sorba írja."
@@ -194,6 +225,8 @@ A bemenet útja. Az `input` mindig szöveget ad; számolni csak az átalakítás
 **Hogyan működik?** Az `input("kérdés")` kiírja a kérdést sortörés nélkül, megvárja az Entert, és a begépelt sort szövegként adja vissza, a végéről levágva a sortörést. A visszaadott érték **mindig** `str`. Ha számra van szükség, át kell alakítani: `meret = int(input("Méret: "))`. Itt belülről kifelé számolódik: előbb az `input` kéri be a szöveget, aztán az `int` alakítja számmá.
 
 **Mire használjuk?** Kis, interaktív segédeszközökhöz: egy átváltó, egy kalkulátor, egy szkript, amely a futás elején megkérdezi a célszervert. A valódi automatizálásban az adatok inkább parancssori paraméterből ([36. fejezet](chapter:P13a)) vagy fájlból ([20. fejezet](chapter:P8)) jönnek, mert egy ütemezett feladat mellett nem ül senki, aki gépelne.
+
+**Miről ismered fel?** Az adatot a futás elején egy ember adja meg, és futásonként más. Ha ugyanaz marad, változó kell a program elején; ha sok adat jön egymás után, inkább egy fájl.
 
 **Mire figyelj?** A kérdés végére tegyél szóközt (`"Méret: "`), különben a válasz a kettősponthoz tapad. A felhasználó bármit begépelhet; ha számot vársz, és szöveget kapsz, az `int` `ValueError` hibát ad. A begépelt szöveg széleire került szóközöket érdemes levágni, erre a `strip` való.
 :::
@@ -281,6 +314,8 @@ Az indexek és a szelet. A szelet tartalmazza a kezdő indexen álló karaktert,
 
 **Mire használjuk?** Rögzített szerkezetű szövegek feldolgozására: naplósorok időbélyege, fix szélességű riportok oszlopai, azonosítók előtagja (`"srv-0042"[4:]` az `"0042"`). A `len` ellenőrzésre is jó: egy jelszó, egy azonosító vagy egy mező hossza.
 
+**Miről ismered fel?** A szöveg egy darabja kell, és meg tudod mondani, hányadik karaktertől meddig tart. Ha a helye soronként más, előbb keresni kell, és a szelet határa a keresés eredménye lesz.
+
 **Mire figyelj?** Az index 0-tól indul, ezért az ötödik karakter a `s[4]`. A szelet záró indexe nincs benne a szeletben. A rögzített indexek csak addig működnek, amíg a szöveg szerkezete valóban rögzített. Ha egy mező hossza változhat, a pozíciót keresni kell (`find`, lent).
 :::
 
@@ -291,6 +326,33 @@ A `s[i:j]` szelet azokat az elemeket tartalmazza, amelyek `k` indexére `i <= k 
 :::claim id=c-index-zero
 A sorozat `s[i]` eleme az `i`-edik elem, 0-tól számolva.
 :::
+
+Egy szelet két határát látni kell ahhoz, hogy megszokd. Ez a program a szöveg fölé írja az indexeket, alá pedig jeleket tesz a kivágott rész alá. Állítsd a két határt, és figyeld a hosszt is:
+
+```python id=ex14 level=2 vary="eleje:0:9:1, vege:0:9:1"
+nev = "web01.lan"
+eleje = 0
+vege = 5
+print("012345678")
+print(nev)
+print(" " * eleje + "^" * (vege - eleje))
+print(repr(nev[eleje:vege]), "hossza", len(nev[eleje:vege]))
+```
+
+```output for=ex14
+012345678
+web01.lan
+^^^^^
+'web01' hossza 5
+```
+
+:::explain for=ex14
+- L4-5: Az indexek pontosan a karakterek fölé kerülnek, mert a terminál minden betűt egyforma szélesen ír.
+- L6: A jelek előtt `eleje` darab szóköz áll, a jelek száma pedig a két határ különbsége. Ennyi a szelet hossza is: ezért kényelmes, hogy a záró index már nincs benne.
+- L7: Idézőjellel kiírva akkor is látszik az eredmény, ha üres. A `repr` ezt az idézőjeles alakot adja; lejjebb részletesen is szó lesz róla.
+:::
+
+Három dolgot érdemes kipróbálni: a két határ egyenlő; az eleje nagyobb a végénél; a pont kimarad, de a `lan` benne van. Egyik sem ad hibát, az első kettő csendben üres szöveg.
 
 :::exercise id=pb-szelet objective="o3" kind=program ladder=try check=pb_szelet
 **Dátum a fájlnévből.** A mentések neve mindig ugyanúgy épül fel: hat betű, kötőjel, a dátum, pont és egy hárombetűs kiterjesztés. Írd be a két szelet határait úgy, hogy a kimenet `2026-12-22` és `log` legyen.
@@ -345,13 +407,11 @@ web01
 ```
 
 :::explain for=ex6
-- L1: Egy gépnév, ahogy egy felhasználó begépelheti vagy egy fájlból érkezhet: szóközökkel a szélein, vegyes kis- és nagybetűvel, a végén sortöréssel (`\n`).
-- L2: A `repr` a szöveget úgy mutatja, ahogy a kódba kellene írni: idézőjelben, a láthatatlan karakterekkel együtt. Így látszik a két szóköz és a `\n`.
-- L3: A `strip()` levágja a széleken álló szóközöket és sortöréseket, a `lower()` kisbetűssé alakít. A két metódus egymás után köthető: a `strip()` eredményén hívjuk a `lower()`-t.
-- L4: A tiszta név: `'web01.example.com'`.
-- L5: Az `upper()` nagybetűssé alakít.
-- L6: A `replace(régi, új)` minden előfordulást lecserél; üres szövegre cserélve törli a tartományt.
-- L7: Az eredeti `nev` változatlan: a metódusok új szöveget adtak, az eredetit nem írták át.
+- L1: Egy gépnév, ahogy egy fájlból érkezhet: szóközök a szélein, vegyes betűk, a végén sortörés (`\n`).
+- L2: A `repr` idézőjelben, a láthatatlan karakterekkel együtt írja ki. Egy sima `print` után nem vennéd észre a szóközöket.
+- L3: Két tisztítás egymás után: a `lower()` már azon dolgozik, amit a `strip()` visszaadott.
+- L5-6: Mindkettő a `tiszta` értékéből indul, de nem változtatja meg. A `replace` második helyén üres szöveg áll, vagyis a talált rész eltűnik.
+- L7: Az eredeti `nev` pontosan olyan, mint az elején. Csak az az eredmény maradt meg, amelyik nevet kapott.
 :::
 
 :::concept id=fo-tisztitas covers="meth:upper meth:lower meth:strip meth:replace" title="Tisztítás és átalakítás: strip, lower, upper, replace"
@@ -361,12 +421,56 @@ web01
 
 **Mire használjuk?** Felhasználói bemenet és beolvasott sorok előkészítésére: `int(valasz.strip())`, gépnevek egységesítése (`lower()`), mértékegység eltávolítása (`"365 GB".replace(" GB", "")`), a magyar tizedesvessző cseréje (`"3,5".replace(",", ".")`), mielőtt a `float` megkapja.
 
+**Miről ismered fel?** Ugyanaz az adat többféle alakban jöhet (`Web01`, ` web01`, `WEB01`), vagy olyasmi tapad hozzá, ami a számítást zavarja: mértékegység, tizedesvessző, sortörés. Előbb egységesítesz, utána hasonlítasz, keresel vagy számolsz.
+
 **Mire figyelj?** A `nev.strip()` önmagában nem változtat semmit a `nev` változón; ha az eredményt nem tárolod el, elveszik. A `replace` minden előfordulást cserél, nem csak az elsőt: a `"10.0.0.1".replace(".", ",")` mindhárom pontot lecseréli. A `strip()` csak a széleken dolgozik, a szöveg közepén álló szóközöket nem bántja.
 :::
 
 :::claim id=c-immutable
 A szöveg megváltoztathatatlan sorozat: létrehozása után nem változik; a szövegmetódusok (például az `upper`) új szöveget adnak vissza.
 :::
+
+### Belülről kifelé: több lépés egy sorban
+
+Eddig a legtöbb sor egyetlen dolgot csinált. A gyakorlatban sokszor ilyet látsz:
+
+`meret = int(valasz.replace("GB", "").strip())`
+
+Ez nem új tudás, csak négy ismert lépés egymásba írva. Így lesz a hosszúból rövid:
+
+```python id=ex15 level=2 vary="valasz: 500 GB |365|  80GB"
+valasz = " 500 GB "
+
+szam = valasz.replace("GB", "")
+szam = szam.strip()
+meret = int(szam)
+print("Lépésenként:", meret)
+
+meret = int(valasz.replace("GB", "").strip())
+print("Egy sorban:", meret)
+```
+
+```output for=ex15
+Lépésenként: 500
+Egy sorban: 500
+```
+
+:::explain for=ex15
+- L3-5: Minden lépés eredménye nevet kap, és a következő lépés ezzel a névvel dolgozik tovább. A `szam` név kétszer is új értéket kap, mert a köztes szövegre később nincs szükség.
+- L8: A névre csak azért volt szükség, hogy a következő sor hivatkozhasson az eredményre. Ha az eredmény helyére rögtön a kifejezést írod, a név elhagyható.
+:::
+
+Az ilyen sort két szabállyal olvasod el. **A ponttal összekötött metódusok balról jobbra** jönnek, mindegyik az előző eredményén dolgozik. **A zárójelek belülről kifelé:** az `int` csak akkor kezdhet hozzá, ha a zárójelében álló rész már kész.
+
+| Lépés | Mi történik? | Mi az eredmény? |
+| --- | --- | --- |
+| 1. | a `valasz` értéke | `" 500 GB "` |
+| 2. | `.replace("GB", "")` | `" 500  "` |
+| 3. | `.strip()` | `"500"` |
+| 4. | `int(…)` | `500` |
+| 5. | értékadás | a `meret` név az 500-ra mutat |
+
+**Melyiket írd?** Először a hosszút. Ott minden lépés után oda tudsz írni egy `print(repr(szam))` sort, és látod, hol romlik el. Összevonni akkor érdemes, ha a lépések külön már működnek. A rövid sor hátránya, hogy a hibaüzenet az egészre mutat, és neked kell kitalálnod, melyik része okozta.
 
 :::exercise id=pb-vesszo objective="o1 o4" kind=program ladder=try check=pb_vesszo
 **Magyarul írt szám.** A felhasználó ezt gépelte be: ` 3,5 GB `, szóközökkel a szélén. A `meret` most 0. Írd át azt az egy sort úgy, hogy a `valasz` szövegből készüljön a szám, és a program `Kétszerese: 7.0 GB`-ot írjon ki.
@@ -394,12 +498,40 @@ Három dolog zavarja a `float`-ot: a mértékegység, a vessző és (a rend kedv
 Ha a vesszőt üres szövegre cseréled, 35 lesz a méret, és a program hibaüzenet nélkül tízszer akkora számmal dolgozik tovább. Több külön sorban is megoldhatod, úgy könnyebb közben kiírni a részeredményeket.
 :::
 
+:::exercise id=pb-gb objective="o2 o4" kind=modify ladder=try check=pb_gb
+**Aki `gb`-ot ír.** Ez a program elfogadja az `500` és az `500 GB` választ is. Az első felhasználó mégis hibát kapott, mert azt írta: `500 gb`. Írd át a második sort úgy, hogy a mértékegység bármilyen betűkkel állhasson: `GB`, `gb`, `Gb`.
+:::
+
+```python starter=pb-gb
+valasz = input("Lemez mérete: ")
+meret = int(valasz.replace("GB", "").strip())
+print(f"A fele: {meret / 2} GB")
+```
+
+```python solves=pb-gb
+valasz = input("Lemez mérete: ")
+meret = int(valasz.upper().replace("GB", "").strip())
+print(f"A fele: {meret / 2} GB")
+```
+
+:::hint for=pb-gb level=1
+Ne a `replace`-ből legyen több, hanem az adat legyen egyforma, mire odaér. Melyik metódus csinál a `gb`-ból `GB`-ot, és a lánc melyik pontjára kell tenni?
+:::
+
+:::solution for=pb-gb
+`int(valasz.upper().replace("GB", "").strip())`. Az `upper()` kerül előre, mert a `replace`-nek már nagybetűs szöveget kell kapnia. Ha a lánc végére teszed, a `gb` addigra benne maradt a szövegben, és az `int` hibát ad.
+
+Több `replace` egymás után (`GB`, `gb`, `Gb`) is működik, de a negyedik változat, a `gB`, kimarad belőle. Az egységesítés minden lehetőséget egyszerre intéz el.
+:::
+
 :::concept id=fo-repr covers="bi:repr" title="A láthatatlan részletek: repr"
 **Milyen problémát old meg?** A `print` a szöveget „szépen” írja ki: a szóköz üres helynek, a sortörés új sornak látszik. Hibakereséskor ez félrevezet: egy `"web01 "` és egy `"web01"` kiírva ugyanolyan, mégis különböznek.
 
 **Hogyan működik?** A `repr(x)` az érték kódbeli leírását adja vissza szövegként: egy szöveget idézőjelek között, a láthatatlan karaktereket kiírva (`\n` a sortörés, `\t` a tabulátor). Számra a `repr` és a `str` ugyanazt adja.
 
 **Mire használjuk?** Annak kiderítésére, hogy egy beolvasott szövegben van-e fölösleges szóköz vagy sortörés: `print(repr(sor))`. A naplózásban is gyakori, mert egyértelműen mutatja egy érték határait.
+
+**Miről ismered fel?** Két szöveg kiírva egyforma, a program mégis különbözőnek látja őket, vagy egy átalakítás érthetetlen okból hibát ad.
 
 **Mire figyelj?** A `repr` hibakereséshez és a fejlesztőnek szól, nem a felhasználónak; a jelentésbe a tiszta érték kerüljön.
 :::
@@ -433,17 +565,22 @@ True False
 ```
 
 :::explain for=ex7
-- L1: Egy naplósor, a végén egy eszköz útvonalával.
-- L2: A `startswith` megmondja, hogy a szöveg ezzel kezdődik-e. A válasz `True` (igaz) vagy `False` (hamis): ez egy újabb típus, a logikai érték, amelyet a [3. fejezet](chapter:P3) tanít, és amellyel döntéseket lehet hozni.
-- L3: Az `endswith` a szöveg végét vizsgálja.
-- L4: A `count` megszámolja, hányszor fordul elő a keresett rész: egyszer.
-- L5: A `find` megadja az első előfordulás indexét: az `ERROR` a 20. indexen kezdődik, pontosan ott, ahonnan az előző részben a `[20:25]` szelet indult.
-- L6: Ha nincs találat, a `find` −1-et ad, nem hibát.
-- L7: Egy fájl útvonala.
-- L8: A fájlnév az utolsó `/` után kezdődik. Az `rfind` hátulról keres, és az utolsó előfordulás indexét adja; ehhez 1-et adunk, hogy maga a `/` ne kerüljön bele. A szelet kezdő indexe itt egy kifejezés eredménye.
-- L9: Ugyanez az utolsó pontig: a kiterjesztés.
-- L10: Az `isdecimal` megmondja, hogy a szöveg csak számjegyekből áll-e: a `"8080"` igen, a `"80a"` nem. Amire igazat mond, azt az `int` is át tudja alakítani.
+- L2-3: Eldöntendő kérdések. A válasz `True` (igaz) vagy `False` (hamis), egy újabb típus, amelyre a [3. fejezet](chapter:P3) épít majd döntéseket.
+- L4-6: A `count` darabszámot ad, a `find` helyet. A 20 pontosan az az index, ahonnan az előbb a `[20:25]` szelet indult. A `WARN` nincs a sorban, és erre a `find` nem hibával, hanem −1-gyel felel.
+- L8: Az útvonal utolsó darabja. Ez a sor lent lépésenként is szerepel.
+- L9: Ugyanaz a gondolat ponttal: ami az utolsó pont után áll, a kiterjesztés.
+- L10: Amire az `isdecimal` igazat mond, azt az `int` is át tudja alakítani.
 :::
+
+A nyolcadik sorban a szelet határa maga is számítás: `utvonal[utvonal.rfind("/") + 1:]`. Bontsd fel ugyanúgy, belülről kifelé:
+
+| Lépés | Rész | Eredmény |
+| --- | --- | --- |
+| 1. | `utvonal.rfind("/")` | `14`, az utolsó perjel helye |
+| 2. | `14 + 1` | `15`, az első karakter utána |
+| 3. | `utvonal[15:]` | `"access.log"` |
+
+Két sorban, névvel ugyanez: `hely = utvonal.rfind("/")`, majd `fajlnev = utvonal[hely + 1:]`. A `+ 1` nélkül a perjel is az eredmény része volna.
 
 :::concept id=fo-kereses covers="meth:startswith meth:endswith meth:count meth:find meth:rfind meth:isdecimal" title="Keresés: find, rfind, count, startswith, endswith, isdecimal"
 **Milyen problémát old meg?** A szövegben lévő információ helye sokszor nem rögzített: a naplószint lehet `WARN` vagy `ERROR`, a fájlnév előtt bármilyen hosszú könyvtárlánc állhat. Meg kell találni, hol van a keresett rész, hányszor szerepel, vagy hogy a szöveg egy bizonyos módon kezdődik-e.
@@ -451,6 +588,8 @@ True False
 **Hogyan működik?** A `find(rész)` az első előfordulás indexét adja, és −1-et, ha nincs; az `rfind(rész)` ugyanezt hátulról, az utolsó előfordulásra. Mindkettőnek megadható, honnan keressen: a `sor.find(" ", 20)` a 20. indextől keresi az első szóközt. A `count(rész)` az előfordulások száma (az egymásba lógókat nem számolja kétszer). A `startswith` és az `endswith` `True` vagy `False` választ ad. Az `isdecimal` `True`, ha a szöveg nem üres és csak számjegyekből áll.
 
 **Mire használjuk?** Naplósorok feldolgozására (hol kezdődik az üzenet, hány `ERROR` van egy kimenetben), útvonalakra és fájlnevekre (fájlnév, kiterjesztés), bemenet ellenőrzésére (`isdecimal`). A `find` eredményéből szelet lesz: `sor[sor.find(":") + 1:]` a kettőspont utáni rész.
+
+**Miről ismered fel?** A keresett rész helye soronként más, de van mellette egy jel, amely mindig ott áll: kettőspont, perjel, pont, szóköz. Ha a jelből több is van, döntsd el, az első (`find`) vagy az utolsó (`rfind`) kell. Ha csak annyi a kérdés, hogy ott van-e vagy hányszor, nem kell hely, elég a `count` vagy a `startswith`.
 
 **Mire figyelj?** A −1 érvényes indexnek is látszik: ha a `find` nem talál semmit, és az eredményt szeletben használod, a `sor[-1:]` az utolsó karaktert adja, hibaüzenet nélkül. A találat meglétét ezért ellenőrizni kell; ehhez a döntéseket a [3. fejezet](chapter:P3) tanítja. A keresés kis- és nagybetűre érzékeny: az `"error"` nem találja az `"ERROR"`-t, ezért előtte érdemes egységesíteni (`lower()`). Az `isdecimal` a negatív előjelet és a tizedespontot nem fogadja el számjegynek. Más programokban gyakran a hasonló nevű `isdigit` szerepel; az a felső indexbe írt `²` jelre is igazat mond, amelyet az `int` nem tud átalakítani, ezért itt az `isdecimal` a biztos választás.
 :::
@@ -489,7 +628,7 @@ A rossz változat az egypontos neveknél (`naplo.txt`) hibátlanul működik. Ez
 
 A `print("Foglaltság:", szazalek, "%")` működik, de a kimenetét nem lehet finomhangolni: a tizedesjegyek száma, a szóközök és az igazítás kötött. Az [[f-string]] egy szöveg, amelynek idézőjele elé `f` betű kerül, és a kapcsos zárójelek közé írt kifejezések értéke beíródik a szövegbe. A kettőspont után egy [[formátumleíró]] adja meg, hogyan jelenjen meg az érték.
 
-```python id=ex8 level=3
+```python id=ex8 level=3 vary="szazalek:0:100:0.001, szerver:web01|db1|mentes-szerver-2"
 szerver = "web01"
 szazalek = 73.456
 szabad_bajt = 145236987904
@@ -514,17 +653,12 @@ Feldolgozva: 3 sor (kész)
 ```
 
 :::explain for=ex8
-- L1: A szerver neve.
-- L2: A foglaltság, sok tizedesjeggyel.
-- L3: A szabad hely bájtban.
-- L4: A `{szerver}` helyére a változó értéke kerül. Az idézőjel előtti `f` teszi f-stringgé; nélküle a kapcsos zárójel és a név betű szerint jelenne meg.
-- L5: A `:.1f` formátumleíró: tört szám (`f`), egy tizedesjeggyel (`.1`). A kerekítés a kiírásnál történik, a `szazalek` értéke változatlan marad.
-- L6: A kapcsos zárójelben kifejezés is állhat: itt az átváltás GiB-ra, két tizedesjegyre formázva.
-- L7: A `:,` ezres tagolást kér. A Python angol szokás szerint vesszővel tagol; magyar szóközös tagoláshoz utána a `replace(",", " ")` való.
-- L8: Igazítás: a `<10` balra igazítva 10 karakter szélesre tölti ki a nevet, a `>8.1f` jobbra igazítva 8 karakter szélesen írja a számot. A `|` jelek csak azért vannak ott, hogy lásd a mezők szélét.
-- L9: A `print` `sep=` beállítása megadja, mi kerüljön az értékek közé a szóköz helyett: itt vessző és szóköz.
-- L10: Az `end=""` beállítás miatt a `print` nem kezd új sort a végén.
-- L11: Ezért ez a kiírás ugyanabban a sorban folytatódik.
+- L4: A `{szerver}` helyére a változó értéke kerül. Az idézőjel előtti `f` nélkül a kapcsos zárójel és a név betű szerint jelenne meg.
+- L5: Az `f` tört számot jelent, a `.1` egy tizedesjegyet. Csak a kiírt szöveg kerekített, a `szazalek` értéke nem változik.
+- L6: A kapcsos zárójelben számítás is állhat. Előbb az átváltás készül el, utána formázza a kettőspont mögötti rész.
+- L7: Az ezres tagolás angol szokás szerint vesszővel történik; magyar alakhoz utána a `replace(",", " ")` való.
+- L8: Balra igazítva 10, jobbra igazítva 8 karakter. A `|` jelek csak azért vannak ott, hogy lásd a mezők szélét. Válaszd a hosszú gépnevet: a mező nem vágja le, hanem kitolja a sort.
+- L9-11: A `sep` az értékek közé kerülő szöveg, az `end` a sor vége. Mivel ez utóbbi most üres, a két utolsó `print` egy sorba ír.
 :::
 
 :::concept id=fo-fstring covers="fstring fstring-format" title="F-string és formátumleíró"
@@ -533,6 +667,8 @@ Feldolgozva: 3 sor (kész)
 **Hogyan működik?** Az `f"..."` szövegben a `{kifejezés}` helyére a kifejezés értéke kerül, szövegként. A `{kifejezés:leíró}` alakban a kettőspont utáni leíró szabja meg a megjelenést. A leggyakoribb elemek: `.2f` (tört szám két tizedesre), `,` (ezres tagolás), `<10`, `>10`, `^10` (balra, jobbra, középre igazítás 10 karakter szélességben), és ezek együtt: `>8.1f`. A kerekítés csak a kiírt szövegre vonatkozik, a változó értékét nem változtatja meg.
 
 **Mire használjuk?** Minden emberi olvasásra szánt kimenethez: jelentések, összefoglalók, igazított táblázatok egy terminálban, naplóüzenetek (`f"{ido} {szint}: {uzenet}"`).
+
+**Miről ismered fel?** A feladat megmondja, hogyan **nézzen ki** az eredmény: „egy tizedesre”, „egymás alatt”, „két számjeggyel”, vagy egy mintasort ad. Ha a szám pontossága a további számításhoz kell, az nem formázás, hanem `round`.
 
 **Mire figyelj?** Az `f` betű nélkül a kapcsos zárójelek betű szerint jelennek meg, hibaüzenet nélkül. A `.1` önmagában (az `f` nélkül) mást jelent: összesen egy értékes jegyet, ezért a `f"{73.0:.1}"` eredménye `7e+01`. A tört számok formázásánál ezért mindig írd ki az `f`-et. Az f-stringen belül a kapcsos zárójelbe ne tegyél olyan idézőjelet, amilyen a szöveget határolja.
 :::
@@ -551,6 +687,8 @@ A `<` balra, a `>` jobbra igazítja az értéket a megadott szélességen belül
 **Hogyan működik?** A zárójelben `név=érték` alakban adhatsz meg egy beállítást, amelyet a függvény a neve alapján ismer fel: ez a [[kulcsszavas argumentum]]. A `print(..., sep=", ")` az értékek közé vesszőt és szóközt tesz, a `print(..., end="")` nem kezd új sort. A kulcsszavas argumentumok a többi érték után állnak. Ugyanígy működik a `round(szam, ndigits=2)` is, ahol a név megmondja, mit jelent a 2.
 
 **Mire használjuk?** Vesszővel elválasztott kimenethez (`sep=","`, amelyet egy táblázatkezelő be tud olvasni), folyamatjelzőhöz, amely egy sorban halad (`end=""`), és általában minden hívásban, ahol a név olvashatóbbá teszi a kódot.
+
+**Miről ismered fel?** Egy függvény majdnem azt csinálja, amit szeretnél, csak a szokásos viselkedésén kellene egy kicsit változtatni. Ilyenkor nézd meg, van-e rá beállítása, mielőtt kerülőutat írsz.
 
 **Mire figyelj?** A kulcsszó nevét pontosan kell írni: a `print("a", spe=",")` hibát ad (`TypeError: 'spe' is an invalid keyword argument`). A kulcsszavas argumentum nem állhat a sima, név nélküli értékek előtt.
 :::
@@ -603,8 +741,7 @@ TypeError: can only concatenate str (not "int") to str
 ```
 
 :::explain for=ex9
-- L1: A szabad hely egész számként.
-- L2: A `"Szabad: " + szabad` egy szöveget és egy számot illesztene össze. A Python nem találgat, ezért `TypeError` (típushiba) hibával megáll: „csak szöveget lehet szöveghez fűzni, egész számot nem”. A javítás `str(szabad)`, vagy egyszerűbben egy f-string: `f"Szabad: {szabad} GB"`.
+- L2: Az első `+` egy szöveget és egy számot kap. A Python nem találgat, ezért `TypeError` hibával megáll: „csak szöveget lehet szöveghez fűzni, egész számot nem”. A javítás `str(szabad)`, vagy egyszerűbben egy f-string: `f"Szabad: {szabad} GB"`.
 :::
 
 Az [[abszolút érték]] egy szám nagysága előjel nélkül: a −47 abszolút értéke 47. Akkor hasznos, ha két mérés eltérése érdekel, de az nem, hogy melyik a nagyobb.
@@ -616,11 +753,93 @@ Az [[abszolút érték]] egy szám nagysága előjel nélkül: a −47 abszolút
 
 **Mire használjuk?** Eltérések mérésére: óraszinkron (a helyi idő és az időszerver különbsége), egy mért és egy várt érték közötti hiba, két mérés közötti változás nagysága.
 
+**Miről ismered fel?** „Mennyivel tér el”, „mekkora a különbség”, „legfeljebb ennyivel”: a távolság számít, az irány nem.
+
 **Mire figyelj?** Az `abs` elveszíti az irányt: ha az is számít, hogy siet vagy késik az óra, az előjeles különbséget kell megtartani.
 :::
 
 :::claim id=c-abs
 Az `abs` egy szám abszolút értékét adja vissza.
+:::
+
+## A mintától a programig: hogyan szedsz szét egy szöveget?
+
+A fenti metódusok külön-külön egyszerűek. Egy valódi feladatban viszont csak egy sort kapsz, és azt, hogy mi kell belőle. A legtöbben itt akadnak el: melyikkel kezdjem?
+
+**Ha fogalmad sincs, írj le egyetlen mintasort papírra, és húzd alá, ami kell.** Ne metódust keress, hanem válaszolj úgy, mintha valakinek telefonon magyaráznád el: „a kettőspontig tart”, „az utolsó perjel után kezdődik”, „mindig az első tíz karakter”. Az a mondat, amelyet kimondtál, már a megoldás.
+
+Minden aláhúzott darabnál négy kérdés van:
+
+1. **Honnan tudom, hol kezdődik?** Mindig ugyanott, vagy egy jel után?
+2. **Honnan tudom, hol végződik?** Fix hosszú, egy jelig tart, vagy a sor végéig?
+3. **Mi tapad hozzá, ami nem kell?** Szóköz, mértékegység, sortörés.
+4. **Mi legyen belőle?** Maradhat szöveg, vagy számolni kell vele?
+
+Az első két válaszból következik az eszköz:
+
+| Amit kimondtál | Eszköz |
+| --- | --- |
+| mindig ugyanott van, és ugyanolyan hosszú | szelet számokkal: `s[11:19]` |
+| egy jelnél kezdődik vagy végződik | `find` vagy `rfind`, és a szelet határa az eredménye |
+| a végén áll, fix hosszú | negatív index: `s[-3:]` |
+| a vége a sor vége | elhagyott záró index: `s[hely:]` |
+
+Nézzük egy felügyeleti rendszer sorát: `web01: 73.5% (/var)`. A gép neve kell, és a foglaltság számként. Kimondva: a név a kettőspontig tart; a szám a kettőspont után kezdődik, és a százalékjelig tart; egy szóköz tapad elé, és számolni kell vele.
+
+```python id=ex16 level=3 vary="sor:web01: 73.5% (/var)|db1: 8% (/)|mentes-szerver: 100% (/mnt/ment)"
+sor = "web01: 73.5% (/var)"
+kettospont = sor.find(":")
+szazalekjel = sor.find("%")
+nev = sor[:kettospont]
+foglalt = float(sor[kettospont + 1:szazalekjel])
+print(nev)
+print(f"Szabad: {100 - foglalt:.1f}%")
+```
+
+```output for=ex16
+web01
+Szabad: 26.5%
+```
+
+:::explain for=ex16
+- L2-3: Előbb a két jel helye. Mindkettő nevet kap, mert a kettőspontra kétszer is szükség van: a név végénél és a szám elejénél.
+- L4: „A kettőspontig tart”: a záró index maga a kettőspont helye, így az már nem kerül bele.
+- L5: „A kettőspont után kezdődik, és a százalékjelig tart.” A kivágott szöveg `" 73.5"`; az elején álló szóköz a `float`-ot nem zavarja, ezért itt nem kell `strip`.
+- L7: Számként már ki lehet vonni 100-ból. Ha kimarad a `float`, ez a sor áll le hibával, nem az, ahol a hiba van.
+:::
+
+**A próbát is a mintából válaszd.** Egy sor kevés, mert azon egy beírt index is jól működik. Keress olyat, amelynél a darabok hossza más: rövidebb név, egyjegyű szám, 100%. A fenti példánál mindhárom kiválasztható.
+
+:::exercise id=pb-terheles objective="o3 o4" kind=program ladder=try check=pb_terheles
+**A terhelés kiolvasása.** Egy felügyeleti sor így néz ki: `web01 uptime=864000 load=0.75`. Az utolsó adat a terhelés; a hossza soronként más. Írd ki százalékban, egész számra formázva: `Terhelés: 75%`. Mielőtt kódot írsz, mondd ki egy mondatban, hol kezdődik a szám, és meddig tart.
+:::
+
+```python starter=pb-terheles
+sor = "web01 uptime=864000 load=0.75"
+```
+
+```python solves=pb-terheles
+sor = "web01 uptime=864000 load=0.75"
+hely = sor.find("load=")
+terheles = float(sor[hely + 5:])
+print(f"Terhelés: {terheles * 100:.0f}%")
+```
+
+```python solves=pb-terheles alt="Az utolsó egyenlőségjeltől"
+sor = "web01 uptime=864000 load=0.75"
+hely = sor.rfind("=")
+terheles = float(sor[hely + 1:])
+print(f"Terhelés: {terheles * 100:.0f}%")
+```
+
+:::hint for=pb-terheles level=1
+„A `load=` után kezdődik, és a sor végéig tart.” A `find` annak a helyét adja, ahol a `load=` **elkezdődik**. Hány karaktert kell onnan továbblépni a számig?
+:::
+
+:::solution for=pb-terheles
+A `find("load=")` az `l` betű helyét adja. A keresett szöveg öt karakter, ezért a szám `hely + 5`-nél kezdődik, és elhagyott záró indexszel a sor végéig tart.
+
+**A két megoldás összevetése.** Az első a nevet keresi, ezért akkor is jó, ha a sor elejére vagy közepére új adatok kerülnek. A második rövidebb, de arra épít, hogy a terhelés az **utolsó** adat. Ha holnap a sor végére kerül egy `disk=80`, az első hibát ad, mert a szám mögött még maradt szöveg; a második csendben a lemezt írja ki terhelésként. A hangos hiba a jobbik.
 :::
 
 ## A gyakorlatban
@@ -633,7 +852,7 @@ Az `abs` egy szám abszolút értékét adja vissza.
 Az MIT Kerberos alapbeállítása legfeljebb 300 másodperc (5 perc) óraeltérést tűr el; egy Active Directory tartomány alapértelmezett szabályzata szintén 5 percet enged.
 :::
 
-```python id=ex10 level=3
+```python id=ex10 level=3 vary="helyi_mp:1734834900:1734835500:1"
 helyi_mp = 1734835247
 ntp_mp = 1734835200
 elteres = abs(helyi_mp - ntp_mp)
@@ -647,11 +866,9 @@ A tűréshatár (300 s) 16%-a
 ```
 
 :::explain for=ex10
-- L1: A helyi gép ideje, másodpercben.
-- L2: Az időszerver (NTP) ideje ugyanabban a pillanatban.
-- L3: A különbség előjel nélkül: 47 másodperc. Ha a két értéket fordítva vonnánk ki, ugyanez jönne ki.
-- L4: Kiírás f-stringgel.
-- L5: Az eltérés a tűréshatár hány százaléka: 47 / 300 · 100 ≈ 15,7, egész számra formázva (`:.0f`) 16.
+- L1-2: Ugyanaz a pillanat két órán, másodpercben mérve. A nagy számok nem zavarnak: csak a különbségük érdekes.
+- L3: Előjel nélkül 47 másodperc. Állítsd a helyi időt a másiknál korábbra: az eltérés ugyanúgy pozitív marad.
+- L5: A tűréshatár hány százaléka? 47 / 300 · 100 ≈ 15,7, tizedesjegy nélkül formázva 16.
 :::
 
 :::practice id=pr-login kind=enterprise
@@ -689,7 +906,16 @@ A tűréshatár (300 s) 16%-a
 :::worked id=mo-naplosor
 **A feladat** Egy alkalmazás naplósorai így néznek ki: `2026-12-22 03:14:07 WARN backup took 3412 s`. A dátum és az idő mindig ugyanott áll, de a naplószint hossza változik (`INFO`, `WARN`, `ERROR`). A naplósorból egy rövid, egységes összefoglalót kell készíteni: `[WARN] 2026-12-22 03:14:07: backup took 3412 s`. Bemenet: egy naplósor. Kimenet: a szint szögletes zárójelben, a dátum, az idő és az üzenet.
 
-**Terv** A sor első 19 karaktere fix: dátum (`[:10]`), szóköz, idő (`[11:19]`), szóköz. A szint a 20. indexen kezdődik, és a következő szóközig tart. Ennek a szóköznek a helyét keresni kell, mert a szint hossza változik: a `find(" ", 20)` a 20. indextől keresi. Az üzenet a szóköz után kezdődik és a sor végéig tart. A terv kipróbálása két soron: egy `WARN` és egy `ERROR` szintűn, mert a kettő hossza különbözik.
+**Terv** Négy darab kell, mindegyikről kimondjuk, hol kezdődik és hol végződik:
+
+| Darab | Hol kezdődik? | Hol végződik? |
+| --- | --- | --- |
+| dátum | a sor elején | mindig 10 karakter |
+| idő | a 11. indexen | mindig 8 karakter |
+| szint | a 20. indexen | a következő szóköznél: ezt keresni kell |
+| üzenet | a szint utáni szóköz után | a sor végén |
+
+A táblázatból látszik, hol van munka: csak a szint végét kell keresni, a többi következik belőle. Próbának két sor kell, egy `WARN` és egy `ERROR` szintű, mert a kettő hossza különbözik.
 
 **Megvalósítás** Az első próbálkozás a szintet fix szelettel vágja ki, ahogy a fejezet korábbi példájában az `ERROR`-t:
 
@@ -705,7 +931,7 @@ print(repr(szint))
 
 A `repr` megmutatja a hibát: a `WARN` négy betű, ezért a szelet a mögötte álló szóközt is levágta. Egy `INFO` sornál ugyanez, egy `CRITICAL` sornál pedig a szó vége maradna le. A szint végét keresni kell:
 
-```python id=ex12 level=3
+```python id=ex12 level=3 vary="sor:2026-12-22 03:14:07 WARN backup took 3412 s|2026-12-22 03:15:00 ERROR disk full|2026-12-22 03:16:00 INFO"
 sor = "2026-12-22 03:14:07 WARN backup took 3412 s"
 datum = sor[:10]
 ido = sor[11:19]
@@ -721,24 +947,21 @@ print(repr(szint), len(szint))
 'WARN' 4
 ```
 
-**Ellenőrzés** Az összefoglaló pontosan a kért alakú, és a `repr` szerint a szintben nincs szóköz. A második próbasor: `"2026-12-22 03:15:00 ERROR disk full"` esetén a `find(" ", 20)` 25-öt ad, a szint `ERROR`, az üzenet `disk full`, vagyis a megoldás a hosszabb szintre is jó. Kézi ellenőrzés a `WARN` sorra: a 20. indextől a `W`, `A`, `R`, `N` után a 24. indexen áll a szóköz, tehát a szint `sor[20:24]`, az üzenet a 25. indextől indul. A határeset: ha egy sorban a szint után nincs szóköz (üres üzenet), a `find` −1-et ad, és a szelet hibás lesz; ezt a [3. fejezet](chapter:P3) döntéseivel kezeljük. A tanulság: a rögzített index csak a rögzített hosszú mezőkre jó, a változó hosszúakat keresni kell.
+**Ellenőrzés** Az összefoglaló pontosan a kért alakú, és a `repr` szerint a szintben nincs szóköz. A második próbasor: `"2026-12-22 03:15:00 ERROR disk full"` esetén a `find(" ", 20)` 25-öt ad, a szint `ERROR`, az üzenet `disk full`, vagyis a megoldás a hosszabb szintre is jó. Kézi ellenőrzés a `WARN` sorra: a 20. indextől a `W`, `A`, `R`, `N` után a 24. indexen áll a szóköz, tehát a szint `sor[20:24]`, az üzenet a 25. indextől indul.
+
+Marad egy eset, amelyet most még nem tudunk kezelni: ha a szint után nincs szóköz (üres üzenet), a `find` −1-et ad, és a szelet rossz lesz. Ehhez a [3. fejezet](chapter:P3) döntései kellenek.
 :::
 
 :::explain for=ex11
-- L1: Egy `WARN` szintű naplósor.
-- L2: A szint kivágása fix szelettel, az `ERROR` öt betűjére méretezve.
-- L3: A `repr` a szóközt is láthatóvá teszi: `'WARN '`.
+- L2: A szelet az `ERROR` öt betűjéhez van méretezve.
+- L3: Kiírva a `WARN` és a `WARN ` egyforma volna; a `repr` idézőjele mutatja meg a fölösleges szóközt.
 :::
 
 :::explain for=ex12
-- L1: A feldolgozandó naplósor.
-- L2: A dátum, az első tíz karakter.
-- L3: Az idő, a 11. indextől a 19. előttiig.
-- L4: A szint utáni szóköz helye, a 20. indextől keresve: 24.
-- L5: A szint a 20. indextől a szóközig: `WARN`.
-- L6: Az üzenet a szóköz utáni karaktertől a sor végéig.
-- L7: Az összefoglaló egy f-stringben.
-- L8: Az ellenőrzés: a szint pontosan négy karakter, szóköz nélkül.
+- L2-3: A dátum és az idő mindig ugyanott áll, ide elég a két szám.
+- L4: A szint hossza változik, ezért a vége keresés eredménye. A 20 azért kell, mert a sorban korábban is van szóköz.
+- L5-6: Ugyanaz a hely kétszer: egyszer a szint vége, egyszer (eggyel arrébb) az üzenet eleje.
+- L8: Ellenőrzés: négy karakter, szóköz nélkül. Válaszd ki a harmadik sort, amelyben nincs üzenet: hibaüzenet nem jön, a szint mégis csonka lesz, mert a `find` −1-et adott.
 :::
 
 :::exercise id=gy-gepnev objective="o3 o4" kind=program ladder=guided check=gy_gepnev
@@ -828,6 +1051,51 @@ Az osztás előtt mindkét beolvasott szöveget alakítsd számmá (`int(...)`).
 A tanulság: az első hibát a Python jelezte, a másodikat nem; azt csak az eredmény ellenőrzése fogja meg.
 :::
 
+:::exercise id=gy-archiv objective="o3 o4 o5" kind=program ladder=independent check=gy_archiv
+**Név az archívumba.** Egy naplófájlt a nevébe írt dátummal kell elmenteni. A program kérje be a fájl teljes útvonalát, aztán a dátumot `ÉÉÉÉ-HH-NN` alakban, és írja ki az új nevet, mappa nélkül. A `/var/log/nginx/access.log` útvonalból és a `2026-12-22` dátumból ez lesz: `Új név: access-2026-12-22.log`.
+
+A név és a kiterjesztés bármilyen hosszú lehet, és a névben is állhat pont (`app.prod.log`). A két válasz szélén álló szóközök nem számítanak. Kezdj a mintával: húzd alá, mi kell az útvonalból, és mondd ki, honnan tudod, hol kezdődik és hol végződik.
+:::
+
+```python starter=gy-archiv
+utvonal = input("Fájl: ")
+datum = input("Dátum: ")
+```
+
+```python solves=gy-archiv
+utvonal = input("Fájl: ").strip()
+datum = input("Dátum: ").strip()
+fajl = utvonal[utvonal.rfind("/") + 1:]
+pont = fajl.rfind(".")
+print(f"Új név: {fajl[:pont]}-{datum}{fajl[pont:]}")
+```
+
+```python solves=gy-archiv alt="Két hely, egy szöveg"
+utvonal = input("Fájl: ").strip()
+datum = input("Dátum: ").strip()
+perjel = utvonal.rfind("/")
+pont = utvonal.rfind(".")
+nev = utvonal[perjel + 1:pont]
+kiterjesztes = utvonal[pont + 1:]
+print(f"Új név: {nev}-{datum}.{kiterjesztes}")
+```
+
+:::hint for=gy-archiv level=1
+Két darab kell az útvonalból: a név és a kiterjesztés. A név az utolsó perjel után kezdődik, és az utolsó pontnál végződik. Az „utolsó” szó megmondja, melyik keresés kell.
+:::
+
+:::hint for=gy-archiv level=2
+Haladj két lépésben. Először legyen meg a fájlnév mappa nélkül: `utvonal[utvonal.rfind("/") + 1:]`. Ebben keresd meg az utolsó pontot, és vágd ketté a szöveget ott. Az új nevet egy f-string rakja össze.
+:::
+
+:::solution for=gy-archiv
+Mindkét megoldás ugyanarra a két mondatra épül: „az utolsó perjel után kezdődik”, „az utolsó pontnál végződik”.
+
+**A két megoldás összevetése.** Az első előbb kivágja a fájlnevet, és utána azzal dolgozik: a feladatot kisebb feladatra cseréli, és a részeredmény külön is ellenőrizhető. A második mindkét helyet az eredeti szövegben keresi meg, így egy szelettel kevesebb kell, viszont fejben kell tartani, hogy mindkét szám ugyanarra a szövegre vonatkozik. Aki a kettőt összekeveri, és az útvonalban talált pont helyével a rövid fájlnevet vágja, csendben rossz nevet kap.
+
+Tipikus hiba a `find` az `rfind` helyett: az `access.log`-nál jó, az `app.prod.log`-nál a név `app` lesz, és elveszik belőle a `prod`.
+:::
+
 :::exercise id=gy-ido objective="o2 o3" kind=program ladder=transfer check=gy_ido
 **Mennyi van még éjfélig?** Egy napi karbantartási feladat éjfélkor indul. A program kérjen be egy időpontot `ÓÓ:PP:MM` alakban (például `03:14:07`), és számolja ki, hány másodperc telt el éjfél óta (`eltelt`), és hány másodperc van hátra a következő éjfélig (`hatra`). A kiírás: `11647 másodperc telt el éjfél óta, 74753 van hátra.` A fejezet ezt a feladatot nem mutatta meg; az [1. fejezet](chapter:P1) számolását kell összekötnöd ennek a fejezetnek a szövegfeldolgozásával. Az ellenőrzés más időpontokkal is lefuttatja a programot.
 :::
@@ -846,6 +1114,18 @@ hatra = 86400 - eltelt
 print(f"{eltelt} másodperc telt el éjfél óta, {hatra} van hátra.")
 ```
 
+```python solves=gy-ido alt="A kettőspontok helyéből"
+ido = input("Időpont (ÓÓ:PP:MM): ").strip()
+elso = ido.find(":")
+utolso = ido.rfind(":")
+ora = int(ido[:elso])
+perc = int(ido[elso + 1:utolso])
+mp = int(ido[utolso + 1:])
+eltelt = ora * 3600 + perc * 60 + mp
+hatra = 86400 - eltelt
+print(f"{eltelt} másodperc telt el éjfél óta, {hatra} van hátra.")
+```
+
 :::hint for=gy-ido level=1
 Melyik ismert minta hasonlít rá? Az idő három része rögzített helyen áll, mint a naplósor dátuma: az óra az első két karakter, a perc a 3. és 4. indexű, a másodperc a 6. és 7. indexű. Mindegyik szöveg, ezért át kell alakítani, mielőtt számolsz vele. Az [1. fejezetben](chapter:P1) fordított irányban már számoltál ilyet: másodpercből órát és percet.
 :::
@@ -855,9 +1135,45 @@ Melyik ismert minta hasonlít rá? Az idő három része rögzített helyen áll
 :::
 
 :::solution for=gy-ido
-A gondolatmenet: a bemenet egy szöveg rögzített szerkezettel, mint a naplósor. A szeletekből számokat csinálunk, és a P1 számolásával másodperccé alakítjuk: 3 · 3600 + 14 · 60 + 7 = 11 647. Egy nap 86 400 másodperc, a hátralévő idő a különbség: 74 753. Ellenőrzés: a `23:59:59` időpontra 86 399 és 1, a `00:00:00`-ra 0 és 86 400 jön ki.
+A gondolatmenet: a bemenet egy szöveg rögzített szerkezettel, mint a naplósor. A szeletekből számokat csinálunk, és az [1. fejezet](chapter:P1) számolásával másodperccé alakítjuk: 3 · 3600 + 14 · 60 + 7 = 11 647. Egy nap 86 400 másodperc, a hátralévő idő a különbség: 74 753. Ellenőrzés: a `23:59:59` időpontra 86 399 és 1, a `00:00:00`-ra 0 és 86 400 jön ki.
 
-Tipikus hibák: (1) a szeleteket nem alakítani számmá: ekkor a `"03" * 3600` egy 7200 karakteres szöveg lesz, az összeadás szövegeket fűz össze, és csak a `86400 - eltelt` kivonásnál jön `TypeError`; (2) elcsúszott szelet (`ido[2:4]`), ekkor a kettőspont is a percbe kerül, és az `int` `ValueError` hibát ad; (3) a perc szorzója 60 helyett 100. Egy korlát: ha a felhasználó `3:14:07`-et ír (egyjegyű órával), a rögzített szeletek elcsúsznak. Ezt a `find(":")` használatával lehet kiküszöbölni, ahogy a kidolgozott feladatban a naplószintnél.
+Tipikus hibák: (1) a szeleteket nem alakítani számmá: ekkor a `"03" * 3600` egy 7200 karakteres szöveg lesz, az összeadás szövegeket fűz össze, és csak a `86400 - eltelt` kivonásnál jön `TypeError`; (2) elcsúszott szelet (`ido[2:4]`), ekkor a kettőspont is a percbe kerül, és az `int` `ValueError` hibát ad; (3) a perc szorzója 60 helyett 100.
+
+**A két megoldás összevetése.** Az első arra épít, hogy minden szám pontosan két jegyű. A feladat ezt ígéri, így rövid és jó. A második a kettőspontokat keresi meg, ezért a `3:14:07` alakkal is boldogul, amelyen az első elcsúszik. Ha az adatot ember gépeli, a második megéri a két plusz sort; ha egy program írja ki mindig ugyanúgy, az első elég.
+:::
+
+:::exercise id=gy-archivhely objective="o3 o4" kind=modify ladder=transfer follows=gy-archiv check=gy_archivhely
+**Megváltozott a kérés: évenként külön mappa.** Az archiváló programodat átveszi egy másik csapat, és két dolog más náluk:
+
+- a dátumot magyar alakban írják be: `2026.12.22.`, ponttal a végén; a fájlnévben továbbra is `2026-12-22` kell;
+- a fájl az évnek megfelelő mappába kerül, és a teljes új útvonalat kell kiírni, csupa kisbetűvel: `Új hely: /archiv/2026/access-2026-12-22.log`.
+
+Mielőtt átírsz valamit, keresd meg, a program melyik része maradhat egy az egyben. A legjobb hely a változtatásra az, ahol a dátum bejön.
+:::
+
+```python solves=gy-archivhely
+utvonal = input("Fájl: ").strip().lower()
+datum = input("Dátum: ").strip().replace(".", "-")[:10]
+ev = datum[:4]
+fajl = utvonal[utvonal.rfind("/") + 1:]
+pont = fajl.rfind(".")
+print(f"Új hely: /archiv/{ev}/{fajl[:pont]}-{datum}{fajl[pont:]}")
+```
+
+:::hint for=gy-archivhely level=1
+Ha a beolvasás után a `datum` ugyanolyan alakú, mint eddig, a név összerakásához nem kell nyúlni. Mi marad a végén, ha minden pontot kötőjelre cserélsz, és hogyan tünteted el?
+:::
+
+:::hint for=gy-archivhely level=2
+A `"2026.12.22."` a csere után `"2026-12-22-"`. Az első tíz karaktere kell: `[:10]`. Az év ennek az első négy karaktere.
+:::
+
+:::solution for=gy-archivhely
+A két változás a program két szélét érinti: a bemenetet és a kiírást. A közepe, a fájlnév szétvágása marad.
+
+A dátumot a beolvasásnál hozzuk a megszokott alakra: `replace(".", "-")`, és az első tíz karakter. Így a program további része nem is tudja, hogy valaki pontokkal írta. Ha ehelyett a név összerakásánál cserélgetnéd a pontokat, a fájl kiterjesztésének a pontja is eltűnhetne.
+
+Ez a gondolat sokszor visszatér: a bejövő adatot a belépésnél alakítsd át arra az alakra, amellyel a programod dolgozni tud.
 :::
 
 ## Ellenőrző kérdések
@@ -877,6 +1193,23 @@ A felhasználó a `42` számot gépeli be erre: `x = input("Szám: ")`. Mi lesz 
 `<class 'str'>`.
 
 Az `input` a begépelt sort mindig szövegként adja vissza. Ha számra van szükség, át kell alakítani: `int(input("Szám: "))`.
+:::
+
+:::check id=k-osszeg objective="o1 o2"
+Egy program két `input` válaszát adja össze, és kiírja: `print(a + b)`. A felhasználó 20-at, majd 5-öt gépel be. Mi jelenik meg?
+
+- [ ] `25`
+  Ehhez mindkét választ számmá kellene alakítani.
+- [x] `205`
+  Mindkettő szöveg, a `+` egymás után illeszti őket.
+- [ ] `TypeError` hiba
+  Két szöveg összeadása szabályos. Hiba akkor jönne, ha az egyik szám volna, a másik szöveg.
+:::
+
+:::solution for=k-osszeg
+`205`.
+
+Nincs hibaüzenet, mert a Python szemszögéből minden rendben van: két szöveget kapott, és összefűzte őket. Az ilyen eredményről a tünet árulkodik: túl nagy szám, amelyben felismered a két eredetit.
 :::
 
 :::check id=k-index objective=o3
@@ -928,6 +1261,25 @@ Mit ad a `"access.log"[-3:]`?
 `"log"`.
 
 A `-3` a hátulról számított harmadik karakter, az `l`; a záró index elhagyása a szöveg végét jelenti. Ez fix hosszú kiterjesztésre jó. Változó hosszúhoz az `rfind(".")` való, ahogy a fejezet példája mutatta.
+:::
+
+:::check id=k-valaszt-darab objective="o3 o4" kind=choose
+Egy eszközlista sorai ilyenek: `SRV-0042/budapest` és `NAS-7/gyor`. A gép azonosítója kell, vagyis ami a perjel előtt áll. Melyik működik minden sorra?
+
+- [ ] `sor[:8]`
+  Az első sorra jó, a másodikból viszont `NAS-7/gy` lesz.
+- [x] `sor[:sor.find("/")]`
+  A perjel helye a határ, akárhol áll.
+- [ ] `sor.replace("/budapest", "")`
+  Csak a budapesti gépekre jó.
+- [ ] `sor[sor.find("/") + 1:]`
+  Ez a perjel utáni rész, a telephely.
+:::
+
+:::solution for=k-valaszt-darab
+`sor[:sor.find("/")]`.
+
+Mondd ki, hol végződik a keresett darab: „a perjelnél”. Nem a nyolcadik karakternél, az csak az első mintára igaz. Ha a mondatban egy jel szerepel, keresés kell; ha egy szám, rögzített szelet.
 :::
 
 :::check id=k-valtozatlan objective=o4
@@ -985,6 +1337,25 @@ Mit ír ki a `print(f"{2 / 3:.2f}")`?
 `0.67`.
 
 A `.2f` formátumleíró a számot két tizedesjegyre kerekítve írja ki. A 2/3 = 0,666… két tizedesre kerekítve 0,67.
+:::
+
+:::check id=k-valaszt-oszlop objective=o5 kind=choose
+Egy táblázat második oszlopában fájlméretek állnak, `8.5` és `1204.0` közötti számok. Azt szeretnéd, hogy a tizedespontok egymás alá kerüljenek. Melyik leíró jó?
+
+- [ ] `{meret:.1f}`
+  Egy tizedesjegy lesz, de a rövidebb szám balra csúszik.
+- [ ] `{meret:<8.1f}`
+  A számok bal széle lesz egy vonalban, a tizedespontoké nem.
+- [x] `{meret:>8.1f}`
+  Jobbra igazítva, egyforma számú tizedesjeggyel a pontok egymás alá kerülnek.
+- [ ] `{meret:>8}`
+  Jobbra igazít, de egy `8.25` értéknél már két tizedesjegy jelenne meg, és a pont elcsúszna.
+:::
+
+:::solution for=k-valaszt-oszlop
+`{meret:>8.1f}`.
+
+Két dolog kell hozzá együtt: egyforma számú tizedesjegy (`.1f`) és jobbra igazítás (`>8`). A neveket balra, a számokat jobbra szokás igazítani, mert így a nagyságrendjük ránézésre összevethető.
 :::
 
 :::check id=k-int objective=o1
@@ -1048,15 +1419,11 @@ Szabad:     125.73 GiB
 :::
 
 :::explain for=ex13
-- L1: A név beolvasása, tisztítása és nagybetűsítése egy sorban: belülről kifelé, előbb az `input`, aztán a `strip`, végül az `upper`.
-- L2: A méret: a „GB” eltávolítása, a szóközök levágása, végül számmá alakítás. Ha nincs „GB” a végén, a `replace` nem csinál semmit.
-- L3: A foglalt hely ugyanígy.
-- L4: A foglaltság százalékban.
-- L5: A szabad hely tízes alapú GB-ból bájtba, onnan kettes alapú GiB-ba: (500 − 365) · 1000³ / 1024³ ≈ 125,73.
-- L6: Egy üres `print()` egy üres sort ír, hogy a jelentés elváljon a kérdésektől.
-- L7: Az f-stringben szöveg is formázható: a `'Szerver:'` 12 karakter szélesen, balra igazítva. A belső idézőjel egyszeres, mert a külső kettős.
-- L8: A foglaltság egy tizedesre.
-- L9: A szabad hely két tizedesre, mértékegységgel.
+- L1: Balról jobbra: beolvasás, a szélek levágása, nagybetűsítés.
+- L2-3: Ugyanaz a lánc, mint a [8. példában](example:ex15), csak a változó helyén rögtön az `input` áll. Ha nincs „GB” a végén, a `replace` nem csinál semmit.
+- L5: A szabad hely GB-ból bájtba, onnan GiB-ba: (500 − 365) · 1000³ / 1024³ ≈ 125,73.
+- L6: Az üres `print()` egy üres sort ír, hogy a jelentés elváljon a kérdésektől.
+- L7-9: Szöveg is formázható: a `'Szerver:'` 12 karaktert foglal el, balra igazítva. A belső idézőjel egyszeres, mert a külső kettős.
 :::
 
 ## A saját programod
@@ -1093,7 +1460,9 @@ Tipikus eltérések: kimarad a GB és a GiB közötti váltás, ekkor a szabad h
 - Az `input` kiírja a kérdést, és a begépelt sort mindig szövegként adja vissza; számoláshoz át kell alakítani: `int(input("Méret: "))`.
 - A szöveg karakterek sorozata. Az index 0-tól indul, a negatív index hátulról számol. A `s[i:j]` szelet az `i`-től a `j` előttiig tart. A `len` a hossz.
 - A szöveg megváltoztathatatlan: a metódusok (`strip`, `lower`, `upper`, `replace`) új szöveget adnak, amelyet el kell tárolni. A `repr` a láthatatlan karaktereket is megmutatja.
-- A keresés: `find` és `rfind` (indexet ad, vagy −1-et), `count`, `startswith`, `endswith`, `isdecimal`. Változó hosszú mezőt kereséssel vágj ki, ne rögzített indexszel.
+- Egy zsúfolt sorban a ponttal összekötött metódusok balról jobbra, a zárójelek belülről kifelé jönnek. Írd meg először lépésenként, és csak a kész lépéseket vond össze.
+- Szöveg szétszedésénél mondd ki, hol kezdődik és hol végződik a keresett darab. Ha a mondatban egy jel van, keresés kell; ha egy szám, rögzített szelet.
+- A keresés: `find` és `rfind` (indexet ad, vagy −1-et), `count`, `startswith`, `endswith`, `isdecimal`.
 - Az f-string (`f"{x:.1f}"`) formázott kimenetet ad: tizedesjegyek, ezres tagolás, igazítás. A `print` `sep=` és `end=` kulcsszavas argumentuma az elválasztót és a sor végét szabja meg. Az `abs` az előjel nélküli eltérés.
 - Következik a [3. fejezet](chapter:P3): összehasonlítás és döntés. A program akkor fog riasztani, ha a foglaltság átlép egy küszöböt, és akkor kezeli a hiányzó pontot vagy a rossz bemenetet, amelyre ebben a fejezetben még nem volt eszköz.
 :::

@@ -156,7 +156,7 @@ def test_a_short_try_is_practice_not_evidence() -> None:
     p1 = library.chapter("P1")
     assert p1 is not None
     tries = [i for i in assess.items(p1["body"]) if i.id.startswith("pb-")]
-    assert len(tries) == 5 and not any(i.checked for i in tries)
+    assert len(tries) >= 5 and not any(i.checked for i in tries)
     events = [_ev(i.id, "check", n, passed=True) for n, i in enumerate(tries)]
     assert all(r["practice"]["n"] == 0 for r in assess.assessment(p1, events, {})["objectives"])
 

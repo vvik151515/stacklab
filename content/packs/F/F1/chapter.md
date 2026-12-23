@@ -262,7 +262,11 @@ A számláló a végén: 4
 - L20-21: Az `ALLJ` nélkül a 4. rekesz jönne, és a gép az 5-öst próbálná utasításként kettébontani.
 :::
 
-Nyisd meg **Lépésenként**, és kövesd a `szamlalo` értékét. Közben gondold végig: mit töltene be az első utasítás, ha a 4 helyén 5 állna?
+:::trace id=kt-szamlalo for=ex16 watch="szamlalo, regiszter" line=12
+**Légy te a processzor.** Mielőtt elővesz egy utasítást: melyik rekeszre mutat a számláló, és mi van a regiszterben? Négyszer kerül erre a sorra. Használd a rekeszek számát, ne a programsorokét.
+:::
+
+Ha megvan, gondold végig: mit töltene be az első utasítás, ha a 4 helyén 5 állna?
 
 ### Ugrás: ebből lesz az `if` és a `while`
 
@@ -334,6 +338,10 @@ Az adatok a végén: [6, 0, -1]
 - L28-29: A `TAROL` a `TOLT` fordítottja: a regiszter tartalma kerül a megadott rekeszbe.
 - L30-31: Az ugrás ennyi: a számláló új értéket kap. Ha a regiszter nulla, az `and` miatt ez az ág kimarad, és a következő rekesz jön.
 - L36: Tíz utasításból 24 lépés lett: háromszor hét a ciklusban, és három a végén.
+:::
+
+:::trace id=kt-tarol for=ex2 watch="cim, regiszter" line=29
+A `TAROL` hatszor fut le: melyik rekeszbe, mit ír? Ha a jóslatnál vezettél táblázatot, most ellenőrizheted. A 10. rekeszbe az eddigi összeg kerül, a 11.-be az, ami még hátravan.
 :::
 
 Futtasd **Lépésenként** is, és figyeld a `szamlalo` értékét a 6. rekesznél: hétre lép, aztán az ugrás nullára írja át. A csúszka azért 1-ről indul, mert nullával soha nem állna meg: az első kör után −1 volna hátra, aztán −2, és a regiszter sosem lenne nulla.
@@ -823,6 +831,82 @@ Egy szótár a gyorsítótár: a kulcs a termék, az érték az ára. Ha a term�
 Az ára, hogy ha az ár közben a lemezen megváltozik, a program a régivel számol tovább. Egy végösszegnél ez jó is: ne változzon az ár a számla közepén. Egy egész nap futó programnál viszont időnként újra kell kérdezni.
 :::
 
+:::exercise id=pb-szamlal objective=o2 kind=debug ladder=try recalls="P5.o2" check=pb_szamlal
+**Hányszor mentünk messzire?** Az `ar` függvény már gyorsítótárral dolgozik, és számolná is a lassú olvasásokat. Futtasd: hibával leáll, pedig a `kozel` szótárba gond nélkül tud írni. Javítsd ki úgy, hogy mindkét kiírt sor helyes legyen. Más rendeléslistával is kipróbáljuk.
+:::
+
+```python starter=pb-szamlal
+LEMEZ = {"csavar": 12, "anya": 8, "alátét": 3}
+rendelesek = ["csavar", "anya", "csavar"]
+kozel = {}
+lassu = 0
+
+
+def ar(termek):
+    if termek not in kozel:
+        kozel[termek] = LEMEZ[termek]
+        lassu += 1
+    return kozel[termek]
+
+
+osszeg = 0
+for termek in rendelesek:
+    osszeg += ar(termek)
+print("Összesen:", osszeg)
+print("Lassú olvasások:", lassu)
+```
+
+```python solves=pb-szamlal
+LEMEZ = {"csavar": 12, "anya": 8, "alátét": 3}
+rendelesek = ["csavar", "anya", "csavar"]
+kozel = {}
+lassu = 0
+
+
+def ar(termek):
+    global lassu
+    if termek not in kozel:
+        kozel[termek] = LEMEZ[termek]
+        lassu += 1
+    return kozel[termek]
+
+
+osszeg = 0
+for termek in rendelesek:
+    osszeg += ar(termek)
+print("Összesen:", osszeg)
+print("Lassú olvasások:", lassu)
+```
+
+```python solves=pb-szamlal alt="Külön számláló nélkül"
+LEMEZ = {"csavar": 12, "anya": 8, "alátét": 3}
+rendelesek = ["csavar", "anya", "csavar"]
+kozel = {}
+
+
+def ar(termek):
+    if termek not in kozel:
+        kozel[termek] = LEMEZ[termek]
+    return kozel[termek]
+
+
+osszeg = 0
+for termek in rendelesek:
+    osszeg += ar(termek)
+print("Összesen:", osszeg)
+print("Lassú olvasások:", len(kozel))
+```
+
+:::hint for=pb-szamlal level=1
+Hasonlítsd össze a két sort az `if` alatt. Az egyik egy meglévő szótárba tesz valamit, a másik egy **névnek ad új értéket**. Mit gondol a Python egy névről, amely a függvényben kap értéket? Az [5. fejezetben](chapter:P5) ugyanezzel a hibaüzenettel találkoztál.
+:::
+
+:::solution for=pb-szamlal
+A `kozel[termek] = …` nem a `kozel` nevet írja át, hanem a szótár tartalmát, ehhez a függvény a külső szótárt is eléri. A `lassu += 1` viszont új értéket ad a `lassu` névnek, ezért a függvényben helyi változó lesz belőle, amelynek az olvasáskor még nincs értéke. A `global lassu` kimondja, hogy a külsőről van szó.
+
+A második megoldásban nincs mit elrontani: ha a gyorsítótárból semmi nem esik ki, akkor pontosan annyi lassú olvasás volt, ahány termék benne van. Mielőtt új számlálót vezetsz be, érdemes megnézni, nem mondja-e meg a válasz egy már meglévő adat is. Ha a gyorsítótárnak lenne mérethatára, ez már nem volna igaz, és kellene a számláló.
+:::
+
 ## Mennyi az annyi: bit, bájt, GB, GiB
 
 A bit egyetlen igen–nem érték, a [[bájt]] nyolc bit. Eddig egyszerű. A bajt két szokás okozza:
@@ -1009,6 +1093,61 @@ Egyszerre több tucat program fut a gépeden, de a memória közös, a lemez kö
 
 Előbb egy szétválasztás. A **program** egy fájl a lemezen. A [[folyamat]] (process) ennek egy futó példánya: saját memóriával és azzal az állapottal, hogy éppen hol tart. Egy programból több folyamat is indulhat. Amikor a feladatkezelőt nézed, folyamatokat látsz.
 
+:::exercise id=pb-peldanyok objective=o4 kind=program ladder=try recalls="P6.o6 P7.o3" check=pb_peldanyok
+**Egy program, több folyamat.** A böngésző lapjai külön folyamatok, ezért a feladatkezelőben sokszor szerepel ugyanaz a név. Egyenként egyik sem látszik nagynak. Írj egy `osszesit(szoveg)` függvényt, amely programonként összeadja őket.
+
+A szöveg soronként egy folyamat: név, folyamatazonosító, memória MiB-ban. Az eredmény `(név, példány, összes MiB)` hármasok listája, a legtöbb memóriát foglaló programmal kezdve; egyezésnél a név dönt. A lenti adatokra:
+
+`[("böngésző", 3, 543), ("adatbázis", 1, 420), ("webszerver", 2, 192)]`
+
+Üres szövegre üres lista jár.
+:::
+
+```python starter=pb-peldanyok
+folyamatok = """webszerver 812 96
+böngésző 4120 310
+adatbázis 1044 420
+böngésző 4388 145
+webszerver 813 96
+böngésző 5012 88"""
+print(osszesit(folyamatok))
+```
+
+```python solves=pb-peldanyok
+def osszesit(szoveg):
+    """(név, példány, összes MiB) hármasok, a legnagyobbal kezdve."""
+    if not szoveg:
+        return []
+    programok = {}
+    for sor in szoveg.split("\n"):
+        nev, azonosito, mib = sor.split()
+        peldany, osszes = programok.get(nev, (0, 0))
+        programok[nev] = (peldany + 1, osszes + int(mib))
+    harmasok = [(nev, peldany, osszes) for nev, (peldany, osszes) in programok.items()]
+    return sorted(harmasok, key=lambda h: (-h[2], h[0]))
+
+
+folyamatok = """webszerver 812 96
+böngésző 4120 310
+adatbázis 1044 420
+böngésző 4388 145
+webszerver 813 96
+böngésző 5012 88"""
+print(osszesit(folyamatok))
+```
+
+:::hint for=pb-peldanyok level=1
+Három külön lépés: a sor mezőkre bontása, a gyűjtés és a rendezés. Kezdd az elsővel, és írasd ki, mit kaptál. A mezők szövegek, ez a [6. fejezetben](chapter:P6) is okozott meglepetést. A „programonként” szóról jusson eszedbe a [7. fejezet](chapter:P7): mi a kulcs, és most két dolog is gyűlik mellé.
+:::
+
+:::solution for=pb-peldanyok
+A kulcs a program neve, az érték két szám együtt: hány példány, és mennyi memória. A megoldás ezt egy tuple-ben tartja, és minden sornál újat készít; két külön szótár vagy egy kis rekord ugyanolyan jó.
+
+A böngésző egyik folyamata sem a legnagyobb (310, 145, 88), együtt mégis első. Ezért félrevezető, ha a feladatkezelőben csak a sorok nagyságát nézed: egy program memóriája az összes folyamatáé együtt.
+
+Az üres szöveg külön ágat kap, mert a `"".split("\n")` nem üres lista, hanem egyetlen üres sor, és annak a kicsomagolása `ValueError` hibával megállna.
+:::
+
 ### Mindenki sorra kerül: ütemezés
 
 Ha több folyamat van, mint mag, az operációs rendszer felváltva engedi őket a processzorra, rövid [[időszelet|időszeletekre]]. Olyan gyorsan vált, hogy egyszerre futónak látszanak. A legegyszerűbb szabály a körbeforgó:
@@ -1051,6 +1190,10 @@ naplózó    ....##..#.
 - L10-12: Rajz az idővonalhoz: aki fut, `#` jelet kap, a többi pontot, annyit, ahány időegység eltelt.
 - L13-14: Ha nem lett kész, a sor **végére** áll, a maradék idővel. Új tuple kell, mert a régi nem módosítható.
 - L18-19: Minden oszlop egy időegység. Egy oszlopban egyetlen `#` lehet, mert itt egy mag van.
+:::
+
+:::trace id=kt-utemezo for=ex8 watch="nev, hatralevo, ora" line=8
+**Légy te az ütemező.** Ki áll a sor elején, mennyi idő kell még neki, és hol tart az óra, amikor megkapja a processzort? Az eredeti értékekkel számolj: a szelet 2. Papíron vezesd mellette a sort is: aki nem lett kész, a végére kerül.
 :::
 
 A webszerver a 4. időegységben végez. Húzd a szeletet 5-re: a mentés egy darabban lefut, és a webszervernek a 7.-ig kell várnia. Az összes munka mindkétszer tíz időegység, tehát az ütemezés a gépet nem teszi gyorsabbá, a rövid feladatokat viszont nem tartja fel a hosszú.
@@ -1168,7 +1311,7 @@ Az 1250. cím az 1. lap 250. rekesze. Az 1. lap a 7. keretben van, tehát a val�
 A folyamat ebből semmit sem lát: ő az 1250. rekeszt kérte, és megkapta. Ezért mozgathatja az operációs rendszer a lapokat a háta mögött.
 :::
 
-Ha elfogy a memória, az operációs rendszer a régen használt lapokat a lemezre teszi, és ha kellenek, visszahozza. Ez a [[lapcsere]] (swap). Életmentő, ha ritka, és bénító, ha folyamatos: a memória 100 ns-os elérése helyére a lemezé kerül. Nézd meg újra a [5. példa](example:ex4) kimenetét, hogy érezd, mekkora ugrás ez. Ha már ott sincs hely, a rendszer elutasítja az új kéréseket, vagy leállít egy folyamatot.
+Ha elfogy a memória, az operációs rendszer a régen használt lapokat a lemezre teszi, és ha kellenek, visszahozza. Ez a [[lapcsere]] (swap). Életmentő, ha ritka, és bénító, ha folyamatos: a memória 100 ns-os elérése helyére a lemezé kerül. Nézd meg újra az [5. példa](example:ex4) kimenetét, hogy érezd, mekkora ugrás ez. Ha már ott sincs hely, a rendszer elutasítja az új kéréseket, vagy leállít egy folyamatot.
 
 :::misconception id=m-memoria-tele
 **Tévhit:** Ha a memória 90%-on áll, baj van, és üríteni kell. **Valójában:** az operációs rendszer a szabad memóriát gyorsítótárnak használja, és azonnal visszaadja, ha kell. **Miért fontos:** az üres memória kárba vész. A baj jele nem a magas érték, hanem a folyamatos lapcsere.
@@ -1740,7 +1883,15 @@ Kétszer gyorsabb processzorral: 80.005 s
 Egyszer beolvasva: 0.118 s
 ```
 
-**Ellenőrzés** Kézzel: 10 000 × 8 ms = 80 s, ez megegyezik a mért idővel, tehát a modell jól írja le a helyzetet. A számolás egy század másodperc; a gyorsabb processzor ennek a felét spórolná meg. Az átszervezés ugyanazon a gépen több mint hatszázszoros javulás. Húzd a rendelések számát 50 000-re: az első két sor ötszörösére nő, a harmadik alig. A tanulság: (1) előbb becsüld meg, hova megy az idő; (2) a sok apró, távoli kérés helyett egy nagy; (3) amit többször használsz, tartsd közel. Ugyanez a minta tér majd vissza az adatbázisoknál és az API-hívásoknál, csak ott a hálózat a lassú.
+**Ellenőrzés** Kézzel: 10 000 × 8 ms = 80 s, ez megegyezik a mért idővel, tehát a modell jól írja le a helyzetet. A számolás egy század másodperc; a gyorsabb processzor ennek a felét spórolná meg. Az átszervezés ugyanazon a gépen több mint hatszázszoros javulás. Húzd a rendelések számát 50 000-re: az első két sor ötszörösére nő, a harmadik alig.
+
+A tanulság:
+
+- előbb becsüld meg, hova megy az idő;
+- a sok apró, távoli kérés helyett egy nagy;
+- amit többször használsz, tartsd közel.
+
+Ugyanez a minta tér majd vissza az adatbázisoknál és az API-hívásoknál, csak ott a hálózat a lassú.
 :::
 
 :::explain for=ex14
@@ -1823,7 +1974,14 @@ Az első függvényhez egy szótár kell: egység → hány bájt. A hiányzó k
 :::solution for=gy-atvitel
 A kilenc egység egy szótárban áll, így a függvényben nincs elágazás. A minta ciklussal tölti fel, mert a hatványkitevő eggyel nő; ha kézzel írtad be mind a kilencet, az ugyanolyan jó.
 
-A példa eredménye `0 ó 6 p 16 mp`. Tipikus hibák: (1) kimarad a nyolcas szorzó, és 47 másodperc jön ki; (2) a MiB is ezres váltással számol; (3) a kerekítés a felbontás után történik, és `60 mp` is megjelenhet; (4) a perc `egesz // 60`, amely egy óra felett már 65.
+A példa eredménye `0 ó 6 p 16 mp`.
+
+Tipikus hibák:
+
+- kimarad a nyolcas szorzó, és 47 másodperc jön ki;
+- a MiB is ezres váltással számol;
+- a kerekítés a felbontás után történik, és `60 mp` is megjelenhet;
+- a perc `egesz // 60`, amely egy óra felett már 65.
 :::
 
 :::exercise id=gy-ablak objective="o3 o6" kind=modify ladder=independent follows=gy-atvitel check=gy_ablak
@@ -1915,7 +2073,11 @@ A példában 16 óra 40 perc a tiszta idő, nyolcórás éjszakákkal **három**
 
 A `szazalek=100` alapérték őrzi meg a régi működést: aki eddig két értékkel hívta, ugyanazt kapja. Ha kötelező paraméter volna, minden régi hívás hibával állna le.
 
-Tipikus hibák: (1) az *időt* szorozzák 80 százalékkal, pedig lassabb vonalon több idő kell, nem kevesebb; (2) a `round` a 2,08 éjszakából kettőt csinál; (3) a kerekítés a `masodperc` függvénybe kerül, és a régi eredmények is megváltoznak.
+Tipikus hibák:
+
+- az *időt* szorozzák 80 százalékkal, pedig lassabb vonalon több idő kell, nem kevesebb;
+- a `round` a 2,08 éjszakából kettőt csinál;
+- a kerekítés a `masodperc` függvénybe kerül, és a régi eredmények is megváltoznak.
 :::
 
 :::exercise id=gy-gep objective="o1" kind=debug ladder=independent check=gy_gep
@@ -2022,9 +2184,9 @@ Az ugrás beírja a 2-t, aztán a ciklus alja még hozzáad egyet, ezért a 2. u
 :::
 
 :::solution for=gy-gep
-**Az első hiba tünete:** `[2]` a `[6]` helyett. **Ok:** ugrás után a `szamlalo += 1` is lefut, ezért a program a 3. rekesznél folytatódik, és kimarad az eddigi összeg betöltése. **Javítás:** a számláló közvetlenül a betöltés után lép, mint a valódi processzorokban; az ugrás ezt írja felül.
+**Miért lesz 2 a 6 helyett?** Az ugrás beírja a számlálóba a 2-t, de a ciklus végén a `szamlalo += 1` is lefut. A program ezért a 3. rekesznél folytatódik, és kimarad az eddigi összeg betöltése. A javítás: a számláló rögtön az utasítás elővétele után lép, mint a valódi processzorokban. Így az ugrás felülírhatja.
 
-**A második hiba tünete:** ugyanaz a hívás másodszorra `[12]`-t ad. **Ok:** a program a saját memóriájában gyűjti az összeget, és ez a lista a hívóé. A második futás nem nulláról indul, hanem a megmaradt 6-ról. **Javítás:** másolat a függvény elején.
+**Miért ad ugyanaz a hívás másodszorra 12-t?** A program a saját memóriájában gyűjti az összeget, és ez a lista a hívóé. A második futás nem nulláról indul, hanem a megmaradt 6-ról. A javítás: másolat a függvény elején.
 
 A két hiba más-más fajta. Az elsőt egyetlen futás is megmutatja, a másodikat csak az, ha kétszer futtatod. Az operációs rendszer ugyanezért ad minden folyamatnak saját másolatot a program adataiból.
 :::
@@ -2211,7 +2373,13 @@ Szomszédos párok: `zip(meresek, meresek[1:])`, a feltétel rájuk `all(...)`. 
 :::solution for=gy-szivargas
 Az eredmény `{'webapp': 150.0}` és 19 óra. Kézzel: foglalt most 4080 + 1250 + 60 = 5390, szabad 2802, óránként 150 fogy, 2802 / 150 = 18,68, tehát a 19. órában lépi túl.
 
-Tipikus hibák: (1) csak az első és az utolsó mérés összevetése, amitől az ingadozó adatbázis is gyanús; (2) az osztó a mérések száma, nem az eltelt óráké; (3) kerekítés `round`-dal, ami néha egy órával korábbi választ ad; (4) nincs szivárgó, és nullával osztunk; (5) a `0` és a `None` összemosása, pedig az egyik azt jelenti, hogy most baj van, a másik azt, hogy nem lesz.
+Tipikus hibák:
+
+- csak az első és az utolsó mérés összevetése, amitől az ingadozó adatbázis is gyanús;
+- az osztó a mérések száma, nem az eltelt óráké;
+- kerekítés `round`-dal, ami néha egy órával korábbi választ ad;
+- nincs szivárgó, és nullával osztunk;
+- a `0` és a `None` összemosása, pedig az egyik azt jelenti, hogy most baj van, a másik azt, hogy nem lesz.
 
 A második megoldás nem képletet használ, hanem eljátssza az órákat: addig lép, amíg a hely elfogy. Lassabb, viszont nem kell megfejteni hozzá, hová kerül a plusz egy, és mit jelent a határon a „meghaladja”. Ha a képletedben bizonytalan vagy, írj mellé egy ilyet, és hasonlítsd össze a kettőt sok számon: ahol eltérnek, ott a hiba.
 

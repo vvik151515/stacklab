@@ -121,6 +121,17 @@ fájlt, és megmondja, mi jelenik meg a képernyőn, és mi kerül a kimeneti f�
 
 ![Egy példa a bemeneti fájllal, és amit a futás a mappában megváltoztatott](docs/img/fajlok.png)
 
+### Két működő program
+
+A jó eredmény nem minden. A 20. fejezettől a tanuló két olyan programot is
+összevet, amely ugyanazt írja ki: melyik átláthatóbb, melyiket könnyebb
+karbantartani és bővíteni, melyik hatékonyabb és megbízhatóbb. Előbb ő dönt,
+utána látja a szerző véleményét és az indokait. Pont nem jár érte, mert a jobb
+megoldás gyakran attól függ, mi fog változni
+([ADR 0037](docs/adr/0037-judging-a-program-that-works.md)).
+
+![Két program egymás mellett, alattuk az öt szempont és az indokok](docs/img/osszevetes.png)
+
 ### Terv a kód előtt
 
 A fejezetek a feladat szövegétől indulva mutatják meg, hogyan lesz belőle
@@ -377,6 +388,8 @@ A fejezetenkénti készültséget a generált
 
 - **A tanulási út folytatása:** az ötödik szakasz további része: dátumok,
   naplófeldolgozás, idegen kód olvasása (22–29. fejezet).
+- **A korábbi fejezetek bővítése:** minden új fejezet mellett két-négy régebbi
+  kap új magyarázatot és gyakorlást ([ütemterv](docs/roadmap.md)).
 
 ## Tervezett
 

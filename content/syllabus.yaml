@@ -30,7 +30,8 @@ introduces:
   D2: [assert]
   P8: [bi:open, with, attribute, mod:pathlib, meth:read, meth:readline, meth:write, meth:close, meth:splitlines,
        meth:read_text, meth:write_text, meth:read_bytes, meth:write_bytes, meth:exists, meth:mkdir, meth:glob, meth:iterdir]
-  D3: [mod:datetime, meth:strftime]
+  D3: [mod:datetime, mod:zoneinfo, meth:strftime, meth:strptime, meth:fromisoformat, meth:isoformat, meth:weekday,
+       meth:total_seconds, meth:isocalendar, meth:astimezone, meth:timestamp, meth:fromtimestamp, meth:now, meth:today, meth:date]
   P9: [try, finally, try-else, raise, bi:Exception, bi:ValueError, bi:TypeError, bi:KeyError, bi:IndexError,
        bi:ZeroDivisionError, bi:FileNotFoundError, bi:OSError, bi:SystemExit, bi:isinstance, meth:unlink]
   P10: [mod:json, mod:csv, mod:tomllib, meth:writerow, meth:writeheader]

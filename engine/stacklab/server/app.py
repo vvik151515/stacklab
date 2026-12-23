@@ -36,6 +36,7 @@ from stacklab.shelf import DOCS, PAGES, SOURCE, Shelf, ShelfError
 from stacklab.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, QUOTE_MAX, Store
 from stacklab.viz import (
     bits,
+    clocks,
     encoding,
     gitboard,
     grammar,
@@ -266,6 +267,13 @@ class NumberLineIn(BaseModel):
     test: str = Field(max_length=120)
     first: int = Field(ge=-100, le=10_000)
     last: int = Field(ge=-100, le=10_000)
+
+
+class ClocksIn(BaseModel):
+    start: str = Field(max_length=40)
+    every: int = Field(ge=1, le=1440)
+    count: int = Field(ge=1, le=clocks.MAX_FRAMES)
+    zones: list[str] = Field(min_length=1, max_length=clocks.MAX_PLACES)
 
 
 class JsonScanIn(BaseModel):
@@ -776,6 +784,13 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     def viz_numberline(body: NumberLineIn) -> dict[str, Any]:
         try:
             return numberline.fits(body.test, body.first, body.last)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.post("/api/viz/clocks")
+    def viz_clocks(body: ClocksIn) -> dict[str, Any]:
+        try:
+            return clocks.frames(body.start, body.every, body.count, body.zones)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
 

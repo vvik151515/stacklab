@@ -502,7 +502,7 @@ print(len(ESETEK), "eset rendben")
 - L13: Csak a tesztet indítjuk el, az meghívja a másik fájl függvényét.
 :::
 
-Az `import` a saját fájljaiddal ugyanúgy működik, mint a `math` modullal: a Python abban a mappában is keres, ahol az elindított program van. Egy fontos következménnyel: importáláskor a `jegy.py` **teljes egészében lefut**. Ha a végén `input` vagy kiírás áll, az a tesztnél is megtörténik. Ezért a tesztelhető függvények olyan fájlba valók, amelyben **csak** függvények és állandó értékek vannak; a bekérés és a kiírás a főprogram dolga.
+Az `import` a saját fájljaiddal ugyanúgy működik, mint a `math` modullal: a Python abban a mappában is keres, ahol az elindított program van.
 
 Most valaki átírja az idősek korhatárát 65-ről 62-re, és lefuttatja a tesztet:
 
@@ -518,6 +518,151 @@ AssertionError: 64 évesen 2400 kellene, de 1200 lett
 :::explain for=t2
 - L1: A teszt elbukik, és megnevezi az esetet. Ha a korhatár szándékosan változott, a **leírás** is változott: ilyenkor a tesztet is át kell írni. Ha nem szándékos, most kiderült, még mielőtt bárki jegyet vett volna.
 - L5: A program kilépési kódja. A 0 azt jelenti, hogy rendben lefutott, minden más hibát. Más programok ebből tudják meg, sikerült-e a teszt.
+:::
+
+### Mi történik az `import` sorában?
+
+A mozi eddigi `jegy.py` fájljában egyetlen függvény volt. Egy valódi programban más is szokott lenni: állandó értékek, bekérés, kiírás. Valaki a függvény alá írta a mai ártáblát is:
+
+```python runnable=false
+TELJES = 2400
+
+def jegyar(kor):
+    if kor < 6:
+        return 0
+    if kor < 18 or kor >= 65:
+        return TELJES // 2
+    return TELJES
+
+print("Jegyek a mai vetítésre")
+for kor in [5, 30]:
+    print(kor, "évesen:", jegyar(kor), "Ft")
+```
+
+A teszthez senki nem nyúlt. Az első sora most is csak a függvényt kéri: `from jegy import jegyar`. Tippeld meg, hány sort ír ki a teszt:
+
+```terminal id=t3 level=2 start=mozi_foprogram
+> python teszt_jegy.py
+Jegyek a mai vetítésre
+5 évesen: 0 Ft
+30 évesen: 2400 Ft
+6 eset rendben
+```
+
+:::explain for=t3
+- L1: Három idegen sor jelenik meg, mielőtt a teszt a saját sorát kiírná. Az ártábla a `jegy.py` végéről való.
+:::
+
+Az `import` nem kivág egy függvényt a másik fájlból, hanem **lefuttatja az egész fájlt**, felülről lefelé, ahogy a `python jegy.py` parancs tenné. Másképp nem is tudná: a `def` is utasítás, a `jegyar` név attól jön létre, hogy ez a sor lefut. A `from … import` második fele csak annyit mond meg, hogy a futás után melyik nevet kéred át.
+
+| A `jegy.py` sora | Mi történik importáláskor? | Mit lát belőle a tesztfájl? |
+| --- | --- | --- |
+| `TELJES = 2400` | létrejön az érték | semmit, mert ezt a nevet nem kérte; egy `print(TELJES)` itt `NameError` |
+| `def jegyar(kor):` | létrejön a függvény, a belseje még nem fut | a `jegyar` nevet |
+| `print(…)` és a `for` ciklus | lefut, most, azonnal | a kiírást a képernyőn |
+
+Az első sorban van egy látszólagos ellentmondás. Ha a tesztfájl nem ismeri a `TELJES` nevet, hogyan számol vele a `jegyar`? Úgy, hogy a függvény mindig **annak a fájlnak** a neveit használja, amelyikben megírták. A tesztnek ezért nem kell tudnia, miből számol a függvény, csak azt, mit ad vissza.
+
+Itt a három felesleges sor csak zavaró. Ha viszont a fájl végén `input` állna, a teszt minden futásnál megállna, és várna valakire, aki beírja a kort. Ha fájlt írna, a teszt is felülírná a fájlt. Ezért a programot szét szokás választani:
+
+```terminal id=t4 level=2 start=mozi_harom
+> dir -Name
+jegy.py
+penztar.py
+teszt_jegy.py
+> Get-Content penztar.py -Encoding utf8
+from jegy import jegyar
+
+print("Jegyek a mai vetítésre")
+for kor in [5, 30]:
+    print(kor, "évesen:", jegyar(kor), "Ft")
+> python penztar.py
+Jegyek a mai vetítésre
+5 évesen: 0 Ft
+30 évesen: 2400 Ft
+> python teszt_jegy.py
+6 eset rendben
+```
+
+:::explain for=t4
+- L1: Három fájl lett. A `jegy.py` végéről eltűnt a kiírás, csak az állandó és a függvény maradt benne.
+- L5: A `penztar.py` a főprogram. Ugyanúgy importálja a függvényt, mint a teszt.
+- L11: Aki a programot használja, ezt indítja el.
+- L15: Aki ellenőrzi, ezt. A két futás már nem zavarja egymást.
+:::
+
+Futtatás után a mappában megjelenik egy `__pycache__` nevű almappa is. Ebben a Python az importált fájl előkészített másolatát tartja, hogy legközelebb gyorsabban induljon. Törölheted, újra elkészül, és a [15. fejezet](chapter:O7a) `.gitignore` fájljában már benne is van.
+
+:::concept id=fo-import title="Importálható fájl"
+**Milyen problémát old meg?** Ugyanarra a függvényre két programnak is szüksége van: annak, amelyik használja, és annak, amelyik ellenőrzi. Másolat nem jó, mert a teszt akkor a másolatot vizsgálná.
+
+**Hogyan működik?** Az `import` egyszer lefuttatja a másik fájlt, és utána átadja a kért nevet. A függvény a saját fájljának neveivel dolgozik tovább.
+
+**Mire használjuk?** Kétféle fájl lesz: amelyiket **importálják** (csak függvények és állandó értékek), és amelyiket **elindítják** (bekérés, kiírás, fájlok). A teszt és a főprogram is a második fajtához tartozik.
+
+**Miről ismered fel, hogy baj van?** A teszt olyasmit ír ki, amit nem a teszt kért, vagy megáll, és bemenetre vár.
+
+**Mire figyelj?** Van megoldás arra is, hogy a kettő egy fájlban maradjon, azt a [34. fejezet](chapter:P12a) mutatja meg. Addig a két külön fájl a legegyszerűbb, és később is jó marad.
+:::
+
+:::exercise id=pb-import objective=o1 kind=predict ladder=try check=pb_import
+**Ki szólalt meg?** Egy bolt két fájlja ugyanabban a mappában van. A `teszt_ar.py` indul el. Futtatás nélkül mondd meg, mi történik.
+
+```text
+# ar.py
+print("betöltve")
+AFA = 27
+
+def brutto(netto):
+    print("számolok")
+    return netto * (100 + AFA) // 100
+```
+
+```text
+# teszt_ar.py
+from ar import brutto
+
+print("teszt indul")
+assert brutto(100) == 127
+print("rendben")
+```
+:::
+
+```python starter=pb-import
+# Mi a legelső kiírt sor?
+elso = "?"
+
+# Hányszor jelenik meg a "számolok" szó?
+hanyszor = "?"
+
+# Hány sort ír ki a futás összesen?
+osszesen = "?"
+
+# Átmegy a teszt, pedig a teszt_ar.py nem importálta az AFA nevet? "igen" vagy "nem"
+atmegy = "?"
+
+# Ha a teszt_ar.py végére print(AFA) kerül, mi lesz az eredménye? "27" vagy "NameError"
+afa = "?"
+```
+
+```python solves=pb-import
+elso = "betöltve"
+hanyszor = 1
+osszesen = 4
+atmegy = "igen"
+afa = "NameError"
+```
+
+:::hint for=pb-import level=1
+Játszd el a Pythont: a `teszt_ar.py` első sora az `import`. Ekkor menj át az `ar.py` fájlba, és haladj benne felülről lefelé. A `def` sornál csak megjegyzed a függvényt, a belsejét nem futtatod. A fájl végén visszatérsz a tesztbe, a második sorra.
+:::
+
+:::solution for=pb-import
+A sorrend: `betöltve`, `teszt indul`, `számolok`, `rendben`. Az első még az `import` alatt jelenik meg. A `számolok` nem, mert a `def` csak elkészíti a függvényt; a belseje akkor fut, amikor az `assert` meghívja, egyetlen egyszer.
+
+A függvény a **saját fájljában** keresi az `AFA` nevet, és ott megtalálja, ezért a teszt átmegy. A tesztfájlban viszont ilyen név nincs, tehát a `print(AFA)` már `NameError`.
+
+Mit javítanál az `ar.py` fájlban? A `print("betöltve")` sort biztosan. A függvényben álló `print` is gyanús: minden hívásnál megszólal, és ha a program egyszer ezer árat számol, ezerszer. A függvény dolga itt az érték visszaadása.
 :::
 
 ## Mennyit ér a teszted?
@@ -1400,6 +1545,7 @@ Kérdések önellenőrzéshez. Láttad mindegyik tesztet elbukni legalább egysz
 - A várt érték a leírásból jön, sosem a program kimenetéből.
 - Csoportonként egy eset, határonként kettő, és a különlegesek: üres, nulla, egyetlen elem.
 - Hibajavításnál előbb a teszt, amely elbukik, aztán a javítás. A teszt utána is marad.
+- Az `import` lefuttatja az egész másik fájlt. Amit importálsz, abban csak függvények és állandó értékek legyenek.
 - Az elbukott teszt két gyanúsítottja a program és maga a teszt.
 - Egy tesztkészlet értékét elrontott változatokkal lehet megmérni.
 - Következik a [17. fejezet](chapter:E1a): mit tegyél, ha a teszt szólt, de nem látod, miért.

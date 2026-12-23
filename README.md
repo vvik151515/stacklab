@@ -144,9 +144,10 @@ végigvezethetők, mielőtt kód születne
 
 ### Kipróbálható ábrák
 
-A 9–21. fejezetben minden témának saját, kipróbálható ábrája van: kapcsolható
+A 9–22. fejezetben minden témának saját, kipróbálható ábrája van: kapcsolható
 bitek, bájtokra bontott szöveg, a Git három helye, tesztesetek rejtett hibás
-programok ellen, egy hiba útja a hívókon át. A tanuló dönt, az ábra
+programok ellen, egy hiba útja a hívókon át, több város órája az óraátállítás
+éjszakáján. A tanuló dönt, az ábra
 pedig az ő válaszából számol tovább, akkor is, ha az rossz. Az ábrák modelljeit
 a tesztek a valódi eszközzel vetik össze
 ([ADR 0034](docs/adr/0034-a-figure-made-for-its-topic.md)).
@@ -328,14 +329,15 @@ A profilok elkülönítik a tanulókat, de jelszó nem védi őket
 
 ### Tananyag
 
-A tanulási út első huszonegy fejezete elkészült, és gépileg ellenőrzött: a
+A tanulási út első huszonkét fejezete elkészült, és gépileg ellenőrzött: a
 Python alapjai, az adatszerkezetek, az, hogyan tárol a gép számot és
 szöveget, egy megszámolt szópárokból álló, saját nyelvi modell, és a saját
 fejlesztői munkahely első része: szerkesztő és terminál, hivatalos leírások,
 műszaki angol, Git, saját tesztek,
 hibakeresés, AI által írt kód ellenőrzése, két régi program továbbfejlesztése.
 A 20. fejezettel elkezdődött az ötödik szakasz: a programok valódi fájlokkal
-dolgoznak, és hiba esetén sem rontják el a korábbi eredményt.
+dolgoznak, hiba esetén sem rontják el a korábbi eredményt, és több ország
+gépeinek naplóját is egyetlen időrendbe teszik.
 
 | # | Fejezet | Példák (lefuttatva) | Ellenőrzött feladatok |
 | --- | --- | --- | --- |
@@ -354,12 +356,13 @@ dolgoznak, és hiba esetén sem rontják el a korábbi eredményt.
 | 13 | Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása | 13 | 16 |
 | 14 | Műszaki angol I: hibaüzenetek és dokumentáció | 9 | 16 |
 | 15 | Git I: saját előzmények a gépen | 12 | 15 |
-| 16 | Első saját tesztek: assert, határértékek, regresszió | 10 | 15 |
-| 17 | Hibakeresés I: előidézés, szűkítés, nyomkövetés | 8 | 16 |
-| 18 | AI által írt kód ellenőrzése I: egyetlen függvény | 7 | 14 |
-| 19 | Projektszakasz: két régi program saját repóban | 12 | 14 |
-| 20 | Fájlok és szövegfeldolgozás | 27 | 20 |
-| 21 | Kivételek és hibakezelés | 23 | 17 |
+| 16 | Első saját tesztek: assert, határértékek, regresszió | 12 | 16 |
+| 17 | Hibakeresés I: előidézés, szűkítés, nyomkövetés | 10 | 18 |
+| 18 | AI által írt kód ellenőrzése I: egyetlen függvény | 8 | 15 |
+| 19 | Projektszakasz: két régi program saját repóban | 12 | 15 |
+| 20 | Fájlok és szövegfeldolgozás | 30 | 22 |
+| 21 | Kivételek és hibakezelés | 30 | 20 |
+| 22 | Idő, időzóna, időbélyeg | 24 | 22 |
 
 A feladatok száma a rövid próbákat, a vizsgafeladatot és a fejezetzáró
 programokat is tartalmazza.
@@ -386,8 +389,8 @@ A fejezetenkénti készültséget a generált
 
 ## Fejlesztés alatt (v0.5)
 
-- **A tanulási út folytatása:** az ötödik szakasz további része: dátumok,
-  naplófeldolgozás, idegen kód olvasása (22–29. fejezet).
+- **A tanulási út folytatása:** az ötödik szakasz további része: JSON és CSV,
+  naplófeldolgozás, idegen kód olvasása (23–29. fejezet).
 - **A korábbi fejezetek bővítése:** minden új fejezet mellett két-négy régebbi
   kap új magyarázatot és gyakorlást ([ütemterv](docs/roadmap.md)).
 

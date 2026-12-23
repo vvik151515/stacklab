@@ -510,6 +510,108 @@ Az `a` esetben minden mondathoz van bizonyíték. A `b` hibájának pontos helye
 A `c` javítása hosszabb volna, mint az újraírás; a leírásod és a teszted megmarad. A `d` esetben még semmit nem tudsz: a zöld tesztek a kóddal egy forrásból jöttek. Ez nem gyanú, csak hiányzó munka.
 :::
 
+### Két jó válasz közül
+
+Eddig jó és rossz kód között kellett dönteni. Előfordul az is, hogy két válasz van, és **mindkettő jó**. Kérd ugyanazt kétszer, és ritkán kapod kétszer ugyanazt a kódot.
+
+A kérés: *„Egy uszodában a belépő ára délelőtt 1800 forint, 12 órától 2400, 18 órától 1500. Írj függvényt, amely az órából megadja az árat.”* Két válasz érkezett, és a leírásból készített teszted mindkettőn átment:
+
+```python id=exbelepo level=3
+def ar_a(ora):
+    return [1800, 2400, 1500][(ora >= 12) + (ora >= 18)]
+
+def ar_b(ora):
+    if ora < 12:
+        return 1800
+    if ora < 18:
+        return 2400
+    return 1500
+
+ESETEK = [(6, 1800), (11, 1800), (12, 2400), (17, 2400), (18, 1500), (21, 1500)]
+for ar in [ar_a, ar_b]:
+    rosszak = [ora for ora, vart in ESETEK if ar(ora) != vart]
+    print("Ezeknél az óráknál téved:", rosszak)
+```
+
+```output for=exbelepo
+Ezeknél az óráknál téved: []
+Ezeknél az óráknál téved: []
+```
+
+:::explain for=exbelepo
+- L1-2: Egyetlen sor, három művelettel. Az igaz 1-nek számít az összegben ([10. fejezet](chapter:F3)). Délelőtt mindkét feltétel hamis, az összeg 0. Délután az egyik igaz, az összeg 1. Este mindkettő igaz, az összeg 2. Ez a szám a lista indexe.
+- L4-9: Három sáv, három ág. Az első, amelyik illik, megadja az árat.
+- L11: Az esetek a kérésből készültek: mindkét határ két oldala és egy-egy közönséges óra.
+- L12-14: Ugyanaz a teszt mindkét függvényen végigmegy. Egyik sem téved.
+:::
+
+A döntés első feltétele, hogy „minden követelményhez találtam sort és esetet”, most mindkettőnél teljesül. Marad a másik fele: **értem minden sorát**. Ezt két kérdéssel lehet próbára tenni, és mindkettőre válaszolni is kell, nem csak bólintani:
+
+1. *El tudnám magyarázni valakinek, miért ad 14 órára 2400-at?* A `b` változatnál: 14 nem kisebb 12-nél, de kisebb 18-nál. Az `a` változatnál előbb azt kell elmagyarázni, hogyan lesz két feltételből szám, a számból pedig index.
+2. *Ha holnap megváltozik a kérés, melyik sorhoz nyúlok?* A kapott kód ritkán végleges. Az a változat a tiéd, amelyiket **át is tudod írni**.
+
+A rövidebb kód nem feltétlenül egyszerűbb. Az `a` sorban három dolgot kell egyszerre fejben tartani, a `b` soraiban egyszerre egyet. Aki naponta ír ilyen indexelést, annak az `a` is jó választás lehet; akkor válaszd, ha a két kérdésre gondolkodás nélkül felelsz.
+
+:::exercise id=pb-atiras objective=o4 kind=modify ladder=try check=pb_atiras
+**Megváltozott a kérés.** Az uszoda új sávot vezet be: 16 és 18 óra között (16-tól, 18 előtt) a belépő 2000 forint. A többi ár marad. Válaszd ki azt a változatot, amelyiket szívesebben viszed tovább, és írd meg belőle az `ar(ora)` függvényt.
+
+Mielőtt gépelsz, nézd meg **mindkettőt**, és számold össze: hány helyen kellene hozzányúlni?
+:::
+
+```python starter=pb-atiras
+def ar_a(ora):
+    return [1800, 2400, 1500][(ora >= 12) + (ora >= 18)]
+
+def ar_b(ora):
+    if ora < 12:
+        return 1800
+    if ora < 18:
+        return 2400
+    return 1500
+
+# az új kérés szerint, abból a változatból, amelyiket választottad
+def ar(ora):
+    return 0
+
+print(ar(15), ar(16), ar(17), ar(18))
+```
+
+```python solves=pb-atiras
+def ar(ora):
+    if ora < 12:
+        return 1800
+    if ora < 16:
+        return 2400
+    if ora < 18:
+        return 2000
+    return 1500
+
+print(ar(15), ar(16), ar(17), ar(18))
+```
+
+```python solves=pb-atiras alt="Az indexelős változatból"
+def ar(ora):
+    return [1800, 2400, 2000, 1500][(ora >= 12) + (ora >= 16) + (ora >= 18)]
+
+print(ar(15), ar(16), ar(17), ar(18))
+```
+
+:::hint for=pb-atiras level=1
+Az ágaknál a sorrend dönt: az első, amelyik illik, nyer. Hová kerüljön az új sáv, hogy a 16 óra előtti délután a régi áron maradjon?
+:::
+
+:::hint for=pb-atiras level=2
+Az új teszteseteket a kérésből kapod: 15 óra még 2400, 16 óra már 2000, 17 óra 2000, 18 óra 1500. Írd fel ezeket, mielőtt futtatod.
+:::
+
+:::solution for=pb-atiras
+A `b` változatban egy új ág kerül a megfelelő helyre, és a délutáni határ 18-ról 16-ra változik. Mindkettő **ott** van, ahol a sávot keresed.
+
+Az `a` változatban két helyen kell egyszerre módosítani: a listába új ár kerül, az összegbe új feltétel, és a kettőnek pontosan össze kell illenie. Ha az új árat rossz helyre teszed a listában, nem kapsz hibaüzenetet, csak más órákban lesz rossz az ár.
+
+Mindkettő megoldható, és a jó tesztedet mindkettő kiállja. A különbség az, hogy melyiknél veszed észre hamarabb, ha elrontottad. A [20. fejezet](chapter:P8) ezt az egy kérdést öt szempontra bontja majd: átláthatóság, karbantarthatóság, bővíthetőség, hatékonyság, megbízhatóság.
+:::
+
 ## A gyakorlatban
 
 :::practice id=pr-negy kind=enterprise
@@ -1222,5 +1324,6 @@ Nézd meg végül, mennyi időt töltöttél a kérés megírásával, és menny
 - Egyetlen ellenpélda elég az elvetéshez. A várt érték a kódtól független forrásból jön.
 - Összehasonlító próba: lassú, egyszerű változat, sok kicsi, ismétlődő bemenet.
 - A döntés: elfogadom, javítom, elvetem; bizonyítékkal, a kódról és nem a szerzőjéről.
+- Két jó válasz közül azt válaszd, amelyiket el tudod magyarázni, és át is tudod írni.
 - Következik a [19. fejezet](chapter:K4): két régi programod, Git, tesztek, és egy követelmény, amely nem fér bele kényelmesen.
 :::

@@ -6,7 +6,7 @@ Engine feature level: **v0.4**. Chapters: **186**.
 
 Legend: · not_available · ○ planned · ◐ in_progress · ✗ failed · ↻ stale · ● done
 
-Totals (chapter × dimension): not_available 558, planned 3135, in_progress 21, done 378
+Totals (chapter × dimension): not_available 558, planned 3116, in_progress 22, done 396
 
 Chapters are listed in the recommended learning order; the number is the position in it.
 
@@ -33,7 +33,7 @@ Chapters are listed in the recommended learning order; the number is the positio
 | 19 | K4 | Projektszakasz: két régi program saját repóban / Stage project: two earlier programs in a repository of their own | K | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 20 | P8 | Fájlok és szövegfeldolgozás / Files and text processing | P | v0.5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 21 | P9 | Kivételek és hibakezelés / Exceptions and error handling | P | v0.5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 22 | D3 | Idő, időzóna, időbélyeg / Time, time zones and timestamps | D | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
+| 22 | D3 | Idő, időzóna, időbélyeg / Time, time zones and timestamps | D | v0.5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 23 | P10 | JSON, CSV és konfigurációs fájlok / JSON, CSV and configuration files | P | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
 | 24 | P11 | Reguláris kifejezések / Regular expressions | P | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
 | 25 | R1 | Idegen program olvasása I: egyetlen fájl / Reading an unfamiliar program I: a single file | R | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
@@ -241,7 +241,7 @@ The learner's own feedback (clarity, usability, difficulty) is given in the app 
 
 | Program | Chapters |
 |---|---|
-| Rendszerfigyelő: naplóelemző és erőforrás-figyelő parancssori eszköz / System monitor: a command-line log analyser and resource watcher | P1 → P2 → P3 → P4 → P5 → P6 → P7 → P8 → P9 → P10 → P11 → P12a → P12b → P13a → P13b → K6 → P14a → P14b → P15 → P16a → P16b → K7 → X1 |
+| Rendszerfigyelő: naplóelemző és erőforrás-figyelő parancssori eszköz / System monitor: a command-line log analyser and resource watcher | P1 → P2 → P3 → P4 → P5 → P6 → P7 → P8 → P9 → D3 → P10 → P11 → P12a → P12b → P13a → P13b → K6 → P14a → P14b → P15 → P16a → P16b → K7 → X1 |
 | Adatvizsgáló: megmutatja, mi van egy fájlban a bájtok szintjén / Data inspector: shows what a file holds, byte by byte | F1 → F2 → F3 |
 | Kis nyelvi modell rögzített számokkal: szópár-számlálótól a Transformer számításáig / A tiny language model with fixed numbers: from counting word pairs to a Transformer's arithmetic | M1 → A2a → F4a → F5a → A4a → F4b → F5b → A1a → A1b → A2b → A3a → A3b → A4b → A5 → A6 → K11 |
 | MiniAgent: válaszellenőrzőtől az üzemeltetett ügynökig, rögzített modellválaszokkal / MiniAgent: from checking answers to an agent in operation, on recorded model answers | G1 → G2 → G3 → G4 → K10 → G5 → G6 → G7 → X5 → G8 |

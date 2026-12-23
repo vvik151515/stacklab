@@ -1,5 +1,5 @@
 # Szervermonitor, 9. változat (P9): a várható bajokat megmondja, és hiba esetén nem rontja el a korábbi eredményt.
-# A 23. fejezetben a beállítások JSON-fájlból jönnek.
+# A 22. fejezetben azt is kiszámolja, melyik szerver mióta hallgat.
 
 import statistics
 from pathlib import Path

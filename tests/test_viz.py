@@ -605,3 +605,63 @@ console.log(JSON.stringify(all));
         assert ran == {i for i, line in enumerate(case["lines"], 1) if line["state"] != "skipped"}, case
         assert (case["climb"] == []) == (case["fault"] == "none")
     assert {g for case in cases for g in case["goals"]} == {"row", "file", "hidden", "honest"}
+
+
+def test_the_clocks_are_changed_twice_a_year() -> None:
+    """In the EU at 01:00 UTC, on the last Sunday of March and of October; in New York on other days."""
+    from stacklab.viz import clocks
+
+    spring = clocks.frames("2026-03-29T00:30:00", 30, 3, ["Europe/Budapest", "America/New_York"])["frames"]
+    assert [f[0]["time"] for f in spring] == ["01:30", "03:00", "03:30"]  # the clock never shows 02:30
+    assert [f[0]["offset"] - f[1]["offset"] for f in spring] == [300, 360, 360]
+    assert [f[0]["wall"] for f in spring] == [0, 90, 120]  # only 30 and 60 minutes have passed
+    autumn = clocks.frames("2026-10-25T00:30:00", 60, 2, ["Europe/Budapest", "Asia/Tokyo"])["frames"]
+    assert [(f[0]["text"], f[0]["again"]) for f in autumn] == [
+        ("2026-10-25 02:30:00+02:00", False),
+        ("2026-10-25 02:30:00+01:00", True),
+    ]
+    assert (autumn[0][1]["time"], autumn[0][1]["day"]) == ("09:30", "vasárnap")
+
+
+@pytest.mark.parametrize(
+    ("start", "every", "count", "zones"),
+    [("tegnap", 30, 5, ["UTC"]), ("2026-01-01", 30, 5, ["Budapest"]), ("2026-01-01", 30, 500, ["UTC"])],
+)
+def test_the_clocks_refuse_what_they_cannot_show(start: str, every: int, count: int, zones: list[str]) -> None:
+    from stacklab.viz import clocks
+
+    with pytest.raises(ValueError):
+        clocks.frames(start, every, count, zones)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is needed only to build the web page")
+def test_every_goal_of_the_clocks_can_be_reached() -> None:
+    from stacklab.core.parse import parse_chapter
+    from stacklab.viz import clocks
+
+    root = Path(__file__).resolve().parents[1]
+    text = (root / "content" / "packs" / "D" / "D3" / "chapter.md").read_text(encoding="utf-8")
+    figure = next(n for n in parse_chapter(text).body.walk() if n.attrs.get("params", {}).get("kind") == "clocks")
+    data = json.loads(next(n.text for n in figure.walk() if n.type == "code") or "")
+    zones = [p["zone"] for p in data["places"]]
+    runs = [clocks.frames(d["start"], data["every"], data["count"], zones)["frames"] for d in data["days"]]
+    script = f"""
+import {{ lasting, met, offsetText }} from "{(root / "web/src/clockmodel.ts").as_uri()}";
+let s = ""; for await (const d of process.stdin) s += d;
+const {{ runs, every }} = JSON.parse(s);
+const reached = runs.map((f) => [...new Set(f.flatMap((_, at) => met(f, every, at, 0)))].sort());
+console.log(JSON.stringify([reached, [90, 60, 0, -60, 5].map(lasting), [330, -240, 0].map(offsetText)]));
+"""
+    run = subprocess.run(
+        ["node", "--input-type=module", "-e", script],
+        input=json.dumps({"runs": runs, "every": data["every"]}),
+        capture_output=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert run.returncode == 0, run.stderr
+    reached, words, offsets = json.loads(run.stdout)
+    assert {g["met"] for g in data["goals"]} == set().union(*reached)
+    assert reached[0] == ["dates"]  # an ordinary day has no surprise
+    assert words == ["1 óra 30 perc", "1 óra", "0 perc", "−1 óra", "5 perc"]
+    assert offsets == ["+05:30", "−04:00", "+00:00"]

@@ -1,0 +1,7 @@
+kulonbseg = "időtartam"
+negyedora = "időpont"
+osszeg = "időpont"
+masodperc = "szám"
+kesobb = "igaz/hamis"
+ketszer = "időtartam"
+felido = "időpont"

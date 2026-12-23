@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 3. Döntések: feltételek és logikai kifejezések (P3)
 
-A fejezet jelenlegi tartalom-hash-e: `3c27bcff56ab`.
+A fejezet jelenlegi tartalom-hash-e: `4a67bc78e53e`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T00:46:26Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T01:23:52Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
-- Futtatott példák: 15/15 adta a fejezetben leírt kimenetet.
+- Futtatott példák: 16/16 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 5; ismert hibás megoldás: 18, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 17; ismert hibás megoldás: 48, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 
@@ -47,7 +47,7 @@ Független átnéző az, aki ért a témához, és nem írta a fejezetet. Egy AI
 
 Amit az átnéző ellenőriz, mert a gép nem tudja eldönteni:
 
-- **Fogalmak (7):** szakmailag pontos-e mind a négy rész (probléma, működés, felhasználás, buktatók): `fo-bool`, `fo-if`, `fo-lanc`, `fo-logika`, `fo-igazsag`, `fo-in`, `fo-ifexp`.
+- **Fogalmak (8):** szakmailag pontos-e mind a négy rész (probléma, működés, felhasználás, buktatók): `fo-bool`, `fo-if`, `fo-lanc`, `fo-logika`, `fo-rovidzar`, `fo-igazsag`, `fo-in`, `fo-ifexp`.
 - **Ábrák (2):** helyes-e, és egyezik-e a szöveggel: `dontes-kuszob.svg`, `rovidzar.svg`.
 - **Egyszerűsítések (1), a fejezet jelöli őket:** megalapozott-e, és jól el van-e választva a mért ténytől:
   - A saját programod: „- Ha a lemez vagy a memória mérete 0, a foglaltsága 0.0 legyen, és a program ne álljon le.”

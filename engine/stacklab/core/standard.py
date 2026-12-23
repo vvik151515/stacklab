@@ -149,11 +149,11 @@ CUE = "Miről ismered fel?"  # what in a task tells that this tool is needed (AD
 MIN_CHOICES = 2
 # Chapters that are not reworked for ADR 0031 yet keep the rules they were written with. The lists only shrink.
 NOT_REWORKED = frozenset(
-    {"P1", "P2", "P3", "P4", "P5", "P6", "P7", "F1", "F2", "F3", "M1", "D1", "F7", "I5a", "O7a", "D2", "E1a"}
+    {"P1", "P2", "P4", "P5", "P6", "P7", "F1", "F2", "F3", "M1", "D1", "F7", "I5a", "O7a", "D2", "E1a"}
     | {"E2a", "K4", "U1"}
 )
-BEFORE_ADR_30 = ("P1", "P2", "P3", "P4", "P5", "P6", "P7", "F1", "F2", "F3", "U1")
-WITHOUT_TRIES = ("P3", "P4", "P5", "P6", "P7", "F1", "F2", "F3", "U1")
+BEFORE_ADR_30 = ("P1", "P2", "P4", "P5", "P6", "P7", "F1", "F2", "F3", "U1")
+WITHOUT_TRIES = ("P4", "P5", "P6", "P7", "F1", "F2", "F3", "U1")
 
 
 def _labels(node: Node) -> list[str]:

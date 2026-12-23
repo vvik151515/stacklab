@@ -5,3 +5,6 @@
 - program: v-naplo
   change: "szint_vege + 1 -> szint_vege - 1"
   why: a szint utolsó betűje és egy szóköz kerül az üzenet elé; ettől nem lesz benne disk
+- program: gy-protokoll
+  change: "input('Port: ').strip() -> input('Port: ')"
+  why: a kiinduló kód része, a feladat nem beszél róla

@@ -134,6 +134,10 @@ terms:
     hu: rövidzár-kiértékelés
     en: short-circuit evaluation
     definition: "Az and és az or nem értékeli ki a jobb oldalt, ha a bal oldalból már kiderül az eredmény: az and hamis, az or igaz bal oldalnál. Így egy védőfeltétel megelőzheti például a nullával osztást."
+  védőfeltétel:
+    hu: védőfeltétel
+    en: guard condition
+    definition: "Feltétel, amely egy kockázatos művelet elé kerül, és csak akkor engedi tovább a programot, ha a művelet biztonságos: meret > 0 and foglalt / meret > 0.9."
   igazságérték:
     hu: igazságérték
     en: truth value
@@ -146,6 +150,10 @@ terms:
     hu: feltételes kifejezés
     en: conditional expression
     definition: "Kifejezés, amely egy feltételtől függően két érték közül az egyiket adja: a if feltétel else b."
+  döntési táblázat:
+    hu: döntési táblázat
+    en: decision table
+    definition: "Táblázat, amely egy szabály minden esetéhez megadja az eredményt: soronként egy eset, oszloponként egy kérdés. Megmutatja a kimaradt eseteket és az összevonható sorokat, és minden sora egy próba."
   határérték:
     hu: határérték
     en: boundary value

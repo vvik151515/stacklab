@@ -1,0 +1,46 @@
+# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+- program: pb-tul-szeles
+  change: "ido < legjobb -> ido <= legjobb"
+  why: azonos időnél a legjobb idő ugyanaz a szám
+- program: pb-szint
+  change: "sor.strip() -> sor"
+  why: egy üres sorral több jelenik meg, a szöveg ugyanaz
+- program: pb-none
+  change: "ora -> -ora"
+  why: csak a kivétel üzenetében áll, és a feladat az üzenet szövegét nem köti meg
+- program: pb-none
+  change: "perc -> -perc"
+  why: csak a kivétel üzenetében áll, és a feladat az üzenet szövegét nem köti meg
+- program: pb-none
+  change: "sor.strip() -> sor"
+  why: a sorvége jelet az int a perc mezőnél úgyis elhagyja
+- program: pb-proba
+  change: "pont -> -pont"
+  why: csak a kivétel üzenetében áll, amelyet itt senki nem olvas
+- program: gy-kviz
+  change: "ertek -> -ertek"
+  why: csak a kivétel üzenetében áll, és a feladat az üzenet szövegét nem köti meg
+- program: gy-kviz
+  change: "pont('0') == 0 and pont('50') == 50 -> pont('0') == 0 or pont('50') == 50"
+  why: a saját próbák szigorúságát itt nem mérjük; erről a pb-proba szól
+- program: gy-kviz
+  change: "szol('51') and szol('sok') -> szol('51') or szol('sok')"
+  why: a saját próbák szigorúságát itt nem mérjük; erről a pb-proba szól
+- program: gy-koteg
+  change: "ertek -> -ertek"
+  why: csak a kivétel üzenetében áll, és a feladat az üzenet szövegét nem köti meg
+- program: v-utalas
+  change: "osszeg -> -osszeg"
+  why: csak a kivétel üzenetében áll, és a feladat az üzenet szövegét nem köti meg
+- program: v-utalas
+  change: "sor.strip() -> sor"
+  why: a csupa szóközből álló sorról a feladat nem beszél
+- program: pj-monitor
+  change: "szerep.strip() -> szerep"
+  why: a hatarok.txt mezői körüli szóközről a feladat nem beszél
+- program: pj-monitor
+  change: "szerep.strip().lower() -> szerep.strip()"
+  why: a hatarok.txt nagybetűiről a feladat nem beszél
+- program: pj-monitor
+  change: "szol('t a web 100 101 7 0'.split()) and szol('t a web 0 0 7 0'.split()) and szol('t a web 9 sok 7 0'.split()) -> szol('t a web 100 101 7 0'.split()) or szol('t a web 0 0 7 0'.split()) or szol('t a web 9 sok 7 0'.split())"
+  why: a program saját próbái, az ellenőrzés a viselkedését nézi

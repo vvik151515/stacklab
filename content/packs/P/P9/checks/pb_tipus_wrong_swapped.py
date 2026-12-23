@@ -1,0 +1,6 @@
+a = "KeyError"
+b = "IndexError"
+c = "TypeError"
+d = "ValueError"
+e = "ZeroDivisionError"
+f = "FileNotFoundError"

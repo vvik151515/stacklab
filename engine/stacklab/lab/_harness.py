@@ -3,6 +3,7 @@
 import ast
 import contextlib
 import importlib
+import importlib.machinery
 import io
 import json
 import os
@@ -10,6 +11,7 @@ import re
 import sys
 import tempfile
 import traceback
+import types
 from typing import Any
 
 # python -I does not put the script's folder on sys.path; this folder is ours.
@@ -21,8 +23,11 @@ sys.stdin = io.StringIO(getattr(checks, "STDIN", ""))
 buffer = io.StringIO()
 
 
-def run_program(stdin: str = "") -> str:
-    """The learner's whole program once more, with other keyboard input. Returns what it prints."""
+def run_program(stdin: str = "", left: list[str] | None = None) -> str:
+    """The learner's whole program once more, with other keyboard input. Returns what it prints.
+
+    A program may stop itself with ``SystemExit``: its text goes to ``left``, and is a failure without it.
+    """
     folder = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(folder, "solution.py"), encoding="utf-8") as f:
         code = compile(f.read(), "solution.py", "exec")
@@ -36,6 +41,10 @@ def run_program(stdin: str = "") -> str:
             "a program több bemenetet kért, mint amennyi a leírás szerint kell. Bemenet: "
             + ", ".join(stdin.split("\n")[:-1])
         ) from None
+    except SystemExit as exc:
+        if left is None:
+            raise AssertionError(f"a program itt nem érhetne véget, mégis leállt ezzel: {exc}") from None
+        left.append("" if exc.code in (None, 0) else str(exc.code))
     finally:
         sys.stdin = old
     return out.getvalue()
@@ -73,7 +82,19 @@ def run_with(names: dict[str, Any] | None = None, data: dict[Any, Any] | None = 
     return env, out.getvalue()
 
 
-def with_files(given: dict[str, str | bytes], stdin: str = "") -> tuple[str, dict[str, str]]:
+def ends_with(given: dict[str, str | bytes], stdin: str = "") -> tuple[str, dict[str, str], str]:
+    """Like ``with_files``, for a program that may stop itself: the third value is the text of its ``SystemExit``.
+
+    It is empty if the program ran to its end. A program that prints the text and goes on has not stopped.
+    """
+    left: list[str] = []
+    out, after = with_files(given, stdin, left)
+    return out, after, "".join(left)
+
+
+def with_files(
+    given: dict[str, str | bytes], stdin: str = "", left: list[str] | None = None
+) -> tuple[str, dict[str, str]]:
     """The learner's program in a folder of its own that holds exactly these files. Returns what it prints, and the
     folder afterwards.
 
@@ -88,7 +109,7 @@ def with_files(given: dict[str, str | bytes], stdin: str = "") -> tuple[str, dic
                 f.write(content if isinstance(content, bytes) else content.encode("utf-8"))
         os.chdir(tmp)
         try:
-            out = run_program(stdin)
+            out = run_program(stdin, left)
         finally:
             os.chdir(before)
         after = {}
@@ -219,11 +240,16 @@ def decides(out: str, want: str, options: tuple[str, ...], given: str) -> None:
     raise AssertionError(f"{given}: ezt vártam: {want!r}, de ez jött: {said[0] if said else out.strip()!r}")
 
 
-for helper in (run_program, run_with, with_files, typed_in, numbers, rounds_to, shows, predicted, decides):
+for helper in (run_program, run_with, with_files, ends_with, typed_in, numbers, rounds_to, shows, predicted, decides):
     vars(checks)[helper.__name__] = helper
+# Not a plain import: a program that stops itself on its given files is a solution too, and an import would drop it.
+loader = importlib.machinery.SourceFileLoader("solution", os.path.join(os.path.dirname(__file__), "solution.py"))
+solution = types.ModuleType(loader.name)
+solution.__file__ = loader.path
+sys.modules["solution"] = solution
 try:
-    with contextlib.redirect_stdout(buffer):
-        solution = importlib.import_module("solution")
+    with contextlib.redirect_stdout(buffer), contextlib.suppress(SystemExit):
+        loader.exec_module(solution)
     result["loaded"] = True
 except BaseException as exc:
     tb = traceback.extract_tb(exc.__traceback__)

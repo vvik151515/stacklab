@@ -67,6 +67,16 @@ def run_program(source: str, case: dict[str, Any]) -> dict[str, Any]:
     return result | ({"files": changed} if changed else {})
 
 
+def call(case: dict[str, Any], names: dict[str, Any]) -> str:
+    """What the called function gives. In a case with ``raises`` the exception of that name is the right answer."""
+    try:
+        return repr(eval(case["call"], names))  # noqa: S307 - the case comes from the content pack
+    except Exception as exc:
+        if case.get("raises") in [c.__name__ for c in type(exc).__mro__]:
+            return f"{case['raises']} kivétel"
+        raise
+
+
 def in_folder(source: str, case: dict[str, Any]) -> dict[str, Any]:
     lines = iter(str(case.get("stdin", "")).splitlines())
 
@@ -79,13 +89,16 @@ def in_folder(source: str, case: dict[str, Any]) -> dict[str, Any]:
     out = Output()
     error: dict[str, Any] | None = None
     value: str | None = None
+    stop: str | None = None
     try:
         code = compile(with_values(source, case.get("values", {})), "main.py", "exec")
         names: dict[str, Any] = {"__name__": "__main__", "input": read}
         with contextlib.redirect_stdout(out):
             exec(code, names)  # noqa: S102 - the sandbox exists to run this program
             if "call" in case:
-                value = repr(eval(case["call"], names))  # noqa: S307 - the case comes from the content pack
+                value = call(case, names)
+    except SystemExit as exc:  # the program decided to stop: a result, not a mistake
+        stop = "" if exc.code in (None, 0) else str(exc.code)
     except BaseException as exc:
         line = next(
             (f.lineno for f in reversed(traceback.extract_tb(exc.__traceback__)) if f.filename == "main.py"), None
@@ -93,7 +106,7 @@ def in_folder(source: str, case: dict[str, Any]) -> dict[str, Any]:
         if isinstance(exc, SyntaxError):
             line = exc.lineno
         error = {"type": type(exc).__name__, "message": str(exc), "line": line}
-    return {"out": out.getvalue(), "value": value, "error": error}
+    return {"out": out.getvalue(), "value": value, "error": error} | ({"stop": stop} if stop else {})
 
 
 def make(seed: int) -> dict[str, Any]:

@@ -32,7 +32,7 @@ introduces:
        meth:read_text, meth:write_text, meth:read_bytes, meth:write_bytes, meth:exists, meth:mkdir, meth:glob, meth:iterdir]
   D3: [mod:datetime, meth:strftime]
   P9: [try, finally, try-else, raise, bi:Exception, bi:ValueError, bi:TypeError, bi:KeyError, bi:IndexError,
-       bi:ZeroDivisionError, bi:FileNotFoundError, bi:OSError, bi:isinstance]
+       bi:ZeroDivisionError, bi:FileNotFoundError, bi:OSError, bi:SystemExit, bi:isinstance, meth:unlink]
   P10: [mod:json, mod:csv, mod:tomllib, meth:writerow, meth:writeheader]
   P11: [mod:re, meth:match, meth:search, meth:fullmatch, meth:findall, meth:finditer, meth:sub, meth:group,
         meth:groups, meth:groupdict, walrus]

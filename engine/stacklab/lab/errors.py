@@ -103,6 +103,38 @@ CATALOGUE: dict[str, dict[str, Any]] = {
         "causes": ["input() hívás a laborban, bemenet megadása nélkül"],
         "check": "Adj meg bemenetet a futtatás mezőjében, vagy írd az értéket közvetlenül a kódba.",
     },
+    "FileNotFoundError": {
+        "title": "Nincs ilyen fájl vagy mappa",
+        "meaning": "A megadott néven semmi sincs ott, ahol a program keresi.",
+        "causes": [
+            "a név az aktuális mappából indul, nem a program mappájából",
+            "elgépelt név vagy elrejtett kiterjesztés (lista.txt.txt)",
+            "írásnál: a mappa nem létezik, a megnyitás nem hozza létre",
+        ],
+        "check": 'Nézd meg, mi van valójában a mappában: print(list(Path(".").iterdir())).',
+    },
+    "FileExistsError": {
+        "title": "Már van ilyen fájl vagy mappa",
+        "meaning": "A művelet csak akkor sikerül, ha a név még szabad.",
+        "causes": ['"x" mód meglévő fájlnál', "mkdir() meglévő mappánál, exist_ok=True nélkül"],
+        "check": "Döntsd el, mi legyen a régivel: maradjon, vagy felülírható.",
+    },
+    "PermissionError": {
+        "title": "Nincs jogosultság",
+        "meaning": "Az operációs rendszer nem engedi ezt a műveletet ezen a fájlon vagy mappán.",
+        "causes": [
+            "Windowson egy másik program tartja nyitva a fájlt",
+            "mappát próbálsz fájlként megnyitni",
+            "a felhasználónak nincs joga hozzá",
+        ],
+        "check": "Zárd be a fájlt a többi programban, és nézd meg, fájl-e, nem mappa.",
+    },
+    "UnicodeDecodeError": {
+        "title": "Más kódolású fájl",
+        "meaning": "A bájtok nem értelmezhetők azzal a kódolással, amellyel a fájlt megnyitottad.",
+        "causes": ["régi, cp1250 kódolású szövegfájl", "nem szöveges fájl (kép, táblázat, tömörített fájl)"],
+        "check": "Nézd meg az első bájtokat a read_bytes() hívással, és add meg a valódi kódolást.",
+    },
     "Timeout": {
         "title": "Időtúllépés",
         "meaning": "A program nem ért véget a megengedett időn belül, ezért leállítottuk.",

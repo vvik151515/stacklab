@@ -130,9 +130,9 @@ végigvezethetők, mielőtt kód születne
 
 ### Kipróbálható ábrák
 
-A 9–20. fejezetben minden témának saját, kipróbálható ábrája van: kapcsolható
+A 9–21. fejezetben minden témának saját, kipróbálható ábrája van: kapcsolható
 bitek, bájtokra bontott szöveg, a Git három helye, tesztesetek rejtett hibás
-programok ellen, egy kérés összevetése a kapott kóddal. A tanuló dönt, az ábra
+programok ellen, egy hiba útja a hívókon át. A tanuló dönt, az ábra
 pedig az ő válaszából számol tovább, akkor is, ha az rossz. Az ábrák modelljeit
 a tesztek a valódi eszközzel vetik össze
 ([ADR 0034](docs/adr/0034-a-figure-made-for-its-topic.md)).
@@ -312,14 +312,14 @@ A profilok elkülönítik a tanulókat, de jelszó nem védi őket
 
 ### Tananyag
 
-A tanulási út első húsz fejezete elkészült, és gépileg ellenőrzött: a
+A tanulási út első huszonegy fejezete elkészült, és gépileg ellenőrzött: a
 Python alapjai, az adatszerkezetek, az, hogyan tárol a gép számot és
 szöveget, egy megszámolt szópárokból álló, saját nyelvi modell, és a saját
 fejlesztői munkahely első része: szerkesztő és terminál, hivatalos leírások,
 műszaki angol, Git, saját tesztek,
 hibakeresés, AI által írt kód ellenőrzése, két régi program továbbfejlesztése.
-A 20. fejezettel elkezdődött az ötödik szakasz, amelyben a programok valódi
-fájlokkal dolgoznak.
+A 20. fejezettel elkezdődött az ötödik szakasz: a programok valódi fájlokkal
+dolgoznak, és hiba esetén sem rontják el a korábbi eredményt.
 
 | # | Fejezet | Példák (lefuttatva) | Ellenőrzött feladatok |
 | --- | --- | --- | --- |
@@ -343,6 +343,7 @@ fájlokkal dolgoznak.
 | 18 | AI által írt kód ellenőrzése I: egyetlen függvény | 7 | 14 |
 | 19 | Projektszakasz: két régi program saját repóban | 12 | 14 |
 | 20 | Fájlok és szövegfeldolgozás | 27 | 20 |
+| 21 | Kivételek és hibakezelés | 23 | 17 |
 
 A feladatok száma a rövid próbákat, a vizsgafeladatot és a fejezetzáró
 programokat is tartalmazza.
@@ -369,8 +370,8 @@ A fejezetenkénti készültséget a generált
 
 ## Fejlesztés alatt (v0.5)
 
-- **A tanulási út folytatása:** az ötödik szakasz további része: kivételek,
-  dátumok, naplófeldolgozás, idegen kód olvasása (21–29. fejezet).
+- **A tanulási út folytatása:** az ötödik szakasz további része: dátumok,
+  naplófeldolgozás, idegen kód olvasása (22–29. fejezet).
 
 ## Tervezett
 
@@ -557,5 +558,5 @@ nem kell AI-modell
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
 **v0.4.2** (az átdolgozott 1–19. fejezet); a munka a **v0.5**-ön
-folyik. A 20. fejezet már a fő ágon van, a következő kiadással kerül a
-tanuláshoz használt példányba. A repó privát, licenc még nincs választva.
+folyik. A 20. és a 21. fejezet már a fő ágon van, a következő kiadással
+kerül a tanuláshoz használt példányba. A repó privát, licenc még nincs választva.

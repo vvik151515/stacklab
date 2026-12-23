@@ -201,6 +201,9 @@ anna: 1
 - In a check, `with_files({"belepes.log": "…"}, stdin)` runs the program in a
   folder with exactly these files, and returns what it prints and the folder
   afterwards. Text comes back with its line endings; a value may also be bytes.
+  `ends_with(…)` does the same for a program that may stop itself, and also returns
+  the text of its `SystemExit` (empty if it ran to its end). In the other helpers
+  such a stop is a failure.
 
 ### Values to change, flowcharts and plans
 
@@ -378,7 +381,7 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   `solution for=` block gives the detailed reasoning.
 - `prediction id= for=<example>`: the learner writes what the example
   prints, then runs it. `lines=N` compares only the first N lines.
-- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar|numberline|parts|gitboard|caselab|probe|review|commits|filecursor`:
+- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar|numberline|parts|gitboard|caselab|probe|review|commits|filecursor|excclimb`:
   the parameters are a
   ```` ```json ```` block inside the directive; the rest of the body is
   the caption. The data is computed by `stacklab.viz` on the server, so the
@@ -419,6 +422,10 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   memory, and the disk: `name`, `text`, `write` (the line the write button adds) and
   `goals` (`text`, with `met`: `nothing`, `emptied`, `added` or `waiting`). The tests
   give the same commands to a real file.
+  `excclimb` is a fixed program of three levels. The reader sets what goes wrong
+  and which `except` line stands at each level, and sees which lines ran, where the
+  exception was raised and where it stopped. It has `goals` (`text`, with `met`:
+  `row`, `file`, `hidden` or `honest`). The tests run all the programs it can make.
   `commits` lets the reader put a piece of work together from six `pieces` with
   fixed ids (`net`, `shape`, `featureTest`, `feature`, `fixTest`, `fix`; each with
   `kind`, `title`, `text`, the test pieces also with `cases`). `code` lists the
@@ -529,8 +536,10 @@ an example.
 A case is a dictionary: `stdin` (lines for `input()`), `values` (new values
 for the starting variables of the program), `call` (an expression, such as
 `"average(3, 4)"`; then only its value is compared, not what the program
-prints), `files` (name and text of the files in the folder, and `encodings` for those
-that are not UTF-8). The files a program writes, changes or deletes are compared too.
+prints), `raises` (with a `call`: the name of the exception the function has to
+raise there, `"ValueError"`; a derived one is right too), `files` (name and text of the files in the folder, and `encodings` for those
+that are not UTF-8). The files a program writes, changes or deletes are compared too,
+and so is the text of a `SystemExit`, if the program stops itself.
 
 In a `read` task the learner writes down what a program prints
 ([ADR 0024](adr/0024-every-objective-can-be-reached.md)). `SOLUTION` is the

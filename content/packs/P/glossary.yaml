@@ -370,3 +370,31 @@ terms:
     hu: ellenőrzőösszeg
     en: checksum
     definition: "Egy fájl összes bájtjából számolt érték. Ha két fájlé eltér, a tartalmuk biztosan különbözik."
+  kivétel:
+    hu: kivétel
+    en: exception
+    definition: "Objektum, amellyel a program futás közben jelzi, hogy egy művelet nem sikerült. Van típusa és üzenete, és felfelé halad a hívókon át, amíg valaki nem foglalkozik vele."
+  kivételkezelő:
+    hu: kivételkezelő
+    en: exception handler
+    definition: "Az except ág: megnevezi, melyik kivételtípusra válaszol, és mi történjen ilyenkor."
+  kivételcsalád:
+    hu: kivételcsalád
+    en: exception hierarchy
+    definition: "A kivételtípusok rokonsága. Egy except ág a megnevezett típusra és minden leszármazottjára illik."
+  várható baj:
+    hu: várható baj
+    en: expected failure
+    definition: "Olyan hiba, amely jó programmal is előfordul, és a külvilágból jön: hiányzó fájl, elgépelt adat, megszakadt kapcsolat."
+  programozási hiba:
+    hu: programozási hiba
+    en: bug
+    definition: "A program saját tévedése, például elírt név vagy elfelejtett eset. Nem kezelni kell, hanem kijavítani."
+  kilépési kód:
+    hu: kilépési kód
+    en: exit code
+    definition: "Egész szám, amellyel a befejeződő program jelzi az őt indítónak, sikerült-e a dolga. A 0 siker, minden más hiba."
+  ideiglenes fájl:
+    hu: ideiglenes fájl
+    en: temporary file
+    definition: "Fájl, amelybe a készülő eredmény kerül, hogy a végleges nevén csak a teljes változat jelenjen meg."

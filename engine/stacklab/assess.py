@@ -39,6 +39,12 @@ bug log. A single function cannot show that, so an objective marked
 own folder and passed its checks (ADR 0030). A guided task does not count,
 because the steps are given there.
 
+**Lasting knowledge.** What works today may only be fresh in memory. So the
+first situation solved without help starts a clock: after ``LASTING_DAYS`` the
+objective is worth another one, if there is one, with a different story
+(ADR 0031). The latest outcome after that day decides. This is shown apart
+from *mastered*, because nothing has gone wrong while the days pass.
+
 **Model.** Bayesian Knowledge Tracing (Corbett and Anderson, 1995) per
 objective, with fixed, documented parameters. An item linked to several
 objectives is evidence for each of them.
@@ -51,7 +57,7 @@ import re
 import unicodedata
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 
 P_INIT = 0.2  # before any evidence: probably not known yet
@@ -64,6 +70,7 @@ LEVELS = (("mastered", MASTERED), ("progressing", 0.5), ("weak", 0.0))
 PHASES = ("pre", "learn", "post")
 SIDES = ("theory", "practice", "transfer")
 TASKS = ("exercise", "exam", "project")
+LASTING_DAYS = 14  # a success this long after the first one shows that the knowledge stayed (ADR 0031)
 REPAIR_DAYS = 3  # wait after seeing the solution before a new try can make up for a failure (ADR 0024)
 
 
@@ -263,6 +270,19 @@ def own_work(events: list[dict[str, Any]], measured: list[Item]) -> set[str]:
     return done
 
 
+def lasting(settled: Sequence[Settled], objective: str) -> dict[str, Any] | None:
+    """Did the knowledge stay? ``None`` until a situation was solved without help; then the day of the first
+    success, whether a later one confirmed it, and the day from which the next try counts."""
+    mine = sorted((s for s in settled if objective in s.objectives), key=lambda s: s.ts)
+    first = next((local_day(s.ts) for s in mine if s.correct and (s.new or s.repair)), None)
+    if first is None:
+        return None
+    later = [s for s in mine if (local_day(s.ts) - first).days >= LASTING_DAYS]
+    done = bool(later) and later[-1].correct
+    due = local_day(later[-1].ts) + timedelta(days=REPAIR_DAYS) if later else first + timedelta(days=LASTING_DAYS)
+    return {"since": first.isoformat(), "done": done, "due": None if done else due.isoformat()}
+
+
 def bkt(evidence: list[tuple[bool, float]], p_init: float = P_INIT) -> float:
     """Probability that the skill is known after the observations; each is ``(correct, guess)``."""
     p = p_init
@@ -328,6 +348,7 @@ def mastery(
         row["transfer"] = _side([(s.correct, GUESS_FLOOR) for s in unaided], (covered or {}).get(full, set()))
         tasks = [i.id for i in measured if i.folder and not i.guided and oid in i.objectives]
         row["own_work"] = {"items": tasks, "done": bool(set(tasks) & set(own))} if o.get("own_work") else None
+        row["lasting"] = lasting(settled, full)
         row["missing"] = _missing(row)
         row["status"] = {(): "mastered", ("situation",): "needs-situation"}.get(tuple(row["missing"]), "open")
         out.append(row)
@@ -435,7 +456,13 @@ def assessment(
         ),
         "sections": section_summary(chapter["body"], events, feedback),
         "tests": tests(events, measured),
-        "model": {"p_init": P_INIT, "p_learn": P_LEARN, "p_slip": P_SLIP, "mastered": MASTERED},
+        "model": {
+            "p_init": P_INIT,
+            "p_learn": P_LEARN,
+            "p_slip": P_SLIP,
+            "mastered": MASTERED,
+            "lasting_days": LASTING_DAYS,
+        },
     }
 
 
@@ -455,6 +482,7 @@ def knowledge(chapters: list[dict[str, Any]]) -> dict[str, Any]:
                 "sides": len(sides),
                 "measured": len(measured),
                 "mastered": sum(1 for s in measured if s["level"] == "mastered"),
+                "lasting": sum(1 for o in objectives if o["lasting"] and o["lasting"]["done"]),
                 "weak": [o["text"] for o in objectives if any(o[s]["n"] and o[s]["level"] == "weak" for s in SIDES)],
             }
         )
@@ -463,6 +491,7 @@ def knowledge(chapters: list[dict[str, Any]]) -> dict[str, Any]:
         "sides": sum(r["sides"] for r in rows),
         "measured": sum(r["measured"] for r in rows),
         "mastered": sum(r["mastered"] for r in rows),
+        "lasting": sum(r["lasting"] for r in rows),
     }
 
 

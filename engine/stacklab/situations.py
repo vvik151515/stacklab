@@ -21,7 +21,7 @@ import ast
 import contextlib
 import json
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import lru_cache
@@ -286,20 +286,31 @@ def attempts(events: Iterable[dict[str, Any]], prefix: str = PREFIX) -> list[Att
 
 
 def choose(
-    pool: Iterable[Situation], done: list[Attempt], known: dict[str, float], order: tuple[str, ...]
+    pool: Iterable[Situation],
+    done: list[Attempt],
+    known: dict[str, float],
+    order: tuple[str, ...],
+    resting: Collection[str] = (),
 ) -> Situation | None:
     """The situation to give now.
 
-    One that the learner has never met comes first. Among those, the one from
-    the earliest chapter, then the one whose objectives are the least certain
-    (``known``: estimated probability per objective). When all have been met,
-    the one met longest ago comes back with new data.
+    One that the learner has never met comes first. Among those, one about an
+    objective in ``resting`` waits: it was solved a few days ago, and a second
+    story is worth more when it can show that the knowledge stayed (ADR 0031).
+    Then a chapter other than that of the previous situation, so the learner
+    has to recognise what is needed; then the earliest chapter, and the
+    objectives that are the least certain (``known``: estimated probability
+    per objective). When all have been met, the one met longest ago comes
+    back with new data.
     """
     last = {a.situation: k for k, a in enumerate(done)}
+    previous = done[-1].chapter if done else None
     ranked = sorted(
         pool,
         key=lambda s: (
             last.get(s.id, -1),
+            all(o in resting for o in s.objectives),
+            s.chapter == previous,
             order.index(s.chapter) if s.chapter in order else len(order),
             sum(known.get(o, 0.0) for o in s.objectives) / max(1, len(s.objectives)),
             s.id,

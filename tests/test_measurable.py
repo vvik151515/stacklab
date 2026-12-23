@@ -45,6 +45,13 @@ def test_an_objective_without_a_situation_is_named() -> None:
     assert any("gets everything wrong at first" in p and "practice" in p for p in found)
 
 
+def test_one_story_does_not_show_a_skill(monkeypatch: pytest.MonkeyPatch) -> None:
+    """ADR 0031: 73 of the 90 objectives could be mastered with a single story."""
+    assert _problems("P1.o1") == [], "a chapter that is not reworked yet keeps the old rule"
+    monkeypatch.setattr(measurable, "NOT_REWORKED", frozenset())
+    assert _problems("P1.o1") == ["objective P1.o1 has one situation only (a): it needs a different one too"]
+
+
 def test_a_rule_that_closes_the_way_after_a_failure_is_found(monkeypatch: pytest.MonkeyPatch) -> None:
     """Until v0.3.5 only the first variant of a situation counted, so one failure was final."""
     real = assess.Settled

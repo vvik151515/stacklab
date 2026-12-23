@@ -6,7 +6,8 @@ The rules are fixed and readable, in this order:
 2. the spaced review, if something is due today (ADR 0019);
 3. a weak objective of a chapter already practised; one that the next chapter
    builds on comes first;
-4. a situation the learner has not met, from the chapters already practised;
+4. a situation the learner has not met, from the chapters already practised, or
+   any situation if weeks have passed since an objective was solved (ADR 0031);
 5. a challenge that was begun, or one not met yet, once all its chapters are
    practised (ADR 0025);
 6. the chapter to read: the unfinished one, or the next one on the path.
@@ -95,10 +96,12 @@ def next_steps(
     fresh: int,
     review: int = 0,
     challenge: str | None = None,
+    lasting: int = 0,
 ) -> list[dict[str, Any]]:
     """``unfinished``: item and title of an open situation. ``fresh``: how many situations are waiting unseen.
 
     ``challenge``: ``open`` if one was begun, ``new`` if an unseen one is waiting.
+    ``lasting``: how many objectives were solved so long ago that another situation shows whether they stayed.
     ``review``: how many learned objectives are due for a question or a task today.
     """
     steps: list[dict[str, Any]] = []
@@ -129,7 +132,16 @@ def next_steps(
         if (g := _gap(c, c.id in needed, following)) is not None
     ]
     steps.extend(g for _, _, g in sorted(gaps, key=lambda x: x[:2])[:MAX_GAPS])
-    if fresh and not unfinished:
+    if lasting and not unfinished:
+        steps.append(
+            {
+                "kind": "situation",
+                "title": "Nézd meg, mi maradt meg",
+                "reason": f"{lasting} célnál legalább két hét telt el az első önálló megoldásod óta. Most is megy?",
+                "link": "/helyzetek",
+            }
+        )
+    elif fresh and not unfinished:
         steps.append(
             {
                 "kind": "situation",

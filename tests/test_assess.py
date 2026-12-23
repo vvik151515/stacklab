@@ -207,3 +207,28 @@ def test_own_work_after_seeing_the_solution_counts_days_later() -> None:
 
 def test_a_project_is_measured_only_when_it_names_its_objectives() -> None:
     assert [i.id for i in assess.items(parse_chapter(OWN).body.to_dict())] == ["gy1", "gy2", "pj1"]
+
+
+def _solved(sid: str, day: str, correct: bool = True, new: bool = True) -> assess.Settled:
+    return assess.Settled(sid, ("P4.o1",), correct, new, f"2026-{day}T10:00:00Z")
+
+
+def test_knowledge_is_lasting_only_when_a_later_situation_shows_it() -> None:
+    """ADR 0031: what works on the day it was learned may only be fresh in memory."""
+    assert assess.lasting([], "P4.o1") is None
+    first = _solved("s1", "03-01")
+    assert assess.lasting([first], "P4.o1") == {"since": "2026-03-01", "done": False, "due": "2026-03-15"}
+    soon = _solved("s2", "03-10")
+    assert assess.lasting([first, soon], "P4.o1")["done"] is False, "nine days are not enough"  # type: ignore[index]
+    late = _solved("s2", "03-15")
+    assert assess.lasting([first, late], "P4.o1") == {"since": "2026-03-01", "done": True, "due": None}
+    known = _solved("s1", "03-20", new=False)
+    assert assess.lasting([first, known], "P4.o1")["done"] is True, "a known story with new data counts by then"  # type: ignore[index]
+
+
+def test_forgetting_is_shown_and_can_be_made_up_for() -> None:
+    first, failed = _solved("s1", "03-01"), _solved("s2", "03-20", correct=False)
+    assert assess.lasting([first, failed], "P4.o1") == {"since": "2026-03-01", "done": False, "due": "2026-03-23"}
+    assert assess.lasting([first, failed, _solved("s1", "03-23", new=False)], "P4.o1")["done"] is True  # type: ignore[index]
+    # a success with help from the solution starts no clock
+    assert assess.lasting([_solved("s1", "03-01", correct=False)], "P4.o1") is None

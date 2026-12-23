@@ -261,13 +261,15 @@ def test_an_unseen_situation_comes_first_then_the_oldest() -> None:
     def met(*ids: str) -> list[situations.Attempt]:
         return [situations.Attempt(i, 1, "P1", True, 1, "solved", "1") for i in ids]
 
-    def pick(done: list[situations.Attempt]) -> str:
-        chosen = situations.choose(pool, done, {"P1.o1": 0.9, "P1.o2": 0.3}, order)
+    def pick(done: list[situations.Attempt], resting: tuple[str, ...] = ()) -> str:
+        chosen = situations.choose(pool, done, {"P1.o1": 0.9, "P1.o2": 0.3}, order, resting)
         assert chosen is not None
         return chosen.id
 
     assert pick([]) == "b"  # the least certain objective of the earliest chapter
-    assert pick(met("b")) == "a"
+    assert pick(met("b")) == "c", "from another chapter, so what is needed has to be recognised (ADR 0031)"
+    assert pick(met("b", "c")) == "a"
+    assert pick([], ("P1.o2",)) == "a", "solved a few days ago: a second story is worth more weeks later"
     assert pick(met("b", "a", "c")) == "b"
     assert situations.choose([], [], {}, order) is None
 
@@ -275,9 +277,9 @@ def test_an_unseen_situation_comes_first_then_the_oldest() -> None:
 def test_a_new_situation_is_transfer_evidence_and_a_repeated_one_is_practice() -> None:
     chapter = {"id": "P1", "meta": {"objectives": [{"id": "o1", "text": "cél"}]}, "body": {"type": "document"}}
     settled = [
-        assess.Settled("a", ("P1.o1",), True, True, "1"),
-        assess.Settled("a", ("P1.o1", "P2.o1"), False, False, "2"),
-        assess.Settled("b", ("P2.o1",), True, True, "3"),
+        assess.Settled("a", ("P1.o1",), True, True, "2026-03-01T10:00:00Z"),
+        assess.Settled("a", ("P1.o1", "P2.o1"), False, False, "2026-03-02T10:00:00Z"),
+        assess.Settled("b", ("P2.o1",), True, True, "2026-03-03T10:00:00Z"),
     ]
     row = assess.assessment(chapter, [], {}, settled, {"P1.o1": {"a"}})["objectives"][0]
     assert (row["transfer"]["n"], row["transfer"]["right"], row["transfer"]["items"]) == (1, 1, ["a"])
@@ -305,6 +307,13 @@ def test_advice_puts_a_gap_the_next_chapter_needs_first() -> None:
     ]
     assert steps[0]["link"] == "/olvaso/P2#kerdes-k1" and "A 3. fejezet erre épül." in steps[0]["reason"]
     assert "erre épül" not in steps[1]["reason"]
+
+
+def test_advice_to_look_at_what_has_stayed_comes_before_a_fresh_situation() -> None:
+    chapters = [_state("P1", 1, started=True, practised=True, finished=True)]
+    steps = advice.next_steps(chapters, lambda _: set(), None, 2, lasting=3)
+    assert [s["title"] for s in steps] == ["Nézd meg, mi maradt meg"]
+    assert "3 célnál" in steps[0]["reason"]
 
 
 def test_advice_for_a_beginner_is_the_first_chapter() -> None:

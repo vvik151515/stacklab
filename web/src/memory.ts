@@ -38,14 +38,16 @@ export const upright = (o: MemoryObject): boolean =>
 
 export interface Box { left: number; right: number; top: number; bottom: number }
 
-/** An arrow from a cell to an object. An object further back in the same column is reached around the right side. */
-export function arrow(from: Box, to: Box): string {
+/** An arrow from a cell to an object. It leaves its column straight, up to ``edge``, so it does not cross the boxes
+ *  above and below. An object further back in the same column is reached around the right side. */
+export function arrow(from: Box, to: Box, edge = from.right): string {
   const y1 = (from.top + from.bottom) / 2;
   const y2 = to.top + 12;
   const r = (n: number) => Math.round(n * 10) / 10;
   if (from.right < to.left) {
-    const bend = Math.max(18, (to.left - from.right) / 2);
-    return `M${r(from.right)} ${r(y1)} C${r(from.right + bend)} ${r(y1)} ${r(to.left - bend)} ${r(y2)} ${r(to.left)} ${r(y2)}`;
+    const start = Math.min(Math.max(edge, from.right), to.left - 1);
+    const bend = Math.max(18, (to.left - start) / 2);
+    return `M${r(from.right)} ${r(y1)} H${r(start)} C${r(start + bend)} ${r(y1)} ${r(to.left - bend)} ${r(y2)} ${r(to.left)} ${r(y2)}`;
   }
   const out = Math.max(from.right, to.right) + 22;
   return `M${r(from.right)} ${r(y1)} C${r(out)} ${r(y1)} ${r(out)} ${r(y2)} ${r(to.right)} ${r(y2)}`;

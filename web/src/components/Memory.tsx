@@ -21,7 +21,8 @@ export function Memory({ picture }: { picture?: MemoryPicture }) {
       };
       setArrows([...root.querySelectorAll<HTMLElement>("[data-to]")].flatMap((e) => {
         const target = root.querySelector(`[data-object="${e.dataset.to}"]`);
-        return target ? [{ d: arrow(at(e), at(target)), shared: namesOf(picture)[Number(e.dataset.to)].length > 1 }] : [];
+        const column = e.closest(".mem-objects, .mem-frames");
+        return target && column ? [{ d: arrow(at(e), at(target), at(column).right), shared: namesOf(picture)[Number(e.dataset.to)].length > 1 }] : [];
       }));
     };
     measure();

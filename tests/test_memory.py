@@ -109,6 +109,7 @@ def test_the_page_names_who_shares_a_box() -> None:
       namesOf({json.dumps(picture)}),
       arrow(box(90, 100, 0, 10), box(200, 300, 40, 80)),
       arrow(box(290, 300, 100, 110), box(200, 320, 40, 80)),
+      arrow(box(90, 100, 0, 10), box(200, 300, 40, 80), 150),
       columnsOf({json.dumps(picture)}),
       {json.dumps(picture)}.objects.map(upright),
     ]));
@@ -117,10 +118,11 @@ def test_the_page_names_who_shares_a_box() -> None:
         ["node", "--input-type=module", "-e", script], capture_output=True, encoding="utf-8", check=False
     )
     assert run.returncode == 0, run.stderr
-    names, right, back, columns, standing = json.loads(run.stdout)
+    names, right, back, past, columns, standing = json.loads(run.stdout)
     assert names == [["a", "items (f)"], ["b"], []]
     assert columns == [[0, 1], [2]] and standing == [True, False, True]
     assert right.startswith("M100 5 ") and right.endswith(" 200 52")
+    assert past.startswith("M100 5 H150 C"), "it goes straight to the edge of its column, past a wider box above"
     assert back.startswith("M300 105 ") and back.endswith(" 320 52"), (
         "a box in the same column is entered from the right"
     )

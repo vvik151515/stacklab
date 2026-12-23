@@ -2,7 +2,7 @@
 .memory { overflow-x: auto; padding: 0.9rem; border-top: 1px solid var(--rule); font-family: var(--font-ui); font-size: 0.8rem; background-color: var(--sheet); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 12px 12px; }
 .memory h4 { margin: 0 0 0.3rem; font-size: 0.74rem; font-weight: 700; color: var(--graphite); }
 .memory p { margin: 0; }
-.mem-board { position: relative; display: flex; align-items: flex-start; gap: 4rem; width: max-content; min-width: 100%; padding-right: 2rem; }
+.mem-board { position: relative; display: flex; align-items: flex-start; gap: 2.8rem; width: max-content; min-width: 100%; padding-right: 1.6rem; }
 .mem-frames, .mem-objects { display: flex; flex-direction: column; gap: 0.8rem; align-items: flex-start; }
 .mem-frames { align-items: stretch; min-width: 8rem; }
 .mem-frame { padding: 0.5rem 0.6rem; border: 1.5px solid var(--rule-strong); background: var(--sheet); }

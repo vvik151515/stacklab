@@ -68,8 +68,12 @@ export function Tracer({ code, trace, flow = false, memory = false }: { code: st
       </div>
     );
 
-  const vars = Object.entries(view.locals);
-  const globals = Object.entries(view.globals ?? {});
+  const picture = view.memory == null ? undefined : trace.memory?.[view.memory];
+  const changed = (k: string) => k in view.before || fresh(k);
+  // the picture shows every value already; next to it only what this line changed is worth a row
+  const pictured = arrows && picture !== undefined;
+  const vars = Object.entries(view.locals).filter(([k]) => !pictured || changed(k));
+  const globals = pictured ? [] : Object.entries(view.globals ?? {});
   const note = stepNote(view, code);
   return (
     <div onKeyDown={onKey}>
@@ -86,14 +90,16 @@ export function Tracer({ code, trace, flow = false, memory = false }: { code: st
               <div className="stack">{view.stack.map((f, k) => <span key={k}>{FRAME[f] ?? f}</span>)}</div>
             </>
           )}
-          <h4>{view.function === "<modul>" ? "Változók a sor után" : `Helyi változók: ${FRAME[view.function] ?? view.function}`}</h4>
+          {(!pictured || vars.length > 0) && (
+            <h4>{pictured ? "Ezt változtatta meg" : view.function === "<modul>" ? "Változók a sor után" : `Helyi változók: ${FRAME[view.function] ?? view.function}`}</h4>
+          )}
           {vars.length === 0 ? (
-            <p className="small muted">Még nincs változó.</p>
+            !pictured && <p className="small muted">Még nincs változó.</p>
           ) : (
             <table className="vars">
               <tbody>
                 {vars.map(([k, v]) => (
-                  <tr key={`${at}-${k}`} className={k in view.before || fresh(k) ? "changed" : ""}>
+                  <tr key={`${at}-${k}`} className={changed(k) ? "changed" : ""}>
                     <td>{k}</td>
                     <td className="type">{v.type}</td>
                     <Value v={v} before={view.before[k]} />
@@ -118,7 +124,7 @@ export function Tracer({ code, trace, flow = false, memory = false }: { code: st
           <div className="stdout-box">{trace.stdout.slice(0, view.stdout_len)}</div>
         </div>
       </div>
-      {arrows && <Memory picture={view.memory == null ? undefined : trace.memory?.[view.memory]} />}
+      {arrows && <Memory picture={picture} />}
       {drawn && <Flow source={code} marks={marks} current={view.line} />}
       <div className="scrub">
         <button className="btn quiet" onClick={() => go(0)} aria-label="Első lépés" disabled={at === 0}><IconFirst /></button>

@@ -363,6 +363,11 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   for a second row and the result. `encoding` takes a text apart into
   characters, code points and bytes: `samples` (`{"label": …, "text": …}`),
   `write`, `read` (another code page reads the same bytes), `bits`, `names`.
+  `nextword` lets the learner continue a sentence with the words a counted model
+  allows: `sentences`, `context` (how many words it looks back) and `choose` (the
+  learner sets that number). `terminal` is a pretended PowerShell: `cwd`, `dirs`,
+  `files` (path and what the program in it prints) and `goals` (`text`, with
+  `cwd`, `has`, `says` or `who` as the condition).
   `signature` shows which value of a typed call goes to which parameter:
   `samples` (`{"header": …, "call": …}`) and `goals` (`text`, with `got` for
   the expected values or `says` for a word of the problem). `grammar` measures a

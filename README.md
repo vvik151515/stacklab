@@ -72,7 +72,7 @@ A hivatalos **Python-dokumentáció** a profiloldalról egyszer letölthető.
 Onnantól a források hivatkozásai internet nélkül is megnyílnak, a helyi
 példányban ([ADR 0027](docs/adr/0027-offline-documentation.md)).
 
-![Egy állítás forrása: az idézet, a helyi példány és a webes cím](docs/img/forras.png)
+![Egy állítás forrása: az idézet, az ellenőrzés napja és a cím](docs/img/forras.png)
 
 ### Keresés és jegyzetek
 
@@ -94,17 +94,51 @@ letölthetők.
 ### Lépésenkénti nyomkövetés
 
 A program soronként léptethető: látszik, melyik sor fut, mi a változók
-értéke, és mit írt ki eddig a program. A ciklusoknál ugyanezt egy
-nyomkövető táblázat mutatja papíron is követhető formában.
+értéke előtte és utána, és mit írt ki eddig a program. Egy soron belül is meg
+lehet nézni, milyen sorrendben számolta ki a Python a részeit. A nézet külön
+jelöli, ha egy feltétel hamis lett, és ha meg sem vizsgálta, az okkal együtt.
+Elágazásoknál és ciklusoknál folyamatábra követi a lépéseket, a listáknál és
+a szótáraknál pedig rajz mutatja, melyik név melyik objektumra mutat. A
+felvétel mindig a valódi futásból készül, a program működését nem változtatja
+meg ([ADR 0032](docs/adr/0032-show-what-really-happens.md)).
 
-![Nyomkövetés egy while ciklusban](docs/img/nyomkovetes.png)
+![Lépésenkénti nézet: az első feltétel igaz, a másodikat már nem vizsgálja](docs/img/nyomkovetes.png)
+
+A legtöbb példában néhány érték csúszkával vagy listából átállítható, és a
+magyarázat jelzi, ha az eredeti értékekről szól. A követőtáblát a tanuló tölti
+ki, a helyes értékek a futásból jönnek.
+
+### Terv a kód előtt
+
+A fejezetek a feladat szövegétől indulva mutatják meg, hogyan lesz belőle
+program: mi a kérdés, milyen esetek vannak, melyik eszköz illik hozzá. A
+szavakkal leírt tervből az alkalmazás folyamatábrát rajzol, amelyen az esetek
+végigvezethetők, mielőtt kód születne
+([ADR 0031](docs/adr/0031-from-following-to-planning.md)).
+
+![Szavakkal leírt terv és a belőle rajzolt folyamatábra](docs/img/folyamatabra.png)
+
+### Kipróbálható ábrák
+
+A 9–19. fejezetben minden témának saját, kipróbálható ábrája van: kapcsolható
+bitek, bájtokra bontott szöveg, a Git három helye, tesztesetek rejtett hibás
+programok ellen, egy kérés összevetése a kapott kóddal. A tanuló dönt, az ábra
+pedig az ő válaszából számol tovább, akkor is, ha az rossz. Az ábrák modelljeit
+a tesztek a valódi eszközzel vetik össze
+([ADR 0034](docs/adr/0034-a-figure-made-for-its-topic.md)).
+
+![Egy előzmény hat darabból felépítve, és amit bizonyítani tud](docs/img/elozmeny.png)
 
 ### Ellenőrzött feladatok
 
-Az első két fejezetben és a 11.-től kezdve mindegyikben a magyarázatok
-között rövid próbák vannak: néhány sornyi kód kiegészítése vagy átírása, egy-két percre
+A magyarázatok között rövid próbák vannak, egy-két percre: egy érték
+megjóslása, egy döntés, néhány sornyi kód átírása vagy megírása
 ([ADR 0022](docs/adr/0022-short-tries-between-explanations.md)). A fejezet
-végi feladatok vezetett, önálló és transzfer szinten épülnek egymásra. Az
+végi feladatok vezetett, önálló és transzfer szinten épülnek egymásra. Van
+köztük hibakeresés, tervezés kód nélkül, és olyan is, amelyben egy kész
+megoldást kell átírni, mert megváltozott a kérés. Aki elakad, a segítségek után
+a megoldást összekevert darabokból is összerakhatja
+([ADR 0033](docs/adr/0033-practice-between-hint-and-solution.md)). Az
 ellenőrzés más bemenetekkel is lefuttatja a megoldást, és minden elbukott
 szempontnál megmondja, mi a hiba. A képen egy ismert hibás megoldás
 ellenőrzése látható.
@@ -277,25 +311,25 @@ hibakeresés, AI által írt kód ellenőrzése, két régi program továbbfejle
 
 | # | Fejezet | Példák (lefuttatva) | Ellenőrzött feladatok |
 | --- | --- | --- | --- |
-| 1 | Az első program: kifejezések, változók, kiírás | 13 | 10 |
-| 2 | Típusok, szövegek, bemenet és átalakítás | 13 | 11 |
-| 3 | Döntések: feltételek és logikai kifejezések | 15 | 5 |
-| 4 | Ismétlés: ciklusok | 11 | 6 |
-| 5 | Függvények | 14 | 5 |
-| 6 | Listák és tuple-ök | 17 | 5 |
-| 7 | Szótárak és halmazok | 17 | 6 |
-| 8 | Hogyan működik a számítógép | 15 | 5 |
-| 9 | Számrendszerek és adatábrázolás | 16 | 5 |
-| 10 | Szövegkódolás: ASCII, Unicode, UTF-8 | 15 | 6 |
-| 11 | Az első nyelvi modell: a következő szó megszámolva | 14 | 10 |
-| 12 | Saját szerkesztő, terminál és projektmappa | 14 | 7 |
-| 13 | Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása | 8 | 10 |
-| 14 | Műszaki angol I: hibaüzenetek és dokumentáció | 8 | 10 |
-| 15 | Git I: saját előzmények a gépen | 12 | 9 |
-| 16 | Első saját tesztek: assert, határértékek, regresszió | 9 | 10 |
-| 17 | Hibakeresés I: előidézés, szűkítés, nyomkövetés | 8 | 10 |
-| 18 | AI által írt kód ellenőrzése I: egyetlen függvény | 7 | 9 |
-| 19 | Projektszakasz: két régi program saját repóban | 11 | 8 |
+| 1 | Az első program: kifejezések, változók, kiírás | 16 | 16 |
+| 2 | Típusok, szövegek, bemenet és átalakítás | 16 | 16 |
+| 3 | Döntések: feltételek és logikai kifejezések | 18 | 19 |
+| 4 | Ismétlés: ciklusok | 16 | 17 |
+| 5 | Függvények | 16 | 14 |
+| 6 | Listák és tuple-ök | 20 | 22 |
+| 7 | Szótárak és halmazok | 26 | 23 |
+| 8 | Hogyan működik a számítógép | 21 | 24 |
+| 9 | Számrendszerek és adatábrázolás | 31 | 26 |
+| 10 | Szövegkódolás: ASCII, Unicode, UTF-8 | 22 | 20 |
+| 11 | Az első nyelvi modell: a következő szó megszámolva | 21 | 19 |
+| 12 | Saját szerkesztő, terminál és projektmappa | 14 | 14 |
+| 13 | Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása | 13 | 16 |
+| 14 | Műszaki angol I: hibaüzenetek és dokumentáció | 9 | 16 |
+| 15 | Git I: saját előzmények a gépen | 12 | 15 |
+| 16 | Első saját tesztek: assert, határértékek, regresszió | 10 | 15 |
+| 17 | Hibakeresés I: előidézés, szűkítés, nyomkövetés | 8 | 16 |
+| 18 | AI által írt kód ellenőrzése I: egyetlen függvény | 7 | 14 |
+| 19 | Projektszakasz: két régi program saját repóban | 12 | 14 |
 
 A feladatok száma a rövid próbákat, a vizsgafeladatot és a fejezetzáró
 programokat is tartalmazza.
@@ -509,5 +543,5 @@ nem kell AI-modell
 ## Állapot
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
-**v0.4.1** (a fejlesztői munkahely: 1–19. fejezet); a munka a **v0.5**-ön
+**v0.4.2** (az átdolgozott 1–19. fejezet); a munka a **v0.5**-ön
 folyik. A repó privát, licenc még nincs választva.

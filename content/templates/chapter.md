@@ -63,6 +63,14 @@ végül írás (program). Két fogalom után mindig jön egy.>
 <futtatható példa>
 ```
 
+:::trace id=kt-<név> for=ex1 watch="<név>, <név>" line=<sor> first="<érték> | <érték>"
+<Ahol a kimenetből nem látszik, mi történt közben: a tanuló írja le a változók értékét körről körre.>
+:::
+
+:::viz id=v-<név> kind=<a témához illő ábra, docs/content-format.md>
+<```json blokk a paraméterekkel, utána a képaláírás: mit próbáljon ki, és mit figyeljen meg.>
+:::
+
 :::explain for=ex1
 - L1: <egész mondat: mi a sor szerepe, és miért van rá szükség; ne a kód fordítása>
 :::
@@ -160,6 +168,20 @@ végül írás (program). Két fogalom után mindig jön egy.>
 <A gondolatmenet: mi hasonlít egy ismert mintára, és mi új.>
 
 <A kód.>
+:::
+
+:::exercise id=gy-terv kind=design ladder=independent check=gy_terv
+<Döntések kód nélkül: melyik eset, melyik eszköz, mi az első lépés. A válasz egy-egy érték.>
+:::
+
+:::hint for=gy-terv level=1
+<Kérdés, amely a döntéshez vezet.>
+:::
+
+:::solution for=gy-terv
+<Miért ezek a döntések.>
+
+<Mi történne a másik választással.>
 :::
 
 ## Ellenőrző kérdések

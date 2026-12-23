@@ -2,7 +2,7 @@
 
 A `stacklab` parancs a repó mappájából indul (`uv run stacklab ...`). Bármelyik
 más mappából a `scripts\stacklab.ps1 ...` indítóval. A kimenetek ennek a
-repónak a futtatásaiból valók; most a P1–P7 és az F1–F3 fejezet van benne. Ha egy privát csomag is be van kötve a helyi konfigurációval, a
+repónak a futtatásaiból valók; most az 1–19. fejezet van benne. Ha egy privát csomag is be van kötve a helyi konfigurációval, a
 fejezetszámok eggyel nagyobbak.
 
 ## Tanulóalkalmazás
@@ -27,10 +27,10 @@ próbamappából valók (`<userdata>`):
 
 ```console
 > uv run stacklab stable status
-stable: installed none, newest release v0.4.1 (<userdata>\stable\repo)
+stable: installed none, newest release v0.4.2 (<userdata>\stable\repo)
 
 > uv run stacklab stable update
-stable: v0.4.1 in <userdata>\stable\repo
+stable: v0.4.2 in <userdata>\stable\repo
 
 > uv run stacklab lab create gyakorlas --at v0.2.0
 lab: created gyakorlas at v0.2.0 (a10d2ef4548b) in <userdata>\labs\gyakorlas\repo
@@ -224,7 +224,7 @@ ismert hibát kiszűrnek-e az esetek:
 
 ```console
 > uv run stacklab situations check
-situations: 78 checked with 4 variant(s) each, 0 problem(s)
+situations: 142 checked with 4 variant(s) each, 0 problem(s)
 challenges: 8 checked with 4 variant(s) each, 0 problem(s)
 ```
 

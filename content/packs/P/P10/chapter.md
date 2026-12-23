@@ -365,7 +365,7 @@ Az `Ég, föld, tenger` a próbakő. A `split(",")` ebből három mezőt csinál
 
 ### Amikor egy sor rövidebb vagy hosszabb
 
-Kézzel szerkesztett táblázatokban gyakran marad ki mező. A `DictReader` ilyenkor nem áll meg:
+Kézzel szerkesztett táblázatokban gyakran marad ki mező. A `DictReader` ilyenkor nem áll meg. Nézd meg előbb a fájlt: Béla és Cili sora is eltér a fejléctől. Tippelj, mi lesz Bélánál a `kor` értéke, és hová kerül Cili negyedik mezője:
 
 ```python id=ex5 level=2 expect=error
 import csv
@@ -969,7 +969,7 @@ None Anna
 
 A JSON-ban csak egyféle felsorolás van, ezért a tuple-ből lista lesz. A kulcs pedig csak szöveg lehet, ezért az `1` kulcsból `"1"`. A második a veszélyesebb: a program elmenti az eredményt, másnap betölti, és a `helyezes[1]` `KeyError` hibát ad, pedig „tegnap még működött”.
 
-Vannak értékek, amelyeket a JSON egyáltalán nem tud leírni:
+Vannak értékek, amelyeket a JSON egyáltalán nem tud leírni. Az alábbi szótárban kettő is van. Melyikre panaszkodik az üzenet, és miért nem a másikra?
 
 ```python id=ex14 level=2 expect=error
 import json
@@ -3296,7 +3296,13 @@ Hibás munka: munkak[2].perc
 2 számla, 30200 Ft
 ```
 
-Értékelési szempontok: (1) a hiányzó `hatar` megkapja az alapértéket akkor is, ha a `[kedvezmeny]` tábla ott van a fájlban; (2) a hiányzó és a `null` alkatrészlista ugyanúgy működik; (3) az `osszeg` függvény nem nyúl fájlhoz, ezért önmagában kipróbálható; (4) a hibás alakú fájl még az írásra megnyitás **előtt** megállítja a programot, így a régi eredmény megmarad; (5) az üzenetekből ki lehet indulni: melyik fájl, hol, mi a baj.
+Értékelési szempontok:
+
+- a hiányzó `hatar` megkapja az alapértéket akkor is, ha a `[kedvezmeny]` tábla ott van a fájlban;
+- a hiányzó és a `null` alkatrészlista ugyanúgy működik;
+- az `osszeg` függvény nem nyúl fájlhoz, ezért önmagában kipróbálható;
+- a hibás alakú fájl még az írásra megnyitás **előtt** megállítja a programot, így a régi eredmény megmarad;
+- az üzenetekből ki lehet indulni: melyik fájl, hol, mi a baj.
 
 A negyediket könnyű elrontani. Ha a `szamlak.csv` megnyitása a program elejére kerül, a `"w"` mód azonnal kiüríti, és egy elírt vessző eltünteti a tegnapi számlákat.
 :::

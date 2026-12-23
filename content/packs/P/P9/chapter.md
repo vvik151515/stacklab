@@ -37,7 +37,7 @@ A [16. fejezetből](chapter:D2): az `assert` a tesztben megáll, ha egy állít�
 
 ## Amikor a program megáll
 
-Egy piaci árus az árakat szótárban tartja. A vásárló olyat is kér, ami nincs:
+Egy piaci árus az árakat szótárban tartja. A vásárló olyat is kér, ami nincs. Futtatás előtt tippelj: hány sort ír ki a program, mielőtt megáll, és látod-e a körte árát?
 
 ```python id=ex1 level=1 expect=error
 arak = {"alma": 450, "körte": 620}
@@ -410,7 +410,7 @@ Van egy rossz szokás, amely éppen most a legcsábítóbb: jön egy hibaüzenet
 3. **Milyen értékkel?** Az üzenet vége gyakran megmondja. Ha nem, írasd ki a sor előtt, `repr` segítségével.
 4. **Jó ez az érték?** Ez a kérdés dönti el, mit kell tenni.
 
-Próbáljuk ki egy bolt havi bevételein:
+Próbáljuk ki egy bolt havi bevételein. Futtasd a programot, és felelj te a négy kérdésre, mielőtt továbbolvasol:
 
 ```file name=merleg.txt for="exmerleg exmerlegjo"
 január;1200
@@ -947,7 +947,7 @@ Miért nem elég kiírni a hibát? A `print` után a függvény tovább számoln
 
 ### None vagy kivétel?
 
-A [6. példa](example:ex5) függvénye `None` értéket adott, ha nem sikerült az átalakítás. Mi a különbség? A `None` értéket **el lehet felejteni** megnézni:
+A [6. példa](example:ex5) függvénye `None` értéket adott, ha nem sikerült az átalakítás. Mi a különbség? A `None` értéket **el lehet felejteni** megnézni. A következő program két ár összegét kéri. Futtasd, és nézd meg, kiderül-e az üzenetből, melyik áru hiányzik:
 
 ```python id=ex12 level=2 expect=error
 arak = {"alma": 450, "körte": 620}
@@ -1069,7 +1069,7 @@ TypeError: számok listája kell, nem szöveg: '34'
 
 ### Többet tudsz, mint aki szólt
 
-Az `int` csak a szöveget látja, azt nem tudja, melyik sorból jött. Aki a sorokat olvassa, ezt hozzáteheti: elkapja a kivételt, és egy beszédesebbet vált ki helyette.
+Az `int` csak a szöveget látja, azt nem tudja, melyik sorból jött. Aki a sorokat olvassa, ezt hozzáteheti: elkapja a kivételt, és egy beszédesebbet vált ki helyette. Futtasd, és válaszd ketté az üzenetet: melyik részét írta a `beolvas`, és melyiket az `int`?
 
 ```python id=ex14 level=2 expect=error
 def beolvas(sorok):
@@ -1099,7 +1099,7 @@ ValueError: 2. sor ('Béla;kilenc'): invalid literal for int() with base 10: 'ki
 - L8-9: Új kivétel, a hiba helyével együtt. A `from hiba` megőrzi az eredetit is, így a teljes hibaüzenetben mindkettő látszik.
 - L10: Ez csak akkor fut le, ha minden sor jó volt.
 - L13: Az első hívás rendben megy.
-- L14: A második megáll, és most már a sor száma is ott van.
+- L14: A második megáll. A sorszámot és az idézett sort a `beolvas` írta az üzenetbe, a kettőspont utáni angol mondat az `int` eredeti panasza.
 :::
 
 A példa alatt csak az üzenet utolsó sora látszik. A terminálban ennél több jelenik meg, és elsőre ijesztő, mert **két** visszakövetés áll egymás alatt:
@@ -2571,7 +2571,13 @@ Kati: 12000
 Bence: 8000
 ```
 
-Értékelési szempontok: (1) minden vizsgálat megelőzi az első írást; (2) minden hibás sor megjelenik, nem csak az első; (3) a várható bajok egy-egy mondattal, hibát jelző kilépési kóddal zárulnak; (4) nincs `except Exception`; (5) a 0 és a negatív összeg is hibás.
+Értékelési szempontok:
+
+- minden vizsgálat megelőzi az első írást;
+- minden hibás sor megjelenik, nem csak az első;
+- a várható bajok egy-egy mondattal, hibát jelző kilépési kóddal zárulnak;
+- nincs `except Exception`;
+- a 0 és a negatív összeg is hibás.
 
 Két fájl írása között elmehet az áram, és akkor a napló már új, az egyenleg még régi. Ezt fájlokkal nem lehet teljesen megoldani. Erre valók az adatbázisok tranzakciói, amelyekről később lesz szó.
 :::
@@ -2632,7 +2638,17 @@ A 8. változat `rekord` függvénye `None` értékkel jelezte a hibás sort, ez�
 :::
 
 :::hint for=pj-monitor level=2
-A főprogram sorrendje: (1) határok, (2) mérések, (3) a hibás sorok kiírása, (4) van-e jó mérés, (5) a teljes jelentés elkészítése a memóriában, (6) írás `jelentes.uj` néven, majd `replace`, (7) előzmény. A `hatarok(sorok)` függvény a [18. példa](example:ex14) mintájára teszi hozzá a sorszámot. Ha a `HATAROK` szótárat bővíted, az állapotot eldöntő függvényhez nem kell nyúlni.
+A főprogram sorrendje:
+
+1. Határok.
+2. Mérések.
+3. A hibás sorok kiírása.
+4. Van-e jó mérés?
+5. A teljes jelentés elkészítése a memóriában.
+6. Írás `jelentes.uj` néven, majd `replace`.
+7. Előzmény.
+
+A `hatarok(sorok)` függvény a [18. példa](example:ex14) mintájára teszi hozzá a sorszámot. Ha a `HATAROK` szótárat bővíted, az állapotot eldöntő függvényhez nem kell nyúlni.
 :::
 
 :::hint for=pj-monitor level=3

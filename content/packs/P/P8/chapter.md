@@ -190,7 +190,7 @@ Egy blokkból háromféleképp lehet kijutni, és a különbség éppen ott van,
 | egy függvényben a `return` előbb kilép ([5. fejezet](chapter:P5)) | **kimarad** | bezár |
 | egy hiba félbeszakítja | **kimarad** | bezár |
 
-A bezárás után az `f` név még megvan, de olvasni már nem lehet belőle. Ebbe szinte mindenki belefut egyszer, ezért nézd meg előre:
+A bezárás után az `f` név még megvan, de olvasni már nem lehet belőle. Ebbe szinte mindenki belefut egyszer, ezért nézd meg előre. Az utolsó két sor a blokk **után** áll. Melyiknél áll meg a program, és miért csak annál?
 
 ```python id=exzart level=1 expect=error
 with open("vendegek.txt", encoding="utf-8") as f:
@@ -373,6 +373,8 @@ A leggyakoribb hiba az, hogy a `Nincs cserekérés.` az `if` mellé kerül, `els
 :::
 
 ### Amikor a fájl nincs ott
+
+Az eddigi példák vendéglistáját szeretnénk megint kiírni. Futtasd, és olvasd el az üzenetet: melyik nevet kereste a Python, és mi a fájl igazi neve?
 
 ```python id=ex5 level=2 expect=error
 with open("vendeg.txt", encoding="utf-8") as f:
@@ -1226,6 +1228,8 @@ Győr;12
 Pécs;7
 ```
 
+Futtasd, és keresd ki az üzenetből ugyanazt, mint akkor: melyik bájtnál akadt el a Python, és hányadik helyen? Melyik betű áll ott a fájl első sorában?
+
 ```python id=ex18 level=2 expect=error
 with open("regi_export.txt", encoding="utf-8") as f:
     print(f.read())
@@ -1237,7 +1241,7 @@ UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf5 in position 2: invalid 
 
 :::explain for=ex18
 - L1: A megnyitás még sikerül, mert ekkor a Python egyetlen bájtot sem olvasott.
-- L2: Az olvasásnál derül ki, hogy a bájtok nem érvényes UTF-8 kódok.
+- L2: Az olvasásnál derül ki, hogy a bájtok nem érvényes UTF-8 kódok. A 2. helyen, nullától számolva, az `f5` bájt áll: ez a `Győr` harmadik betűje, az `ő`.
 :::
 
 Ez a jobbik eset: hiba jött, nem krikszkraksz. A fájl egy régi magyar Windows-programból származik, amely a `cp1250` kódolást használja. A bájtokból ezt közvetlenül is látni:
@@ -2600,7 +2604,13 @@ csavar: 70
 2027-03-02.txt, 4. sor: el;csavar;5
 ```
 
-Értékelési szempontok: (1) több fájl egyetlen közös készletet épít; (2) a túl nagy kivitel hibás sor, és nem változtat semmit; (3) a hibák helye pontos, az üres sorok beleszámítanak a sorszámba; (4) a `hibak.txt` hiba nélkül is létrejön, így a tegnapi hibák nem maradnak ott; (5) a könyvelés fájl nélkül is kipróbálható.
+Értékelési szempontok:
+
+- több fájl egyetlen közös készletet épít;
+- a túl nagy kivitel hibás sor, és nem változtat semmit;
+- a hibák helye pontos, az üres sorok beleszámítanak a sorszámba;
+- a `hibak.txt` hiba nélkül is létrejön, így a tegnapi hibák nem maradnak ott;
+- a könyvelés fájl nélkül is kipróbálható.
 :::
 
 ```file name=mozgasok/2027-03-01.txt for=ex27
@@ -2669,7 +2679,13 @@ A 7. változatból az `egesz_bekeres`, a `szerver_bekeres` és a kérdező ciklu
 :::
 
 :::hint for=pj-monitor level=2
-Haladj ebben a sorrendben: (1) `beolvas(sorok)`, amely a szervereket, a hibás sorokat és az utolsó időpontot adja vissza, három `assert` próbával; (2) a jelentés sorai egy listába kerüljenek, és a végén egyszerre írd ki; (3) az előzmény, `"a"` móddal. A „később álló számít” szabályhoz nem kell külön vizsgálat: mit tesz az értékadás egy meglévő kulccsal?
+Haladj ebben a sorrendben:
+
+1. `beolvas(sorok)`, amely a szervereket, a hibás sorokat és az utolsó időpontot adja vissza, három `assert` próbával.
+2. A jelentés sorai egy listába kerüljenek, és a végén egyszerre írd ki.
+3. Az előzmény, `"a"` móddal.
+
+A „később álló számít” szabályhoz nem kell külön vizsgálat: mit tesz az értékadás egy meglévő kulccsal?
 :::
 
 :::solution for=pj-monitor

@@ -44,7 +44,7 @@ of mistakes:
    fails. The syllabus teaches only `isdecimal`, so the construct check
    refuses the other one in later chapters.
 
-The rules are part of the [chapter standard](../chapter-standard.md) and of
+The rules are part of the [chapter standard](../authoring/chapter-standard.md) and of
 the QA run, so they hold for every later chapter.
 
 ## Alternatives

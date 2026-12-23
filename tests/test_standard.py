@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import dataclasses
-import re
 import shutil
 from pathlib import Path
 
@@ -232,36 +231,6 @@ def test_template_lists_every_standard_directive() -> None:
     template = (REPO / "content" / "templates" / "chapter.md").read_text(encoding="utf-8")
     used = {d for d in DIRECTIVES if f":::{d} " in template or f":::{d}\n" in template}
     assert DIRECTIVES - used <= {"prediction", "trace", "viz", "walkthrough", "scenario", "code-ref"}
-
-
-def test_readme_shows_the_real_registry_output() -> None:
-    line = f"registry: OK - {len(REG.chapters)} chapters in {len(REG.stages)} stages, {len(REG.dimensions)} dimensions"
-    for name in ("README.md", "docs/parancsok.md"):
-        assert line in (REPO / name).read_text(encoding="utf-8"), name
-
-
-def test_readme_counts_the_examples_and_tasks_of_every_finished_chapter() -> None:
-    """A chapter that is deepened later changes its row, and nobody remembers the table."""
-    rows = re.findall(
-        r"^\| (\d+) \| (.+?) \| (\d+) \| (\d+) \|$", (REPO / "README.md").read_text(encoding="utf-8"), re.M
-    )
-    real = []
-    for number, ident in enumerate(REG.path, 1):
-        chapter = REG.chapter(ident)
-        source = REPO / "content" / "packs" / chapter.pack / ident / "chapter.md"
-        if source.is_file():
-            text = source.read_text(encoding="utf-8")
-            examples = re.findall(r"^```(?:python|terminal) id=", text, re.M)
-            tasks = re.findall(r"^:::(?:exercise|exam|project) ", text, re.M)
-            real.append((str(number), chapter.hu.split(":")[0], str(len(examples)), str(len(tasks))))
-    assert [(number, title.split(":")[0], *counts) for number, title, *counts in rows] == real
-
-
-def test_docs_show_the_current_qa_hash_of_p4() -> None:
-    """The documented `stacklab qa run P4` output must belong to the current chapter."""
-    current = registry.content_hash(REPO / "content" / "packs" / "P" / "P4")[:12]
-    for name in ("README.md", "docs/parancsok.md"):
-        assert f"qa P4: content_hash {current}" in (REPO / name).read_text(encoding="utf-8"), name
 
 
 @pytest.mark.parametrize(

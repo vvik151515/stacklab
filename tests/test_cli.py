@@ -212,7 +212,7 @@ def test_serve_needs_the_built_page(
 
 def test_status_and_the_guards(userdata: Path, capsys: pytest.CaptureFixture[str]) -> None:
     code, out = run(capsys, "status")
-    assert code == 0 and "docs/roadmap.md" in out and "curriculum: " in out
+    assert code == 0 and "docs/project/roadmap.md" in out and "curriculum: " in out
     assert run(capsys, "no-stub")[0] == 0
 
 
@@ -226,8 +226,8 @@ def test_next_step_reads_private_handover(tmp_path: Path) -> None:
 
 
 def test_next_step_without_notes_points_to_roadmap(tmp_path: Path) -> None:
-    assert "docs/roadmap.md" in next_step(None)
-    assert "docs/roadmap.md" in next_step(tmp_path)  # folder without HANDOVER.md
+    assert "docs/project/roadmap.md" in next_step(None)
+    assert "docs/project/roadmap.md" in next_step(tmp_path)  # folder without HANDOVER.md
 
 
 def test_next_step_without_section(tmp_path: Path) -> None:

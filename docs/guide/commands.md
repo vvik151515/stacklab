@@ -2,8 +2,8 @@
 
 A `stacklab` parancs a repó mappájából indul (`uv run stacklab ...`). Bármelyik
 más mappából a `scripts\stacklab.ps1 ...` indítóval. A kimenetek ennek a
-repónak a futtatásaiból valók; most az 1–21. fejezet van benne. Ha egy privát csomag is be van kötve a helyi konfigurációval, a
-fejezetszámok eggyel nagyobbak.
+repónak a futtatásaiból valók. Akinél a helyi konfiguráció privát csomagot is
+beköt, ott a fejezetszámok nagyobbak.
 
 ## Tanulóalkalmazás
 
@@ -15,8 +15,9 @@ StackLab: http://127.0.0.1:8765/  (stop with Ctrl+C)
 Csak a `127.0.0.1` címen figyel, és minden API-hívás egy indításonként új
 tokent kér. A repó gyökerében lévő `StackLab.cmd` a `stacklab learn` parancsot
 indítja: a stabil példányt, ha telepítve van, különben ezt a példányt. Ha a
-repóban újabb kiadási címke van, előbb frissíti a stabil példányt; ha az
-alkalmazás már fut, csak megnyitja a böngészőben.
+repóban újabb kiadási címke van, előbb frissíti a stabil példányt. Ha a webes
+felület még nincs meg, vagy régebbi a forrásánál, előbb elkészíti (ehhez Node.js
+kell). Ha az alkalmazás már fut, csak megnyitja a böngészőben.
 
 ## Stabil csatorna és gyakorlómásolatok
 
@@ -137,8 +138,7 @@ gate v0.4: PASS
   open, not blocking: 19 (e.g. P1/independent_review: in_progress)
 ```
 
-Az állapotoldal ([docs/curriculum/STATUS.md](curriculum/STATUS.md))
-generált fájl:
+Az [állapotoldal](../project/curriculum-status.md) generált fájl:
 
 ```console
 > uv run stacklab registry report --check
@@ -151,7 +151,7 @@ A tartalomformátum és a fejezetszabvány ellenőrzése:
 
 ```console
 > uv run stacklab content check
-content: 21 chapter(s) checked, 0 error(s), 0 warning(s)
+content: 23 chapter(s) checked, 0 error(s), 0 warning(s)
 ```
 
 A QA-futtatás elkülönítve lefuttatja a fejezet példáit, összeveti a
@@ -161,8 +161,8 @@ is kipróbálja (rövidítve):
 
 ```console
 > uv run stacklab qa run P4
-qa P4: content_hash f36ee1e43619
-  examples: 16/16 passed
+qa P4: content_hash 8abd0fc1998e
+  examples: 17/17 passed
   alternatives: done
   …
   source_verification: done
@@ -175,22 +175,16 @@ kapu, sem a QA nem futtatja; az eredmény a dátummal együtt a fejezet
 `qa/sources.json` fájljába kerül:
 
 ```console
-> uv run stacklab sources check P1 P2 P3 P4 P5 P6 P7 F1 F2 F3
-P1: 16 of 16 excerpt(s) confirmed on the live page
+> uv run stacklab sources check P1 P2 P3 P4
+P1: 18 of 18 excerpt(s) confirmed on the live page
 P2: 19 of 19 excerpt(s) confirmed on the live page
 P3: 23 of 23 excerpt(s) confirmed on the live page
 P4: 11 of 11 excerpt(s) confirmed on the live page
-P5: 19 of 19 excerpt(s) confirmed on the live page
-P6: 21 of 21 excerpt(s) confirmed on the live page
-P7: 15 of 15 excerpt(s) confirmed on the live page
-F1: 30 of 30 excerpt(s) confirmed on the live page
-F2: 18 of 18 excerpt(s) confirmed on the live page
-F3: 17 of 17 excerpt(s) confirmed on the live page
 sources: OK
 ```
 
 Az ellenőrzési lap (`REVIEW.md`) a négyféle ellenőrzést külön mutatja
-([ADR 0014](adr/0014-four-kinds-of-verification.md)):
+([ADR 0014](../adr/0014-four-kinds-of-verification.md)):
 
 ```console
 > uv run stacklab review sheet --check P1 P2 P3 P4
@@ -213,7 +207,7 @@ kód változik):
 
 ```console
 > uv run stacklab content ref --path engine/stacklab/registry.py --symbol _find_cycle
-path=engine/stacklab/registry.py lines=408-434 sha256=f9715237dba5ddd208c95fe748c2622d5ab3cb01ce2bc4bc2bc2a93f75f1a287
+path=engine/stacklab/registry.py lines=410-436 sha256=f9715237dba5ddd208c95fe748c2622d5ab3cb01ce2bc4bc2bc2a93f75f1a287
 ```
 
 ## Új helyzetek és összetett feladatok ellenőrzése
@@ -224,7 +218,7 @@ ismert hibát kiszűrnek-e az esetek:
 
 ```console
 > uv run stacklab situations check
-situations: 159 checked with 4 variant(s) each, 0 problem(s)
+situations: 187 checked with 4 variant(s) each, 0 problem(s)
 challenges: 8 checked with 4 variant(s) each, 0 problem(s)
 ```
 
@@ -232,7 +226,7 @@ challenges: 8 checked with 4 variant(s) each, 0 problem(s)
 
 ```console
 > uv run stacklab privacy-scan
-privacy-scan (tracked files; 16 rules, 7 local): 0 finding(s), 0 suppressed
+privacy-scan (tracked files; 15 rules, 7 local): 0 finding(s), 0 suppressed
 
 > uv run stacklab repo-check
 repo-check facts: {"http_status": 200, "full_name": "<tulajdonos>/<repó>", …, "private": true, "visibility": "private", "id": <id>}
@@ -245,7 +239,7 @@ GitHubot, és a repó azonosítóját is ellenőrzi.
 
 ```console
 > uv run stacklab no-stub
-no-stub (engine/stacklab): 0 finding(s)
+no-stub (<repó>/engine/stacklab): 0 finding(s)
 ```
 
 ## A teljes kapu
@@ -254,7 +248,19 @@ no-stub (engine/stacklab): 0 finding(s)
 scripts\check.ps1
 ```
 
-Egymás mellett lefuttatja a ruffot, a mypy-t (strict), a pytestet, az adatvédelmi
-szkennert, a nyilvántartás, a tartalom és az új helyzetek ellenőrzését, az ellenőrzési lapok
-frissességét, a `no-stub`-ot és a webes típusellenőrzést. A pre-push hook
+Egymás mellett lefuttatja a ruffot, a mypy-t (strict), a pytestet, az
+adatvédelmi szkennert, a nyilvántartás, a tartalom és az új helyzetek
+ellenőrzését, az ellenőrzési lapok frissességét és a `no-stub`-ot, a webes
+részen pedig a típusellenőrzést, a Biome-ot és a teszteket. A pre-push hook
 minden push előtt ezt futtatja.
+
+## Csomag egy kiadáshoz
+
+Egyetlen zip fájlba teszi a legutóbbi commit fájljait és a kész webes felületet,
+hogy a tanuláshoz ne kelljen se Git, se Node.js. Ha nem commitolt változás van,
+vagy a felület régebbi a forrásánál, megáll:
+
+```console
+> uv run stacklab package
+package: <repó>\dist\StackLab-0.4.3.zip (10.3 MB)
+```

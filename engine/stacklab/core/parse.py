@@ -1,6 +1,6 @@
 """Parse a chapter (Markdown with directives) into a JSON-serialisable AST.
 
-The format is specified in docs/content-format.md. Parsing never fails on
+The format is specified in docs/authoring/content-format.md. Parsing never fails on
 content problems: it records what it sees (unknown directives, raw HTML,
 unclosed blocks) and leaves the judgement to ``stacklab.core.validate``.
 """
@@ -20,9 +20,9 @@ from mdit_py_plugins.front_matter import front_matter_plugin
 
 DIRECTIVES = frozenset(
     {
-        # content format (docs/content-format.md)
+        # content format (docs/authoring/content-format.md)
         "exercise", "prediction", "claim", "viz", "walkthrough", "scenario", "code-ref", "case",
-        # chapter standard 1 (docs/chapter-standard.md)
+        # chapter standard 1 (docs/authoring/chapter-standard.md)
         "prereq", "figure", "explain", "hint", "solution", "practice", "alternatives",
         "misconception", "check", "exam", "project", "summary",
         # chapter standard 2 (ADR 0012)

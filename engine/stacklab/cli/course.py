@@ -10,6 +10,7 @@ from collections.abc import Callable
 from stacklab import FEATURE_LEVEL, registry
 from stacklab.cli.common import Commands, Course
 from stacklab.core import coderef, loader, parse, returning, syllabus, validate
+from stacklab.qa import curriculum
 
 # --- registry ----------------------------------------------------------------------
 
@@ -44,8 +45,9 @@ def registry_check(course: Course, _: argparse.Namespace) -> int:
 
 
 def registry_report(course: Course, args: argparse.Namespace) -> int:
-    out = course.root / "docs" / "curriculum" / "STATUS.md"
-    text = registry.render_markdown(course.public, registry.compute(course.public, course.config.pack_roots))
+    out = course.root / "docs" / "project" / "curriculum-status.md"
+    roots = course.config.pack_roots
+    text = curriculum.render(course.public, registry.compute(course.public, roots), roots)
     if args.check:
         current = out.read_text(encoding="utf-8") if out.is_file() else ""
         if current != text:

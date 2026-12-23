@@ -1,4 +1,4 @@
-"""Chapter standards 1 and 2 (docs/chapter-standard.md): structural completeness checks.
+"""Chapter standards 1 and 2 (docs/authoring/chapter-standard.md): structural completeness checks.
 
 ``check`` returns, per registry dimension, the reasons the chapter does not
 meet the standard yet. An empty list means the structural part is met. The

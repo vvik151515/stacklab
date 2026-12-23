@@ -4,8 +4,22 @@
 
 ```powershell
 uv sync
+npm --prefix web ci
 scripts\install-hooks.ps1
 ```
+
+`scripts\check.ps1` runs every check side by side, in about three minutes. While
+working on one part, its own checks are enough:
+
+```powershell
+uv run pytest tests/test_server.py
+npm --prefix web run test
+npm --prefix web run lint
+npm --prefix web run build    # then reload the page; a running server sends the new one
+```
+
+The web tests read a chapter and a recording made by the engine. After a change of
+the parser or the tracer, `uv run python tests/test_web_data.py` writes them again.
 
 Optional local configuration lives next to the repository, in
 `..\config.local.toml`:
@@ -74,7 +88,7 @@ What the mistakes found so far led to:
 | a tool that watches a program changes it, or misreads it | every example and a class that notices being asked, watched and run alone (`tests/test_lab.py`) |
 | a heading left twice or without text by an edit | `stacklab content check` (names are unique, no section is empty) |
 | two working programs called better or worse without a reason | `:::compare` needs the same output and a reason for each viewpoint (ADR 0037); whether the reason is good needs a reader |
-| explanations that get thinner as the course goes on | needs a reader: the "Quality comes first" part of the [chapter standard](chapter-standard.md) |
+| explanations that get thinner as the course goes on | needs a reader: the "Quality comes first" part of the [chapter standard](../authoring/chapter-standard.md) |
 | an explanation written only to cover a line | whole sentences of at least three words in `stacklab content check` (ADR 0030); its quality needs a reader |
 | a problem that tells which method it needs | word list and rules in `stacklab situations check` (ADR 0025) |
 | an objective that nothing measures, or that cannot be reached after a failure | two made-up learners in `stacklab content check` (ADR 0024) |
@@ -100,11 +114,11 @@ What only a reader can find. Go through it for every new or changed chapter:
 
 - `main` changes only through pull requests. GitHub's branch protection is
   not available on this plan
-  ([ADR 0005](adr/0005-github-plan-and-free-workflow.md)), so the pre-push
+  ([ADR 0005](../adr/0005-github-plan-and-free-workflow.md)), so the pre-push
   hook blocks direct pushes to `main` locally.
 - Branch names: `feat/<module>-<topic>`, `fix/<topic>`, `docs/<topic>`,
   `content/<chapter>`, `chore/<topic>`.
-- GitHub Actions is disabled ([ADR 0008](adr/0008-local-gate-only.md)).
+- GitHub Actions is disabled ([ADR 0008](../adr/0008-local-gate-only.md)).
   Merge after the local gate passes on the PR's head commit, and record the
   result of
   `scripts\check.ps1` in the PR.
@@ -119,7 +133,7 @@ What only a reader can find. Go through it for every new or changed chapter:
 - Add a body only when the reason is not obvious, and keep it to one to three
   lines.
 - A `fix:` commit includes a regression test that fails without the fix, so
-  every bug can be replayed as an exercise ([ADR 0007](adr/0007-tanoda-as-case-study.md)).
+  every bug can be replayed as an exercise ([ADR 0007](../adr/0007-tanoda-as-case-study.md)).
 - StackLab is developed with an AI coding assistant, and the README says so.
   That holds for nearly every commit, so commits carry no separate mark; what
   is written by hand is marked instead (`hand-written`).
@@ -151,11 +165,19 @@ What only a reader can find. Go through it for every new or changed chapter:
 4. The QA reports for the related content are clean, or each exception is
    justified.
 5. The changelog and the roadmap are updated, and the milestone is tagged.
-6. The README (Hungarian) and `docs/parancsok.md` describe the change: what
-   works, what is in progress and what is planned are kept apart, screenshots
-   come from the real app, and every command output shown was produced by
-   running it. `tests/test_standard.py` checks the documented outputs that
-   can go stale.
+6. The [documentation](../README.md) describes the change. Screenshots come from
+   the real app, and every command output shown was produced by running it.
+   `README.md` and `README.hu.md` say the same thing. `tests/test_docs.py` checks
+   the links, the indexes and the numbers that can go stale.
+
+## Releases
+
+1. `stacklab registry gate --milestone vX.Y` passes, and the changelog has a
+   section for the version.
+2. The version is raised in `pyproject.toml`, `engine/stacklab/__init__.py`,
+   `web/package.json` and the two lock files. A test compares them.
+3. After the merge: an annotated tag, and a GitHub release with the zip that
+   `stacklab package` writes.
 
 ## Milestone gates
 

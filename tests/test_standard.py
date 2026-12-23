@@ -294,3 +294,57 @@ def test_an_objective_about_a_way_of_working_needs_work_of_its_own(tmp_path: Pat
     """C065: a Git objective could be mastered without a single commit."""
     marked = ('szám.", competency: python}', 'szám.", competency: python, own_work: true}')
     assert any("objective o2: own_work needs a place=folder task" in p for p in _run(tmp_path, marked))
+
+
+def _thinking_of(text: str) -> list[str]:
+    rep = standard.StandardReport()
+    nodes = parse_chapter(text).body.walk()
+    standard._thinking(rep, nodes)
+    standard._exercises_and_solutions(rep, nodes)
+    return [m for messages in rep.missing.values() for m in messages]
+
+
+GROWN = """
+:::concept id=c1
+**Miről ismered fel?** A feladat egy határról szól.
+:::
+
+:::exercise id=pb1 kind=modify check=a
+Írd át.
+:::
+
+:::exercise id=gy1 kind=program check=b follows=pb1
+Megváltozott a követelmény.
+:::
+
+```python solves=gy1 alt="Ciklus nélkül"
+print(1)
+```
+
+:::check id=k1 kind=choose
+Melyik?
+:::
+
+:::check id=k2 kind=choose
+Melyik?
+:::
+"""
+
+
+@pytest.mark.parametrize(
+    ("edit", "expected"),
+    [
+        (("**Miről ismered fel?**", "**Mikor?**"), "concept c1: missing the part **Miről ismered fel?**"),
+        (("kind=modify", "kind=program"), "no modify exercise"),
+        ((" follows=pb1", ""), "no exercise with follows=<id>"),
+        (("follows=pb1", "follows=gy9"), "exercise gy1: follows=gy9 is not an earlier checked exercise"),
+        ((' alt="Ciklus nélkül"', ""), "no second solution to compare"),
+        ((":::check id=k2 kind=choose", ":::check id=k2"), "1 :::check kind=choose"),
+    ],
+)
+def test_a_reworked_chapter_leads_from_following_to_planning(edit: tuple[str, str], expected: str) -> None:
+    """ADR 0031: recognise the tool, change a program, compare solutions, meet a changed requirement."""
+    assert not any(expected in p for p in _thinking_of(GROWN))
+    assert edit[0] in GROWN
+    problems = _thinking_of(GROWN.replace(*edit, 1))
+    assert any(expected in p for p in problems), problems

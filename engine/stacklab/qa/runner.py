@@ -202,14 +202,22 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
     It must also accept each of these with comments added or formatted differently.
     It must reject each ``checks/<check>_wrong_*.py``, the previous chapter's program, and
     the reference solution spoiled in one place (``mutants``).
-    The starting code must end by itself, because the learner runs it first, and must not pass yet."""
-    from stacklab.lab.checks import run_checks
+    The starting code must end by itself, because the learner runs it first, and must not pass yet;
+    in a ``kind=modify`` task it also has to run without an error. The solution of the task that this one
+    ``follows`` must not pass either: the requirement has changed."""
+    from stacklab.lab.checks import run_checks, stdin_of
 
     solutions = {
         n.attrs["params"]["solves"]: n.text or ""
         for n in nodes
         if n.type == "code" and n.attrs["lang"] == "python" and n.attrs["params"].get("solves")
+        if not n.attrs["params"].get("alt")
     }
+    others: dict[str, list[tuple[str, str]]] = {}  # the solutions shown next to the reference (ADR 0031)
+    for n in nodes:
+        if n.type == "code" and n.attrs["params"].get("solves") and n.attrs["params"].get("alt"):
+            title = f"alt={n.attrs['params']['alt']!r}"
+            others.setdefault(n.attrs["params"]["solves"], []).append((title, n.text or ""))
     starters = {
         n.attrs["params"]["starter"]: n.text or ""
         for n in nodes
@@ -270,24 +278,31 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
                 )
                 gaps = mutants.unnoticed(solutions[eid], passes, known.pop(eid, mutants.Known()))
                 problems.extend(f"exercise {eid}: {g}" for g in gaps)
-        for other in sorted((chapter_dir / "checks").glob(f"{name}_ok_*.py")):
-            res = run_checks(source, other.read_text(encoding="utf-8"), timeout, data)
+        samples = [
+            (f.name, f.read_text(encoding="utf-8")) for f in sorted((chapter_dir / "checks").glob(f"{name}_ok_*.py"))
+        ]
+        for title, text in samples + others.pop(str(eid), []):
+            res = run_checks(source, text, timeout, data)
             if not res["passed"]:
                 failed = [c["title"] for c in res["checks"] if not c["passed"]] or [str(res.get("load_error"))]
-                problems.append(f"exercise {eid}: the right solution {other.name} fails: {'; '.join(failed)}")
+                problems.append(f"exercise {eid}: the right solution {title} fails: {'; '.join(failed)}")
             else:
 
                 def accepts(code: str, source: str = source, data: dict[str, str] | None = data) -> bool:
                     return bool(run_checks(source, code, timeout, data)["passed"])
 
-                problems.extend(
-                    _refused_rewrites(str(eid), other.name, other.read_text(encoding="utf-8"), res["stdout"], accepts)
-                )
+                problems.extend(_refused_rewrites(str(eid), title, text, res["stdout"], accepts))
         if eid in starters:
-            if sandbox.run_code(starters[eid], timeout, data=data).timed_out:
+            started = sandbox.run_code(starters[eid], timeout, stdin_of(source), data)
+            if started.timed_out:
                 problems.append(f"exercise {eid}: the starting code does not end by itself")
+            elif n.attrs["params"].get("kind") == "modify" and started.exit_code:
+                problems.append(f"exercise {eid}: a program to change must work before the change")
             elif run_checks(source, starters[eid], timeout, data)["passed"]:
                 problems.append(f"exercise {eid}: the starting code already passes every check")
+        earlier = n.attrs["params"].get("follows", "")
+        if earlier in solutions and run_checks(source, solutions[earlier], timeout, data)["passed"]:
+            problems.append(f"exercise {eid}: the solution of {earlier} already passes: nothing has changed")
         wrong = sorted((chapter_dir / "checks").glob(f"{name}_wrong_*.py"))
         if not wrong:
             problems.append(f"exercise {eid}: no known-wrong solution (checks/{name}_wrong_*.py)")
@@ -297,6 +312,7 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
             if run_checks(source, w.read_text(encoding="utf-8"), timeout, data)["passed"]:
                 shown = w.relative_to(chapter_dir.parent).as_posix()
                 problems.append(f"exercise {eid}: the known-wrong solution {shown} passes every check")
+    problems.extend(f"solves={eid} alt=: no checked exercise with this id" for eid in sorted(others))
     problems.extend(f"checks/{mutants.FILE}: no checked program {pid!r}" for pid in sorted(known))
     return problems
 

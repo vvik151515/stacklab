@@ -8,6 +8,7 @@ the solution away.
 
 from __future__ import annotations
 
+import ast
 import json
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,19 @@ def is_sample(file: Path) -> bool:
     """A sample solution next to the check file, not a check itself: known wrong, right but written another way,
     or the reference for an exercise in a folder."""
     return "_wrong_" in file.stem or "_ok_" in file.stem or file.stem.endswith("_ref")
+
+
+def stdin_of(check_source: str) -> str:
+    """The keyboard input a check file gives the program (``STDIN = "..."``), read without running the file."""
+    for node in ast.parse(check_source).body:
+        if (
+            isinstance(node, ast.Assign)
+            and [t.id for t in node.targets if isinstance(t, ast.Name)] == ["STDIN"]
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+        ):
+            return node.value.value
+    return ""
 
 
 def run_checks(

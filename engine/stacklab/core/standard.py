@@ -20,7 +20,7 @@ from stacklab.core import constructs, syllabus
 from stacklab.core.parse import Node, ParsedChapter
 
 INDEPENDENT_EVIDENCE = frozenset({"external-doc", "external-data", "hand", "run", "code"})
-EXERCISE_KINDS = frozenset({"program", "debug", "predict", "parsons", "design"})
+EXERCISE_KINDS = frozenset({"program", "modify", "debug", "predict", "parsons", "design"})
 PRACTICE_KINDS = frozenset({"sysadmin", "enterprise"})
 EXPLAIN_ITEM_RE = re.compile(r"^L(\d+)(?:-(\d+))?:")
 MIN_WORDS = 3  # an explanation shorter than this only names the line
@@ -129,8 +129,11 @@ def check(
         _taught_before(rep, nodes, chapter, reg, syl or syllabus.Syllabus({}))
         _concepts(rep, nodes, chapter, syl or syllabus.Syllabus({}))
         _ladder(rep, nodes)
+        reworked = chapter.id not in NOT_REWORKED
         if chapter.id not in WITHOUT_TRIES:
-            _tries(rep, nodes)
+            _tries(rep, nodes, 2 if reworked else MAX_CONCEPTS_WITHOUT_TRY)
+        if reworked:
+            _thinking(rep, nodes)
         _thread(rep, nodes, chapter, reg, chapter_dir)
     return rep
 
@@ -141,9 +144,14 @@ CONCEPT_PARTS = ("Milyen problémát old meg?", "Hogyan működik?", "Mire haszn
 WORKED_PARTS = ("A feladat", "Terv", "Megvalósítás", "Ellenőrzés")
 LADDER = ("guided", "independent", "transfer")
 TRY = "try"  # a short checked task between two explanations (ADR 0022)
-MAX_CONCEPTS_WITHOUT_TRY = 3
-# written before ADR 0022; how they change depends on how the first two chapters work for a learner
-# their short line explanations wait for the same feedback
+MAX_CONCEPTS_WITHOUT_TRY = 3  # two since ADR 0031
+CUE = "Miről ismered fel?"  # what in a task tells that this tool is needed (ADR 0031)
+MIN_CHOICES = 2
+# Chapters that are not reworked for ADR 0031 yet keep the rules they were written with. The lists only shrink.
+NOT_REWORKED = frozenset(
+    {"P1", "P2", "P3", "P4", "P5", "P6", "P7", "F1", "F2", "F3", "M1", "D1", "F7", "I5a", "O7a", "D2", "E1a"}
+    | {"E2a", "K4", "U1"}
+)
 BEFORE_ADR_30 = ("P1", "P2", "P3", "P4", "P5", "P6", "P7", "F1", "F2", "F3", "U1")
 WITHOUT_TRIES = ("P3", "P4", "P5", "P6", "P7", "F1", "F2", "F3", "U1")
 
@@ -252,15 +260,33 @@ def _ladder(rep: StandardReport, nodes: list[Node]) -> None:
         rep.need("ladder", "the first exercise comes before the worked example")
 
 
-def _tries(rep: StandardReport, nodes: list[Node]) -> None:
+def _tries(rep: StandardReport, nodes: list[Node], most: int = MAX_CONCEPTS_WITHOUT_TRY) -> None:
     """New concepts are used at once: no long run of explanations without a short task in between."""
     run: list[str] = []
     for n in nodes:
         if n.type != "directive" or n.attrs["name"] not in ("concept", "exercise"):
             continue
         run = [*run, str(n.attrs["params"].get("id"))] if n.attrs["name"] == "concept" else []
-        if len(run) == MAX_CONCEPTS_WITHOUT_TRY + 1:
+        if len(run) == most + 1:
             rep.need("ladder", f"{len(run)} concepts in a row without a ladder={TRY} task: {', '.join(run)}")
+
+
+def _thinking(rep: StandardReport, nodes: list[Node]) -> None:
+    """From following a program to planning one's own (ADR 0031): recognise the tool, change a program, repair it,
+    write one, compare solutions, and cope with a requirement that changes."""
+    for c in _directives(nodes, "concept"):
+        if CUE not in _labels(c):
+            rep.need("theory", f"concept {c.attrs['params'].get('id')}: missing the part **{CUE}**")
+    exercises = {e.attrs["params"].get("id"): e.attrs["params"] for e in _directives(nodes, "exercise")}
+    if not any(p.get("kind") == "modify" for p in exercises.values()):
+        rep.need("exercises", "no modify exercise (a working program that has to do something else)")
+    choices = [c for c in _directives(nodes, "check") if c.attrs["params"].get("kind") == "choose"]
+    if len(choices) < MIN_CHOICES:
+        rep.need("quiz_exam", f"{len(choices)} :::check kind=choose (which tool fits?); at least {MIN_CHOICES}")
+    if not any(p.get("follows") or p.get("place") == "folder" for p in exercises.values()):
+        rep.need("exercises", "no exercise with follows=<id>: the learner's own solution under a changed requirement")
+    if not any(n.type == "code" and n.attrs["params"].get("solves") and n.attrs["params"].get("alt") for n in nodes):
+        rep.need("solutions", "no second solution to compare (python solves=<id> alt=<name>)")
 
 
 def _thread(
@@ -430,6 +456,15 @@ def _exercises_and_solutions(rep: StandardReport, nodes: list[Node]) -> None:
     for k in ("program", "debug"):
         if k not in kinds:
             rep.need("exercises", f"no {k} exercise")
+    seen: dict[str, dict[str, str]] = {}
+    for e in exercises:
+        p = e.attrs["params"]
+        if before := p.get("follows"):
+            if before not in seen or not seen[before].get("check") or seen[before].get("place") == "folder":
+                rep.need("exercises", f"exercise {p.get('id')}: follows={before} is not an earlier checked exercise")
+            if not p.get("check"):
+                rep.need("exercises", f"exercise {p.get('id')}: a task that follows another needs check=")
+        seen[p.get("id", "")] = p
     solutions = {s.attrs["params"].get("for"): s for s in _directives(nodes, "solution")}
     hints = {h.attrs["params"].get("for") for h in _directives(nodes, "hint")}
     for e in exercises:

@@ -24,24 +24,61 @@ that every element is present and complete.
 | 5 | Figures | `:::figure id src alt` (static), `:::viz` (interactive) | at least one figure; file exists; `alt` text present | `figures` |
 | 6 | Graded, runnable examples | ` ```python id=… level=… ` or ` ```terminal … ` | at least 3 runnable examples, at least 2 levels, levels never decrease | `code_examples` |
 | 7 | Line-by-line explanation | `:::explain for=<example id>` with items `L3:` or `L3-5:` | every non-blank, non-comment line of every runnable example is covered; an item is a whole sentence of at least three words, and lines that belong together share one item ([ADR 0030](adr/0030-checks-that-see-what-the-learner-sees.md); chapters 1–10 are exempt from the length) | `line_explanations` |
-| 8 | Programming and debugging exercises | `:::exercise id kind=program\|debug\|predict\|parsons\|design` | at least one `program` and one `debug`; each has a hint and a solution | `exercises` |
+| 8 | Programming, changing and debugging | `:::exercise id kind=program\|modify\|debug\|predict\|parsons\|design` | at least one `program`, one `modify` and one `debug`; each has a hint and a solution; the starting program of a `modify` task works | `exercises` |
 | 9 | Real sysadmin and enterprise examples | `:::practice id kind=sysadmin\|enterprise` | at least one | `practice_examples` |
 | 10 | Analysis of the agent project and StackLab | `:::case` and `:::code-ref` | if the registry entry lists `cases`: at least one; U and T chapters: at least one `code-ref` | `case_analysis` |
-| 11 | Alternatives, with trade-offs | `:::alternatives id` containing a table | at least one, with a table | `alternatives` |
+| 11 | Alternatives, with trade-offs | `:::alternatives id` containing a table; a second solution as ` ```python solves=<id> alt="<name>" ` | at least one table; at least one task with a second solution, and QA runs it | `alternatives` |
 | 12 | Typical errors and misconceptions | `:::misconception id` | at least two | `misconceptions` |
-| 13 | Self-check questions | `:::check id` | at least five, each with a solution | `quiz_exam` |
+| 13 | Self-check questions | `:::check id`; `kind=choose`: which tool fits this need? | at least five, each with a solution; at least two `kind=choose` | `quiz_exam` |
 | 14 | Exam tasks | `:::exam id check=…` | at least one, with a solution; a `check`, unless it is answered in words (`kind=design\|analysis`) | `quiz_exam` |
 | 15 | Detailed solutions | `:::solution for=<id>` | every exercise, check and exam has one; at least 2 lines of text | `solutions` |
 | 16 | Projects that build on earlier chapters | `:::project id builds_on="P1 P2"` | where present: `builds_on` are earlier chapters (registry target) | `projects` |
 | 17 | Summary | `:::summary` | present | `theory` |
 | 18 | Usable without an AI assistant | hints and solutions in the chapter; sources stored offline | no instruction to ask an AI; every claim has AI-independent evidence, and `external-doc` evidence carries an excerpt and its hash | `self_study`, `source_verification` |
 | 19 | Only what was taught before | Python blocks; the plan in `content/syllabus.yaml` | every construct the code uses is introduced by this chapter or one of its prerequisites (read with `ast`) | `prerequisites` |
-| 20 | Every new concept explained | `:::concept id covers="…"` with **Milyen problémát old meg?**, **Hogyan működik?**, **Mire használjuk?**, **Mire figyelj?** | at least 2; all four parts; every construct the chapter introduces is covered | `theory` |
+| 20 | Every new concept explained | `:::concept id covers="…"` with **Milyen problémát old meg?**, **Hogyan működik?**, **Mire használjuk?**, **Miről ismered fel?**, **Mire figyelj?** | at least 2; all five parts; every construct the chapter introduces is covered | `theory` |
 | 21 | The thinking from problem to program | `:::worked id` with **A feladat**, **Terv**, **Megvalósítás**, **Ellenőrzés** | at least one, all four parts, before the first exercise (tries do not count) | `ladder` |
-| 22 | Explanation, then guided, then independent practice | `ladder=guided\|independent\|transfer` on every exercise; `ladder=try` for a short task between explanations ([ADR 0022](adr/0022-short-tries-between-explanations.md)) | the three rungs present, in that order; at most three concepts in a row without a try or an exercise (chapters written before ADR 0022 are exempt); a guided exercise has numbered steps or starter code; an example comes first | `ladder` |
+| 22 | Explanation, then guided, then independent practice | `ladder=guided\|independent\|transfer` on every exercise; `ladder=try` for a short task between explanations ([ADR 0022](adr/0022-short-tries-between-explanations.md)) | the three rungs present, in that order; at most two concepts in a row without a try or an exercise; a guided exercise has numbered steps or starter code; an example comes first | `ladder` |
 | 23 | A program that grows | `:::project thread=<id> builds_on=<previous>`; `projects/<id>.py` | for chapters in a registry thread: the project builds on the previous thread chapter, the program file exists, the project has a `check`, at least two hints and a solution (ADR 0018); the project chapter of a stage (`project` in the registry) also has an independent program: a `:::project` with `check` and without `thread` | `projects` |
-| 24 | What each item measures | `objective="o1 o2"` on `:::check`, `:::exercise`, `:::exam` (optional on `:::prediction`) | standard 2: every check, exercise and exam names known objective ids, and every objective is measured by at least one item; mastery is estimated per objective ([ADR 0011](adr/0011-adaptive-learning.md)); every objective has a situation, and can be mastered also after a failure ([ADR 0024](adr/0024-every-objective-can-be-reached.md)); an objective that promises a way of working has `own_work: true` and a `place=folder` task that is not guided ([ADR 0030](adr/0030-checks-that-see-what-the-learner-sees.md)) | `quiz_exam`, `exercises` |
+| 24 | What each item measures | `objective="o1 o2"` on `:::check`, `:::exercise`, `:::exam` (optional on `:::prediction`) | standard 2: every check, exercise and exam names known objective ids, and every objective is measured by at least one item; mastery is estimated per objective ([ADR 0011](adr/0011-adaptive-learning.md)); every objective has two different situations, and can be mastered also after a failure ([ADR 0024](adr/0024-every-objective-can-be-reached.md)); an objective that promises a way of working has `own_work: true` and a `place=folder` task that is not guided ([ADR 0030](adr/0030-checks-that-see-what-the-learner-sees.md)) | `quiz_exam`, `exercises` |
 | 25 | Graded hints | `:::hint for=<id> level=1`, `level=2`, … | standard 2: every exercise has at least two hints (a try at least one), numbered 1, 2, … in order, from a direction to a concrete step | `exercises` |
+| 26 | A requirement that changes | `follows=<id>` on an exercise that continues the learner's own solution, or `place=folder` | at least one; QA requires that the solution of the earlier task does not pass | `exercises` |
+
+Elements 8, 11, 13, 20, 22, 24 and 26 were extended by
+[ADR 0031](adr/0031-from-following-to-planning.md). `NOT_REWORKED` in
+`core/standard.py` lists the chapters that still follow the earlier rules.
+
+## From following to planning
+
+A chapter leads through six steps ([ADR 0031](adr/0031-from-following-to-planning.md)).
+They are the backbone when a chapter is planned:
+
+| Step | What the learner does | Element |
+| --- | --- | --- |
+| Understand | says what a program does before running it | `kind=predict` tries, predictions |
+| Change | makes a working program do something else | `kind=modify` |
+| Repair | finds the cause behind a symptom | `kind=debug` |
+| Write | plans and builds, first with steps, then alone | `ladder=guided`, `independent` |
+| Choose | recognises the tool from the need | **Miről ismered fel?**, `kind=choose`, situations |
+| Cope with a change | keeps what is good and changes the rest | `follows=`, growing programs |
+
+Rules for the text:
+
+- **The problem comes first.** Show what is hard without the tool, then the
+  tool. A name comes after the thing it names.
+- **What happens inside.** For every tool, say in what order Python does what,
+  on values that can be followed by eye.
+- **A try sits right after the idea it practises** and has one goal: the
+  mistake a beginner is likely to make there. It takes a minute or two.
+- **An explanation of a line gives its role and its reason**, not its
+  translation. "Kiírja az eredményt" is not one.
+- **A solution starts with the thinking**: what the task gives, what it asks,
+  which part decides the method, and only then the code. It also shows how one
+  would notice a mistake.
+- **Compare solutions by a reason**: easier to read, easier to change, works
+  with more inputs. "Shorter" is not a reason by itself.
+- **Two situations of an objective differ in the problem**: another goal,
+  another form of data, or another kind of work (write, repair, read).
 
 ## Evidence in `claims.yaml` (standard 1)
 
@@ -169,7 +206,9 @@ Then, is it true?
 ## New situations
 
 A chapter with programming exercises needs at least three situations in the
-pack's `situations/` folder ([ADR 0017](adr/0017-new-situations.md)). Take a
+pack's `situations/` folder ([ADR 0017](adr/0017-new-situations.md)), and every
+objective needs two that differ in the problem, not only in the numbers
+([ADR 0031](adr/0031-from-following-to-planning.md)). Take a
 context the chapter does not use, and write the mistakes a learner is likely
 to make. The format is in [content-format.md](content-format.md).
 

@@ -233,6 +233,15 @@ The task.
   finds the check file from `check=`.
 - `starter` and `solves` blocks are exercise code: they are not run as
   examples and need no `id`/`level`.
+- `kind=modify` is a working program with a different need
+  ([ADR 0031](adr/0031-from-following-to-planning.md)). It needs a `starter`,
+  which has to run without an error and must not pass yet.
+- `follows=<id>` names an earlier checked exercise. The editor starts from the
+  learner's own solution of it, or from the reference if they looked at that.
+  QA requires that the earlier reference does not pass here.
+- A `solves=<id> alt="Ciklus nélkül"` block is a second right solution under a
+  name of its own. QA runs it like an `_ok_` file; the reader shows it below the
+  reference, and the solution text compares the two.
 
 ### Terminal sessions
 
@@ -311,7 +320,7 @@ link to it uses its title, and no public chapter may link to it.
 
 ### Concepts, worked examples, the ladder and threads (standard 2)
 
-A **concept** explains one new idea in four labelled parts. `covers` lists
+A **concept** explains one new idea in five labelled parts. `covers` lists
 the syllabus constructs it explains:
 
 ```markdown
@@ -322,6 +331,9 @@ the syllabus constructs it explains:
 
 **Mire használjuk?** Real uses.
 
+**Miről ismered fel?** What in the wording of a problem points to it, and how it
+differs from the tool next to it.
+
 **Mire figyelj?** Limits and common errors.
 :::
 ```
@@ -330,8 +342,11 @@ A **worked** example shows the thinking from problem to program, with the
 parts **A feladat**, **Terv**, **Megvalósítás** and **Ellenőrzés**. Code
 blocks may follow any part.
 
-Every **exercise** carries `ladder=guided`, `ladder=independent` or
-`ladder=transfer`.
+Every **exercise** carries `ladder=try`, `ladder=guided`,
+`ladder=independent` or `ladder=transfer`.
+
+A **check** with `kind=choose` describes a need without naming the tool, and
+asks which one fits. Its wrong options are tools that nearly work.
 
 A **project** in a registry thread names it: `:::project id=pj1
 thread=monitor builds_on="P3"`. The program at the end of the chapter is

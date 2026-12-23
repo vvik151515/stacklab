@@ -254,6 +254,44 @@ def test_a_right_program_written_another_way_must_pass(tmp_path: Path) -> None:
     assert broken and "the right solution limit_ok_short.py fails" in broken[0]
 
 
+def _changed_need(tmp_path: Path, first: str, then: str, starter: str, extra: str = "") -> list[str]:
+    """The problems of a task to change (e1) and one that follows it with a new requirement (e2)."""
+    checks = tmp_path / "P1" / "checks"
+    checks.mkdir(parents=True)
+    for name, want in (("one", "3 alma"), ("two", "3 alma\\n4 alma")):
+        (checks / f"{name}.py").write_text(
+            f'def check_text(solution, stdout):\n    assert stdout.strip() == "{want}"\n', encoding="utf-8"
+        )
+        (checks / f"{name}_wrong_empty.py").write_text("print()\n", encoding="utf-8")
+    md = (
+        ":::exercise id=e1 kind=modify check=one\nÍrd át.\n:::\n\n"
+        f"```python starter=e1\n{starter}\n```\n\n```python solves=e1\n{first}\n```\n\n"
+        ":::exercise id=e2 check=two follows=e1\nMegváltozott a kérés.\n:::\n\n"
+        f"```python solves=e2\n{then}\n```\n\n{extra}"
+    )
+    return runner.check_exercises(parse_chapter(md).body.walk(), tmp_path / "P1", 10)
+
+
+THREE, FOUR = "print('3 alma')", "print('3 alma')\nprint('4 alma')"
+
+
+def test_a_program_to_change_works_and_the_need_really_changes(tmp_path: Path) -> None:
+    assert _changed_need(tmp_path / "a", THREE, FOUR, "print('2 alma')") == []
+    broken = _changed_need(tmp_path / "b", THREE, FOUR, "print(alma)")
+    assert broken == ["exercise e1: a program to change must work before the change"]
+    same = _changed_need(tmp_path / "c", FOUR, FOUR, "print('2 alma')")
+    assert "exercise e2: the solution of e1 already passes: nothing has changed" in same
+
+
+def test_every_solution_shown_for_comparison_is_run(tmp_path: Path) -> None:
+    other = '```python solves=e2 alt="Egy sorban"\nprint("{}")\n```\n'
+    assert _changed_need(tmp_path / "a", THREE, FOUR, "print('2 alma')", other.format("3 alma\\n4 alma")) == []
+    wrong = _changed_need(tmp_path / "b", THREE, FOUR, "print('2 alma')", other.format("4 alma"))
+    assert len(wrong) == 1 and "the right solution alt='Egy sorban' fails" in wrong[0], wrong
+    lost = _changed_need(tmp_path / "c", THREE, FOUR, "print('2 alma')", other.replace("e2", "e9").format("x"))
+    assert lost == ["solves=e9 alt=: no checked exercise with this id"]
+
+
 def test_every_part_of_a_chained_comparison_is_changed() -> None:
     assert [v.change for v in mutants.variants("jo = 0 <= x < 5\n")] == [
         "0 <= x < 5 -> 0 < x < 5",

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import ast
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -13,7 +12,7 @@ from stacklab.config import Config
 from stacklab.core import coderef, constructs, loader, syllabus
 from stacklab.core.parse import Node, parse_chapter
 from stacklab.core.validate import load_claims, load_glossary
-from stacklab.lab.checks import is_sample
+from stacklab.lab.checks import is_sample, stdin_of
 
 ASSET_SUFFIXES = {".svg", ".png", ".jpg", ".jpeg", ".webp", ".json", ".csv", ".txt"}
 
@@ -248,15 +247,8 @@ def _check_inputs(checks_dir: Path) -> dict[str, str]:
     for path in sorted(checks_dir.glob("*.py")):
         if is_sample(path):
             continue
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in tree.body:
-            if (
-                isinstance(node, ast.Assign)
-                and [t.id for t in node.targets if isinstance(t, ast.Name)] == ["STDIN"]
-                and isinstance(node.value, ast.Constant)
-                and isinstance(node.value.value, str)
-            ):
-                out[path.stem] = node.value.value
+        if stdin := stdin_of(path.read_text(encoding="utf-8")):
+            out[path.stem] = stdin
     return out
 
 

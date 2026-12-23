@@ -197,7 +197,7 @@ class Writer:
         if params.get("starter"):
             label = "Kiinduló kód"
         elif params.get("solves"):
-            label = "Mintamegoldás"
+            label = f"Egy másik jó út: {params['alt']}" if params.get("alt") else "Mintamegoldás"
         if label:
             cap = self.para()
             r = cap.add_run(label)
@@ -229,7 +229,7 @@ class Writer:
     def directive(self, n: dict[str, Any]) -> None:
         name = n["attrs"]["name"]
         params = n["attrs"].get("params", {})
-        label = LABELS.get(name, name)
+        label = "Melyik eszköz kell?" if params.get("kind") == "choose" else LABELS.get(name, name)
         if name in ("exercise", "check", "exam", "practice", "project") and params.get("id"):
             label = f"{label} ({params['id']})"
         rung = {"try": "próba", "guided": "vezetett", "independent": "önálló", "transfer": "új helyzet"}.get(
@@ -237,6 +237,8 @@ class Writer:
         )
         if name == "exercise" and rung:
             label = f"{label}, {rung}"
+        if name == "exercise" and params.get("follows"):
+            label = f"{label}, folytatás: {params['follows']}"
         if name in ("solution", "hint", "explain") and params.get("for"):
             label = f"{label}: {params['for']}"
         if name == "prereq" and params.get("chapter"):

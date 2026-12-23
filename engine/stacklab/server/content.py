@@ -37,13 +37,11 @@ class Library:
 
     def overview(self) -> dict[str, Any]:
         sources = self.sources()
-        statuses = {s.chapter.id: s for s in registry.compute(self.reg, self.config.pack_roots, level="v0.2")}
         packs: list[dict[str, Any]] = []
         stations = self.reg.stations()
         for pack_id, pack in self.reg.packs.items():
             chapters = []
             for c in (c for c in self.reg.chapters if c.pack == pack_id):
-                st = statuses[c.id]
                 chapters.append(
                     {
                         "id": c.id,
@@ -55,7 +53,6 @@ class Library:
                         "target": c.target,
                         "prerequisites": list(c.prerequisites),
                         "available": c.id in sources,
-                        "states": {k: v.value for k, v in st.states.items()},
                     }
                 )
             packs.append(
@@ -67,7 +64,6 @@ class Library:
                     "chapters": chapters,
                 }
             )
-        dims = [{"id": d.id, "hu": d.hu, "en": d.en, "required_from": d.required_from} for d in self.reg.dimensions]
         stages = [
             {
                 "id": s.id,
@@ -82,7 +78,7 @@ class Library:
         ]
         route = [{"id": r.id, "hu": r.hu, "en": r.en, "goal": r.goal} for r in self.reg.route]
         threads = [{"id": t.id, "hu": t.hu, "en": t.en, "chapters": list(t.chapters)} for t in self.reg.threads]
-        return {"packs": packs, "dimensions": dims, "stages": stages, "threads": threads, "route": route}
+        return {"packs": packs, "stages": stages, "threads": threads, "route": route}
 
     def _stage_id(self, cid: str) -> str | None:
         stage = self.reg.stage_of(cid)

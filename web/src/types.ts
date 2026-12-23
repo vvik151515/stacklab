@@ -128,12 +128,10 @@ export interface LibraryChapter {
   target: string;
   prerequisites: string[];
   available: boolean;
-  states: Record<string, string>;
 }
 
 export interface Library {
   packs: { id: string; hu: string; en: string; private: boolean; chapters: LibraryChapter[] }[];
-  dimensions: { id: string; hu: string; en: string; required_from: string }[];
   stages: {
     id: string;
     hu: string;

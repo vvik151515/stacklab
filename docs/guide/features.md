@@ -235,7 +235,9 @@ program is kell ([ADR 0036](../adr/0036-reading-is-not-writing.md)).
 
 Az áttekintő oldal ezekből az eredményekből ajánl következő lépést, és
 mindegyiknél megmondja, miért
-([ADR 0017](../adr/0017-new-situations.md)).
+([ADR 0017](../adr/0017-new-situations.md)). A fejezetek listájában egy
+sáv mutatja, mennyit sajátított el a tanuló az adott fejezet céljaiból, és
+mennyi van folyamatban.
 
 ## Összetett feladatok
 

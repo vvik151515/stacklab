@@ -309,9 +309,9 @@ ul.tm-goals { margin: 0; padding-left: 1.1rem; line-height: 1.6; }
 
 /* excclimb: an exception on its way up */
 .ec { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.8rem; align-items: start; }
-.ec-code { grid-column: span 2; list-style: none; margin: 0; padding: 0.5rem 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius-s); font-size: 0.84rem; line-height: 1.7; }
+.ec-code { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0.5rem 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius-s); font-size: 0.84rem; line-height: 1.7; }
 .ec-code li { display: flex; flex-wrap: wrap; column-gap: 1rem; justify-content: space-between; padding: 0 0.8rem; border-left: 4px solid transparent; }
-.ec-code code { background: none; padding: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: inherit; }
+.viz .ec-code code { background: none; padding: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: inherit; }
 .ec-code small { font-weight: 700; }
 .ec-code .skipped code { color: var(--faint); }
 .ec-code .raised { background: var(--red-soft); border-color: var(--red); }
@@ -320,13 +320,15 @@ ul.tm-goals { margin: 0; padding-left: 1.1rem; line-height: 1.6; }
 .ec-code .passed small { color: var(--red); }
 .ec-code .caught { background: var(--green-soft); border-color: var(--green); }
 .ec-code .caught small { color: var(--green); }
-.ec-side { display: grid; gap: 0.35rem; }
+.ec-side { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.8rem 1.2rem; }
+.ec-side > div { display: grid; gap: 0.35rem; align-content: start; }
+.ec-side ol, .ec-side p { font-size: 0.95rem; }
 .ec-side pre { margin: 0; min-height: 5.6em; padding: 0.5rem 0.7rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius-s); white-space: pre-wrap; font-size: 0.84rem; }
 .ec-side .bad { color: var(--red); }
 .ec-side ol { margin: 0; padding-left: 1.4rem; }
 .ec-side p { margin: 0; }
-.ec-side small { color: var(--graphite); }
+.ec-side > small { grid-column: 1 / -1; color: var(--graphite); }
 .ec-controls { grid-template-columns: 1fr; }
 .ec-controls .btn[aria-pressed="true"] { background: var(--petrol-soft); color: var(--petrol); border-color: var(--petrol); }
 .ec-places { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.6rem; }
-@media (max-width: 40rem) { .ec-code { grid-column: auto; } .ec { grid-template-columns: 1fr; } }
+@media (max-width: 40rem) { .ec { grid-template-columns: 1fr; } }

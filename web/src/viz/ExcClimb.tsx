@@ -34,10 +34,14 @@ export function ExcClimb({ data }: VizProps) {
           ))}
         </ol>
         <div className="ec-side" aria-live="polite">
-          <b>A képernyőn</b>
-          <pre>{now.output.join("\n")}{now.error && <span className="bad">{now.output.length ? "\n" : ""}{now.error}: …</span>}</pre>
-          <b>A kivétel útja</b>
-          {now.climb.length ? <ol>{now.climb.map((c, i) => <li key={i} className={c.what}><code>{c.place}</code> {MARK[c.what]}</li>)}</ol> : <p>Nem keletkezett kivétel.</p>}
+          <div>
+            <b>A képernyőn</b>
+            <pre>{now.output.join("\n")}{now.error && <span className="bad">{now.output.length ? "\n" : ""}{now.error}: …</span>}</pre>
+          </div>
+          <div>
+            <b>A kivétel útja</b>
+            {now.climb.length ? <ol>{now.climb.map((c, i) => <li key={i} className={c.what}>{c.place === "a főprogram" ? c.place : <code>{c.place}</code>}: {MARK[c.what]}</li>)}</ol> : <p>Nem keletkezett kivétel.</p>}
+          </div>
           <small>A halvány sorok nem futottak le.</small>
         </div>
       </div>

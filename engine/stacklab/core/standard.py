@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from stacklab import registry
-from stacklab.core import constructs, syllabus
+from stacklab.core import constructs, returning, syllabus
 from stacklab.core.parse import Node, ParsedChapter
 
 INDEPENDENT_EVIDENCE = frozenset({"external-doc", "external-data", "hand", "run", "code"})
@@ -308,6 +308,8 @@ def _judging(rep: StandardReport, nodes: list[Node], chapter: registry.Chapter, 
     """Once the five viewpoints are taught, programs that work are judged too, not only those that fail (ADR 0037)."""
     written = [n for n in nodes if n.type == "code" and n.attrs["lang"] == "python" and n.attrs["params"].get("solves")]
     later = chapter.id == JUDGING or JUDGING in reg.ancestors(chapter.id)
+    if later and len(returning.recalling(nodes)) < returning.MIN_TASKS:
+        rep.advice.append(f"fewer than {returning.MIN_TASKS} tasks with recalls=: what does this chapter bring back?")
     if later and len(written) >= MANY_PROGRAMS and not _directives(nodes, "compare"):
         rep.advice.append("no :::compare: two working programs, and which one takes the next change better")
 

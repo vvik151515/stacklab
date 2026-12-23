@@ -27,7 +27,27 @@ A korábbi fejezetekből szótárakra és listákra lesz szükség: a Git műkö
 
 ## Beállítás egyszer
 
-Ellenőrizd, hogy a Git telepítve van-e, és mondd meg neki, kinek a nevében dolgozol:
+Minden mentett állapot mellé odakerül, **ki** készítette, és **mikor**. Ha egyedül dolgozol, ez fölöslegesnek tűnik. Az előzmény viszont évekig megmarad, és egyszer más is olvasni fogja. Aki egy sort nem ért, a név alapján tudja, kitől kérdezheti meg. Ha pedig többen dolgoztok ugyanazon, ebből látszik, ki tud a legtöbbet egy változásról.
+
+A Git ezt komolyan veszi: ha kihagyod a beállítást, az első mentésnél rendszerint megáll. Olvasd el, mit ír, ahogy a [14. fejezetben](chapter:I5a) tanultad. Mi a baj, és mit kér?
+
+```text
+Author identity unknown
+
+*** Please tell me who you are.
+
+Run
+
+  git config --global user.email "you@example.com"
+  git config --global user.name "Your Name"
+
+to set your account's default identity.
+Omit --global to set the identity only in this repository.
+```
+
+Nem rontottál el semmit. Az *identity* itt annyi: kinek a nevében dolgozol. A Git két adatot kér, és a két parancsot is megadja hozzá. Az utolsó mondat, az *omit* szóval, később még fontos lesz.
+
+Előzd meg ezt az üzenetet. Nézd meg, hogy a Git telepítve van-e, és add meg a két adatot, a sajátjaiddal:
 
 ```terminal id=t1 level=1
 > git --version
@@ -47,7 +67,7 @@ Minta Anna
 - L6: Érték nélkül a beállítás **kiolvasása**.
 :::
 
-A név és a cím **minden** commitba bekerül, és utólag nem módosítható egyszerűen. Ha egyszer nyilvánossá teszed a projektet, a cím is látszani fog. A GitHub ezért ad egy helyettesítő, úgynevezett *noreply* címet.
+A név és a cím **minden** mentett állapotba, angol szóval commitba bekerül, és utólag nem módosítható egyszerűen. Ha egyszer nyilvánossá teszed a projektet, a cím is látszani fog. A GitHub ezért ad egy helyettesítő, úgynevezett *noreply* címet. Ha később oda is feltöltöd a munkádat, azt érdemes beállítani.
 
 :::claim id=c-nev
 Minden Git-commit tartalmazza a beállított nevet és e-mail-címet, és ezek a kész commitban már nem változnak.
@@ -260,6 +280,68 @@ A két eset egyetlen feltétellel leírható: az előkészített tartalom nem eg
 A `get` hiányzó kulcsnál `None` értéket ad, ez pedig egyetlen szöveggel sem egyenlő. Így a „nincs ott” és a „régi van ott” esetet ugyanaz az összehasonlítás kezeli. Egy sorban: `sorted(nev for nev, szoveg in munka.items() if elokeszitett.get(nev) != szoveg)`.
 
 A valódi `git status` ugyanezt teszi: a két terület tartalmát veti össze.
+:::
+
+### Kinek a neve kerül bele?
+
+A `--global` a gép összes projektjére szól. Előfordul, hogy egy projekthez más cím kell: a munkahelyihez a munkahelyi, egy nyilvánoshoz a helyettesítő. Erre való a hibaüzenet utolsó mondata: *Omit --global to set the identity only in this repository.* Ha a `--global` elmarad, a beállítás csak abban a repóban él, amelyikben állsz:
+
+```terminal id=t10 level=1 after=t3
+> git log --format="%h %ae"
+c783dc6 anna@example.com
+> git config user.email "anna-tura@example.com"
+> git add README.md
+> git commit -m "Leírja az indítást"
+…
+> git log --format="%h %ae"
+… anna-tura@example.com
+c783dc6 anna@example.com
+```
+
+:::explain for=t10
+- L1: A `git log` a kész commitokat sorolja fel, a legújabbal kezdve. Most csak két adatot kérünk belőle: a rövid azonosítót (`%h`) és a szerző címét (`%ae`).
+- L3: Nincs benne `--global`, tehát csak ezt az egy projektet érinti.
+- L4-5: Második commit, a README fájllal.
+- L7: Az új commitban már az új cím áll, a régiben maradt a régi.
+:::
+
+Két szabály olvasható le róla. **A közelebbi nyer:** ha a repónak van saját beállítása, az számít, ha nincs, akkor a gépé. És **a beállítás a következő commitokra hat**, a készekre nem. Ezért érdemes egy új projektben még az első commit előtt megkérdezni: `git config user.email`.
+
+:::exercise id=pb-szerzo objective=o1 kind=predict ladder=try check=pb_szerzo
+**Melyik cím kerül bele?** A gépen eddig egyetlen cím volt beállítva, `--global` kapcsolóval: `anna@example.com`. Sorban ezek történnek:
+
+1. a `kviz` projektben készül egy commit;
+2. az `uszoda` projektben lefut a `git config user.email "uszoda@example.com"`, és készül egy commit;
+3. lefut a `git config --global user.email "uj@example.com"`;
+4. mindkét projektben készül még egy commit.
+
+Írd be a cím `@` előtti részét: `"anna"`, `"uszoda"` vagy `"uj"`.
+:::
+
+```python starter=pb-szerzo
+uszoda_elso = "?"
+uszoda_masodik = "?"
+kviz_masodik = "?"
+
+# A kviz első commitja, ha a legvégén nézed meg.
+kviz_elso = "?"
+```
+
+```python solves=pb-szerzo
+uszoda_elso = "uszoda"
+uszoda_masodik = "uszoda"
+kviz_masodik = "uj"
+kviz_elso = "anna"
+```
+
+:::hint for=pb-szerzo level=1
+Mindegyiknél két kérdést tegyél fel. Van-e ennek a projektnek saját címe? És ha a gépé számít, mi volt az **a commit pillanatában**?
+:::
+
+:::solution for=pb-szerzo
+Az `uszoda` projektnek saját címe van, ezért a 3. lépés rá nem hat. A `kviz` a gép beállítását követi: az első commitja idején az még `anna` volt, a másodiknál már `uj`.
+
+A `kviz` első commitjában az `anna` marad, akkor is, ha ma nézed meg. Ha rossz címmel indultál, a javítás csak a továbbiakra szól; ezért jobb az elején ellenőrizni, mint húsz commit után.
 :::
 
 ## Mi változott?
@@ -958,7 +1040,7 @@ A bűnös a *Szebb behúzás* című commit: a szóközök rendezése közben a 
 A `git revert` új commitot készít, amely visszaállítja a díjat; az utána készült saláta és a leírás megmarad. A program kézi kijavítása és egy új commit is jó megoldás. A `git reset --hard` viszont az összes későbbi munkát is eldobta volna.
 :::
 
-:::exercise id=gy-forro objective="o3" kind=program ladder=transfer check=gy_forro
+:::exercise id=gy-forro objective="o3" kind=program ladder=transfer check=gy_forro recalls="P7.o3 P6.o4"
 **Hol gyűlnek a hibák?** Egy régi tapasztalat: az a fájl, amelyik a legtöbbször változik, több hibát is rejt. Ezt az előzményekből ki lehet számolni. A `git log --name-only --format="commit %s"` kimenete így néz ki:
 
 ```
@@ -1063,7 +1145,7 @@ Háromféle sor van: commit kezdete, üres sor, fájlnév. Egy változóban jegy
 :::
 
 :::hint for=gy-forro level=2
-A számlálás szótárral megy, a végén szűrés és rendezés: `key=lambda par: (-par[1], par[0])`.
+Fájlonként számolni kell, ahogy a [7. fejezetben](chapter:P7), a végén szűrni, és két szempont szerint rendezni, ahogy a [6. fejezetben](chapter:P6): `key=lambda par: (-par[1], par[0])`.
 :::
 
 :::solution for=gy-forro

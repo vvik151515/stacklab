@@ -314,6 +314,64 @@ Az `elso` után a hely a `20` elején áll, ezért a ciklus csak a 20-at és a 3
 Utána nincs mit olvasni: a `read` üres szöveget ad, a második ciklus egyszer sem fut le. Az `int("20\n")` azért működik, mert az `int` a szám körüli szóközöket és sorvége jelet figyelmen kívül hagyja.
 :::
 
+### Nem kell mindig a végéig menni
+
+A ciklusból a fájl közepén is ki lehet lépni, a `with` akkor is rendben lezárja. Ha csak az a kérdés, mikor történt valami **először**, a találat utáni sorokat fölösleges beolvasni. Megmértük: ötmillió rövid sor végigolvasása egy mai gépen fél másodperc, tehát egyetlen fájlnál alig érzed. Ezer fájlnál már igen, és a szándék is világosabb: megvan, amit kerestünk, készen vagyunk.
+
+:::exercise id=pb-csere objective=o1 kind=program ladder=try check=pb_csere recalls="P4.o5"
+**Az első cserekérés.** Egy webshop vevőinek üzenetei az `uzenetek.txt` fájlban vannak, soronként egy, érkezési sorrendben. Írd ki az **első** olyan üzenetet, amelyben szerepel a `csere` szó, a sorszámával együtt: `3. üzenet: csere kell, kicsi a cipő`. Ha egyetlen ilyen üzenet sincs, ez jelenjen meg: `Nincs cserekérés.`
+:::
+
+```file name=uzenetek.txt for=pb-csere
+mikor érkezik a csomag?
+köszönöm, minden rendben
+csere kell, kicsi a cipő
+hol a számla?
+a csere megérkezett, jó
+```
+
+```python starter=pb-csere
+with open("uzenetek.txt", encoding="utf-8") as f:
+    for sor in f:
+        print(sor.strip())
+```
+
+```python solves=pb-csere
+with open("uzenetek.txt", encoding="utf-8") as f:
+    for szam, sor in enumerate(f, start=1):
+        if "csere" in sor:
+            print(f"{szam}. üzenet: {sor.strip()}")
+            break
+    else:
+        print("Nincs cserekérés.")
+```
+
+```python solves=pb-csere alt="Egy változó megjegyzi"
+talalat = "Nincs cserekérés."
+with open("uzenetek.txt", encoding="utf-8") as f:
+    for szam, sor in enumerate(f, start=1):
+        if "csere" in sor:
+            talalat = f"{szam}. üzenet: {sor.strip()}"
+            break
+print(talalat)
+```
+
+:::hint for=pb-csere level=1
+Két kérdésre kell választ adnod. Mikor derül ki, hogy **van** ilyen üzenet? És melyik az a pillanat, amikor már biztosan tudod, hogy **nincs**?
+:::
+
+:::hint for=pb-csere level=2
+Hogy nincs, az csak akkor biztos, ha a ciklus minden soron végigment. A [4. fejezetben](chapter:P4) erre két út is volt: a ciklus saját `else` ága, vagy egy változó, amelyet a ciklus előtt beállítasz, és a találatnál átírsz.
+:::
+
+:::solution for=pb-csere
+A ciklus `else` ága akkor fut le, ha a ciklust nem állította meg `break`. Pontosan ez a kérdés: végigolvastuk, és nem volt benne. Üres fájlnál is jó, mert ott sem volt `break`. Figyelj a behúzásra: az `else` a `for` alatt áll, nem az `if` alatt.
+
+A második megoldás előre feltételezi, hogy nincs találat, és csak akkor javítja ki, ha mégis van. Ezt többen értik elsőre, mert a ciklus `else` ága ritka. Mindkettő jó.
+
+A leggyakoribb hiba az, hogy a `Nincs cserekérés.` az `if` mellé kerül, `else` ágnak. Akkor minden egyes sornál megjelenik, amelyben nincs benne a szó.
+:::
+
 ### Amikor a fájl nincs ott
 
 ```python id=ex5 level=2 expect=error
@@ -1115,7 +1173,7 @@ Minden: ['2027-03-01.log', '2027-03-02.log', 'olvassel.txt']
 Az `iterdir` tetszőleges sorrendben adja a mappa elemeit.
 :::
 
-:::exercise id=pb-letoltesek objective=o4 kind=program ladder=try check=pb_letoltesek
+:::exercise id=pb-letoltesek objective=o4 kind=program ladder=try check=pb_letoltesek recalls="P7.o3"
 **Mi gyűlt össze?** A `letoltesek` mappában számold meg, melyik kiterjesztésből hány fájl van, és írd ki kiterjesztés szerint rendezve, soronként így: `.pdf: 2`. A `.PDF` és a `.pdf` ugyanaz.
 :::
 
@@ -2059,7 +2117,7 @@ Az `"a"` mód is eltüntetné az első tünetet, de újabb hibát hozna: a progr
 A jó kérdés nem az, hogy melyik móddal múlik el a hiba, hanem hogy hányszor kell megnyitni a fájlt.
 :::
 
-:::exercise id=gy-ketlista objective="o1 o2 o5" kind=program ladder=transfer check=gy_ketlista
+:::exercise id=gy-ketlista objective="o1 o2 o5" kind=program ladder=transfer check=gy_ketlista recalls="P7.o5"
 **Két névsor.** Egy tábor két listát kapott: a `jelentkezett.txt` az irodától, a `befizetett.txt` egy banki programból jön. Mindkettőben soronként egy név van. Írd ki, ki nem fizetett még, és ki fizetett úgy, hogy nincs a jelentkezők között:
 
 ```text
@@ -2113,7 +2171,7 @@ Olvasd be mindkettőt `read_bytes` hívással, és írd ki. Mi van a második f�
 :::
 
 :::hint for=gy-ketlista level=2
-Három eltérés van: BOM, `\r\n` és egy szóköz az egyik név után. Az elsőt az `utf-8-sig` kezeli, a másodikat a szöveges olvasás, a harmadikat a `strip`. Ezután két halmaz különbsége a válasz.
+Három eltérés van: BOM, `\r\n` és egy szóköz az egyik név után. Az elsőt az `utf-8-sig` kezeli, a másodikat a szöveges olvasás, a harmadikat a `strip`. Ezután két állapotot kell összehasonlítani, ahogy a [7. fejezetben](chapter:P7): a válasz két halmaz különbsége.
 :::
 
 :::solution for=gy-ketlista

@@ -20,6 +20,12 @@
       "outcome": "in-section"
     },
     {
+      "claim": "c-atment",
+      "url": "https://code.visualstudio.com/docs/editing/codebasics",
+      "excerpt_sha256": "5f8b804fbb975c121ad533c270cc34301993eacd44e15300a735b7351b607fd6",
+      "outcome": "in-section"
+    },
+    {
       "claim": "c-path",
       "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_environment_variables?view=powershell-5.1",
       "excerpt_sha256": "575afc01465631554b26fc8b958644580f0053c3d57d7b8e972d975b93a0be79",

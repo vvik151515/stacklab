@@ -413,7 +413,7 @@ def cmd_serve(args: argparse.Namespace) -> int:
 
 def cmd_content(args: argparse.Namespace) -> int:
     from stacklab import measurable, situations
-    from stacklab.core import coderef, loader, parse, validate
+    from stacklab.core import coderef, loader, parse, returning, syllabus, validate
 
     root = _repo_root()
     if args.action == "ref":
@@ -434,6 +434,16 @@ def cmd_content(args: argparse.Namespace) -> int:
             print(f"content: unknown chapter(s): {', '.join(sorted(unknown))}")
             return 2
         sources = [s for s in sources if s.chapter.id in wanted]
+    if args.action == "returns":
+        folders = {s.chapter.id: s.dir for s in sources if s.file.is_file() and not s.chapter.insert}
+        ordered = {cid: folders[cid] for cid in reg.path if cid in folders}
+        rows = returning.returns(syllabus.load(root / "content", reg), ordered)
+        for construct, cid, later in rows:
+            if len(later) <= args.at_most:
+                where = ", ".join(str(reg.number(x)) for x in later) or "none"
+                print(f"{construct:<26} taught in {reg.number(cid):>2}  used by later tasks in: {where}")
+        print(f"content returns: {len(rows)} constructs, {sum(not r[2] for r in rows)} in no later task")
+        return 0
     if args.action == "ast":
         if len(sources) != 1:
             print("content ast: give exactly one chapter that has a folder")
@@ -524,11 +534,12 @@ def main(argv: list[str] | None = None) -> int:
     p_status.set_defaults(func=cmd_status)
 
     p_ct = sub.add_parser("content", help="chapters: check against the content format, print the AST, hash a code-ref")
-    p_ct.add_argument("action", choices=["check", "ast", "ref"])
+    p_ct.add_argument("action", choices=["check", "ast", "ref", "returns"])
     p_ct.add_argument("chapters", nargs="*", help="chapter ids (check, ast)")
     p_ct.add_argument("--path", help="ref: repository-relative file")
     p_ct.add_argument("--symbol", help="ref: Python symbol, dotted for methods")
     p_ct.add_argument("--lines", help="ref: line range such as 10-24")
+    p_ct.add_argument("--at-most", type=int, default=0, help="returns: list what at most this many later chapters use")
     p_ct.set_defaults(func=cmd_content)
 
     p_qa = sub.add_parser("qa", help="verify a chapter: run its examples, check evidence, record qa/status.json")

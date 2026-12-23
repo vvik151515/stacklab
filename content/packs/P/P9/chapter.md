@@ -279,7 +279,7 @@ for szoveg in ["42", "-5", " 7 ", "3.5", "²", ""]:
 
 Egyik sem mindig jobb. A szabály: ha a vizsgálat **pontosan** ugyanazt kérdezi, amitől a művelet függ, az `if` a világosabb. Ha csak hasonlót, próbáld meg. Az `int` egyébként többet is elfogad, mint gondolnád: az `"1_000"` nála ezer.
 
-:::exercise id=pb-homero objective="o1 o2" kind=program ladder=try check=pb_homero
+:::exercise id=pb-homero objective="o1 o2" kind=program ladder=try check=pb_homero recalls="P4.o1 P4.o3"
 **Addig kérdez, amíg jó.** Kérj be egy hőmérsékletet egész fokban. Lehet negatív is. Ha a válasz nem egész szám, írd ki, hogy `Egész számot kérek.`, és kérdezd meg újra. Ha jó, írd ki így: `Mért érték: -4 fok`.
 :::
 
@@ -2138,7 +2138,7 @@ A `percek` nem tudja, mi lesz a hibás járattal, és nem is dolga. A főprogram
 Az éjfélnél a különbség negatív, ezért hozzá kell adni 1440 percet. A maradékos osztás ezt feltétel nélkül elintézi: a `-1390 % 1440` értéke 50. Az `if perc < 0: perc += 1440` ugyanolyan jó, és talán könnyebb olvasni.
 :::
 
-:::exercise id=gy-koteg objective="o3 o5" kind=modify ladder=independent follows=gy-kviz check=gy_koteg
+:::exercise id=gy-koteg objective="o3 o5" kind=modify ladder=independent follows=gy-kviz check=gy_koteg recalls="P6.o4"
 **Megváltozott a kérés: csak hibátlan listából készüljön eredmény.** A vetélkedő szervezői nem szeretnék, ha hiányos rangsor kerülne ki a falra. A program a `pontok.txt` alapján mostantól egy `rangsor.txt` fájlt ír, de csak akkor, ha **minden** sor jó:
 
 - hibátlan bemenetnél a `rangsor.txt` csapatonként egy sort tartalmaz, a legtöbb ponttal kezdve, egyezésnél ábécérendben: `Baglyok: 41`; a képernyőre `Kész: 3 csapat` kerül;
@@ -2221,7 +2221,7 @@ Az első hibás sornál ne állj le: a szervezőknek az összes hiba kell. Mikor
 :::
 
 :::hint for=gy-koteg level=2
-Két változás a beolvasásban: a lista helyett szótár (csapat → pont), és egy számláló a hibás sorokhoz. A ciklus után három kérdés jön sorban: volt hiba? van adat? Ha igen, írás.
+Két változás a beolvasásban: a lista helyett szótár (csapat → pont), és egy számláló a hibás sorokhoz. A ciklus után három kérdés jön sorban: volt hiba? van adat? Ha igen, írás. A sorrendhez két szempont kell egyszerre; erre a [6. fejezet](chapter:P6) rendezési kulcsa való, egy tuple.
 :::
 
 :::solution for=gy-koteg

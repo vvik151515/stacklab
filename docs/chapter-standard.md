@@ -45,6 +45,7 @@ that every element is present and complete.
 | 26 | A requirement that changes | `follows=<id>` on an exercise that continues the learner's own solution, or `place=folder` | QA requires that the solution of the earlier task does not pass. Advice: one per chapter | `exercises` |
 
 | 27 | A working program is judged | `:::compare id of="ex1 ex2" names="… \| …"` ([content format](content-format.md#two-working-programs)) | both examples work and give the same output; at least three of the five viewpoints, each with a verdict and a reason. Advice: one in every chapter that builds on chapter 20 and has at least five written programs ([ADR 0037](adr/0037-judging-a-program-that-works.md)) | `alternatives` |
+| 28 | Earlier knowledge comes back | `recalls="P7.o5"` on an exercise or exam | the objective exists in an earlier chapter; the text does not name the chapter, a hint does. Advice: two such tasks in every chapter that builds on chapter 20 ([ADR 0038](adr/0038-introduced-is-not-learned.md)) | `exercises` |
 
 Elements 8, 11, 13, 20, 22, 24 and 26 were extended by
 [ADR 0031](adr/0031-from-following-to-planning.md) and made flexible by
@@ -70,6 +71,9 @@ date ([ADR 0037](adr/0037-judging-a-program-that-works.md)).
   concept compared with the best chapters is a reason to read it again. It is
   not a rule in the validator, because words can be added without explaining
   anything.
+- **Introduced is not learned.** Before planning a chapter run
+  `stacklab content returns`: it lists what no later task has used yet. Bring
+  back what fits the topic, in a task that does not name the method.
 - **An error message is read before it is explained.** Ask first what happened,
   where, and with what value. The explanation comes after the learner has had a
   chance to say it.

@@ -11,6 +11,8 @@ the screen and what the program leaves in each file it writes. A part left out i
 from __future__ import annotations
 
 import ast
+import contextlib
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -237,17 +239,28 @@ def _seen(shape: dict[str, Any], result: dict[str, Any], part: str) -> list[str]
 
 
 def _compared(shape: dict[str, Any], part: str, text: str) -> list[str]:
+    """The text as far as it counts: its lines, without the space around them. In a JSON file only the data counts,
+    not how it is broken into lines, nor the order of the keys."""
+    if part.endswith(".json"):
+        with contextlib.suppress(ValueError):
+            return [json.dumps(json.loads(text, parse_float=_whole), sort_keys=True)]
     lines = _lines(text)
     return [line.partition(":")[0] for line in lines] if part == SCREEN and shape["own_words"] else lines
 
 
 def _holds(shape: dict[str, Any], case: dict[str, Any], part: str, said: str, result: dict[str, Any]) -> bool:
     """Is that what happened? A file that stayed as it was may be described by its old text, or by nothing."""
-    before = _lines(case["files"].get(part, ""))
+    before = _compared(shape, part, case["files"].get(part, ""))
     now, mine = _seen(shape, result, part), _compared(shape, part, said)
     if now is None:
         return mine in ([], before)
     return now == mine and (bool(mine) or not before)
+
+
+def _whole(number: str) -> int | float:
+    """84.0 and 84 are the same number in a JSON file."""
+    value = float(number)
+    return int(value) if value.is_integer() else value
 
 
 def value_of(text: str) -> str:

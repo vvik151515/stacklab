@@ -90,7 +90,7 @@ def test_a_later_chapter_with_many_programs_is_asked_for_a_comparison() -> None:
     def advice(cid: str, nodes: list[Node]) -> list[str]:
         rep = standard.StandardReport()
         standard._judging(rep, nodes, reg.chapter(cid), reg)
-        return rep.advice
+        return [a for a in rep.advice if ":::compare" in a]
 
     assert len(advice("P9", five)) == 1 and len(advice("P8", five)) == 1
     assert advice("P7", five) == []  # the five questions are not taught yet

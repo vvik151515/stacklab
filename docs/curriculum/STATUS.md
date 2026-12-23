@@ -6,7 +6,7 @@ Engine feature level: **v0.4**. Chapters: **186**.
 
 Legend: · not_available · ○ planned · ◐ in_progress · ✗ failed · ↻ stale · ● done
 
-Totals (chapter × dimension): not_available 558, planned 3116, in_progress 22, done 396
+Totals (chapter × dimension): not_available 558, planned 3097, in_progress 23, done 414
 
 Chapters are listed in the recommended learning order; the number is the position in it.
 
@@ -34,7 +34,7 @@ Chapters are listed in the recommended learning order; the number is the positio
 | 20 | P8 | Fájlok és szövegfeldolgozás / Files and text processing | P | v0.5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 21 | P9 | Kivételek és hibakezelés / Exceptions and error handling | P | v0.5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 22 | D3 | Idő, időzóna, időbélyeg / Time, time zones and timestamps | D | v0.5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 23 | P10 | JSON, CSV és konfigurációs fájlok / JSON, CSV and configuration files | P | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
+| 23 | P10 | JSON, CSV és konfigurációs fájlok / JSON, CSV and configuration files | P | v0.5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 24 | P11 | Reguláris kifejezések / Regular expressions | P | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
 | 25 | R1 | Idegen program olvasása I: egyetlen fájl / Reading an unfamiliar program I: a single file | R | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
 | 26 | N1 | Önálló próba I: ismeretlen könyvtári modul / On your own I: an unfamiliar library module | N | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |

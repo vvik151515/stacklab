@@ -1,0 +1,202 @@
+claims:
+- id: c-csv-szoveg
+  text: "csv.reader returns every row as a list of strings; nothing is converted unless asked for."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, csv"
+    url: https://docs.python.org/3.12/library/csv.html#csv.reader
+    excerpt: "Each row read from the csv file is returned as a list of strings. No automatic data type conversion is performed unless the QUOTE_NONNUMERIC format option is specified"
+    excerpt_sha256: ddb57b2ab0b001ff6e39580f35179a8a37deb5821f7600069286809d52c78f06
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex2
+- id: c-csv-szabvany
+  text: "CSV has no formal specification; RFC 4180 documents what most programs follow, with quoted fields and doubled quotes."
+  evidence:
+  - type: external-doc
+    source: "RFC 4180, section 2"
+    url: https://www.rfc-editor.org/rfc/rfc4180.html
+    excerpt: "there is no formal specification in existence, which allows for a wide variety of interpretations of CSV files"
+    excerpt_sha256: c331d2f9b7c6809d944c1cb7a69ca72bf200200925827e32ce500719f0a974d4
+    checked: '2026-12-23'
+  - type: external-doc
+    source: "RFC 4180, section 2"
+    url: https://www.rfc-editor.org/rfc/rfc4180.html
+    excerpt: "Fields containing line breaks (CRLF), double quotes, and commas should be enclosed in double-quotes."
+    excerpt_sha256: f3b6cc749cdd886f99953187adf1ed82f1e846787424775de938859f39f5ed36
+    checked: '2026-12-23'
+  - type: run
+    example: ex3
+- id: c-newline
+  text: "A CSV file is opened with newline=''; otherwise embedded newlines are misread and an extra carriage return may be written."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, csv"
+    url: https://docs.python.org/3.12/library/csv.html
+    excerpt: "If newline='' is not specified, newlines embedded inside quoted fields will not be interpreted correctly, and on platforms that use \\r\\n linendings on write an extra \\r will be added."
+    excerpt_sha256: 505573d562d259de959781b530a39ac03d25d66d80d77df086872b2fd133c855
+    checked: '2026-12-23'
+    version: '3.12'
+- id: c-excel
+  text: "Excel writes CSV with a comma unless Windows Region settings say otherwise, interprets columns when opening, and drops leading zeros."
+  evidence:
+  - type: external-doc
+    source: "Microsoft Support, Import or export text files"
+    url: https://support.microsoft.com/en-us/office/import-or-export-text-txt-or-csv-files-5250ac4c-663c-47ce-937b-339e391393ba
+    excerpt: "When you save a workbook as a .csv file, the default list separator (delimiter) is a comma. You can change this to another separator character using Windows Region settings."
+    excerpt_sha256: deed475b6b357ec66aa0f62b0527cdead43ff105c07b8aa6659bafbe7408f7d5
+    checked: '2026-12-23'
+  - type: external-doc
+    source: "Microsoft Support, Import or export text files"
+    url: https://support.microsoft.com/en-us/office/import-or-export-text-txt-or-csv-files-5250ac4c-663c-47ce-937b-339e391393ba
+    excerpt: "When Excel opens a .csv file, it uses the current default data format settings to interpret how to import each column of data."
+    excerpt_sha256: fe53040b5fc3f9644637f4bfb981e892977f339dc56b11188585d6bedc19d897
+    checked: '2026-12-23'
+  - type: external-doc
+    source: "Microsoft Support, Keeping leading zeros and large numbers"
+    url: https://support.microsoft.com/en-us/office/keeping-leading-zeros-and-large-numbers-1bf7b935-36e1-4985-842f-5dfa51f85fe7
+    excerpt: "Excel automatically removes leading zeros, and converts large numbers to scientific notation"
+    excerpt_sha256: 410c79232e66fcf1c36c219fc56ed3d8bb139bd6de68f0e4823b2ca6c8e6c69b
+    checked: '2026-12-23'
+- id: c-ascii
+  text: "json.dumps escapes every non-ASCII character unless ensure_ascii is false."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, json"
+    url: https://docs.python.org/3.12/library/json.html#json.dump
+    excerpt: "If True (the default), the output is guaranteed to have all incoming non-ASCII characters escaped."
+    excerpt_sha256: b2bd0fe2a8aa69034051f2e70124e3bd44bb81fcb686a7e3fd3f1a3f33a8258a
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex11
+- id: c-kulcs
+  text: "JSON keys are always strings, so loads(dumps(x)) differs from x if x has other keys."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, json"
+    url: https://docs.python.org/3.12/library/json.html#json.dumps
+    excerpt: "Keys in key/value pairs of JSON are always of the type str."
+    excerpt_sha256: 7ae4dff912387299b0c051c1848aa2707886be34efc3b54e7112b0985137051b
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: external-doc
+    source: "Python 3.12, json"
+    url: https://docs.python.org/3.12/library/json.html#json.dumps
+    excerpt: "That is, loads(dumps(x)) != x if x has non-string keys."
+    excerpt_sha256: 102a58cf1a41589efda8cfe22c004d440e773ab59348c38e045656e2102640f2
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex13
+- id: c-decode
+  text: "JSONDecodeError is a subclass of ValueError and carries the line and column of the failure."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, json"
+    url: https://docs.python.org/3.12/library/json.html#json.JSONDecodeError
+    excerpt: "Subclass of ValueError with the following additional attributes"
+    excerpt_sha256: d11cb41bced495210be8e1b5efa56c7ea0c39d228c24b579deb6849f8c9b2710
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex19
+- id: c-bool
+  text: "Booleans are a subtype of integers, so isinstance(True, int) is true."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, built-in types"
+    url: https://docs.python.org/3.12/library/stdtypes.html#numeric-types-int-float-complex
+    excerpt: "In addition, Booleans are a subtype of integers."
+    excerpt_sha256: d77fe2f03a4a18ca93c9b2d183f070583768f77863f43eee81d132a46e04e013
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex20
+- id: c-toml
+  text: "A TOML file is UTF-8 and may hold comments; bare keys are ASCII only; tomllib reads but does not write."
+  evidence:
+  - type: external-doc
+    source: "TOML 1.0.0"
+    url: https://toml.io/en/v1.0.0
+    excerpt: "A TOML file must be a valid UTF-8 encoded Unicode document."
+    excerpt_sha256: b9fa48704807f60bc604cabcb53b09c8b3a11c732645be7e2e5a50e5fc038919
+    checked: '2026-12-23'
+  - type: external-doc
+    source: "TOML 1.0.0"
+    url: https://toml.io/en/v1.0.0
+    excerpt: "Bare keys may only contain ASCII letters, ASCII digits, underscores, and dashes (A-Za-z0-9_-)."
+    excerpt_sha256: b9dd0b78d56577626f896570a1651f5ee41344230773d58782338d843e988d1c
+    checked: '2026-12-23'
+  - type: external-doc
+    source: "TOML 1.0.0"
+    url: https://toml.io/en/v1.0.0
+    excerpt: "A hash symbol marks the rest of the line as a comment, except when inside a string."
+    excerpt_sha256: aca041ed9f3745e11eaff25b7d00a8ede664c85df22eb996c217fb69e1e13c69
+    checked: '2026-12-23'
+  - type: external-doc
+    source: "Python 3.12, tomllib"
+    url: https://docs.python.org/3.12/library/tomllib.html
+    excerpt: "This module does not support writing TOML."
+    excerpt_sha256: e76a49bb51b8c9bd6c087537e47bf57674c734f2d3abaa4ae1ad6eddc5712ee2
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex22
+- id: c-jsonl
+  text: "JSON Lines holds one JSON value per line, may be processed one record at a time, and suits log files."
+  evidence:
+  - type: external-doc
+    source: "JSON Lines"
+    url: https://jsonlines.org/
+    excerpt: "JSON Lines is a convenient format for storing structured data that may be processed one record at a time."
+    excerpt_sha256: aa13eca94d0862d75786bbecaa134f8456ba35e1de925d130797181b6fb12722
+    checked: '2026-12-23'
+  - type: external-doc
+    source: "JSON Lines"
+    url: https://jsonlines.org/
+    excerpt: "It's a great format for log files."
+    excerpt_sha256: 2ac47cab288caa60f01fe56d0325c64aee3b58db1ee7ddf4a80d6e8b71c9e70b
+    checked: '2026-12-23'
+  - type: run
+    example: ex25
+- id: c-genek
+  text: "About a fifth of papers with Excel gene lists held names turned into dates; SEPT2 and MARCH1 got new symbols in 2019."
+  evidence:
+  - type: external-doc
+    source: "Ziemann et al., 2016, Genome Biology (Europe PMC)"
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4994289/fullTextXML
+    excerpt: 'approximately one-fifth of papers with supplementary Excel gene lists contain erroneous gene name conversions'
+    excerpt_sha256: 3913813760cd6d254b61f8c053854de90ee02bb73ebe0e502c979401fb9c3a23
+    checked: '2026-12-23'
+  - type: external-doc
+    source: "Ziemann et al., 2016, Genome Biology (Europe PMC)"
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4994289/fullTextXML
+    excerpt: 'are converted by default to ‘2-Sep’ and ‘1-Mar’, respectively'
+    excerpt_sha256: df3b7282b19a3dcacc37d655ff612044254f3ad7a8a5c35c95adce978c64fefc
+    checked: '2026-12-23'
+  - type: external-doc
+    source: "HGNC, gene record SEPTIN2"
+    url: https://rest.genenames.org/fetch/symbol/SEPTIN2
+    excerpt: '<date name="date_symbol_changed">2019-04-04T00:00:00Z</date>'
+    excerpt_sha256: 2a4f01dd5c4274aabb70f236ec09404da98e4e45fde9073c773b8bd1be901d5f
+    checked: '2026-12-23'
+  - type: external-doc
+    source: "HGNC, gene record SEPTIN2"
+    url: https://rest.genenames.org/fetch/symbol/SEPTIN2
+    excerpt: '<str>SEPT2</str>'
+    excerpt_sha256: 3345d92c85044e5bb61b8e0bbd45b0382206f98af9aff6b23ba1b6bcccfc5a42
+    checked: '2026-12-23'
+  - type: external-doc
+    source: "HGNC, gene record MARCHF1"
+    url: https://rest.genenames.org/fetch/symbol/MARCHF1
+    excerpt: '<date name="date_symbol_changed">2019-07-09T00:00:00Z</date>'
+    excerpt_sha256: 49a22cb477bb9dae8850960c970d7e8f788da8cdf4960ce0b063620152eb2557
+    checked: '2026-12-23'
+  - type: external-doc
+    source: "HGNC, gene record MARCHF1"
+    url: https://rest.genenames.org/fetch/symbol/MARCHF1
+    excerpt: '<str>MARCH1</str>'
+    excerpt_sha256: b111da40b3f98caa5d959dbcff2f16e9a40ed60fc17e51d5c833b103babee956
+    checked: '2026-12-23'

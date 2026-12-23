@@ -79,6 +79,8 @@ export interface Chapter {
   check_inputs?: Record<string, string>;
   /** Tasks for which the learner can write test cases before the code. */
   trials: Record<string, TrialShape>;
+  /** Task id -> the objectives of earlier chapters it needs; the learner finds out first (ADR 0038). */
+  recalls: Record<string, { chapter: string; number: number | null; hu: string; objective: string }[]>;
   puzzles: string[];
   qa: { checked?: string; current?: boolean; dimensions: Record<string, QaDimension> } | null;
   verification?: Verification;

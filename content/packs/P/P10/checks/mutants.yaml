@@ -1,0 +1,34 @@
+# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+- program: pb-ismeretlen
+  change: "szabvanyos(egyik) == szabvanyos(masik) -> -(szabvanyos(egyik) == szabvanyos(masik))"
+  why: a program saját próbája, az ellenőrzés a függvényt nézi
+- program: pb-mentheto
+  change: "vissza(szovegge(naplo)) == naplo -> -(vissza(szovegge(naplo)) == naplo)"
+  why: a program saját próbája, az ellenőrzés a két függvényt nézi
+- program: pb-ketbolt
+  change: "pecs['ar']['kedvezmeny'] -> -pecs['ar']['kedvezmeny']"
+  why: a nulla ellentettje is nulla
+- program: gy-ketbolt
+  change: "a[termek] < b[termek] -> a[termek] <= b[termek]"
+  why: az egyenlő árakat az előző ág már kiválogatta
+- program: pj-monitor
+  change: "(most - adat['mikor']).total_seconds() // 60 -> (most - adat['mikor']).total_seconds() / 60"
+  why: az int a törtrészt úgyis elhagyja, a csend pedig sosem negatív
+- program: pj-monitor
+  change: "sajat -> -sajat"
+  why: csak a hibaüzenet végén álló kapott érték változik, a helye és az oka nem
+- program: pj-monitor
+  change: "sajat_szerepek -> -sajat_szerepek"
+  why: csak a hibaüzenet végén álló kapott érték változik, a helye és az oka nem
+- program: pj-monitor
+  change: "szerep.lower() -> szerep"
+  why: a monitor.toml szerepköreinek nagybetűiről a feladat nem beszél
+- program: pj-monitor
+  change: "szol(beallitasok, {'csend_perc': 0}) and szol(beallitasok, {'alap': {'figyelem': 95}}) -> szol(beallitasok, {'csend_perc': 0}) or szol(beallitasok, {'alap': {'figyelem': 95}})"
+  why: a program saját próbái, az ellenőrzés a viselkedését nézi
+- program: pj-monitor
+  change: "szol(rekord, 'reggel a web 100 10 7 0'.split()) and szol(rekord, '2027-03-03T07:00 a web 100 10 7 0'.split()) -> szol(rekord, 'reggel a web 100 10 7 0'.split()) or szol(rekord, '2027-03-03T07:00 a web 100 10 7 0'.split())"
+  why: a program saját próbái, az ellenőrzés a viselkedését nézi
+- program: pj-monitor
+  change: "szol(rekord, f'{IDO} a web 100 101 7 0'.split()) and szol(rekord, f'{IDO} a web 0 0 7 0'.split()) -> szol(rekord, f'{IDO} a web 100 101 7 0'.split()) or szol(rekord, f'{IDO} a web 0 0 7 0'.split())"
+  why: a program saját próbái, az ellenőrzés a viselkedését nézi

@@ -1,0 +1,5 @@
+anna = "átmenteni"
+bence = "átmenteni"
+csilla = "újra beírni"
+dani = "átmenteni"
+emese = "újra beírni"

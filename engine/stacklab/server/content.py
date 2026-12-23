@@ -9,7 +9,7 @@ from typing import Any
 
 from stacklab import planning, puzzle, registry, review
 from stacklab.config import Config
-from stacklab.core import coderef, constructs, files, loader, syllabus
+from stacklab.core import coderef, constructs, files, loader, returning, syllabus
 from stacklab.core.names import names
 from stacklab.core.parse import Node, parse_chapter
 from stacklab.core.validate import load_claims, load_glossary
@@ -163,6 +163,7 @@ class Library:
             "body": parsed.body.to_dict(),
             "names": names(nodes),
             "trials": self._trials(cid, src, nodes),
+            "recalls": returning.shown(nodes, self.reg, self.config.pack_roots),
             "puzzles": [
                 p["id"] for n in nodes if (p := n.attrs.get("params") or {}) and self._puzzle(cid, src, nodes, n)
             ],

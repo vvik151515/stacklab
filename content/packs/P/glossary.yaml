@@ -402,3 +402,47 @@ terms:
     hu: ideiglenes fájl
     en: temporary file
     definition: "Fájl, amelybe a készülő eredmény kerül, hogy a végleges nevén csak a teljes változat jelenjen meg."
+  CSV:
+    hu: CSV
+    en: CSV (comma-separated values)
+    definition: "Táblázat szövegfájlban: soronként egy rekord, a mezőket elválasztó jel választja el. Minden értéke szöveg."
+  elválasztó jel:
+    hu: elválasztó jel
+    en: delimiter
+    definition: "Az a karakter, amely a CSV-ben a mezőket elválasztja, többnyire vessző vagy pontosvessző. Ha egy mezőben is előfordul, a mező idézőjelbe kerül."
+  JSON:
+    hu: JSON
+    en: JSON (JavaScript Object Notation)
+    definition: "Listák, szótárak, szövegek, számok, igaz-hamis értékek és a null szabályos leírása szövegként. Programok közötti adatcserére való."
+  sorosítás:
+    hu: sorosítás
+    en: serialization
+    definition: "A memóriában lévő adatból tárolható vagy elküldhető szöveg készítése, például a json.dumps művelettel. A visszaolvasás az ellentéte."
+  beágyazott adat:
+    hu: beágyazott adat
+    en: nested data
+    definition: "Olyan adat, amelyben a szótárak és listák elemei maguk is szótárak vagy listák."
+  adatút:
+    hu: adatút
+    en: path
+    definition: "Kulcsok és sorszámok sora, amely a beágyazott adat egy értékéhez vezet, például munkak[2].perc."
+  hibás alak:
+    hu: hibás alak
+    en: malformed data
+    definition: "A szöveg nem felel meg a formátum szabályainak, ezért el sem olvasható. Az értelmező kivétellel jelzi."
+  hibás tartalom:
+    hu: hibás tartalom
+    en: invalid data
+    definition: "A szöveg szabályos, de az értékei nem felelnek meg annak, amit a program vár. Csak a saját ellenőrzés veszi észre."
+  konfigurációs fájl:
+    hu: konfigurációs fájl
+    en: configuration file
+    definition: "A program állítható értékeit tartalmazó külön fájl, amelyet az üzemeltető a program átírása nélkül módosíthat."
+  TOML:
+    hu: TOML
+    en: TOML
+    definition: "Ember által szerkesztett beállításfájlok formátuma, megjegyzésekkel és táblákkal. A Python tomllib modulja olvassa."
+  JSON Lines:
+    hu: JSON Lines
+    en: JSON Lines
+    definition: "Szövegfájl, amelynek minden sora önálló JSON-érték. A végére új sor írható a többi átírása nélkül, ezért naplózáshoz jó."

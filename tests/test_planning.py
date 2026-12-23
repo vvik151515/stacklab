@@ -182,6 +182,32 @@ def test_the_learners_program_runs_on_cases_with_files() -> None:
     assert planning.run_own_files(shape, EARLY, [{**trial, "unsaid": ["ossz.txt"]}])[0]["passed"]
 
 
+SAVES = """import json
+with open("be.txt", encoding="utf-8") as f:
+    sorok = f.read().split()
+with open("ki.json", "w", encoding="utf-8") as f:
+    json.dump({"nevek": sorok, "arany": len(sorok) / 1, "ures": not sorok}, f)
+"""
+
+
+@pytest.mark.parametrize(
+    ("said", "verdict"),
+    [
+        ('{"nevek": ["a", "b"], "arany": 2.0, "ures": false}', "right"),
+        ('{\n  "ures": false,\n  "arany": 2,\n  "nevek": [\n    "a",\n    "b"\n  ]\n}\n', "right"),
+        ('{"nevek": ["b", "a"], "arany": 2, "ures": false}', "wrong"),
+        ('{"nevek": ["a", "b"], "arany": 2, "ures": 0}', "wrong"),
+        ('{"nevek": ["a", "b"], "arany": 2, "ures": false,}', "wrong"),
+    ],
+)
+def test_in_a_json_file_only_the_data_counts(said: str, verdict: str) -> None:
+    given = [{"name": "be.txt", "text": "a", "encoding": "utf-8", "newline": "lf"}]
+    shape = planning.form(SAVES, "", given=given)
+    assert shape is not None and shape["writes"] == ["ki.json"]
+    case = planning.case_of(shape, "", {}, folder={"be.txt": "a b"})
+    assert planning.try_files(shape, SAVES, [], case, {"ki.json": said})["verdict"] == verdict
+
+
 def test_a_file_of_a_case_is_stored_like_the_one_of_the_task() -> None:
     """The byte order mark and the line ends are the point of the task with two lists of names."""
     given = [{"name": "be.txt", "text": "Anna\n", "encoding": "utf-8-sig", "newline": "crlf"}]

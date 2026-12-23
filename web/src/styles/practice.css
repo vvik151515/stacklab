@@ -24,7 +24,7 @@
 .trace-table .tracer, .trace-table .scrub { font: 0.86rem/1.5 var(--font-ui); }
 .trace-table .task-head { padding-left: 0; padding-right: 0; }
 .trace-table .table-scroll { overflow-x: auto; margin: 0.6rem 0; }
-.trace-table table { border-collapse: collapse; font-family: var(--font-ui); font-size: 0.88rem; }
+.trace-table table { width: 100%; border-collapse: collapse; font-family: var(--font-ui); font-size: 0.88rem; }
 .trace-table th, .trace-table td { padding: 0.25rem 0.5rem; border: 0; border-bottom: 1px solid var(--rule); text-align: left; }
 .trace-table tbody th { font-weight: 400; color: var(--graphite); }
 .trace-table thead .small { font-weight: 400; color: var(--graphite); }
@@ -32,7 +32,7 @@
 .trace-table .btn-row .btn { font-family: var(--font-ui); }
 .trace-table .diagnosis { margin: 0.8rem 0 0; }
 .trace-table > p { margin-top: 0.7rem; }
-.trace-table input { width: 9rem; padding: 0.3rem 0.45rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--ground); color: var(--ink); font: 0.86rem/1.4 var(--font-code); }
+.trace-table input { width: 100%; min-width: 4rem; max-width: 9rem; padding: 0.3rem 0.45rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--ground); color: var(--ink); font: 0.86rem/1.4 var(--font-code); }
 .trace-table td.ok input { border-color: var(--green); background: var(--green-soft); }
 .trace-table td.bad input { border-color: var(--red); background: var(--red-soft); }
 .trace-table td.given code { padding: 0 0.45rem; color: var(--graphite); }

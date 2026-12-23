@@ -8,3 +8,6 @@
 - program: v-raktar
   change: "len(keszlet) -> -len(keszlet)"
   why: a képernyőre írt visszajelzést a feladat nem köti meg
+- program: pb-csere
+  change: "sor.strip() -> sor"
+  why: a mondat jó, csak egy üres sor követi; a feladat az első találatról szól

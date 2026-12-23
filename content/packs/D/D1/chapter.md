@@ -387,7 +387,7 @@ Az elsőnél a változás még csak a szerkesztő memóriájában van. A harmadi
 
 ## Kinek a hibája?
 
-Ha egy parancs nem működik, három helyen lehet a baj, és mindhárom más üzenetet ad. Nézd meg őket egymás mellett:
+Ha egy parancs nem működik, három helyen lehet a baj, és mindhárom más üzenetet ad. A következő terminálban mind a három benne van. A magyarázat előtt olvasd el csak az üzeneteket, és próbáld megmondani mindegyikről: a terminál írta vagy a Python? És eljutott-e a gép a te programodig?
 
 ```python id=ex3 level=2 expect=error
 print("Jó utat!"
@@ -476,9 +476,50 @@ A `No such file or directory` később a saját programodból is jöhet, ha az n
 
 ### A kódolás itt is visszajön
 
-A szerkesztő bájtokat ír a fájlba, a Python pedig visszaolvassa őket. A Python alapból **UTF-8** kódolást vár. A VS Code így ment, tehát ott nincs teendőd. Régebbi szerkesztőnél előfordul, hogy ékezetes szövegnél ezt kapod: `SyntaxError: Non-UTF-8 code starting with '\xe1'`. A `\xe1` a [10. fejezetből](chapter:F3) ismerős: ez az `á` a régi, egybájtos kódolásban. A megoldás: mentsd el a fájlt UTF-8 kódolással.
+A fájlban nincsenek betűk, csak bájtok. Mentéskor a szerkesztő csinál a betűkből bájtokat, és amikor a Python elindítja a programot, vagy a terminál kiírja a fájlt, akkor lesz belőlük újra betű. Hogy melyik kódolással készültek, az **nincs odaírva** a fájlba. Amíg a két oldal ugyanarra gondol, nem veszel észre semmit. Futtasd le ezt, és nézd meg, mi történik, ha nem:
 
-A fordítottja is megtörténik. A Windows PowerShell `type` parancsa a fájlt a régi kódolás szerint írja ki, ezért a jó fájl is rossznak látszik:
+```python id=exkod level=2
+szo = "sátor"
+mai = szo.encode("utf-8")
+regi = szo.encode("cp1250")
+print(mai, len(mai))
+print(regi, len(regi))
+print(mai.decode("cp1250"))
+```
+
+```output for=exkod
+b's\xc3\xa1tor' 6
+b's\xe1tor' 5
+sĂˇtor
+```
+
+:::explain for=exkod
+- L2-3: Ugyanaz a szó kétféle kódolással. Az `á` a UTF-8 szerint két bájt, a régi, egybájtos táblázatban egyetlen egy: `e1`.
+- L4-5: Ami ASCII, azt a Python betűként írja ki, a többi bájt tizenhatos számként látszik. A `t`, az `o` és az `r` mindkét sorban ugyanaz.
+- L6: A mai bájtokat a régi táblázattal olvassuk vissza. Hibaüzenet nincs, csak az `á` helyén áll két idegen jel.
+:::
+
+Ebből a két bájtsorból két különböző baj lesz a gépeden.
+
+**Az első baj.** Elindítasz egy programot, amelyet valaki egy régi szerkesztővel írt, és ezt a választ kapod:
+
+```text
+SyntaxError: Non-UTF-8 code starting with '\xe1' in file csomag.py on line 1, …
+```
+
+Nézd meg újra a futtatás első két sorát. Melyikhez hasonló van ebben a fájlban? Melyik betűnél akadt el a Python?
+
+A másodikhoz: az `e1` a régi táblázat `á` betűje. A Python UTF-8 kódolást vár, és aszerint az `e1` után egészen más bájtnak kellene jönnie. Itt a **fájl** készült másképp, mint ahogy a Python várja, tehát a fájlt kell átmenteni. A VS Code alsó sávjában, jobb oldalt ott áll a kódolás neve. Ha rákattintasz, a fájlt más kódolással **nyithatod meg újra**, vagy más kódolással **mentheted el**. Előbb a régi kódolással nyisd meg, és ha jók az ékezetek, akkor mentsd el UTF-8 kódolással. Az új fájlokat a VS Code magától UTF-8-ban menti.
+
+:::claim id=c-utf8
+A Python a forrásfájlokat alapértelmezés szerint UTF-8 kódolásúnak tekinti.
+:::
+
+:::claim id=c-atment
+A VS Code állapotsorában látszik a fájl kódolása, és onnan más kódolással újra megnyitható vagy elmenthető.
+:::
+
+**A második baj** a fordítottja. A saját, hibátlan programodat íratod ki a terminálban, és rossz ékezetek jelennek meg. Mielőtt a második parancsot elolvasod, tippelj: elromlott a fájl?
 
 ```terminal id=t6 level=2 files="pakolas.py=ex2"
 > type pakolas.py
@@ -492,12 +533,57 @@ for targy in csomag:
 ```
 
 :::explain for=t6
-- L1: A `type` kiírja egy fájl tartalmát. Az UTF-8 két bájtból álló betűit két külön betűnek olvasta. A **fájl jó**, a megjelenítés rossz.
+- L1: A `type` kiírja egy fájl tartalmát. A Windows PowerShell a régi táblázattal olvasott, ezért az UTF-8 két bájtból álló betűi két külön jelként jelentek meg. A **fájl jó**, a megjelenítés rossz.
 - L4: Ha megmondjuk a kódolást, helyes. Az újabb, külön telepíthető PowerShell 7 ezt magától így csinálja.
 :::
 
-:::claim id=c-utf8
-A Python a forrásfájlokat alapértelmezés szerint UTF-8 kódolásúnak tekinti.
+Az elsőnél a fájlhoz kellett nyúlni, a másodiknál éppen hogy nem: aki ilyenkor a fájlt kezdi „javítani”, az rontja el. Rossz ékezeteknél ezért az első kérdés mindig ez: **a fájlban rossz, vagy csak ott, ahol nézem?** A leggyorsabb próba egy másik program. Ha a szerkesztőben jó, a terminálban rossz, a fájllal nincs baj.
+
+:::exercise id=pb-ekezet objective=o2 kind=design ladder=try check=pb_ekezet recalls="F3.o3"
+**Öt levél, öt `hálózsák`.** Mind az öten rossz ékezetekre panaszkodnak, ugyanannál a szónál. Döntsd el, mi a teendő a fájljukkal:
+
+- `"a fájl jó"`: a fájlhoz nem kell nyúlni;
+- `"átmenteni"`: a szó megvan a fájlban, csak a régi kódolással kell megnyitni, és UTF-8 kódolással elmenteni;
+- `"újra beírni"`: az ékezetes betűk a fájlból is elvesztek.
+:::
+
+```python starter=pb-ekezet
+# Anna: a szerkesztőben jó, a terminálban a type után hĂˇlĂłzsĂˇk látszik.
+anna = "?"
+
+# Bence: a Python ezt írja: Non-UTF-8 code starting with '\xe1'.
+bence = "?"
+
+# Csilla: minden program h?l?zs?k szöveget mutat. A fájlban csak ez a szó van, és 8 bájt.
+csilla = "?"
+
+# Dani: a szerkesztőben h�l�zs�k látszik. Még nem mentett semmit.
+dani = "?"
+
+# Emese: ő is ezt látta, de beírt alá egy új sort, és elmentette a fájlt.
+emese = "?"
+```
+
+```python solves=pb-ekezet
+anna = "a fájl jó"
+bence = "átmenteni"
+csilla = "újra beírni"
+dani = "átmenteni"
+emese = "újra beírni"
+```
+
+:::hint for=pb-ekezet level=1
+Ne azt kérdezd, mi látszik, hanem azt, mi van a **lemezen**. Megvan ott még a három ékezetes betű eredeti bájtja?
+:::
+
+:::hint for=pb-ekezet level=2
+Hogy melyik rossz ékezet miből lett, azt a [10. fejezet](chapter:F3) táblázata foglalja össze. Vigyázz: az a táblázat a már beolvasott szövegről szól, te most a fájlról döntesz. Mikor kerül vissza a képernyőn látható szöveg a lemezre?
+:::
+
+:::solution for=pb-ekezet
+Anna fájlja ép, csak a terminál olvassa rosszul. Bencénél a régi bájtok vannak a fájlban, ezért átmenthető. Csillánál az `á` és az `ó` helyén is ugyanaz a kérdőjel áll. Nyolc betűhöz nyolc bájt tartozik, tehát ez nem a képernyő hibája: a kérdőjelek a fájlban vannak, és belőlük már nem derül ki, melyik betű volt ott.
+
+Dani és Emese pontosan ugyanazt látta, a teendő mégis más. A `�` jelet a szerkesztő csak a **képernyőre** tette, mert a bájtot nem tudta értelmezni. Dani lemezén az eredeti bájt még ott van. Emese viszont mentett, és a szerkesztő azt írta a fájlba, amit mutatott. Jegyezd meg: ha a `�` jelet látod, **ne ments**, hanem nyisd meg újra a fájlt a régi kódolással.
 :::
 
 ## A projektmappa

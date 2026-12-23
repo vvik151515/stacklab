@@ -579,18 +579,41 @@ a leggyakoribb 20 szó: 74%
 
 Húsz szó ismeretével a szöveg közel háromnegyedét felismered. Ez nem jelenti azt, hogy ennyi elég is: éppen a ritka szavakban van a lényeg (*unchanged*, *instead*). Azt viszont megmutatja, hogy a gyakoriakat gyorsan be lehet gyakorolni, és utána már csak a mondat egyetlen fontos szavára kell figyelni.
 
+### Leírástól a programig: öt lépés
+
+Eddig külön gyakoroltad a határokat, a feltételeket és a tömör mondatokat. Egy valódi leírásban mind együtt jön, és ilyenkor könnyű valamit átugrani. Ezért érdemes mindig ugyanazon az öt lépésen végigmenni, és csak utána kódot írni:
+
+1. **Bontsd.** Mondatonként egy sor, a saját szavaiddal. Egy mondatban két szabály is lehet, akkor az két sor.
+2. **Párosítsd.** Mindegyik sorhoz két válasz kell: melyik esetről szól, és mi történik akkor?
+3. **Jelöld a határt.** Minden szám mellé írd oda a jelet (`<=` vagy `<`), és azt, hogy maga a szám melyik oldalra esik.
+4. **Keresd a hiányzót.** Mi van üres bemenetnél vagy nullánál? Mi van, ha két szabály egyszerre érvényes? Amire a leírás nem felel, azt kérdezd meg, próbáld ki, vagy legalább írd fel.
+5. **Készíts próbát.** Minden szabályhoz legalább egyet, a várt eredménnyel együtt.
+
+A sorrend számít. A várt eredményt a **leírásból** kell kiszámolni, amíg a program nincs kész. Ha a kész programból olvasod le, akkor a hibáját is helyesnek fogadod el.
+
+A következő példában végignézzük mind az ötöt.
+
 :::worked id=mo-leiras
 **A feladat** Egy csevegőprogram leírásában ez áll a megjelenített nevekről: *“Returns a cleaned copy of the display name. Runs of spaces are replaced by a single space. Leading and trailing spaces are removed. Names longer than 12 characters are truncated, and the last character is replaced by a period. If the result would be empty, 'Guest' is returned instead.”* Írjuk meg.
 
-**Terv** Mondatonként egy sor, a saját szavainkkal:
+**Terv** Az öt lépés ezen a leíráson:
 
-1. *a cleaned copy*: új szöveget ad, az eredetihez nem nyúl.
-2. *Runs of spaces … single space*: a szóközök sorozatából egy lesz. (*Run* itt sorozat, nem futás.)
-3. *Leading and trailing*: az elején és a végén lévők eltűnnek.
-4. *longer than 12*: `> 12`, tehát a 12 betűs név még marad. *Truncated*: levágja 12-re, és **a tizenkettedik** betű helyén áll a pont.
-5. *would be empty*: ha üres **lenne**; *instead*: akkor helyette `Guest`.
+1. **Bontsd.** Öt mondat, de hat szabály, mert a negyedik mondatban kettő van: a levágás és a pont.
+2. **Párosítsd.** A lenti táblázat minden sora egy eset és a teendő.
+3. **Jelöld a határt.** Egy szám van, a 12. A *longer than* szigorú: `> 12`, tehát a 12 betűs név még marad.
+4. **Keresd a hiányzót.** A leírás szóközökről beszél, tabulátorról nem. A mi megoldásunk azt is eltünteti majd. Itt ez nem baj, de tudunk róla.
+5. **Készíts próbát.** Öt név lesz: többszörös szóköz, jóval hosszabb név, pontosan 13 betű, pontosan 12 betű, csupa szóköz.
 
-**Megvalósítás** A 2. és a 3. pontot a `split` és a `join` együtt elvégzi, mert a `split()` argumentum nélkül a szélső szóközöket is eldobja:
+| A leírásban | Melyik eset? | Mi történik? |
+| --- | --- | --- |
+| *a cleaned copy* | mindig | új szöveget ad, az eredetihez nem nyúl |
+| *runs of spaces* | több szóköz egymás után | egy marad; a *run* itt sorozat, nem futás |
+| *leading and trailing spaces* | szóköz az elején vagy a végén | eltűnik |
+| *truncated* | 12-nél hosszabb név | levágja 12-re |
+| *the last character is replaced* | ugyanekkor | **a tizenkettedik** betű helyén áll a pont |
+| *would be empty … instead* | ha üres **lenne** | helyette `Guest` |
+
+**Megvalósítás** A szóközökről szóló két sort a `split` és a `join` együtt elvégzi, mert a `split()` argumentum nélkül a szélső szóközöket is eldobja:
 
 ```python id=ex5 level=3
 def megjelenitett(nev):
@@ -614,7 +637,7 @@ for nev in ["  Kovács   Anna ", "Szabó Bertalan", "Nagy Bence 12", "Nagy Bence
 'Guest'
 ```
 
-**Ellenőrzés** A lista minden mondathoz ad egy próbát: többszörös szóköz, túl hosszú név, pontosan 13 és pontosan 12 betű, üres eredmény. A 12 betűs név változatlan, a 13 betűsből 12 jel lett, a ponttal együtt. Ha a *replaced* helyett *followed by a period* állna, 13 jel volna az eredmény. Egyetlen ige dönti el.
+**Ellenőrzés** Mind az öt próba azt adja, amit a terv szerint vártunk. A 12 betűs név változatlan, a 13 betűsből 12 jel lett, a ponttal együtt. Ha a *replaced* helyett *followed by a period* állna, 13 jel volna az eredmény. Egyetlen ige dönti el.
 :::
 
 :::explain for=ex5
@@ -624,6 +647,45 @@ for nev in ["  Kovács   Anna ", "Szabó Bertalan", "Nagy Bence 12", "Nagy Bence
 - L6-7: *If the result would be empty*: az eredményt kell nézni, nem a bemenetet, ezért ez a vizsgálat a tisztítás után áll. Az *instead* azt jelenti, az üres név helyett.
 - L8: Minden más esetben a tisztított név az eredmény.
 - L10-11: Öt próba, a leírás mondatai szerint. A `repr` idézőjelei miatt a szóközök is látszanak.
+:::
+
+:::exercise id=pb-probak objective="o2 o3" kind=design ladder=try check=pb_probak recalls="P3.o5"
+**Próbák, még a program előtt.** Egy könyvtár késedelmi díját egy `dij(napok)` függvény számolja majd, amelyet valaki más ír meg. A leírása:
+
+> *Loans are free for up to 14 days. Longer loans cost 500 Ft, or 2 000 Ft if they last more than 30 days.*
+
+A te dolgod a próbák listája. Egy próba egy pár: hány napig volt kint a könyv, és mennyi a várt díj. **Legfeljebb öt** próbát adhatsz meg, és olyanokat válassz, amelyek a lehető legtöbb hibát megfogják. Az ellenőrzés több hibás programot is végigfuttat rajtuk: mindegyiknek el kell buknia legalább egyen.
+:::
+
+```python starter=pb-probak
+# (napok száma, várt díj forintban)
+probak = [
+    (10, 0),
+]
+```
+
+```python solves=pb-probak
+# (napok száma, várt díj forintban)
+probak = [
+    (14, 0),
+    (15, 500),
+    (30, 500),
+    (31, 2000),
+]
+```
+
+:::hint for=pb-probak level=1
+Menj végig az első három lépésen. Hány eset van, és melyik két szám választja el őket egymástól? Mindegyiknél döntsd el, maga a szám melyik esethez tartozik.
+:::
+
+:::hint for=pb-probak level=2
+Aki `<` jelet ír a `<=` helyett, annak a programja szinte minden napra jól számol. Egyetlen napra nem. A [3. fejezetben](chapter:P3) egy küszöböt mindig ugyanazokkal a számokkal próbáltunk ki.
+:::
+
+:::solution for=pb-probak
+Négy próba elég: a két határ, mindkettőnek a két oldala. A 14 még ingyenes (*up to*), a 15 már nem; a 30 még 500 forint, a 31 már 2000 (*more than*).
+
+Miért nem segít a 10, a 20 és a 40? Mert azok a sávok közepén vannak, ott a rosszul írt feltétel is jó választ ad. Egy próba annyit ér, ahány hibás programot ki tud szűrni. Erre a [16. fejezet](chapter:D2) egy egész módszert épít.
 :::
 
 ## Ha neked kell írni
@@ -799,10 +861,11 @@ Az *actual* itt „tényleges”, nem „aktuális”. A csalódottság érthet�
 
 > *The first 30 minutes are free. After that, every started hour costs 600 Ft; the free period is not charged. The total does not exceed 4 200 Ft. Electric cars pay half the total, unless they stay longer than 6 hours.*
 
-1. Írd le magyarul, mondatonként. Az *every started hour* jelentése: minden **megkezdett** óra.
-2. Mi történik 30 percnél? És 31-nél? 90-nél? 91-nél? Írd le a várt díjakat, még a kód előtt.
-3. Írd meg a függvényt az elektromos autók nélkül, és próbáld ki a négy értéket.
-4. Add hozzá az utolsó mondatot. Melyik percszám az *unless* határa, és az melyik oldalhoz tartozik?
+1. **Bontsd, párosítsd.** Írd le magyarul, soronként: melyik eset, mi történik? Az *every started hour* jelentése: minden **megkezdett** óra.
+2. **Jelöld a határt.** A 30 perc melyik oldalra esik? Hány perc az *unless* határa, és az melyik oldalhoz tartozik?
+3. **Keresd a hiányzót.** Az elektromos autó a korlát előtti vagy a korlát utáni összeg felét fizeti? A leírás egyetlen szóval felel rá.
+4. **Készíts próbát.** Írd le a várt díjat 30, 31, 90 és 91 percre, még a kód előtt.
+5. Írd meg a függvényt az elektromos autók nélkül, és próbáld ki a négy értéket. Aztán add hozzá az utolsó mondatot.
 
 A díj mindig egész forint.
 :::
@@ -962,7 +1025,7 @@ Három eltérés: a `>= 6` helyett `> 6`; a „elfér” helyett „elfér, és 
 Az utolsó azért nem részletkérdés, mert a hívó programja az `is None` feltételre készült. A leírás ígéret: aki használja, arra épít.
 :::
 
-:::exercise id=gy-naplo objective="o1 o3" kind=program ladder=independent check=gy_naplo
+:::exercise id=gy-naplo objective="o1 o3" kind=program ladder=independent check=gy_naplo recalls="P7.o3 P6.o4"
 **Mi a leggyakoribb baj?** Egy fejlesztői fórum a beküldött hibák utolsó soraiból szeretné látni, mi okozza a legtöbb gondot. Írj egy `osszegez(sorok)` függvényt. A leírása:
 
 > *Returns a list of (kind, count) pairs, most frequent first. Kinds with equal counts are sorted alphabetically. The kind is the text before the first colon. Lines without a colon, and lines whose kind does not end in "Error", are ignored. Leading spaces are ignored as well.*
@@ -1041,7 +1104,7 @@ A leírás öt mondatából négy szabály lesz. Az *ignored* azt jelenti: kimar
 :::
 
 :::hint for=gy-naplo level=2
-Az azonos darabszámúak betűrendben, a darabszám pedig csökkenőben: a rendezés kulcsa `(-darab, név)`.
+Két ismerős feladat van egymás után. Fajtánként számolni a [7. fejezetben](chapter:P7) tanultál, két szempont szerint rendezni a [6. fejezetben](chapter:P6). Az azonos darabszámúak betűrendben állnak, a darabszám pedig csökken: a rendezés kulcsa `(-darab, név)`.
 :::
 
 :::solution for=gy-naplo
@@ -1476,7 +1539,7 @@ Ezzel a programmal minden új témánál megnézheted, mely szavak fognak vissza
 - A hibaüzenet utolsó sora: a hiba fajtája, kettőspont, részletek. Kérdezd meg: ki panaszkodik, mit várt, mit kapott?
 - Az *at least*, az *at most* és az *up to* a határt is tartalmazza; a *more than*, a *fewer than* és a *below* nem.
 - Az *unless* kivétel, az *otherwise* a maradék eset, az *if omitted* alapérték, az *instead* csere.
-- A leírást mondatonként olvasd: melyik eset, mi történik. Ami nincs benne, azt próbáld ki.
+- Leírásból program öt lépésben: bontsd, párosítsd (eset és teendő), jelöld a határt, keresd a hiányzót, készíts próbát. Csak ezután jön a kód.
 - Írni röviden, jelen időben, egy gondolattal: *3 files copied*, *Expected*, *Actual*.
 - Következik a [15. fejezet](chapter:O7a): a Git, amely megőrzi a projektjeid minden állapotát.
 :::

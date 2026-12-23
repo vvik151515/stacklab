@@ -348,3 +348,18 @@ ul.tm-goals { margin: 0; padding-left: 1.1rem; line-height: 1.6; }
 .ck-controls label { display: grid; gap: 0.3rem; }
 .ck-controls input[type="range"] { width: 100%; }
 .ck-controls .btn[aria-pressed="true"] { background: var(--petrol-soft); color: var(--petrol); border-color: var(--petrol); }
+
+/* jsonpath: the way to a value in nested data */
+.jp { display: grid; gap: 0.8rem; }
+.jp-text { margin: 0; padding: 0.7rem 0.9rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius-s); font-size: 0.84rem; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.jp-text button { padding: 0 0.1rem; border: 0; border-radius: 3px; background: none; color: var(--petrol); font: inherit; cursor: pointer; text-align: left; }
+.jp-text button:hover { text-decoration: underline; }
+.jp-text .lit { background: var(--petrol-soft); }
+.jp-path { display: grid; gap: 0.3rem; font-size: 0.9rem; }
+.jp-path input { width: 100%; padding: 0.5rem 0.7rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); color: inherit; font: 0.92rem var(--font-code); }
+.jp-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; font-size: 0.92rem; }
+.jp-steps li { display: grid; grid-template-columns: minmax(7.5rem, max-content) 1fr; gap: 0.2rem 0.8rem; align-items: baseline; padding: 0.3rem 0.6rem; border-left: 4px solid var(--petrol); background: var(--sheet); }
+.jp-steps li span { overflow-wrap: anywhere; }
+.jp-steps li.bad { border-color: var(--red); background: var(--red-soft); }
+.jp-wait { margin: 0; font-size: 0.92rem; }
+@media (max-width: 40rem) { .jp-steps li { grid-template-columns: 1fr; } }

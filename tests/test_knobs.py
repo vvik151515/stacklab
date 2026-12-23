@@ -14,20 +14,22 @@ from stacklab.core.parse import parse_chapter
 from stacklab.qa.runner import run_examples
 
 ROOT = Path(__file__).resolve().parents[1]
-CODE = """nev = "web01"
+CODE = """zarolva = True
+nev = "web01"
 szazalek = 85.0  # a lemez foglaltsága
 if szazalek >= 90:
     print(nev, "KRITIKUS")
 else:
     print(nev, "OK")
 """
-VARY = "szazalek:0:100:0.5, nev:web01|db é|"
+VARY = "szazalek:0:100:0.5, nev:web01|db é|, zarolva:False|True"
 
 
 def test_the_ends_and_the_middle_of_a_range_are_tried() -> None:
-    szazalek, nev = knobs.parse(VARY)
+    szazalek, nev, zarolva = knobs.parse(VARY)
     assert szazalek.samples() == ["0.0", "50.0", "100.0"]
     assert nev.samples() == ['"web01"', '"db é"', '""']
+    assert zarolva.samples() == ["False", "True"]
 
 
 @pytest.mark.parametrize("spec", ["szazalek", "szazalek:5", "x:9:1", "x:a:b", "2x:1:5"])
@@ -37,7 +39,7 @@ def test_a_mistyped_range_is_refused(spec: str) -> None:
 
 
 def test_only_a_plain_value_can_be_changed() -> None:
-    assert knobs.with_value(CODE, "szazalek", "12.5").splitlines()[1] == "szazalek = 12.5  # a lemez foglaltsága"
+    assert knobs.with_value(CODE, "szazalek", "12.5").splitlines()[2] == "szazalek = 12.5  # a lemez foglaltsága"
     for name, code in (("x", "x = 1\nx = 2\n"), ("x", "x = y + 1\n"), ("nincs", CODE)):
         with pytest.raises(ValueError):
             knobs.with_value(code, name, "3")
@@ -54,7 +56,7 @@ console.log(JSON.stringify(ks.map((k, i) => tried[i].map((v) => {{
   const next = withValue(code, k, v); return [next, valueIn(next, k.name)]; }}))));
 """
     ks = knobs.parse(VARY)
-    tried = [["0", "50", "100"], list(ks[1].options)]
+    tried = [["0", "50", "100"], list(ks[1].options), list(ks[2].options)]
     run = subprocess.run(
         ["node", "--input-type=module", "-e", script],
         input=json.dumps([CODE, VARY, tried]), capture_output=True, text=True, encoding="utf-8", check=False,
@@ -77,3 +79,10 @@ def test_qa_runs_the_program_with_the_offered_values(vary: str, problem: str) ->
     text = f'---\nid: P1\n---\n```python id=ex1 vary="{vary}"\nn = 4\nm = 2\nprint(20 // n)\n```\n'
     (run,) = run_examples(list(parse_chapter(text).body.walk()), 5.0)
     assert (run.problem or "").removeprefix("vary=: ") == problem
+
+
+def test_a_value_may_matter_only_beside_another_one() -> None:
+    code = "zart = True\nbent = False\nprint(bent and not zart)"
+    text = f'---\nid: P1\n---\n```python id=ex1 vary="zart:False|True, bent:False|True"\n{code}\n```\n'
+    (run,) = run_examples(list(parse_chapter(text).body.walk()), 5.0)
+    assert not run.problem

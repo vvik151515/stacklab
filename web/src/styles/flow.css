@@ -6,7 +6,7 @@
 /* the line that leads into a box */
 .fl-node::before { content: ""; height: 0.75rem; border-left: 1.5px solid var(--rule-strong); }
 .fl-seq.top > .fl-node:first-child::before { display: none; }
-.fl-step, .fl-head, .fl-q, .fl-end { max-width: 15rem; padding: 0.3rem 0.6rem; border: 1.5px solid var(--rule-strong); background: var(--sheet); text-align: center; overflow-wrap: anywhere; }
+.fl-step, .fl-head, .fl-q, .fl-end { max-width: 15rem; padding: 0.3rem 0.6rem; border: 1.5px solid var(--rule-strong); background: var(--sheet); text-align: center; overflow-wrap: break-word; }
 .fl-step { border-radius: var(--radius-s); }
 .fl-step.stops { border-style: double; border-width: 3px; }
 .fl-end { border-radius: 999px; color: var(--graphite); }

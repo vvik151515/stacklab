@@ -30,6 +30,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
+from itertools import product
 from pathlib import Path
 from typing import Any
 
@@ -135,17 +136,36 @@ def run_examples(
 
 
 def _vary_problem(code: str, vary: str, timeout: float, data: dict[str, str] | None, stdin: str) -> str:
-    """The values offered for an experiment must run, and change what the reader sees (ADR 0032)."""
-    for knob in knobs.parse(vary):
-        outputs = set()
+    """The values offered for an experiment must run, and change what the reader sees (ADR 0032).
+
+    A value may matter only together with another one, such as the two sides of an ``and``."""
+    offered = knobs.parse(vary)
+
+    def beside(others: list[knobs.Knob], values: tuple[str, ...]) -> str:
+        program = code
+        for other, value in zip(others, values, strict=True):
+            program = knobs.with_value(program, other.name, value)
+        return program
+
+    def outputs(program: str, knob: knobs.Knob) -> set[str]:
+        found = set()
         for value in knob.samples():
-            exit_code, out, err, _ = run_example(knobs.with_value(code, knob.name, value), timeout, data, stdin)
+            exit_code, out, err, _ = run_example(knobs.with_value(program, knob.name, value), timeout, data, stdin)
             if exit_code != 0:
                 last = err.strip().splitlines()[-1] if err.strip() else "timed out"
-                return f"vary=: the program fails with {knob.name} = {value}: {last}"
-            outputs.add(out)
-        if len(outputs) == 1:
-            return f"vary=: {knob.name} changes nothing in the output"
+                raise ValueError(f"vary=: the program fails with {knob.name} = {value}: {last}")
+            found.add(out)
+        return found
+
+    try:
+        for knob in offered:
+            if len(outputs(code, knob)) > 1:
+                continue
+            others = [k for k in offered if k != knob]
+            if not any(len(outputs(beside(others, vs), knob)) > 1 for vs in product(*(k.samples() for k in others))):
+                return f"vary=: {knob.name} changes nothing in the output"
+    except ValueError as exc:
+        return str(exc)
     return ""
 
 

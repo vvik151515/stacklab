@@ -1,4 +1,4 @@
-"""``vary="szazalek:0:100:5, nev:web01|db01"``: values of an example the reader changes on the spot (ADR 0032).
+"""``vary="szazalek:0:100:5, nev:web01|db01, zarolva:False|True"``: values the reader changes on the spot (ADR 0032).
 
 The page writes the chosen value into the program and runs it at once. ``web/src/knobs.ts`` does the same there.
 """
@@ -21,6 +21,8 @@ class Knob:
 
     def samples(self) -> list[str]:
         """The values QA tries: every text, or both ends and the middle of the range."""
+        if set(self.options) == {"False", "True"}:
+            return list(self.options)
         if self.options:
             return [json.dumps(o, ensure_ascii=False) for o in self.options]
         places = max(len(x.partition(".")[2]) for x in (self.low, self.high, self.step))

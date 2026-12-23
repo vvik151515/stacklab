@@ -65,6 +65,10 @@ id:
 A kivételeket a [13. fejezet](chapter:P9) tanítja.
 ```
 
+`stacklab content check` compares the number with the path and rejects a
+chapter number without a link. The reader opens the chapter if it is written;
+a planned one stays plain text.
+
 An example or a task of the same chapter is named by its number, never by its
 id. `content check` compares the number with the reading order, and the Word
 export prints it:
@@ -72,10 +76,6 @@ export prints it:
 ```
 Nézd meg újra a [4. példát](example:ex4), aztán oldd meg a [2. feladatot](task:gy-port).
 ```
-
-`stacklab content check` compares the number with the path and rejects a
-chapter number without a link. The reader opens the chapter if it is written;
-a planned one stays plain text.
 
 ### Directives
 
@@ -190,7 +190,7 @@ szazalek = 85.0
 ````
 
 - A number is `name:min:max` or `name:min:max:step`; a text is
-  `name:first|second`.
+  `name:first|second`; a logical value is `name:False|True`.
 - The program must give the name a plain value on one line of its own.
 - QA runs the example with every text, and with both ends and the middle of a
   range. It must not fail, and the output must depend on the value.

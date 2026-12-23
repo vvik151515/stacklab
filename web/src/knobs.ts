@@ -18,7 +18,10 @@ export function numberText(k: Knob, value: string): string {
   return Number(value).toFixed(places);
 }
 
-const lineOf = (name: string) => new RegExp(`^${name}[ \\t]*=[ \\t]*("(?:[^"\\\\\\n]|\\\\.)*"|-?[\\d_.]+)([ \\t]*(?:#[^\\n]*)?)$`, "m");
+/** False and True are values of their own, not texts. */
+const isAnswer = (k: Knob) => k.options?.length === 2 && k.options.includes("False") && k.options.includes("True");
+
+const lineOf = (name: string) => new RegExp(`^${name}[ \\t]*=[ \\t]*("(?:[^"\\\\\\n]|\\\\.)*"|True|False|-?[\\d_.]+)([ \\t]*(?:#[^\\n]*)?)$`, "m");
 
 export function valueIn(code: string, name: string): string {
   const raw = lineOf(name).exec(code)?.[1] ?? "";
@@ -26,6 +29,6 @@ export function valueIn(code: string, name: string): string {
 }
 
 export function withValue(code: string, k: Knob, value: string): string {
-  const text = k.options ? JSON.stringify(value) : numberText(k, value);
+  const text = isAnswer(k) ? value : k.options ? JSON.stringify(value) : numberText(k, value);
   return code.replace(lineOf(k.name), (_all, _old, tail: string) => `${k.name} = ${text}${tail}`);
 }

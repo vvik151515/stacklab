@@ -23,7 +23,7 @@ from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from stacklab import assess, backup, challenges, registry, situations
+from stacklab import assess, backup, challenges, planning, registry, situations
 from stacklab.config import Config
 from stacklab.lab import checks, errors, folder, sandbox, trace
 from stacklab.profiles import MAX_IMPORT, SUFFIX, ProfileError, Profiles
@@ -52,6 +52,20 @@ class CodeIn(BaseModel):
     code: str = Field(max_length=MAX_CODE)
     data: str | None = Field(default=None, max_length=500)
     stdin: str = Field(default="", max_length=10_000)
+
+
+class CaseIn(BaseModel):
+    """A test case of a chapter's task: keyboard input, starting values by name, or a call (ADR 0032)."""
+
+    stdin: str = Field(default="", max_length=4000)
+    values: dict[str, str] = Field(default_factory=dict, max_length=20)
+    call: str = Field(default="", max_length=1000)
+    expected: str = Field(min_length=1, max_length=4000)
+
+
+class CasesIn(BaseModel):
+    code: str = Field(max_length=MAX_CODE)
+    trials: list[CaseIn] = Field(max_length=20)
 
 
 class TrialIn(BaseModel):
@@ -468,6 +482,33 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
             "seconds": round(r.seconds, 3),
             "explanation": explanation,
         }
+
+    def task(cid: str, exercise: str) -> tuple[dict[str, Any], str, list[str]]:
+        found = library.planning_task(cid, exercise)
+        if found is None:
+            raise HTTPException(404, f"no test cases for {cid}/{exercise}")
+        return found
+
+    def case_of(shape: dict[str, Any], c: CaseIn) -> dict[str, Any]:
+        try:
+            return planning.case_of(shape, c.stdin, c.values, c.call)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.post("/api/plan/{cid}/{exercise}/trial")
+    def plan_trial(cid: str, exercise: str, body: CaseIn) -> dict[str, Any]:
+        """Is the output the learner expects for their own case right? The right one is not told."""
+        shape, reference, wrong = task(cid, exercise)
+        return planning.try_out(shape, reference, wrong, case_of(shape, body), body.expected)
+
+    @app.post("/api/plan/{cid}/{exercise}/run")
+    def plan_run(cid: str, exercise: str, body: CasesIn) -> list[dict[str, Any]]:
+        """The learner's program on the learner's own cases; it does not count as a check."""
+        shape, _, _ = task(cid, exercise)
+        named = [(c, c.call or c.stdin or ", ".join(f"{k} = {v}" for k, v in c.values.items())) for c in body.trials]
+        return planning.run_own(
+            body.code, [{"case": case_of(shape, c), "label": label, "expected": c.expected} for c, label in named]
+        )
 
     @app.post("/api/trace")
     def trace_code(body: RunIn) -> dict[str, Any]:

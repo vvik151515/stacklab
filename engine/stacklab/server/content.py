@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from stacklab import registry, review
+from stacklab import planning, registry, review
 from stacklab.config import Config
 from stacklab.core import coderef, constructs, loader, syllabus
 from stacklab.core.names import names
@@ -161,6 +161,7 @@ class Library:
             "meta": _jsonable(parsed.meta),
             "body": parsed.body.to_dict(),
             "names": names(nodes),
+            "trials": self._trials(cid, src, nodes),
             "glossary": {t: _jsonable(glossary[t]) for t in sorted(used) if t in glossary},
             "claims": {k: _jsonable(v) for k, v in claims.items()},
             "code_refs": self._code_refs(nodes),
@@ -173,6 +174,56 @@ class Library:
             "registry": {"hu": src.chapter.hu, "en": src.chapter.en, "prerequisites": list(src.chapter.prerequisites)},
             "path": self._path_info(cid, self.sources()),
         }
+
+    def _trials(self, cid: str, src: loader.ChapterSource, nodes: list[Node]) -> dict[str, Any]:
+        """Tasks for which the learner can write test cases, with what a case consists of."""
+        out = {}
+        for n in nodes:
+            p = n.attrs.get("params") or {}
+            if n.type != "directive" or n.attrs["name"] not in ("exercise", "exam", "project") or not p.get("check"):
+                continue
+            if p.get("data") or p.get("place") == "folder":
+                continue
+            reference, starter = self._programs(cid, src, nodes, p)
+            words = {x.text for x in n.walk() if x.type == "inline_code"}
+            told = frozenset(w.partition("(")[0] for w in words if w)
+            if shape := planning.form(reference, starter, told):
+                out[p["id"]] = shape
+        return out
+
+    def _programs(self, cid: str, src: loader.ChapterSource, nodes: list[Node], p: dict[str, str]) -> tuple[str, str]:
+        """The sample solution and the starting code of a task, or of the task it follows."""
+        if p.get("thread"):
+            f = src.dir / "projects" / f"{p['thread']}.py"
+            return (f.read_text(encoding="utf-8") if f.is_file() else ""), ""
+        code: dict[tuple[str, str], str] = {}
+        for n in nodes:
+            q = n.attrs.get("params") or {}
+            if n.type == "code" and n.attrs.get("lang") == "python" and not q.get("alt"):
+                for key in ("solves", "starter"):
+                    if q.get(key):
+                        code[key, q[key]] = n.text or ""
+            elif n.type == "directive" and n.attrs["name"] == "solution":  # an exam shows its solution as an example
+                shown = [x.text or "" for x in n.walk() if x.type == "code" and x.attrs.get("lang") == "python"]
+                if shown:
+                    code.setdefault(("solves", q.get("for", "")), shown[-1])
+        reference = code.get(("solves", p["id"]), "")
+        starter = code.get(("starter", p["id"])) or code.get(("solves", p.get("follows", "-")))
+        if starter is None:  # an empty editor: only the names the task itself gives can be filled in
+            told = {x.text for n in nodes if (n.attrs.get("params") or {}).get("id") == p["id"] for x in n.walk()}
+            starter = "\n".join(f"{k} = {v!r}" for k, v in planning.values_of(reference).items() if k in told)
+        return reference, starter
+
+    def planning_task(self, cid: str, exercise: str) -> tuple[dict[str, Any], str, list[str]] | None:
+        """The form of a test case, the sample solution and the known wrong ones; None if there is no such task."""
+        src, p = self.exercise(cid, exercise)
+        if src is None or not p.get("check"):
+            return None
+        nodes = parse_chapter(src.file.read_text(encoding="utf-8")).body.walk()
+        shape = self._trials(cid, src, nodes).get(exercise)
+        if shape is None:
+            return None
+        return shape, self._programs(cid, src, nodes, p)[0], planning.wrong_programs(src.dir / "checks", p["check"])
 
     def _code_refs(self, nodes: list[Node]) -> dict[str, Any]:
         out: dict[str, Any] = {}

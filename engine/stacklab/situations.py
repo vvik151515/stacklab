@@ -131,6 +131,7 @@ def public(s: Situation, seed: int) -> dict[str, Any]:
             "files": first.get("files", {}),
             "encodings": first.get("encodings", {}),
             "written": first["expected"].get("files", {}),
+            "stop": first["expected"].get("stop"),
         },
     }
 
@@ -154,7 +155,7 @@ def same(a: dict[str, Any], b: dict[str, Any]) -> bool:
         return False
     if a.get("value") is not None or b.get("value") is not None:
         return bool(a.get("value") == b.get("value"))
-    return _lines(a["out"]) == _lines(b["out"]) and _written(a) == _written(b)
+    return _lines(a["out"]) == _lines(b["out"]) and _written(a) == _written(b) and a.get("stop") == b.get("stop")
 
 
 def _written(result: dict[str, Any]) -> dict[str, list[str] | None]:
@@ -216,9 +217,14 @@ def check(s: Situation, seed: int, program: str, timeout: float = 10.0) -> dict[
         "actual": actual,
         "written": case["expected"].get("files", {}),
         "wrote": mine.get("files", {}),
+        "stop": case["expected"].get("stop"),
+        "stopped": mine.get("stop"),
         "error": mine["error"],
         "explanation": errors.explain_type(mine["error"]["type"]) if mine["error"] else None,
-        "almost": not mine["error"] and alike(expected, actual) and _written(case["expected"]) == _written(mine),
+        "almost": not mine["error"]
+        and alike(expected, actual)
+        and _written(case["expected"]) == _written(mine)
+        and case["expected"].get("stop") == mine.get("stop"),
     }
     result["mistake"] = next(
         (m["why"] for m in v["mistakes"] if all(same(o, g) for o, g in zip(m["outputs"], got, strict=True))), None
@@ -418,7 +424,11 @@ def _variant_problems(
     for k, c in enumerate(v["cases"]):
         if c["expected"]["error"]:
             out.append(f"the solution fails on case {k + 1}: {c['expected']['error']}")
-        elif "call" not in c and not c["expected"]["out"].strip() and not c["expected"].get("files"):
+        elif (
+            "call" not in c
+            and not c["expected"]["out"].strip()
+            and not (c["expected"].get("files") or c["expected"].get("stop"))
+        ):
             out.append(f"the solution prints nothing and writes no file on case {k + 1}")
     if len(v["mistakes"]) < MIN_MISTAKES:
         out.append(f"{len(v['mistakes'])} known mistake(s); at least {MIN_MISTAKES} are required")

@@ -6,9 +6,10 @@ from pathlib import Path
 
 import pytest
 
+from stacklab import situations
 from stacklab.core import files
 from stacklab.core.parse import parse_chapter
-from stacklab.lab import checks, sandbox, trace
+from stacklab.lab import checks, errors, sandbox, trace
 from stacklab.qa import runner
 
 CHAPTER = """
@@ -112,3 +113,46 @@ def test_the_sandbox_keeps_line_endings(tmp_path: Path) -> None:
     (tmp_path / "data").mkdir()
     (tmp_path / "data" / "x.csv").write_bytes(b"a;1\nb;2\r\n")
     assert sandbox.chapter_data(tmp_path, "data/x.csv") == {"data/x.csv": b"a;1\nb;2\r\n"}
+
+
+STOPS = """
+try:
+    with open("be.txt", encoding="utf-8") as f:
+        print(f.read().strip())
+except FileNotFoundError:
+    raise SystemExit("Nincs be.txt.")
+"""
+
+
+def test_a_check_sees_how_the_program_ended() -> None:
+    """A message that is only printed is not a stop, and a stop nobody asked for is a failure with its reason."""
+    check = '''
+def check_end(solution, stdout):
+    """hiányzó fájlnál leáll"""
+    assert ends_with({"be.txt": "a"}) == ("a\\n", {"be.txt": "a"}, "")
+    out, _, left = ends_with({})
+    assert (out, left) == ("", "Nincs be.txt."), (out, left)
+
+
+def check_plain(solution, stdout):
+    """más feladatban a leállás hiba"""
+    with_files({})
+'''
+    ended, plain = checks.run_checks(check, STOPS, data={"be.txt": "x"})["checks"]
+    assert ended["passed"], ended
+    assert not plain["passed"] and "leállt ezzel: Nincs be.txt." in plain["message"]
+    printed = checks.run_checks(check, STOPS.replace("raise SystemExit", "print"), data={"be.txt": "x"})
+    assert not printed["checks"][0]["passed"]
+
+
+def test_a_situation_compares_how_the_program_ended() -> None:
+    job = {"mode": "each", "case": {"files": {}}, "programs": [STOPS, STOPS.replace("raise SystemExit", "print")]}
+    (stopped, printed), _ = situations.run_job(job, 10)
+    assert (stopped["error"], stopped["stop"], stopped["out"]) == (None, "Nincs be.txt.", "")
+    assert "stop" not in printed and not situations.same(stopped, printed)
+    assert situations.same(stopped, dict(stopped))
+
+
+def test_the_file_errors_of_chapter_20_are_explained() -> None:
+    for name in ("FileNotFoundError", "FileExistsError", "PermissionError", "UnicodeDecodeError"):
+        assert errors.explain_stderr(f"Traceback ...\n{name}: x")

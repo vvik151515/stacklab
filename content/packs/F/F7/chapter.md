@@ -179,7 +179,7 @@ Próbáld ki a jeleket, mielőtt hibát kapnál tőlük a saját programodban. A
 A kék felső szélű dobozok a hívásodból kaptak értéket, a szürkék az alapértékükkel dolgoznak, a pirosnak nincs miből. A függvény közben nem fut le: csak a fejléc szabályait követjük végig.
 :::
 
-A Python ugyanezt teszi minden hívásnál, még mielőtt a függvény első sora lefutna. Ha valami nem illik a fejlécre, `TypeError` lesz belőle:
+A Python ugyanezt teszi minden hívásnál, még mielőtt a függvény első sora lefutna. Ha valami nem illik a fejlécre, `TypeError` lesz belőle. Az ábrán láttad, hogy a `sorted` a `True` értéket név nélkül nem fogadja el. Futtasd ugyanezt, és keresd meg az üzenetben: hány argumentumot vár így, és hányat kapott? Vajon miért annyit vár, amikor a fejlécben három név is áll?
 
 ```python id=ex2 level=1 expect=error
 pontok = [71, 94, 88]
@@ -195,7 +195,7 @@ TypeError: sorted expected 1 argument, got 2
 :::explain for=ex2
 - L1-2: Három versenyző pontszáma, növekvő sorrendben: `[71, 88, 94]`. A `reverse` elhagyható, mert van alapértéke, a `False`.
 - L3: Név szerint átadva csökkenő: `[94, 88, 71]`.
-- L4: Név nélkül hibás. Az üzenet azt mondja: hely szerint egyetlen argumentumot vár, de kettőt kapott.
+- L4: Név nélkül hibás: egyet vár, kettőt kapott. Az üzenet csak a **hely szerint** átadott értékeket számolja. Ilyen helye egyedül az `iterable` névnek van, a másik kettő a `*` után áll, oda név nélkül semmi nem kerülhet.
 :::
 
 :::claim id=c-kulcsszo
@@ -486,7 +486,14 @@ splitlines
 :::worked id=mo-partition
 **A feladat** Beállításfájlok sorait kell kettévágni névre és értékre: `nyelv: hu`. Az érték maga is tartalmazhat kettőspontot, például `cim: http://gep:8080`. Olyan sor is van, amelyben nincs kettőspont.
 
-**Terv** (1) Megnevezem, mi kell: vágás az **első** kettőspontnál. (2) Megnézem, elég-e, amit ismerek: a `split(":")` minden kettőspontnál vág. (3) A szövegek műveleteinek listájában végigfutom a neveket; a *partition* felosztást jelent. (4) Elolvasom a leírását. (5) Három kísérlet: szokásos, több kettőspont, nincs kettőspont. (6) Csak ezután írom meg a függvényt.
+**Terv**
+
+1. Megnevezem, mi kell: vágás az **első** kettőspontnál.
+2. Megnézem, elég-e, amit ismerek: a `split(":")` minden kettőspontnál vág.
+3. A szövegek műveleteinek listájában végigfutom a neveket; a *partition* felosztást jelent.
+4. Elolvasom a leírását.
+5. Három kísérlet: szokásos, több kettőspont, nincs kettőspont.
+6. Csak ezután írom meg a függvényt.
 
 A leírás: *Split the string at the first occurrence of sep, and return a 3-tuple containing the part before the separator, the separator itself, and the part after the separator. If the separator is not found, return a 3-tuple containing the string itself, followed by two empty strings.* Magyarul: az első előfordulásnál vág, és három részt ad: ami előtte van, maga az elválasztó, ami utána van. Ha nincs elválasztó, a teljes szöveget és két üres szöveget ad.
 
@@ -533,6 +540,105 @@ None
 - L10: A szóközöket mindkét oldalról levágjuk.
 - L12: Négy sor: két rendes, egy üres értékű, egy hibás.
 - L13: Az `ures:` sorhoz üres érték tartozik, a `nyelv` sorhoz `None`.
+:::
+
+### Az ismerkedés menete
+
+A feladat terve nem csak a `partition` műveletre jó. Ugyanez a hat lépés végigvisz bármelyik ismeretlen függvényen, ezért kap nevet: ez az **ismerkedés menete**. A fejezet hátralévő feladatai csak ennyit mondanak majd: menj végig rajta.
+
+1. **Mi kell?** Egy mondat: miből mi legyen.
+2. **Van-e már ilyenem?** Lehet, hogy egy ismert művelet is elég. Ha nem, jöhet a név keresése.
+3. **Hogyan hívjam?** A fejléc: mi kötelező, mi hagyható el, mit kell névvel megadni.
+4. **Mit ad vissza?** A *Return* kezdetű mondat. Új értéket kapok, vagy a sajátom változik meg?
+5. **Mi történik a szélén?** A leírásban az *if* kezdetű mondatok, a gépen három kísérlet: szokásos, üres, nem található. Előbb a várakozás, utána a futtatás.
+6. **Csak ezután a program.** A függvény neve az első öt lépés után kerül be a saját kódodba.
+
+Az első két lépésen a legkönnyebb átsiklani. Aki a harmadiknál kezdi, könnyen egy olyan függvényt tanul meg alaposan, amelyre nincs is szüksége.
+
+:::exercise id=pb-valto objective=o2 kind=program ladder=try recalls="P6.o3 P4.o4" check=pb_valto
+**Visszajáró.** Egy jegyautomata a lehető legkevesebb pénzérmével ad vissza. Írj egy `visszajaro(osszeg, ermek)` függvényt. Az `ermek` lista a legnagyobb értékkel kezdődik, például `[200, 100, 50, 20, 10, 5]`. Az eredmény egy lista: érménként egy `(érték, darab)` pár, de csak azok, amelyekből legalább egy kell. A `visszajaro(385, [200, 100, 50, 20, 10, 5])` eredménye `[(200, 1), (100, 1), (50, 1), (20, 1), (10, 1), (5, 1)]`.
+
+Az összeg mindig kifizethető a megadott érmékkel. A fejezetben megismert függvények egyike egyetlen hívással megadja, hány érme kell, és mennyi marad utána.
+:::
+
+```python starter=pb-valto
+print(visszajaro(385, [200, 100, 50, 20, 10, 5]))
+print(visszajaro(400, [200, 100, 50, 20, 10, 5]))
+```
+
+```python solves=pb-valto
+def visszajaro(osszeg, ermek):
+    """(érték, darab) párok, a legnagyobb érmével kezdve."""
+    parok = []
+    for erme in ermek:
+        darab, osszeg = divmod(osszeg, erme)
+        if darab > 0:
+            parok.append((erme, darab))
+    return parok
+
+
+print(visszajaro(385, [200, 100, 50, 20, 10, 5]))
+print(visszajaro(400, [200, 100, 50, 20, 10, 5]))
+```
+
+:::hint for=pb-valto level=1
+Fizesd ki papíron a 385-öt, egyetlen érmefajtával egyszerre: hány 200-as fér bele, és mennyi marad? A maradékkal ugyanez jön a 100-assal. Ha a ciklusban változó értéket nehéz követni, a [4. fejezet](chapter:P4) nyomkövető táblázata segít, a párokból álló listát pedig a [6. fejezetben](chapter:P6) láttad.
+:::
+
+:::solution for=pb-valto
+A `divmod` mindkét számot egyszerre adja, és a maradék rögtön az `osszeg` új értéke lesz. A következő kör már csak azzal dolgozik, amit még ki kell fizetni.
+
+Mindig a legnagyobb beleférő érmét venni **mohó** módszer, ahogy a [11. fejezetben](chapter:M1) a leggyakoribb szó választása is az volt. A magyar érméknél ez adja a legkevesebb darabot. Kitalált érméknél nem mindig: ha 4, 3 és 1 értékű érme van, a 6-ot 4 + 1 + 1 formában fizeti ki, pedig 3 + 3 is elég volna.
+:::
+
+:::exercise id=pb-csapat objective=o2 kind=program ladder=try recalls="P5.o5 P6.o2" check=pb_csapat
+**Csapatok sorsolása.** Egy táborban véletlenszerűen osztják csapatokba a gyerekeket. Írj egy `csapatok(nevek, letszam)` függvényt: az eredmény csapatok listája, mindegyik csapat `letszam` név listája. Ha a nevek száma nem osztható maradék nélkül, az utolsó csapat kisebb. Mindenki pontosan egy csapatba kerül.
+
+A `nevek` listát a program később a névsorhoz is használja, ezért annak a hívás után is az eredeti sorrendben kell lennie. A véletlenhez a `random` modul két műveletének leírását már olvastad a „Mit kapsz vissza?” feladatban. Menj végig rajtuk az ismerkedés 4. lépése szerint, és válassz.
+:::
+
+```python starter=pb-csapat
+import random
+
+nevek = ["Anna", "Bence", "Csaba", "Dóra", "Emma"]
+random.seed(4)
+print(csapatok(nevek, 2))
+print(nevek)
+```
+
+```python solves=pb-csapat
+import random
+
+
+def csapatok(nevek, letszam):
+    """Véletlen csapatok; a kapott lista nem változik."""
+    kevert = random.sample(nevek, len(nevek))
+    eredmeny = []
+    for eleje in range(0, len(kevert), letszam):
+        eredmeny.append(kevert[eleje : eleje + letszam])
+    return eredmeny
+
+
+nevek = ["Anna", "Bence", "Csaba", "Dóra", "Emma"]
+random.seed(4)
+print(csapatok(nevek, 2))
+print(nevek)
+```
+
+:::hint for=pb-csapat level=1
+Az egyik művelet a kapott listát keveri meg, a másik új listát ad. Mi történik a névsorral az első esetben? A „helyben változik” és a „másolat” különbsége a [6. fejezetben](chapter:P6), a véletlen az [5. fejezetben](chapter:P5) szerepelt.
+:::
+
+:::hint for=pb-csapat level=2
+A `random.sample(nevek, len(nevek))` az összes nevet kéri, véletlen sorrendben: ez egy megkevert másolat. A csapatokhoz szeleteld fel: a `range(0, len(kevert), letszam)` a csapatok kezdőhelyeit adja.
+:::
+
+:::solution for=pb-csapat
+A `random.sample` leírása szerint *a new list … while leaving the original population unchanged*, vagyis az eredeti érintetlen. Ha annyi elemet kérsz, ahány van, megkevert másolatot kapsz.
+
+A `random.shuffle` is jó, ha előbb te készítesz másolatot: `kevert = nevek.copy()`, aztán `random.shuffle(kevert)`. Másolat nélkül a csapatok jók lennének, csak a névsor keveredne össze, és ez a hiba a program egy egészen más részén bukkanna fel.
+
+A lista végén kisebb csapatot nem kell külön kezelni: a szelet ott megáll, ahol a lista.
 :::
 
 ## Kinek higgyek?
@@ -976,7 +1082,7 @@ Az `rstrip("!")` mindkettőt levágná, és átengedné. Próbáld ki a szabály
 - `"README"` → `("README", "")`: nincs kiterjesztés
 - `".gitignore"` → `(".gitignore", "")`: ha csak a név elején van pont, az nem kiterjesztés
 
-A leírás, amelyre szükséged lesz:
+Menj végig az ismerkedés menetén. A leírás, amelyre szükséged lesz:
 
 > **str.rpartition(sep)** Split the string at the last occurrence of *sep*, and return a 3-tuple containing the part before the separator, the separator itself, and the part after the separator. If the separator is not found, return a 3-tuple containing two empty strings, followed by the string itself.
 
@@ -1079,7 +1185,7 @@ Két dolgot érdemes megjegyezni. A hiba azért maradt rejtve, mert a kódok tö
 :::exercise id=gy-tabla objective="o2 o4" kind=program ladder=independent check=gy_tabla
 **Kijelző kevés hellyel.** Egy buszmegálló kijelzőjén egy sorban legfeljebb `szelesseg` betű fér el. A hosszabb szöveget **szóhatáron** kell elvágni, és a végére `…` kerül, ahogy a Python `textwrap` moduljának `shorten` függvénye teszi.
 
-Ezt a modult még nem használtuk, és a feladat szándékosan nem magyarázza el. Nyisd meg a [leírását](https://docs.python.org/3.12/library/textwrap.html#textwrap.shorten), kísérletezz vele, és írj egy `kijelzo(szoveg, szelesseg)` függvényt:
+Ezt a modult még nem használtuk, és a feladat szándékosan nem magyarázza el. Az ismerkedés menete viszont itt is ugyanaz. Nyisd meg a [leírását](https://docs.python.org/3.12/library/textwrap.html#textwrap.shorten), kísérletezz vele, és írj egy `kijelzo(szoveg, szelesseg)` függvényt:
 
 - a sor végén szóköz nélkül álljon a `…` jel, például `"Leszállás a hátsó ajtónál"` 15 betűn: `"Leszállás a…"`;
 - ha a szöveg elfér, változatlan maradjon, de a benne lévő többszörös szóközök egyre csökkenjenek;

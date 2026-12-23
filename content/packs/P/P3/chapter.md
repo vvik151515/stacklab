@@ -47,7 +47,7 @@ Ha ránézel a 85%-ra, és tudod, hogy 80 a határ, a fejedben egy kérdés és 
 
 A kérdés neve [[összehasonlítás]], a válasza [[logikai érték]]: `True` (igaz) vagy `False` (hamis). A típus neve `bool`; ez a negyedik típus az `int`, a `float` és az `str` után.
 
-```python id=ex1 level=1
+```python id=ex1 level=1 vary="szazalek:70:100:2.5"
 szazalek = 85.0
 print(szazalek > 80)
 print(szazalek < 80)
@@ -202,7 +202,7 @@ Az `abs` nélkül a program akkor hibázik, amikor a foglaltság csökken. Ha 14
 
 A `True` és a `False` önmagában csak válasz. Döntés akkor lesz belőle, ha a program ettől függően mást csinál. Eddig minden programod fentről lefelé futott, és minden sort végrehajtott. Az `if` utasítás után már vannak sorok, amelyek csak bizonyos esetben futnak le. Ez az [[elágazás]], és a kérdést, amelytől függ, [[feltétel|feltételnek]] hívjuk.
 
-```python id=ex3 level=2
+```python id=ex3 level=2 vary="szazalek:60:100:0.5"
 szazalek = 85.0
 if szazalek >= 90:
     print("KRITIKUS: a lemez majdnem megtelt")
@@ -356,7 +356,7 @@ Próbáld ki a határok mindkét oldalán: 20 és 19, valamint 5 és 4. Ugyanily
 
 Gyakori kérdés, hogy egy érték két határ közé esik-e: 0 és 100 között van-e egy százalék, érvényes-e egy portszám. A Python ezt úgy engedi leírni, ahogy a matematikában szokás.
 
-```python id=ex5 level=2
+```python id=ex5 level=2 vary="szazalek:-10:120:5, port:0:70000:5000"
 szazalek = 85.0
 print(0 <= szazalek <= 100)
 port = 70000
@@ -419,7 +419,7 @@ Ehhez nem kell `if`: a kérdés eredménye maga a válasz. Kezdőként könnyű 
 
 Egy valódi szabály ritkán áll egyetlen kérdésből: riassz, ha a lemez **vagy** a memória kritikus, **de** csak akkor, ha **nem** fut karbantartás. A [[logikai operátor|logikai operátorok]] igaz és hamis válaszokból készítenek egy új választ.
 
-```python id=ex6 level=2
+```python id=ex6 level=2 vary="lemez:70:100:2.5, memoria:70:100:2.5, karbantartas:False|True"
 lemez = 85.0
 memoria = 95.0
 print(lemez >= 90 or memoria >= 90)
@@ -524,9 +524,9 @@ A logikai operátoroknak van egy fontos tulajdonsága: ha a bal oldalból már k
 
 Ez elsőre apróságnak látszik, pedig egy gyakori leállást előz meg. Ha egy lemez mérete 0, mert a mérés nem sikerült, a foglaltság kiszámítása nullával osztana:
 
-```python id=ex7 level=3
+```python id=ex7 level=3 vary="meret:0:1000:100"
 meret = 0
-foglalt = 0
+foglalt = 475
 if meret > 0 and foglalt / meret * 100 >= 90:
     print("KRITIKUS")
 else:
@@ -540,7 +540,7 @@ False
 ```
 
 :::explain for=ex7
-- L1-2: Egy hibás vagy hiányzó mérés: mindkét szám 0.
+- L1-2: A foglalt hely valódi adat, a méret lekérdezése viszont nem sikerült, ezért 0 maradt.
 - L3: A bal oldal a kapuőr. Mivel hamis, a Python a jobb oldali osztáshoz el sem jut. Cseréld meg a két oldalt, és futtasd újra: `ZeroDivisionError` lesz belőle.
 - L4: Ez csak akkor futna le, ha a méret nagyobb 0-nál, és a foglaltság is elérte a 90%-ot.
 - L5-6: Az `else` ág két különböző esetet fog össze, ezért az üzenete is mindkettőt megemlíti.
@@ -684,7 +684,7 @@ Fordított sorrendben a csupa szóköz igaznak számítana, és egy láthatatlan
 
 Egy naplósornál az a kérdés, szerepel-e benne az „ERROR”; egy gépnévnél az, hogy van-e benne pont. A [2. fejezetben](chapter:P2) erre a `find` szolgált, amely −1-et ad, ha nincs találat. Ott láttad, mi történik, ha valaki ezt elfelejti ellenőrizni: a `web01` rövid neve `web0` lett. A [[tartalmazás]] vizsgálata egyszerűbb, mert az `in` eleve igaz vagy hamis választ ad.
 
-```python id=ex9 level=3
+```python id=ex9 level=3 vary="nev:web01|web01.example.com|.local"
 sor = "2026-12-22 03:14:07 ERROR disk full on /var"
 print("ERROR" in sor)
 print("error" in sor)
@@ -767,9 +767,35 @@ Tipikus hiba, hogy a sort kisbetűssé teszed, de továbbra is az `"ERROR"` szó
 
 ## Választás egy sorban, és a pass
 
-Előfordul, hogy egy döntés csak annyi: egy név két érték közül melyiket kapja. A teljes `if`–`else` ehhez négy sor. A [[feltételes kifejezés]] ugyanezt egy sorban írja le. A `pass` pedig az az utasítás, amely nem csinál semmit; egy még meg nem írt ág helyét tartja.
+Előfordul, hogy egy döntés csak annyi: egy név két érték közül melyiket kapja. Az eddigi eszközökkel ez négy sor:
 
-```python id=ex10 level=3
+```python id=ex17 level=3 vary="szazalek:60:100:2.5"
+szazalek = 85.0
+if szazalek < 80:
+    allapot = "RENDBEN"
+else:
+    allapot = "MAGAS"
+print(allapot)
+```
+
+```output for=ex17
+MAGAS
+```
+
+:::explain for=ex17
+- L2-5: Nézd meg, mi közös a két ágban. Mindkettő ugyanannak a névnek ad értéket, egyetlen dologban térnek el: melyik szöveg áll az egyenlőségjel jobb oldalán.
+- L6: Bármelyik ág futott le, itt az `allapot` már létezik.
+:::
+
+Ami mindkét ágban ugyanaz, azt elég egyszer leírni. Ebből lesz a rövid alak, a [[feltételes kifejezés]]:
+
+1. A közös rész marad: `allapot = …`
+2. A három pont helyén azt kell megmondani, melyik érték legyen, milyen feltétellel, és különben melyik: `"RENDBEN" if szazalek < 80 else "MAGAS"`
+3. Összerakva: `allapot = "RENDBEN" if szazalek < 80 else "MAGAS"`
+
+Olvasni balról jobbra szokás, a Python viszont **nem** balról kezdi. Előbb a középen álló feltételt számolja ki. Ha igaz, a bal oldali értéket veszi, ha hamis, az `else` utánit; a másikhoz hozzá sem nyúl. Az értékadás a legvégén jön.
+
+```python id=ex10 level=3 vary="szazalek:60:100:2.5, nap:1:5"
 szazalek = 85.0
 allapot = "RENDBEN" if szazalek < 80 else "MAGAS"
 print(f"Lemez: {szazalek:.1f}% ({allapot})")
@@ -788,8 +814,8 @@ Kész.
 
 :::explain for=ex10
 - L1-3: A második sort így olvasd: „RENDBEN, ha a foglaltság 80 alatt van, különben MAGAS”. A név mindkét esetben kap értéket, ezért a kiírásnak már nem kell döntenie.
-- L4-5: Mivel ez kifejezés, vagyis van értéke, f-string belsejében is állhat. Az angol jelentésben ez választja ki az egyes vagy a többes számot. Belül egyszeres idézőjel áll, mert a külső kettős.
-- L6-7: Az `if` után kötelező legalább egy behúzott sor. Amíg a teendő nincs megírva, a `pass` tartja a helyét, és a megjegyzés emlékeztet rá.
+- L4-5: Mivel ez kifejezés, vagyis van értéke, f-string belsejében is állhat. Itt az angol egyes vagy többes számot választja ki: a kapcsos zárójelen belül előbb a `nap == 1` dől el, abból lesz a `day` vagy a `days`, és ez a szó kerül a mondatba. Belül egyszeres idézőjel áll, mert a külső kettős.
+- L6-7: Az `if` után kötelező legalább egy behúzott sor. A `pass` az az utasítás, amely nem csinál semmit: amíg a teendő nincs megírva, tartja a helyét.
 - L8: A program ugyanúgy fut tovább, akár lefutott az előző ág, akár nem.
 :::
 
@@ -805,13 +831,96 @@ Kész.
 **Mire figyelj?** Ne fűzz egymásba több feltételes kifejezést: rövid lesz, de nehéz kibogozni. A kész programban ne maradjon `pass`, amely elfedi, hogy egy esettel senki nem foglalkozik.
 :::
 
+### Egy sor, amelyben három dolog történik
+
+Más programjában gyakran látsz ilyen sort. Elsőre soknak tűnik, mert egyszerre van benne egy kérdés, egy átalakítás és egy értékadás:
+
+`port = int(port_sz) if port_sz.isdecimal() else -1`
+
+Így keletkezik. A feladat: a beírt szövegből szám kell, de ha nem szám, a program ne álljon le. Hosszan leírva ez egy `if`–`else`, amelynek mindkét ága ugyanannak a névnek ad értéket. Vagyis pontosan az a helyzet, amelyből rövid alak készülhet:
+
+```python id=ex18 level=3 vary="port_sz:https|443|"
+port_sz = "https"
+
+if port_sz.isdecimal():
+    port = int(port_sz)
+else:
+    port = -1
+print("Hosszan:", port)
+
+port = int(port_sz) if port_sz.isdecimal() else -1
+print("Röviden:", port)
+```
+
+```output for=ex18
+Hosszan: -1
+Röviden: -1
+```
+
+:::explain for=ex18
+- L3-4: A kérdés az átalakítás előtt áll. A `https` nem számjegyekből áll, ezért az `int` el sem indul; ha elindulna, `ValueError` állítaná le a programot.
+- L5-6: A −1 itt egy megállapodás: „nem kaptunk számot”. Azért jó erre, mert valódi portszám soha nem lehet negatív, így nem keverhető össze egy igazi adattal.
+- L9: Ugyanaz a három darab egy sorban: elöl az érték, ha igaz; középen a kérdés; a végén az érték, ha hamis.
+:::
+
+A Python a rövid sort is ugyanabban a sorrendben hajtja végre, mint a hosszút:
+
+| Lépés | Ha `port_sz` értéke `"443"` | Ha `port_sz` értéke `"https"` |
+| --- | --- | --- |
+| 1. a feltétel: `port_sz.isdecimal()` | `True` | `False` |
+| 2. a kiválasztott érték | `int("443")`, vagyis `443` | `-1` |
+| 3. ami kimarad | a `-1` | az `int("https")`, ezért nincs hiba |
+| 4. az értékadás | `port` = 443 | `port` = −1 |
+
+A „Lépésenként” gomb ugyanezt a futó programon mutatja meg, a saját kódodon is.
+
+**Melyiket írd?** Amíg gondolkodni kell rajta, a hosszút: abba könnyebb beletenni egy próbakiírást, és a hibaüzenet is pontosabb helyre mutat. Rövidíteni kész, kipróbált programban érdemes, és csak akkor, ha a sor egy levegővel felolvasható marad.
+
+:::exercise id=pb-tomor objective="o2 o4" kind=modify ladder=try check=pb_tomor
+**Amikor a rövid alak már kevés.** Ez a program egy válaszidőt kér be, és szám helyett 0-val dolgozik tovább. Panasz érkezett rá: elgépelt adatnál azt írja, hogy a válaszidő 0 ms, mintha a szolgáltatás villámgyors volna. Írd át úgy, hogy
+
+- számnál minden maradjon a régiben: `Válaszidő: 120 ms`;
+- minden másnál ez jelenjen meg: `Hibás adat: abc`, a beírt szöveggel.
+
+A beírt `0` érvényes mérés, arra továbbra is `Válaszidő: 0 ms` kell.
+:::
+
+```python starter=pb-tomor
+valasz_sz = input("Válaszidő (ms): ").strip()
+valasz = int(valasz_sz) if valasz_sz.isdecimal() else 0
+print(f"Válaszidő: {valasz} ms")
+```
+
+```python solves=pb-tomor
+valasz_sz = input("Válaszidő (ms): ").strip()
+if valasz_sz.isdecimal():
+    valasz = int(valasz_sz)
+    print(f"Válaszidő: {valasz} ms")
+else:
+    print(f"Hibás adat: {valasz_sz}")
+```
+
+:::hint for=pb-tomor level=1
+Először csak bontsd ki a második sort `if`–`else` alakra, és futtasd: ugyanúgy kell működnie, mint eddig. Utána nézd meg, melyik ágba kerül a kiírás.
+:::
+
+:::solution for=pb-tomor
+A két eset mostantól nemcsak az értékben tér el, hanem abban is, mit **csinál** a program. Erre a feltételes kifejezés nem való, ezért a sort vissza kell bontani `if`–`else` alakra, és a kiírás bekerül az ágakba.
+
+Sokan inkább a végére tesznek egy kérdést: `if valasz == 0:`. Ez a beírt `0`-t is hibának veszi. A helyettesítő érték csak addig jó, amíg nem lehet valódi adat: a portnál a −1 ilyen volt, a válaszidőnél a 0 nem az.
+:::
+
 :::claim id=c-pass
 A `pass` utasítás végrehajtásakor nem történik semmi; helykitöltőként használják, ahol a nyelv utasítást követel meg.
 :::
 
 ## A szabály szövegétől a programig
 
-Az eddigi eszközök külön-külön egyszerűek. Egy valódi feladat viszont mondatokban érkezik, és nem árulja el, melyik kell. Ebben a részben egy sorrendet mutatunk, amelyet bármilyen szabálynál követhetsz.
+Az eddigi eszközök külön-külön egyszerűek. Egy valódi feladat viszont mondatokban érkezik, és nem árulja el, melyik kell. A nehézség ilyenkor ritkán a Python: azt nem tudjuk még, **mit** akarunk leírni. Ebben a részben egy sorrendet mutatunk, amelyet bármilyen szabálynál követhetsz. Végig ez lesz a példa:
+
+> A gépterembe munkatárs munkaidőben szabadon beléphet, munkaidőn kívül csak engedéllyel. Vendég csak munkaidőben mehet be, akkor is csak kísérővel.
+
+**Ha nem tudod, hogyan kezdd: dönts el egyetlen esetet fejben.** Ne a kóddal kezdj, és ne is az egész szabállyal. Például: „Vendég vagyok, délelőtt tíz óra van, és kísérővel jövök. Bemehetek?” Igen. Most figyeld meg, mit kérdeztél meg magadtól, és milyen sorrendben: ki vagyok, munkaidő van-e, van-e kísérőm. Ezek a kérdések lesznek a program feltételei. Aztán változtass meg egyetlen dolgot (nincs kísérő; este van; munkatárs vagyok), és válaszolj újra. Három-négy ilyen eset után a szabály már a te szavaiddal is megvan.
 
 **1. Keresd meg a kérdéseket.** A döntő szavak szinte mindig megmondják a jelet:
 
@@ -829,7 +938,7 @@ Az eddigi eszközök külön-külön egyszerűek. Egy valódi feladat viszont mo
 - több is igaz lehet, és mindegyikkel tenni kell valamit (egy űrlap összes hibája): külön `if`-ek;
 - csak egy igen vagy nem kell a folytatáshoz: elég a feltétel, `if` nélkül, változóba téve.
 
-**3. Ha a szabály bonyolult, rajzolj táblázatot.** Egy példa: „A gépterembe munkatárs munkaidőben szabadon beléphet, munkaidőn kívül csak engedéllyel. Vendég csak munkaidőben mehet be, akkor is csak kísérővel.” A [[döntési táblázat]] minden esetnek ad egy sort:
+**3. Ha a szabály bonyolult, rajzolj táblázatot.** A [[döntési táblázat]] minden esetnek ad egy sort. A gépterem szabályából négy lesz:
 
 | Ki? | Munkaidő? | Beléphet? |
 | --- | --- | --- |
@@ -840,7 +949,21 @@ Az eddigi eszközök külön-külön egyszerűek. Egy valódi feladat viszont mo
 
 A táblázat azonnal megmutatja, ha egy esetről a szabály nem beszél. Azt is látni belőle, melyik kérdés osztja ketté a legtisztábban: itt az, hogy munkatársról vagy vendégről van-e szó.
 
-```python id=ex16 level=3
+**4. Írd le a lépéseket magyarul.** Ez a terv, más néven algoritmus. Nem kell hozzá Python, csak annyi, hogy minden sora egyetlen teendő vagy egyetlen kérdés legyen, és ami egy kérdés válaszától függ, beljebb kezdődjön:
+
+```plan
+ha munkatárs:
+    beléphet, ha munkaidő van, vagy van engedélye
+különben:
+    beléphet, ha munkaidő van, és van kísérője
+írd ki az eredményt
+```
+
+Ezen a szinten a hiba még olcsó. Vedd elő az előbbi eseteket, és vezesd végig őket az ujjaddal az ábrán: a vendég kísérővel, délelőtt hová jut?
+
+**5. Fordítsd le soronként.** Ha a terv jó, a program már nem kitalálás, hanem fordítás:
+
+```python id=ex16 level=3 vary="munkatars:False|True, munkaido:False|True, engedely:False|True, kisero:False|True"
 munkatars = False
 munkaido = True
 engedely = False
@@ -857,14 +980,50 @@ Beléphet.
 ```
 
 :::explain for=ex16
-- L1-4: A táblázat minden kérdése egy logikai változó. Ez egy vendég munkaidőben, kísérővel: a harmadik sor.
+- L1-4: A táblázat minden kérdése egy logikai változó. Ez egy vendég munkaidőben, kísérővel: a harmadik sor. Állítsd át őket, és kövesd, melyik sorba kerülsz.
 - L5: Ez a kérdés vágja ketté a táblázatot, ezért ez a külső döntés. Utána mindkét felében csak két sor marad.
 - L6: A munkatárs két sora egyetlen mondat: elég, ha munkaidő van, vagy ha van engedélye.
 - L7-8: A vendég két sora: munkaidő kell, és kísérő is. Az ág egy igaz vagy hamis értéket számol ki, nem ír ki semmit.
 - L9: A kiírás egyetlen helyen áll. Ha holnap más szöveg kell, vagy a kiírás helyett ajtót kell nyitni, csak ez a sor változik.
 :::
 
-**4. Válaszd ki a próbákat, mielőtt írod.** A táblázat minden sora egy próba. Ahol szám dönt, a [[határérték]] és a két szomszédja kell: 80-as küszöbnél 79, 80 és 81. Végül ami kilóg a sorból: üres bemenet, nulla, szöveg szám helyett.
+**6. A próbákat még a kód előtt válaszd ki.** A táblázat minden sora egy próba. Ahol szám dönt, a [[határérték]] és a két szomszédja kell: 80-as küszöbnél 79, 80 és 81. Végül ami kilóg a sorból: üres bemenet, nulla, szöveg szám helyett.
+
+Azért előbb, mert kész kódnál az ember arra hajlik, hogy azt próbálja ki, amiről tudja, hogy működik. Egy próba annyit ér, amennyi hibás programot lebuktat.
+
+:::exercise id=pb-probak objective=o5 kind=design ladder=try check=pb_probak
+**Buktasd le a hibás programokat!** Egy webáruház szabálya: a szállítás **20 000 Ft-tól** ingyenes, de **törékeny** áru esetén soha. Öt kezdő megírta, és mindegyik máshol hibázott. A programjaikat nem látod.
+
+Válassz három próbát (összeg forintban, és hogy törékeny-e), úgy, hogy mind az öt hibás program legalább az egyiken rossz választ adjon. A megadott hármas még kevés: az ellenőrzés megmondja, miféle hiba csúszott át rajta.
+:::
+
+```python starter=pb-probak
+osszeg_1 = 5000
+torekeny_1 = False
+osszeg_2 = 50000
+torekeny_2 = False
+osszeg_3 = 5000
+torekeny_3 = True
+```
+
+```python solves=pb-probak
+osszeg_1 = 20000
+torekeny_1 = False
+osszeg_2 = 19999
+torekeny_2 = False
+osszeg_3 = 20000
+torekeny_3 = True
+```
+
+:::hint for=pb-probak level=1
+Gondold végig, hol lehet ezt a szabályt elrontani: a határon, a határ alatt, vagy úgy, hogy valaki elfelejti a törékeny árut. Mindegyikhez egy olyan adat kell, amelyre a jó és a rossz program mást mond.
+:::
+
+:::solution for=pb-probak
+Pontosan 20 000 Ft, nem törékeny: ez buktatja le azt, aki `>` jelet írt `>=` helyett. 19 999 Ft, nem törékeny: ez azt, aki elírta a határt, vagy mindenkinek ingyen szállít. A harmadik egy olyan törékeny áru, amelynél az összeg már elég volna: csak ezen látszik, ha valaki kihagyta a törékenységet.
+
+Egy 5000 Ft-os törékeny csomag nem próba erre: azért fizetni kell akkor is, ha a program semmit nem tud a törékenységről. Ha két feltételt vizsgálsz, az egyiket állítsd be úgy, hogy csak a másikon múljon az eredmény.
+:::
 
 :::exercise id=pb-ertesites objective="o2 o3" kind=program ladder=try check=pb_ertesites
 **Ki kapjon értesítést, és hogyan?** Egy szolgáltatás hibáiról ez a táblázat dönt:
@@ -916,7 +1075,7 @@ Négy ággal is jó a program (`if sulyos and munkaido:` és így tovább), csak
 A Monitoring Plugins fejlesztési irányelvei szerint a plugin visszatérési kódja 0 (OK), 1 (Warning), 2 (Critical) vagy 3 (Unknown), és az állapotot mindig a visszatérési kód határozza meg.
 :::
 
-```python id=ex11 level=3
+```python id=ex11 level=3 vary="szazalek:60:100:0.1"
 nev = "web01"
 szazalek = 91.3
 figyelmeztetes = 80
@@ -952,7 +1111,7 @@ Visszatérési kód: 2
 **Jelszószabályzat ellenőrzése.** Egy szervezet jelszószabályzata megadja a minimális hosszt, és előírhatja, hogy a jelszóban ne szerepeljen a felhasználónév. Egy önkiszolgáló jelszócsere-felület ezeket a szabályokat a mentés előtt ellenőrzi, és pontosan megmondja, melyik nem teljesült, ahelyett hogy csak annyit írna: „nem megfelelő jelszó”. A szabályok itt csak példák; a valódi követelményt a szervezet szabályzata adja meg. Egy jelszót a gyakorlatban soha nem írunk ki és nem tárolunk olvasható formában.
 :::
 
-```python id=ex12 level=3
+```python id=ex12 level=3 vary="jelszo:Tavasz-2026!kovacs.anna|tavasz|Tavasz-2026-eleje"
 felhasznalo = "kovacs.anna"
 jelszo = "Tavasz-2026!kovacs.anna"
 hossz_ok = len(jelszo) >= 12
@@ -1018,7 +1177,9 @@ A jelszó nem felel meg:
 :::worked id=mo-kuszob
 **A feladat** Egy lemezfigyelő a lemez méretét és a foglalt helyet GB-ban kéri be, és állapotot ír ki: legalább 90%-nál KRITIKUS, legalább 80%-nál FIGYELEM, alatta OK. A bemenet hibás is lehet: szöveg szám helyett, 0 méretű lemez, vagy a méretnél több foglalt hely. Ilyenkor a program ne álljon le hibával, hanem írja ki, mi a baj. Bemenet: két sor. Kimenet: egy sor.
 
-**Terv** Mielőtt kód születik, három kérdésre válaszolunk.
+**Terv** *Egy eset kézzel.* A lemez 500 GB, ebből 475 foglalt. 475 / 500 = 0,95, vagyis 95%. Ez legalább 90, tehát KRITIKUS. Mit csináltunk? Osztottunk, százzal szoroztunk, aztán összehasonlítottunk. Ez a program közepe. Most jön a kérdés, hogy mi ronthatja el: mi van, ha a 475 helyén „sok” áll, ha az 500 helyén 0, vagy ha a foglalt a több?
+
+Ebből három eldöntendő kérdés marad.
 
 *Hány eset van, és kizárják-e egymást?* Hat: három állapot és háromféle hibás bemenet. Mindig pontosan egy üzenet kell, tehát egyetlen lánc.
 
@@ -1026,9 +1187,27 @@ A jelszó nem felel meg:
 
 *Mivel próbáljuk ki?* A küszöböknél 79, 80, 89, 90%, a hibás bemenetekből egy-egy. Ezt most írjuk le, amíg még nem tudjuk, a kód mit fog csinálni.
 
+A lépések magyarul:
+
+```plan
+kérd be a méretet és a foglalt helyet, szövegként
+ha valamelyik nem egész szám:
+    írd ki: egész számként add meg
+különben ha a méret 0:
+    írd ki: a méret nem lehet 0
+különben ha a foglalt több a méretnél:
+    írd ki: nagyobb, mint a lemez
+különben:
+    számold ki a százalékot
+    döntsd el az állapotot
+    írd ki a százalékot és az állapotot
+```
+
+A „döntsd el az állapotot” még nem egyetlen teendő, hanem külön kis feladat. Az ilyen sort nyugodtan hagyd így, és dolgozd ki elsőként, magában: így egyszerre csak egy dologra kell figyelni.
+
 **Megvalósítás** Az állapot első változata, egy 95%-os próbával:
 
-```python id=ex13 level=3
+```python id=ex13 level=3 flow=open vary="szazalek:60:100:2.5"
 szazalek = 95.0
 if szazalek >= 80:
     print("FIGYELEM")
@@ -1042,7 +1221,7 @@ else:
 FIGYELEM
 ```
 
-A 95%-ra KRITIKUS kellene. Kövessük a Python útját: a `95.0 >= 80` igaz, tehát az első ág fut le, és a keresés megáll. A KRITIKUS ág így **soha** nem futhat le. Egy 50%-os vagy 85%-os próba ezt nem mutatta volna ki. A javítás: a szigorúbb feltétel kerül előre. A teljes program, az ellenőrzésekkel:
+A 95%-ra KRITIKUS kellene. Kövessük a Python útját: a `95.0 >= 80` igaz, tehát az első ág fut le, és a keresés megáll. Húzd végig a csúszkát 60-tól 100-ig: a KRITIKUS ág **soha** nem fut le. Egy 50%-os vagy 85%-os próba ezt nem mutatta volna ki. A javítás: a szigorúbb feltétel kerül előre. A teljes program, a terv sorrendjében:
 
 ```python id=ex14 level=3
 meret_sz = input("Lemez mérete (GB): ").strip()
@@ -1076,6 +1255,8 @@ Lemez mérete (GB): Foglalt hely (GB): Foglaltság: 95.0% - KRITIKUS
 **Ellenőrzés** Az előre leírt próbák, 100 GB-os lemezzel, kézzel is számolható adatokkal: 79 → OK, 80 → FIGYELEM, 89 → FIGYELEM, 90 → KRITIKUS. A hibás bemenetek: `500 GB` → „egész számként add meg”, `0` méret → „nem lehet 0”, 100 és 120 → „nagyobb, mint a lemez”. Egyik sem okoz leállást, mert az `int` és az osztás csak az ellenőrzések után fut le.
 
 Egy korlát: az `isdecimal` a tört számot (`499.5`) is elutasítja. Itt ez rendben van, mert a program egész GB-ot kér, és ezt meg is mondja.
+
+*Lehetne másképp?* Külön `if`-ekkel, ahogy egy űrlapnál, egyszerre több hibát is felsorolhatnánk. Itt ez rosszabb volna: ha a méret nem szám, értelmetlen azt is megkérdezni, hogy nagyobb-e nála a foglalt hely. Ahol az egyik kérdés csak a másik után tehető fel, ott lánc kell.
 
 Három szokás, amelyet innen érdemes elvinni: a szigorúbb feltétel kerül előre; előbb ellenőrizz, aztán számolj; a próbákat a kód előtt válaszd ki.
 :::
@@ -1329,7 +1510,9 @@ A bemenet szöveg, és nem biztos, hogy szám; ezért az első kérdés az `isde
 
 A hét próba a tartományok szélei: 0, 1023, 1024, 49151, 49152, 65535, 65536. Ezekhez jön a `https`, a `-1` és az üres sor.
 
-**A két megoldás összevetése.** Az első rövidebb, és egy határ csak egyszer szerepel benne. Az ágai viszont egymásra épülnek: ha valaki felcseréli őket, csendben elromlik. A másodikban minden ág önmagában is igaz mondat, a sorrend nem számít, és egy ellenőr könnyebben összeveti a szabvánnyal. Itt az a veszély, hogy az egyik határt átírják, a párját nem, és rés marad a két sáv között. A `-1` jelentése: „nem szám”; ez csak azért működik, mert a −1 egyik sávba sem esik bele.
+**A két megoldás összevetése.** A második megoldás második sorát a [12. példa](example:ex18) bontja ki lépésekre: számnál a szám, minden másnál −1.
+
+Az első rövidebb, és egy határ csak egyszer szerepel benne. Az ágai viszont egymásra épülnek: ha valaki felcseréli őket, csendben elromlik. A másodikban minden ág önmagában is igaz mondat, a sorrend nem számít, és egy ellenőr könnyebben összeveti a szabvánnyal. Itt az a veszély, hogy az egyik határt átírják, a párját nem, és rés marad a két sáv között. A −1 azért jó jelzés, mert egyik sávba sem esik bele.
 
 Tipikus hibák: a `< 1023` (az 1023 rossz sávba kerül); a hiányzó `isdecimal` (a `https`-re `ValueError` jön); a hiányzó felső határ (a 70000 dinamikus port lesz). A tartományokat az RFC 6335 rögzíti; egy port „rendszerport” volta csak arról szól, ki osztja ki, a biztonságáról nem mond semmit.
 :::
@@ -1710,7 +1893,7 @@ Haladj egyesével: előbb csak a lemez állapota, futtatással kipróbálva; ut�
 :::
 
 :::hint for=pj-monitor level=2
-A küszöbök két változóban a program elején: `FIGYELMEZTETES = 80`, `KRITIKUS = 90`. Egy állapot: `if … >= KRITIKUS`, `elif … >= FIGYELMEZTETES`, `else`. Az összesített: `if lemez_allapot == "KRITIKUS" or memoria_allapot == "KRITIKUS"`, és így tovább. A nulla méret: `foglalt / meret * 100 if meret > 0 else 0.0`.
+A küszöbök két változóban a program elején: `FIGYELMEZTETES = 80`, `KRITIKUS = 90`. Egy állapot: `if … >= KRITIKUS`, `elif … >= FIGYELMEZTETES`, `else`. Az összesített: `if lemez_allapot == "KRITIKUS" or memoria_allapot == "KRITIKUS"`, és így tovább. A nulla méretnél a foglaltság 0.0, különben a szokásos osztás: ezt írhatod `if`–`else` alakban, vagy ha már magabiztosan olvasod, egy sorban.
 :::
 
 :::solution for=pj-monitor
@@ -1727,7 +1910,8 @@ Az összesített állapot táblázata kilenc sor (három állapot a lemezre, há
 - Két határhoz láncolt összehasonlítás való (`0 <= x <= 100`), több kérdéshez `and`, `or`, `not`. Keveréskor tegyél zárójelet, és mindkét oldalra teljes kérdést.
 - A rövidzár miatt a sorrend véd: a védőfeltétel (`meret > 0 and …`) balra kerül.
 - Az üres szöveg és a nulla hamis: `if not nev:`. Az `in` megmondja, hogy szerepel-e valami egy szövegben, de azt nem, hogy hol.
-- A szabály szövegétől a programig: keresd meg a határt jelző szavakat, döntsd el, hány eset lehet igaz egyszerre, bonyolult szabálynál rajzolj döntési táblázatot.
+- Az `a if feltétel else b` egy érték kiválasztása egy sorban. A Python a feltétellel kezdi, és csak a kiválasztott oldalt számolja ki. Ha az ágakban tenni is kell valamit, marad az `if` utasítás.
+- A szabály szövegétől a programig: dönts el egy esetet fejben, keresd meg a határt jelző szavakat, döntsd el, hány eset lehet igaz egyszerre, írd le a lépéseket magyarul, és csak utána Pythonul. Bonyolult szabálynál rajzolj döntési táblázatot.
 - A próbaadatot a kód előtt válaszd ki: a határ, a két szomszédja, és ami kilóg a sorból. Jó próba az, amelyre a hibás program mást ad, mint a helyes.
 - Következik a [4. fejezet](chapter:P4): ismétlés. A program addig kérdez, amíg érvényes adatot nem kap, és egymás után több szervert vagy naplósort dolgoz fel.
 :::

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { theChapter } from "../labels";
+import { capital, theChapter } from "../labels";
 import { api } from "../api";
 import { ChapterContext, params, slug, textOf, useChapter } from "../chapter";
 import { CodeLines } from "../highlight";
@@ -76,10 +76,10 @@ function Sheet({ n, r }: { n: AstNode; r: RebuildRow }) {
 
   return (
     <div className="task rebuild">
-      <div className="task-head"><h4>Feladat <span className="muted" style={{ fontWeight: 400 }}>{r.item}</span></h4></div>
+      <div className="task-head"><h4>{capital(chapter.names[r.item] ?? "feladat")}</h4></div>
       <div className="task-body"><Blocks nodes={n.children ?? []} /></div>
       <div className="cell">
-        {done ? <CodeLines code={code} /> : <Editor value={code} onChange={setCode} onRun={check} label={`${r.item} újraírása`} minLines={6} />}
+        {done ? <CodeLines code={code} /> : <Editor value={code} onChange={setCode} onRun={check} label="A feladat újraírása" minLines={6} />}
         {!done && usesInput(code) && <StdinBox value={stdin} onChange={setStdin} />}
         {!done && (
           <div className="cell-foot">
@@ -112,7 +112,7 @@ function Compare({ old, now, r }: { old: string | undefined; now: string; r: Reb
   const save = async () => {
     const heading = collect(chapter.body, (n) => n.type === "heading" && slug(textOf(n)) === r.section)[0];
     try {
-      await api.addNote({ chapter: chapter.id, section: r.section ?? "", title: heading ? textOf(heading) : "", text: `Újraírás (${r.item}): ${text.trim()}` });
+      await api.addNote({ chapter: chapter.id, section: r.section ?? "", title: heading ? textOf(heading) : "", text: `Újraírás, ${chapter.names[r.item] ?? "feladat"}: ${text.trim()}` });
       setState("saved");
     } catch {
       setState("failed");

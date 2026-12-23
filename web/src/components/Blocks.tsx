@@ -34,6 +34,7 @@ function InlineNode({ n }: { n: AstNode }) {
     case "link": {
       const href = String(n.attrs?.href ?? "");
       if (href.startsWith("chapter:")) return <ChapterLink id={href.slice("chapter:".length)}><Inline nodes={kids} /></ChapterLink>;
+      if (/^(example|task):/.test(href)) return <a href={href.replace("example:", "#kod-").replace("task:", "#feladat-")}><Inline nodes={kids} /></a>;
       const external = /^https?:/.test(href);
       return <a href={href} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}><Inline nodes={kids} /></a>;
     }
@@ -252,7 +253,7 @@ function Claim({ n }: { n: AstNode }) {
       <div className="claim-text"><Blocks nodes={n.children ?? []} /></div>
       <button className={`stamp ev-${kind}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
         <b>{first ? EV_LABEL[kind] ?? kind : "Nincs igazolva"}</b>
-        <span>{first ? first.source ?? first.path ?? first.example ?? first.note ?? "" : "Ehhez az állításhoz még nincs bizonyíték."}</span>
+        <span>{first ? first.source ?? first.path ?? (first.example && chapter.names[first.example]) ?? first.note ?? "" : "Ehhez az állításhoz még nincs bizonyíték."}</span>
         {evidence.length > 1 && <span>+{evidence.length - 1} további bizonyíték</span>}
       </button>
       {open && (
@@ -263,7 +264,7 @@ function Claim({ n }: { n: AstNode }) {
               {e.excerpt && <div>„{e.excerpt}”</div>}
               {e.note && <div>{e.note}</div>}
               {e.url && <SourceLink url={e.url} />}
-              {e.example && <div className="small">A példa: <a href={`#kod-${e.example}`}>{e.example}</a></div>}
+              {e.example && <div className="small">A példa: <a href={`#kod-${e.example}`}>{chapter.names[e.example] ?? "a fejezetben"}</a></div>}
               {e.path && <div className="small"><code>{e.path}</code></div>}
             </div>
           ))}

@@ -57,7 +57,7 @@ export const api = {
   library: () => call<Library>("library"),
   chapter: (id: string) => call<Chapter>(`chapters/${encodeURIComponent(id)}`),
   run: (code: string, opts: { chapter?: string; data?: string; stdin?: string } = {}) => post<RunResult>("run", { code, ...opts }),
-  trace: (code: string, stdin = "") => post<TraceResult>("trace", { code, stdin }),
+  trace: (code: string, stdin = "", files: { chapter?: string; data?: string } = {}) => post<TraceResult>("trace", { code, stdin, ...files }),
   check: (chapter: string, exercise: string, code: string, data?: string) =>
     post<CheckResult>(`check/${encodeURIComponent(chapter)}/${encodeURIComponent(exercise)}`, { code, data }),
   startFolder: (chapter: string, exercise: string, path: string) =>

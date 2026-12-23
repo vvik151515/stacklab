@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { capital } from "../labels";
 import { api } from "../api";
 import { params, useChapter } from "../chapter";
 import { CodeLines } from "../highlight";
@@ -8,6 +9,7 @@ import { Editor } from "./Editor";
 import { RunOutput } from "./Output";
 import { Inline } from "./Blocks";
 import { Guess, GuessResult } from "./Guess";
+import { Lab } from "./Lab";
 import { Tracer } from "./Tracer";
 import { StdinBox, usesInput } from "./Stdin";
 
@@ -38,6 +40,7 @@ export function CodeCell({ node }: { node: AstNode }) {
   const { chapter, index, record } = useChapter();
   const p = params(node);
   const id = p.id ?? "";
+  const shown = chapter.names[id] ?? "példa";
   const original = node.text ?? "";
   const saved = chapter.progress.code[id];
   const [code, setCode] = useState(saved ?? original);
@@ -56,6 +59,7 @@ export function CodeCell({ node }: { node: AstNode }) {
   const given = index.inputs[id];
   const [stdin, setStdin] = useState(given ?? "");
   const needsInput = given !== undefined || usesInput(code);
+  const [trying, setTrying] = useState<string | null>(null); // the code with the values of the experiment
 
   useEffect(() => {
     window.clearTimeout(timer.current);
@@ -85,17 +89,17 @@ export function CodeCell({ node }: { node: AstNode }) {
     setRun(null);
     setGuessed(null);
     try {
-      setTrace(await api.trace(code, stdin));
+      setTrace(await api.trace(code, stdin, { chapter: chapter.id, data: p.data }));
     } finally {
       setBusy("");
     }
   };
 
   return (
-    <section className="cell" id={id ? `kod-${id}` : undefined} aria-label={`Kódpélda ${id}`}>
+    <section className="cell" id={id ? `kod-${id}` : undefined} aria-label={shown}>
       <div className="cell-head">
         <span className="label">
-          <b>{id}</b>
+          <b>{capital(shown)}</b>
           {p.level && <Level n={Number(p.level)} />}
           {expectError && <span className="tag">hibát mutat</span>}
           {edited && <span className="tag">módosítva</span>}
@@ -112,10 +116,11 @@ export function CodeCell({ node }: { node: AstNode }) {
       {trace ? (
         <Tracer code={code} trace={trace} />
       ) : editing ? (
-        <Editor value={code} onChange={change} onRun={doRun} label={`${id} kódja`} minLines={Math.min(original.split("\n").length, 12)} />
-      ) : (
+        <Editor value={code} onChange={change} onRun={doRun} label={`${shown}, kód`} minLines={Math.min(original.split("\n").length, 12)} />
+      ) : trying === null && (
         <CodeLines code={code} hot={hot} />
       )}
+      {p.vary && !edited && !trace && !editing && guess === null && <Lab code={original} vary={p.vary} stdin={stdin} onCode={(c) => { setTrying(c); setRun(null); setGuessed(null); }} />}
       {needsInput && !trace && <StdinBox value={stdin} onChange={setStdin} />}
       {guess !== null && <Guess id={id} value={guess} onChange={setGuess} error={predictsError} edited={edited} />}
       <div className="cell-foot">

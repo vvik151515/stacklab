@@ -18,7 +18,7 @@ SCRIPT = f"""
 import {{ jumpLabel }} from "{LABELS}";
 let text = "";
 for await (const part of process.stdin) text += part;
-console.log(JSON.stringify(JSON.parse(text).map(jumpLabel)));
+console.log(JSON.stringify(JSON.parse(text).map((n) => jumpLabel(n, "3. kérdés"))));
 """
 
 

@@ -19,7 +19,6 @@ function Unit({ c, seen }: { c: LibraryChapter; seen?: { items: number } }) {
       <span className="unit-title">{c.hu}<span className="unit-en">{c.en}</span></span>
       <span className="unit-meta">
         {seen && <span className="tag">{seen.items} elem gyakorolva</span>}
-        <span className="unit-id" title="A fejezet azonosítója">{c.id}</span>
       </span>
       <span className="unit-bar" aria-label={`${done} / ${states.length} szempont kész`}>
         {[...states].sort((a, b) => STATE_ORDER.indexOf(a) - STATE_ORDER.indexOf(b)).map((s, k) => <i key={k} className={`st-${s}`} />)}

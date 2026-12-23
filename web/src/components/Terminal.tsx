@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { capital } from "../labels";
 import { params, useChapter } from "../chapter";
 import type { AstNode } from "../types";
 import { Inline } from "./Blocks";
@@ -8,7 +9,7 @@ const PROMPT = "> ";
 
 /** A terminal session: the learner types the commands in their own terminal, so there is nothing to run here. */
 export function Terminal({ node }: { node: AstNode }) {
-  const { index } = useChapter();
+  const { chapter, index } = useChapter();
   const p = params(node);
   const id = p.id ?? "";
   const lines = (node.text ?? "").replace(/\n$/, "").split("\n");
@@ -20,9 +21,9 @@ export function Terminal({ node }: { node: AstNode }) {
     setCopied(k);
   };
   return (
-    <section className="cell terminal" id={id ? `kod-${id}` : undefined} aria-label={`Terminál ${id}`}>
+    <section className="cell terminal" id={id ? `kod-${id}` : undefined} aria-label={`${chapter.names[id] ?? "példa"}, terminál`}>
       <div className="cell-head">
-        <span className="label"><b>{id}</b>{p.level && <Level n={Number(p.level)} />} Terminál</span>
+        <span className="label"><b>{capital(chapter.names[id] ?? "példa")}</b>{p.level && <Level n={Number(p.level)} />} Terminál</span>
       </div>
       <pre className="code" tabIndex={0}>
         <code>

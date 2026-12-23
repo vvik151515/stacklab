@@ -26,7 +26,7 @@ export function highlightLine(line: string, python: boolean): React.ReactNode[] 
   return out;
 }
 
-export function CodeLines({ code, lang = "python", current, errLine, hot }: { code: string; lang?: string; current?: number; errLine?: number | null; hot?: Set<number> }) {
+export function CodeLines({ code, lang = "python", current, errLine, hot, marks }: { code: string; lang?: string; current?: number; errLine?: number | null; hot?: Set<number>; marks?: Map<number, "ran" | "skip"> }) {
   const lines = code.replace(/\n$/, "").split("\n");
   return (
     <pre className="code" tabIndex={0}>
@@ -34,7 +34,8 @@ export function CodeLines({ code, lang = "python", current, errLine, hot }: { co
         {lines.map((l, i) => (
           <span
             key={i}
-            className={["ln", current === i + 1 ? "current" : "", errLine === i + 1 ? "errline" : "", hot?.has(i + 1) ? "current" : ""].join(" ").trim()}
+            className={["ln", current === i + 1 ? "current" : "", errLine === i + 1 ? "errline" : "", hot?.has(i + 1) ? "current" : "", l.trim() && marks?.has(i + 1) ? marks.get(i + 1) : ""].join(" ").trim()}
+            title={l.trim() && marks?.get(i + 1) === "skip" ? "Ez a sor kimaradt" : undefined}
           >
             {highlightLine(l, lang === "python")}
             {"\n"}

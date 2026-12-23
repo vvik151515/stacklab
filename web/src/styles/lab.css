@@ -12,6 +12,10 @@
 .code .ln { display: block; position: relative; padding-left: 2.6rem; min-height: 1.6em; }
 .code .ln::before { counter-increment: ln; content: counter(ln); position: absolute; left: 0; width: 1.8rem; text-align: right; color: var(--faint); user-select: none; }
 .code .ln.current { background: var(--petrol-soft); box-shadow: inset 3px 0 0 var(--petrol); }
+.code .ln.skip { opacity: 0.42; }
+.code .ln.ran::after, .code .ln.skip::after { position: absolute; left: 1.95rem; top: 0.15em; font-size: 0.72em; user-select: none; }
+.code .ln.ran::after { content: "✓"; color: var(--green); }
+.code .ln.skip::after { content: "–"; color: var(--graphite); }
 .code .ln.errline { background: var(--red-soft); box-shadow: inset 3px 0 0 var(--red); }
 .tok-kw { color: var(--petrol); font-weight: 600; }
 .tok-str { color: var(--green); }
@@ -57,6 +61,21 @@
 .vars td.type { color: var(--faint); width: 18%; }
 .vars tr.changed td { animation: changed 900ms var(--ease); }
 @keyframes changed { from { background: var(--petrol-soft); } to { background: transparent; } }
+.vars s { color: var(--faint); }
+.calc { list-style: none; margin: 0 0 0.8rem; padding: 0; }
+.calc li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.5rem; padding: 0.2rem 0; border-bottom: 1px dashed var(--rule); }
+.calc code { font-size: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.calc .gives code { font-weight: 700; color: var(--petrol); }
+.calc .left-out { color: var(--graphite); }
+.calc .left-out code { text-decoration: line-through; opacity: 0.6; }
+.calc .stuck { color: var(--red); }
+.lab { border-top: 1px solid var(--rule); }
+.lab-knobs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.2rem; padding: 0.6rem 1rem; font-family: var(--font-ui); font-size: 0.85rem; background: var(--ground); }
+.lab-knobs label { display: inline-flex; align-items: center; gap: 0.5rem; }
+.lab-knobs input[type="range"] { width: 10rem; accent-color: var(--petrol); }
+.lab-knobs output { min-width: 2.6rem; font-family: var(--font-code); font-weight: 700; }
+.lab-knobs select { font-family: var(--font-code); }
+.tracer .code .ln { white-space: pre-wrap; overflow-wrap: anywhere; } /* the narrow column must not hide the end of a line */
 .stack { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.8rem; }
 .stack span { font-family: var(--font-code); font-size: 0.75rem; padding: 0.1rem 0.4rem; border: 1px solid var(--rule-strong); border-radius: 3px; background: var(--sheet); }
 .stack span:last-child { border-color: var(--petrol); color: var(--petrol); }

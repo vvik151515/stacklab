@@ -68,6 +68,8 @@ export interface QaDimension {
 export interface Chapter {
   id: string;
   pack: string;
+  /** Id -> "3. kérdés", "2. példa": what is shown instead of an internal id (ADR 0032). */
+  names: Record<string, string>;
   meta: Record<string, unknown> & { title?: string; title_en?: string; objectives?: { id: string; text: string }[] };
   body: AstNode;
   glossary: Record<string, GlossaryEntry>;
@@ -193,20 +195,38 @@ export interface TraceValue {
   same?: string[];
 }
 
-export interface TraceStep {
+/** One operation inside a line, a part that was left out, or the operation at which the line stopped. */
+export interface CalcRow {
+  expr?: string;
+  value?: string | null; // null: the call only printed
+  failed?: boolean;
+  skipped?: string;
+  why?: "and" | "or" | "if";
+}
+
+/** One line that ran, with the variables after it. A line that calls a function of the program has two views. */
+export interface TraceView {
   line: number;
-  event: "line" | "return" | "exception";
+  kind?: string;
+  phase: "whole" | "into" | "back";
   function: string;
   stack: string[];
   locals: Record<string, TraceValue>;
+  /** What a changed name stood for before the line. */
+  before: Record<string, string>;
   globals?: Record<string, TraceValue>;
   stdout_len: number;
+  rows: CalcRow[];
+  test?: boolean;
+  skip?: [number, number];
+  loop?: "next" | "done";
+  calls?: string;
   value?: { type: string; repr: string };
   exception?: string;
 }
 
 export interface TraceResult {
-  steps: TraceStep[];
+  views: TraceView[];
   stdout: string;
   truncated: boolean;
   error: { type: string; message: string; line: number | null } | null;

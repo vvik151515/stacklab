@@ -1,4 +1,4 @@
-import type { AstNode } from "./types";
+import type { AstNode, CalcRow, TraceView } from "./types";
 
 // Plain functions without React, so that tests/test_web_labels.py can run them on the real chapters.
 
@@ -8,12 +8,17 @@ export function textOf(n: AstNode): string {
   return (n.children ?? []).map(textOf).join("");
 }
 
-const id = (n: AstNode) => (n.attrs?.params as Record<string, string> | undefined)?.id ?? "";
+/** "3. kérdés" -> "3. kérdés: melyik eszköz kell?" for a question about choosing. */
+export function questionTitle(name: string, choose: boolean): string {
+  return choose ? `${name}: melyik eszköz kell?` : name;
+}
+
+export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** An entry of the Ctrl+K list. Of a question only the question: its list marks the right answer. */
-export function jumpLabel(n: AstNode): string {
+export function jumpLabel(n: AstNode, name: string): string {
   const shown = n.attrs?.name === "check" ? { ...n, children: n.children?.filter((c) => c.type === "paragraph") } : n;
-  return `${id(n)}: ${textOf(shown).slice(0, 60)}`;
+  return `${name}: ${textOf(shown).slice(0, 60)}`;
 }
 
 /** The Hungarian definite article before a number: "az 5.", "az 1.", but "a 10.". */
@@ -42,4 +47,37 @@ export function numbered(n: number | null | undefined, title: string): string {
 /** What the comparison of a prediction says about the first line that differs. */
 export function firstDifference(line: number, spaces: boolean): string {
   return spaces ? `Majdnem: ${article(line)} ${line}. sorban csak a szóközök térnek el` : `✗ Az első eltérés ${article(line)} ${line}. sorban van`;
+}
+
+const linesOf = (a: number, b: number) => (a === b ? `${article(a)} ${a}. sor` : `${article(a)} ${a}–${b}. sor`);
+
+/** What happened at one step of a recorded run, in a sentence. Empty when the calculation says it all. */
+export function stepNote(v: Pick<TraceView, "kind" | "phase" | "test" | "skip" | "loop" | "calls" | "exception" | "value" | "function">): string {
+  const left = v.skip ? ` Kimarad ${linesOf(v.skip[0], v.skip[1])}.` : "";
+  if (v.exception) return `Itt elakadt a program: ${v.exception}`;
+  if (v.phase === "into") return v.calls?.startsWith("<") ? "Ez a sor itt még nincs kész: előbb a benne lévő rész fut le." : `Ez a sor függvényt hív: a program most belép ebbe: ${v.calls}. Ha végzett, ide tér vissza.`;
+  if (v.kind === "if") return v.test ? `A feltétel igaz: a beljebb kezdődő sorok következnek.${left}` : `A feltétel hamis.${left}`;
+  if (v.kind === "while") return v.test ? "A feltétel igaz: jön még egy kör." : `A feltétel hamis: a ciklus véget ért.${left}`;
+  if (v.kind === "for") return v.loop === "next" ? "A ciklus a következő elemre lép." : "Elfogytak az elemek: a ciklus véget ért.";
+  if (v.kind === "functiondef") return "Elkészült a függvény, de a törzse még nem futott le. Akkor fog, amikor valami meghívja.";
+  if (v.value) return v.value.repr === "None" && v.kind !== "return" ? "A függvény a végére ért. Nem adott vissza értéket (None)." : `A függvény ezt adja vissza: ${v.value.repr}`;
+  if (v.phase === "back") return "A függvény végzett, és a program befejezte ezt a sort.";
+  return "";
+}
+
+/** Why a part of a line was never calculated. */
+export function skipReason(why: CalcRow["why"]): string {
+  if (why === "and") return "az and bal oldala hamis, ezért ez már nem változtat az eredményen";
+  if (why === "or") return "az or bal oldala igaz, ezért ez már nem változtat az eredményen";
+  return "a feltétel a másik értéket választotta";
+}
+
+/** Which lines ran and which were passed over, up to a step. The latest event decides: a loop may skip and then run. */
+export function lineMarks(views: Pick<TraceView, "line" | "skip">[], upTo: number): Map<number, "ran" | "skip"> {
+  const out = new Map<number, "ran" | "skip">();
+  for (const v of views.slice(0, upTo + 1)) {
+    if (v.skip) for (let n = v.skip[0]; n <= v.skip[1]; n++) out.set(n, "skip");
+    out.set(v.line, "ran");
+  }
+  return out;
 }

@@ -263,7 +263,9 @@ def test_every_part_of_a_chained_comparison_is_changed() -> None:
 
 def test_the_mistakes_beginners_make_are_tried() -> None:
     """Only limits were changed, so a report with a wrong sign or an early round() passed (casebook C063)."""
-    source = "a = 5\nb = 3\nnev = input().strip()\nif a and not (b):\n    print(f'{a - b} GB, {a / b * 100:.1f}%', nev)\n"
+    source = (
+        "a = 5\nb = 3\nnev = input().strip()\nif a and not (b):\n    print(f'{a - b} GB, {a / b * 100:.1f}%', nev)\n"
+    )
     changes = {v.change for v in mutants.variants(source)}
     assert changes == {
         "a and (not b) -> a or not b",

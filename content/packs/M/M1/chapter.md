@@ -90,9 +90,11 @@ False
 - L4: A mondatkezdő `A` sem ugyanaz, mint az `a`.
 :::
 
-Ha így számolnánk, a `leállt`, a `Leállt` és a `leállt.` három külön szó volna, három külön számlálóval. Kevés adatból ez különösen fáj: ami együtt háromszor fordult elő, az külön-külön egyszer. Ezért előbb rendet teszünk:
+Ha így számolnánk, a `leállt`, a `Leállt` és a `leállt.` három külön szó volna, három külön számlálóval. Kevés adatból ez különösen fáj: ami együtt háromszor fordult elő, az külön-külön egyszer. Ezért előbb rendet teszünk. Írj be más mondatokat is:
 
-```python id=ex2 level=1
+```python id=ex2 level=1 vary="mondat:Kész? Igen! Elindult.|A mentés hibával leállt.|Jaj!!!|Indul 8.5 perc múlva"
+mondat = "Kész? Igen! Elindult."
+
 def darabol(mondat):
     """Kisbetűs szavak; az írásjelek külön darabok."""
     mondat = mondat.lower()
@@ -100,32 +102,62 @@ def darabol(mondat):
         mondat = mondat.replace(jel, f" {jel} ")
     return mondat.split()
 
-print(darabol("A mentés hibával leállt."))
-print(darabol("Kész? Igen, elindult!"))
+print(darabol(mondat))
+print(len(darabol(mondat)), "darab")
 ```
 
 ```output for=ex2
-['a', 'mentés', 'hibával', 'leállt', '.']
-['kész', '?', 'igen', ',', 'elindult', '!']
+['kész', '?', 'igen', '!', 'elindult', '.']
+6 darab
 ```
 
 :::explain for=ex2
-- L1-2: A bontás külön függvény, mert tanításkor és használatkor is **ugyanígy** kell bontani.
-- L3: A kis- és nagybetű különbsége eltűnik, így az „A” és az „a” ugyanaz a szó lesz.
-- L4-5: Mind a négy írásjel két oldalára szóköz kerül, így elválik a szótól.
-- L6: A `split` a több egymás utáni szóközt is egynek veszi, ezért a fölösleges szóköz nem okoz üres darabot.
-- L8: Öt darab: négy szó és a pont.
-- L9: A vessző, a kérdőjel és a felkiáltójel is önálló darab lett.
+- L3: A bontás külön függvény, mert tanításkor és használatkor is **ugyanígy** kell bontani.
+- L5: A kis- és nagybetű különbsége eltűnik: az „Igen” és az „igen” ugyanaz a szó lesz.
+- L6-7: Mind a négy írásjel két oldalára szóköz kerül, így elválik a szótól.
+- L8: A `split` több egymás utáni szóközt is egynek vesz, ezért a fölösleges szóköz nem okoz üres darabot.
+- L10-11: Az írásjelek is önálló darabok, tehát a darabszám nagyobb, mint a szavak száma.
 :::
 
-Egy ilyen darab neve [[token]], a bontásé [[tokenizálás]]. A pontot szándékosan tartottuk meg: ebből tanulja meg a modell, **hol szokott véget érni egy mondat**. A `lower` viszont információt dob el. A modellünk soha nem fog nagybetűt írni, mert soha nem látott olyat.
+Egy ilyen darab neve [[token]], a bontásé [[tokenizálás]]. Az írásjeleket szándékosan tartottuk meg: a pontból tanulja meg a modell, **hol szokott véget érni egy mondat**. A `lower` viszont információt dob el. A modellünk soha nem fog nagybetűt írni, mert soha nem látott olyat.
+
+:::exercise id=pb-szeletel objective=o1 kind=predict ladder=try check=pb_szeletel
+**Bonts fejben.** A fenti `darabol` függvényt hívjuk. Írd be, mit ad vissza a három kifejezés.
+:::
+
+```python starter=pb-szeletel
+# len(darabol("Elég. Elég!"))
+hossz = 0
+
+# darabol("Nyitva? Zárva!")[2]
+harmadik = "?"
+
+# "zárva" in darabol("ZÁRVA!")
+benne = None
+```
+
+```python solves=pb-szeletel
+hossz = 4
+harmadik = "zárva"
+benne = True
+```
+
+:::hint for=pb-szeletel level=1
+Írd fel papírra a darabokat egymás mellé. Az írásjel is külön darab, a sorszámozás pedig nullától indul.
+:::
+
+:::solution for=pb-szeletel
+4, `"zárva"` és `True`.
+
+Az első mondat darabjai: `elég`, `.`, `elég`, `!`. A másodiké: `nyitva`, `?`, `zárva`, `!`, ebből a 2-es indexű a harmadik. A harmadik kérdésnél a kisbetűsítés és a felkiáltójel leválasztása együtt teszi a választ igazzá.
+:::
 
 :::concept id=fo-token title="Token és tokenizálás"
 **Milyen problémát old meg?** A számláláshoz egységek kellenek. Ha minden írásváltozat külön egység, az adat szétforgácsolódik; ha túl sokat mosunk össze, elvész, ami számított volna.
 
 **Hogyan működik?** Egy rögzített szabály a szöveget darabok listájává alakítja. Nálunk a darab egy kisbetűs szó vagy egy írásjel. Lehetne egyetlen karakter is, vagy egy szó része.
 
-**Mire használjuk?** Minden nyelvi modell ezzel kezdi. A nagy modellek többnyire szórészekkel dolgoznak, mert azokból a sosem látott szavak is összerakhatók. Ilyen bontót a [27. fejezetben](chapter:A2a) írsz.
+**Miről ismered fel?** A program szerint két ugyanolyan szó különbözik, vagy egy biztosan ismert szóra azt mondja, hogy sosem látta. Ilyenkor írasd ki a darabokat mindkét oldalon, és hasonlítsd össze őket.
 
 **Mire figyelj?** Tanításkor és használatkor ugyanazt a bontást alkalmazd. Ha a modell kisbetűs szavakat számolt, és te `Mentés` után kérdezed, azt fogja mondani, hogy ilyet még nem látott.
 :::
@@ -197,7 +229,65 @@ leállt -> .
 - L4: Hat darabból öt pár lesz. Az első pár azt mondja meg, mivel **kezdődhet** egy mondat; ezért kellett a kezdőjel.
 :::
 
-Most jöhet a tanítás: végigmegyünk minden mondaton, és minden párt feljegyzünk. Ez a hat mondat lesz a tanítószöveg, és végig ezzel dolgozunk:
+Hogyan tároljuk, melyik pár hányszor fordult elő? Az első ötlet egy szótár, amelyben a pár a kulcs, és a darabszám az érték. Három rövid mondattal:
+
+```python id=ex15 level=1
+mondatok = [["<", "a", "lift", "jár", "."], ["<", "a", "lift", "áll", "."], ["<", "a", "lépcső", "áll", "."]]
+parok = {}
+for darabok in mondatok:
+    for par in zip(darabok, darabok[1:]):
+        parok[par] = parok.get(par, 0) + 1
+print(parok[("a", "lift")])
+
+for par, hanyszor in parok.items():
+    if par[0] == "lift":
+        print("lift ->", par[1], hanyszor)
+```
+
+```output for=ex15
+2
+lift -> jár 1
+lift -> áll 1
+```
+
+:::explain for=ex15
+- L1: Három mondat, már felbontva: a lista elemei is listák.
+- L3-5: A külső ciklus mondatról mondatra halad, a belső a mondat párjain. A `par` egy kételemű tuple, ezért lehet kulcs, és a számlálás a szokásos.
+- L6: Egy adott pár számát rögtön megkapjuk.
+- L8-10: Azt viszont, hogy **mi minden** jöhet a `lift` után, csak úgy tudjuk meg, ha az összes páron végigmegyünk.
+:::
+
+Működik, de rossz kérdésre gyors. Nekünk nem egy adott pár kell, hanem egy szó **összes folytatása**, és ezt minden új szónál megkérdezzük. A tárolás formáját mindig ahhoz a kérdéshez igazítsd, amelyet a legtöbbször teszel fel.
+
+Tegyük tehát az előző szót kulcsnak, és az értéke legyen egy második, belső szótár: a folytatások a darabszámukkal. Lépésenként nézve jól látszik, mikor születik új belső szótár:
+
+```python id=ex16 level=1
+darabok = ["<", "a", "lift", "áll", "a", "lift", "jár"]
+modell = {}
+for elozo, kovetkezo in zip(darabok, darabok[1:]):
+    if elozo not in modell:
+        modell[elozo] = {}
+    folytatasok = modell[elozo]
+    folytatasok[kovetkezo] = folytatasok.get(kovetkezo, 0) + 1
+print(modell["a"])
+print(modell["lift"])
+```
+
+```output for=ex16
+{'lift': 2}
+{'áll': 1, 'jár': 1}
+```
+
+:::explain for=ex16
+- L4-5: Ha ezt a szót most látjuk először, kap egy üres belső szótárat.
+- L6: A `folytatasok` név **ugyanarra** a belső szótárra mutat, amely a `modell` szótárban van. Másolat nem készül.
+- L7: Ezért ami ide bekerül, az a modellben is ott lesz.
+- L8-9: Az `a` után kétszer jött `lift`. A `lift` után egyszer `áll`, egyszer `jár`.
+:::
+
+A negyedik, ötödik és hatodik sor együtt a [7. fejezetben](chapter:P7) megismert `setdefault`: `folytatasok = modell.setdefault(elozo, {})`. Innentől így írjuk.
+
+Most jöhet a teljes tanítás: végigmegyünk minden mondaton, és minden párt feljegyzünk. Ez a hat mondat lesz a tanítószöveg, és végig ezzel dolgozunk:
 
 ```python id=ex4 level=2
 NAPLO = [
@@ -211,7 +301,8 @@ NAPLO = [
 
 def darabol(mondat):
     """Kezdőjel, kisbetűs szavak, pont."""
-    return ["<", *mondat.lower().replace(".", " .").split()]
+    tiszta = mondat.lower().replace(".", " .")
+    return ["<", *tiszta.split()]
 
 def tanit(mondatok):
     """Előző darab -> {következő darab: hányszor}."""
@@ -240,63 +331,13 @@ hibával -> {'leállt': 2}
 
 :::explain for=ex4
 - L1-8: A tanítószöveg: hat mondat egy műszaknaplóból.
-- L10-12: Ebben a szövegben az egyetlen írásjel a pont, ezért a bontó rövidebb lehet. A kezdőjel a lista elejére kerül, a csillag utána kicsomagolja a darabokat.
-- L14-16: A tanítás eredménye szótár, amelynek az értékei is szótárak. Kezdetben üres: a modell semmit sem tud.
-- L17-19: Mondatonként haladunk, felbontjuk a mondatot, és végigmegyünk a szomszédos párokon. A két ciklus miatt az egyik mondat vége nem kapcsolódik a következő elejéhez.
-- L20-21: Előkeressük az előző darabhoz tartozó belső szótárt (ha még nincs, most jön létre), és abban számolunk, ahogy a [7. fejezetben](chapter:P7).
-- L22: Ez a szótár **a modell**. Nincs mögötte semmi más.
-- L24-26: Betanítjuk, és megnézzük öt darab folytatásait. A `<` sora: négy mondat kezdődött `a`-val, kettő `az`-zal. A `sikeresen` után kétszer jött `elindult`, egyszer `lefutott`.
-- L27: Tizenhárom különböző darab után van feljegyzés. A pont nincs köztük, mert utána véget ér a mondat.
-:::
-
-A darabszámból úgy lesz [[esély]], hogy elosztod az összessel. A `sikeresen` háromszor fordult elő, ebből kétszer `elindult` követte: 2/3, vagyis 67%.
-
-```python id=ex5 level=2
-modell = {"<": {"a": 4, "az": 2}, "sikeresen": {"lefutott": 1, "elindult": 2}, "hibával": {"leállt": 2}}
-
-def esely(modell, elozo, kovetkezo):
-    """Mekkora eséllyel jön a következő darab az előző után? 0 és 1 közötti szám."""
-    folytatasok = modell.get(elozo, {})
-    if not folytatasok:
-        return 0
-    return folytatasok.get(kovetkezo, 0) / sum(folytatasok.values())
-
-print(f"{esely(modell, 'sikeresen', 'elindult'):.2f}")
-print(f"{esely(modell, 'hibával', 'leállt'):.2f}")
-print(f"{esely(modell, 'hibával', 'lefutott'):.2f}")
-print(f"{esely(modell, 'banán', 'leállt'):.2f}")
-```
-
-```output for=ex5
-0.67
-1.00
-0.00
-0.00
-```
-
-:::explain for=ex5
-- L1: Az előző modell három sora.
-- L3-5: Egyetlen pár esélyét keressük. Ismeretlen előző darabnál üres szótárt kapunk, nem hibaüzenetet.
-- L6-7: Ha nincs feljegyzés, nincs mit elosztani; a nullával osztást így kerüljük el.
-- L8: Hányszor jött ez, osztva azzal, hányszor jött bármi.
-- L10: Kettő a háromból.
-- L11: Kettő a kettőből: a modell szerint ez **biztos**. Két mondatból ez merész következtetés.
-- L12: Ilyen párt nem látott, tehát 0. Ez nem azt jelenti, hogy lehetetlen.
-- L13: A `banán` ismeretlen. Itt a 0 mást jelent: egyáltalán nincs miből becsülni.
-:::
-
-:::concept id=fo-szopar title="Szópármodell"
-**Milyen problémát old meg?** Egy egész mondatot szinte soha nem látunk kétszer szóról szóra, ezért a teljes mondatok számlálása semmire sem jó. A szópárok viszont ismétlődnek, így már kevés szövegből is van mit számolni.
-
-**Hogyan működik?** A [[szópármodell]] minden darabhoz feljegyzi, mi követte, és hányszor. Az esély a pár darabszáma osztva az előző darab összes folytatásával. Egy sorban az esélyek összege ezért mindig 1.
-
-**Mire használjuk?** Kis eszközökben ma is: gépelési javaslathoz, elgépelés kiválasztásához, nyelv felismeréséhez, szokatlan eseménysor jelzéséhez. A párokat szakszóval **bigramnak** hívják, a hosszabb sorozatokat n-gramnak.
-
-**Mire figyelj?** Az esély csak annyira jó, amennyi adat van mögötte. A 2-ből 2 és a 2000-ből 2000 egyaránt 100%, de az egyiknek alig van súlya. A kiírt százalék mellé ezért érdemes odatenni a darabszámot is.
-:::
-
-:::claim id=c-bigram
-Az n-gram szavak rendezett sorozata, amelyből nyelvi modellt lehet építeni; az N a sorozat szavainak száma. Ha N értéke 2, a neve bigram.
+- L10-13: Ebben a szövegben az egyetlen írásjel a pont, ezért a bontó rövidebb lehet. A kezdőjel a lista elejére kerül, a csillag utána kicsomagolja a darabokat.
+- L15-17: A tanítás eredménye szótár, amelynek az értékei is szótárak. Kezdetben üres: a modell semmit sem tud.
+- L18-20: Mondatonként haladunk, felbontjuk a mondatot, és végigmegyünk a szomszédos párokon. A két ciklus miatt az egyik mondat vége nem kapcsolódik a következő elejéhez.
+- L21-22: Előkeressük az előző darabhoz tartozó belső szótárt (ha még nincs, most jön létre), és abban számolunk.
+- L23: Ez a szótár **a modell**. Nincs mögötte semmi más.
+- L25-27: Betanítjuk, és megnézzük öt darab folytatásait. A `<` sora: négy mondat kezdődött `a`-val, kettő `az`-zal. A `sikeresen` után kétszer jött `elindult`, egyszer `lefutott`.
+- L28: Tizenhárom különböző darab után van feljegyzés. A pont nincs köztük, mert utána véget ér a mondat.
 :::
 
 :::exercise id=pb-parok objective="o2" kind=program ladder=try check=pb_parok
@@ -330,9 +371,152 @@ Két dolog kell a törzsbe: egy feltétel, hogy csak azok a párok számítsanak
 Ha az utolsó esemény éppen riasztás volna, az kimaradna, mert nincs utána semmi. Ez így helyes: még nem tudjuk, mi következik.
 :::
 
+## Darabszámból esély
+
+A darabszámból úgy lesz [[esély]], hogy elosztod az összessel. A `sikeresen` háromszor fordult elő, ebből kétszer `elindult` követte: 2/3, vagyis 67%.
+
+```python id=ex5 level=2
+modell = {"<": {"a": 4, "az": 2}, "sikeresen": {"lefutott": 1, "elindult": 2}, "hibával": {"leállt": 2}}
+
+def esely(modell, elozo, kovetkezo):
+    """Mekkora eséllyel jön a következő darab az előző után? 0 és 1 közötti szám."""
+    folytatasok = modell.get(elozo, {})
+    if not folytatasok:
+        return 0
+    osszes = sum(folytatasok.values())
+    return folytatasok.get(kovetkezo, 0) / osszes
+
+print(f"{esely(modell, 'sikeresen', 'elindult'):.2f}")
+print(f"{esely(modell, 'hibával', 'leállt'):.2f}")
+print(f"{esely(modell, 'hibával', 'lefutott'):.2f}")
+print(f"{esely(modell, 'banán', 'leállt'):.2f}")
+```
+
+```output for=ex5
+0.67
+1.00
+0.00
+0.00
+```
+
+:::explain for=ex5
+- L1: Az előző modell három sora.
+- L5: Ismeretlen előző darabnál üres szótárt kapunk, nem hibaüzenetet.
+- L6-7: Ha nincs feljegyzés, nincs mit elosztani; a nullával osztást így kerüljük el.
+- L8-9: Hányszor jött ez, osztva azzal, hányszor jött bármi **ugyanezután a szó után**.
+- L11: Kettő a háromból.
+- L12: Kettő a kettőből: a modell szerint ez **biztos**. Két mondatból ez merész következtetés.
+- L13: Ilyen párt nem látott, tehát 0. Ez nem azt jelenti, hogy lehetetlen.
+- L14: A `banán` ismeretlen. Itt a 0 mást jelent: egyáltalán nincs miből becsülni.
+:::
+
+:::concept id=fo-szopar title="Szópármodell"
+**Milyen problémát old meg?** Egy egész mondatot szinte soha nem látunk kétszer szóról szóra, ezért a teljes mondatok számlálása semmire sem jó. A szópárok viszont ismétlődnek, így már kevés szövegből is van mit számolni.
+
+**Hogyan működik?** A [[szópármodell]] minden darabhoz feljegyzi, mi követte, és hányszor. Az esély a pár darabszáma osztva az előző darab összes folytatásával. Egy sorban az esélyek összege ezért mindig 1.
+
+**Miről ismered fel?** A feladat sorban álló dolgokról szól, és az a kérdés, mi szokott mi után jönni. A „szó” lehet betű, esemény, megálló vagy egy nap időjárása is.
+
+**Mire figyelj?** Az esély csak annyira jó, amennyi adat van mögötte. A 2-ből 2 és a 2000-ből 2000 egyaránt 100%, de az egyiknek alig van súlya. A kiírt százalék mellé ezért érdemes odatenni a darabszámot is.
+:::
+
+:::claim id=c-bigram
+Az n-gram szavak rendezett sorozata, amelyből nyelvi modellt lehet építeni; az N a sorozat szavainak száma. Ha N értéke 2, a neve bigram.
+:::
+
+:::exercise id=pb-esely objective=o2 kind=program ladder=try check=pb_esely
+**A százalék mögé nézve.** Írj `leiras(folytatasok, szo)` függvényt, amely az esélyt és a mögötte álló adatot együtt mutatja. A `{"lefutott": 1, "elindult": 2}` szótárra:
+
+- `elindult` esetén `"67% (3 esetből 2)"`;
+- `leállt` esetén, amely nincs a szótárban, `"0% (3 esetből 0)"`;
+- üres szótárra `"nincs adat"`.
+:::
+
+```python starter=pb-esely
+def leiras(folytatasok, szo):
+    return "?"
+
+
+sor = {"lefutott": 1, "elindult": 2}
+print(leiras(sor, "elindult"))
+print(leiras(sor, "leállt"))
+print(leiras({}, "leállt"))
+```
+
+```python solves=pb-esely
+def leiras(folytatasok, szo):
+    if not folytatasok:
+        return "nincs adat"
+    osszes = sum(folytatasok.values())
+    ennyi = folytatasok.get(szo, 0)
+    return f"{ennyi / osszes:.0%} ({osszes} esetből {ennyi})"
+
+
+sor = {"lefutott": 1, "elindult": 2}
+print(leiras(sor, "elindult"))
+print(leiras(sor, "leállt"))
+print(leiras({}, "leállt"))
+```
+
+:::hint for=pb-esely level=1
+Előbb számold ki külön változóba az összes esetet és a keresett szó darabszámát. A százalékot az f-szöveg `:.0%` formája is meg tudja csinálni.
+:::
+
+:::solution for=pb-esely
+Két szám kell: a szó darabszáma és a sor összege. Mindkettő bekerül a szövegbe, ezért érdemes nevet adni nekik.
+
+A „0%” és a „nincs adat” két külön válasz. Az elsőnél három esetet láttunk, és egyik sem ilyen volt; a másodiknál semmit sem láttunk.
+:::
+
+## Legyél te a választó
+
+A modell készen van, és mindenre esélyeket mond. Hogy ebből mondat legyen, valakinek választania kell. Most te leszel az:
+
+:::viz id=v-valassz kind=nextword
+```json
+{"title": "Írj mondatot a modellel", "sentences": ["A mentés sikeresen lefutott.", "A mentés hibával leállt.", "A webszerver sikeresen elindult.", "A webszerver hibával leállt.", "Az adatbázis sikeresen elindult.", "Az adatbázis lassan válaszol."]}
+```
+Kattints egy folytatásra, és ismételd, amíg véget nem ér a mondat. A kiválasztott szavak alatt az áll, melyik tanítómondatokban következett ez a szó az előző után. Próbáld ki sorban: (1) írd meg pontosan a 2. mondatot; (2) írj olyat, amely **nincs** a hat között; (3) nyomkodd végig „A leggyakoribb” gombot, és nézd meg, melyik fajta lett.
+:::
+
+:::exercise id=pb-bejar objective=o4 kind=predict ladder=try check=pb_bejar
+**Mit tud ez a modell leírni?** Döntsd el mindegyik mondatról, kijöhet-e a hat naplómondatból tanult modellből, ha szerencsések a választások. `True` vagy `False` legyen a válasz.
+:::
+
+```python starter=pb-bejar
+# a webszerver hibával leállt .
+elso = None
+
+# az adatbázis hibával leállt .
+masodik = None
+
+# a mentés sikeresen elindult .
+harmadik = None
+
+# a webszerver lassan válaszol .
+negyedik = None
+```
+
+```python solves=pb-bejar
+elso = True
+masodik = False
+harmadik = True
+negyedik = False
+```
+
+:::hint for=pb-bejar level=1
+Menj végig a mondaton párról párra. Elég egyetlen olyan pár, amely egyik naplómondatban sem fordult elő, és a mondat nem születhet meg.
+:::
+
+:::solution for=pb-bejar
+Az első és a harmadik kijöhet, a második és a negyedik nem.
+
+Az `adatbázis` után csak `sikeresen` és `lassan` állt, a `webszerver` után csak `sikeresen` és `hibával`. A harmadik mondat minden párja szerepelt valahol, ezért a modell leírhatja, pedig **ilyen mondat a naplóban nincs**. A modell nem mondatokat ismer, csak lépéseket.
+:::
+
 ## Választás a folytatások közül
 
-A modell megadta az esélyeket. A programnak egyetlen darabot kell kiírnia. Kézenfekvő mindig a legesélyesebbet választani; ennek a neve [[mohó választás]].
+A programban a választás is egy függvény lesz. Kézenfekvő mindig a legesélyesebbet venni; ennek a neve [[mohó választás]].
 
 ```python id=ex6 level=2
 modell = {
@@ -371,58 +555,106 @@ a mentés sikeresen elindult .
 - L18: A darabokból szóközökkel összefűzve lesz mondat.
 :::
 
-Két dolog is feltűnhetett. Az első, hogy a program **mindig ugyanezt** a mondatot írja, akárhányszor futtatod. A második érdekesebb: ez a mondat **nincs a naplóban**. A mentés lefutott vagy leállt, de sehol nem „indult el”. Erre hamarosan visszatérünk.
+A program **mindig ugyanezt** a mondatot írja, akárhányszor futtatod. És ez éppen az a mondat, amely nincs a naplóban: a mentés lefutott vagy leállt, de sehol nem „indult el”. Erre hamarosan visszatérünk.
 
-Ha változatos szöveget szeretnénk, véletlen kell, de nem akármilyen. Az `elindult` kétszer annyiszor fordult elő, mint a `lefutott`, tehát kétszer akkora eséllyel is kell választani. Ez a [[súlyozott sorsolás]].
+Ha változatos szöveget szeretnénk, véletlen kell, de nem akármilyen. Az `elindult` kétszer annyiszor fordult elő, mint a `lefutott`, tehát kétszer akkora eséllyel is kell választani. Ez a [[súlyozott sorsolás]]. Hogyan csinálnád meg azzal, amit eddig tudsz? Képzelj el egy kalapot, amelyben minden előfordulás egy cédula:
 
-Képzeld el, hogy minden előfordulás egy cédula egy kalapban: kettőn `elindult`, egyen `lefutott` áll. Húzunk egyet. A program cédulák helyett egy számot sorsol 1 és 3 között, és megnézi, kinek a szakaszába esik:
+```python id=ex17 level=2
+import random
+
+folytatasok = {"lefutott": 1, "elindult": 2}
+cedulak = []
+for szo, hanyszor in folytatasok.items():
+    cedulak += [szo] * hanyszor
+print(cedulak)
+
+random.seed(3)
+huzasok = []
+for _ in range(3000):
+    huzasok.append(random.choice(cedulak))
+print(huzasok[:5])
+print("elindult:", huzasok.count("elindult") / 3000)
+```
+
+```output for=ex17
+['lefutott', 'elindult', 'elindult']
+['lefutott', 'elindult', 'elindult', 'lefutott', 'elindult']
+elindult: 0.6693333333333333
+```
+
+:::explain for=ex17
+- L6: A lista szorzása ismétlés: a `["elindult"] * 2` kétszer tartalmazza a szót. A `+=` ezt a kalapba önti.
+- L9: A mag rögzíti a véletlen sorozatot, ezért nálad is ugyanez jön ki.
+- L11-12: Háromezer húzás. Az `_` név azt jelzi, hogy a ciklusváltozóra nincs szükség.
+- L13-14: Az első öt húzásból még nem látszik szabály, a háromezerből már igen: az `elindult` aránya kétharmad közelében van.
+:::
+
+Ez teljesen jó megoldás, amíg kevés a cédula. Egy nagy szövegben viszont egy szó folytatásaiból milliónyi is lehet, és a kalapot minden lépésnél újra meg kellene tölteni. A cédulákat valójában nem is kell kiírni: elég tudni, melyik szóhoz **hányadik cédulák** tartoznak.
 
 :::figure id=f-szakasz src=szakasz.svg alt="Egy háromegységnyi csík. Az első egység a lefutott szakasza, az egyes sorszámmal. A második és a harmadik egység az elindult szakasza, a kettes és a hármas sorszámmal. A kisorsolt kettes szám nyila az elindult szakaszára mutat."
 Minden folytatás annyi egymás utáni sorszámot kap, ahányszor előfordult. A sorsolt szám eldönti, melyik nyer.
 :::
 
+A gép kisorsol egy sorszámot, és megnézi, kinek a szakaszába esik. Hogy követhető legyen, itt a sorszám rögzített:
+
+```python id=ex18 level=2 vary="sorszam:1:7"
+folytatasok = {"lefutott": 1, "elindult": 4, "leállt": 2}
+sorszam = 6
+for szo, hanyszor in folytatasok.items():
+    sorszam -= hanyszor
+    print(szo, hanyszor, "marad:", sorszam)
+    if sorszam <= 0:
+        print("nyert:", szo)
+        break
+```
+
+```output for=ex18
+lefutott 1 marad: 5
+elindult 4 marad: 1
+leállt 2 marad: -1
+nyert: leállt
+```
+
+:::explain for=ex18
+- L2: Hét cédula van, a hatodikat húztuk ki. A program ehelyett 1 és 7 között sorsolna.
+- L4: Átlépjük ennek a szónak a céduláit: ennyivel kell kevesebbet továbbszámolni.
+- L6-8: Ha elfogyott a szám, a kihúzott cédula ennél a szónál volt. A `<=` azért kell, mert a szó **utolsó** cédulájánál éppen nulla marad.
+:::
+
+:::trace id=kt-sorszam for=ex18 watch="szo, sorszam" line=4 first="lefutott | 5"
+Most te keresd meg a nyertest, az eredeti 6-os sorszámmal. Mit ér a két változó minden alkalommal, amikor a `sorszam -= hanyszor` sor lefutott?
+:::
+
+Ezt a munkát a `random.choices` készen tudja. Két listát kér, a szavakat és velük azonos sorrendben a súlyokat:
+
 ```python id=ex7 level=2
 import random
 
 folytatasok = {"lefutott": 1, "elindult": 2}
-
-def sorsol(folytatasok):
-    """Egy folytatás, a darabszámok arányában."""
-    sorszam = random.randint(1, sum(folytatasok.values()))
-    for darab, hanyszor in folytatasok.items():
-        sorszam -= hanyszor
-        if sorszam <= 0:
-            return darab
-
-random.seed(3)
-huzasok = [sorsol(folytatasok) for _ in range(3000)]
-print(huzasok[:5])
-print("sajátkezűleg:", round(huzasok.count("elindult") / 3000, 3))
-
 szavak = list(folytatasok)
 sulyok = list(folytatasok.values())
+
+random.seed(3)
+print(random.choices(szavak, weights=sulyok))
+
 huzasok = random.choices(szavak, weights=sulyok, k=3000)
-print("random.choices:", round(huzasok.count("elindult") / 3000, 3))
-huzasok = [random.choice(szavak) for _ in range(3000)]
+print("súlyokkal:", round(huzasok.count("elindult") / 3000, 3))
+
+huzasok = random.choices(szavak, k=3000)
 print("súlyok nélkül:", round(huzasok.count("elindult") / 3000, 3))
 ```
 
 ```output for=ex7
-['lefutott', 'elindult', 'elindult', 'lefutott', 'elindult']
-sajátkezűleg: 0.669
-random.choices: 0.658
-súlyok nélkül: 0.513
+['lefutott']
+súlyokkal: 0.666
+súlyok nélkül: 0.481
 ```
 
 :::explain for=ex7
-- L1-3: A véletlenhez kell a `random` modul. A `folytatasok` úgy olvasható, mint három cédula egy kalapban: egyen `lefutott` áll, kettőn `elindult`.
-- L5-7: A húzás egy sorszám 1 és a cédulák száma között, mindkét határt beleértve.
-- L8-11: Végigmegyünk a szavakon, és mindegyiknél levonjuk, hány cédulája van. Amelyiknél a szám elfogy, annak a cédulájára esett a sorszám, tehát az a nyertes.
-- L13: A mag rögzíti a véletlen sorozatot, ezért nálad is ugyanez jön ki.
-- L14: Háromezer húzás. Az `_` név azt jelzi, hogy a ciklusváltozóra nincs szükség.
-- L15-16: Az első öt húzásból még nem látszik szabály, a háromezerből már igen: az `elindult` aránya kétharmad közelében van.
-- L18-21: Ugyanez kész eszközzel: a `random.choices` a szavak listáját és velük azonos sorrendben a súlyokat kéri, és `k` alkalommal húz. Az arány itt is kétharmad körül van.
-- L22-23: A `random.choice` nem kap súlyokat, ezért mindkét szó fele-fele eséllyel jön: a gyakoriság elveszett.
+- L4-5: A szótár kulcsai és értékei ugyanabban a sorrendben jönnek, ezért a két lista összeillik.
+- L8: Egyetlen húzásnál is **listát** kapunk. A szó maga a `[0]` elem.
+- L10-11: A `k` a húzások száma. Az arány kétharmad körül van, ahogy a cédulákkal.
+- L13-14: Súlyok nélkül mindkét szó fele-fele eséllyel jön: a gyakoriság elveszett, és a program erről nem szól.
 :::
 
 :::concept id=fo-sorsolas title="Mohó választás és súlyozott sorsolás"
@@ -487,7 +719,81 @@ A `[0]` nélkül egyelemű listát kapnál (`['napos']`), és minden `idojaras()
 
 ## Szöveg írása darabonként
 
-Minden rész megvan: bontás, számolás, választás. Tegyük a sorsolást a körbe, és írjunk nyolc mondatot. A program mindegyikről megmondja azt is, szó szerint szerepelt-e a naplóban.
+Minden rész megvan: bontás, számolás, választás. Az íróprogram ugyanazt a kört járja, amelyet az ábrán te jártál. Előbb csak a kör, egy apró modellel:
+
+```python id=ex19 level=2
+import random
+
+modell = {"<": {"a": 1}, "a": {"lift": 2, "lépcső": 1}, "lift": {"jár": 1, "áll": 1}, "lépcső": {"áll": 1}}
+
+random.seed(2)
+darabok = ["<"]
+while darabok[-1] in modell:
+    utolso = darabok[-1]
+    folytatasok = modell[utolso]
+    szavak = list(folytatasok)
+    sulyok = list(folytatasok.values())
+    kovetkezo = random.choices(szavak, weights=sulyok)[0]
+    darabok.append(kovetkezo)
+    print(utolso, "->", kovetkezo)
+print(darabok)
+```
+
+```output for=ex19
+< -> a
+a -> lépcső
+lépcső -> áll
+['<', 'a', 'lépcső', 'áll']
+```
+
+:::explain for=ex19
+- L7: Addig írunk, amíg az utolsó darabnak van folytatása. Itt a `jár` és az `áll` után nincs mit választani.
+- L8-9: A döntéshez **csak az utolsó darabot** használjuk. Ami előtte áll, azt a modell nem nézi.
+- L10-12: Súlyozott sorsolás, és a kapott listából a `[0]` elem.
+- L13: Az új darab a lista végére kerül, a következő körben tehát ez lesz az utolsó.
+:::
+
+:::exercise id=pb-lanc objective=o3 kind=program ladder=try check=pb_lanc
+**Soha véget nem érő mondat.** Egy modellben az „és” után „az”, az „az” után megint „és” a leggyakoribb. Írj `lanc(modell, kezdo, leghosszabb)` függvényt: a `kezdo` szóval induló listát ad, mindig a **leggyakoribb** folytatással (egyenlőségnél az első nyer). Akkor áll meg, ha az utolsó szónak nincs folytatása, vagy ha a lista elérte a `leghosszabb` hosszt.
+:::
+
+```python starter=pb-lanc
+def lanc(modell, kezdo, leghosszabb):
+    szavak = [kezdo]
+    return szavak
+
+
+modell = {"és": {"az": 3, "egy": 1}, "az": {"és": 2, "ember": 1}, "egy": {"nap": 1}}
+print(lanc(modell, "és", 5))
+print(lanc(modell, "egy", 5))
+```
+
+```python solves=pb-lanc
+def lanc(modell, kezdo, leghosszabb):
+    szavak = [kezdo]
+    while szavak[-1] in modell and len(szavak) < leghosszabb:
+        folytatasok = modell[szavak[-1]]
+        kovetkezo = max(folytatasok, key=lambda szo: folytatasok[szo])
+        szavak.append(kovetkezo)
+    return szavak
+
+
+modell = {"és": {"az": 3, "egy": 1}, "az": {"és": 2, "ember": 1}, "egy": {"nap": 1}}
+print(lanc(modell, "és", 5))
+print(lanc(modell, "egy", 5))
+```
+
+:::hint for=pb-lanc level=1
+Két oka lehet a megállásnak, ezért a `while` feltétele is kettőből áll. A választás a [8. példában](example:ex6) van.
+:::
+
+:::solution for=pb-lanc
+`['és', 'az', 'és', 'az', 'és']` és `['egy', 'nap']`.
+
+A két feltétel két különböző veszély ellen véd. Folytatás nélkül `KeyError` jönne, hosszkorlát nélkül pedig soha nem érne véget a ciklus. A mohó választás különösen könnyen kerül körbe, mert ugyanott mindig ugyanazt lépi.
+:::
+
+Tegyük össze az egészet. A program nyolc mondatot ír, és mindegyikről megmondja, szó szerint szerepelt-e a naplóban:
 
 ```python id=ex8 level=2
 import random
@@ -502,7 +808,8 @@ NAPLO = [
 ]
 
 def darabol(mondat):
-    return ["<", *mondat.lower().replace(".", " .").split()]
+    tiszta = mondat.lower().replace(".", " .")
+    return ["<", *tiszta.split()]
 
 def tanit(mondatok):
     modell = {}
@@ -518,7 +825,9 @@ def ir(modell, leghosszabb=20):
     darabok = ["<"]
     while darabok[-1] != "." and len(darabok) <= leghosszabb:
         folytatasok = modell[darabok[-1]]
-        darabok += random.choices(list(folytatasok), weights=list(folytatasok.values()))
+        szavak = list(folytatasok)
+        sulyok = list(folytatasok.values())
+        darabok.append(random.choices(szavak, weights=sulyok)[0])
     return darabok
 
 modell = tanit(NAPLO)
@@ -526,7 +835,8 @@ eredetiek = [darabol(mondat) for mondat in NAPLO]
 random.seed(1)
 for _ in range(8):
     darabok = ir(modell)
-    print("másolat" if darabok in eredetiek else "ÚJ     ", " ".join(darabok[1:]))
+    jelzes = "másolat" if darabok in eredetiek else "ÚJ     "
+    print(jelzes, " ".join(darabok[1:]))
 ```
 
 ```output for=ex8
@@ -541,14 +851,11 @@ másolat a webszerver hibával leállt .
 ```
 
 :::explain for=ex8
-- L1-10: A sorsoláshoz kell a `random`; a hat naplómondat változatlan.
-- L12-22: A bontó és a tanítás a [4. példából](example:ex4), szintén változatlanul.
-- L24-26: A szövegírás új. A második paraméter biztonsági korlát, a mondat pedig a kezdőjellel indul.
-- L27: Két okból állhatunk meg: vége a mondatnak, vagy elértük a korlátot.
-- L28-29: Megnézzük, mi jött eddig az utolsó darab után, és a gyakoriságok arányában sorsolunk. A `choices` egyelemű listát ad, a `+=` ezt a végére fűzi.
-- L30: A darabok, a kezdőjellel együtt.
-- L32-33: Tanítás után az eredeti mondatokat is ugyanolyan alakra hozzuk, hogy össze lehessen hasonlítani őket a megírtakkal.
-- L34-37: Rögzített maggal nyolc mondatot írunk, és mindegyiknél megnézzük, szerepelt-e az eredetiben. A `darabok[1:]` a kiírásból elhagyja a kezdőjelet.
+- L12-23: A bontó és a tanítás a [6. példából](example:ex4), változatlanul.
+- L25-28: Az írás két okból állhat meg: vége a mondatnak, vagy elértük a korlátot.
+- L29-32: Ugyanaz a kör, mint az előző példában.
+- L36: Az eredeti mondatokat is ugyanolyan alakra hozzuk, hogy össze lehessen hasonlítani őket a megírtakkal.
+- L38-41: Rögzített maggal nyolc mondat. A `darabok[1:]` a kiírásból elhagyja a kezdőjelet.
 :::
 
 :::concept id=fo-iras title="Szövegírás darabonként"
@@ -563,7 +870,7 @@ másolat a webszerver hibával leállt .
 
 ## Miért ír folyékonyan hamisat?
 
-A két `ÚJ` sor mindkétszer ugyanaz: *a mentés sikeresen elindult*. Nyelvtanilag hibátlan, a naplóban mégsem történt ilyen. Nézzük meg, hol rontotta el a program. Lépésenként ellenőrizzük: látta-e már ezt a párt?
+A két `ÚJ` sor mindkétszer ugyanaz: *a mentés sikeresen elindult*. Ezt az ábrán te is leírhattad. Nyelvtanilag hibátlan, a naplóban mégsem történt ilyen. Keressük meg, hol rontotta el a program! Lépésenként ellenőrizzük: látta-e már ezt a párt?
 
 ```python id=ex9 level=2
 NAPLO = [
@@ -653,9 +960,99 @@ A `nincs rá forrás` pontosabb válasz, mint a `hamis`. Abból, hogy a naplóba
 Aki két állapotra egyszerűsít (igaz vagy hamis), az éppen azt a különbséget dobja el, amelyen a megbízhatósága múlik.
 :::
 
+:::exercise id=pb-forras objective=o4 kind=design ladder=try check=pb_forras
+**Ki tudja ezt megmondani?** Egy program modellel írat napi összefoglalót egy kis cég informatikájáról. Az összefoglaló öt állítását ellenőrizni kell. Válaszd ki mindegyikhez a legmegbízhatóbb ellenőrzést: `"napló"`, `"fájlrendszer"`, `"futtatás"` vagy `"ember"`.
+:::
+
+```python starter=pb-forras
+mentes = "?"       # „A mentés hajnali kettőkor befejeződött.”
+fajl = "?"         # „A mentés fájlja megvan, és 4,2 GB.”
+program = "?"      # „Az új riasztóprogram hibátlanul lefut az üres listára is.”
+hangulat = "?"     # „A tegnapi leállás kellemetlen volt az ügyfeleknek.”
+indulas = "?"      # „A webszerver tegnap kétszer indult újra.”
+```
+
+```python solves=pb-forras
+mentes = "napló"
+fajl = "fájlrendszer"
+program = "futtatás"
+hangulat = "ember"
+indulas = "napló"
+```
+
+:::hint for=pb-forras level=1
+Kérdezd meg minden állításnál: hol keletkezett ez a tény, és ott most is meg lehet-e nézni?
+:::
+
+:::solution for=pb-forras
+Ami **megtörtént**, annak a napló a forrása; ami **most megvan**, azt a fájlrendszer mutatja; ami egy programról szól, azt futtatással lehet kipróbálni. Az ügyfelek véleményéhez nincs mérés, azt embernek kell megítélnie.
+
+A mentés fájlja a naplóban is szerepelhet, de a napló csak annyit mond, hogy hajnalban elkészült. Hogy reggel is megvan-e, azt ott kell megnézni, ahol van.
+:::
+
 ## Hosszabb környezet
 
-Azt, amit a modell a jósláskor figyelembe vesz, [[környezet|környezetnek]] hívják. Nálunk ez eddig egyetlen szó volt. Ha kettőt nézne, a „mentés sikeresen” után csak „lefutott” jöhetne, mert ez a két szó együtt mindig így folytatódott. A változtatás kicsi: a kulcs egy szó helyett a megelőző szavak tuple-je lesz.
+Azt, amit a modell a jósláskor figyelembe vesz, [[környezet|környezetnek]] hívják. Nálunk ez eddig egyetlen szó volt. Ha kettőt nézne, a „mentés sikeresen” után csak „lefutott” jöhetne, mert ez a két szó együtt mindig így folytatódott.
+
+A változtatás kicsi: a kulcs egy szó helyett a megelőző szavak tuple-je lesz. Ehhez minden helyen ki kell vágni a listából az előző `n` darabot. Nézzük meg ezt magában:
+
+```python id=ex20 level=2 vary="n:1:3"
+n = 2
+darabok = ["<"] * n + ["a", "mentés", "sikeresen", "lefutott", "."]
+for hely in range(n, len(darabok)):
+    kulcs = tuple(darabok[hely - n : hely])
+    print(kulcs, "->", darabok[hely])
+```
+
+```output for=ex20
+('<', '<') -> a
+('<', 'a') -> mentés
+('a', 'mentés') -> sikeresen
+('mentés', 'sikeresen') -> lefutott
+('sikeresen', 'lefutott') -> .
+```
+
+:::explain for=ex20
+- L1: Az `n` a környezet hossza: ennyi előző darabot nézünk.
+- L2: Annyi kezdőjel kell, amennyi előzményt nézünk: így az első szónak is van teljes környezete.
+- L3: Az első **valódi** darabtól indulunk, az pedig az `n` indexű.
+- L4: A szelet a `hely` előtti `n` darab; maga a `hely` már nincs benne. Lista nem lehetne kulcs, ezért kell a `tuple`.
+:::
+
+:::exercise id=pb-kulcsok objective=o5 kind=predict ladder=try check=pb_kulcsok
+**Melyik szelet?** Számolj ujjal a listán, futtatás nélkül. A tuple-t zárójellel írd, például `("a", "b")`.
+:::
+
+```python starter=pb-kulcsok
+# darabok = ["<", "<", "a", "lift", "megint", "áll", "."]
+
+# tuple(darabok[4 - 2 : 4])
+kulcs = None
+
+# darabok[4]
+kovetkezo = "?"
+
+# Hány (kulcs, következő) pár lesz ebből a mondatból, ha n = 2?
+parok = 0
+```
+
+```python solves=pb-kulcsok
+kulcs = ("a", "lift")
+kovetkezo = "megint"
+parok = 5
+```
+
+:::hint for=pb-kulcsok level=1
+A szelet eleje a 2-es index, a vége a 4-es, de az már nincs benne. A párok számához azt nézd, hány olyan darab van, amelyik nem kezdőjel.
+:::
+
+:::solution for=pb-kulcsok
+`("a", "lift")`, `"megint"` és 5.
+
+A szelet a 2-es és a 3-as indexű darab. Mögöttük a 4-es indexű áll, ez a folytatás. Pár annyi van, ahány valódi darab: a hét elemből kettő kezdőjel.
+:::
+
+A számlálás ugyanaz marad, csak ez a tuple a kulcs:
 
 ```python id=ex10 level=2
 NAPLO = [
@@ -670,8 +1067,10 @@ def tanit(mondatok, n):
     for mondat in mondatok:
         darabok = ["<"] * n + mondat.split()
         for hely in range(n, len(darabok)):
-            folytatasok = modell.setdefault(tuple(darabok[hely - n : hely]), {})
-            folytatasok[darabok[hely]] = folytatasok.get(darabok[hely], 0) + 1
+            kulcs = tuple(darabok[hely - n : hely])
+            kovetkezo = darabok[hely]
+            folytatasok = modell.setdefault(kulcs, {})
+            folytatasok[kovetkezo] = folytatasok.get(kovetkezo, 0) + 1
     return modell
 
 print(tanit(NAPLO, 1)[("sikeresen",)])
@@ -689,17 +1088,64 @@ False
 ```
 
 :::explain for=ex10
-- L1-5: Három mondat, felbontva.
-- L7-9: Az `n` a környezet hossza: ennyi előző darabot nézünk. A modell kulcsa ezért most tuple lesz, nem egyetlen szó.
-- L10-11: Mondatonként annyi kezdőjel kell, amennyi előzményt nézünk: így az első szónak is van teljes környezete.
-- L12-13: Minden helyen megállunk, az első valódi darabtól. A megelőző `n` darab a kulcs. Lista nem lehetne kulcs, ezért kell a `tuple`.
-- L14-15: A számlálás ugyanaz, mint eddig, és a végén a kész modellt adjuk vissza.
-- L17: Egy szóból kétféle folytatás látszik. Az egyelemű tuple jele a vessző: `("sikeresen",)`.
-- L18-20: Ugyanaz a szöveg kétszavas környezettel: a mentés után már csak a `lefutott` jöhet, a webszerver után csak az `elindult`.
-- L21: Ezt a két szót együtt viszont még nem látta, tehát **semmit** sem tud mondani róluk.
+- L7: Ugyanez a függvény bármilyen hosszú környezettel tud tanítani; ezért paraméter az `n`.
+- L13-16: A kulcs kivágása az előző példából, a számlálás a [6. példából](example:ex4).
+- L19: Egy szóból kétféle folytatás látszik. Az egyelemű tuple jele a vessző: `("sikeresen",)`.
+- L20-22: Kétszavas környezettel a mentés után már csak a `lefutott` jöhet, a webszerver után csak az `elindult`.
+- L23: Ezt a két szót együtt viszont még nem látta, tehát **semmit** sem tud mondani róluk.
 :::
 
-Az utolsó sor mutatja az árát. Akkor most jobb a hosszabb környezet, vagy rosszabb? Ezt nem érdemes megérzésből eldönteni, mert **mérhető**. Kell hozzá néhány mondat, amelyet a modell a tanításkor nem látott; ez a [[félretett szöveg]]. Minden helyen megkérdezzük a modelltől a legesélyesebb folytatást, és megszámoljuk, hányszor találta el.
+:::viz id=v-kornyezet kind=nextword
+```json
+{"title": "Hány szót nézzen vissza?", "choose": true, "context": 2, "sentences": ["A mentés sikeresen lefutott.", "A mentés hibával leállt.", "A webszerver sikeresen elindult.", "A webszerver hibával leállt.", "Az adatbázis sikeresen elindult.", "Az adatbázis lassan válaszol."]}
+```
+Az aláhúzott szavakat veszi figyelembe a modell. Írd meg a hamis mondatot egyszavas környezettel, aztán próbáld meg ugyanezt kettővel. Hol akad el? Végül állítsd háromra, és számold meg, hány olyan pont maradt a mondatban, ahol egyáltalán választhatsz.
+:::
+
+## Melyik a jobb? Mérd meg
+
+Két szóval eltűnt a hamis mondat, de a [16. példa](example:ex10) utolsó sorában a modell egy értelmes kérdésre nem tudott mit mondani. Akkor most jobb a hosszabb környezet, vagy rosszabb? Ezt nem érdemes megérzésből eldönteni, mert **mérhető**. Kell hozzá néhány mondat, amelyet a modell a tanításkor nem látott; ez a [[félretett szöveg]]. Minden helyen megkérdezzük a legesélyesebb folytatást, és összevetjük azzal, ami ott valóban állt. Egyetlen mondaton így néz ki:
+
+```python id=ex21 level=2
+modell = {
+    "<": {"a": 4, "az": 2},
+    "a": {"mentés": 3, "webszerver": 2},
+    "mentés": {"sikeresen": 1, "hibával": 2},
+    "webszerver": {"sikeresen": 1, "hibával": 1},
+    "sikeresen": {"lefutott": 1, "elindult": 2},
+    "elindult": {".": 2},
+}
+felretett = ["<", "a", "levelező", "sikeresen", "elindult", "."]
+talalat = 0
+for elozo, valodi in zip(felretett, felretett[1:]):
+    folytatasok = modell.get(elozo, {})
+    if not folytatasok:
+        print(elozo, "-> nem tudom; valójában:", valodi)
+        continue
+    joslat = max(folytatasok, key=lambda szo: folytatasok[szo])
+    talalat += joslat == valodi
+    print(elozo, "->", joslat, "| valójában:", valodi)
+print("találat:", talalat, "/", len(felretett) - 1)
+```
+
+```output for=ex21
+< -> a | valójában: a
+a -> mentés | valójában: levelező
+levelező -> nem tudom; valójában: sikeresen
+sikeresen -> elindult | valójában: elindult
+elindult -> . | valójában: .
+találat: 3 / 5
+```
+
+:::explain for=ex21
+- L9: Egy mondat, amelyet a modell tanításkor nem látott, és van benne egy ismeretlen gép is.
+- L11: Minden helyen csak az előző szót adjuk oda a modellnek. A `valodi` a megfejtés, azt nem láthatja.
+- L12-15: Ismeretlen szónál nincs jóslat. Ez nem találat, de a mérésben ennek is helye van.
+- L16-17: A legesélyesebb darab, és hogy egyezik-e a valódival. Az igaz 1-et ér, a hamis 0-t.
+- L19: Ötből három. Az `a` után `mentés` volt a tipp; egy ismeretlen gépet nem is találhatott ki.
+:::
+
+Most ugyanezt a mérést végezzük el egy-, két- és háromszavas környezettel, négy félretett mondaton. Azt is megszámoljuk, hány **új** mondatot tud írni a modell:
 
 ```python id=ex11 level=3
 import random
@@ -719,7 +1165,8 @@ def tanit(mondatok, n):
     for mondat in mondatok:
         darabok = ["<"] * n + mondat.split()
         for hely in range(n, len(darabok)):
-            folytatasok = modell.setdefault(tuple(darabok[hely - n : hely]), {})
+            kulcs = tuple(darabok[hely - n : hely])
+            folytatasok = modell.setdefault(kulcs, {})
             folytatasok[darabok[hely]] = folytatasok.get(darabok[hely], 0) + 1
     return modell
 
@@ -729,25 +1176,31 @@ def meres(modell, n, mondatok):
     for mondat in mondatok:
         darabok = ["<"] * n + mondat.split()
         for hely in range(n, len(darabok)):
-            folytatasok = modell.get(tuple(darabok[hely - n : hely]), {})
             osszes += 1
-            if folytatasok:
-                ismert += 1
-                talalat += max(folytatasok, key=lambda szo: folytatasok[szo]) == darabok[hely]
+            folytatasok = modell.get(tuple(darabok[hely - n : hely]), {})
+            if not folytatasok:
+                continue
+            ismert += 1
+            joslat = max(folytatasok, key=lambda szo: folytatasok[szo])
+            talalat += joslat == darabok[hely]
     return osszes, ismert, talalat
 
 def ir(modell, n):
     darabok = ["<"] * n
     while darabok[-1] != ".":
         folytatasok = modell[tuple(darabok[-n:])]
-        darabok += random.choices(list(folytatasok), weights=list(folytatasok.values()))
+        szavak = list(folytatasok)
+        sulyok = list(folytatasok.values())
+        darabok.append(random.choices(szavak, weights=sulyok)[0])
     return " ".join(darabok[n:])
 
 random.seed(5)
 for n in (1, 2, 3):
     modell = tanit(TANITO, n)
     osszes, ismert, talalat = meres(modell, n, FELRETETT)
-    ujak = sum([ir(modell, n) not in TANITO for _ in range(1000)])
+    ujak = 0
+    for _ in range(1000):
+        ujak += ir(modell, n) not in TANITO
     print(f"környezet: {n}  ismert: {ismert}/{osszes}  találat: {talalat}  új mondat 1000-ből: {ujak}")
 ```
 
@@ -758,19 +1211,12 @@ környezet: 3  ismert: 14/23  találat: 7  új mondat 1000-ből: 0
 ```
 
 :::explain for=ex11
-- L1-7: A mondatok írásához kell a `random`; a tanítószöveg kilenc felbontott mondat.
-- L8-11: Négy mondat, amelyet a modell nem lát tanításkor. Van köztük egy ismeretlen gép, a levelező.
-- L13-20: A tanítás az előző példából.
-- L22-24: A mérés három számot ad vissza, ezért három számláló kell: hány helyen jósoltunk, hányszor volt ismerős a környezet, és hányszor találtunk.
-- L25-28: Végigmegyünk a félretett mondatokon, ugyanazzal a bontással, mint tanításkor, és minden helyen megnézzük, mit tud a modell az addigi szavakról.
-- L29-31: Minden kérdést számolunk, és külön azt is, amelyikhez van adata.
-- L32: A legesélyesebb darab megegyezik a valódival? Az igaz 1-et ér.
-- L33: A három szám együtt.
-- L35-37: A mondatírás tetszőleges környezettel. A pontig megyünk; ebben a szövegben nincs kör, ezért hosszkorlát nélkül is véget ér.
-- L38-40: Az utolsó `n` darab a kulcs, abból sorsolunk a gyakoriságok arányában. A végén a kezdőjelek kimaradnak.
-- L42-45: Három modell készül ugyanabból a szövegből, egy-, két- és háromszavas környezettel. Mindet **ugyanazon** a félretett szövegen mérjük, különben az eredmények nem volnának összehasonlíthatók.
-- L46: Ezer mondatból hány olyan van, amely nem szerepelt a tanítószövegben?
-- L47: Modellenként egy sor, benne az ismert helyek, a találatok és az új mondatok száma.
+- L8-11: Négy mondat, amelyet a modell nem lát tanításkor. Kettőben ismeretlen gép szerepel, a levelező.
+- L23-25: A mérés három számot ad vissza, ezért három számláló kell. Az `osszes = ismert = talalat = 0` mindháromnak nullát ad.
+- L29-35: Ugyanaz a menet, mint az előző példában, csak a kérdés most az utolsó `n` darab.
+- L38-45: A mondatírás tetszőleges környezettel. Ebben a szövegben nincs kör, ezért hosszkorlát nélkül is véget ér.
+- L47-50: Három modell készül ugyanabból a szövegből. Mindet **ugyanazon** a félretett szövegen mérjük, különben az eredmények nem volnának összehasonlíthatók.
+- L51-53: Ezer mondatból hány olyan van, amely nem szerepelt a tanítószövegben?
 :::
 
 Az eredmény elsőre meglepő: **a hosszabb környezet itt rosszabb**. Két dolog történt egyszerre.
@@ -793,7 +1239,7 @@ A túltanulás azt jelenti, hogy a modell annyira a tanítóadatokhoz igazodik, 
 
 **Hogyan működik?** A modell a megelőző `n` darabot együtt használja kulcsnak. Minél nagyobb az `n`, annál pontosabban illik a folytatás, és annál ritkábban találkozunk pontosan ugyanazzal a kulccsal.
 
-**Mire használjuk?** Az `n` megválasztása beállítás, amelyet a feladathoz és az adat mennyiségéhez igazítunk. Kevés adatnál jó megoldás a visszalépés: előbb két szóból próbálunk jósolni, és ha az ismeretlen, egyből. Ezt a vizsgafeladatban írod meg.
+**Miről ismered fel?** Ha a modell olyat ír, ami az előző szóhoz illik, de a mondat elejéhez nem, rövid a környezet. Ha a legtöbb kérdésre nincs válasza, vagy csak a tanítómondatokat mondja vissza, az adathoz képest hosszú.
 
 **Mire figyelj?** A lehetséges kulcsok száma robbanásszerűen nő: 10 000 szónál a párok lehetséges száma már 100 millió. Ezt a táblázatot nem lehet sem tárolni, sem adattal megtölteni.
 :::
@@ -808,7 +1254,55 @@ A túltanulás azt jelenti, hogy a modell annyira a tanítóadatokhoz igazodik, 
 **Mire figyelj?** Négy mondat nagyon kevés, és a mondatokat úgy válogattuk össze, hogy a jelenség kis számokon is látsszon. Valódi döntéshez sok száz mondat kell. Arra is vigyázz, hogy ugyanaz a mondat ne szerepeljen mindkét részben, mert akkor a mérés megint a bemagolást jutalmazza. És amit mérsz, az a **találat aránya**, nem az, hogy igaz-e, amit a modell mond.
 :::
 
-### Miben más egy nagy nyelvi modell?
+:::exercise id=pb-szetvalaszt objective=o5 kind=debug ladder=try check=pb_szetvalaszt
+**Túl szép eredmény.** Egy program minden harmadik mondatot félretesz a méréshez, a többiből tanít. A mérés 98%-ot mutat, élesben mégis gyenge a modell. A napló ugyanis tele van ismétlődő sorokkal, és így ugyanaz a mondat mindkét részbe bekerül. Javítsd ki a `szetvalaszt` függvényt: ami a félretett részben van, az a tanítóból maradjon ki. A félretett részen és a sorrenden ne változtass.
+:::
+
+```python starter=pb-szetvalaszt
+def szetvalaszt(mondatok):
+    """(tanító, félretett): minden harmadik mondat félre."""
+    felretett = mondatok[2::3]
+    tanito = []
+    for hely, mondat in enumerate(mondatok):
+        if hely % 3 != 2:
+            tanito.append(mondat)
+    return tanito, felretett
+
+
+naplo = ["mentés kész", "lemez rendben", "mentés kész", "hálózat rendben", "lemez megtelt", "napló törölve"]
+tanito, felretett = szetvalaszt(naplo)
+print("tanító:", tanito)
+print("félretett:", felretett)
+```
+
+```python solves=pb-szetvalaszt
+def szetvalaszt(mondatok):
+    """(tanító, félretett): minden harmadik mondat félre."""
+    felretett = mondatok[2::3]
+    tanito = []
+    for mondat in mondatok:
+        if mondat not in felretett:
+            tanito.append(mondat)
+    return tanito, felretett
+
+
+naplo = ["mentés kész", "lemez rendben", "mentés kész", "hálózat rendben", "lemez megtelt", "napló törölve"]
+tanito, felretett = szetvalaszt(naplo)
+print("tanító:", tanito)
+print("félretett:", felretett)
+```
+
+:::hint for=pb-szetvalaszt level=1
+A mostani feltétel a mondat **helyét** nézi. A modell viszont a szövegét jegyzi meg. Melyik mondat szerepel most mindkét listában?
+:::
+
+:::solution for=pb-szetvalaszt
+A feltétel `mondat not in felretett` lesz: nem a hely számít, hanem a tartalom.
+
+A `mentés kész` eddig az első helyről a tanítóba, a harmadikról a félretettbe került, tehát a modell a vizsgakérdést előre látta. Ez a hiba valódi méréseknél is gyakori, és mindig ugyanaz a jele: az eredmény gyanúsan jó.
+:::
+
+## Miben más egy nagy nyelvi modell?
 
 | | A te modelled | Egy nagy nyelvi modell |
 | --- | --- | --- |
@@ -847,7 +1341,12 @@ for sor in REGIEK:
 def szokatlan(sor, legalabb=2):
     """Azok az egymás utáni párok, amelyek ennél ritkábban fordultak elő: (pár, hányszor)."""
     esemenyek = sor.split()
-    return [(par, parok.get(par, 0)) for par in zip(esemenyek, esemenyek[1:]) if parok.get(par, 0) < legalabb]
+    ritkak = []
+    for par in zip(esemenyek, esemenyek[1:]):
+        hanyszor = parok.get(par, 0)
+        if hanyszor < legalabb:
+            ritkak.append((par, hanyszor))
+    return ritkak
 
 print(szokatlan("indul beállítás adatbázis gyorsítótár fut leáll"))
 print(szokatlan("indul beállítás gyorsítótár fut leáll"))
@@ -862,12 +1361,12 @@ print(szokatlan("indul beállítás adatbázis újrapróbálás adatbázis gyors
 
 :::explain for=ex12
 - L1-6: Négy korábbi, hibátlan indulás.
-- L7-11: Minden indulásból eseménylista lesz, és a szomszédos párokat számoljuk. A kulcs a pár, az érték a darabszám.
-- L13-15: Az új indulást ugyanígy bontjuk fel. A küszöb paraméter, hogy a napló méretéhez lehessen igazítani.
-- L16: A ritka vagy sosem látott párok, a darabszámukkal együtt.
-- L18: A megszokott indulásban nincs semmi szokatlan.
-- L19: Itt kimaradt az adatbázis: a szolgáltatás kapcsolat nélkül töltötte fel a gyorsítótárat. Ezt a párt soha nem láttuk.
-- L20: Ez a sorrend egyszer már előfordult. Nem biztos, hogy baj, de érdemes ránézni; ezért írjuk ki a darabszámot is.
+- L7-11: A szomszédos párok számlálása, a pár a kulcs. Itt ez a jobb forma, mert egy **adott** párra kérdezünk rá, nem egy szó folytatásaira.
+- L13: A küszöb paraméter, hogy a napló méretéhez lehessen igazítani.
+- L17-20: A ritka és a sosem látott párok, a darabszámukkal együtt. A dupla zárójel azért kell, mert a listába egyetlen elemet teszünk, egy tuple-t.
+- L23: A megszokott indulásban nincs semmi szokatlan.
+- L24: Itt kimaradt az adatbázis: a szolgáltatás kapcsolat nélkül töltötte fel a gyorsítótárat. Ezt a párt soha nem láttuk.
+- L25: Ez a sorrend egyszer már előfordult. Nem biztos, hogy baj, de érdemes ránézni; ezért írjuk ki a darabszámot is.
 :::
 
 A program itt sem mondja, hogy **hiba** történt. Azt mondja, hogy ilyen még nem volt, vagy ritka. Hogy ez baj-e, azt annak kell eldöntenie, aki ismeri a szolgáltatást.
@@ -892,7 +1391,7 @@ A program itt sem mondja, hogy **hiba** történt. Azt mondja, hogy ilyen még n
 :::
 
 :::misconception id=m-legesely
-**Tévhit:** Ha mindig a legesélyesebb szót választjuk, a mondat is igaz lesz. **Valójában:** a mohó választás a tanítószöveg legszokásosabb útját követi. A [6. példa](example:ex6) éppen ezzel írta le a mentést, amely „elindult”. **Miért fontos:** a véletlen kikapcsolása megismételhetővé teszi a hibát, de nem szünteti meg.
+**Tévhit:** Ha mindig a legesélyesebb szót választjuk, a mondat is igaz lesz. **Valójában:** a mohó választás a tanítószöveg legszokásosabb útját követi. A [8. példa](example:ex6) éppen ezzel írta le a mentést, amely „elindult”. **Miért fontos:** a véletlen kikapcsolása megismételhetővé teszi a hibát, de nem szünteti meg.
 :::
 
 :::misconception id=m-tobbkornyezet
@@ -1022,7 +1521,7 @@ print(varhato(modell, "esős", 0.25))
 ```
 
 :::hint for=gy-idojaras level=1
-Az első rész a [4. példa](example:ex4) belseje, egyetlen listával, kezdőjel nélkül. A második az [5. példa](example:ex5). A harmadikhoz ne számolj újra semmit: hívd meg az `esely` függvényt minden szóba jövő napra.
+Az első rész a [6. példa](example:ex4) belseje, egyetlen listával, kezdőjel nélkül. A második az [7. példa](example:ex5). A harmadikhoz ne számolj újra semmit: hívd meg az `esely` függvényt minden szóba jövő napra.
 :::
 
 :::hint for=gy-idojaras level=2
@@ -1035,6 +1534,90 @@ A három függvény egymásra épül, ezért külön is ki lehet próbálni őke
 Tipikus hibák: (1) az osztó a **holnapi** idő összes előfordulása, vagy a teljes lista hossza a mai idő folytatásai helyett; (2) `>` a `>=` helyett, és a pontosan 25%-os nap kimarad; (3) ismeretlen mai időnél `KeyError` vagy nullával osztás.
 
 Egy meteorológus persze légnyomást és széladatot is néz. Ez a modell csak annyit tud, hogy az ilyen napokat mi szokta követni, és ennek itt is van haszna: ez az a mérce, amelynél egy komolyabb előrejelzésnek jobbnak kell lennie.
+:::
+
+:::exercise id=gy-kevesadat objective=o2 kind=modify follows=gy-idojaras ladder=independent check=gy_kevesadat
+**Két napból nem jóslunk.** A kiránduló a februári jégesőnél pórul járt: a program 100%-ot mondott a napsütésre, mert jégeső után addig egyetlen nap következett. Új kérés: a `varhato` kapjon egy negyedik paramétert, `legkevesebb` néven, amelynek az alapértéke 5.
+
+- Ha a mai idő után ennél **kevesebb** feljegyzés van, az eredmény `None`: nincs elég adat. Az ismeretlen idő is ide tartozik.
+- Ha van elég adat, minden marad a régiben. Az üres lista ezután azt jelenti: van adat, de semmi sem éri el a kért esélyt.
+:::
+
+```python starter=gy-kevesadat
+def tanit(napok):
+    """Nap -> {következő nap: hányszor}."""
+    modell = {}
+    for ma, holnap in zip(napok, napok[1:]):
+        folytatasok = modell.setdefault(ma, {})
+        folytatasok[holnap] = folytatasok.get(holnap, 0) + 1
+    return modell
+
+
+def esely(modell, ma, holnap):
+    """A holnapi idő esélye 0 és 1 között."""
+    folytatasok = modell.get(ma, {})
+    if holnap not in folytatasok:
+        return 0
+    return folytatasok[holnap] / sum(folytatasok.values())
+
+
+def varhato(modell, ma, legalabb):
+    """A legalább ilyen esélyű folytatások, a legesélyesebb elöl."""
+    jelolt = [nap for nap in modell.get(ma, {}) if esely(modell, ma, nap) >= legalabb]
+    return sorted(jelolt, key=lambda nap: -esely(modell, ma, nap))
+
+
+napok = ["napos", "napos", "esős", "esős", "napos", "esős", "felhős", "napos", "napos", "esős", "esős", "jégeső", "napos"]
+modell = tanit(napok)
+print(varhato(modell, "esős", 0.25))
+print(varhato(modell, "jégeső", 0.25))
+```
+
+```python solves=gy-kevesadat
+def tanit(napok):
+    """Nap -> {következő nap: hányszor}."""
+    modell = {}
+    for ma, holnap in zip(napok, napok[1:]):
+        folytatasok = modell.setdefault(ma, {})
+        folytatasok[holnap] = folytatasok.get(holnap, 0) + 1
+    return modell
+
+
+def esely(modell, ma, holnap):
+    """A holnapi idő esélye 0 és 1 között."""
+    folytatasok = modell.get(ma, {})
+    if holnap not in folytatasok:
+        return 0
+    return folytatasok[holnap] / sum(folytatasok.values())
+
+
+def varhato(modell, ma, legalabb, legkevesebb=5):
+    """A legalább ilyen esélyű folytatások, a legesélyesebb elöl; None, ha kevés az adat."""
+    folytatasok = modell.get(ma, {})
+    if sum(folytatasok.values()) < legkevesebb:
+        return None
+    jelolt = [nap for nap in folytatasok if esely(modell, ma, nap) >= legalabb]
+    return sorted(jelolt, key=lambda nap: -esely(modell, ma, nap))
+
+
+napok = ["napos", "napos", "esős", "esős", "napos", "esős", "felhős", "napos", "napos", "esős", "esős", "jégeső", "napos"]
+modell = tanit(napok)
+print(varhato(modell, "esős", 0.25))
+print(varhato(modell, "jégeső", 0.25))
+```
+
+:::hint for=gy-kevesadat level=1
+Hány feljegyzés van egy nap után? Ez a szám már szerepel a programban: az `esely` ezzel oszt.
+:::
+
+:::hint for=gy-kevesadat level=2
+Az ellenőrzést tedd a `varhato` elejére, a jelöltek összegyűjtése elé: `if sum(folytatasok.values()) < legkevesebb: return None`. Ismeretlen időnél az üres szótár összege 0, ezért nem kell külön feltétel.
+:::
+
+:::solution for=gy-kevesadat
+Az összeg a feljegyzések száma, nem a különböző folytatásoké: öt esős napot követhet öt egyforma nap is, az is öt adat. Aki `len(folytatasok)`-ot ír, az mást számol.
+
+Miért `None`, és miért nem üres lista? Mert a két eset mást jelent, és a hívónak mást kell kiírnia: „ezt még nem tudom” vagy „bármi jöhet”. Az 5 csak kiindulás; hogy mennyi az elég, azt a feladat dönti el, ezért lett paraméter.
 :::
 
 :::exercise id=gy-iro objective="o3" kind=debug ladder=independent check=gy_iro
@@ -1125,6 +1708,51 @@ A `random.choice` nem ismeri a darabszámokat; `random.choices(..., weights=...)
 Mindkét hibát nehéz észrevenni néhány futtatásból, mert a program mindig ad **valami** hihető eredményt. A véletlent használó kódot ezért sok ismétléssel és számlálással kell vizsgálni.
 :::
 
+:::exercise id=gy-terv objective="o2 o3 o5" kind=design ladder=independent check=gy_terv
+**Mit üzenjen a busz?** Egy város az utasoknak felszálláskor megmutatná a legvalószínűbb leszállóhelyüket, hogy egy gombnyomással megvehessék a jegyet. Megvan minden utas eddigi útjainak listája: felszálló megálló, leszálló megálló, időpont. Van, aki reggel a munkahelyére, délután haza indul ugyanarról a megállóról. Kód még nem kell: a tervet rakd össze. Mindegyik sornál a megadott lehetőségek egyikét írd be.
+:::
+
+```python starter=gy-terv
+# Mi a „szó”, amelyet jósolunk?  "leszálló megálló" / "utas neve" / "időpont"
+joslat = "?"
+
+# Mi legyen a kulcs?  "felszálló megálló" / "felszálló megálló és napszak" / "felszálló megálló és pontos időpont"
+kulcs = "?"
+
+# Hogyan válasszon a program?  "a leggyakoribbat" / "súlyozott sorsolással"
+valasztas = "?"
+
+# Mit mutasson, ha az utas erről a megállóról még nem utazott?  "semmit" / "a legnagyobb megállót"
+ismeretlen = "?"
+
+# Min mérjük, jó-e a jóslás?  "a tanításhoz használt utakon" / "az utolsó, félretett héten"
+meres = "?"
+```
+
+```python solves=gy-terv
+joslat = "leszálló megálló"
+kulcs = "felszálló megálló és napszak"
+valasztas = "a leggyakoribbat"
+ismeretlen = "semmit"
+meres = "az utolsó, félretett héten"
+```
+
+:::hint for=gy-terv level=1
+Képzelj magad elé egyetlen utast két hét adataival. Melyik kulcsnál lesz egy sorban több feljegyzés, és melyiknél keveredik össze a reggel a délutánnal?
+:::
+
+:::hint for=gy-terv level=2
+A pontos időpont szinte soha nem ismétlődik, ezért minden sorban egyetlen adat állna. A választásnál gondolj az utasra: örülne neki, ha ugyanazon a megállón minden nap mást ajánlana a gép?
+:::
+
+:::solution for=gy-terv
+A kulcs a legfontosabb döntés. Csak a megállóval a reggeli és a délutáni út összemosódik; a pontos időponttal minden út egyedi, tehát nincs mit számolni. A napszak a kettő között van: ez ugyanaz a mérlegelés, mint a környezet hosszánál.
+
+Egy jó válasz kell, ezért a leggyakoribbat ajánljuk. Ismeretlen megállónál a semmi a becsületes: egy rossz ajánlatot az utas megszokásból is megnyomhat, és rossz jegyet vesz. A mérésnél az **utolsó** hetet érdemes félretenni, mert élesben is a múltból jósolunk a jövőre.
+
+Próbáld ki a tervet: hogyan változna, ha a buszok között átszállás is volna?
+:::
+
 :::exercise id=gy-nyelv objective="o2 o4" kind=program ladder=transfer check=gy_nyelv
 **Milyen nyelvű a cetli?** Egy múzeum régi leltárcédulákat rendez, és mindegyikről el kell dönteni, milyen nyelvű. A cédulákon gyakran csak egy-két szó áll, ezért szavakat keresni reménytelen. A **betűpárok** viszont jellemzőek: a `gy` és a `sz` magyar, a `th` angol szövegben gyakori.
 
@@ -1203,10 +1831,53 @@ Ugyanaz a gondolat, mint a szópároknál, csak a darab most egy betű, a mondat
 Egy szóra: `jelolt = f"_{szo}_"`, majd `a + b` minden `zip(jelolt, jelolt[1:])` párra. Az arány: hány pár van benne a minta párjainak halmazában, osztva az összes párral. A nyelvet a `max(mintak, key=...)` adja, de a végén nézd meg, hogy a győztes aránya nagyobb-e nullánál.
 :::
 
+```python solves=gy-nyelv alt="csupa egyszerű ciklussal"
+MINTAK = {
+    "magyar": "egy régi fából készült szék és egy kis agyag edény a gyűjteményből szép állapotban",
+    "angol": "a small wooden chair and an old clay pot from the collection in the best condition",
+}
+
+
+def betuparok(szoveg):
+    parok = []
+    for szo in szoveg.lower().split():
+        elozo = "_"
+        for betu in szo + "_":
+            parok.append(elozo + betu)
+            elozo = betu
+    return parok
+
+
+def arany(minta, szoveg):
+    parok = betuparok(szoveg)
+    ismert = betuparok(minta)
+    talalat = 0
+    for par in parok:
+        if par in ismert:
+            talalat += 1
+    return talalat / len(parok) if parok else 0
+
+
+def nyelv(mintak, szoveg):
+    legjobb, legjobb_arany = "ismeretlen", 0
+    for nev, minta in mintak.items():
+        most = arany(minta, szoveg)
+        if most > legjobb_arany:
+            legjobb, legjobb_arany = nev, most
+    return legjobb
+
+
+print(betuparok("Egy só"))
+for cedula in ("kék edény", "the lost coin", "12"):
+    print(cedula, "->", nyelv(MINTAK, cedula))
+```
+
 :::solution for=gy-nyelv
 Itt nem írunk új szöveget, hanem **megmérjük, mennyire illik** egy szöveg egy modellhez. Ugyanaz a számlálás így felismerésre is használható.
 
 Az `"ismeretlen"` a legfontosabb rész. Nélküle a program a `12` cédulára is magabiztosan rámondana egy nyelvet, mert a `max` mindig választ valakit. Egy modell sokszor azért ad rossz választ, mert senki nem adott neki lehetőséget a „nem tudom”-ra.
+
+**A két megoldás.** A második végig egyszerű ciklusokból áll. A `nyelv` ott ügyesebb: az „ismeretlen” a kezdőérték, és csak nullánál nagyobb arány válthatja le, ezért a végén nem kell külön ellenőrizni semmit. Az elsőnek a halmaza hasznos: hosszú mintánál a halmazban keresés gyors, a listában végig kell nézni az elemeket.
 
 Tipikus hibák: (1) a szóköz is bekerül a párokba, mert a teljes szöveget párosítja; (2) a halmaz miatt az ismétlődő pár egyszer számít; (3) üres szövegre nullával oszt.
 :::
@@ -1417,10 +2088,44 @@ Alig van miből választania.
 Több szövegnél a háromszavas környezetek is ismétlődnének, többféle folytatással. A környezet hossza és az adat mennyisége összetartozik.
 :::
 
+:::check id=k-valaszt-eszkoz objective="o3 o4" kind=choose
+Egy kórház SMS-ben értesíti a betegeket: „Kedves Kovács Anna! A vizsgálata március 4-én 10:30-kor lesz.” Mivel készüljön a szöveg?
+
+- [x] Rögzített sablonnal, amelybe a program a nyilvántartásból írja be az adatokat
+  Minden mondat ugyanolyan, és minden adatnak igaznak kell lennie.
+- [ ] Szópármodellel, a korábbi SMS-ekből tanítva
+  Folyékony üzenetet írna, valaki más időpontjával.
+- [ ] Szópármodellel, mohó választással, hogy ne legyen benne véletlen
+  Mindenki a leggyakoribb időpontot kapná.
+:::
+
+:::solution for=k-valaszt-eszkoz
+Sablonnal.
+
+Modell oda való, ahol a megfogalmazás a nehéz. Itt a mondat kész, csak az adat változik, az pedig megvan a nyilvántartásban.
+:::
+
+:::check id=k-valaszt-kornyezet objective=o5 kind=choose
+Három hétnyi eseménynaplód van, naponta húsz sorral. A következő eseményt szeretnéd megjósolni. Mivel kezdesz?
+
+- [ ] Ötszavas környezettel, mert az látja a legtöbbet
+  Ennyi adatból szinte minden ötös egyedi: a legtöbb kérdésre nem volna válasz.
+- [ ] Egyszavas környezettel, és ezzel kész is
+  Kiindulásnak jó, de nem derül ki, hogy kettővel jobb lett volna-e.
+- [x] Egy- és kétszavas modellel, mindkettőt az utolsó, félretett napokon mérve
+  Kevés adathoz rövid környezet való, a döntést pedig a mérés hozza meg.
+:::
+
+:::solution for=k-valaszt-kornyezet
+Két rövid környezet, közös mérés.
+
+A „melyik a jobb” kérdésre mérés felel, a „mivel érdemes próbálkozni” kérdésre az adat mennyisége.
+:::
+
 ## Vizsgafeladat
 
 :::exam id=v-visszalepes objective="o5 o4" check=v_visszalepes
-**Két szó, és ha nem megy, egy.** A [11. példa](example:ex11) mérésében az egyszavas modell 10, a kétszavas 9 darabot talált el. Mindkettő tud olyat, amit a másik nem. Írj olyan jóslást, amely mindkettőt használja:
+**Két szó, és ha nem megy, egy.** A [18. példa](example:ex11) mérésében az egyszavas modell 10, a kétszavas 9 darabot talált el. Mindkettő tud olyat, amit a másik nem. Írj olyan jóslást, amely mindkettőt használja:
 
 1. A `tanit(mondatok, n)` a megszokott modellt adja; a mondatok már felbontott, szóközzel tagolt szövegek, a kulcs az előző `n` darab tuple-je, az elején `"<"` jelekkel.
 2. A `josol(ketto, egy, elozmeny)` a következő darabot adja. Az `elozmeny` az eddigi darabok listája, legalább két elemmel. Előbb a kétszavas modellt kérdezd; ha azt a környezetet nem ismeri, az egyszavasat; ha azt sem, az eredmény `None`. Mindig a leggyakoribb folytatás nyer, egyenlőségnél az elsőként látott.
@@ -1439,21 +2144,27 @@ def tanit(mondatok, n):
     for mondat in mondatok:
         darabok = ["<"] * n + mondat.split()
         for hely in range(n, len(darabok)):
-            folytatasok = modell.setdefault(tuple(darabok[hely - n : hely]), {})
+            kulcs = tuple(darabok[hely - n : hely])
+            folytatasok = modell.setdefault(kulcs, {})
             folytatasok[darabok[hely]] = folytatasok.get(darabok[hely], 0) + 1
     return modell
 
 def josol(ketto, egy, elozmeny):
     """Két szóból; ha az ismeretlen, egyből; ha az is, None."""
-    folytatasok = ketto.get(tuple(elozmeny[-2:])) or egy.get(tuple(elozmeny[-1:]))
-    return max(folytatasok, key=lambda szo: folytatasok[szo]) if folytatasok else None
+    folytatasok = ketto.get(tuple(elozmeny[-2:]))
+    if folytatasok is None:
+        folytatasok = egy.get(tuple(elozmeny[-1:]))
+    if folytatasok is None:
+        return None
+    return max(folytatasok, key=lambda szo: folytatasok[szo])
 
 def talalatok(ketto, egy, mondatok):
     """Hány darabot talál el a jóslás?"""
     db = 0
     for mondat in mondatok:
         darabok = ["<", "<", *mondat.split()]
-        db += sum([josol(ketto, egy, darabok[:hely]) == darabok[hely] for hely in range(2, len(darabok))])
+        for hely in range(2, len(darabok)):
+            db += josol(ketto, egy, darabok[:hely]) == darabok[hely]
     return db
 
 TANITO = [
@@ -1467,13 +2178,15 @@ FELRETETT = [
 ]
 ketto, egy = tanit(TANITO, 2), tanit(TANITO, 1)
 print("közösen:", talalatok(ketto, egy, FELRETETT))
-print(josol(ketto, egy, ["a", "mentés", "sikeresen"]), josol(ketto, egy, ["a", "levelező", "sikeresen"]))
+print(josol(ketto, egy, ["a", "mentés", "sikeresen"]))
+print(josol(ketto, egy, ["a", "levelező", "sikeresen"]))
 print(josol(ketto, egy, ["a", "levelező"]))
 ```
 
 ```output for=ex14
 közösen: 12
-lefutott elindult
+lefutott
+elindult
 None
 ```
 
@@ -1483,15 +2196,16 @@ None
 :::
 
 :::explain for=ex14
-- L1-9: A tanítás a [10. példa](example:ex10) függvénye.
-- L11-14: A közös jóslás előbb a kétszavas modellt kérdezi, és csak ha az nem ismeri a környezetet, akkor az egyszavasat: az `or` a második felét csak akkor használja, ha az első üres vagy `None`. A szelet a két, illetve az egy utolsó darabot adja. Ha egyik sem ismert, nincs jóslat.
-- L16-18: A mérés azt számolja, hány darabot talál el a jóslás.
-- L19-20: Minden mondatra két kezdőjel kell, mert a kétszavas modellhez ennyi előzmény tartozik.
-- L21-22: Minden helyen csak az addigi darabokat kapja meg a jóslás, a valódi folytatást nem. Különben puskázna.
-- L24-32: A kilenc tanítómondat és a négy félretett.
-- L33-34: Két modell ugyanabból a szövegből. Közösen többet találnak el, mint bármelyik külön.
-- L35: A mentésnél a két szó dönt; a levelezőnél a kétszavas környezet ismeretlen, ezért az egyszavas segít.
-- L36: A `levelező` szót egyik modell sem ismeri: ezt a program be is vallja.
+- L1-10: A tanítás a [16. példa](example:ex10) függvénye.
+- L14: Először a két utolsó darabbal kérdezünk. Ha ez a kulcs nincs meg, a `get` eredménye `None`.
+- L15-16: Csak ilyenkor lépünk vissza egyetlen szóra. A sorrend számít: a pontosabb forrás az első.
+- L17-18: Ha egyik sem ismeri a környezetet, nincs jóslat, és ezt meg is mondjuk.
+- L25: Két kezdőjel kell, mert a kétszavas modellhez ennyi előzmény tartozik.
+- L26-27: Minden helyen csak az addigi darabokat kapja meg a jóslás, a valódi folytatást nem. Különben puskázna.
+- L40: Két modell ugyanabból a szövegből.
+- L41: Közösen többet találnak el, mint bármelyik külön.
+- L42-43: A mentésnél a két szó dönt; a levelezőnél a kétszavas környezet ismeretlen, ezért az egyszavas segít.
+- L44: A `levelező` szót egyik modell sem ismeri: ezt a program be is vallja.
 :::
 
 ## A saját programod
@@ -1518,7 +2232,7 @@ None
 :::
 
 :::hint for=pj-modell level=1
-A bontás, a tanítás és a mondatírás a [2. példa](example:ex2), a [4. példa](example:ex4) és a [8. példa](example:ex8) továbbfejlesztése. A kérdésfeldolgozást hagyd a végére; addig egy rögzített mondatlistával próbáld a függvényeket. A sorsolást úgy ellenőrizd, hogy a kiírt mondat **minden párját** megkeresed a modellben.
+A bontás, a tanítás és a mondatírás a [2. példa](example:ex2), a [6. példa](example:ex4) és a [13. példa](example:ex8) továbbfejlesztése. A kérdésfeldolgozást hagyd a végére; addig egy rögzített mondatlistával próbáld a függvényeket. A sorsolást úgy ellenőrizd, hogy a kiírt mondat **minden párját** megkeresed a modellben.
 :::
 
 :::hint for=pj-modell level=2
@@ -1572,7 +2286,7 @@ A titkosírás attól feltörhető, hogy a megfejtő **tud valamit a szövegről
 
 A „nem fejthető meg” itt teljes értékű válasz. A legjobb eltolás mindig létezik, hiszen 26 közül valamelyik a legtöbb pontot kapja; attól még lehet értelmetlen. A háromszavas küszöb választja el a jó megfejtést a véletlen egyezéstől.
 
-Kérdések a saját megoldásodhoz. Mi történne, ha a szavak helyett azt néznéd, mely **betűpárok** gyakoriak, ahogy a [3. feladatban](task:gy-nyelv)? Mikor jobb az egyik, mikor a másik? Mennyire nőne a munka, ha nem 26, hanem egymillió lehetőség volna? A mai titkosítások részben azért biztonságosak, mert a lehetőségek száma felfoghatatlanul nagyobb ennél.
+Kérdések a saját megoldásodhoz. Mi történne, ha a szavak helyett azt néznéd, mely **betűpárok** gyakoriak, ahogy az [5. feladatban](task:gy-nyelv)? Mikor jobb az egyik, mikor a másik? Mennyire nőne a munka, ha nem 26, hanem egymillió lehetőség volna? A mai titkosítások részben azért biztonságosak, mert a lehetőségek száma felfoghatatlanul nagyobb ennél.
 :::
 
 ```python solves=pj-rejtjel

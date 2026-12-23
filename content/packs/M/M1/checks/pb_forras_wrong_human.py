@@ -1,0 +1,5 @@
+mentes = "napló"
+fajl = "fájlrendszer"
+program = "ember"
+hangulat = "napló"
+indulas = "napló"

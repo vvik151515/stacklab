@@ -1,0 +1,5 @@
+mentes = "napló"
+fajl = "napló"
+program = "napló"
+hangulat = "ember"
+indulas = "napló"

@@ -44,7 +44,7 @@ exercise measures, `check=` names the file that will judge the solution.
 
 **Why this way.** The course has to be readable and correctable without touching
 the program, and a new course must not need new code
-([ADR 0003](../adr/0003-content-as-data.md)). The price is a format of our own,
+([ADR 0003](../adr/0003-content-as-data.en.md)). The price is a format of our own,
 with a parser and a validator to maintain.
 
 ## 2. The page sends the code
@@ -157,7 +157,7 @@ only 0.553, because one in four guesses is right.
 
 **Why not a language model.** The number has to be explainable to the person it is
 about, has to come out the same tomorrow, and has to work without the internet
-([ADR 0011](../adr/0011-adaptive-learning.md)).
+([ADR 0011](../adr/0011-adaptive-learning.en.md)).
 
 **What it cannot tell.** The parameters come from the literature, not from
 measurements of this course. So the estimate alone never makes an objective

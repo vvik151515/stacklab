@@ -80,18 +80,18 @@ Course material can break without anyone noticing: an output goes stale, or an e
 
 Python 3.12, FastAPI and SQLite behind it, React and TypeScript in the browser.
 
-- **The course is data.** Chapters are Markdown and YAML files; the engine reads, checks and runs them ([decision](docs/adr/0003-content-as-data.md)).
-- **No AI at run time.** Understanding is estimated with a classic, explainable method, without a model ([decision](docs/adr/0010-general-purpose-and-ai-free.md)).
+- **The course is data.** Chapters are Markdown and YAML files; the engine reads, checks and runs them ([decision](docs/adr/0003-content-as-data.en.md)).
+- **No AI at run time.** Understanding is estimated with a classic, explainable method, without a model ([decision](docs/adr/0010-general-purpose-and-ai-free.en.md)).
 - **Only on your machine.** The server listens on `127.0.0.1`, and other websites cannot reach the code runner ([architecture](docs/engineering/architecture.en.md)).
 
 ## How it is made
 
-StackLab is built with AI-assisted development. I set the concept, the requirements, the priorities and the direction. An AI coding assistant writes a large part of the code and of the course material.
+StackLab is built with AI-assisted development. I set the concept, the requirements, the priorities and the direction. An AI coding assistant writes a large part of the code, the course material and the documentation, commit messages included. The code and the commits are in English, as is usual in the field; the course and the documentation are in Hungarian first.
 
 I try the finished parts as a learner, and the next requirements often come from that. Some examples that are part of the system today:
 
-- the program must not need AI at run time ([decision](docs/adr/0010-general-purpose-and-ai-free.md));
-- understanding is measured part by part, theory and practice apart ([decision](docs/adr/0011-adaptive-learning.md));
+- the program must not need AI at run time ([decision](docs/adr/0010-general-purpose-and-ai-free.en.md));
+- understanding is measured part by part, theory and practice apart ([decision](docs/adr/0011-adaptive-learning.en.md));
 - the step-by-step view shows what a line did, not the state before it ([case](docs/cases/the-value-from-before-the-line.en.md));
 - only positive proof counts when the visibility of the repository is checked ([case](docs/cases/a-404-is-not-proof.en.md)).
 

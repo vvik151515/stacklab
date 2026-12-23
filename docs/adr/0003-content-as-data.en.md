@@ -1,5 +1,7 @@
 # ADR 0003: Content as data, generic engine
 
+[Magyarul](0003-content-as-data.md)
+
 - Status: Accepted
 - Date: 2026-12-21
 

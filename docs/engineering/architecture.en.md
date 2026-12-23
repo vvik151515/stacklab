@@ -68,7 +68,7 @@ process cannot see it.
    test compares the Word file with it, text by text.
 
 The engine contains no topic. Another course is another folder
-([ADR 0003](../adr/0003-content-as-data.md)).
+([ADR 0003](../adr/0003-content-as-data.en.md)).
 
 ## Running the learner's code
 
@@ -110,7 +110,7 @@ Each learner has a folder with one SQLite database, written in plain SQL
 an opened solution. Events are only added; starting over removes them, after a
 backup. The estimates are computed from
 the log when they are needed, so a better rule can be applied to old events too
-([ADR 0011](../adr/0011-adaptive-learning.md)).
+([ADR 0011](../adr/0011-adaptive-learning.en.md)).
 
 A backup is made once a day, and before every restore and every reset. A profile
 can be carried to another computer as one file

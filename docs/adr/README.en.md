@@ -7,20 +7,21 @@ considered, and what follows from it. A record is not rewritten when a decision
 changes; a later one amends it. Until version 0.3.0 the project was called Tanoda,
 so the early records use that name.
 
-Records 0001–0040 are in English and stay so. The later ones are in Hungarian
+Records 0001–0040 are in English and stay so; five of them (0003, 0006, 0010, 0011, 0021)
+have a Hungarian translation too. The later ones are in Hungarian
 ([0041](0041-hungarian-first.md)).
 
 If you only read three, read
-[content as data](0003-content-as-data.md),
-[the evidence model](0006-evidence-model.md) and
-[checks and measurement that can be trusted](0021-checks-and-measurement-that-can-be-trusted.md).
+[content as data](0003-content-as-data.en.md),
+[the evidence model](0006-evidence-model.en.md) and
+[checks and measurement that can be trusted](0021-checks-and-measurement-that-can-be-trusted.en.md).
 
 ## Foundations
 
 - [0001](0001-record-architecture-decisions.md) Record architecture decisions
 - [0002](0002-technology-stack.md) Technology stack
-- [0003](0003-content-as-data.md) Content as data, generic engine
-- [0010](0010-general-purpose-and-ai-free.md) A general-purpose, anonymous system
+- [0003](0003-content-as-data.en.md) Content as data, generic engine
+- [0010](0010-general-purpose-and-ai-free.en.md) A general-purpose, anonymous system
   that runs without AI
 - [0016](0016-learner-profiles.md) Learner profiles
 - [0023](0023-search-and-notes.md) Search and notes in the reader
@@ -31,20 +32,20 @@ If you only read three, read
 
 ## Can the course be trusted?
 
-- [0006](0006-evidence-model.md) Evidence model for content verification
+- [0006](0006-evidence-model.en.md) Evidence model for content verification
 - [0009](0009-chapter-standard.md) A verifiable chapter standard
 - [0013](0013-review-records.md) Review records kept apart from machine
   verification
 - [0014](0014-four-kinds-of-verification.md) Four kinds of verification; the
   learner's feedback is not approval
-- [0021](0021-checks-and-measurement-that-can-be-trusted.md) Checks and
+- [0021](0021-checks-and-measurement-that-can-be-trusted.en.md) Checks and
   measurement that can be trusted
 - [0030](0030-checks-that-see-what-the-learner-sees.md) Checks, mastery and
   explanations that serve the learner
 
 ## Measuring what is known
 
-- [0011](0011-adaptive-learning.md) Comprehension measurement with classical
+- [0011](0011-adaptive-learning.en.md) Comprehension measurement with classical
   algorithms
 - [0017](0017-new-situations.md) Measuring knowledge in new situations
 - [0019](0019-spaced-review.md) Spaced review of learned objectives

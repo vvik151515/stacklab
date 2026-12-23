@@ -1,5 +1,7 @@
 # ADR 0011: Comprehension measurement and adaptive learning with classical algorithms
 
+[Magyarul](0011-adaptive-learning.md)
+
 - Status: accepted
 - Date: 2026-12-21
 

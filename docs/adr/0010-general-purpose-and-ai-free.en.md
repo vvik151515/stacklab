@@ -1,6 +1,9 @@
 # ADR 0010: A general-purpose, anonymous system that runs without AI
 
-- Status: accepted
+[Magyarul](0010-general-purpose-and-ai-free.md)
+
+- Status: accepted; [ADR 0039](0039-the-projects-own-story-is-public.md) narrowed the
+  anonymity: the project's professional origin may be told
 - Date: 2026-12-21
 
 ## Context
@@ -52,7 +55,7 @@ An audit found:
 
 - No runtime dependency on a model, a model file, an inference server, a
   GPU or an external AI API. The reader, code lab, checks, assessment and
-  personalisation use only conventional code ([ADR 0011](0011-adaptive-learning.md)).
+  personalisation use only conventional code ([ADR 0011](0011-adaptive-learning.en.md)).
 - The AI tutor (former module M15) is removed from the plan. M15 becomes
   the adaptive-learning module.
 - AI chapters teach how models work with:

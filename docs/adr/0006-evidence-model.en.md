@@ -1,5 +1,7 @@
 # ADR 0006: Evidence model for content verification
 
+[Magyarul](0006-evidence-model.md)
+
 - Status: Accepted
 - Date: 2026-12-21
 

@@ -1,5 +1,7 @@
 # ADR 0021: Checks and measurement that can be trusted
 
+[Magyarul](0021-checks-and-measurement-that-can-be-trusted.md)
+
 - Status: Accepted
 - Date: 2026-12-22
 

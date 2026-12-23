@@ -12,7 +12,8 @@ from stacklab import registry
 from stacklab.cli import main
 from stacklab.core.parse import parse_chapter
 from stacklab.core.validate import Context, validate_chapter
-from stacklab.qa import mutants, runner
+from stacklab.qa import exercises, mutants, runner
+from stacklab.qa.evidence import offline_excerpt_problem
 
 REPO = Path(__file__).resolve().parents[1]
 FIXTURE = Path(__file__).parent / "fixtures" / "standard" / "P"
@@ -138,17 +139,15 @@ def test_cli_qa_run(pack: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.
 
 def test_offline_excerpt_is_checked_against_installed_docs() -> None:
     ok = "Division of integers yields a float, while floor division of integers results in an integer;"
-    assert runner.offline_excerpt_problem("pydoc:binary", ok) is None
-    assert runner.offline_excerpt_problem("pydoc:binary", "Division   of integers\n yields a float") is None
-    assert "does not occur" in str(runner.offline_excerpt_problem("pydoc:binary", "Division of integers yields an int"))
-    assert "no topic" in str(runner.offline_excerpt_problem("pydoc:nope", ok))
-    assert "unknown offline source" in str(runner.offline_excerpt_problem("web:x", ok))
-    assert (
-        runner.offline_excerpt_problem("builtin:round", "The return value is an integer if ndigits is omitted") is None
-    )
-    assert "no built-in" in str(runner.offline_excerpt_problem("builtin:nope", ok))
-    assert runner.offline_excerpt_problem("builtin:str.find", "Return -1 on failure.") is None
-    assert "no built-in" in str(runner.offline_excerpt_problem("builtin:str.nope", ok))
+    assert offline_excerpt_problem("pydoc:binary", ok) is None
+    assert offline_excerpt_problem("pydoc:binary", "Division   of integers\n yields a float") is None
+    assert "does not occur" in str(offline_excerpt_problem("pydoc:binary", "Division of integers yields an int"))
+    assert "no topic" in str(offline_excerpt_problem("pydoc:nope", ok))
+    assert "unknown offline source" in str(offline_excerpt_problem("web:x", ok))
+    assert offline_excerpt_problem("builtin:round", "The return value is an integer if ndigits is omitted") is None
+    assert "no built-in" in str(offline_excerpt_problem("builtin:nope", ok))
+    assert offline_excerpt_problem("builtin:str.find", "Return -1 on failure.") is None
+    assert "no built-in" in str(offline_excerpt_problem("builtin:str.nope", ok))
 
 
 def test_stdin_block_feeds_input() -> None:
@@ -188,7 +187,7 @@ def test_a_project_check_must_reject_the_previous_chapters_program(tmp_path: Pat
         shutil.copytree(FIXTURE / "P1", tmp_path / cid)
     text = (FIXTURE / "P1" / "chapter.md").read_text(encoding="utf-8")
     nodes = parse_chapter(text.replace(":::project id=pj1", ':::project id=pj1 builds_on="P1"')).body.walk()
-    problems = runner.check_exercises(nodes, tmp_path / "P2", 10)
+    problems = exercises.check_exercises(nodes, tmp_path / "P2", 10)
     assert any("P1/projects/monitor.py passes every check" in p for p in problems), problems
 
 
@@ -207,7 +206,7 @@ def test_the_starting_code_is_run_too(tmp_path: Path, starter: str, problem: str
     text = (FIXTURE / "P1" / "chapter.md").read_text(encoding="utf-8")
     text = text.replace(":::exercise id=gy1 objective=o2", ":::exercise id=gy1 objective=o2 check=power")
     nodes = parse_chapter(f"{text}\n\n```python starter=gy1\n{starter}\n```\n").body.walk()
-    problems = runner.check_exercises(nodes, tmp_path / "P1", 2)
+    problems = exercises.check_exercises(nodes, tmp_path / "P1", 2)
     assert [p for p in problems if "starting code" in p] == [f"exercise gy1: the starting code {problem}"], problems
 
 
@@ -225,7 +224,7 @@ def test_a_task_about_an_endless_loop_starts_with_one(tmp_path: Path, starter: s
         ":::exercise id=gy1 objective=o2 check=power kind=debug endless=true",
     )
     nodes = parse_chapter(f"{text}\n\n```python starter=gy1\n{starter}\n```\n").body.walk()
-    found = [p for p in runner.check_exercises(nodes, tmp_path / "P1", 2) if "starting code" in p]
+    found = [p for p in exercises.check_exercises(nodes, tmp_path / "P1", 2) if "starting code" in p]
     assert len(found) == problems, found
 
 
@@ -246,7 +245,7 @@ def _limit_chapter(tmp_path: Path, cases: str, **files: str) -> list[str]:
     for name, text in files.items():
         (checks / name.replace("__", ".")).write_text(text, encoding="utf-8")
     md = f":::exam id=v1 check=limit\nHatár.\n:::\n\n:::solution for=v1\n```python id=ex1 level=1\n{LIMIT}```\n:::\n"
-    return runner.check_exercises(parse_chapter(md).body.walk(), tmp_path / "P1", 10)
+    return exercises.check_exercises(parse_chapter(md).body.walk(), tmp_path / "P1", 10)
 
 
 def test_a_check_must_notice_a_changed_comparison(tmp_path: Path) -> None:
@@ -287,7 +286,7 @@ def _changed_need(tmp_path: Path, first: str, then: str, starter: str, extra: st
         ":::exercise id=e2 check=two follows=e1\nMegváltozott a kérés.\n:::\n\n"
         f"```python solves=e2\n{then}\n```\n\n{extra}"
     )
-    return runner.check_exercises(parse_chapter(md).body.walk(), tmp_path / "P1", 10)
+    return exercises.check_exercises(parse_chapter(md).body.walk(), tmp_path / "P1", 10)
 
 
 THREE, FOUR = "print('3 alma')", "print('3 alma')\nprint('4 alma')"
@@ -379,7 +378,7 @@ def test_a_comment_or_another_spelling_must_not_fail(tmp_path: Path) -> None:
     def problems(guard: str) -> list[str]:
         (checks / "sum.py").write_text(f"def check_sum(solution, stdout):\n{body}{guard}", encoding="utf-8")
         (checks / "sum_wrong_typed.py").write_text("gb = 3\n", encoding="utf-8")
-        return runner.check_exercises(parse_chapter(md).body.walk(), tmp_path / "P1", 10)
+        return exercises.check_exercises(parse_chapter(md).body.walk(), tmp_path / "P1", 10)
 
     text = "    assert '1500' not in open(solution.__file__, encoding='utf-8').read(), 'számold ki'\n"
     assert any("only written another way: comments with the expected output" in p for p in problems(text))

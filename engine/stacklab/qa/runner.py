@@ -24,43 +24,30 @@ import hashlib
 import json
 import platform
 import sys
-import tempfile
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from itertools import product
 from pathlib import Path
 from typing import Any
 
 from stacklab import registry
-from stacklab.core import coderef, files, knobs, standard, syllabus
+from stacklab.core import files, knobs, standard, syllabus
 from stacklab.core.parse import Node, parse_chapter
 from stacklab.core.validate import Context, load_claims, load_glossary, validate_chapter
-from stacklab.lab import folder, sandbox, table, terminal
-from stacklab.qa import mutants
+from stacklab.lab import sandbox, table, terminal
+from stacklab.qa.evidence import check_evidence
+from stacklab.qa.examples import ExampleRun
+from stacklab.qa.exercises import check_exercises
 
 Files = Mapping[str, str | bytes]
 
 SCHEMA = 1
 DEFAULT_TIMEOUT = 10.0
-INDEPENDENT = standard.INDEPENDENT_EVIDENCE
 # Dimensions this step decides. The others need their own evidence.
 DECIDES = frozenset(standard.DIMENSIONS) | {"qa_report", "output_word"}
-
-
-@dataclass
-class ExampleRun:
-    id: str | None
-    line: int | None
-    expect: str
-    exit_code: int | None
-    seconds: float
-    stdout_sha256: str
-    passed: bool
-    problem: str = ""
-    stdout: str = field(default="", repr=False)
 
 
 @dataclass
@@ -216,285 +203,6 @@ def run_terminals(nodes: list[Node], chapter_dir: Path) -> list[ExampleRun]:
         return list(pool.map(one, sessions))
 
 
-def check_folder_exercise(eid: str, name: str, start: str | None, chapter_dir: Path) -> list[str]:
-    """An exercise in the learner's own folder: the reference and every ``_ok_`` script must pass, the starting
-    folder and every ``_wrong_`` script must not. Each script works on a fresh copy of the starting folder."""
-    checks_dir = chapter_dir / "checks"
-    source = (checks_dir / f"{name}.py").read_text(encoding="utf-8")
-    reference = checks_dir / f"{name}_ref.py"
-    if not reference.is_file():
-        return [f"exercise {eid}: no reference solution (checks/{name}_ref.py)"]
-    begin = chapter_dir / "start" / f"{start}.py" if start else None
-    if begin and not begin.is_file():
-        return [f"exercise {eid}: start/{start}.py not found"]
-
-    def failed(script: Path | None) -> list[str]:
-        with tempfile.TemporaryDirectory(prefix="stacklab-sample-", ignore_cleanup_errors=True) as tmp:
-            where = Path(tmp) / "projekt"
-            where.mkdir()
-            for part in (begin, script):
-                if part:
-                    folder.build(part.read_text(encoding="utf-8"), where)
-            res = folder.run_checks(source, where)
-        if res["passed"]:
-            return []
-        return [f"{c['title']} ({c['message']})" for c in res["checks"] if not c["passed"]] or [str(res["load_error"])]
-
-    right = [reference, *sorted(checks_dir.glob(f"{name}_ok_*.py"))]
-    wrong = sorted(checks_dir.glob(f"{name}_wrong_*.py"))
-    problems = [] if wrong else [f"exercise {eid}: no known-wrong solution (checks/{name}_wrong_*.py)"]
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(pool.map(failed, [*right, *wrong, None]))
-    for script, reasons in zip(right, results, strict=False):
-        if reasons:
-            problems.append(f"exercise {eid}: the right solution {script.name} fails: {'; '.join(reasons)}")
-    for script, reasons in zip(wrong, results[len(right) :], strict=False):
-        if not reasons:
-            problems.append(f"exercise {eid}: the known-wrong solution {script.name} passes every check")
-    if not results[-1]:
-        problems.append(f"exercise {eid}: the starting folder already passes every check")
-    return problems
-
-
-def _refused_rewrites(eid: str, name: str, code: str, stdout: str, passes: Callable[[str], bool]) -> list[str]:
-    return [
-        f"exercise {eid}: {name} is refused when it is only written another way: {how}"
-        for how, text in mutants.rewrites(code, stdout).items()
-        if not passes(text)
-    ]
-
-
-def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> list[str]:
-    """Every exercise, exam and project with ``check=`` must accept its reference solution
-    (the ``solves=<id>`` block, the thread's ``projects/<id>.py``, or the program in the
-    exam's solution) and each ``checks/<check>_ok_*.py``, a right program written another way.
-    It must also accept each of these with comments added or formatted differently.
-    It must reject each ``checks/<check>_wrong_*.py``, the previous chapter's program, and
-    the reference solution spoiled in one place (``mutants``).
-    The starting code must end by itself, because the learner runs it first, and must not pass yet;
-    in a ``kind=modify`` task it also has to run without an error. The solution of the task that this one
-    ``follows`` must not pass either: the requirement has changed."""
-    from stacklab.lab.checks import run_checks, stdin_of
-
-    solutions = {
-        n.attrs["params"]["solves"]: n.text or ""
-        for n in nodes
-        if n.type == "code" and n.attrs["lang"] == "python" and n.attrs["params"].get("solves")
-        if not n.attrs["params"].get("alt")
-    }
-    others: dict[str, list[tuple[str, str]]] = {}  # the solutions shown next to the reference (ADR 0031)
-    for n in nodes:
-        if n.type == "code" and n.attrs["params"].get("solves") and n.attrs["params"].get("alt"):
-            title = f"alt={n.attrs['params']['alt']!r}"
-            others.setdefault(n.attrs["params"]["solves"], []).append((title, n.text or ""))
-    starters = {
-        n.attrs["params"]["starter"]: n.text or ""
-        for n in nodes
-        if n.type == "code" and n.attrs["lang"] == "python" and n.attrs["params"].get("starter")
-    }
-    for n in nodes:
-        if n.type == "directive" and n.attrs["name"] == "solution":
-            program_in = [c for c in n.walk() if c.type == "code" and c.attrs["lang"] == "python"]
-            if program_in:  # an exam's program is an example inside its solution
-                solutions.setdefault(n.attrs["params"].get("for", ""), program_in[0].text or "")
-    try:
-        known = mutants.accepted(chapter_dir)
-    except ValueError as exc:
-        return [str(exc)]
-    items = [
-        n
-        for n in nodes
-        if n.type == "directive"
-        and n.attrs["name"] in ("exercise", "exam", "project")
-        and n.attrs["params"].get("check")
-    ]
-
-    def one(n: Node) -> list[str]:
-        problems: list[str] = []
-        eid, name = str(n.attrs["params"].get("id")), n.attrs["params"]["check"]
-        check_file = chapter_dir / "checks" / f"{name}.py"
-        if not check_file.is_file():
-            return [f"exercise {eid}: checks/{name}.py not found"]
-        if n.attrs["params"].get("place") == "folder":
-            return check_folder_exercise(eid, name, n.attrs["params"].get("start"), chapter_dir)
-        source = check_file.read_text(encoding="utf-8")
-        try:
-            data = files.beside(nodes, chapter_dir, n.attrs["params"])
-        except ValueError as exc:
-            return [f"exercise {eid}: {exc}"]
-        previous = None
-        if thread := n.attrs["params"].get("thread"):
-            program = chapter_dir / "projects" / f"{thread}.py"
-            if program.is_file():
-                solutions[eid] = program.read_text(encoding="utf-8")
-            before = n.attrs["params"].get("builds_on", "").split()
-            previous = chapter_dir.parent / before[0] / "projects" / f"{thread}.py" if before else None
-        if eid not in solutions:
-            problems.append(f"exercise {eid}: no reference solution (python solves={eid})")
-        else:
-            res = run_checks(source, solutions[eid], timeout, data)
-            if not res["passed"]:
-                failed = [c["title"] for c in res["checks"] if not c["passed"]] or [str(res.get("load_error"))]
-                problems.append(f"exercise {eid}: the reference solution fails: {'; '.join(failed)}")
-            else:
-
-                def passes(code: str, source: str = source, data: Files | None = data) -> bool:
-                    return bool(run_checks(source, code, timeout, data)["passed"])
-
-                problems.extend(_refused_rewrites(eid, "the reference solution", solutions[eid], res["stdout"], passes))
-                gaps = mutants.unnoticed(solutions[eid], passes, known.get(eid, mutants.Known()))
-                problems.extend(f"exercise {eid}: {g}" for g in gaps)
-        samples = [
-            (f.name, f.read_text(encoding="utf-8")) for f in sorted((chapter_dir / "checks").glob(f"{name}_ok_*.py"))
-        ]
-        for title, text in samples + others.get(eid, []):
-            res = run_checks(source, text, timeout, data)
-            if not res["passed"]:
-                failed = [c["title"] for c in res["checks"] if not c["passed"]] or [str(res.get("load_error"))]
-                problems.append(f"exercise {eid}: the right solution {title} fails: {'; '.join(failed)}")
-            else:
-
-                def accepts(code: str, source: str = source, data: Files | None = data) -> bool:
-                    return bool(run_checks(source, code, timeout, data)["passed"])
-
-                problems.extend(_refused_rewrites(eid, title, text, res["stdout"], accepts))
-        if eid in starters:
-            started = sandbox.run_code(starters[eid], timeout, stdin_of(source), data)
-            endless = n.attrs["params"].get("kind") == "debug" and n.attrs["params"].get("endless") == "true"
-            if started.timed_out != endless:
-                problems.append(f"exercise {eid}: the starting code {'ends' if endless else 'does not end'} by itself")
-            elif endless:
-                pass  # finding out why it never stops is the task
-            elif n.attrs["params"].get("kind") == "modify" and started.exit_code:
-                problems.append(f"exercise {eid}: a program to change must work before the change")
-            elif run_checks(source, starters[eid], timeout, data)["passed"]:
-                problems.append(f"exercise {eid}: the starting code already passes every check")
-        earlier = n.attrs["params"].get("follows", "")
-        if earlier in solutions and run_checks(source, solutions[earlier], timeout, data)["passed"]:
-            problems.append(f"exercise {eid}: the solution of {earlier} already passes: nothing has changed")
-        wrong = sorted((chapter_dir / "checks").glob(f"{name}_wrong_*.py"))
-        if not wrong:
-            problems.append(f"exercise {eid}: no known-wrong solution (checks/{name}_wrong_*.py)")
-        if previous and previous.is_file():
-            wrong.append(previous)
-        for w in wrong:
-            if run_checks(source, w.read_text(encoding="utf-8"), timeout, data)["passed"]:
-                shown = w.relative_to(chapter_dir.parent).as_posix()
-                problems.append(f"exercise {eid}: the known-wrong solution {shown} passes every check")
-        return problems
-
-    with ThreadPoolExecutor(max_workers=2) as pool:  # each of them starts up to mutants.WORKERS programs
-        problems = [p for found in pool.map(one, items) for p in found]
-    ids = {str(n.attrs["params"].get("id")) for n in items}
-    problems.extend(f"solves={eid} alt=: no checked exercise with this id" for eid in sorted(set(others) - ids))
-    problems.extend(f"checks/{mutants.FILE}: no checked program {pid!r}" for pid in sorted(set(known) - ids))
-    return problems
-
-
-def offline_excerpt_problem(offline: str, excerpt: str) -> str | None:
-    """Check an excerpt against documentation installed with Python itself.
-
-    ``pydoc:<topic>`` names a topic of the Language Reference as shipped in
-    ``pydoc_data`` (what ``help("<topic>")`` shows); ``builtin:<name>`` is the
-    docstring of a built-in or of its method, e.g. ``builtin:str.find`` (what
-    ``help(<name>)`` shows). The check needs no network and no judgement: the
-    excerpt must occur in that text, whitespace aside.
-    """
-    kind, _, name = offline.partition(":")
-    if kind == "pydoc":
-        import pydoc_data.topics
-
-        text = pydoc_data.topics.topics.get(name)
-        if text is None:
-            return f"pydoc has no topic {name!r}"
-        where = f"pydoc topic {name!r}"
-    elif kind == "builtin":
-        import builtins
-
-        obj: Any = builtins
-        for part in name.split("."):  # str.find: a method of a built-in type
-            obj = getattr(obj, part, None)
-        text = getattr(obj, "__doc__", None) if obj is not None else None
-        if not text:
-            return f"no built-in {name!r} with a docstring"
-        where = f"the docstring of {name}()"
-    else:
-        return f"unknown offline source {offline!r} (supported: pydoc:<topic>, builtin:<name>)"
-    if " ".join(excerpt.split()) not in " ".join(text.split()):
-        return f"the excerpt does not occur in {where} of Python {platform.python_version()}"
-    return None
-
-
-def check_evidence(
-    claims: dict[str, Any],
-    runs: list[ExampleRun],
-    chapter_dir: Path,
-    repo_root: Path,
-    repos: dict[str, Path] | None = None,
-) -> dict[str, list[str]]:
-    """Problems per claim id. A claim passes when it has no problems and at least
-    one AI-independent piece of evidence that was confirmed here."""
-    repos = repos or {}
-    by_id = {r.id: r for r in runs if r.id}
-    out: dict[str, list[str]] = {}
-    for cid, claim in claims.items():
-        problems: list[str] = []
-        confirmed = 0
-        for ev in claim.get("evidence") or []:
-            kind = ev.get("type") if isinstance(ev, dict) else None
-            if kind == "run":
-                r = by_id.get(str(ev.get("example")))
-                if r is None:
-                    problems.append(f"run evidence names unknown example {ev.get('example')!r}")
-                elif not r.passed:
-                    problems.append(f"run evidence: example {r.id} did not pass")
-                elif ev.get("output_sha256") and ev["output_sha256"] != r.stdout_sha256:
-                    problems.append(f"run evidence: example {r.id} output hash changed")
-                else:
-                    confirmed += 1
-            elif kind == "code":
-                root = repos.get(str(ev["repo"])) if ev.get("repo") else repo_root
-                if root is None:
-                    problems.append(f"code evidence: repo {ev.get('repo')!r} is not in the local config [repos]")
-                    continue
-                try:
-                    snip = coderef.resolve(root, str(ev.get("path")), ev.get("symbol"), ev.get("lines"))
-                except coderef.CodeRefError as exc:
-                    problems.append(f"code evidence: {exc}")
-                else:
-                    if snip.sha256 != ev.get("sha256"):
-                        problems.append(f"code evidence: {snip.path} changed (sha256 {snip.sha256})")
-                    else:
-                        confirmed += 1
-            elif kind == "external-data":
-                path = chapter_dir / str(ev.get("path", ""))
-                if not ev.get("path") or not path.is_file():
-                    problems.append(f"external-data: file not found: {ev.get('path')}")
-                elif hashlib.sha256(path.read_bytes()).hexdigest() != ev.get("sha256"):
-                    problems.append(f"external-data: {ev.get('path')} does not match its sha256")
-                else:
-                    confirmed += 1
-            elif kind == "hand":
-                if ev.get("by") and ev.get("checked"):
-                    confirmed += 1
-                else:
-                    problems.append("hand evidence needs by= and checked=")
-            elif kind == "external-doc":
-                excerpt = str(ev.get("excerpt") or "")
-                offline = str(ev.get("offline") or "")
-                if offline:
-                    problem = offline_excerpt_problem(offline, excerpt)
-                    if problem:
-                        problems.append(f"external-doc: {problem}")
-                        continue
-                if excerpt and hashlib.sha256(excerpt.encode("utf-8")).hexdigest() == ev.get("excerpt_sha256"):
-                    confirmed += 1  # the standard check reports the details otherwise
-        if not confirmed:
-            problems.append("no AI-independent evidence confirmed by this run")
-        out[cid] = problems
-    return out
-
-
 def verify(
     chapter: registry.Chapter,
     chapter_dir: Path,
@@ -518,7 +226,7 @@ def verify(
     runs = run_examples(nodes, timeout, chapter_dir) + run_terminals(nodes, chapter_dir)
     claim_errors: list[str] = []
     claims = load_claims(chapter_dir, lambda *a: claim_errors.append(str(a[-1])))
-    evidence = check_evidence(claims or {}, runs, chapter_dir, repo_root, repos)
+    evidence = check_evidence(claims or {}, {r.id: r for r in runs if r.id}, chapter_dir, repo_root, repos)
     syl = syllabus.load(repo_root / "content", reg)
     rep = standard.check(parsed, chapter, reg, chapter_dir, load_glossary(chapter_dir.parent), claims, syl)
 

@@ -126,4 +126,5 @@ Az első indítás letölti a csomagokat, elkészíti a webes felületet, és me
 
 ## Licenc
 
-A licencről még nincs döntés. Addig minden jog fenntartva.
+A licencről még nincs döntés. Addig minden jog fenntartva. A felhasznált betűtípusok és csomagok az
+[angol nyelvű jegyzékben](NOTICE.md) vannak.

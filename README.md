@@ -126,4 +126,5 @@ The first start downloads the packages, builds the web page and opens it in the 
 
 ## Licence
 
-No licence has been chosen yet. Until then, all rights are reserved.
+No licence has been chosen yet. Until then, all rights are reserved. The fonts and packages it uses are listed in the
+[notices](NOTICE.md).

@@ -87,7 +87,7 @@ function KnowledgePanel({ know }: { know: Knowledge | null }) {
         <p className="muted">Még nincs miből becsülni. Az első ellenőrző kérdések és feladatok után itt látod, melyik célt tudod már, és mi igényel még gyakorlást.</p>
       ) : (
         <>
-          <p className="muted small">Minden célnál külön számít az elmélet, a gyakorlat és az új helyzet. Eddig {know.mastered} elsajátítva, {know.measured - know.mastered} folyamatban, a teljes elérhető anyagban {know.sides} van.</p>
+          <p className="muted small">Minden célnál külön számít a megértés, az ismert feladat és az új helyzet. Eddig {know.mastered} elsajátítva, {know.measured - know.mastered} folyamatban, a teljes elérhető anyagban {know.sides} van.{know.lasting > 0 && ` Hetekkel később is ment: ${know.lasting} cél.`}</p>
           <ul className="knowledge">
             {started.map((c) => (
               <li key={c.id}>

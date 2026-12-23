@@ -4,7 +4,7 @@ import { useChapter } from "../chapter";
 
 type Field = "io" | "parts" | "tests" | "review";
 
-/** The same three questions for every project: the habit is what the learner takes along. */
+/** The same three questions every time: the habit is what the learner takes along. */
 const QUESTIONS: { key: Field; ask: string; tip: string }[] = [
   { key: "io", ask: "Mit kap a program, és mit ír ki?", tip: "Írj le egy konkrét bemenetet és a hozzá tartozó kimenetet." },
   { key: "parts", ask: "Milyen lépésekre bontod?", tip: "Soronként egy lépés vagy függvény: mi a dolga, mit kap, mit ad tovább." },
@@ -71,7 +71,7 @@ export function ProjectReview({ plan }: { plan: Plan }) {
     <div className="plan">
       <label>
         <b>Mi lett másképp, mint ahogy tervezted?</b>
-        <span className="small muted">Mi hiányzott a tervből, és melyik részt írnád meg most másként? A következő projektnél ez segít a legtöbbet.</span>
+        <span className="small muted">Mi hiányzott a tervből, és melyik részt írnád meg most másként? A következő feladatnál ez segít a legtöbbet.</span>
         <textarea rows={3} maxLength={4000} value={plan.text.review} onChange={(e) => plan.set("review", e.target.value)} />
       </label>
     </div>

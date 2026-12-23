@@ -68,7 +68,7 @@ export function Quiz({ n, review }: { n: AstNode; review?: { answer: (choice: nu
   return (
     <section className="task" id={`kerdes-${id}`} aria-label={`Ellenőrző kérdés ${id}`}>
       <div className="task-head">
-        <h4>{review ? "Ismétlő kérdés" : "Ellenőrző kérdés"} <span className="muted" style={{ fontWeight: 400 }}>{id}</span></h4>
+        <h4>{params(n).kind === "choose" ? "Melyik eszköz kell?" : review ? "Ismétlő kérdés" : "Ellenőrző kérdés"} <span className="muted" style={{ fontWeight: 400 }}>{id}</span></h4>
         <span className="status">{multi ? "több jó válasz is lehet" : "egy jó válasz"}</span>
       </div>
       <div className="task-body">

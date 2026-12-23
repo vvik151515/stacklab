@@ -172,6 +172,20 @@ function Meter({ side, label }: { side: MasterySide; label: string }) {
   );
 }
 
+/** Did the knowledge stay? Only a success weeks after the first one can tell (ADR 0031). */
+function Lasting({ l }: { l: Assessment["objectives"][number]["lasting"] }) {
+  const text = !l ? "az első önállóan megoldott helyzet után mérhető"
+    : l.done ? "igen: hetekkel később is ment"
+      : inDays(l.due!) === "ma" ? "most mérhető: kérj hozzá egy helyzetet"
+        : `${inDays(l.due!)} mérhető, egy újabb helyzettel`;
+  return (
+    <div className={`meter m-${l?.done ? "mastered" : "no-evidence"}`}>
+      <span className="meter-label">Tartós?</span>
+      <span className="meter-text meter-wide">{text}</span>
+    </div>
+  );
+}
+
 /** What is still missing from the objective, and where to go for it. Nothing is said before the first answer. */
 function Missing({ o, chapter }: { o: Assessment["objectives"][number]; chapter: string }) {
   const [error, setError] = useState("");
@@ -207,9 +221,10 @@ export function UnderstandingPanel({ cid, assessment, onOpen }: { cid: string; a
           {a.objectives.map((o) => (
             <li key={o.id}>
               <p>{o.text}</p>
-              <Meter side={o.theory} label="Elmélet" />
-              <Meter side={o.practice} label="Gyakorlat" />
+              <Meter side={o.theory} label="Megértés" />
+              <Meter side={o.practice} label="Ismert feladat" />
               {o.transfer.items.length > 0 && <Meter side={o.transfer} label="Új helyzet" />}
+              {o.transfer.items.length > 0 && <Lasting l={o.lasting} />}
               <Missing o={o} chapter={cid} />
             </li>
           ))}
@@ -231,7 +246,14 @@ export function UnderstandingPanel({ cid, assessment, onOpen }: { cid: string; a
         <details className="reveal">
           <summary>Hogyan számolja a StackLab?</summary>
           <div className="reveal-body small">
-            <p>Minden ellenőrző kérdés, jóslás és feladat megmondja, melyik célt méri. Az <b>elméletet</b> a kérdések és a jóslások, a <b>gyakorlatot</b> a feladatok, az <b>új helyzetet</b> azok a gyakorlati feladatok mérik, amelyekkel még nem találkoztál. Ugyanaz a helyzet másodszorra, más adatokkal már gyakorlásnak számít.</p>
+            <p>Egy feladatot meg lehet oldani azért is, mert emlékszel rá. Ezért négy dolgot nézünk külön:</p>
+            <ul>
+              <li><b>Megértés:</b> a kérdések, a jóslások és az eszközválasztás. Azt mutatja, tudod-e, mi miért történik.</li>
+              <li><b>Ismert feladat:</b> a fejezet feladatai, és egy már látott helyzet új adatokkal. Itt a megjegyzett minta is segíthet.</li>
+              <li><b>Új helyzet:</b> olyan feladat, amelyet még nem láttál. Itt neked kell felismerned, mire van szükség.</li>
+              <li><b>Tartós:</b> egy helyzet legalább {a.model.lasting_days} nappal az első önálló megoldásod után. Ha lehet, más történettel kapod.</li>
+            </ul>
+            <p>Azt, hogy valaki megjegyzett vagy megértett valamit, program nem látja közvetlenül. Annyit tud megmondani, hogy a tudásod melyik fajta feladaton mutatkozott meg.</p>
             <p>Egy kérdésnél csak az első válasz számít, szakaszonként egyszer: az előtesztben és olvasás közben. Az utóteszt a haladást méri, a becslést nem változtatja, mert a kérdések magyarázatát addigra láttad. A visszajelzés utáni újrapróbálkozás már a magyarázatot méri, nem a tudást. Egy feladat akkor számít sikeresnek, ha az ellenőrzés a megoldás megnézése előtt átment. Egy cél akkor elsajátított, ha a hozzá tartozó helyzetek közül legalább egyet, amelyet még nem láttál, megoldottál. Ha egy helyzet elsőre nem sikerült, azzal nem zárul le az út: legalább három nappal a megoldás megnézése után, új adatokkal megoldva pótolhatod. Amelyik cél munkamódszert ígér (például áttekinthető Git-előzményeket vagy hibanaplót), ahhoz egy saját mappában elvégzett, ellenőrzött feladat is kell; a lépésenként vezetett feladat nem elég hozzá.</p>
             <p>A becslés a Bayes-féle tudáskövetés (Bayesian Knowledge Tracing): kezdetben {Math.round(a.model.p_init * 100)}%, minden alkalom után {Math.round(a.model.p_learn * 100)}% eséllyel tanulod meg, a tudás ellenére {Math.round(a.model.p_slip * 100)}% eséllyel hibázol, és a tipp esélye a válaszlehetőségek számából jön. {Math.round(a.model.mastered * 100)}% fölött számít elsajátítottnak. Mesterséges intelligencia nem vesz részt benne; minden szám a saját válaszaidból, ezen a gépen készül.</p>
           </div>

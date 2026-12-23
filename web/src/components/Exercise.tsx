@@ -13,7 +13,7 @@ import { ErrorExplanation, RunOutput } from "./Output";
 import { ProjectPlan, ProjectReview, usePlan } from "./ProjectPlan";
 import { StdinBox, usesInput } from "./Stdin";
 
-const KIND: Record<string, string> = { program: "program", fix: "javítás", read: "kódolvasás", design: "tervezés", debug: "hibakeresés", predict: "jóslás", parsons: "sorrendbe rakás" };
+const KIND: Record<string, string> = { program: "program", modify: "átírás", fix: "javítás", read: "kódolvasás", design: "tervezés", debug: "hibakeresés", predict: "jóslás", parsons: "sorrendbe rakás" };
 /** The practice ladder (ADR 0012): guided, then independent, then a problem the chapter has not shown. */
 const LADDER: Record<string, { label: string; tip: string }> = {
   try: { label: "Próba", tip: "Néhány sor arról, amit most olvastál; nem számít bele a tudásszintbe" },
@@ -31,10 +31,15 @@ export function Exercise({ n }: { n: AstNode }) {
   // a project in a program thread continues the program from the previous chapter
   const thread = name === "project" && p.thread && chapter.path.thread?.id === p.thread ? chapter.path.thread : null;
   const saveId = thread ? thread.item : id;
-  const starter = thread ? thread.own_start ?? thread.start ?? index.starters[id] ?? "" : index.starters[id];
+  // a changed requirement continues the learner's own solution of an earlier task (ADR 0031)
+  const earlier = p.follows ? item(p.follows) : undefined;
+  const reached = !p.follows || Boolean(earlier?.solved || earlier?.revealed);
+  const carried = p.follows && reached ? (earlier?.solved && chapter.progress.code[p.follows]) || index.references[p.follows] : undefined;
+  const starter = thread ? thread.own_start ?? thread.start ?? index.starters[id] ?? "" : carried ?? index.starters[id];
   const hints = index.hints[id] ?? [];
   const solution = index.solutions[id];
   const reference = thread?.reference ?? index.references[id];
+  const others = index.others[id] ?? [];
   const checkable = Boolean(p.check) && chapter.checks.includes(p.check);
   const hasCode = starter !== undefined || checkable || Boolean(thread);
   const inFolder = p.place === "folder"; // done outside the app; what is saved here is the path (ADR 0029)
@@ -48,18 +53,26 @@ export function Exercise({ n }: { n: AstNode }) {
   const [stdin, setStdin] = useState(p.check ? chapter.check_inputs?.[p.check] ?? "" : "");
   const [shown, setShown] = useState(progress?.hints ?? 0);
   const [revealed, setRevealed] = useState(Boolean(progress?.revealed));
-  // every checked project starts with a plan (ADR 0018)
-  const planItem = thread ? `plan-${thread.id}` : name === "project" && checkable ? `plan-${id}` : null;
+  // a project, an exam and a problem of a new kind start with a plan (ADR 0018, ADR 0031)
+  const planned = name === "project" || ((name === "exam" || p.ladder === "transfer") && !inFolder && !p.follows);
+  const planItem = thread ? `plan-${thread.id}` : planned && checkable ? `plan-${id}` : null;
   const plan = usePlan(planItem);
   const [unplanned, setUnplanned] = useState(chapter.progress.code[saveId] !== undefined);
   const timer = useRef<number>(0);
   const saved = useRef(chapter.progress.code[saveId] ?? starter ?? "");
+  useEffect(() => {
+    // the earlier task was solved while this page is open: continue from it, unless something is written here already
+    if (carried === undefined || chapter.progress.code[saveId] !== undefined) return;
+    saved.current = carried;
+    setCode(carried);
+  }, [carried, chapter, saveId]);
 
   useEffect(() => {
     window.clearTimeout(timer.current);
     if (!hasCode || code === saved.current) return;
     timer.current = window.setTimeout(() => {
       saved.current = code;
+      chapter.progress.code[saveId] = code; // a task that follows this one starts from here
       api.saveCode(chapter.id, saveId, code).catch(() => { saved.current = ""; });
     }, 600);
   }, [code, hasCode, chapter, saveId]);
@@ -80,6 +93,7 @@ export function Exercise({ n }: { n: AstNode }) {
     try {
       const r = await api.check(chapter.id, id, code, p.data);
       setResult(r);
+      if (r.passed && !inFolder) chapter.progress.code[saveId] = code;
       updateItem(id, { attempts: (progress?.attempts ?? 0) + 1, solved: progress?.solved || r.passed });
     } catch (e) {
       if (!inFolder) throw e;
@@ -144,6 +158,15 @@ export function Exercise({ n }: { n: AstNode }) {
           )}
         </p>
       )}
+      {p.follows && (
+        <p className="thread-start small">
+          {!reached
+            ? <>Ez a feladat a <a href={`#feladat-${p.follows}`}>korábbi megoldásodra</a> épül. Előbb azt oldd meg, és itt a saját kódodból folytathatod.</>
+            : earlier?.solved
+              ? <>Kiindulás: a saját megoldásod az <a href={`#feladat-${p.follows}`}>előző feladatból</a>.</>
+              : <>Kiindulás: az <a href={`#feladat-${p.follows}`}>előző feladat</a> mintamegoldása.</>}
+        </p>
+      )}
       {planItem && <ProjectPlan plan={plan} continues={Boolean(thread)} skipped={unplanned} onSkip={() => setUnplanned(true)} />}
       {inFolder && hasCode && (!planItem || unplanned || plan.ready) && (
         <>
@@ -152,7 +175,7 @@ export function Exercise({ n }: { n: AstNode }) {
           {planItem && (result?.passed || progress?.solved) && <ProjectReview plan={plan} />}
         </>
       )}
-      {!inFolder && hasCode && (!planItem || unplanned || plan.ready) && (
+      {!inFolder && hasCode && reached && (!planItem || unplanned || plan.ready) && (
         <div className="cell">
           <Editor value={code} onChange={setCode} onRun={checkable ? check : tryRun} label={`${id} megoldása`} minLines={6} />
           {usesInput(code) && <StdinBox value={stdin} onChange={setStdin} />}
@@ -173,7 +196,7 @@ export function Exercise({ n }: { n: AstNode }) {
       {checkable && name !== "project" && p.ladder !== "try" && ((result?.passed && attempts > 1) || (revealed && attempts > 0 && !progress?.solved)) && (
         <div className="hints"><LessonBox chapter={chapter.id} item={id} /></div>
       )}
-      {(hints.length > 0 || solution) && (
+      {reached && (hints.length > 0 || solution) && (
         <div className="hints">
           {hints.slice(0, shown).map((h, k) => (
             <div className="hint" key={k}>
@@ -189,7 +212,7 @@ export function Exercise({ n }: { n: AstNode }) {
             )}
             {solution && !revealed && (
               <button className="btn quiet" onClick={reveal} disabled={hasCode && attempts === 0 && shown < hints.length} title={hasCode && attempts === 0 ? "Előbb próbáld meg, vagy nézd meg a segítségeket" : undefined}>
-                Megoldás megnézése
+                {progress?.solved ? others.length > 0 ? "Összehasonlítom más megoldásokkal" : "Összehasonlítom a mintával" : "Megoldás megnézése"}
               </button>
             )}
           </div>
@@ -204,6 +227,12 @@ export function Exercise({ n }: { n: AstNode }) {
                   {hasCode && !planItem && <button className="btn quiet" style={{ marginTop: "0.5rem" }} onClick={() => setCode(reference)}>Betöltés a szerkesztőbe</button>}
                 </>
               )}
+              {others.map((o) => (
+                <div key={o.name}>
+                  <p className="small muted" style={{ margin: "0.8rem 0 0.3rem" }}>Egy másik jó út: <b>{o.name}</b></p>
+                  <div className="cell" style={{ margin: 0 }}><CodeLines code={o.code} /></div>
+                </div>
+              ))}
             </aside>
           )}
         </div>

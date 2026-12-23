@@ -11,6 +11,8 @@ export interface ChapterIndex {
   solutions: Record<string, AstNode>;
   starters: Record<string, string>;
   references: Record<string, string>;
+  /** Other right solutions, shown next to the reference (``solves=<id> alt=<name>``). */
+  others: Record<string, { name: string; code: string }[]>;
 }
 
 export interface ChapterCtx {
@@ -46,12 +48,13 @@ export function slug(s: string): string {
 }
 
 export function buildIndex(body: AstNode): ChapterIndex {
-  const ix: ChapterIndex = { examples: {}, outputs: {}, inputs: {}, explains: {}, hints: {}, solutions: {}, starters: {}, references: {} };
+  const ix: ChapterIndex = { examples: {}, outputs: {}, inputs: {}, explains: {}, hints: {}, solutions: {}, starters: {}, references: {}, others: {} };
   const walk = (n: AstNode) => {
     const p = params(n);
     if (n.type === "code") {
       const lang = n.attrs?.lang;
       if (lang === "python" && p.starter) ix.starters[p.starter] = n.text ?? "";
+      else if (lang === "python" && p.solves && p.alt) (ix.others[p.solves] ??= []).push({ name: p.alt, code: n.text ?? "" });
       else if (lang === "python" && p.solves) ix.references[p.solves] = n.text ?? "";
       else if (lang === "python" && p.id) ix.examples[p.id] = n;
       else if (lang === "output" && p.for) ix.outputs[p.for] = n.text ?? "";

@@ -104,8 +104,8 @@ meg ([ADR 0032](docs/adr/0032-show-what-really-happens.md)).
 
 ![Lépésenkénti nézet: az első feltétel igaz, a másodikat már nem vizsgálja](docs/img/nyomkovetes.png)
 
-A legtöbb példában néhány érték csúszkával vagy listából átállítható, és a
-magyarázat jelzi, ha az eredeti értékekről szól. A követőtáblát a tanuló tölti
+Ahol a téma megkívánja, a példa értékei csúszkával vagy listából átállíthatók,
+és a magyarázat jelzi, ha az eredeti értékekről szól. A követőtáblát a tanuló tölti
 ki, a helyes értékek a futásból jönnek.
 
 ### Terv a kód előtt

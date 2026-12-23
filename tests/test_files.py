@@ -156,3 +156,24 @@ def test_a_situation_compares_how_the_program_ended() -> None:
 def test_the_file_errors_of_chapter_20_are_explained() -> None:
     for name in ("FileNotFoundError", "FileExistsError", "PermissionError", "UnicodeDecodeError"):
         assert errors.explain_stderr(f"Traceback ...\n{name}: x")
+
+
+def test_the_checks_also_run_for_a_program_that_stops_on_its_own_files() -> None:
+    check = (
+        "def check_stop(solution, stdout):\n    assert ends_with({})[2] and solution.before == 1 and 'egy' in stdout\n"
+    )
+    done = checks.run_checks(check, "before = 1\nprint('egy')\nraise SystemExit('vége')\n")
+    assert done["loaded"] and done["passed"], done
+
+
+def test_a_function_that_has_to_refuse_its_data_is_a_result() -> None:
+    raising = "def f(x):\n    if x < 0:\n        raise ValueError(x)\n    return x\n"
+    programs = [raising, raising.replace("raise ValueError(x)", "return None"), raising.replace("Value", "Type")]
+    (right, silent, other), _ = situations.run_job(
+        {"mode": "each", "case": {"call": "f(-1)", "raises": "ValueError"}, "programs": programs}, 10
+    )
+    assert right["value"] == "ValueError kivétel" and not right["error"]
+    assert not situations.same(silent, right) and silent["value"] == "None"
+    assert not situations.same(other, right) and other["error"]["type"] == "TypeError"
+    (unasked,), _ = situations.run_job({"mode": "each", "case": {"call": "f(-1)"}, "programs": [raising]}, 10)
+    assert unasked["error"]["type"] == "ValueError"

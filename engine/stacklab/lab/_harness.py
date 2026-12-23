@@ -3,6 +3,7 @@
 import ast
 import contextlib
 import importlib
+import importlib.machinery
 import io
 import json
 import os
@@ -10,6 +11,7 @@ import re
 import sys
 import tempfile
 import traceback
+import types
 from typing import Any
 
 # python -I does not put the script's folder on sys.path; this folder is ours.
@@ -240,9 +242,14 @@ def decides(out: str, want: str, options: tuple[str, ...], given: str) -> None:
 
 for helper in (run_program, run_with, with_files, ends_with, typed_in, numbers, rounds_to, shows, predicted, decides):
     vars(checks)[helper.__name__] = helper
+# Not a plain import: a program that stops itself on its given files is a solution too, and an import would drop it.
+loader = importlib.machinery.SourceFileLoader("solution", os.path.join(os.path.dirname(__file__), "solution.py"))
+solution = types.ModuleType(loader.name)
+solution.__file__ = loader.path
+sys.modules["solution"] = solution
 try:
-    with contextlib.redirect_stdout(buffer):
-        solution = importlib.import_module("solution")
+    with contextlib.redirect_stdout(buffer), contextlib.suppress(SystemExit):
+        loader.exec_module(solution)
     result["loaded"] = True
 except BaseException as exc:
     tb = traceback.extract_tb(exc.__traceback__)

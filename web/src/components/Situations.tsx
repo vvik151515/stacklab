@@ -241,7 +241,7 @@ export function Verdict({ r }: { r: SituationResult }) {
           ) : (
             <div className="compare">
               <div><div className="small muted">{f.call ? "A te függvényed értéke" : "Kimenet"}</div><pre>{f.actual || "(üres)"}</pre></div>
-              <div><div className="small muted">{f.call ? "Várt érték" : "Várt kimenet"}</div><pre>{f.expected}</pre></div>
+              <div><div className="small muted">{f.call ? "Várt érték" : "Várt kimenet"}</div><pre>{f.expected || "(üres)"}</pre></div>
             </div>
           )}
           {!f.error && [...new Set([...Object.keys(f.written ?? {}), ...Object.keys(f.wrote ?? {})])].filter((name) => f.written?.[name] !== f.wrote?.[name]).map((name) => (

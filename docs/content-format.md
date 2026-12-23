@@ -536,7 +536,8 @@ an example.
 A case is a dictionary: `stdin` (lines for `input()`), `values` (new values
 for the starting variables of the program), `call` (an expression, such as
 `"average(3, 4)"`; then only its value is compared, not what the program
-prints), `files` (name and text of the files in the folder, and `encodings` for those
+prints), `raises` (with a `call`: the name of the exception the function has to
+raise there, `"ValueError"`; a derived one is right too), `files` (name and text of the files in the folder, and `encodings` for those
 that are not UTF-8). The files a program writes, changes or deletes are compared too,
 and so is the text of a `SystemExit`, if the program stops itself.
 

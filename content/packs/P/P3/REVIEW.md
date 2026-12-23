@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 3. Döntések: feltételek és logikai kifejezések (P3)
 
-A fejezet jelenlegi tartalom-hash-e: `3bc6de5e8254`.
+A fejezet jelenlegi tartalom-hash-e: `3c27bcff56ab`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-22T21:35:11Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T00:46:26Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 15/15 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 5; ismert hibás megoldás: 16, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 5; ismert hibás megoldás: 18, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 
@@ -22,10 +22,10 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 | --- | --- |
 | `c-float-eq`: In Python, 0.1 + 0.2 == 0.3 is False, because the sum is 0.30000000000000004. | Python 3.12, Tutorial 15. Floating-Point Arithmetic: Issues and Limitations (kivonat, webes, olvasva 2026-12-22); futtatás: `ex2` |
 | `c-str-compare`: Strings compare lexicographically by the Unicode code points of their characters. | Python Language Reference 3.12, 6.10.1 Value comparisons (kivonat, offline: `pydoc:comparisons`); futtatás: `ex2` |
-| `c-if`: The if statement evaluates the conditions in order and runs exactly one suite: the first true one, or else the else suite. | Python Language Reference 3.12, 8.1 The if statement (2 kivonat, offline: `pydoc:if`); futtatás: `ex3` |
+| `c-if`: The if statement evaluates the conditions in order and runs at most one suite: the first true one, or the else suite if there is one. | Python Language Reference 3.12, 8.1 The if statement (2 kivonat, offline: `pydoc:if`); futtatás: `ex3` |
 | `c-chain`: a op1 b op2 c is equivalent to a op1 b and b op2 c, with b evaluated only once. | Python Language Reference 3.12, 6.10 Comparisons (kivonat, offline: `pydoc:comparisons`); futtatás: `ex5` |
 | `c-shortcircuit`: x and y returns x if x is false, else y; x or y returns x if x is true, else y. | Python Language Reference 3.12, 6.11 Boolean operations (2 kivonat, offline: `pydoc:booleans`); futtatás: `ex7` |
-| `c-truth`: False, numeric zero and the empty string are false; other objects are true by default. | Python 3.12, Built-in Types, Truth Value Testing (4 kivonat, offline: `pydoc:truth`); futtatás: `ex8` |
+| `c-truth`: False, None, numeric zero and empty sequences and collections are false; other objects are true by default. | Python 3.12, Built-in Types, Truth Value Testing (4 kivonat, offline: `pydoc:truth`); futtatás: `ex8` |
 | `c-in`: For strings, x in y is True if and only if x is a substring of y; equivalent to y.find(x) != -1; the empty string is always a substring. | Python Language Reference 3.12, 6.10.2 Membership test operations (2 kivonat, offline: `pydoc:comparisons`); futtatás: `ex9` |
 | `c-pass`: pass is a null operation, used as a placeholder where a statement is required. | Python Language Reference 3.12, 7.4 The pass statement (2 kivonat, offline: `pydoc:pass`); futtatás: `ex10` |
 | `c-plugin-codes`: Monitoring Plugins return 0 (OK), 1 (Warning), 2 (Critical) or 3 (Unknown); the status is determined by the return code. | Monitoring Plugins Development Guidelines, 2.4 Plugin Return Codes (4 kivonat, webes, olvasva 2026-12-22); Monitoring Plugins Development Guidelines, 2.1 Print only one line of text (kivonat, webes, olvasva 2026-12-22) |

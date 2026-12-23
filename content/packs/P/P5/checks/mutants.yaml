@@ -5,3 +5,21 @@
 - program: pj-monitor
   change: "lemez > memoria -> lemez >= memoria"
   why: egyenlő értéknél mindegy, melyik a rosszabb
+- program: pj-monitor
+  change: "legtelibb_szazalek -> -legtelibb_szazalek"
+  why: a feladat csak a legtelibb lemez nevét kéri
+- program: pj-monitor
+  change: "maximum -> -maximum"
+  why: a hibaüzenet szövege szabad
+- program: pj-monitor
+  change: "minimum -> -minimum"
+  why: a hibaüzenet szövege szabad
+- program: pj-monitor
+  change: "ok_db + figyelem_db + kritikus_db -> -(ok_db + figyelem_db + kritikus_db)"
+  why: a szerverek összesített számát a feladat nem kéri
+- program: pj-monitor
+  change: "ok_db + figyelem_db + kritikus_db -> ok_db + figyelem_db - kritikus_db"
+  why: a szerverek összesített számát a feladat nem kéri
+- program: pj-monitor
+  change: "ok_db + figyelem_db -> ok_db - figyelem_db"
+  why: a szerverek összesített számát a feladat nem kéri

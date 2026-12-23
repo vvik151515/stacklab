@@ -12,7 +12,7 @@ def check_hours_minutes(solution, stdout):
     """5 óra 33 perc"""
     got = (solution.ora, solution.perc)
     assert got == (5, 33), f"az ora és a perc értéke (5, 33) kellene legyen, de {got} lett"
-    assert "5 óra 33 perc" in stdout, f"a kimenetben az '5 óra 33 perc' szöveget vártam, ez jött: {stdout.strip()!r}"
+    assert "-5" not in stdout and "5 óra 33 perc" in stdout, f"a kimenetben az '5 óra 33 perc' szöveget vártam, ez jött: {stdout.strip()!r}"
 
 
 def check_other_input(solution, stdout):

@@ -1,3 +1,9 @@
+- program: pb-ellenpelda
+  part: main
+  why: ez a függvény kipróbálásához adott minta, nem a megoldás része
 - program: gy-harom
-  change: "szal >= 4 -> szal > 4"
-  why: "Ez a három mintaválasz egyike, nem a tanuló függvénye. Egyszer ad kedvezményt, ezért így is, úgy is elutasítandó."
+  part: main
+  why: a három vizsgált válasz a feladatban adott, nem a megoldás része
+- program: gy-kereso
+  part: main
+  why: ez a függvény kipróbálásához adott minta, nem a megoldás része

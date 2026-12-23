@@ -65,9 +65,11 @@ What the mistakes found so far led to:
 
 | Class of mistake | Guard |
 | --- | --- |
-| a check lets a wrong program pass, or refuses a right one | changed comparisons, `_wrong_` and `_ok_` programs (`stacklab qa run`, ADR 0021) |
+| a check lets a wrong program pass, or refuses a right one | spoiled reference solutions, harmless rewrites, `_wrong_` and `_ok_` programs (`stacklab qa run`, ADR 0021, ADR 0030) |
 | a question or a list gives the answer away | shuffled answers; `tests/test_web_labels.py` runs the page's label function on every chapter |
 | a text shown to the learner keeps a placeholder of the template | `tests/test_situations.py`: the explanations hold the drawn values |
+| a goal about a way of working that quizzes alone can master | `own_work: true` needs a passed task in the learner's own folder (ADR 0030) |
+| an explanation written only to cover a line | whole sentences of at least three words in `stacklab content check` (ADR 0030); its quality needs a reader |
 | a problem that tells which method it needs | word list and rules in `stacklab situations check` (ADR 0025) |
 | an objective that nothing measures, or that cannot be reached after a failure | two made-up learners in `stacklab content check` (ADR 0024) |
 | a task that uses what was not taught | constructs read with `ast` (`content/syllabus.yaml`) |

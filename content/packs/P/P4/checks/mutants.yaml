@@ -8,3 +8,27 @@
 - program: pj-letszam
   change: "bent > legtobb -> bent >= legtobb"
   why: egyenlő értéknél a legnagyobb nem változik
+- program: gy-osszeg
+  change: "input('Foglalt hely GB-ban (üres: vége): ').strip() -> input('Foglalt hely GB-ban (üres: vége): ')"
+  why: a kiinduló kód része, a feladat nem beszél róla
+- program: gy-probalkozas
+  change: "input(f'Port ({proba}. próba): ').strip() -> input(f'Port ({proba}. próba): ')"
+  why: a kiinduló kód része, a feladat nem beszél róla
+- program: gy-hostnev
+  change: "input('Címke: ').strip() -> input('Címke: ')"
+  why: a kiinduló kód része, a feladat nem beszél róla
+- program: pj-letszam
+  change: "input('> ').strip() -> input('> ')"
+  why: a feladat nem mond semmit a válasz körüli szóközökről
+- program: pj-letszam
+  change: "input('Hány fő fér be? ').strip() -> input('Hány fő fér be? ')"
+  why: a feladat nem mond semmit a válasz körüli szóközökről
+- program: pj-monitor
+  change: "legtelibb_szazalek -> -legtelibb_szazalek"
+  why: a feladat csak a legtelibb lemez nevét kéri
+- program: pj-monitor
+  change: "szerverek -> -szerverek"
+  why: a szerverek számát a feladat nem kéri
+- program: gy-probalkozas
+  change: "proba -> -proba"
+  why: a kérdés szövege a hibás programmal együtt adott

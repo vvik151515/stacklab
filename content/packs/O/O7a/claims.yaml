@@ -31,7 +31,7 @@ claims:
   - type: run
     example: ex1
 - id: c-azonosito
-  text: Everything in Git is identified by a 40-character checksum of its contents.
+  text: Everything in Git is identified by a checksum of its contents, 40 hexadecimal digits in SHA-1 repositories and 64 in SHA-256 ones.
   evidence:
   - type: external-doc
     source: Pro Git, What is Git?
@@ -39,6 +39,12 @@ claims:
     excerpt: This is a 40-character string composed of hexadecimal characters (0–9 and a–f) and calculated based on the contents of a file or directory structure in Git.
     excerpt_sha256: 7ce4d0b2e2c1b1c59b09e336fe9f50fe1b83d14b4dce16965160551c4e23cfe3
     checked: '2026-12-22'
+  - type: external-doc
+    source: Git, hash-function-transition documentation, Object names
+    url: https://git-scm.com/docs/hash-function-transition#_object_names
+    excerpt: Objects can be named by their 40 hexadecimal digit SHA-1 name or 64 hexadecimal digit SHA-256 name
+    excerpt_sha256: 1d8d5c63e28fcf6fcc2452091cf7f11d8787a3c735ac1049b2736f31d66c6b74
+    checked: '2026-12-23'
   - type: run
     example: t6
 - id: c-gitignore

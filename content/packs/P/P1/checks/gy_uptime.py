@@ -18,7 +18,7 @@ def check_whole_numbers(solution, stdout):
 
 def check_output(solution, stdout):
     """a kiírás: 2 nap 7 óra 33 perc 20 másodperc"""
-    assert "2 nap 7 óra 33 perc 20 másodperc" in stdout, (
+    assert "-2" not in stdout and "2 nap 7 óra 33 perc 20 másodperc" in stdout, (
         f"a kimenetben a '2 nap 7 óra 33 perc 20 másodperc' sort vártam, ez jött: {stdout.strip()!r}"
     )
 

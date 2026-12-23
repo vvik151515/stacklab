@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 16. Első saját tesztek: assert, határértékek, regresszió (D2)
 
-A fejezet jelenlegi tartalom-hash-e: `6f4047e179ab`.
+A fejezet jelenlegi tartalom-hash-e: `06a6dafcefc7`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-22T23:03:33Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T00:46:24Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 9/9 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 10; ismert hibás megoldás: 38, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 10; ismert hibás megoldás: 39, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 
@@ -28,7 +28,7 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 
 Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (5) csak a kivonat hash-ét ellenőrzi.
 
-Összevetés az élő oldalakkal (2026-12-22): 5 idézetből 5 a megjelölt helyen áll.
+Összevetés az élő oldalakkal (2026-12-23): 5 idézetből 5 a megjelölt helyen áll.
 
 Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 

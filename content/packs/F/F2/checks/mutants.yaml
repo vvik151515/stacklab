@@ -1,0 +1,10 @@
+# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+- program: pj-vizsgalo
+  change: "input('Méret vagy szám (üres: vége): ').strip() -> input('Méret vagy szám (üres: vége): ')"
+  why: a split a szóközöket úgyis eldobja, a csupa szóközös sorról pedig a feladat nem beszél
+- program: gy-csomag
+  part: main
+  why: ez a függvény kipróbálásához adott minta, nem a megoldás része
+- program: v-negativ-ip
+  part: main
+  why: ez a függvény kipróbálásához adott minta, nem a megoldás része

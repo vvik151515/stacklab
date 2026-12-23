@@ -28,7 +28,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from stacklab import registry
+from stacklab import assess, registry
 from stacklab.core import constructs, syllabus
 from stacklab.core.parse import parse_chapter
 from stacklab.lab import errors, sandbox
@@ -40,7 +40,7 @@ PREFIX = "helyzet"  # event items: helyzet:<situation>:<seed>
 MIN_CASES = 4
 MIN_MISTAKES = 2
 MAX_SEED = 10**6
-REPAIR_DAYS = 3  # wait after seeing the solution before a new variant can make up for a failure (ADR 0024)
+REPAIR_DAYS = assess.REPAIR_DAYS
 
 
 class SituationError(ValueError):

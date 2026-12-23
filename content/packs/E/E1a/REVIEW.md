@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 17. Hibakeresés I: előidézés, szűkítés, nyomkövetés (E1a)
 
-A fejezet jelenlegi tartalom-hash-e: `a41c2a9a80e8`.
+A fejezet jelenlegi tartalom-hash-e: `6aaa448ef0fb`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-22T23:11:13Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T00:46:51Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 8/8 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
@@ -28,7 +28,7 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 
 Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (5) csak a kivonat hash-ét ellenőrzi.
 
-Összevetés az élő oldalakkal (2026-12-22): 5 idézetből 5 a megjelölt helyen áll.
+Összevetés az élő oldalakkal (2026-12-23): 5 idézetből 5 a megjelölt helyen áll.
 
 Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 

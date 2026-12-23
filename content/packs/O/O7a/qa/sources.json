@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-22",
+  "checked": "2026-12-23",
   "sources": [
     {
       "claim": "c-nev",
@@ -23,6 +23,12 @@
       "claim": "c-azonosito",
       "url": "https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F",
       "excerpt_sha256": "7ce4d0b2e2c1b1c59b09e336fe9f50fe1b83d14b4dce16965160551c4e23cfe3",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-azonosito",
+      "url": "https://git-scm.com/docs/hash-function-transition#_object_names",
+      "excerpt_sha256": "1d8d5c63e28fcf6fcc2452091cf7f11d8787a3c735ac1049b2736f31d66c6b74",
       "outcome": "in-section"
     },
     {

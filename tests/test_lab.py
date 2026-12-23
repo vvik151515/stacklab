@@ -183,3 +183,42 @@ def test_trace_shows_which_names_share_one_list() -> None:
 def test_trace_reads_stdin() -> None:
     data = trace.trace("x = input()\nprint(x * 2)\n", stdin="ab\n")
     assert data["stdout"] == "abab\n"
+
+
+def _message(check: str, program: str) -> str | None:
+    """What the check says about the program; ``None`` if it passes."""
+    r = checks.run_checks(f"def check_it(solution, stdout):\n    {check}\n", program)["checks"][0]
+    return None if r["passed"] else str(r["message"])
+
+
+def test_a_result_noted_in_a_comment_is_not_typed_in() -> None:
+    """Comments that named the expected result failed a right program (casebook C063)."""
+    check = "assert not typed_in(150), 'beírt'"
+    assert _message(check, "print(100 + 50)  # 150 lesz\n") is None
+    for typed in ("print(150)\n", "print(1_50)\n", "print('150 GB')\n"):
+        assert _message(check, typed) == "beírt"
+    assert _message(check, "print('1500', 2150)\n") is None
+
+
+def test_a_shown_value_needs_its_sign_its_unit_and_its_label() -> None:
+    check = "shows(stdout, '73.0', 'a lemez foglaltsága', ('%',), ('lemez',), ('memória',))"
+    for right in (
+        "Lemez: 73.0%\nMemória: 70.0%",
+        "73,0 % lemez, 70.0 % memória",
+        "Memória 70.0 %, lemez 73.0 %",
+        "Lemez\n  foglalt: 73.0 %",
+    ):
+        assert _message(check, f"print({right!r})\n") is None, right
+    assert "mértékegysége" in str(_message(check, "print('Lemez: 73.0')\n"))
+    assert "mire vonatkozik" in str(_message(check, "print('Memória: 73.0%, lemez: 70.0%')\n"))
+    assert "Az előjele rossz" in str(_message(check, "print('Lemez: -73.0%')\n"))
+
+
+def test_a_rounded_number_shows_as_many_places_as_it_knows() -> None:
+    for shown, right in (("33", True), ("33.3", True), ("33.33", True), ("33.0", False), ("34", False)):
+        assert (_message(f"assert rounds_to('{shown}', 100 / 3), 'nem'", "") is None) is right, shown
+
+
+def test_a_check_may_say_what_it_saw_on_success() -> None:
+    r = checks.run_checks("def check_it(solution, stdout):\n    return 'ezt láttam'\n", "")
+    assert r["passed"] and r["checks"][0]["message"] == "ezt láttam"

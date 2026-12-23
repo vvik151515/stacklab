@@ -1,0 +1,19 @@
+# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+- program: pj-modell
+  change: "100 * folytatasok[d] / osszes -> round(100 * folytatasok[d] / osszes)"
+  why: a kiírás is egészre kerekít
+- program: pj-modell
+  change: "sor.strip() -> sor"
+  why: a darabolás a szóközöket úgyis eldobja
+- program: pj-modell
+  change: "keres.strip() -> keres"
+  why: a darabolás a szóközöket úgyis eldobja
+- program: pj-rejtjel
+  change: "sor.strip() -> sor"
+  why: a feladat nem mond semmit a válasz körüli szóközökről
+- program: pj-rejtjel
+  change: "lap.strip() -> lap"
+  why: a feladat nem mond semmit a válasz körüli szóközökről
+- program: pj-rejtjel
+  change: "ord(betu) - ord('A') -> ord(betu) + ord('A')"
+  why: a kettő különbsége 130, a 26 többszöröse, tehát a maradék ugyanaz

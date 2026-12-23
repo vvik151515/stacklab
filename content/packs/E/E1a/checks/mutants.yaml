@@ -1,0 +1,4 @@
+# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+- program: pb-kicsi
+  part: main
+  why: ez a függvény kipróbálásához adott minta, nem a megoldás része

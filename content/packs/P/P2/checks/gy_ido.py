@@ -33,7 +33,7 @@ def check_values(solution, stdout):
 def check_output(solution, stdout):
     """a kiírás"""
     want = "11647 másodperc telt el éjfél óta, 74753 van hátra."
-    assert want in stdout, f"ezt a sort vártam: {want!r}; ez jött: {stdout.strip()!r}"
+    assert want in stdout and f"-{want}" not in stdout, f"ezt a sort vártam: {want!r}; ez jött: {stdout.strip()!r}"
 
 
 def check_other_times(solution, stdout):

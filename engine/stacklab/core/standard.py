@@ -23,6 +23,8 @@ INDEPENDENT_EVIDENCE = frozenset({"external-doc", "external-data", "hand", "run"
 EXERCISE_KINDS = frozenset({"program", "debug", "predict", "parsons", "design"})
 PRACTICE_KINDS = frozenset({"sysadmin", "enterprise"})
 EXPLAIN_ITEM_RE = re.compile(r"^L(\d+)(?:-(\d+))?:")
+MIN_WORDS = 3  # an explanation shorter than this only names the line
+SENTENCE_END_RE = re.compile(r"[.!?…][\"”)]*\s*$")
 ASK_AI_RE = re.compile(
     r"\b(kérdezd meg|kérd meg|ask)\b.{0,40}\b(AI|MI-t|Claude|ChatGPT|asszisztens\w*|assistant|chatbot)\b", re.I
 )
@@ -100,7 +102,7 @@ def check(
     _glossary(rep, meta, nodes, glossary)
     _figures(rep, nodes, chapter_dir)
     examples = _examples(rep, nodes)
-    _explanations(rep, nodes, examples)
+    _explanations(rep, nodes, examples, naming=chapter.id not in BEFORE_ADR_30)
     _exercises_and_solutions(rep, nodes)
     if level >= 2:
         _objective_links(rep, nodes, meta)
@@ -141,6 +143,8 @@ LADDER = ("guided", "independent", "transfer")
 TRY = "try"  # a short checked task between two explanations (ADR 0022)
 MAX_CONCEPTS_WITHOUT_TRY = 3
 # written before ADR 0022; how they change depends on how the first two chapters work for a learner
+# their short line explanations wait for the same feedback
+BEFORE_ADR_30 = ("P1", "P2", "P3", "P4", "P5", "P6", "P7", "F1", "F2", "F3", "U1")
 WITHOUT_TRIES = ("P3", "P4", "P5", "P6", "P7", "F1", "F2", "F3", "U1")
 
 
@@ -366,7 +370,8 @@ def _examples(rep: StandardReport, nodes: list[Node]) -> dict[str, Node]:
     return examples
 
 
-def _explanations(rep: StandardReport, nodes: list[Node], examples: dict[str, Node]) -> None:
+def _explanations(rep: StandardReport, nodes: list[Node], examples: dict[str, Node], naming: bool = True) -> None:
+    """Every line is explained, in whole sentences. ``naming``: an item such as "The end." is refused (ADR 0030)."""
     covered: dict[str, set[int]] = {}
     for e in _directives(nodes, "explain"):
         target = e.attrs["params"].get("for", "")
@@ -376,6 +381,19 @@ def _explanations(rep: StandardReport, nodes: list[Node], examples: dict[str, No
         lines = covered.setdefault(target, set())
         for item in (n for n in e.walk() if n.type == "list_item"):
             m = EXPLAIN_ITEM_RE.match(_text(item))
+            said = _text(item)[m.end() :].strip() if m else ""
+            if m and not SENTENCE_END_RE.search(said):
+                rep.need(
+                    "line_explanations",
+                    f"example {target}: {m.group(0)} is not a whole sentence; explain lines that belong together"
+                    " in one item (L4-6:)",
+                )
+            elif m and naming and len(said.split()) < MIN_WORDS:
+                rep.need(
+                    "line_explanations",
+                    f"example {target}: {m.group(0)} {said} only names the line; say why it is there, or explain it"
+                    " with its neighbours (L4-6:)",
+                )
             if m:
                 a = int(m.group(1))
                 lines.update(range(a, int(m.group(2) or a) + 1))
@@ -459,7 +477,13 @@ def _objective_links(rep: StandardReport, nodes: list[Node], meta: dict[str, Any
     """Every check, exercise and exam names the objectives it measures, and every objective is measured (ADR 0011)."""
     known = [str(o.get("id")) for o in (meta.get("objectives") or []) if isinstance(o, dict)]
     measured: set[str] = set()
-    for name, dim in (("check", "quiz_exam"), ("exam", "quiz_exam"), ("exercise", "exercises"), ("prediction", None)):
+    for name, dim in (
+        ("check", "quiz_exam"),
+        ("exam", "quiz_exam"),
+        ("exercise", "exercises"),
+        ("prediction", None),
+        ("project", None),
+    ):
         for item in _directives(nodes, name):
             iid = item.attrs["params"].get("id")
             ids = item.attrs["params"].get("objective", "").split()
@@ -469,6 +493,16 @@ def _objective_links(rep: StandardReport, nodes: list[Node], meta: dict[str, Any
                 if oid not in known:
                     rep.need(dim or "quiz_exam", f"{name} {iid}: unknown objective {oid!r}")
             measured.update(ids)
+    alone = {
+        oid
+        for name in ("exercise", "project")
+        for item in _directives(nodes, name)
+        if item.attrs["params"].get("place") == "folder" and item.attrs["params"].get("ladder") != "guided"
+        for oid in item.attrs["params"].get("objective", "").split()
+    }
+    for o in meta.get("objectives") or []:
+        if isinstance(o, dict) and o.get("own_work") and str(o.get("id")) not in alone:
+            rep.need("exercises", f"objective {o.get('id')}: own_work needs a place=folder task that is not guided")
     for oid in known:
         if oid not in measured:
             rep.need("quiz_exam", f"objective {oid} is not measured by any check, exercise, exam or prediction")

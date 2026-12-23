@@ -199,8 +199,8 @@ claims:
     version: krb5-latest
   - type: external-doc
     source: Microsoft Learn, Maximum tolerance for computer clock synchronization
-    url: https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/maximum-tolerance-for-computer-clock-synchronization
+    url: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/jj852172(v=ws.11)
     excerpt: Default Domain Policy | 5 minutes
     excerpt_sha256: 9442387ebfd5044030a27cfbd78683fc41a987eddfdc528732cc01492fe9fd99
-    checked: '2026-12-22'
-    version: Windows 10
+    checked: '2026-12-23'
+    version: Windows Server 2012 R2

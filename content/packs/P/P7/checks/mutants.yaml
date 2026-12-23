@@ -1,0 +1,25 @@
+# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+- program: v-szoftver
+  part: main
+  why: a főprogram adatait a tanuló választja, ezért a kiírását ő nézi át; a feladat szövege ezt meg is mondja
+- program: v-szoftver
+  change: "nev.strip() -> nev"
+  why: a gépnév körüli szóközről a feladat nem beszél
+- program: v-szoftver
+  change: "sz.strip() -> sz"
+  why: a strip kétszer szerepel, és az üres név kiszűréséhez bármelyik elég
+- program: pj-monitor
+  change: "maximum -> -maximum"
+  why: a hibaüzenet szövege szabad
+- program: pj-monitor
+  change: "minimum -> -minimum"
+  why: a hibaüzenet szövege szabad
+- program: gy-beallitas
+  change: "szoveg.strip() -> szoveg"
+  why: a csupa szóközből álló szövegről a feladat nem beszél
+- program: pj-eszkozok
+  change: "input('> ').strip() -> input('> ')"
+  why: a split a sor eleji, a másik strip a név végi szóközt úgyis eldobja
+- program: pj-eszkozok
+  change: "reszek[2].strip() -> reszek[2]"
+  why: a sor beolvasásakor a strip a név végi szóközt már eldobta

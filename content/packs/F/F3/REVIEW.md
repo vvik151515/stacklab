@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 10. Szövegkódolás: ASCII, Unicode, UTF-8 (F3)
 
-A fejezet jelenlegi tartalom-hash-e: `0c2a8185aa9f`.
+A fejezet jelenlegi tartalom-hash-e: `f6e495e89559`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-22T21:35:33Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T00:47:10Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 15/15 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
@@ -36,7 +36,7 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 
 Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (13) csak a kivonat hash-ét ellenőrzi.
 
-Összevetés az élő oldalakkal (2026-12-22): 17 idézetből 17 a megjelölt helyen áll.
+Összevetés az élő oldalakkal (2026-12-23): 17 idézetből 17 a megjelölt helyen áll.
 
 Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 

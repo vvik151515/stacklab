@@ -38,3 +38,5 @@ def check_other_input(solution, stdout):
     """más bemenettel is helyes (250 és 100: 40.0%)"""
     names, out = _rerun(solution, "250\n100\n")
     assert "Foglaltság: 40.0%" in out, f"250 és 100 bemenetre a 'Foglaltság: 40.0%' sort vártam, ez jött: {out.strip()!r}"
+    _, out = _rerun(solution, "300\n100\n")
+    assert "Foglaltság: 33.3%" in out, f"300 és 100 bemenetre a 'Foglaltság: 33.3%' sort vártam, ez jött: {out.strip()!r}"

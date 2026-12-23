@@ -50,6 +50,8 @@ def _outcomes(
             add(events, i.id, "check", 0, passed=True)
         elif i.checked:
             add(events, i.id, "reveal", 0)
+            if i.folder:  # the same task again in a new folder, days later
+                add(events, i.id, "check", situations.REPAIR_DAYS + 1, passed=True)
     mine = [s for s in known if any(o.startswith(f"{cid}.") for o in s.objectives)]
     for n in range(ROUNDS + 1):
         day = n * (situations.REPAIR_DAYS + 1)
@@ -72,7 +74,9 @@ def _outcomes(
     for s in mine:
         for o in s.objectives:
             covered.setdefault(o, set()).add(s.id)
-    return assess.mastery({**meta, "id": cid}, items, assess.observations(events, items), settled, covered)
+    return assess.mastery(
+        {**meta, "id": cid}, items, assess.observations(events, items), settled, covered, assess.own_work(events, items)
+    )
 
 
 def problems(cid: str, meta: dict[str, Any], body: dict[str, Any], known: Iterable[situations.Situation]) -> list[str]:

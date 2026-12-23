@@ -33,6 +33,12 @@ elsewhere (ADR 0021). A failure at first sight can be made up for: days after
 the solution was shown, the same situation with new data counts as transfer
 again, so no mistake closes the way to mastery (ADR 0024).
 
+Some objectives promise a way of working: a clean Git history, a handover, a
+bug log. A single function cannot show that, so an objective marked
+``own_work: true`` is mastered only with a task that was done in the learner's
+own folder and passed its checks (ADR 0030). A guided task does not count,
+because the steps are given there.
+
 **Model.** Bayesian Knowledge Tracing (Corbett and Anderson, 1995) per
 objective, with fixed, documented parameters. An item linked to several
 objectives is evidence for each of them.
@@ -43,8 +49,9 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import date, datetime
 from typing import Any
 
 P_INIT = 0.2  # before any evidence: probably not known yet
@@ -56,19 +63,21 @@ MASTERED = 0.85
 LEVELS = (("mastered", MASTERED), ("progressing", 0.5), ("weak", 0.0))
 PHASES = ("pre", "learn", "post")
 SIDES = ("theory", "practice", "transfer")
-TASKS = ("exercise", "exam")
+TASKS = ("exercise", "exam", "project")
+REPAIR_DAYS = 3  # wait after seeing the solution before a new try can make up for a failure (ADR 0024)
 
 
 @dataclass(frozen=True)
 class Item:
     id: str
-    kind: str  # check | prediction | exercise | exam
+    kind: str  # check | prediction | exercise | exam | project
     objectives: tuple[str, ...]
     options: tuple[bool, ...] = ()  # check questions: which options are right
     section: str | None = None
     target: str | None = None  # predictions: the example they belong to
     checked: bool = False  # exercises and exams: an automatic check decides the outcome; never a short try
     folder: bool = False  # done in the learner's own folder, outside the app (ADR 0029)
+    guided: bool = False  # the steps are given
 
     @property
     def guess(self) -> float:
@@ -79,6 +88,11 @@ class Item:
                 max(GUESS_FLOOR, 1 / len(self.options)) if right == 1 else max(GUESS_FLOOR, 1 / 2 ** len(self.options))
             )
         return GUESS_FLOOR
+
+
+def local_day(ts: str) -> date:
+    """The learner's calendar day of a stored UTC time stamp."""
+    return datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone().date()
 
 
 def text_of(n: dict[str, Any]) -> str:
@@ -122,7 +136,9 @@ def items(body: dict[str, Any]) -> list[Item]:
         if n.get("type") == "directive":
             name = n.get("attrs", {}).get("name")
             p = _params(n)
-            if name in ("check", "prediction", "exercise", "exam") and p.get("id"):
+            # a project is measured when it names its objectives; the others are for building
+            measured = name in ("check", "prediction", "exercise", "exam") or (name == "project" and p.get("objective"))
+            if measured and p.get("id"):
                 out.append(
                     Item(
                         id=p["id"],
@@ -133,6 +149,7 @@ def items(body: dict[str, Any]) -> list[Item]:
                         target=p.get("for"),
                         checked=bool(p.get("check")) and p.get("ladder") != "try",
                         folder=p.get("place") == "folder",
+                        guided=p.get("ladder") == "guided",
                     )
                 )
                 return
@@ -228,6 +245,24 @@ def observations(events: list[dict[str, Any]], measured: list[Item]) -> dict[str
     return out
 
 
+def own_work(events: list[dict[str, Any]], measured: list[Item]) -> set[str]:
+    """The tasks the learner did alone in a folder of their own: passed before the solution was shown, or days after."""
+    folder = {i.id for i in measured if i.checked and i.folder and not i.guided}
+    shown: dict[str, date] = {}
+    done: set[str] = set()
+    for e in events:
+        if e["item"] not in folder:
+            continue
+        day = local_day(e["ts"])
+        if e["kind"] == "reveal":
+            shown[e["item"]] = day
+        elif e["kind"] == "check" and e["payload"].get("passed"):
+            seen = shown.get(e["item"])
+            if seen is None or (day - seen).days >= REPAIR_DAYS:
+                done.add(e["item"])
+    return done
+
+
 def bkt(evidence: list[tuple[bool, float]], p_init: float = P_INIT) -> float:
     """Probability that the skill is known after the observations; each is ``(correct, guess)``."""
     p = p_init
@@ -263,11 +298,13 @@ def mastery(
     obs: dict[str, list[Observation]],
     settled: Sequence[Settled] = (),
     covered: Mapping[str, set[str]] | None = None,
+    own: Collection[str] = (),
 ) -> list[dict[str, Any]]:
     """Per objective, one estimate for each of ``SIDES``.
 
     ``settled`` are the outcomes of situations, ``covered`` the situations
-    that exist for each objective, both by full id (``P2.o3``).
+    that exist for each objective, both by full id (``P2.o3``). ``own`` are the
+    tasks done in the learner's own folder (``own_work``).
     """
     by_id = {i.id: i for i in measured}
     timeline = sorted((o for os in obs.values() for o in os if o.phase != "post"), key=lambda o: o.ts)
@@ -289,6 +326,8 @@ def mastery(
             row[side] = _side(ev, {i.id for i in measured if i.kind in kinds and oid in i.objectives})
         unaided = sorted((s for s in settled if full in s.objectives and (s.new or s.repair)), key=lambda s: s.ts)
         row["transfer"] = _side([(s.correct, GUESS_FLOOR) for s in unaided], (covered or {}).get(full, set()))
+        tasks = [i.id for i in measured if i.folder and not i.guided and oid in i.objectives]
+        row["own_work"] = {"items": tasks, "done": bool(set(tasks) & set(own))} if o.get("own_work") else None
         row["missing"] = _missing(row)
         row["status"] = {(): "mastered", ("situation",): "needs-situation"}.get(tuple(row["missing"]), "open")
         out.append(row)
@@ -296,7 +335,8 @@ def mastery(
 
 
 def _missing(row: dict[str, Any]) -> list[str]:
-    """What the learner still has to show: ``theory``, ``practice``, ``situation`` (an unseen one) or ``repair``."""
+    """What the learner still has to show: ``theory``, ``practice``, ``situation`` (an unseen one),
+    ``repair`` or ``own-work``."""
     theory, practice, transfer = (row[s] for s in SIDES)
     out = []
     if theory["items"] and theory["level"] != "mastered":
@@ -307,6 +347,8 @@ def _missing(row: dict[str, Any]) -> list[str]:
         out.append("repair")
     elif transfer["items"] and not transfer["right"]:
         out.append("situation")
+    if row["own_work"] and not row["own_work"]["done"]:
+        out.append("own-work")
     return out
 
 
@@ -383,7 +425,14 @@ def assessment(
     measured = items(chapter["body"])
     obs = observations(events, measured)
     return {
-        "objectives": mastery({**chapter.get("meta", {}), "id": chapter.get("id")}, measured, obs, settled, covered),
+        "objectives": mastery(
+            {**chapter.get("meta", {}), "id": chapter.get("id")},
+            measured,
+            obs,
+            settled,
+            covered,
+            own_work(events, measured),
+        ),
         "sections": section_summary(chapter["body"], events, feedback),
         "tests": tests(events, measured),
         "model": {"p_init": P_INIT, "p_learn": P_LEARN, "p_slip": P_SLIP, "mastered": MASTERED},

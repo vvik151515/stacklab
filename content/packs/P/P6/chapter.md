@@ -138,7 +138,7 @@ A db01 indexe: 1
 :::
 
 :::claim id=c-append
-Azok a listametódusok, amelyek csak módosítják a listát (például `insert`, `remove`, `sort`), nem írnak ki visszatérési értéket: az alapértelmezett `None`-t adják vissza.
+Azok a listametódusok, amelyek csak módosítják a listát (például `insert`, `remove`, `sort`), helyben dolgoznak, és `None`-t adnak vissza. Ezért a `rendezett = lista.sort()` után a `rendezett` értéke `None`, a rendezett adat pedig a `lista`-ban van.
 :::
 
 :::claim id=c-remove
@@ -175,9 +175,7 @@ True False
 - L1: Létrejön egy lista, az `eredeti` név mutat rá.
 - L2: Nem készül új lista: a `masik` név ugyanarra mutat.
 - L3: A teljes szelet új lista, ugyanazokkal az elemekkel.
-- L4: Az egyetlen közös lista bővül,
-- L5: ezért az `eredeti` néven is három elem látszik,
-- L6: és a `masik` néven is.
+- L4-6: Az egyetlen közös lista bővül, ezért az `eredeti` néven is három elem látszik, és a `masik` néven is.
 - L7: A másolat a két elemmel maradt.
 - L8: Az `is` azt mondja meg, hogy két név **ugyanarra** az objektumra mutat-e.
 :::
@@ -227,14 +225,11 @@ Bejárás közben törölve: ['web01', 'teszt2', 'db01']
 :::explain for=ex5
 - L1: Két tesztgép van a listában, egymás mellett.
 - L2: A ciklus belül sorszámmal lépked: 0., 1., 2. elem.
-- L3: Az 1. helyen a `teszt1` áll,
-- L4: ezt törli. A `teszt2` ekkor az 1. helyre csúszik, a ciklus viszont a 2.-kal folytatja.
+- L3-4: Az 1. helyen a `teszt1` áll, ezt törli. A `teszt2` ekkor az 1. helyre csúszik, a ciklus viszont a 2.-kal folytatja.
 - L5: A `teszt2` bent maradt, hibaüzenet nélkül.
 - L7: Ugyanaz a kiindulás.
-- L8: A megoldás: egy új, üres lista,
-- L9: a régin pedig csak végigmegyünk.
-- L10: Ami marad,
-- L11: az az újba kerül.
+- L8-9: A megoldás: egy új, üres lista, a régin pedig csak végigmegyünk.
+- L10-11: Ami marad, az az újba kerül.
 - L12: Csak az éles szerverek.
 :::
 
@@ -270,17 +265,13 @@ print(naploz("db01 indul"))
 
 :::explain for=ex6
 - L1: Az üres lista a definíció végrehajtásakor jön létre, egyszer.
-- L2: Az `append` ezt az egy listát bővíti,
-- L3: és a függvény ezt adja vissza.
+- L2-3: Az `append` ezt az egy listát bővíti, és a függvény ezt adja vissza.
 - L5: A jó változat alapértéke `None`: ez csak jelzés.
-- L6: Ha a hívó nem adott listát,
-- L7: minden híváskor új, üres lista készül.
+- L6-7: Ha a hívó nem adott listát, minden híváskor új, üres lista készül.
 - L8: Ez már csak az adott hívásé.
 - L9: Visszaadjuk.
-- L11: Az első hívás üzenete a közös alapértékben marad,
-- L12: ezért a második hívás eredményében is ott van.
-- L13: Ugyanez a két hívás a jó változattal:
-- L14: csak a saját üzenete szerepel benne.
+- L11-12: Az első hívás üzenete a közös alapértékben marad, ezért a második hívás eredményében is ott van.
+- L13-14: Ugyanez a két hívás a jó változattal: csak a saját üzenete szerepel benne.
 :::
 
 :::claim id=c-mutable-default
@@ -453,10 +444,7 @@ print(["RIASZT" if ertek >= 90 else "ok" for ertek in foglaltsag])
 
 :::explain for=ex10
 - L1: Öt lemez foglaltsága százalékban.
-- L3: A hosszú forma: üres lista,
-- L4: bejárás,
-- L5: feltétel,
-- L6: gyűjtés.
+- L3-6: A hosszú forma: üres lista, bejárás, feltétel, gyűjtés.
 - L7: Három elem maradt.
 - L9: Ugyanaz egy sorban: **mit** gyűjtünk, **min** megyünk végig, **melyikek** kellenek.
 - L10: Feltétel nélkül minden elemből lesz egy új: itt a szabad hely.
@@ -700,8 +688,7 @@ Riasztás: /var, /srv/mentes
 - L12: Az ötödik mező `73%` alakú: a jel nélkül már számmá alakítható.
 - L13: Egy pár kerül a listába.
 - L14: A kész lista.
-- L16: A főprogram egyszer dolgozza fel a szöveget,
-- L17: és csökkenő foglaltság szerint megy végig rajta.
+- L16-17: A főprogram egyszer dolgozza fel a szöveget, és csökkenő foglaltság szerint megy végig rajta.
 - L18: A jelzés csak 90%-tól jelenik meg.
 - L19: Egy sor.
 - L20: A riasztás szövege a szűrt nevekből, vesszővel összefűzve.
@@ -832,16 +819,11 @@ for ido, utvonal, kod, ms in leglassabbak(keresek(naplo)):
 :::
 
 :::explain for=ex16
-- L1: A napló öt sora. A 42 ms-os,
-- L2: az 1870-es,
-- L3: a 95-ös,
-- L4: az időtúllépéses 30 000-es,
-- L5: és a 310-es kérés.
+- L1-5: A napló öt sora. A 42 ms-os, az 1870-es, a 95-ös, az időtúllépéses 30 000-es, és a 310-es kérés.
 - L7: Az első függvény: szövegből adat.
 - L8: A leírás a mezők sorrendjét rögzíti; a hívó erre épít.
 - L9: A gyűjtőlista.
-- L10: Soronként
-- L11: négy mező, négy névvel. Ha egy sor nem négymezős, itt `ValueError` jelzi, nem később egy rossz eredmény.
+- L10-11: Soronként négy mező, négy névvel. Ha egy sor nem négymezős, itt `ValueError` jelzi, nem később egy rossz eredmény.
 - L12: A két szám számként kerül be.
 - L13: A kész lista.
 - L15: A második függvény: a kérdés megválaszolása.
@@ -1254,7 +1236,7 @@ A szövegek karakterenként hasonlítódnak össze, és már az első karakter d
 2. `megorzes(lista, darab)`: két listát ad vissza, a megtartandó és a törölhető mentéseket. A `darab` legfrissebb marad, mindkét lista a legfrissebbel kezdődik. A kapott lista nem változik.
 3. `osszes_gb(lista)`: a mentések összmérete.
 
-A főprogram írja ki a megmaradó neveket egy sorban, a törölhetőket külön sorokban dátummal, és hogy mennyi hely szabadul fel. Gondold végig, mi történik, ha a `darab` nagyobb a mentések számánál, és ha 0.
+A főprogram írja ki a megmaradó neveket egy sorban, a törölhetőket külön sorokban dátummal, és hogy mennyi hely szabadul fel. Az ellenőrzés a három függvényt próbálja ki; a főprogram kiírását a mintamegoldáshoz hasonlítva te nézd át. Gondold végig, mi történik, ha a `darab` nagyobb a mentések számánál, és ha 0.
 :::
 
 :::solution for=v-megorzes
@@ -1303,16 +1285,11 @@ A határesetek: ha a `darab` nagyobb a mentések számánál, a második szelet 
 :::
 
 :::explain for=ex17
-- L1: Négy mentés, összekevert sorrendben. Ez a második legfrissebb,
-- L2: ez a legfrissebb,
-- L3: ez a legrégebbi,
-- L4: ez a harmadik.
+- L1-4: Négy mentés, összekevert sorrendben: a második legfrissebb, a legfrissebb, a legrégebbi és a harmadik.
 - L6: Az első függvény a szövegből adatot készít.
 - L7: A mezők sorrendje a leírásban.
 - L8: A gyűjtőlista.
-- L9: Soronként
-- L10: három mező,
-- L11: a méret számként.
+- L9-11: Soronként három mező, a méret számként.
 - L12: A kész lista.
 - L14: A második függvény dönt.
 - L15: A leírás a sorrendet is rögzíti.
@@ -1323,8 +1300,7 @@ A határesetek: ha a `darab` nagyobb a mentések számánál, a második szelet 
 - L21: Generátorkifejezés: csak a méretek adódnak össze. Üres listára 0.
 - L23: A két visszaadott lista kicsomagolva.
 - L24: A megmaradó nevek egy sorban.
-- L25: A törölhetők
-- L26: egyenként, dátummal.
+- L25-26: A törölhetők egyenként, dátummal.
 - L27: 402 + 395 = 797 GB.
 :::
 

@@ -9,6 +9,7 @@ import pytest
 
 from stacklab import assess
 from stacklab.config import Config
+from stacklab.core.parse import parse_chapter
 from stacklab.server.content import Library
 
 REPO = Path(__file__).resolve().parents[1]
@@ -158,3 +159,51 @@ def test_a_short_try_is_practice_not_evidence() -> None:
     assert len(tries) == 5 and not any(i.checked for i in tries)
     events = [_ev(i.id, "check", n, passed=True) for n, i in enumerate(tries)]
     assert all(r["practice"]["n"] == 0 for r in assess.assessment(p1, events, {})["objectives"])
+
+
+OWN = """:::exercise id=gy1 objective=o1 check=gy1 ladder=guided place=folder
+Lépésenként.
+:::
+
+:::exercise id=gy2 objective=o1 check=gy2 ladder=independent place=folder
+Egyedül.
+:::
+
+:::project id=pj1 objective=o1 check=pj1 place=folder
+Projekt.
+:::
+
+:::project id=pj2 check=pj2
+Más projekt.
+:::
+"""
+
+
+def _own(events: list[dict[str, Any]], own_work: bool = True) -> dict[str, Any]:
+    meta = {"objectives": [{"id": "o1", "text": "cél", "own_work": own_work}]}
+    chapter = {"id": "K4", "meta": meta, "body": parse_chapter(OWN).body.to_dict()}
+    seen = [assess.Settled("K/k4_x", ("K4.o1",), True, True, f"2026-12-22T0{n}:00:00Z") for n in range(3)]
+    seen += [assess.Settled("K/k4_x", ("K4.o1",), True, False, f"2026-12-22T0{n}:00:00Z") for n in (4, 5)]
+    row: dict[str, Any] = assess.assessment(chapter, events, {}, seen, {"K4.o1": {"K/k4_x"}})["objectives"][0]
+    return row
+
+
+def test_a_way_of_working_is_mastered_only_with_work_of_ones_own() -> None:
+    """Quizzes and one-function situations marked "hands over a repository" as mastered (casebook C065)."""
+    guided = [_ev("gy1", "check", 1, passed=True)]
+    assert _own(guided, own_work=False)["missing"] == []
+    row = _own(guided)
+    assert row["missing"] == ["own-work"] and row["status"] == "open"
+    assert row["own_work"] == {"items": ["gy2", "pj1"], "done": False}
+    assert _own([*guided, _ev("pj1", "check", 2, passed=True)])["status"] == "mastered"
+
+
+def test_own_work_after_seeing_the_solution_counts_days_later() -> None:
+    shown = [_ev("gy1", "check", 1, passed=True), _ev("gy2", "reveal", 2)]
+    again = _ev("gy2", "check", 3, passed=True)
+    assert "own-work" in _own([*shown, again])["missing"]
+    assert "own-work" not in _own([*shown, {**again, "ts": "2026-12-26T10:00:00Z"}])["missing"]
+
+
+def test_a_project_is_measured_only_when_it_names_its_objectives() -> None:
+    assert [i.id for i in assess.items(parse_chapter(OWN).body.to_dict())] == ["gy1", "gy2", "pj1"]

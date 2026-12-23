@@ -18,5 +18,4 @@ def check_third(solution, stdout):
 
 def check_computed(solution, stdout):
     """a 135-öt a gép számolja ki"""
-    with open(solution.__file__, encoding="utf-8") as f:
-        assert "135" not in f.read(), "a 135 helyére a számítást írd: 500 - 365"
+    assert not typed_in(135), "a 135 helyére a számítást írd: 500 - 365"  # noqa: F821 - the check runner provides it

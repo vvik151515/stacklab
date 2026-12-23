@@ -16,6 +16,7 @@ def check_leaks(solution, stdout):
 def check_rate(solution, stdout):
     """szivargok: a növekedés az eltelt órákra jut"""
     _eq(solution.szivargok({"a": [100, 110, 130]}), {"a": 15}, "szivargok({'a': [100, 110, 130]})")
+    _eq(solution.szivargok({"a": [100, 110, 125]}), {"a": 12.5}, "szivargok({'a': [100, 110, 125]})")
 
 
 def check_short(solution, stdout):

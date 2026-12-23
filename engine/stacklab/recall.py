@@ -19,10 +19,11 @@ from __future__ import annotations
 
 from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from typing import Any
 
 from stacklab.assess import TASKS, Item, Observation
+from stacklab.assess import local_day as local_day
 
 INTERVALS = (1, 3, 7, 16, 35, 90)  # days to wait in box 1, 2, …
 REBUILD_DAYS = (7, 30)  # a solved exercise comes back after the first, a rewritten one after the second
@@ -55,11 +56,6 @@ class Question:
     chapter: str
     item: Item
     card: Card
-
-
-def local_day(ts: str) -> date:
-    """The learner's calendar day of a stored UTC time stamp."""
-    return datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone().date()
 
 
 def place(answers: Iterable[Answer]) -> tuple[int, date] | None:

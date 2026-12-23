@@ -42,14 +42,19 @@ def _state(folder, where, commit):
     return {n: folder.git("-C", where, "show", f"{commit}:{n}") for n in names if n.endswith((".py", ".txt", ".csv", ".json"))}
 
 
-def _all_pass(folder, state):
-    """A mappa tesztjei lefutnak-e; a fájlok egy külön próbamappába kerülnek."""
+def _failures(folder, state):
+    """Az elbukó tesztek hibaüzeneteinek utolsó sora; a fájlok egy külön próbamappába kerülnek."""
     for name, text in state.items():
         folder.write(f"proba_stacklab/{name}", text)
-    good = all([folder.run(n.split("/")[-1], cwd="/".join(["proba_stacklab", *n.split("/")[:-1]])).code == 0 for n in _tests(state)])
+    runs = [folder.run(n.split("/")[-1], cwd="/".join(["proba_stacklab", *n.split("/")[:-1]])) for n in _tests(state)]
     for name in state:
         folder.remove(f"proba_stacklab/{name}")
-    return good
+    return [_last(run) for run in runs if run.code]
+
+
+def _not_started(error):
+    """A teszt olyan nevet keres, amely a régi programban még nincs meg: így nem jut el a hibáig."""
+    return error.startswith(("ImportError", "ModuleNotFoundError")) or ("module '" in error and "has no attribute" in error)
 
 
 def _marked(folder, word):
@@ -64,6 +69,19 @@ def _marked(folder, word):
     return out
 
 
+def _starts(folder, repo, command):
+    """A README parancsa elindul. Billentyűzet nincs, ezért az első kérdésnél (EOFError) vagy várakozásnál megállhat."""
+    try:
+        run = folder.run(*command, cwd=repo)
+    except AssertionError as exc:
+        if "másodperc" in str(exc):
+            return
+        raise
+    error = _last(run)
+    ok = run.code == 0 or error.startswith("EOFError") or "Traceback" not in run.err
+    assert ok, f"{repo}: a README szerint indítva a program hibával leáll: python {' '.join(command)}: {error}"
+
+
 def check_two(folder):
     """két külön repó, tiszta munkamappával"""
     found = _repos(folder)
@@ -73,7 +91,7 @@ def check_two(folder):
 
 
 def check_readme(folder):
-    """a README parancsai léteznek, a teszt lefut"""
+    """a README parancsai működnek: a program elindul, a teszt lefut"""
     for repo in _repos(folder):
         assert folder.exists(f"{repo}/README.md"), f"{repo}: nincs README.md"
         lines = [line.strip().strip("`").split() for line in folder.read(f"{repo}/README.md").split("\n")]
@@ -86,6 +104,9 @@ def check_readme(folder):
         for name in tests:
             run = folder.run(name, cwd=repo)
             assert run.code == 0, f"{repo}/{name} elbukik: {_last(run)}"
+        for words in lines:
+            if len(words) >= 2 and words[0] == "python" and not _tests([words[1]]):
+                _starts(folder, repo, words[1:])
 
 
 def check_refactoring(folder):
@@ -100,7 +121,7 @@ def check_refactoring(folder):
             problems.append(f"{repo}, {subject}: Python-programnak változnia kell benne, tesztnek nem")
         elif not _tests(state):
             problems.append(f"{repo}, {subject}: ekkor még nem volt teszt, tehát semmi nem mutatja, hogy ugyanaz maradt")
-        elif not _all_pass(folder, state):
+        elif _failures(folder, state):
             problems.append(f"{repo}, {subject}: ebben az állapotban a teszt elbukik")
         else:
             return
@@ -120,10 +141,21 @@ def check_fix(folder):
             continue
         new, old = _state(folder, repo, commit), _state(folder, repo, before)
         mixed = {**new, **{n: old[n] for n in code if n in old}}
-        if not _all_pass(folder, new):
+        if _failures(folder, new):
             problems.append(f"{repo}, {subject}: a teszt a javítás után is elbukik")
-        elif _all_pass(folder, mixed):
+            continue
+        errors = _failures(folder, mixed)
+        if not errors:
             problems.append(f"{repo}, {subject}: a teszt az előző programmal is lefut, tehát nem ezt a hibát fogja meg")
+        elif all(_not_started(e) for e in errors):
+            problems.append(
+                f"{repo}, {subject}: a teszt az előző programmal el sem jut a hibáig, mert olyan nevet keres, amely ott még "
+                f"nincs meg ({errors[0]}). Az új függvényt előbb egy Átalakítás commit vezesse be, és utána jöjjön a javítás"
+            )
         else:
-            return
+            shown = next(e for e in errors if not _not_started(e))
+            return (
+                f"{repo}, {subject}: az előző programmal így bukott el a teszt: {shown}. Valóban ez az a hiba, amelyet "
+                "javítottál? Ezt a gép nem tudja eldönteni, csak te."
+            )
     raise AssertionError(problems[0])

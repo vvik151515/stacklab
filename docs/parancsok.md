@@ -27,10 +27,10 @@ próbamappából valók (`<userdata>`):
 
 ```console
 > uv run stacklab stable status
-stable: installed none, newest release v0.4.0 (<userdata>\stable\repo)
+stable: installed none, newest release v0.4.1 (<userdata>\stable\repo)
 
 > uv run stacklab stable update
-stable: v0.4.0 in <userdata>\stable\repo
+stable: v0.4.1 in <userdata>\stable\repo
 
 > uv run stacklab lab create gyakorlas --at v0.2.0
 lab: created gyakorlas at v0.2.0 (a10d2ef4548b) in <userdata>\labs\gyakorlas\repo
@@ -161,7 +161,7 @@ is kipróbálja (rövidítve):
 
 ```console
 > uv run stacklab qa run P4
-qa P4: content_hash ba9358b2f4d5
+qa P4: content_hash b637f9b8c7e3
   examples: 11/11 passed
   alternatives: done
   …

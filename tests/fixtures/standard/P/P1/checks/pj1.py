@@ -3,7 +3,7 @@
 
 def check_result(solution, stdout):
     """73.0 a kimenet"""
-    assert "73.0" in stdout, "73.0 kellene"
+    assert "73.0" in numbers(stdout), "73.0 kellene"  # noqa: F821 - the check runner provides it
 
 
 def check_again(solution, stdout):

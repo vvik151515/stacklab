@@ -5,6 +5,29 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-23
+
+Fixes after a second outside review. Every finding was run on our own code
+first, and the same kinds of mistakes were looked for in all 19 chapters
+(ADR 0030). The review was made by an AI, so it does not count as an
+independent expert review. The feature level stays v0.4.
+
+### Changed
+- The line explanations of chapters 11 to 19 are rewritten: lines are grouped by what they do, and each group says why it is there. In chapters 1 to 10 only sentences cut into pieces were joined.
+- An objective about a way of working (project folder, regression test, Git history, debugging log, handing over a repository) is mastered only with a checked task from the learner's own folder. The reader names the task that is missing.
+- A check can show what it saw when it passes. The project of chapter 19 shows how the new test failed on the old program.
+- QA spoils the reference solutions in more ways, and adds comments and other spacing to right solutions, which must still pass.
+- `stacklab content check` refuses explanations that are not whole sentences, or only name the line in chapters after the tenth.
+
+### Fixed
+- The first exercises refused a right program if a comment named the expected result.
+- Checks let through wrong signs, missing units, swapped disk and memory values, early rounding, a missing `strip` or `lower`, and unchecked percentages in the server monitor of chapters 1 to 7. The tasks now say what is checked.
+- The project of chapter 19 accepted a new test that failed on the old program only because a name could not be imported.
+- Statements that were too strong: which branches of an `if` run, what is false, what `sort` returns, how to make an empty set, what can be a key, and how long a commit id is.
+- Chapter 12 warns about the `>` sign before the first command, not after it.
+- Two situations did not test the exact limit of a data plan and a user name with capital letters.
+- One quoted Microsoft page had moved.
+
 ## [0.4.0] - 2026-12-23
 
 The developer's workplace: stages 2 to 4 of the learning path are complete,

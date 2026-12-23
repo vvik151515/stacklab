@@ -128,8 +128,7 @@ TypeError: sorted expected 1 argument, got 2
 ```
 
 :::explain for=ex2
-- L1: Három versenyző pontszáma.
-- L2: A `reverse` elhagyható: az alapértéke `False`, tehát növekvő a sorrend: `[71, 88, 94]`.
+- L1-2: Három versenyző pontszáma, növekvő sorrendben: `[71, 88, 94]`. A `reverse` elhagyható, mert van alapértéke, a `False`.
 - L3: Név szerint átadva csökkenő: `[94, 88, 71]`.
 - L4: Név nélkül hibás. Az üzenet azt mondja: hely szerint egyetlen argumentumot vár, de kettőt kapott.
 :::
@@ -353,12 +352,10 @@ másodlagos  3.6   blogbejegyzés
 ```
 
 :::explain for=ex5
-- L1-6: Négy találat: fajta, és hogy melyik Python-változatról szól.
-- L8: A saját változatunkat is meg kell adni.
-- L9: Leírás.
-- L10: A rendezés kulcsa egy pár. A `False` kisebb, mint a `True`, ezért ami **megfelel**, az kerül előre.
-- L12: A 3.12-es változathoz keresünk.
-- L13: A pontos változatú hivatalos leírás az első.
+- L1-6: Négy találat. Mindegyikről azt jegyeztük fel, milyen fajta, és melyik Python-változatról szól.
+- L8-9: Rangsorolni csak a saját változatunk ismeretében lehet, ezért az is paraméter.
+- L10: A rendezés kulcsa egy pár: elsődleges-e, és a mi változatunkról szól-e. A `False` kisebb, mint a `True`, ezért ami **megfelel**, az kerül előre.
+- L12-13: A 3.12-es változathoz keresünk, és a pontos változatú hivatalos leírás lesz az első.
 :::
 
 A fórumválasz a 3.12-es változatról szól, mégis a régebbi hivatalos leírás mögé került. Ez döntés kérdése: ha a dolog a 3.8 óta változott, a friss fórumválasz hasznosabb lehet. A szabály csak segít; a végső szó a kísérleté a saját gépeden.
@@ -493,26 +490,16 @@ for proba in ["2027-03-05", "2027-3-5", "2027/03/05", "2027-13-05", "2027-02-29"
 ```
 
 :::explain for=ex6
-- L1: Külön függvény, mert külön szabály.
-- L2: Néggyel osztható, de a százasok közül csak a 400-zal oszthatók. Ez az RFC meghatározása is.
-- L4: Egy követelmény, egy visszatérés.
-- L5: A leírás megnevezi, melyik szabályt ellenőrzi.
-- L6: Az első követelmény
-- L7: szerint háromfelé kell esnie.
-- L8: A sorszám visszavezet a táblázathoz.
-- L9: A pontos hosszak listája. A `2027-3-5` itt bukik el.
-- L10: Második követelmény.
-- L11: Betűnként, csak a tíz ASCII-számjegy. Az `isdecimal` más írások számjegyeit is elfogadná.
-- L12: Harmadik követelmény.
-- L13: Innentől biztosan számmá alakíthatók.
-- L14: A hónap határai.
-- L15: Negyedik követelmény.
-- L16: A február hossza az évtől függ.
-- L17: A lista 0-tól számoz, a hónapok 1-től.
-- L18: Ötödik követelmény.
-- L19: Minden követelmény teljesült.
-- L21: Hét próba: egy jó, és minden szabályhoz legalább egy.
-- L22: A `None` azt jelenti: nincs hiba. 1900 nem szökőév, 2028 igen.
+- L1-2: A szökőév külön szabály, ezért külön függvény. Néggyel osztható, de a százasok közül csak a 400-zal oszthatók. Ez az RFC meghatározása is.
+- L4-5: A függvény az első megsértett követelményt adja vissza, és a leírása megnevezi, melyik szabályt ellenőrzi.
+- L6-8: Az első követelmény szerint a szövegnek három részre kell esnie. Az üzenet sorszáma visszavezet a táblázathoz.
+- L9-10: A második követelmény a részek pontos hossza. A `2027-3-5` itt bukik el.
+- L11-12: A harmadik: minden jel a tíz ASCII-számjegy egyike. Az `isdecimal` más írások számjegyeit is elfogadná, ezért itt nem elég.
+- L13: Innentől a részek biztosan számmá alakíthatók. Ezért kellett a jeleket előbb ellenőrizni.
+- L14-15: A negyedik követelmény a hónap határai.
+- L16-18: Az ötödik a napé, és ez az évtől is függ, mert a február hossza változik. A lista 0-tól számoz, a hónapok 1-től, ezért kell a `- 1`.
+- L19: Ide csak akkor jut el a program, ha egyik követelmény sem sérült.
+- L21-22: Hét próba: egy jó, és minden szabályhoz legalább egy. A `None` azt jelenti, nincs hiba. 1900 nem szökőév, 2028 igen.
 :::
 
 :::claim id=c-szokoev
@@ -999,25 +986,16 @@ B-2-17 rossz-zár | rendben
 :::
 
 :::explain for=ex7
-- L1: A leírás számjegyei.
-- L3: Egy címke, egy minősítés.
-- L4: A leírás pontos változata is itt van: később ez alapján lehet összevetni.
+- L1: Csak ezt a tíz jelet fogadjuk el számjegynek.
+- L3-4: A leírás pontos változata bekerült a docstringbe: később ez alapján lehet összevetni a kettőt.
 - L5: 5. pont: az első szóköz utáni rész nem számít. A két aláhúzás azt jelzi, hogy arra a két értékre nincs szükség.
-- L6: 1. pont: kötőjelek mentén.
-- L7: Kevesebb vagy több rész
-- L8: nem lehet jó.
-- L9: Beszédes nevek a három résznek.
-- L10: 2. pont. A hossz vizsgálata azért kell, mert az üres szöveg és az `"AB"` is „benne van” az `"ABCDEF"` szövegben.
-- L11: Megsértett MUST.
-- L12: 3. pont: egy darab számjegy.
-- L13: Megsértett MUST.
-- L14: 4. pont első mondata: hossz és jelek.
-- L15: Megsértett MUST.
-- L16: 4. pont második mondata: ez csak ajánlás.
-- L17: Ezért más a válasz.
-- L18: Minden rendben.
-- L20: Hat próba, mindegyik más okból érdekes.
-- L21: Az elválasztó `|` a megjegyzés miatt kell a kiírásban.
+- L6-9: 1. pont: kötőjelek mentén pontosan három rész kell. Ha megvannak, beszédes nevet kapnak.
+- L10-11: 2. pont. A hossz vizsgálata azért kell, mert az üres szöveg és az `"AB"` is „benne van” az `"ABCDEF"` szövegben. Aki egy MUST mondatot megsért, annak a válasza `"hibás"`.
+- L12-13: 3. pont: az emelet egy darab számjegy. Ez is MUST.
+- L14-15: A 4. pont első mondata: hossz és jelek, szintén MUST.
+- L16-17: A 4. pont második mondata csak ajánlás (SHOULD NOT), ezért itt más a válasz: a címke használható, de szólunk miatta.
+- L18: Minden szabálynak megfelel.
+- L20-21: Hat próba, mindegyik más okból érdekes. A `|` a kiírásban elválasztja a címkét a minősítéstől, mert az egyik címkében szóköz is van.
 :::
 
 ## A saját programod

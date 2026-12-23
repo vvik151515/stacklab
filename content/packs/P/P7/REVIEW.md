@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 7. Szótárak és halmazok (P7)
 
-A fejezet jelenlegi tartalom-hash-e: `617736faaa3c`.
+A fejezet jelenlegi tartalom-hash-e: `183a8dcd9b78`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-22T21:35:10Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T00:45:51Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 17/17 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 6; ismert hibás megoldás: 21, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 6; ismert hibás megoldás: 22, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 
@@ -29,14 +29,14 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 | `c-counter`: A Counter returns zero for missing items; most_common orders equal counts by first occurrence. | Python Library Reference 3.12, collections (2 kivonat, webes, olvasva 2026-12-22); futtatás: `ex8` |
 | `c-defaultdict`: For a missing key a defaultdict calls its default_factory and inserts the result. | Python Library Reference 3.12, collections (kivonat, webes, olvasva 2026-12-22); futtatás: `ex9` |
 | `c-set`: A set is an unordered collection without duplicates, for membership tests, removing duplicates and set operations. | Python Tutorial 3.12, 5.4 Sets (kivonat, webes, olvasva 2026-12-22); futtatás: `ex12` |
-| `c-emptyset`: Only set() creates an empty set; {} is an empty dictionary. | Python Tutorial 3.12, 5.4 Sets (kivonat, webes, olvasva 2026-12-22); futtatás: `ex12` |
+| `c-emptyset`: An empty set is written set(), because {} is an empty dictionary. | Python Tutorial 3.12, 5.4 Sets (kivonat, webes, olvasva 2026-12-22); futtatás: `ex12` |
 | `c-difference`: difference returns a new set with the elements that are not in the others. | Python Library Reference 3.12, Set Types (kivonat, webes, olvasva 2026-12-22); futtatás: `ex13` |
 | `c-spraying`: Password spraying tries one or a few common passwords on many accounts to avoid lockouts. | MITRE ATT&CK, T1110.003 Password Spraying (kivonat, webes, olvasva 2026-12-22) |
 | `c-leastprivilege`: Least privilege: access is restricted to the minimum necessary for the assigned tasks. | NIST CSRC Glossary, least privilege (kivonat, webes, olvasva 2026-12-22) |
 
 Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (13) csak a kivonat hash-ét ellenőrzi.
 
-Összevetés az élő oldalakkal (2026-12-22): 15 idézetből 15 a megjelölt helyen áll.
+Összevetés az élő oldalakkal (2026-12-23): 15 idézetből 15 a megjelölt helyen áll.
 
 Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 

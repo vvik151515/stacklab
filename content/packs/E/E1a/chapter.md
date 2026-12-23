@@ -8,7 +8,7 @@ objectives:
   - {id: o1, text: "Egy hibajelentésből megbízhatóan előidézed a hibát, és a lehető legkisebb példára csökkented.", competency: debugging}
   - {id: o2, text: "Hibaüzenetből és köztes értékekből megmondod, melyik lépésnél tér el a program attól, amit várnál.", competency: debugging}
   - {id: o3, text: "Felezéssel megkeresed a hiba helyét egy hosszú adatsorban vagy egy több lépéses számításban.", competency: debugging}
-  - {id: o4, text: "Hibanaplót vezetsz: tünet, feltevés, próba, eredmény, ok; a javítást teszttel zárod.", competency: debugging}
+  - {id: o4, text: "Hibanaplót vezetsz: tünet, feltevés, próba, eredmény, ok; a javítást teszttel zárod.", competency: debugging, own_work: true}
 terms: [hibakeresés, tünet, ok, előidézés, legkisebb példa, visszakövetés, köztes érték, töréspont, felezés, feltevés, hibanapló]
 exempt: {}
 ---
@@ -50,16 +50,10 @@ Kék 1520.0
 ```
 
 :::explain for=ex1
-- L1: „perc:másodperc” alakú szövegből másodperc.
-- L2: Két darabra vágja; pontosan kettőt vár.
-- L3: Az összeg.
-- L5: Egy csapat átlaga.
-- L6: Minden időt átvált és összead.
-- L7: Osztás a létszámmal.
-- L9: Az összes csapat.
-- L10: Sorban
-- L11: kiírja őket.
-- L13: Ezzel az adattal működik.
+- L1-3: A „perc:másodperc” alakú szövegből másodperc lesz. A `split` eredményét két névhez rendeljük, ezért a szövegnek **pontosan** két darabra kell szétesnie.
+- L5-7: Egy csapat átlaga: minden időt átvált és összead, aztán oszt a létszámmal.
+- L9-11: Az összes csapaton végigmegy, és kiírja az átlagukat. Három függvény hívja tehát egymást: `osszesites`, `atlag`, `masodperc`.
+- L13: Ezzel az adattal még működik.
 :::
 
 A mai adatokkal, a saját gépen indítva:
@@ -200,21 +194,13 @@ legkisebb: ['31:00', '24:59'] 1679
 ```
 
 :::explain for=ex2
-- L1: A vizsgált függvény. Néha fél másodpercnyivel eltér a kézzel számolt átlagtól.
-- L2-6: Összead, majd oszt.
-- L8: Eldönti, hibás-e az eredmény egy adott bemenetre.
-- L9: Egy másik úton számolt, megbízható érték.
-- L10: Eltér-e tőle?
-- L12: Hat adat, amelynél jelentkezik.
-- L13: Az első lépés: tényleg előidézi-e?
-- L14: Végigmegyünk az elemeken.
-- L15: Amíg van következő.
-- L16: Ugyanaz a lista egy elem nélkül.
-- L17: Ha nélküle is hibás,
-- L18: az az elem nem kellett: végleg elhagyjuk.
-- L19: Ha nélküle eltűnt a hiba,
-- L20: akkor az az elem fontos, marad.
-- L21: A végeredmény: két futó.
+- L1-6: A vizsgált függvény összead, majd oszt. Néha fél másodpercnyivel eltér a kézzel számolt átlagtól.
+- L8-10: Ahhoz, hogy a gép keresse a legkisebb példát, neki kell eldöntenie, hibás-e egy eredmény. Ezért az átlagot egy másik úton is kiszámoljuk, és a kettőt összehasonlítjuk.
+- L12-13: Hat adat, amelynél a hiba jelentkezik. Az első lépés mindig ez: tényleg előidézi-e?
+- L14-16: Sorban minden elemre megnézzük, milyen lenne a lista **nélküle**.
+- L17-18: Ha nélküle is hibás az eredmény, az az elem nem kellett a hibához, végleg elhagyjuk. Az `i` nem nő, mert a helyére a következő elem csúszott.
+- L19-20: Ha nélküle eltűnt a hiba, akkor az az elem fontos: marad, és továbblépünk.
+- L21: A végeredmény két futó. Ennyi adatnál a hibát már fejben is követni lehet.
 :::
 
 A hat adatból kettő maradt, és ezeket már kézzel is ki lehet számolni: 31:00 az 1860, 24:59 az 1499 másodperc, az összegük 3359, a fele 1679,5. A függvény 1679-et ad: a `//` elhagyja a törtrészt. A kis példa szinte rámutat az okra.
@@ -299,15 +285,11 @@ print(eredmenylista(["Anna;10:02", "Béla;9:58", "Cili ;DNF", "Dani;11:40"]))
 ```
 
 :::explain for=ex3
-- L1: Három lépés: vágás, szűrés, rendezés.
-- L2: 1. lépés.
-- L3: Az `f"{nev=}"` a változó **nevét és értékét** is kiírja, idézőjelekkel. Ezért jobb, mint a sima `print`: látszik a szöveg és a szám közti különbség.
-- L4: 2. lépés.
-- L5: Belenézünk.
-- L6: 3. lépés.
-- L7: Itt is.
-- L8: Az eredmény.
-- L10: Kis bemenet, amelyben minden fontos eset benne van.
+- L1-3: Az első lépés a sorok felvágása, és rögtön megnézzük az eredményét. Az `f"{nev=}"` a változó **nevét és értékét** is kiírja, idézőjelekkel. Ezért jobb, mint a sima `print`: látszik a szöveg és a szám közti különbség.
+- L4-5: A második lépés kiszűri azokat, akik nem értek célba, és a párt megfordítja, hogy az idő álljon elöl. Ezután is megnézzük, mi lett belőle.
+- L6-7: A harmadik lépés a rendezés. A kiírások közül az az első érdekes, amelyik már mást mutat, mint amit vártál: a hiba az előtte lévő lépésben van.
+- L8: Az eredmény már csak a neveket tartalmazza.
+- L10: Kis bemenet, amelyben minden fontos eset benne van: kétjegyű és egyjegyű perc, és egy feladó versenyző.
 :::
 
 Az 1. és a 2. sor jó. A 3. nem: a `'9:58'` a `'11:40'` mögött áll. Az idők **szövegként** rendeződtek, és a `9` karakter nagyobb, mint az `1`. A hiba tehát a rendezésnél vált láthatóvá, az oka viszont az, hogy a 2. lépés szöveget adott tovább szám helyett.
@@ -392,19 +374,13 @@ a(z) 1875. adat: -999, 12 próba
 ```
 
 :::explain for=ex4
-- L1: Háromezer mérés, 20 és 26 fok között.
-- L2: Az egyik elromlott: a műszer −999-cel jelzi, hogy nem tudott mérni.
-- L4: A kérdés, amelyet bármennyi adatra fel lehet tenni.
-- L5: Hibás-e az összesítés?
-- L7: Nulla adattal jó, az összessel rossz.
-- L8: Amíg a kettő nem szomszédos.
-- L9: A közepe.
-- L10: Számoljuk, hányszor kérdeztünk.
-- L11: Az első `kozep` darab adattal jelentkezik a hiba?
-- L12: Igen: a rossz adat ezek között van.
-- L13: Nem:
-- L14: hátrébb kell keresni.
-- L15: Az első adat, amellyel már rossz.
+- L1-2: Háromezer mérés 20 és 26 fok között, és köztük egy elromlott: a műszer −999-cel jelzi, hogy nem tudott mérni.
+- L4-5: Ez a kérdés bármennyi adatra feltehető, és igen vagy nem a válasz. Enélkül nem lehet felezni.
+- L7: A két ismert végpont: nulla adattal biztosan jó, az összessel biztosan rossz.
+- L8-10: Amíg a jó és a rossz nem szomszédos, a kettő közepén kérdezünk. A `probak` csak azt számolja, hányszor kellett.
+- L11-12: Ha az első `kozep` darab adattal már jelentkezik a hiba, a rossz adat ezek között van, tehát a felső határ jön lejjebb.
+- L13-14: Ha nem, hátrébb kell keresni, tehát az alsó határ megy feljebb.
+- L15: A végén a `rossz` az első olyan darabszám, amellyel a hiba jelentkezik, vagyis az utoljára bevett adat a hibás. A lista 0-tól számoz, ezért kell a `- 1`.
 :::
 
 :::concept id=fo-felezes title="Felezés"
@@ -615,17 +591,11 @@ javított [['Anna', 'szabad'], ['szabad', 'szabad'], ['szabad', 'szabad']] köz�
 :::
 
 :::explain for=ex5
-- L1: A hibás változat.
-- L2: A külső `* napok` ugyanazt a belső listát teszi be többször, nem másolatokat.
-- L4: A javítás.
-- L5: A ciklus minden napnál új listát készít.
-- L7: Mindkettőn ugyanaz a próba.
-- L8: Három nap, két műszak.
-- L9: Közvetlen beírás, a program többi része nélkül.
-- L10: Az eredmény, és hogy az első két nap ugyanaz-e.
-- L12: A regressziós teszt:
-- L13: egyetlen beírás,
-- L14: és pontosan egy helyen látszik.
+- L1-2: A hibás változatban a külső `* napok` ugyanazt a belső listát teszi be többször, nem másolatokat.
+- L4-5: A javított változatban a lista minden napnál újra elkészül, ezért minden nap saját listát kap.
+- L7-9: Mindkét változaton ugyanaz a legkisebb próba: három nap, két műszak, és egyetlen beírás az első napra. A program többi része nem kell hozzá.
+- L10: Az eredmény mellett azt is kiírjuk, hogy az első két nap ugyanaz a lista-e. Ezzel a feltevést közvetlenül ellenőrizzük, nem csak a tünetét.
+- L12-14: A regressziós teszt: egyetlen beírás, és az pontosan egy helyen látszik.
 :::
 
 :::exercise id=gy-olvasonaplo objective="o1 o2 o4" kind=debug ladder=guided check=gy_olvasonaplo
@@ -1018,25 +988,17 @@ print(eredmeny(["Anna;Macskafogó;5", "Péter;Liliomfi;4", "Anna;Macskafogó;2",
 :::
 
 :::explain for=ex6
-- L1: Szavazatok be, rangsor ki.
-- L2: Leírás.
-- L3: (név, film) → a legutóbbi pont.
-- L4: Sorban, tehát a későbbi írja felül a korábbit.
-- L5: Három részre vágva.
-- L6: Egységes név a kulcsban, és sima értékadás.
-- L7: Film → összpont.
-- L8: Itt viszont gyűjteni kell: több tag pontja adódik össze.
-- L9: Összeadás.
-- L10: Csökkenő pont, azon belül növekvő név: a mínusz csak a pontot fordítja meg.
-- L12: Az első bejelentés legkisebb esete.
-- L13: A második.
-- L14: A harmadik.
+- L1-3: Szavazatok érkeznek, és rangsor lesz belőlük. A `pontok` kulcsa a név **és** a film együtt, az értéke a legutóbbi pont.
+- L4-6: Sorban haladunk, és sima értékadást használunk, ezért ugyanannak az embernek a későbbi szavazata felülírja a korábbit. A név egységes alakban kerül a kulcsba, hogy a „Péter” és a „péter” egy ember legyen.
+- L7-9: Itt viszont gyűjteni kell: egy filmhez több ember pontja adódik össze.
+- L10: Csökkenő pont, azon belül növekvő név szerint rendez: a mínusz csak a pontot fordítja meg.
+- L12-14: A három bejelentés legkisebb esete, mindegyik egy-egy állításban. Ha valamelyik hiba visszajönne, itt derülne ki.
 - L15: Az eredeti, teljes példa.
 :::
 
 ## A saját programod
 
-:::project id=pj-hibanaplo builds_on="D2" check=pj_hibanaplo place=folder
+:::project id=pj-hibanaplo objective="o4" builds_on="D2" check=pj_hibanaplo place=folder
 **Egy valódi hiba a saját programodban.** Biztosan van benne. Vedd elő a műhely egyik projektjét, és keress egyet: add meg neki azt az öt bemenetet, amelyre íráskor nem gondoltál. Üres bemenet, egyetlen elem, nagyon nagy szám, ékezetes vagy szóközös szöveg, kétszer ugyanaz.
 
 Követelmények a projektmappára, amelyet a végén megadsz:

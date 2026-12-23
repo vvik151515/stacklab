@@ -28,7 +28,7 @@ A [7. fejezetből](chapter:P7) ezekre lesz szükség:
 - A szótár kulcshoz értéket rendel; az érték lehet egy másik szótár is.
 - Számlálás: `d[k] = d.get(k, 0) + 1`.
 - A `d.setdefault(k, {})` visszaadja a `k` kulcs értékét, és ha még nincs ilyen kulcs, előbb felveszi üres szótárral.
-- Kulcs csak megváltoztathatatlan érték lehet: szöveg, szám, tuple. Lista nem.
+- Kulcs csak hashelhető érték lehet: szöveg, szám, vagy olyan tuple, amelynek az elemei is ilyenek. Lista nem.
 :::
 
 :::prereq chapter=F3
@@ -110,11 +110,9 @@ print(darabol("Kész? Igen, elindult!"))
 ```
 
 :::explain for=ex2
-- L1: A bontás külön függvény, mert tanításkor és használatkor is **ugyanígy** kell bontani.
-- L2: Leírás.
-- L3: A kis- és nagybetű különbsége eltűnik.
-- L4: Négy írásjel, sorban.
-- L5: Az írásjel két oldalára szóköz kerül, így elválik a szótól.
+- L1-2: A bontás külön függvény, mert tanításkor és használatkor is **ugyanígy** kell bontani.
+- L3: A kis- és nagybetű különbsége eltűnik, így az „A” és az „a” ugyanaz a szó lesz.
+- L4-5: Mind a négy írásjel két oldalára szóköz kerül, így elválik a szótól.
 - L6: A `split` a több egymás utáni szóközt is egynek veszi, ezért a fölösleges szóköz nem okoz üres darabot.
 - L8: Öt darab: négy szó és a pont.
 - L9: A vessző, a kérdőjel és a felkiáltójel is önálló darab lett.
@@ -242,21 +240,12 @@ hibával -> {'leállt': 2}
 
 :::explain for=ex4
 - L1-8: A tanítószöveg: hat mondat egy műszaknaplóból.
-- L10: Ebben a szövegben az egyetlen írásjel a pont, ezért a bontó rövidebb lehet.
-- L11: Leírás.
-- L12: A kezdőjel a lista elejére kerül, a csillag utána kicsomagolja a darabokat.
-- L14: A teljes tanítás.
-- L15: Leírás: szótár, amelynek az értékei is szótárak.
-- L16: Kezdetben a modell üres: semmit sem tud.
-- L17: Mondatonként haladunk,
-- L18: felbontjuk a mondatot,
-- L19: és végigmegyünk a szomszédos párokon. A két ciklus miatt az egyik mondat vége nem kapcsolódik a következő elejéhez.
-- L20: Az előző darabhoz tartozó belső szótár; ha még nincs, most jön létre.
-- L21: Számlálás, ahogy a [7. fejezetben](chapter:P7).
+- L10-12: Ebben a szövegben az egyetlen írásjel a pont, ezért a bontó rövidebb lehet. A kezdőjel a lista elejére kerül, a csillag utána kicsomagolja a darabokat.
+- L14-16: A tanítás eredménye szótár, amelynek az értékei is szótárak. Kezdetben üres: a modell semmit sem tud.
+- L17-19: Mondatonként haladunk, felbontjuk a mondatot, és végigmegyünk a szomszédos párokon. A két ciklus miatt az egyik mondat vége nem kapcsolódik a következő elejéhez.
+- L20-21: Előkeressük az előző darabhoz tartozó belső szótárt (ha még nincs, most jön létre), és abban számolunk, ahogy a [7. fejezetben](chapter:P7).
 - L22: Ez a szótár **a modell**. Nincs mögötte semmi más.
-- L24: Tanítás.
-- L25: Öt darab, amelynek megnézzük a folytatásait.
-- L26: A `<` sora: négy mondat kezdődött `a`-val, kettő `az`-zal. A `sikeresen` után kétszer jött `elindult`, egyszer `lefutott`.
+- L24-26: Betanítjuk, és megnézzük öt darab folytatásait. A `<` sora: négy mondat kezdődött `a`-val, kettő `az`-zal. A `sikeresen` után kétszer jött `elindult`, egyszer `lefutott`.
 - L27: Tizenhárom különböző darab után van feljegyzés. A pont nincs köztük, mert utána véget ér a mondat.
 :::
 
@@ -287,15 +276,12 @@ print(f"{esely(modell, 'banán', 'leállt'):.2f}")
 
 :::explain for=ex5
 - L1: Az előző modell három sora.
-- L3: Egyetlen pár esélye.
-- L4: Leírás.
-- L5: Ismeretlen előző darabnál üres szótár, hibaüzenet helyett.
-- L6: Ha nincs feljegyzés,
-- L7: nincs mit elosztani; a nullával osztást így kerüljük el.
+- L3-5: Egyetlen pár esélyét keressük. Ismeretlen előző darabnál üres szótárt kapunk, nem hibaüzenetet.
+- L6-7: Ha nincs feljegyzés, nincs mit elosztani; a nullával osztást így kerüljük el.
 - L8: Hányszor jött ez, osztva azzal, hányszor jött bármi.
 - L10: Kettő a háromból.
 - L11: Kettő a kettőből: a modell szerint ez **biztos**. Két mondatból ez merész következtetés.
-- L12: Ilyen párt nem látott, tehát 0. Ez sem azt jelenti, hogy lehetetlen.
+- L12: Ilyen párt nem látott, tehát 0. Ez nem azt jelenti, hogy lehetetlen.
 - L13: A `banán` ismeretlen. Itt a 0 mást jelent: egyáltalán nincs miből becsülni.
 :::
 
@@ -379,15 +365,10 @@ a mentés sikeresen elindult .
 
 :::explain for=ex6
 - L1-7: Az eddigi modellnek az a része, amelyen ez a mondat végigmegy.
-- L9: A választás külön függvény, hogy később kicserélhessük.
-- L10: Leírás.
-- L11: A `max` a kulcsokon megy végig, de a darabszámuk alapján hasonlít. Egyenlőségnél az elsőt tartja meg.
-- L13: A kezdőjelről indulunk.
-- L14: Ide gyűlnek a darabok.
-- L15: A pont a mondat vége.
-- L16: Az előző darab folytatásai közül egyet választunk. Ez lesz a következő körben az „előző”.
-- L17: Feljegyezzük.
-- L18: Szóközökkel összefűzve.
+- L9-11: A választás külön függvény, hogy később kicserélhessük. A `max` a kulcsokon megy végig, de a darabszámuk alapján hasonlít. Egyenlőségnél az elsőt tartja meg.
+- L13-15: A kezdőjelről indulunk, és addig megyünk, amíg pont nem jön: az a mondat vége.
+- L16-17: Az előző darab folytatásai közül egyet választunk, és feljegyezzük. Ez lesz a következő körben az „előző”.
+- L18: A darabokból szóközökkel összefűzve lesz mondat.
 :::
 
 Két dolog is feltűnhetett. Az első, hogy a program **mindig ugyanezt** a mondatot írja, akárhányszor futtatod. A második érdekesebb: ez a mondat **nincs a naplóban**. A mentés lefutott vagy leállt, de sehol nem „indult el”. Erre hamarosan visszatérünk.
@@ -434,25 +415,14 @@ súlyok nélkül: 0.513
 ```
 
 :::explain for=ex7
-- L1: A véletlenhez.
-- L3: Három cédula: egy és kettő.
-- L5: A húzás.
-- L6: Leírás.
-- L7: Egy sorszám 1 és a cédulák száma között, mindkét határt beleértve.
-- L8: Végigmegyünk a szakaszokon.
-- L9: Levonjuk a szakasz hosszát.
-- L10: Amikor a szám elfogy, a mostani szakaszban vagyunk.
-- L11: Ez a nyertes.
+- L1-3: A véletlenhez kell a `random` modul. A `folytatasok` úgy olvasható, mint három cédula egy kalapban: egyen `lefutott` áll, kettőn `elindult`.
+- L5-7: A húzás egy sorszám 1 és a cédulák száma között, mindkét határt beleértve.
+- L8-11: Végigmegyünk a szavakon, és mindegyiknél levonjuk, hány cédulája van. Amelyiknél a szám elfogy, annak a cédulájára esett a sorszám, tehát az a nyertes.
 - L13: A mag rögzíti a véletlen sorozatot, ezért nálad is ugyanez jön ki.
 - L14: Háromezer húzás. Az `_` név azt jelzi, hogy a ciklusváltozóra nincs szükség.
-- L15: Az első öt.
-- L16: Kétharmad közelében.
-- L18: Ugyanez kész eszközzel: kell hozzá a szavak listája,
-- L19: és velük azonos sorrendben a súlyok.
-- L20: A `random.choices` ugyanezt az elvet követi, `k` alkalommal.
-- L21: Ez is kétharmad körül van.
-- L22: A `random.choice` nem kap súlyokat,
-- L23: ezért mindkét szó fele-fele eséllyel jön: a gyakoriság elveszett.
+- L15-16: Az első öt húzásból még nem látszik szabály, a háromezerből már igen: az `elindult` aránya kétharmad közelében van.
+- L18-21: Ugyanez kész eszközzel: a `random.choices` a szavak listáját és velük azonos sorrendben a súlyokat kéri, és `k` alkalommal húz. Az arány itt is kétharmad körül van.
+- L22-23: A `random.choice` nem kap súlyokat, ezért mindkét szó fele-fele eséllyel jön: a gyakoriság elveszett.
 :::
 
 :::concept id=fo-sorsolas title="Mohó választás és súlyozott sorsolás"
@@ -571,23 +541,14 @@ másolat a webszerver hibával leállt .
 ```
 
 :::explain for=ex8
-- L1: A sorsoláshoz.
-- L3-10: A hat naplómondat, változatlanul.
-- L12-13: A bontó az `ex4` példából.
-- L15-22: A tanítás, szintén változatlanul.
-- L24: A szövegírás. A második paraméter biztonsági korlát.
-- L25: Leírás.
-- L26: A kezdőjellel indulunk.
+- L1-10: A sorsoláshoz kell a `random`; a hat naplómondat változatlan.
+- L12-22: A bontó és a tanítás az `ex4` példából, szintén változatlanul.
+- L24-26: A szövegírás új. A második paraméter biztonsági korlát, a mondat pedig a kezdőjellel indul.
 - L27: Két okból állhatunk meg: vége a mondatnak, vagy elértük a korlátot.
-- L28: Mi jött eddig az utolsó darab után?
-- L29: A `choices` egyelemű listát ad, a `+=` ezt a végére fűzi.
+- L28-29: Megnézzük, mi jött eddig az utolsó darab után, és a gyakoriságok arányában sorsolunk. A `choices` egyelemű listát ad, a `+=` ezt a végére fűzi.
 - L30: A darabok, a kezdőjellel együtt.
-- L32: Tanítás.
-- L33: Az eredeti mondatok ugyanolyan alakban, hogy össze lehessen hasonlítani őket.
-- L34: Rögzített mag.
-- L35: Nyolc mondat.
-- L36: Egy mondat megírása.
-- L37: A `darabok[1:]` elhagyja a kezdőjelet.
+- L32-33: Tanítás után az eredeti mondatokat is ugyanolyan alakra hozzuk, hogy össze lehessen hasonlítani őket a megírtakkal.
+- L34-37: Rögzített maggal nyolc mondatot írunk, és mindegyiknél megnézzük, szerepelt-e az eredetiben. A `darabok[1:]` a kiírásból elhagyja a kezdőjelet.
 :::
 
 :::concept id=fo-iras title="Szövegírás darabonként"
@@ -633,14 +594,10 @@ Szerepel a naplóban: False
 :::explain for=ex9
 - L1-5: Három mondat, már felbontva.
 - L6: Itt csak az számít, előfordult-e egy pár, ezért halmaz is elég.
-- L7: Minden mondatból
-- L8: darabok lesznek,
-- L9: a szomszédos párok pedig a halmazba kerülnek. A `zip` párjai tuple-ök, tehát lehetnek halmaz elemei.
-- L11: A gyanús mondat.
-- L12: Ugyanúgy felbontva.
-- L13: Páronként megkérdezzük:
-- L14: látta-e ezt a tanításkor.
-- L15: A teljes mondatot viszont nem.
+- L7-9: Minden mondatból darabok lesznek, a szomszédos párok pedig a halmazba kerülnek. A `zip` párjai tuple-ök, tehát lehetnek halmaz elemei.
+- L11-12: A gyanús mondatot ugyanúgy bontjuk fel.
+- L13-14: Páronként megkérdezzük: látta-e ezt a tanításkor.
+- L15: A teljes mondatot viszont nem látta, pedig minden párja ismerős. Így keletkezik hihető, de hamis állítás.
 :::
 
 **Sehol nem hibázott.** Minden egyes lépése valódi mintát követ: a mentés tényleg sikeres volt, és a „sikeresen” után tényleg „elindult” szokott jönni. A két fél két különböző mondatból való, és a modell nem tudja, hogy nem tartoznak össze. Csak az esélyeket őrzi, a **mondatokat nem**: a szótárában sehol nincs feljegyezve, hogy a mentéssel mi történt.
@@ -733,19 +690,12 @@ False
 
 :::explain for=ex10
 - L1-5: Három mondat, felbontva.
-- L7: Az `n` a környezet hossza.
-- L8: Leírás.
-- L9: Üres modell.
-- L10: Mondatonként.
-- L11: Annyi kezdőjel kell, amennyi előzményt nézünk: így az első szónak is van teljes környezete.
-- L12: Minden helyen megállunk, az első valódi darabtól.
-- L13: A megelőző `n` darab a kulcs. Lista nem lehetne kulcs, ezért kell a `tuple`.
-- L14: Számlálás, mint eddig.
-- L15: A kész modell.
+- L7-9: Az `n` a környezet hossza: ennyi előző darabot nézünk. A modell kulcsa ezért most tuple lesz, nem egyetlen szó.
+- L10-11: Mondatonként annyi kezdőjel kell, amennyi előzményt nézünk: így az első szónak is van teljes környezete.
+- L12-13: Minden helyen megállunk, az első valódi darabtól. A megelőző `n` darab a kulcs. Lista nem lehetne kulcs, ezért kell a `tuple`.
+- L14-15: A számlálás ugyanaz, mint eddig, és a végén a kész modellt adjuk vissza.
 - L17: Egy szóból kétféle folytatás látszik. Az egyelemű tuple jele a vessző: `("sikeresen",)`.
-- L18: Ugyanaz a szöveg, kétszavas környezettel.
-- L19: A mentés után már csak a `lefutott` jöhet.
-- L20: A webszerver után csak az `elindult`.
+- L18-20: Ugyanaz a szöveg kétszavas környezettel: a mentés után már csak a `lefutott` jöhet, a webszerver után csak az `elindult`.
 - L21: Ezt a két szót együtt viszont még nem látta, tehát **semmit** sem tud mondani róluk.
 :::
 
@@ -808,34 +758,19 @@ környezet: 3  ismert: 14/23  találat: 7  új mondat 1000-ből: 0
 ```
 
 :::explain for=ex11
-- L1: A mondatok írásához.
-- L3-7: Kilenc tanítómondat, felbontva.
+- L1-7: A mondatok írásához kell a `random`; a tanítószöveg kilenc felbontott mondat.
 - L8-11: Négy mondat, amelyet a modell nem lát tanításkor. Van köztük egy ismeretlen gép, a levelező.
 - L13-20: A tanítás az előző példából.
-- L22: A mérés.
-- L23: Leírás: három számot ad vissza.
-- L24: Három számláló, egy sorban.
-- L25: Végig a félretett mondatokon.
-- L26: Ugyanaz a bontás, mint a tanításnál.
-- L27: Minden helyen jósolunk.
-- L28: Amit a modell erről a környezetről tud.
-- L29: Ennyiszer kérdeztük.
-- L30: Ha van róla adata,
-- L31: ezt is számoljuk.
+- L22-24: A mérés három számot ad vissza, ezért három számláló kell: hány helyen jósoltunk, hányszor volt ismerős a környezet, és hányszor találtunk.
+- L25-28: Végigmegyünk a félretett mondatokon, ugyanazzal a bontással, mint tanításkor, és minden helyen megnézzük, mit tud a modell az addigi szavakról.
+- L29-31: Minden kérdést számolunk, és külön azt is, amelyikhez van adata.
 - L32: A legesélyesebb darab megegyezik a valódival? Az igaz 1-et ér.
 - L33: A három szám együtt.
-- L35: A mondatírás tetszőleges környezettel.
-- L36: Annyi kezdőjel, ahány szót nézünk.
-- L37: A pontig. Ebben a szövegben nincs kör, ezért hosszkorlát nélkül is véget ér.
-- L38: Az utolsó `n` darab a kulcs.
-- L39: Súlyozott sorsolás.
-- L40: Kezdőjelek nélkül.
-- L42: Rögzített mag.
-- L43: Három modell, ugyanabból a szövegből.
-- L44: Tanítás.
-- L45: Mérés, mindig ugyanazon a félretett szövegen.
+- L35-37: A mondatírás tetszőleges környezettel. A pontig megyünk; ebben a szövegben nincs kör, ezért hosszkorlát nélkül is véget ér.
+- L38-40: Az utolsó `n` darab a kulcs, abból sorsolunk a gyakoriságok arányában. A végén a kezdőjelek kimaradnak.
+- L42-45: Három modell készül ugyanabból a szövegből, egy-, két- és háromszavas környezettel. Mindet **ugyanazon** a félretett szövegen mérjük, különben az eredmények nem volnának összehasonlíthatók.
 - L46: Ezer mondatból hány olyan van, amely nem szerepelt a tanítószövegben?
-- L47: Egy sor modellenként.
+- L47: Modellenként egy sor, benne az ismert helyek, a találatok és az új mondatok száma.
 :::
 
 Az eredmény elsőre meglepő: **a hosszabb környezet itt rosszabb**. Két dolog történt egyszerre.
@@ -927,14 +862,8 @@ print(szokatlan("indul beállítás adatbázis újrapróbálás adatbázis gyors
 
 :::explain for=ex12
 - L1-6: Négy korábbi, hibátlan indulás.
-- L7: Kulcs a pár, érték a darabszám.
-- L8: Minden indulásból
-- L9: eseménylista lesz,
-- L10: és a szomszédos párok
-- L11: számlálója nő.
-- L13: A küszöb paraméter: a napló méretéhez lehet igazítani.
-- L14: Leírás.
-- L15: Az új indulás eseményei.
+- L7-11: Minden indulásból eseménylista lesz, és a szomszédos párokat számoljuk. A kulcs a pár, az érték a darabszám.
+- L13-15: Az új indulást ugyanígy bontjuk fel. A küszöb paraméter, hogy a napló méretéhez lehessen igazítani.
 - L16: A ritka vagy sosem látott párok, a darabszámukkal együtt.
 - L18: A megszokott indulásban nincs semmi szokatlan.
 - L19: Itt kimaradt az adatbázis: a szolgáltatás kapcsolat nélkül töltötte fel a gyorsítótárat. Ezt a párt soha nem láttuk.
@@ -1016,20 +945,13 @@ print(javaslatok("jó", "x"), javaslatok("banán"))
 :::
 
 :::explain for=ex13
-- L1-4: Kilenc korábbi üzenet.
-- L5: Az üres modell.
-- L6: Üzenetenként
-- L7: szavakra bontunk. Kezdőjel most nem kell, mert mindig van előző szó.
-- L8: A szomszédos párok,
-- L9: a hozzájuk tartozó belső szótár,
-- L10: és a számlálás.
-- L12: A beírt betűk elhagyhatók; ilyenkor minden folytatás szóba jön.
-- L13: Leírás.
-- L14: Ismeretlen szónál üres szótár, ezért a többi sor is üres eredményt ad.
+- L1-5: Kilenc korábbi üzenet, és az üres modell.
+- L6-7: Üzenetenként szavakra bontunk. Kezdőjel most nem kell, mert mindig van előző szó.
+- L8-10: A tanítás ugyanaz, mint eddig: a szomszédos párokat számoljuk, belső szótárakban.
+- L12-14: A beírt betűk elhagyhatók; ilyenkor minden folytatás szóba jön. Ismeretlen szónál üres szótárt kapunk, ezért a többi sor is üres eredményt ad.
 - L15: Az üres szöveggel minden szó „kezdődik”, tehát `betuk` nélkül mind marad.
 - L16: Csökkenő darabszám szerint, legfeljebb három.
-- L18: Mindhárom folytatás.
-- L19: Csak az `é` betűsek.
+- L18-19: Előbb mindhárom folytatás, aztán csak az `é` betűsek.
 - L20: A mobil nagybetűt ír a mondat elejére; a `lower` miatt ez nem zavar.
 - L21: Nincs `x` kezdetű folytatás, és a `banán` után sem láttunk semmit.
 :::
@@ -1562,21 +1484,12 @@ None
 
 :::explain for=ex14
 - L1-9: A tanítás az `ex10` függvénye.
-- L11: A közös jóslás.
-- L12: Leírás.
-- L13: Az `or` a második felét csak akkor használja, ha az első üres vagy `None`. A szelet a két, illetve az egy utolsó darabot adja.
-- L14: Ha egyik sem ismert, nincs jóslat.
-- L16: A mérés.
-- L17: Leírás.
-- L18: Számláló.
-- L19: Minden mondatra
-- L20: két kezdőjel kell, mert a kétszavas modellhez ennyi előzmény tartozik.
-- L21: Minden helyen csak az addigi darabokat kapja meg a jóslás.
-- L22: Az összes találat.
-- L24-28: A kilenc tanítómondat.
-- L29-32: A négy félretett mondat.
-- L33: Két modell ugyanabból a szövegből.
-- L34: Többet talál el, mint bármelyik modell külön.
+- L11-14: A közös jóslás előbb a kétszavas modellt kérdezi, és csak ha az nem ismeri a környezetet, akkor az egyszavasat: az `or` a második felét csak akkor használja, ha az első üres vagy `None`. A szelet a két, illetve az egy utolsó darabot adja. Ha egyik sem ismert, nincs jóslat.
+- L16-18: A mérés azt számolja, hány darabot talál el a jóslás.
+- L19-20: Minden mondatra két kezdőjel kell, mert a kétszavas modellhez ennyi előzmény tartozik.
+- L21-22: Minden helyen csak az addigi darabokat kapja meg a jóslás, a valódi folytatást nem. Különben puskázna.
+- L24-32: A kilenc tanítómondat és a négy félretett.
+- L33-34: Két modell ugyanabból a szövegből. Közösen többet találnak el, mint bármelyik külön.
 - L35: A mentésnél a két szó dönt; a levelezőnél a kétszavas környezet ismeretlen, ezért az egyszavas segít.
 - L36: A `levelező` szót egyik modell sem ismeri: ezt a program be is vallja.
 :::

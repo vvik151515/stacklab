@@ -43,6 +43,21 @@ else:
 """,
     ),
     (
+        "Csak a jelszót alakítja kisbetűsre, ezért a nagybetűvel beírt felhasználónevet nem találja meg benne.",
+        """
+nev = input()
+jelszo = input()
+if len(jelszo) < $least:
+    print("ELUTASÍTVA: túl rövid")
+elif nev in jelszo.lower():
+    print("ELUTASÍTVA: benne van a név")
+elif jelszo.isdecimal():
+    print("ELUTASÍTVA: csak számjegy")
+else:
+    print("ELFOGADVA")
+""",
+    ),
+    (
         "A pontosan $least karakteres jelszó már elég hosszú: a „rövidebb” jele `<`.",
         """
 nev = input()
@@ -89,6 +104,7 @@ def cases(rng, v):
         {"stdin": f"{name}\n{word}"},
         {"stdin": f"{name}\n{word[:-1]}"},
         {"stdin": f"{name}\n{name.upper()}-{word}"},
+        {"stdin": f"{name.capitalize()}\n{word}-{name}"},
         {"stdin": f"{name}\n{digits}"},
         {"stdin": f"{name}\n123"},
     ]

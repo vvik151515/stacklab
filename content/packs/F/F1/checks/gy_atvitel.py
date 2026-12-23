@@ -36,6 +36,8 @@ def check_seconds(solution, stdout):
     """masodperc: bájt és bit"""
     got = solution.masodperc(12500000, 100)
     assert abs(got - 1) < 1e-9, f"12,5 MB 100 Mbit/s-on pontosan 1 másodperc, de {got!r} lett; egy bájt hány bit?"
+    got = solution.masodperc(1000, 100)
+    assert abs(got - 0.00008) < 1e-12, f"1000 bájt 100 Mbit/s-on 0.00008 másodperc, de {got!r} lett; itt még ne kerekíts"
     got = solution.masodperc(1000**3, 1000)
     assert abs(got - 8) < 1e-9, f"1 GB 1000 Mbit/s-on 8 másodperc, de {got!r} lett"
 

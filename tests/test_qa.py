@@ -255,7 +255,60 @@ def test_a_right_program_written_another_way_must_pass(tmp_path: Path) -> None:
 
 
 def test_every_part_of_a_chained_comparison_is_changed() -> None:
-    assert [change for change, _ in mutants.variants("jo = 0 <= x < 5\n")] == [
+    assert [v.change for v in mutants.variants("jo = 0 <= x < 5\n")] == [
         "0 <= x < 5 -> 0 < x < 5",
         "0 <= x < 5 -> 0 <= x <= 5",
     ]
+
+
+def test_the_mistakes_beginners_make_are_tried() -> None:
+    """Only limits were changed, so a report with a wrong sign or an early round() passed (casebook C063)."""
+    source = (
+        "a = 5\nb = 3\nnev = input().strip()\nif a and not (b):\n    print(f'{a - b} GB, {a / b * 100:.1f}%', nev)\n"
+    )
+    changes = {v.change for v in mutants.variants(source)}
+    assert changes == {
+        "a and (not b) -> a or not b",
+        "not b -> b",
+        "a - b -> a + b",
+        "a - b -> -(a - b)",
+        "a / b * 100 -> a / b / 100",
+        "a / b * 100 -> round(a / b * 100)",
+        "a / b * 100 -> -(a / b * 100)",
+        "a / b -> a * b",
+        "nev -> -nev",
+        "input().strip() -> input()",
+    }
+
+
+def test_trial_calls_and_test_messages_are_not_spoiled() -> None:
+    source = "def f(x):\n    return x\n\nassert f(1) == 1, f'{f(1) - 1} lett'\nprint(f(3))\n"
+    assert list(mutants.variants(source)) == []
+
+
+def test_a_part_the_task_does_not_ask_for_may_be_accepted() -> None:
+    source = "def f(x):\n    return x + 1\n\nn = 2\nprint(n)\n"
+    found = mutants.unnoticed(source, lambda _: True, mutants.Known(parts={"main"}))
+    assert found == ["no check notices this change: x + 1 -> x - 1"]
+    stale = mutants.unnoticed(source, lambda _: False, mutants.Known(parts={"main"}))
+    assert stale == ["checks/mutants.yaml lists a change that is noticed or does not exist: main"]
+
+
+def test_a_comment_or_another_spelling_must_not_fail(tmp_path: Path) -> None:
+    """A right program was refused because a comment named the expected result (casebook C063)."""
+    checks = tmp_path / "P1" / "checks"
+    checks.mkdir(parents=True)
+    body = "    assert solution.gb == 1500, 'számold ki'\n"
+    md = (
+        ":::exercise id=e1 check=sum\nSzámold ki.\n:::\n\n"
+        "```python solves=e1\ngb = 1000 + 500\nprint('összesen', gb)\n```\n"
+    )
+
+    def problems(guard: str) -> list[str]:
+        (checks / "sum.py").write_text(f"def check_sum(solution, stdout):\n{body}{guard}", encoding="utf-8")
+        (checks / "sum_wrong_typed.py").write_text("gb = 3\n", encoding="utf-8")
+        return runner.check_exercises(parse_chapter(md).body.walk(), tmp_path / "P1", 10)
+
+    text = "    assert '1500' not in open(solution.__file__, encoding='utf-8').read(), 'számold ki'\n"
+    assert any("only written another way: comments with the expected output" in p for p in problems(text))
+    assert not any("another way" in p for p in problems("    assert not typed_in(1500), 'számold ki'\n"))

@@ -8,5 +8,4 @@ def check_sum(solution, stdout):
 
 def check_computed(solution, stdout):
     """az összeget a gép számolja ki"""
-    with open(solution.__file__, encoding="utf-8") as f:
-        assert "150" not in f.read(), "a 150-et ne írd be, hanem add össze a két méretet"
+    assert not typed_in(150), "a 150-et ne írd be, hanem add össze a két méretet"  # noqa: F821 - the check runner provides it

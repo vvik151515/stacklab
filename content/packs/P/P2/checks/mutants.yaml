@@ -1,0 +1,4 @@
+# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+- program: gy-ido
+  change: "input('Időpont (ÓÓ:PP:MM): ').strip() -> input('Időpont (ÓÓ:PP:MM): ')"
+  why: a feladat nem mond semmit a válasz körüli szóközökről

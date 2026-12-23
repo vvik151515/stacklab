@@ -186,8 +186,9 @@ function Missing({ o, chapter }: { o: Assessment["objectives"][number]; chapter:
         {needs("practice") && <li>több önállóan megoldott feladat; egy ismert helyzet új adatokkal is jó</li>}
         {needs("situation") && <li>egy olyan helyzet megoldása, amelyet még nem láttál</li>}
         {needs("repair") && <li>egy helyzet elsőre nem sikerült: oldj meg egy másikat, amelyet még nem láttál, vagy egy ismertet új adatokkal{o.repair_from ? ` (az utóbbi ${inDays(o.repair_from) === "ma" ? "már ma is számít" : `${inDays(o.repair_from)} számít először`})` : ""}</li>}
+        {needs("own-work") && <li>egy elvégzett munka a saját mappádban, mert ez a cél munkamódszerről szól, és azt egyetlen függvény nem mutatja meg: {o.own_work!.items.map((id, k) => <span key={id}>{k > 0 && " vagy "}<a href={`#feladat-${id}`}>{id.startsWith("pj-") ? "a fejezet projektje" : "a fejezet önálló feladata"}</a></span>)}</li>}
       </ul>
-      {o.transfer.items.length > 0 && o.missing.some((m) => m !== "theory") && <button className="btn small" onClick={draw}>Kérek hozzá egy helyzetet</button>}
+      {o.transfer.items.length > 0 && o.missing.some((m) => m !== "theory" && m !== "own-work") && <button className="btn small" onClick={draw}>Kérek hozzá egy helyzetet</button>}
       {error && <p role="alert" style={{ color: "var(--red)" }}>{error}</p>}
     </div>
   );
@@ -231,7 +232,7 @@ export function UnderstandingPanel({ cid, assessment, onOpen }: { cid: string; a
           <summary>Hogyan számolja a StackLab?</summary>
           <div className="reveal-body small">
             <p>Minden ellenőrző kérdés, jóslás és feladat megmondja, melyik célt méri. Az <b>elméletet</b> a kérdések és a jóslások, a <b>gyakorlatot</b> a feladatok, az <b>új helyzetet</b> azok a gyakorlati feladatok mérik, amelyekkel még nem találkoztál. Ugyanaz a helyzet másodszorra, más adatokkal már gyakorlásnak számít.</p>
-            <p>Egy kérdésnél csak az első válasz számít, szakaszonként egyszer: az előtesztben és olvasás közben. Az utóteszt a haladást méri, a becslést nem változtatja, mert a kérdések magyarázatát addigra láttad. A visszajelzés utáni újrapróbálkozás már a magyarázatot méri, nem a tudást. Egy feladat akkor számít sikeresnek, ha az ellenőrzés a megoldás megnézése előtt átment. Egy cél akkor elsajátított, ha a hozzá tartozó helyzetek közül legalább egyet, amelyet még nem láttál, megoldottál. Ha egy helyzet elsőre nem sikerült, azzal nem zárul le az út: legalább három nappal a megoldás megnézése után, új adatokkal megoldva pótolhatod.</p>
+            <p>Egy kérdésnél csak az első válasz számít, szakaszonként egyszer: az előtesztben és olvasás közben. Az utóteszt a haladást méri, a becslést nem változtatja, mert a kérdések magyarázatát addigra láttad. A visszajelzés utáni újrapróbálkozás már a magyarázatot méri, nem a tudást. Egy feladat akkor számít sikeresnek, ha az ellenőrzés a megoldás megnézése előtt átment. Egy cél akkor elsajátított, ha a hozzá tartozó helyzetek közül legalább egyet, amelyet még nem láttál, megoldottál. Ha egy helyzet elsőre nem sikerült, azzal nem zárul le az út: legalább három nappal a megoldás megnézése után, új adatokkal megoldva pótolhatod. Amelyik cél munkamódszert ígér (például áttekinthető Git-előzményeket vagy hibanaplót), ahhoz egy saját mappában elvégzett, ellenőrzött feladat is kell; a lépésenként vezetett feladat nem elég hozzá.</p>
             <p>A becslés a Bayes-féle tudáskövetés (Bayesian Knowledge Tracing): kezdetben {Math.round(a.model.p_init * 100)}%, minden alkalom után {Math.round(a.model.p_learn * 100)}% eséllyel tanulod meg, a tudás ellenére {Math.round(a.model.p_slip * 100)}% eséllyel hibázol, és a tipp esélye a válaszlehetőségek számából jön. {Math.round(a.model.mastered * 100)}% fölött számít elsajátítottnak. Mesterséges intelligencia nem vesz részt benne; minden szám a saját válaszaidból, ezen a gépen készül.</p>
           </div>
         </details>

@@ -5,3 +5,6 @@
 - program: v-kolcsonzo
   change: "ar < 5000 -> ar <= 5000"
   why: az ár 900 vagy 720 többszöröse, tehát pontosan 5000 forint nem fordulhat elő
+- program: gy-parkolo
+  part: main
+  why: ez a függvény kipróbálásához adott minta, nem a megoldás része

@@ -82,10 +82,8 @@ KIIR     után a regiszter: 12
 - L7: Vedd a következő utasítást, és bontsd két részre.
 - L8: Ismerd fel, melyik művelet ez.
 - L9: Betöltésnél a szám a regiszterbe kerül, a régi érték elveszik.
-- L10: Összeadásnál
-- L11: az eredmény is a regiszterben marad.
-- L12: Kiíráskor
-- L13: a regiszter tartalma megjelenik.
+- L10-11: Összeadásnál az eredmény is a regiszterben marad.
+- L12-13: Kiíráskor a regiszter tartalma megjelenik.
 - L14: Minden utasítás után megnézzük, mi van a regiszterben.
 :::
 
@@ -142,16 +140,10 @@ Az adatok a végén: [6, 0, -1]
 
 :::explain for=ex2
 - L1: A memória egyetlen számozott rekeszsor. A program a 0. rekeszben kezdődik.
-- L2: Az utasítás második fele itt már **cím**: melyik rekeszben van az adat. Töltsd be a 10. rekeszt,
-- L3: add hozzá a 11.-et,
-- L4: és írd vissza a 10.-be. Eddig annyi, mint `eredmeny += hanyszor`.
-- L5: Most a számláló jön:
-- L6: hozzáadunk mínusz egyet,
-- L7: és visszaírjuk.
+- L2-4: Az utasítás második fele itt már **cím**: melyik rekeszben van az adat. Töltsd be a 10. rekeszt, add hozzá a 11.-et, és írd vissza a 10.-be. Eddig annyi, mint `eredmeny += hanyszor`.
+- L5-7: Most a számláló jön: hozzáadunk mínusz egyet, és visszaírjuk.
 - L8: Ha a regiszter nem nulla, a program a 0. rekesznél folytatódik. Ez a ciklus.
-- L9: Ha nulla, továbbmegyünk: betöltjük az eredményt,
-- L10: kiírjuk,
-- L11: és megállunk.
+- L9-11: Ha nulla, továbbmegyünk: betöltjük az eredményt, kiírjuk, és megállunk.
 - L12: Innentől adatok vannak. A processzor számára ez is csak egy rekesz.
 - L13: Háromszor kell körbemenni.
 - L14: A kivonás is összeadás, negatív számmal.
@@ -163,16 +155,12 @@ Az adatok a végén: [6, 0, -1]
 - L20: Ezt csak a statisztika kedvéért számoljuk.
 - L21: **Értelmezés:** melyik művelet ez?
 - L22: **Végrehajtás:** a címen lévő érték a regiszterbe kerül.
-- L23: Összeadás
-- L24: a memóriában lévő számmal.
-- L25: Tárolás:
-- L26: a regiszter a megadott rekeszbe íródik.
+- L23-24: Összeadás a memóriában lévő számmal.
+- L25-26: Tárolás: a regiszter a megadott rekeszbe íródik.
 - L27: Az ugrás feltételes: nullánál nem történik semmi.
 - L28: Az ugrás ennyi: a számláló új értéket kap.
-- L29: Kiíráskor
-- L30: a regiszter tartalma jelenik meg.
-- L31: Leállításkor
-- L32: kilépünk.
+- L29-30: Kiíráskor a regiszter tartalma jelenik meg.
+- L31-32: Leállításkor kilépünk.
 - L33: Tíz utasításból huszonnégy lépés lett, mert a ciklus háromszor futott le.
 - L34: Az eredmény 3 + 2 + 1. A számláló nullán áll.
 :::
@@ -286,12 +274,10 @@ Európa–Amerika oda-vissza           4.8 év
 - L9: Egységek a legnagyobbtól lefelé; a sorrend számít.
 - L11: A nanoszekundum helyére másodpercet gondolunk.
 - L12: Leírás.
-- L13: Megkeressük az első egységet,
-- L14: amelyből kitelik legalább egy.
+- L13-14: Megkeressük az első egységet, amelyből kitelik legalább egy.
 - L15: Egy tizedesjegy elég, ezek nagyságrendek.
 - L16: Egy perc alatt marad a másodperc.
-- L18: Minden sorra
-- L19: a hely és a megnyújtott idő.
+- L18-19: Minden sorra a hely és a megnyújtott idő.
 :::
 
 Ha egy utasítás egy másodperc, a memóriára majdnem két percet, a merevlemezre **három hónapot** kell várni. Ezért nem az a kérdés, hány utasítást hajt végre a program, hanem az, hányszor kell messzire mennie az adatért.
@@ -348,17 +334,14 @@ ugrálva 64 olvasás, ebből lassú: 64, idő: 6400 ns
 - L5: Végigmegyünk a kért címeken.
 - L6: Nyolc szomszédos rekesz egy sor: a 0–7. cím a 0. sor, a 8–15. az 1. sor.
 - L7: Nincs közel?
-- L8: Akkor lassú olvasás jön,
-- L9: és az **egész** sort elhozzuk, nem csak a kért rekeszt.
-- L10: Ha megtelt a hely,
-- L11: a legrégebben behozott sor esik ki.
+- L8-9: Akkor lassú olvasás jön, és az **egész** sort elhozzuk, nem csak a kért rekeszt.
+- L10-11: Ha megtelt a hely, a legrégebben behozott sor esik ki.
 - L12: Az eredmény a lassú olvasások száma.
 - L14: Az első bejárás: 0, 1, 2, 3 …
 - L15: A második ugyanazt a 64 rekeszt olvassa, csak nyolcasával ugrálva.
 - L16: Az elejük jól mutatja a különbséget.
 - L17: Az ugráló bejárás minden lépésben másik sorba nyúl.
-- L18: Mindkettőt lemérjük
-- L19: ugyanazzal a függvénnyel.
+- L18-19: Mindkettőt lemérjük ugyanazzal a függvénnyel.
 - L20: A lassú olvasás 100 ns, a gyors 1 ns. Ugyanaz a munka, mégis több mint hétszeres az idő.
 :::
 
@@ -412,8 +395,7 @@ A Windows ezt írja ki: 931 GB (valójában GiB)
 - L1: A dobozon álló 1 TB ezres váltással.
 - L2: Egy billió bájt, pontosan annyi, amennyit ígértek.
 - L3: Ugyanez 1024-es váltással 931. Nem veszett el semmi, csak más az egység.
-- L5: Ezres előtagok,
-- L6: és a kettes párjaik.
+- L5-6: Ezres előtagok, és a kettes párjaik.
 - L7: A `zip` párba állítja őket, az `enumerate` pedig egytől számozza: ez a hatványkitevő.
 - L8: Hány százalékkal nagyobb a kettes egység.
 - L9: Kilónál még elhanyagolható, teránál már tíz százalék. Egy lemezkvóta beállításakor ez sokat számít.
@@ -504,15 +486,12 @@ mentés 2 | webszerver 2 | naplózó 2 | mentés 2 | naplózó 1 | mentés 1
 - L2: Folyamatok és a még szükséges idejük.
 - L4: Az eltelt idő.
 - L5: Ki mikor futott.
-- L6: Amíg van várakozó,
-- L7: a sor elején álló kapja a processzort.
+- L6-7: Amíg van várakozó, a sor elején álló kapja a processzort.
 - L8: Vagy a teljes szeletet, vagy amennyi még kell neki.
 - L9: Telik az idő.
 - L10: Feljegyezzük.
-- L11: Ha nem lett kész,
-- L12: a sor **végére** áll, a maradékkal.
-- L13: Ha kész,
-- L14: kiírjuk, mikor.
+- L11-12: Ha nem lett kész, a sor **végére** áll, a maradékkal.
+- L13-14: Ha kész, kiírjuk, mikor.
 - L15: A teljes sorrend egy sorban.
 :::
 
@@ -572,8 +551,7 @@ A folyamat, 9000. cím -> None
 - L9: Melyik lapon van a cím?
 - L10: Azon belül hányadik bájt?
 - L11: Hol van ez a lap most?
-- L12: Nincs a memóriában:
-- L13: a valóságban ilyenkor laphiba keletkezik, és az operációs rendszer intézkedik.
+- L12-13: Nincs a memóriában: a valóságban ilyenkor laphiba keletkezik, és az operációs rendszer intézkedik.
 - L14: A keret eleje, plusz a lapon belüli hely.
 - L16: Négy próba. Az első kettő **ugyanaz** a cím, két folyamatban.
 - L17: Különböző helyre mutatnak. A 9000. cím a 2. lapon volna, amely nincs a memóriában.
@@ -648,8 +626,7 @@ A program ezt látja: ['rendeles-1', 'rendeles-2']
 - L8: A valódi kiírás.
 - L9: Leírás.
 - L10: A lemez megkap mindent, ami addig összegyűlt.
-- L12: Első rendelés,
-- L13: és rögtön kiírjuk.
+- L12-13: Első rendelés, és rögtön kiírjuk.
 - L14: Második rendelés, kiürítés nélkül.
 - L15: A program szempontjából mindkettő megvan.
 - L17: Áramszünet: a memória elvész, újrainduláskor csak a lemez tartalma tér vissza.
@@ -695,8 +672,7 @@ for darab, meret in [(1000, 100), (1, 100000), (1, 4096), (1, 4097)]:
 - L6: Leírás.
 - L7: Hány blokk kell? Felfelé kerekítünk, mert megkezdett blokk is egész blokk.
 - L9: Sok kicsi, egy nagy, és két eset a határon.
-- L10: A hasznos adat,
-- L11: és amennyit a lemezből elvesz.
+- L10-11: A hasznos adat, és amennyit a lemezből elvesz.
 - L12: Ezer apró fájl negyvenszer annyi helyet foglal, mint a tartalma. Egyetlen fájlban ugyanez alig veszít. A 4097. bájt pedig egy új blokkot nyit.
 :::
 
@@ -769,8 +745,7 @@ kedd 14:00   A gép ráér: külső válaszra vár (hálózat, adatbázis), vagy
 - L15: Két feltétel együtt: tele van a processzor, **és** sorban is állnak érte.
 - L16: Itt segít több mag, vagy a feladatok széthúzása.
 - L17: Egyik sem: a gépet hiába bővítenéd.
-- L19: Minden mérésre
-- L20: egy sor.
+- L19-20: Minden mérésre egy sor.
 :::
 
 *(egyszerűsítés)* A határértékek tájékoztató számok. Éles rendszeren a szokásos értékhez hasonlíts: ami az egyik gépen baj, a másikon hétköznap.
@@ -820,8 +795,7 @@ hálózat és céllemez   3.7 óra, belefér      (korlát: céllemez, 450 MB/s)
 - L9: A hálózat 1 Gbit/s, ezért osztunk nyolccal: 125 MB/s.
 - L10: Másolatot módosítunk, hogy a mostani állapot megmaradjon az összehasonlításhoz.
 - L11: Tízszeres hálózat.
-- L12: A harmadik változat az előzőre épül,
-- L13: és a céllemezt is cseréli.
+- L12-13: A harmadik változat az előzőre épül, és a céllemezt is cseréli.
 - L15: Három terv egymás mellett.
 - L16: A függvény mindkettőt visszaadja.
 - L17: A döntéshez igen vagy nem kell.
@@ -908,14 +882,11 @@ Egyszer beolvasva: 0.108 + 0.001 + 0.010 = 0.119 s
 :::explain for=ex14
 - L1: Ennyiszer kell árat keresni.
 - L2: Egy rendelés számolása ezer utasítás, tehát kb. 1000 ns. Bőkezű becslés.
-- L3: Egy olvasás a memóriából,
-- L4: egy ugrás a merevlemezen: 8 ms,
-- L5: és egy megabájt folyamatos olvasása: 20 ms.
+- L3-5: Egy olvasás a memóriából, egy ugrás a merevlemezen: 8 ms, és egy megabájt folyamatos olvasása: 20 ms.
 - L6: Az árlista mérete.
 - L8: Kis átváltó, hogy ne kelljen mindenhol nullákat számolni.
 - L9: Nanoszekundumból másodperc.
-- L11: A tiszta számolási idő,
-- L12: és amit a lemezre várunk.
+- L11-12: A tiszta számolási idő, és amit a lemezre várunk.
 - L13: Egymás mellett látszik, melyik a nagy tag.
 - L14: A processzor csak a kis tagot felezi.
 - L16: Egyetlen ugrás, utána folyamatos olvasás.
@@ -1446,16 +1417,12 @@ A csomagolás után a lemez 80 másodperc, és a hálózat lesz a korlát, öt �
 
 :::explain for=ex15
 - L1: Felfelé kerekítéshez.
-- L3: Egy fejmozgás ideje,
-- L4: a folyamatos olvasás sebessége,
-- L5: és a blokkméret: a feladat adatai egy helyen.
+- L3-5: Egy fejmozgás ideje, a folyamatos olvasás sebessége, és a blokkméret: a feladat adatai egy helyen.
 - L7: Az `egyben` kapcsoló a javaslatod: egyetlen csomag.
 - L8: Leírás.
 - L9: A hasznos adat mérete bájtban.
-- L10: Csomagolva
-- L11: egyetlen ugrás, utána folyamatos olvasás.
-- L12: Külön fájloknál
-- L13: fájlonként egy ugrás; mellette maga az olvasás elhanyagolható.
+- L10-11: Csomagolva egyetlen ugrás, utána folyamatos olvasás.
+- L12-13: Külön fájloknál fájlonként egy ugrás; mellette maga az olvasás elhanyagolható.
 - L14: A két lépés ideje, névvel. A hálózatnál jön a nyolcas szorzó.
 - L16: A mostani archívum.
 - L17: Fájlonként egész blokkok.

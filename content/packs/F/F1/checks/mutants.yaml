@@ -1,0 +1,10 @@
+# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+- program: gy-szivargas
+  change: "(meret - foglalt) // novekedes -> (meret - foglalt) / novekedes"
+  why: az int ugyanúgy lefelé kerekíti a pozitív hányadost
+- program: v-archivum
+  part: main
+  why: a feladat a függvényt kéri; a kiírt számok a kézi számolás mellé valók, a szűk keresztmetszetet külön ellenőrzés nézi
+- program: pj-vizsgalo
+  change: "input('Méret (üres: vége): ').strip() -> input('Méret (üres: vége): ')"
+  why: a split a szóközöket úgyis eldobja, a csupa szóközös sorról pedig a feladat nem beszél

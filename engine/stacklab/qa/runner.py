@@ -26,6 +26,7 @@ import platform
 import sys
 import tempfile
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
@@ -186,12 +187,21 @@ def check_folder_exercise(eid: str, name: str, start: str | None, chapter_dir: P
     return problems
 
 
+def _refused_rewrites(eid: str, name: str, code: str, stdout: str, passes: Callable[[str], bool]) -> list[str]:
+    return [
+        f"exercise {eid}: {name} is refused when it is only written another way: {how}"
+        for how, text in mutants.rewrites(code, stdout).items()
+        if not passes(text)
+    ]
+
+
 def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> list[str]:
     """Every exercise, exam and project with ``check=`` must accept its reference solution
     (the ``solves=<id>`` block, the thread's ``projects/<id>.py``, or the program in the
     exam's solution) and each ``checks/<check>_ok_*.py``, a right program written another way.
+    It must also accept each of these with comments added or formatted differently.
     It must reject each ``checks/<check>_wrong_*.py``, the previous chapter's program, and
-    the reference solution with one comparison changed (``mutants``).
+    the reference solution spoiled in one place (``mutants``).
     The starting code must end by itself, because the learner runs it first, and must not pass yet."""
     from stacklab.lab.checks import run_checks
 
@@ -255,13 +265,24 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
                 def passes(code: str, source: str = source, data: dict[str, str] | None = data) -> bool:
                     return bool(run_checks(source, code, timeout, data)["passed"])
 
-                gaps = mutants.unnoticed(solutions[eid], passes, known.pop(eid, set()))
+                problems.extend(
+                    _refused_rewrites(str(eid), "the reference solution", solutions[eid], res["stdout"], passes)
+                )
+                gaps = mutants.unnoticed(solutions[eid], passes, known.pop(eid, mutants.Known()))
                 problems.extend(f"exercise {eid}: {g}" for g in gaps)
         for other in sorted((chapter_dir / "checks").glob(f"{name}_ok_*.py")):
             res = run_checks(source, other.read_text(encoding="utf-8"), timeout, data)
             if not res["passed"]:
                 failed = [c["title"] for c in res["checks"] if not c["passed"]] or [str(res.get("load_error"))]
                 problems.append(f"exercise {eid}: the right solution {other.name} fails: {'; '.join(failed)}")
+            else:
+
+                def accepts(code: str, source: str = source, data: dict[str, str] | None = data) -> bool:
+                    return bool(run_checks(source, code, timeout, data)["passed"])
+
+                problems.extend(
+                    _refused_rewrites(str(eid), other.name, other.read_text(encoding="utf-8"), res["stdout"], accepts)
+                )
         if eid in starters:
             if sandbox.run_code(starters[eid], timeout, data=data).timed_out:
                 problems.append(f"exercise {eid}: the starting code does not end by itself")

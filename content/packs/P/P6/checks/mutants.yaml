@@ -5,3 +5,15 @@
 - program: gy-kieses
   change: "veg > eddig -> veg >= eddig"
   why: egyenlő végnél nulla perc adódik hozzá
+- program: v-megorzes
+  part: main
+  why: a főprogram adatait a tanuló választja, ezért a kiírását ő nézi át; a feladat szövege ezt meg is mondja
+- program: pj-monitor
+  change: "len(szerverek) -> -len(szerverek)"
+  why: a szerverek számát a feladat nem kéri
+- program: pj-monitor
+  change: "maximum -> -maximum"
+  why: a hibaüzenet szövege szabad
+- program: pj-monitor
+  change: "minimum -> -minimum"
+  why: a hibaüzenet szövege szabad

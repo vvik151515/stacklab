@@ -113,8 +113,8 @@ def _check(folder: Folder) -> dict[str, Any]:
         fn = getattr(checks, name)
         entry = {"name": name, "title": (fn.__doc__ or name).strip().splitlines()[0], "passed": False, "message": ""}
         try:
-            fn(folder)
-            entry["passed"] = True
+            note = fn(folder)  # what the check saw, for the learner to judge
+            entry.update(passed=True, message=note if isinstance(note, str) else "")
         except AssertionError as exc:
             entry["message"] = str(exc)
         except Exception as exc:

@@ -116,7 +116,7 @@ function Bench({ item }: { item: Item }) {
           <div className="output">
             <span className={`verdict ${check.passed ? "ok" : "bad"}`}>{check.passed ? "✓ Minden ellenőrzés sikeres" : "✗ Van még javítanivaló"}</span>
             <ul className="results" style={{ paddingLeft: 0 }}>
-              {check.checks.map((c) => <li key={c.name} className={c.passed ? "pass" : "fail"}><span className="mark">{c.passed ? "✓" : "✗"}</span><span>{c.title}{!c.passed && <div className="msg">{c.message}</div>}</span></li>)}
+              {check.checks.map((c) => <li key={c.name} className={c.passed ? "pass" : "fail"}><span className="mark">{c.passed ? "✓" : "✗"}</span><span>{c.title}{c.message && <div className="msg">{c.message}</div>}</span></li>)}
             </ul>
             {check.load_error && <pre>{check.load_error.type}: {check.load_error.message}</pre>}
             {check.explanation && <ErrorExplanation e={check.explanation} />}

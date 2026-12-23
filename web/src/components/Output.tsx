@@ -1,9 +1,11 @@
+import type { ReactNode } from "react";
+
 import type { Explanation, RunResult } from "../types";
 import { Written } from "./Files";
 
 export function ErrorExplanation({ e }: { e: Explanation }) {
   return (
-    <div className="explain-err" role="note">
+    <Asked quiet={e.type === "Timeout"}>
       <b>{e.title}</b> <span className="muted small">({e.type})</span>
       <div>{e.meaning}</div>
       {e.causes.length > 0 && (
@@ -13,6 +15,20 @@ export function ErrorExplanation({ e }: { e: Explanation }) {
         </>
       )}
       <div><span className="small muted">Mit nézz meg: </span>{e.check}</div>
+    </Asked>
+  );
+}
+
+/** The learner reads the message first; the explanation comes when asked for. A timeout has no message to read. */
+function Asked({ quiet, children }: { quiet: boolean; children: ReactNode }) {
+  if (quiet) return <div className="explain-err" role="note">{children}</div>;
+  return (
+    <div className="explain-err" role="note">
+      <div>Olvasd el előbb magad, alulról felfelé: mi a baj, hányadik sorban, és melyik értékkel?</div>
+      <details className="reveal">
+        <summary>Segítség az üzenethez</summary>
+        <div className="reveal-body">{children}</div>
+      </details>
     </div>
   );
 }

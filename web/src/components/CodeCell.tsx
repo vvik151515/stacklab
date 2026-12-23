@@ -154,8 +154,8 @@ export function CodeCell({ node }: { node: AstNode }) {
       {run && guessed !== null && <GuessResult guess={guessed} run={run} error={predictsError} onTrace={doTrace} />}
       {run && <RunOutput result={run} expected={guessed !== null || edited || beside.changed || stdin !== (given ?? "") ? undefined : expected} expectError={guessed === null && predictsError} />}
       {explain.length > 0 && guess === null && (
-        <details className="reveal" style={{ margin: 0, padding: "0.5rem 1rem 0.3rem" }} open={explain.length <= 6}>
-          <summary>{edited || trying !== null ? "Soronként, az eredeti példához" : "Soronként"}</summary>
+        <details className="reveal" style={{ margin: 0, padding: "0.5rem 1rem 0.3rem" }} open={!expectError && explain.length <= 6}>
+          <summary>{edited || trying !== null ? "Soronként, az eredeti példához" : expectError ? "Soronként (előbb futtasd, és olvasd el az üzenetet)" : "Soronként"}</summary>
           {(edited || trying !== null) && <p className="small muted">{edited ? "A kódot átírtad. Ez a magyarázat az eredetihez tartozik, a sorszámok is ahhoz igazodnak." : `Ez a magyarázat az eredeti értékhez tartozik: ${knobsOf(p.vary).map((k) => `${k.name} = ${valueIn(original, k.name)}`).join(", ")}. A most beállítottat fent, a kód alatt követheted.`}</p>}
           <ol className="explain-list reveal-body">
             {explain.map((e, k) => (

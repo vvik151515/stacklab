@@ -109,8 +109,12 @@ def run_files(
         except subprocess.TimeoutExpired:
             return RunResult(None, "", "", time.perf_counter() - start)
         seconds = time.perf_counter() - start
+        # „main.py”, as the chapters write it: the long name of the temporary folder would only confuse
+        stderr = proc.stderr
+        for folder in {str(root), tmp}:
+            stderr = stderr.replace(f'File "{folder}{os.sep}', 'File "')
         written = _look(root, placed) if look else []
-        return RunResult(proc.returncode, _clip(proc.stdout, max_output), _clip(proc.stderr), seconds, written)
+        return RunResult(proc.returncode, _clip(proc.stdout, max_output), _clip(stderr), seconds, written)
 
 
 def run_code(code: str, timeout: float, stdin: str = "", data: Mapping[str, str | bytes] | None = None) -> RunResult:

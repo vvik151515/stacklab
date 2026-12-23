@@ -134,11 +134,11 @@ def test_theory_and_practice_are_estimated_separately(p4: dict[str, Any]) -> Non
 
 def test_pre_and_post_test_gain(p4: dict[str, Any]) -> None:
     pool = [i.id for i in assess.test_items(assess.items(p4["body"]))]
-    assert len(pool) == 8
-    events = [_ev(iid, "pretest", k, correct=k < 2) for k, iid in enumerate(pool)]
-    events += [_ev(iid, "posttest", 20 + k, correct=k < 6) for k, iid in enumerate(pool)]
+    assert len(pool) == 12
+    events = [_ev(iid, "pretest", k, correct=k < 3) for k, iid in enumerate(pool)]
+    events += [_ev(iid, "posttest", 20 + k, correct=k < 9) for k, iid in enumerate(pool)]
     t = assess.tests(events, assess.items(p4["body"]))
-    assert t["pre"]["right"] == 2 and t["post"]["right"] == 6
+    assert t["pre"]["right"] == 3 and t["post"]["right"] == 9
     assert t["gain"] == {"pre": 0.25, "post": 0.75, "normalized": round(0.5 / 0.75, 3)}
 
 

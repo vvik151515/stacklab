@@ -337,13 +337,16 @@ class Coach:
         if item is None or item.kind != "check" or not item.options or not practised:
             return None
         correct = assess.grade(item, choice)
+
+        def asked(coach: Coach) -> dict[str, recall.Card]:
+            found = [k for k in coach._cards(coach.states()) if k.chapter == cid and k.side == "theory"]
+            return {k.objective: k for k in found if k.objective in item.objectives}
+
+        # a question on two objectives also starts the one never asked; the answer is about the one that came back
+        before = asked(self)
         self.store.add_event(cid, iid, "review", {"choice": choice, "correct": correct, "confidence": confidence})
-        after = Coach(self.library, self.store)
-        mine = [
-            k
-            for k in after._cards(after.states())
-            if k.chapter == cid and k.side == "theory" and k.objective in item.objectives
-        ]
+        after = asked(Coach(self.library, self.store))
+        mine = [k for o, k in after.items() if o in before] or list(after.values())
         first = min(mine, key=lambda k: k.due) if mine else None
         return {
             "correct": correct,

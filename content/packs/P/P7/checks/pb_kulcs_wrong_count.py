@@ -1,0 +1,6 @@
+forgalom_kulcs = "nap"
+forgalom_gyujt = "összeg"
+bevetel_kulcs = "ital"
+bevetel_gyujt = "darab"
+kivitt_kulcs = "pincér"
+kivitt_gyujt = "darab"

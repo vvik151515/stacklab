@@ -1,0 +1,5 @@
+rendszamok = "lista"
+varakozok = "lista"
+munkaorak = "szótár"
+pont = "lista"
+konyv = "lista"

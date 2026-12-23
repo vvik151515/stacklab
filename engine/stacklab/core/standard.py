@@ -151,9 +151,9 @@ MAX_CONCEPTS_WITHOUT_TRY = 3  # two since ADR 0031
 CUE = "Miről ismered fel?"  # what in a task tells that this tool is needed (ADR 0031)
 MIN_CHOICES = 2
 # Chapters that are not reworked for ADR 0031 yet keep the rules they were written with. The lists only shrink.
-NOT_REWORKED = frozenset({"F3", "M1", "D1", "F7", "I5a", "O7a", "D2", "E1a"} | {"E2a", "K4", "U1"})
-BEFORE_ADR_30 = ("F3", "U1")
-WITHOUT_TRIES = ("F3", "U1")
+NOT_REWORKED = frozenset({"M1", "D1", "F7", "I5a", "O7a", "D2", "E1a"} | {"E2a", "K4", "U1"})
+BEFORE_ADR_30 = ("U1",)
+WITHOUT_TRIES = ("U1",)
 
 
 def _labels(node: Node) -> list[str]:

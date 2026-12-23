@@ -11,3 +11,6 @@
 - program: gy-utf8
   part: main
   why: ez a függvény kipróbálásához adott minta, nem a megoldás része
+- program: v-felismero
+  change: "magyar_betuk(adat, 'cp1250') >= magyar_betuk(adat, 'cp852') -> magyar_betuk(adat, 'cp1250') > magyar_betuk(adat, 'cp852')"
+  why: holtversenynél a feladat nem mond semmit, a két olvasat egyformán hihető

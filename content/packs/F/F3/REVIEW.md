@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 10. Szövegkódolás: ASCII, Unicode, UTF-8 (F3)
 
-A fejezet jelenlegi tartalom-hash-e: `f6e495e89559`.
+A fejezet jelenlegi tartalom-hash-e: `0b4d0f8aea4a`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T00:47:10Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T03:42:15Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
-- Futtatott példák: 15/15 adta a fejezetben leírt kimenetet.
+- Futtatott példák: 22/22 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 6; ismert hibás megoldás: 29, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 20; ismert hibás megoldás: 51, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 

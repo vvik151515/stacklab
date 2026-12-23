@@ -6,35 +6,35 @@ Engine feature level: **v0.4**. Chapters: **186**.
 
 Legend: · not_available · ○ planned · ◐ in_progress · ✗ failed · ↻ stale · ● done
 
-Totals (chapter × dimension): not_available 558, planned 3097, in_progress 23, done 414
+Totals (chapter × dimension): not_available 558, planned 3097, in_progress 23, stale 342, done 72
 
 Chapters are listed in the recommended learning order; the number is the position in it.
 
 | # | Chapter | Title | Pack | Target | theory | prerequisites | glossary | figures | code_examples | line_explanations | practice_examples | case_analysis | alternatives | misconceptions | source_verification | independent_review | output_word | qa_report | ladder | exercises | quiz_exam | solutions | self_study | output_pdf_slides | visualizations | projects |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | P1 | Az első program: kifejezések, változók, kiírás / Your first program: expressions, variables, output | P | v0.3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 2 | P2 | Típusok, szövegek, bemenet és átalakítás / Types, text, input and conversion | P | v0.3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 3 | P3 | Döntések: feltételek és logikai kifejezések / Decisions: conditions and Boolean expressions | P | v0.3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 4 | P4 | Ismétlés: ciklusok / Repetition: loops | P | v0.3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 5 | P5 | Függvények / Functions | P | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 6 | P6 | Listák és tuple-ök / Lists and tuples | P | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
+| 1 | P1 | Az első program: kifejezések, változók, kiírás / Your first program: expressions, variables, output | P | v0.3 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 2 | P2 | Típusok, szövegek, bemenet és átalakítás / Types, text, input and conversion | P | v0.3 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 3 | P3 | Döntések: feltételek és logikai kifejezések / Decisions: conditions and Boolean expressions | P | v0.3 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 4 | P4 | Ismétlés: ciklusok / Repetition: loops | P | v0.3 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 5 | P5 | Függvények / Functions | P | v0.4 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 6 | P6 | Listák és tuple-ök / Lists and tuples | P | v0.4 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
 | 7 | P7 | Szótárak és halmazok / Dictionaries and sets | P | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 8 | F1 | Hogyan működik a számítógép: processzor, memória, tár, operációs rendszer / How a computer works: processor, memory, storage, operating system | F | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 9 | F2 | Számrendszerek és adatábrázolás / Number systems and data representation | F | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 10 | F3 | Szövegkódolás: ASCII, Unicode, UTF-8 / Text encoding: ASCII, Unicode, UTF-8 | F | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 11 | M1 | Az első nyelvi modell: a következő szó megszámolva / A first language model: counting the next word | M | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 12 | D1 | Saját szerkesztő, terminál és projektmappa / Your own editor, terminal and project folder | D | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 13 | F7 | Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása / Learning on your own: reading documentation, standards and RFCs | F | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
+| 10 | F3 | Szövegkódolás: ASCII, Unicode, UTF-8 / Text encoding: ASCII, Unicode, UTF-8 | F | v0.4 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 11 | M1 | Az első nyelvi modell: a következő szó megszámolva / A first language model: counting the next word | M | v0.4 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 12 | D1 | Saját szerkesztő, terminál és projektmappa / Your own editor, terminal and project folder | D | v0.4 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 13 | F7 | Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása / Learning on your own: reading documentation, standards and RFCs | F | v0.4 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
 | 14 | I5a | Műszaki angol I: hibaüzenetek és dokumentáció / Technical English I: error messages and documentation | I | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 15 | O7a | Git I: saját előzmények a gépen / Git I: a history of your own on your machine | O | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 16 | D2 | Első saját tesztek: assert, határértékek, regresszió / Your first tests: assert, boundaries, regression | D | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 17 | E1a | Hibakeresés I: előidézés, szűkítés, nyomkövetés / Debugging I: reproduce, narrow down, trace | E | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 18 | E2a | AI által írt kód ellenőrzése I: egyetlen függvény / Checking AI-written code I: a single function | E | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 19 | K4 | Projektszakasz: két régi program saját repóban / Stage project: two earlier programs in a repository of their own | K | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 20 | P8 | Fájlok és szövegfeldolgozás / Files and text processing | P | v0.5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 21 | P9 | Kivételek és hibakezelés / Exceptions and error handling | P | v0.5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 22 | D3 | Idő, időzóna, időbélyeg / Time, time zones and timestamps | D | v0.5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 23 | P10 | JSON, CSV és konfigurációs fájlok / JSON, CSV and configuration files | P | v0.5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
+| 15 | O7a | Git I: saját előzmények a gépen / Git I: a history of your own on your machine | O | v0.4 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 16 | D2 | Első saját tesztek: assert, határértékek, regresszió / Your first tests: assert, boundaries, regression | D | v0.4 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 17 | E1a | Hibakeresés I: előidézés, szűkítés, nyomkövetés / Debugging I: reproduce, narrow down, trace | E | v0.4 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 18 | E2a | AI által írt kód ellenőrzése I: egyetlen függvény / Checking AI-written code I: a single function | E | v0.4 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 19 | K4 | Projektszakasz: két régi program saját repóban / Stage project: two earlier programs in a repository of their own | K | v0.4 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 20 | P8 | Fájlok és szövegfeldolgozás / Files and text processing | P | v0.5 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 21 | P9 | Kivételek és hibakezelés / Exceptions and error handling | P | v0.5 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 22 | D3 | Idő, időzóna, időbélyeg / Time, time zones and timestamps | D | v0.5 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 23 | P10 | JSON, CSV és konfigurációs fájlok / JSON, CSV and configuration files | P | v0.5 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
 | 24 | P11 | Reguláris kifejezések / Regular expressions | P | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
 | 25 | R1 | Idegen program olvasása I: egyetlen fájl / Reading an unfamiliar program I: a single file | R | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |
 | 26 | N1 | Önálló próba I: ismeretlen könyvtári modul / On your own I: an unfamiliar library module | N | v0.5 | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | · | · |

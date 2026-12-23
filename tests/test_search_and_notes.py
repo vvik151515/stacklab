@@ -10,8 +10,10 @@ from fastapi.testclient import TestClient
 from stacklab.config import Config
 from stacklab.core.parse import parse_chapter
 from stacklab.server import search
-from stacklab.server.app import PROFILE_HEADER, TOKEN_HEADER, create_app
+from stacklab.server.app import create_app
 from stacklab.server.content import Library
+from stacklab.server.context import PROFILE_HEADER
+from stacklab.server.guard import TOKEN_HEADER
 from stacklab.storage.store import Store
 
 REPO = Path(__file__).resolve().parents[1]

@@ -25,7 +25,7 @@ def check_names(folder):
             assert " " not in name and name.isascii(), f"szóköz vagy ékezet van a névben: {name}"
         for name in _programs(folder, project):
             stem = name.split("/")[1][:-3]
-            assert stem not in sys.stdlib_module_names, f"a(z) {name} eltakarja a Python azonos nevű modulját; nevezd át"
+            assert stem not in sys.stdlib_module_names, f"{name} eltakarja a Python azonos nevű modulját; nevezd át"
 
 
 def check_programs(folder):

@@ -1,0 +1,6 @@
+celja = "hiányzik"
+legkisebb_pelda = "hiányzik"
+mit_vart = "hiányzik"
+mit_kapott = "megvan"
+mit_zart_ki = "hiányzik"
+ok = "a sorted hibás"

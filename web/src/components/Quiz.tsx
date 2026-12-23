@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { questionTitle, toExample } from "../labels";
 import { api } from "../api";
 import { params, useChapter } from "../chapter";
 import { head, norm } from "../predict";
@@ -65,10 +66,12 @@ export function Quiz({ n, review }: { n: AstNode; review?: { answer: (choice: nu
     updateItem(id, { attempts: (progress?.attempts ?? 0) + 1, solved: progress?.solved || correct });
   };
 
+  const choose = params(n).kind === "choose";
+  const title = review ? questionTitle("Ismétlő kérdés", choose) : questionTitle(chapter.names[id] ?? "Kérdés", choose);
   return (
-    <section className="task" id={`kerdes-${id}`} aria-label={`Ellenőrző kérdés ${id}`}>
+    <section className="task" id={`kerdes-${id}`} aria-label={title}>
       <div className="task-head">
-        <h4>{review ? "Ismétlő kérdés" : "Ellenőrző kérdés"} <span className="muted" style={{ fontWeight: 400 }}>{id}</span></h4>
+        <h4>{title}</h4>
         <span className="status">{multi ? "több jó válasz is lehet" : "egy jó válasz"}</span>
       </div>
       <div className="task-body">
@@ -156,7 +159,7 @@ export function Prediction({ n }: { n: AstNode }) {
   const right = actual !== null && norm(actual) === norm(guess);
   return (
     <section className="task predict" aria-label="Jóslás">
-      <div className="task-head"><h4>Mielőtt futtatod</h4><span className="status">a(z) {target} példához</span></div>
+      <div className="task-head"><h4>Mielőtt futtatod</h4><span className="status">{toExample(chapter.names[target])}</span></div>
       <div className="task-body">
         <Blocks nodes={n.children ?? []} />
         <label className="small muted" htmlFor={`guess-${target}`}>A te jóslásod: mit ír ki a program?</label>

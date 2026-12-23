@@ -1,0 +1,5 @@
+joslat = "leszálló megálló"
+kulcs = "felszálló megálló és pontos időpont"
+valasztas = "a leggyakoribbat"
+ismeretlen = "a legnagyobb megállót"
+meres = "az utolsó, félretett héten"

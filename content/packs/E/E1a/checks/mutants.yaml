@@ -2,3 +2,6 @@
 - program: pb-kicsi
   part: main
   why: ez a függvény kipróbálásához adott minta, nem a megoldás része
+- program: gy-keret
+  change: 8 in lista and 1 in lista -> 8 in lista or 1 in lista
+  why: ez a függvény kipróbálásához adott minta, nem a megoldás része

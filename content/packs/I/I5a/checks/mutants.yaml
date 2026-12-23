@@ -8,3 +8,9 @@
 - program: gy-parkolo
   part: main
   why: ez a függvény kipróbálásához adott minta, nem a megoldás része
+- program: gy-tarifa
+  change: "perc <= ingyenes -> perc < ingyenes"
+  why: a határon nulla fizetendő óra marad, így a díj akkor is nulla, ha a külön ág nem fut le
+- program: gy-tarifa
+  part: main
+  why: ez a függvény kipróbálásához adott minta, nem a megoldás része

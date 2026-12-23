@@ -183,3 +183,22 @@ claims:
     version: '3.12'
   - type: run
     example: ex7
+- id: c-syntax-first
+  text: A syntax error is found before anything is executed; an error during execution is called an exception.
+  evidence:
+  - type: external-doc
+    source: Python 3.12 Tutorial, 8.2 Exceptions
+    url: https://docs.python.org/3.12/tutorial/errors.html#exceptions
+    excerpt: Errors detected during execution are called exceptions and are not unconditionally fatal
+    excerpt_sha256: 7f6204a7d985e0e462ed705e041658b672d06bb9b1d6c29f50497fc064238d9d
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: external-doc
+    source: Python 3.12 Tutorial, 8.1 Syntax Errors
+    url: https://docs.python.org/3.12/tutorial/errors.html#syntax-errors
+    excerpt: Syntax errors, also known as parsing errors, are perhaps the most common kind of complaint
+    excerpt_sha256: 100db750aec1b37c7534489c7ba2bc94a0c9c925050b859b607f7ae1d2355a89
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex-szintaxis

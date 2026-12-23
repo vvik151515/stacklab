@@ -1,0 +1,5 @@
+kizarva = "A"
+lista = "B"
+jovo_het = "nem feltétlenül"
+pelda = "a teljes lista"
+cimzett = "a tagoknak"

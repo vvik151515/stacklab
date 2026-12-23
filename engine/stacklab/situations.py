@@ -21,7 +21,7 @@ import ast
 import contextlib
 import json
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import lru_cache
@@ -286,20 +286,31 @@ def attempts(events: Iterable[dict[str, Any]], prefix: str = PREFIX) -> list[Att
 
 
 def choose(
-    pool: Iterable[Situation], done: list[Attempt], known: dict[str, float], order: tuple[str, ...]
+    pool: Iterable[Situation],
+    done: list[Attempt],
+    known: dict[str, float],
+    order: tuple[str, ...],
+    resting: Collection[str] = (),
 ) -> Situation | None:
     """The situation to give now.
 
-    One that the learner has never met comes first. Among those, the one from
-    the earliest chapter, then the one whose objectives are the least certain
-    (``known``: estimated probability per objective). When all have been met,
-    the one met longest ago comes back with new data.
+    One that the learner has never met comes first. Among those, one about an
+    objective in ``resting`` waits: it was solved a few days ago, and a second
+    story is worth more when it can show that the knowledge stayed (ADR 0031).
+    Then a chapter other than that of the previous situation, so the learner
+    has to recognise what is needed; then the earliest chapter, and the
+    objectives that are the least certain (``known``: estimated probability
+    per objective). When all have been met, the one met longest ago comes
+    back with new data.
     """
     last = {a.situation: k for k, a in enumerate(done)}
+    previous = done[-1].chapter if done else None
     ranked = sorted(
         pool,
         key=lambda s: (
             last.get(s.id, -1),
+            all(o in resting for o in s.objectives),
+            s.chapter == previous,
             order.index(s.chapter) if s.chapter in order else len(order),
             sum(known.get(o, 0.0) for o in s.objectives) / max(1, len(s.objectives)),
             s.id,
@@ -318,11 +329,12 @@ def problems(
     seeds: int = 4,
     folder: str = FOLDER,
     extra: Callable[[dict[str, Any]], list[str]] = lambda v: [],
+    only: str = "",
 ) -> list[str]:
     """Everything that would make a situation unfair, for the first ``seeds`` variants of each."""
     out: list[str] = []
     syl = syllabus.load(content_root, reg)
-    files = [f for root in pack_roots.values() for f in sorted((root / folder).glob("*.py"))]
+    files = files_of(pack_roots, folder, only)
     with ThreadPoolExecutor(max_workers=4) as pool:  # each variant is a process of its own; the loop reads the cache
         list(pool.map(lambda job: _quietly(*job), [(f, s) for f in files for s in range(seeds)]))
     for file in files:
@@ -343,6 +355,12 @@ def problems(
     return list(dict.fromkeys(out))
 
 
+def files_of(pack_roots: dict[str, Path], folder: str = FOLDER, only: str = "") -> list[Path]:
+    """The situation files, or with ``only`` those of one chapter: P1 is ``p1_*.py``, not ``p10_*.py``."""
+    pattern = f"{only.lower()}_*.py" if only else "*.py"
+    return [f for root in pack_roots.values() for f in sorted((root / folder).glob(pattern))]
+
+
 def _quietly(file: Path, seed: int) -> None:
     with contextlib.suppress(SituationError):
         variant(file, seed)
@@ -357,6 +375,11 @@ def _variant_problems(
     if cid not in by_id:
         return [f"unknown chapter {cid}"]
     taught = syl.available(cid, reg)
+    quotes = "\n".join(line for line in v["task"].splitlines() if line.startswith(">"))
+    for new in v["described"]:
+        if new.partition(":")[2] not in quotes:
+            out.append(f"{new} is said to be described, but no quoted line of the task names it")
+    taught = taught | set(v["described"])
     usable = {cid, *reg.ancestors(cid)}
     for o in v["objectives"]:
         chapter, _, oid = o.partition(".")
@@ -366,14 +389,14 @@ def _variant_problems(
             out.append(f"objective {o} does not exist")
     if not any(o.startswith(f"{cid}.") for o in v["objectives"]):
         out.append(f"no objective of its own chapter {cid}")
-    # a debugging task may start from a program that does not run, but it must be readable Python
     for name, program in [("solution", v["solution"]), ("starter", v["starter"])] + [
         (f"mistake {k + 1}", m["program"]) for k, m in enumerate(v["mistakes"])
     ]:
         try:
             foreign = sorted(constructs.used(program) - taught)
         except SyntaxError as exc:
-            out.append(f"the {name} is not valid Python: {exc}")
+            if name != "starter" or v["kind"] != "debug":  # finding a missing bracket is a debugging task too
+                out.append(f"the {name} is not valid Python: {exc}")
             continue
         if foreign:
             out.append(f"the {name} uses what {cid} has not taught yet: {', '.join(foreign)}")

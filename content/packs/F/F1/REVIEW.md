@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 8. Hogyan működik a számítógép (F1)
 
-A fejezet jelenlegi tartalom-hash-e: `b8b001ca72f5`.
+A fejezet jelenlegi tartalom-hash-e: `d877590e7380`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T00:46:16Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T06:42:20Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
-- Futtatott példák: 15/15 adta a fejezetben leírt kimenetet.
+- Futtatott példák: 21/21 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 5; ismert hibás megoldás: 18, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 24; ismert hibás megoldás: 57, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 
@@ -28,7 +28,7 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 | `c-ssd`: A random 4 KB read from an SSD takes about 150 microseconds. | Latency numbers every programmer should know (kivonat, webes, olvasva 2026-12-22) |
 | `c-lokalitas`: Programs show temporal and spatial locality. | Dive into Systems, 11.3 Locality (2 kivonat, webes, olvasva 2026-12-22); futtatás: `ex5` |
 | `c-hierarchia`: No single storage device is both fast and large; this trade-off is the memory hierarchy. | Dive into Systems, 11.1 The Memory Hierarchy (kivonat, webes, olvasva 2026-12-22) |
-| `c-binaris`: A byte is 8 bits; decimal and binary prefixes differ (MB and MiB, GB and GiB). | NIST Reference on Constants, Units, and Uncertainty: Prefixes for binary multiples (2 kivonat, webes, olvasva 2026-12-22); futtatás: `ex6` |
+| `c-binaris`: A byte is 8 bits; decimal and binary prefixes differ (MB and MiB, GB and GiB). | NIST Reference on Constants, Units, and Uncertainty: Prefixes for binary multiples (2 kivonat, webes, olvasva 2026-12-22); futtatás: `ex20` |
 | `c-folyamat`: A process is a running instance of a program: code, data and execution context. | Dive into Systems, 13.2 Processes (kivonat, webes, olvasva 2026-12-22) |
 | `c-idoszelet`: With timesharing, processes take turns on the CPU for time slices of a few milliseconds. | Dive into Systems, 13.2 Processes (2 kivonat, webes, olvasva 2026-12-22) |
 | `c-virtualis`: Virtual memory gives each process a private address space; processes cannot access each other's. | Dive into Systems, 13.3 Virtual Memory (2 kivonat, webes, olvasva 2026-12-22) |

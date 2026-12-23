@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 7. Szótárak és halmazok (P7)
 
-A fejezet jelenlegi tartalom-hash-e: `183a8dcd9b78`.
+A fejezet jelenlegi tartalom-hash-e: `9d7890460380`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T00:45:51Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T05:37:50Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
-- Futtatott példák: 17/17 adta a fejezetben leírt kimenetet.
+- Futtatott példák: 26/26 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 6; ismert hibás megoldás: 22, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 23; ismert hibás megoldás: 59, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 
@@ -26,8 +26,8 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 | `c-hashtable`: CPython dictionaries are resizable hash tables, which are fast for lookup. | Python 3.12 Design and History FAQ (kivonat, webes, olvasva 2026-12-22) |
 | `c-hashable`: Strings and numbers can always be keys, tuples if they hold only immutable elements; lists cannot be keys. | Python Tutorial 3.12, 5.5 Dictionaries (2 kivonat, webes, olvasva 2026-12-22); futtatás: `ex5` |
 | `c-changed`: Adding or removing keys while iterating may raise RuntimeError or miss entries. | Python Library Reference 3.12, Dictionary view objects (kivonat, webes, olvasva 2026-12-22); futtatás: `ex7` |
-| `c-counter`: A Counter returns zero for missing items; most_common orders equal counts by first occurrence. | Python Library Reference 3.12, collections (2 kivonat, webes, olvasva 2026-12-22); futtatás: `ex8` |
-| `c-defaultdict`: For a missing key a defaultdict calls its default_factory and inserts the result. | Python Library Reference 3.12, collections (kivonat, webes, olvasva 2026-12-22); futtatás: `ex9` |
+| `c-counter`: A Counter returns zero for missing items; most_common orders equal counts by first occurrence. | Python Library Reference 3.12, collections (2 kivonat, webes, olvasva 2026-12-22); futtatás: `ex20` |
+| `c-defaultdict`: For a missing key a defaultdict calls its default_factory and inserts the result. | Python Library Reference 3.12, collections (kivonat, webes, olvasva 2026-12-22); futtatás: `ex21` |
 | `c-set`: A set is an unordered collection without duplicates, for membership tests, removing duplicates and set operations. | Python Tutorial 3.12, 5.4 Sets (kivonat, webes, olvasva 2026-12-22); futtatás: `ex12` |
 | `c-emptyset`: An empty set is written set(), because {} is an empty dictionary. | Python Tutorial 3.12, 5.4 Sets (kivonat, webes, olvasva 2026-12-22); futtatás: `ex12` |
 | `c-difference`: difference returns a new set with the elements that are not in the others. | Python Library Reference 3.12, Set Types (kivonat, webes, olvasva 2026-12-22); futtatás: `ex13` |
@@ -50,8 +50,10 @@ Független átnéző az, aki ért a témához, és nem írta a fejezetet. Egy AI
 
 Amit az átnéző ellenőriz, mert a gép nem tudja eldönteni:
 
-- **Fogalmak (4):** szakmailag pontos-e mind a négy rész (probléma, működés, felhasználás, buktatók): `fo-szotar`, `fo-bejaras`, `fo-szamlalas`, `fo-halmaz`.
+- **Fogalmak (5):** szakmailag pontos-e mind a négy rész (probléma, működés, felhasználás, buktatók): `fo-szotar`, `fo-bejaras`, `fo-szamlalas`, `fo-rekord`, `fo-halmaz`.
 - **Ábrák (1):** helyes-e, és egyezik-e a szöveggel: `halmazok.svg`.
+- **Egyszerűsítések (1), a fejezet jelöli őket:** megalapozott-e, és jól el van-e választva a mért ténytől:
+  - Név szerint elérhető adat: „A Python ennél jobb számot képez: a kulcs teljes tartalmából készít egyet, ennek **hash** a neve, és ha a szekrény telni kezd, több fiókot vesz fel.”
 - **A jelöletlen magyarázó szöveg:** pontos-e, nincs-e benne félrevezető egyszerűsítés.
 - **A gyakorlati példák:** életszerűek-e, és a számok reálisak-e.
 - **A feladatok és a megoldások:** szakmailag helyes-e a minta és a tipikus hibák leírása.

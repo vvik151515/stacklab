@@ -1,0 +1,5 @@
+elso = "súly"
+elutasit = "suly >= 20"
+tele = "elutasítja"
+emlekezteto = "nap == 3 and not atvette"
+hianyzik = "mi lesz a csomaggal a 4. napon"

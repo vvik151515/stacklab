@@ -76,6 +76,44 @@ páfrány: 1 napja vár
 - L24: Elindul. A 48. napon kettő kér vizet, és mindkettő egy napja vár.
 :::
 
+A `mai` függvény egyetlen sorában négy lépés van. Mielőtt bármit változtatnál rajta, bontsd ki, és nézd meg, hogy a kibontott változat ugyanazt adja-e:
+
+```python id=ex5 level=1
+NOVENYEK = {"fikusz": 7, "páfrány": 3, "kaktusz": 14}
+
+def mai(utoljara, ma):
+    return sorted(nev for nev, napok in NOVENYEK.items() if ma - utoljara[nev] >= napok)
+
+def mai_lepesenkent(utoljara, ma):
+    lista = []
+    for nev, napok in NOVENYEK.items():
+        eltelt = ma - utoljara[nev]
+        if eltelt >= napok:
+            lista.append(nev)
+    return sorted(lista)
+
+utoljara = {"fikusz": 40, "páfrány": 44, "kaktusz": 40}
+print(mai(utoljara, 48))
+print(mai_lepesenkent(utoljara, 48))
+```
+
+```output for=ex5
+['fikusz', 'páfrány']
+['fikusz', 'páfrány']
+```
+
+:::explain for=ex5
+- L1: Növény → hány naponta kér vizet.
+- L3-4: Az eredeti. Olvasd a `for` szótól: sorra veszi a növényeket, az `if` megszűri őket, az elejére írt `nev` kerül az eredménybe, a `sorted` pedig ábécébe rakja.
+- L6-9: Ugyanez lépésenként. Az eltelt napok számának itt neve is van.
+- L10-12: Aki eléri az időközét, bekerül a listába; a végén jön a rendezés.
+- L14-16: A program mai adatai. A két kiírás egyezik, tehát jól értjük a sort.
+:::
+
+:::trace id=kt-lepes for=ex5 watch="nev, eltelt, napok" line=10 first="fikusz | 8 | 7"
+A 10. sor dönt arról, bekerül-e a növény. Töltsd ki a másik két sort, és mondd meg, melyik marad ki.
+:::
+
 Teszt nincs. Bármit módosítasz, honnan fogod tudni, hogy a többi ugyanúgy működik? Leírás sincs, amelyből a várt értékeket vehetnéd. Ilyenkor kivételesen a **program** mondja meg őket.
 
 :::concept id=fo-jellemzo title="Jellemző teszt"
@@ -83,7 +121,7 @@ Teszt nincs. Bármit módosítasz, honnan fogod tudni, hogy a többi ugyanúgy m
 
 **Hogyan működik?** A [[jellemző teszt]] azt rögzíti, amit a program **most** csinál. Kiválasztasz néhány bemenetet, lefuttatod, és a kapott eredményt írod be várt értéknek. Előtte azért megnézed, hihető-e: ha furcsát látsz, azt felírod, de most nem javítod.
 
-**Mire használjuk?** Védőhálónak a változtatás előtt. Két-három perc, és utána minden lépés után megkérdezheted: ugyanaz maradt?
+**Miről ismered fel?** Módosítani kell egy programot, amelyhez nincs teszt, és senki nem tudja biztosan megmondani, mit ad például nullára. Ha azon kapod magad, hogy minden apró módosítás után kézzel kipróbálod a program három-négy funkcióját, akkor ezt a tesztet csinálod, csak nem írtad le.
 
 **Mire figyelj?** Ez a teszt nem azt mondja, hogy a program **jó**, csak azt, hogy nem változott. Egy benne lévő hibát is rögzít. Ezért más, mint a [18. fejezet](chapter:E2a) körkörös tesztje: ott valaki helyességet állított vele, itt a változást figyeljük.
 :::
@@ -160,6 +198,50 @@ Jellemző teszt a mostani működéshez
 - L22: Egyetlen új fájl. A `locsolas.py` nincs a listában.
 :::
 
+:::exercise id=pb-szelek objective=o1 kind=predict ladder=try check=pb_szelek
+**Melyik bemenet fogná meg?** Egy fürdő jegypénztárában ez a függvény fut, teszt nélkül:
+
+```python runnable=false
+def jegy(kor):
+    if kor < 18 or kor >= 65:
+        return 1200
+    return 2400
+```
+
+Jellemző tesztet írsz hozzá. Minden elrontott változathoz mondd meg azt az **egyetlen** életkort, amelynél más eredményt ad, mint az eredeti.
+:::
+
+```python starter=pb-szelek
+# a) A < 18 helyére <= 18 kerül.
+a = "?"
+
+# b) A < 18 helyére < 17 kerül.
+b = "?"
+
+# c) A >= 65 helyére > 65 kerül.
+c = "?"
+
+# d) A program -3 évre is ad árat. Milyen várt érték kerül most a jellemző tesztbe?
+d = "?"
+```
+
+```python solves=pb-szelek
+a = 18
+b = 17
+c = 65
+d = 1200
+```
+
+:::hint for=pb-szelek level=1
+Tedd egymás mellé a két feltételt, és próbáld ki a szomszédos számokat: 16, 17, 18, 19. Melyiknél ad mást a kettő?
+:::
+
+:::solution for=pb-szelek
+A 17 és a 18 együtt fogja meg a határ elcsúszását mindkét irányba. Ugyanígy jár párban a 64 és a 65: a `>= 64` hibát a 64 mutatná meg. A 40 éves látogató fontos eset, de egyik elrontott változatot sem veszi észre.
+
+A −3 évre a jellemző teszt 1200-at vár, mert a program most ennyit ad. Hogy ez **jó-e**, az külön kérdés: írd fel, és külön commitban javítsd.
+:::
+
 :::exercise id=pb-rogzit objective="o1" kind=program ladder=try check=pb_rogzit
 **Rögzítés és összevetés.** Írj két függvényt. A `rogzit(f, bemenetek)` minden bemenethez elmenti a függvény mostani eredményét: `(bemenet, eredmény)` párok listája. Az `elteresek(f, rogzitett)` megmondja, mi változott azóta: `(bemenet, régi, új)` hármasok listája, csak az eltérőkről.
 :::
@@ -180,6 +262,28 @@ print(elteresek(uj, rogzit(regi, [0, 1, 9, 10, 11])))
 
 ```python solves=pb-rogzit
 def rogzit(f, bemenetek):
+    parok = []
+    for bemenet in bemenetek:
+        parok.append((bemenet, f(bemenet)))
+    return parok
+
+
+def elteresek(f, rogzitett):
+    lista = []
+    for bemenet, regi in rogzitett:
+        most = f(bemenet)
+        if most != regi:
+            lista.append((bemenet, regi, most))
+    return lista
+
+
+regi = lambda szal: szal * 500
+uj = lambda szal: szal * 500 if szal < 10 else szal * 450
+print(elteresek(uj, rogzit(regi, [0, 1, 9, 10, 11])))
+```
+
+```python solves=pb-rogzit alt="ugyanez egy-egy listakifejezéssel"
+def rogzit(f, bemenetek):
     return [(bemenet, f(bemenet)) for bemenet in bemenetek]
 
 
@@ -199,6 +303,8 @@ A rögzítés a **régi** függvénnyel készül, az összevetés az újjal. A m
 :::solution for=pb-rogzit
 A kiírt két sor (a 10 és a 11 szál) pontosan a kedvezmény határa.
 
+A második, rövidebb változat ugyanezt teszi, csak az `f(bemenet)` kétszer szerepel benne: egyszer a feltételben, egyszer az eredményben. Lassú függvénynél ez számít, és a ciklusban az új eredménynek neve is van.
+
 Ha a változtatás szándékos volt, az eltérések listáját kell elolvasni: **csak** az van benne, amit a követelmény kért? A 9 szál hiánya itt legalább olyan fontos, mint a 10 jelenléte.
 :::
 
@@ -211,9 +317,64 @@ A kérés: *„Decemberben, januárban és februárban a növényeknek feleannyi
 
 **Hogyan működik?** Tedd fel a kérdést: a program melyik **feltételezését** töri meg? Itt ezt: *az időköz csak a növénytől függ*. Utána keresd meg az összes helyet, ahol a kód erre a feltételezésre épít. Ha egy hely van, írd át. Ha több, akkor a változás még nem fér bele: előbb helyet kell csinálni neki.
 
-**Mire használjuk?** Becsléshez és tervezéshez. És a határok tisztázásához: melyik nap az első téli nap? Mi legyen, ha valakit novemberben locsoltunk, és december van?
+**Miről ismered fel?** Egy rövid kérésnél azt mondod: „ez öt perc”, aztán a második fájlnál tartasz. Vagy a kérésben ilyen szó áll: *mostantól több*, *kivéve*, *attól függ*. Ezek szinte mindig egy eddigi „mindig” vagy „egyetlen” végét jelentik.
 
 **Mire figyelj?** A csábító megoldás az, hogy mindkét függvénybe bemásolod ugyanazt az `if` ágat. Működni fog. A következő kérésnél már három helyen kell módosítani, és az egyik ki fog maradni.
+:::
+
+**Ha nem tudod, hol kezdd,** ne a kóddal kezdd, hanem ezzel a négy kérdéssel:
+
+1. Írj egy hívást, amely ma rosszat ad az új kérés szerint. Mi volna a jó eredmény? Ha ezt nem tudod kitölteni, a kérést kell tisztázni.
+2. Melyik szám, név vagy szabály miatt ad mást? Keress rá a mappában: hány helyen szerepel?
+3. Mi marad ugyanaz? Ebből lesz a jellemző teszt.
+4. Mi a legkisebb lépés, amely után a program még **pontosan** úgy működik, mint most, de már csak egy helyen kell hozzányúlni?
+
+:::exercise id=pb-feltetelezes objective=o2 kind=design ladder=try check=pb_feltetelezes
+**Melyik feltételezés törik meg?** Egy bábszínház programja így tárolja a foglalásokat: `{"2A": "Anna", "2B": "Béla"}`. A jegy 2500 forint, és ez a szám három függvényben is szerepel. A program három dolgot vesz biztosra:
+
+- **A**: egy helyhez egy név tartozik;
+- **B**: minden hely ugyanannyiba kerül;
+- **C**: egyetlen előadás van.
+
+Írd be minden kéréshez a betűt, vagy azt, hogy `"egyik sem"`.
+:::
+
+```python starter=pb-feltetelezes
+# „A páholy legyen drágább.”
+paholy = "?"
+
+# „A visszaigazolás így kezdődjön: Kedves Anna!”
+udvozles = "?"
+
+# „Vasárnap délután is játszunk.”
+vasarnap = "?"
+
+# „A babzsákokra ketten is foglalhatnak.”
+babzsak = "?"
+
+# A páhollyal kezded, és teszt még nincs. Mi az első commit?
+# "új működés" / "átalakítás" / "jellemző teszt"
+elso = "?"
+```
+
+```python solves=pb-feltetelezes
+paholy = "B"
+udvozles = "egyik sem"
+vasarnap = "C"
+babzsak = "A"
+elso = "jellemző teszt"
+```
+
+:::hint for=pb-feltetelezes level=1
+Képzeld el a szótárt a kérés teljesítése **után**. Elfér benne az új adat úgy, ahogy most kinéz?
+:::
+
+:::solution for=pb-feltetelezes
+A páholynál az ár már a helytől is függ. A vasárnapnál ugyanaz a `"2A"` kulcs kétszer kellene, és egy szótárban ez nem lehetséges. A babzsákhoz két név tartozna, a szótár viszont kulcsonként egy értéket tart.
+
+Az üdvözlés egyetlen szöveg egyetlen helyen: ahhoz nem kell helyet csinálni.
+
+A páhollyal a sorrend: jellemző teszt a mostani árakra, aztán egy `jegyar(hely)` függvény, amely mindenhol 2500-at ad, és csak utána a drágább páholy.
 :::
 
 A helyet az [[átalakítás]] csinálja meg. Az időköz kiszámolása saját függvénybe kerül, amely egyelőre ugyanazt adja, mint eddig. A programnak ettől a **viselkedése nem változik**, tehát a jellemző tesztnek módosítás nélkül át kell mennie.
@@ -234,7 +395,8 @@ elter = 0
 for utolso in range(1, 366):
     for ma in range(utolso, 366):
         mikor = {"fikusz": utolso, "páfrány": utolso, "kaktusz": utolso}
-        elter += regi_mai(mikor, ma) != mai(mikor, ma)
+        if regi_mai(mikor, ma) != mai(mikor, ma):
+            elter += 1
 print("eltérés:", elter)
 ```
 
@@ -248,8 +410,8 @@ eltérés: 0
 - L6-7: Az új, közös hely, ahol az időköz eldől. Egyelőre a régi választ adja, a `ma` paramétert még nem használja: azt a téli szabály fogja.
 - L9-10: Az új változat az időközt már a függvénytől kérdezi. Minden más ugyanaz.
 - L12-15: Végigmegyünk az év minden napján, mintha akkor locsoltunk volna utoljára, és minden későbbi napon, mintha az lenne a mai.
-- L16: Az összehasonlítás `True` vagy `False`; összeadva 1 vagy 0, tehát az eltéréseket számoljuk.
-- L17: A mintegy 67 ezer helyzetben egyszer sem tér el. Ez a bizonyíték arra, hogy az átalakítás tényleg csak átalakítás volt.
+- L16-17: Ha a két változat mást mond, számoljuk az eltérést.
+- L18: A mintegy 67 ezer helyzetben egyszer sem tér el. Ez a bizonyíték arra, hogy az átalakítás tényleg csak átalakítás volt.
 :::
 
 :::concept id=fo-elokeszito title="Előkészítő átalakítás"
@@ -257,7 +419,7 @@ eltérés: 0
 
 **Hogyan működik?** Az [[előkészítő átalakítás]] úgy rendezi át a kódot, hogy az új működés utána egyetlen helyen elférjen. Első commit: más szerkezet, **ugyanaz** a viselkedés, a teszt egy betűt sem változik. Második commit: új viselkedés, új tesztesetek, minimális kód. Kent Beck tömör összefoglalása: *tedd könnyűvé a változást, aztán végezd el a könnyű változást*.
 
-**Mire használjuk?** Minden követelménynél, amely több helyet érintene. Az átnézőnek is könnyebb: az egyik commitnál azt kérdezi, *tényleg ugyanaz maradt-e*, a másiknál azt, *jó-e az új*.
+**Miről ismered fel?** Az új működést két helyre kellene beírni, vagy egy függvény belsejében keresed, hová férne be. Az is jel, ha a tervezett commit üzenetébe *és* kerülne: „rendet rak **és** télen dupláz”. Az átnézőnek is könnyebb a kettő külön: az egyiknél azt kérdezi, *tényleg ugyanaz maradt-e*, a másiknál azt, *jó-e az új*.
 
 **Mire figyelj?** Csak annyi helyet csinálj, amennyi a **mostani** kéréshez kell. A „hátha egyszer kell még” miatt épített rugalmasság többnyire sosem kell, viszont mindenkinek el kell olvasnia.
 :::
@@ -313,6 +475,9 @@ rendben
 
 :::explain for=t3
 - L1: Az átalakítás commitja. Csak a `locsolas.py` szerepel benne, a teszt nem.
+- L12-14: Az új függvény. Egyelőre azt adja vissza, amit eddig a szótárból olvastunk ki.
+- L19-20: Ugyanaz a sor előtte és utána. A `napok` helyén most az `idokoz(nev, ma)` hívás áll, a többi nem változott.
+- L26-31: A másik függvényben ugyanez a csere, két helyen.
 - L33: Ugyanaz a teszt, ugyanaz az eredmény.
 :::
 
@@ -429,6 +594,43 @@ cf4e2a5 Leírja az indítást
 - L20: Az előzmény elmeséli a munkát: védőháló, hely, új működés.
 :::
 
+:::exercise id=pb-varhato objective=o2 kind=predict ladder=try check=pb_varhato
+**A várt érték a kérésből jön.** A fikusz 7 naponta kér vizet, télen 14 naponta. A tél az 1–59. és a 335–365. nap; az időközt a **mai** nap dönti el. Fejben számolj, ne a programmal.
+:::
+
+```python starter=pb-varhato
+# Kér-e vizet a fikusz? "igen" vagy "nem"
+
+# a) Utoljára a 340. napon kapott, ma a 350. nap van.
+a = "?"
+
+# b) Utoljára a 340. napon kapott, ma a 354. nap van.
+b = "?"
+
+# c) Utoljára az 50. napon kapott, ma a 60. nap van.
+c = "?"
+
+# A téli szabály ELŐTTI program (mindig 7 nap) melyik esetnél ad rossz választ? A betűje:
+bukik = "?"
+```
+
+```python solves=pb-varhato
+a = "nem"
+b = "igen"
+c = "igen"
+bukik = "a"
+```
+
+:::hint for=pb-varhato level=1
+Két szám kell minden sorhoz: hány nap telt el, és ma mennyi az időköz.
+:::
+
+:::solution for=pb-varhato
+Az `a` esetben 10 nap telt el, de télen 14 kell. A `b` esetben pontosan 14. A `c` esetben 10 nap telt el, és a 60. nap már nem tél, tehát 7 is elég.
+
+A régi program 7 napnál többre mindig igent mond, ezért csak az `a` esetnél téved. **Csak ez az eset bizonyítja, hogy az új szabályra szükség volt.** A másik kettő is maradjon a tesztben: a `b` azt fogja meg, ha valaki túl nagyra veszi a téli időközt, a `c` pedig azt, ha a tél nem ér véget.
+:::
+
 :::figure id=f-lepesek src=lepesek.svg alt="Négy commit egymás után: jellemző teszt, átalakítás, új működés, javítás. Alattuk két sor. A program viselkedése: az első kettőnél ugyanaz, a harmadiknál új, a negyediknél javított. A teszt: az elsőnél létrejön, a másodiknál változatlan, a harmadiknál és a negyediknél új esetet kap, amely előbb elbukik."
 Minden commit egy kérdésre felel. Ha egy oszlopban a viselkedés és a szerkezet egyszerre változna, nem lehetne egyenként ellenőrizni.
 :::
@@ -442,7 +644,7 @@ Januárban jön a bejelentés: *„Karácsony előtt locsoltam utoljára, a prog
 
 **Hogyan működik?** A [[bizonyított javítás]] egyetlen commit: benne van a javítás és az a teszteset, amely nélküle elbukik. Bárki, bármikor ellenőrizheti két futtatással. Az új teszt a **régi** programmal elbukik, az új programmal lefut. A Git mindkét változatot megőrzi, ezért a bizonyíték évek múlva is előállítható.
 
-**Mire használjuk?** Minden hibajavításnál. A StackLab saját fejlesztésében is ez a szabály: javítás csak olyan teszttel kerülhet be, amely az előző változaton elbukik.
+**Miről ismered fel?** Azt írnád: „javítva, nálam már jó”. Ha valaki megkérdezné, honnan tudod, nem volna mit lefuttatnia. A StackLab saját fejlesztésében is ez a szabály: javítás csak olyan teszttel kerülhet be, amely az előző változaton elbukik.
 
 **Mire figyelj?** Ha az új teszt a régi programmal is átmegy, akkor nem ezt a hibát fogja meg. Ilyenkor nem a javítás kész, hanem az előidézés hibás.
 :::
@@ -503,10 +705,19 @@ index 9c94ad5..002eb87 100644
 - L8: Elbukik. Ez a bizonyíték első fele.
 - L14: A program vissza a legutóbbi commit szerint.
 - L15: Lefut: ez a második fele.
-- L17: Maga a javítás: az eltelt napok száma is saját függvényt kapott, és a `% 365` az évváltáson is jó számot ad: (10 − 340) maradéka 35.
+- L17: Maga a javítás.
+- L26-28: Az eltelt napok száma is saját függvényt kapott. A `% 365` az évváltáson is jó számot ad: (10 − 340) maradéka 35.
+- L33-34: A `mai` már ezt kérdezi. A `kesesek` ugyanígy változott.
 :::
 
 Szökőévben egy nap eltérés marad. A megoldás a dátumok használata volna, amelyekkel későbbi fejezetben dolgozol; addig ez egy ismert korlát, és a README-ben a helye.
+
+:::viz id=v-elozmeny kind=commits
+```json
+{"title": "Milyen commitokra bontanád?", "pieces": [{"id": "net", "kind": "teszt", "title": "Jellemző teszt", "text": "A mostani működés, nyári napokon.", "cases": [[100, 102, []], [100, 103, ["páfrány"]], [100, 107, ["fikusz", "páfrány"]]]}, {"id": "shape", "kind": "program", "title": "Közös időköz", "text": "Az időköz egyetlen helyen, az idokoz függvényben dől el."}, {"id": "featureTest", "kind": "teszt", "title": "Téli esetek", "text": "A 10. napon locsolt páfrány a 15. napon még nem kér vizet, a 16.-on igen.", "cases": [[10, 15, []], [10, 16, ["páfrány"]]]}, {"id": "feature", "kind": "program", "title": "Téli szabály", "text": "Télen kétszer akkora az időköz."}, {"id": "fixTest", "kind": "teszt", "title": "Évváltás esete", "text": "A 340. napon locsoltunk, ma a 10. nap van: mindenki szomjas.", "cases": [[340, 10, ["fikusz", "kaktusz", "páfrány"]]]}, {"id": "fix", "kind": "program", "title": "Évváltás javítása", "text": "Január elején is jól számolja az eltelt napokat."}], "code": [{"t": "NOVENYEK = {\"fikusz\": 7, \"páfrány\": 3, \"kaktusz\": 14}"}, {"t": ""}, {"t": "def idokoz(nev, ma):", "if": "shape"}, {"t": "    if ma <= 59 or ma >= 335:", "if": "shape&feature"}, {"t": "        return NOVENYEK[nev] * 2", "if": "shape&feature"}, {"t": "    return NOVENYEK[nev]", "if": "shape"}, {"t": "", "if": "shape"}, {"t": "def eltelt(utolso, ma):", "if": "fix"}, {"t": "    return (ma - utolso) % 365", "if": "fix"}, {"t": "", "if": "fix"}, {"t": "def mai(utoljara, ma):"}, {"t": "    lista = []"}, {"t": "    for nev in NOVENYEK:"}, {"t": "        napok = NOVENYEK[nev]", "if": "!shape"}, {"t": "        if ma <= 59 or ma >= 335:", "if": "!shape&feature"}, {"t": "            napok = napok * 2", "if": "!shape&feature"}, {"t": "        napok = idokoz(nev, ma)", "if": "shape"}, {"t": "        telt = ma - utoljara[nev]", "if": "!fix"}, {"t": "        telt = eltelt(utoljara[nev], ma)", "if": "fix"}, {"t": "        if telt >= napok:"}, {"t": "            lista.append(nev)"}, {"t": "    return sorted(lista)"}, {"t": ""}, {"t": "def kesesek(utoljara, ma):"}, {"t": "    keses = {}"}, {"t": "    for nev in NOVENYEK:"}, {"t": "        napok = NOVENYEK[nev]", "if": "!shape"}, {"t": "        if ma <= 59 or ma >= 335:", "if": "!shape&feature"}, {"t": "            napok = napok * 2", "if": "!shape&feature"}, {"t": "        napok = idokoz(nev, ma)", "if": "shape"}, {"t": "        telt = ma - utoljara[nev]", "if": "!fix"}, {"t": "        telt = eltelt(utoljara[nev], ma)", "if": "fix"}, {"t": "        if telt > napok:"}, {"t": "            keses[nev] = telt - napok"}, {"t": "    return keses"}]}
+```
+A locsolóprogram minden változtatása elkészült, hat darabban. Építsd fel belőlük az előzményt a saját sorrendedben, akár úgy is, hogy szándékosan egyetlen commitba teszel mindent. A végén az előzmény felel három kérdésre, amelyet a való életben is feltesznek neki. Próbálj ki legalább két felosztást, és hasonlítsd össze a válaszokat.
+:::
 
 :::claim id=c-tesztegyutt
 A logikát hozzáadó vagy módosító változtatáshoz új vagy frissített teszt tartozik, ugyanabban a változtatásban.
@@ -594,13 +805,56 @@ rendben
 
 **Hogyan működik?** Az [[átadás]] előtt négy dolgot nézz meg. A `git status` üres. A README elmondja, mire való, hogyan indul, hogyan futnak a tesztek, és mit nem tud. Minden parancsa működik, ha **kimásolod és lefuttatod**. Nincs benne jelszó, személyes adat vagy gépedhez kötött útvonal.
 
-**Mire használjuk?** Mielőtt másnak odaadod, és mielőtt hónapokra félreteszed. Három perc, és ezt a három percet a következő megnyitáskor mind visszakapod.
+**Miről ismered fel?** Valaki azt kérdezi: „és ezt hogyan indítsam?”, te pedig fejből mondod a választ. Vagy hónapok után megnyitod a saját mappádat, és az első tíz perc azzal telik, hogy kitalálod, melyik fájlt kell futtatni.
 
 **Mire figyelj?** Ne emlékezetből ellenőrizd. A szerző fejben mindig hozzáteszi azt, ami a leírásból hiányzik. Másold át a mappát máshová, és ott csak azt tedd, amit a README mond.
 :::
 
 :::claim id=c-readme
 A README jellemzően azt írja le, mit csinál a projekt, miért hasznos, és hogyan lehet elkezdeni használni.
+:::
+
+:::exercise id=pb-leiras objective=o4 kind=design ladder=try check=pb_leiras
+**README-be való?** Egy receptes program átadásához hat mondat készült. Mindegyikhez írd be: `"igen"` vagy `"nem"`.
+:::
+
+```python starter=pb-leiras
+# „Indítás: python program.py”
+inditas = "?"
+
+# „A receptek jelszava: alma123”
+jelszo = "?"
+
+# „Ismert korlát: a feles adagokat egészre kerekíti.”
+korlat = "?"
+
+# „A szamol függvény 12. sorában a for ciklus végigmegy a hozzávalókon.”
+sor = "?"
+
+# „Az én gépemen az asztalon lévő Új mappa (2)-ből indul.”
+hely = "?"
+
+# „A tesztek: python teszt_adagok.py”
+teszt = "?"
+```
+
+```python solves=pb-leiras
+inditas = "igen"
+jelszo = "nem"
+korlat = "igen"
+sor = "nem"
+hely = "nem"
+teszt = "igen"
+```
+
+:::hint for=pb-leiras level=1
+Képzelj el valakit, aki először látja a mappát, a saját gépén. Melyik mondattal tud valamit kezdeni?
+:::
+
+:::solution for=pb-leiras
+Az indítás, az ellenőrzés és az ismert korlát segít a használónak. A te mappád helye nála nem létezik. A ciklus leírását a kód is elmondja, és az első módosítás után már hamis lenne.
+
+A jelszó sehová nem kerülhet a repóban: a Git a törlés után is megőrzi a régi változatot. Ha már bekerült, a jelszót kell lecserélni.
 :::
 
 ## A gyakorlatban
@@ -662,8 +916,12 @@ def kozlemeny(pontok, gyoztesek):
 HELYZETEK = [{"Anna": 12, "Béla": 9}, {"Béla": 7}, {"Cili": 5, "Anna": 5, "Béla": 3}]
 rogzitett = [regi(pontok) for pontok in HELYZETEK]
 for nev, gyoztesek in [("átalakítás", gyoztesek_1), ("új működés", gyoztesek_2)]:
-    most = [kozlemeny(pontok, gyoztesek) for pontok in HELYZETEK]
-    print(nev, [(a, b) for a, b in zip(rogzitett, most) if a != b])
+    elteresek = []
+    for i in range(len(HELYZETEK)):
+        most = kozlemeny(HELYZETEK[i], gyoztesek)
+        if most != rogzitett[i]:
+            elteresek.append((rogzitett[i], most))
+    print(nev, elteresek)
 ```
 
 ```output for=ex3
@@ -675,14 +933,14 @@ for nev, gyoztesek in [("átalakítás", gyoztesek_1), ("új működés", gyozte
 :::
 
 :::explain for=ex3
-- L1-2: A mostani változat egyetlen nevet választ; holtversenynél az elsőt.
+- L1-2: A mostani változat egyetlen nevet választ. A `max` a neveken megy végig, a `key` mondja meg, mi szerint hasonlítsa össze őket: a pontjuk szerint. Holtversenynél az elsőt adja.
 - L4-5: Az első lépés ugyanezt a nevet adja, csak listában. A viselkedés még nem változik, a szerkezet már igen.
 - L7-9: A második lépés az új működés: mindenki győztes, akinek a legtöbb pontja van.
 - L11-12: A közlemény paraméterként kapja, melyik változat válassza ki a győzteseket, így mindkettővel kipróbálható.
 - L13-14: Egy győztesnél a régi szöveg marad.
 - L15: Több győztesnél új szöveg kell. Az első lépésben ide még soha nem jut el a program.
 - L17-18: Szokásos helyzet, egyetlen játékos és holtverseny. A jellemző teszt várt értékeit a régi változat adja.
-- L19-21: Mindkét lépést lemérjük, és csak az eltérő párokat írjuk ki. Az átalakításnál üres listát várunk, az új működésnél pontosan egy eltérést, a holtversenynél.
+- L19-25: Mindkét lépést lemérjük: ugyanarra a helyzetre összevetjük a rögzített és a mostani szöveget, és csak az eltérő párokat gyűjtjük. Az átalakításnál üres listát várunk, az új működésnél pontosan egy eltérést, a holtversenynél.
 :::
 
 :::exercise id=gy-konyvtar objective="o1 o2" kind=program ladder=guided check=gy_konyvtar place=folder start=konyvtar
@@ -707,6 +965,59 @@ A tesztbe: 0, 1 és egy nagyobb nap, mindkét függvényre. A harmadik lépésbe
 Az átalakítás egyetlen sor: az `ertesito` a `napok * NAPIDIJ` helyett a `dij(napok)` eredményét írja ki. Utána az új szabály csak a `dij` függvényt érinti, az `ertesito` pedig továbbadja a `gyerek` értékét.
 
 A `gyerek=False` alapérték azért kell, hogy a `program.py` régi hívásai változtatás nélkül működjenek. Ha a tesztedben volt 40 napnál hosszabb késés, annak a várt értékét szándékosan kellett átírnod. Ezt az üzenet második sorában vagy a README-ben is érdemes megemlíteni, mert egy olvasó is változásnak fogja látni.
+:::
+
+:::exercise id=gy-terv objective="o1 o2 o3" kind=design ladder=independent check=gy_terv
+**Terv a buszokhoz.** Egy program a `kovetkezo(menetrend, most)` hívásra megmondja, mikor jön a következő busz. Teszt nincs hozzá. Két dolog érkezett:
+
+- kérés: *„Hétvégén más menetrend legyen.”* A `menetrend` most egyetlen lista, és három függvény is közvetlenül olvassa;
+- bejelentés: *„23:50-kor azt írja, hogy nincs több busz, pedig 4:30-kor jön.”*
+
+Kód még nem kell. Döntsd el a lépéseket.
+:::
+
+```python starter=gy-terv
+# Mi kerül az első commitba? "jellemző teszt" / "hétvégi menetrend" / "átalakítás"
+elso = "?"
+
+# Az átalakítás commitjában hány régi teszteset várt értéke változhat?
+valtozik = "?"
+
+# Melyik hívással bizonyítod a hibát?
+# "A": 12:00-kor kérdezek   "B": 23:50-kor kérdezek, várt eredmény a 4:30
+eset = "?"
+
+# A hiba tesztesetét lefuttatod a még hibás programmal, és átmegy. Mit teszel?
+# "javítok" / "az esetet nézem át" / "lezárom"
+atment = "?"
+
+# Lehet-e a hétvégi menetrend és a javítás egy commitban, ha mindkettő ugyanabban a függvényben van?
+# "igen" / "külön jobb"
+egyben = "?"
+```
+
+```python solves=gy-terv
+elso = "jellemző teszt"
+valtozik = 0
+eset = "B"
+atment = "az esetet nézem át"
+egyben = "külön jobb"
+```
+
+:::hint for=gy-terv level=1
+Minden lépésnél kérdezd meg: mi mutatná meg, ha most rontanék el valamit?
+:::
+
+:::hint for=gy-terv level=2
+Mi történik, ha a hétvégi menetrendet egy hét múlva visszavonják, de a javításra szükség van?
+:::
+
+:::solution for=gy-terv
+A sorrend: jellemző teszt a hétköznapi működésre; `Átalakítás`: a menetrend kiválasztása saját függvénybe kerül; a hétvégi menetrend a saját eseteivel; `Javítás` a 23:50-es esettel. A javítás akár a második helyre is kerülhet, ha sürgősebb.
+
+A 23:50-es bejelentést a jellemző tesztben ne „javítsd ki” előre: ott a mostani, rossz eredmény áll, ha egyáltalán felveszed. A javítás commitja írja át, és így az előzményben is látszik, hogy szándékos volt.
+
+Ha a te terved máshogy bontja szét a munkát, nézd meg, hogy minden commitod után megválaszolható-e: *mi változott, és mi mutatja, hogy jó?*
 :::
 
 :::exercise id=gy-mozi objective="o3" kind=debug ladder=independent check=gy_mozi place=folder start=mozi
@@ -802,6 +1113,122 @@ Ha nincs README, az utolsó három pontot nem kell vizsgálni, de a tesztet igen
 A példában a README egy elírt tesztfájlt indítana. Ettől egyszerre két dolog hiányzik: a megadott program nem létezik, és a valódi teszt nincs leírva.
 
 A program azt nézi meg, amit a szerző magától nem vesz észre, mert tudja, mire **gondolt**. Azt viszont nem látja, hogy érthető-e a leírás. Ehhez továbbra is egy másik ember kell, vagy te magad két hét múlva.
+:::
+
+:::exercise id=gy-forditas objective="o1 o2 o4" kind=modify follows=gy-atadas ladder=transfer check=gy_forditas
+**Kényelmetlen kérés: több README.** Az ellenőrződet már használják, és jön egy kérés: *„A leírás több nyelven is lehet: `README.md`, `README.en.md`. Mindegyiket ellenőrizze, és mondja meg, melyikben van a hiba.”*
+
+Leírás minden olyan fájl, amelynek a neve `README` kezdetű és `.md` végű. Az új eredmény:
+
+- `"nincs README.md"` és `"nincs teszt"` marad az elején, változatlan szöveggel;
+- utána a leírások **ábécérendben**, mindegyik saját hiányaival a régi sorrendben, a fájl nevével az elején: `"README.en.md: nincs ilyen program: indit.py"`;
+- ha a `README.md` hiányzik, de van más leírás, azt akkor is ellenőrizd.
+
+Melyik feltételezés tört meg? Előbb csinálj neki helyet, nézd meg, hogy az eredmény ugyanaz maradt, és csak utána írd meg az újat.
+:::
+
+```python starter=gy-forditas
+def teszt_e(nev):
+    return nev.startswith("teszt_") and nev.endswith(".py")
+
+
+def hianyok(fajlok):
+    hibak = []
+    van_teszt = any(teszt_e(nev) for nev in fajlok)
+    if "README.md" not in fajlok:
+        hibak.append("nincs README.md")
+    if not van_teszt:
+        hibak.append("nincs teszt")
+    if "README.md" not in fajlok:
+        return hibak
+    programok = []
+    for sor in fajlok["README.md"].split("\n"):
+        szavak = sor.split()
+        if len(szavak) >= 2 and szavak[0] == "python":
+            programok.append(szavak[1])
+    for nev in programok:
+        if nev not in fajlok:
+            hibak.append(f"nincs ilyen program: {nev}")
+    letezo = [nev for nev in programok if nev in fajlok]
+    if all(teszt_e(nev) for nev in letezo):
+        hibak.append("a README nem írja le az indítást")
+    if van_teszt and not any(teszt_e(nev) for nev in letezo):
+        hibak.append("a README nem írja le a tesztet")
+    return hibak
+
+
+print(hianyok({
+    "README.md": "# Locsoló\n\n    python program.py\n    python teszt_locsolo.py\n",
+    "program.py": "print('kész')",
+    "teszt_locsolas.py": "assert True",
+}))
+```
+
+```python solves=gy-forditas
+def teszt_e(nev):
+    return nev.startswith("teszt_") and nev.endswith(".py")
+
+
+def parancsok(szoveg):
+    programok = []
+    for sor in szoveg.split("\n"):
+        szavak = sor.split()
+        if len(szavak) >= 2 and szavak[0] == "python":
+            programok.append(szavak[1])
+    return programok
+
+
+def leiras_hianyai(szoveg, fajlok):
+    hibak = []
+    letezo = []
+    for nev in parancsok(szoveg):
+        if nev in fajlok:
+            letezo.append(nev)
+        else:
+            hibak.append(f"nincs ilyen program: {nev}")
+    if all(teszt_e(nev) for nev in letezo):
+        hibak.append("a README nem írja le az indítást")
+    van_teszt = any(teszt_e(nev) for nev in fajlok)
+    if van_teszt and not any(teszt_e(nev) for nev in letezo):
+        hibak.append("a README nem írja le a tesztet")
+    return hibak
+
+
+def hianyok(fajlok):
+    hibak = []
+    if "README.md" not in fajlok:
+        hibak.append("nincs README.md")
+    if not any(teszt_e(nev) for nev in fajlok):
+        hibak.append("nincs teszt")
+    for nev in sorted(fajlok):
+        if nev.startswith("README") and nev.endswith(".md"):
+            for hiba in leiras_hianyai(fajlok[nev], fajlok):
+                hibak.append(f"{nev}: {hiba}")
+    return hibak
+
+
+print(hianyok({
+    "README.md": "# Locsoló\n\n    python program.py\n    python teszt_locsolas.py\n",
+    "README.en.md": "# Watering\n\n    python program.py\n",
+    "program.py": "print('kész')",
+    "teszt_locsolas.py": "assert True",
+}))
+```
+
+:::hint for=gy-forditas level=1
+A régi program azt veszi biztosra, hogy **egyetlen** leírás van. Mely sorai szólnak egy leírásról, és melyek az egész mappáról?
+:::
+
+:::hint for=gy-forditas level=2
+Az átalakítás: ami egy leírásról szól, kerüljön saját függvénybe, amely a szöveget és a fájlokat kapja. Eddig a pontig az eredmény egy betűt sem változik. Utána már csak a ciklus és a név hiányzik.
+:::
+
+:::solution for=gy-forditas
+A megtört feltételezés: *egy leírás van*. Az átalakítás szétválasztja a két témát: ami a mappáról szól (van-e README, van-e teszt), és ami egyetlen leírásról.
+
+Ezután az új működés egy ciklus és egy előtag. Aki az átalakítást kihagyja, a régi függvény felét kell cikluson belülre húznia, miközben az eredmény is változik; ha ilyenkor hibázik, nem tudja, melyik lépés rontotta el.
+
+A régi `return hibak` a közepén azt jelentette: *nincs README, nincs mit nézni*. Ez már nem igaz, hiszen lehet másik leírás. A ciklusnál erre nem kell külön ág: ha nincs leírás, egyszer sem fut le.
 :::
 
 ## Ellenőrző kérdések
@@ -940,6 +1367,40 @@ A programod szökőévben egy napot téved, és ezt most nem javítod. Mi legyen
 A README-ben a helye.
 
 Az ismert korlát leírása nem szégyen. Az a program megbízható, amelyikről tudni lehet, hol ér véget.
+:::
+
+:::check id=k-valaszt-kezdes objective="o1 o2" kind=choose
+Egy ismerősöd húsoldalas, teszt nélküli programjában a napi zárás idejét kell 18:00-ról 19:00-ra tenni. Az időpont egyetlen helyen szerepel. Mivel kezded?
+
+- [ ] Az egész programhoz jellemző tesztet írok
+  Biztonságos, de aránytalan: a változás egyetlen értéket érint.
+- [x] Néhány esettel rögzítem a zárás körüli működést, aztán átírom az értéket
+  Annyi védőháló, amennyi a változáshoz kell.
+- [ ] Előbb átalakítom, hogy később könnyebb legyen
+  A kérés átalakítás nélkül is elfér egy helyen.
+:::
+
+:::solution for=k-valaszt-kezdes
+Kis védőháló, kis változtatás.
+
+A módszer nem kötelező szertartás. Annyi lépés kell belőle, amennyi a kockázathoz illik: itt a 17:59, a 18:00, a 18:59 és a 19:00 elég.
+:::
+
+:::check id=k-valaszt-talalt objective="o2 o3" kind=choose
+Az átalakítás közepén észreveszel egy hibát, amely már régóta benne van. A munkád fele kész. Mit teszel?
+
+- [ ] Rögtön kijavítom, úgyis ott járok
+  Az átalakítás commitja így viselkedést is változtat, és elvész a bizonyíték.
+- [x] Felírom, befejezem az átalakítást, és utána külön javítom, saját teszttel
+  Egyszerre egyféle változás van folyamatban.
+- [ ] Eldobom a fél átalakítást, és a hibával kezdem
+  Ha a hiba most okoz kárt, ez is jó döntés lehet. Különben kész munkát dobsz el.
+:::
+
+:::solution for=k-valaszt-talalt
+Felírom, és külön javítom.
+
+Az ellenkezője akkor indokolt, ha a hiba éppen most ront el valamit. Akkor a félkész átalakítást tedd félre vagy commitold egy működő ponton, és a javítás megy előre.
 :::
 
 ## Vizsgafeladat

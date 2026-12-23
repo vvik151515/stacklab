@@ -1,0 +1,5 @@
+anna = "pwd"
+bence = "pwd"
+csilla = "olvasd el a jelzett sort"
+dani = "olvasd el a jelzett sort"
+emese = "olvasd el a jelzett sort"

@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 1. Az első program: kifejezések, változók, kiírás (P1)
 
-A fejezet jelenlegi tartalom-hash-e: `684717402731`.
+A fejezet jelenlegi tartalom-hash-e: `c8f6846c3dd0`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T00:45:48Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T02:01:54Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
-- Futtatott példák: 13/13 adta a fejezetben leírt kimenetet.
+- Futtatott példák: 16/16 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 10; ismert hibás megoldás: 26, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 16; ismert hibás megoldás: 46, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 
@@ -32,10 +32,11 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 | `c-df-units`: GNU df -h uses powers of 1024; --si uses powers of 1000. | GNU Coreutils manual, df invocation (-h, --human-readable) (kivonat, webes, olvasva 2026-12-22); GNU Coreutils manual, df invocation (--si) (kivonat, webes, olvasva 2026-12-22); futtatás: `ex7` |
 | `c-round-int`: round() without ndigits returns an integer. | Python 3.12, built-in round() (help(round)) (kivonat, offline: `builtin:round`); futtatás: `ex7` |
 | `c-round-even`: round() takes an exact half to the even neighbour: round(2.5) is 2, round(3.5) is 4. | Python 3.12, built-in round() (kivonat, webes, olvasva 2026-12-22); futtatás: `ex7` |
+| `c-syntax-first`: A syntax error is found before anything is executed; an error during execution is called an exception. | Python 3.12 Tutorial, 8.2 Exceptions (kivonat, webes, olvasva 2026-12-23); Python 3.12 Tutorial, 8.1 Syntax Errors (kivonat, webes, olvasva 2026-12-23); futtatás: `ex-szintaxis` |
 
-Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (4) csak a kivonat hash-ét ellenőrzi.
+Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (6) csak a kivonat hash-ét ellenőrzi.
 
-Összevetés az élő oldalakkal (2026-12-23): 16 idézetből 16 a megjelölt helyen áll.
+Összevetés az élő oldalakkal (2026-12-23): 18 idézetből 18 a megjelölt helyen áll.
 
 Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 

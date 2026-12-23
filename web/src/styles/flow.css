@@ -1,0 +1,50 @@
+/* Flowchart of a program or a plan. Boxes follow each other on one centre line; a choice opens into two arms. */
+.flow { overflow-x: auto; padding: 0.9rem; border-top: 1px solid var(--rule); font-family: var(--font-ui); font-size: 0.8rem; line-height: 1.35; background-color: var(--sheet); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 12px 12px; }
+.fl-seq { display: flex; flex-direction: column; align-items: center; }
+.fl-seq.top { width: max-content; min-width: 100%; }
+.fl-node { display: flex; flex-direction: column; align-items: center; width: 100%; }
+/* the line that leads into a box */
+.fl-node::before { content: ""; height: 0.75rem; border-left: 1.5px solid var(--rule-strong); }
+.fl-seq.top > .fl-node:first-child::before { display: none; }
+.fl-step, .fl-head, .fl-q, .fl-end { max-width: 15rem; padding: 0.3rem 0.6rem; border: 1.5px solid var(--rule-strong); background: var(--sheet); text-align: center; overflow-wrap: break-word; }
+.fl-step { border-radius: var(--radius-s); }
+.fl-step.stops { border-style: double; border-width: 3px; }
+.fl-end { border-radius: 999px; color: var(--graphite); }
+/* a hexagon: a question is not a step. The border is the coloured shape behind. */
+.fl-q { padding: 1.5px; border: 0; background: var(--petrol); clip-path: polygon(0.8rem 0, calc(100% - 0.8rem) 0, 100% 50%, calc(100% - 0.8rem) 100%, 0.8rem 100%, 0 50%); }
+.fl-q > span { display: block; padding: 0.35rem 1.2rem; background: var(--petrol-soft); clip-path: polygon(0.8rem 0, calc(100% - 0.8rem) 0, 100% 50%, calc(100% - 0.8rem) 100%, 0.8rem 100%, 0 50%); }
+.fl-arms { display: flex; width: 100%; justify-content: center; }
+.fl-node > .fl-arms::before { display: none; }
+/* as wide as its content: the question stands over the middle of the two, which always falls between their centre lines */
+.fl-arm { position: relative; flex: 1 1 auto; min-width: 6.5rem; display: flex; flex-direction: column; align-items: center; padding: 0.75rem 0.4rem; }
+.fl-arm::before, .fl-arm::after { content: ""; position: absolute; border: 0 solid var(--rule-strong); width: 50%; height: 0.75rem; }
+.fl-arm::before { top: 0; border-top-width: 1.5px; }
+.fl-arm::after { bottom: 0; border-bottom-width: 1.5px; }
+.fl-arm:first-child::before { right: 0; border-left-width: 1.5px; }
+.fl-arm:last-child::before { left: 0; border-right-width: 1.5px; }
+.fl-arm:first-child::after { right: 0; border-left-width: 1.5px; }
+.fl-arm:last-child::after { left: 0; border-right-width: 1.5px; }
+.fl-arm > b { font-size: 0.72rem; color: var(--graphite); }
+.fl-arm.taken > b { color: var(--on-petrol); background: var(--green); border-radius: 999px; padding: 0 0.45rem; }
+.fl-arm > .fl-seq { flex: 1; width: 100%; }
+.fl-arm > .fl-seq::after { content: ""; flex: 1; border-left: 1.5px solid var(--rule-strong); min-height: 0.4rem; }
+.fl-box { display: flex; flex-direction: column; align-items: center; min-width: 9rem; padding: 0.5rem 0.7rem; border: 1.5px dashed var(--violet); border-radius: var(--radius-m); background: color-mix(in srgb, var(--violet-soft) 45%, transparent); }
+.fl-box.group { border-color: var(--rule-strong); background: transparent; }
+.fl-head { border-color: var(--violet); border-radius: var(--radius-m); }
+.group > .fl-head { border-color: var(--rule-strong); }
+.fl-back { margin-top: 0.5rem; font-size: 0.74rem; color: var(--violet); }
+/* the way a run took; the skipped part is dashed too, not only paler */
+.fl-node.ran > .fl-step, .fl-node.ran > .fl-box > .fl-head { border-color: var(--green); background: var(--green-soft); }
+.fl-node.ran > .fl-q { background: var(--green); }
+.fl-node.ran > .fl-q > span { background: var(--green-soft); }
+.fl-node.skip > * { opacity: 0.45; }
+.fl-node.skip .fl-node.skip > * { opacity: 1; } /* paler once, not at every level */
+.fl-node.skip > .fl-step { border-style: dashed; }
+.fl-node.current > .fl-step, .fl-node.current > .fl-box > .fl-head { outline: 3px solid var(--petrol); outline-offset: 1px; }
+.fl-node.current > .fl-q { background: var(--petrol); padding: 3px; }
+.plan-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); border: 1px solid var(--rule); border-radius: var(--radius-m); margin: 1.4rem 0; background: var(--sheet); overflow: hidden; }
+.plan-pair > pre { margin: 0; padding: 0.9rem 1rem; white-space: pre-wrap; font-size: 0.84rem; line-height: 1.6; }
+.plan-pair .fl-step, .plan-pair .fl-head { max-width: 9rem; } /* half a page: two arms still fit */
+.plan-pair > .flow { border-top: 0; border-left: 1px solid var(--rule); }
+@media (max-width: 40rem) { .plan-pair { grid-template-columns: minmax(0, 1fr); } .plan-pair > .flow { border-left: 0; border-top: 1px solid var(--rule); } }
+@media print { .flow { break-inside: avoid; background-image: none; } }

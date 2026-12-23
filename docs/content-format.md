@@ -69,6 +69,14 @@ A kivételeket a [13. fejezet](chapter:P9) tanítja.
 chapter number without a link. The reader opens the chapter if it is written;
 a planned one stays plain text.
 
+An example or a task of the same chapter is named by its number, never by its
+id. `content check` compares the number with the reading order, and the Word
+export prints it:
+
+```
+Nézd meg újra a [4. példát](example:ex4), aztán oldd meg a [2. feladatot](task:gy-port).
+```
+
 ### Directives
 
 ```
@@ -169,6 +177,54 @@ for item in ...:
   interpreter (`python -I`), in an empty temporary folder, with a minimal
   environment and a timeout.
 
+### Values to change, flowcharts and plans
+
+`vary=` on an example names the values the reader may change on the spot
+([ADR 0032](adr/0032-show-what-really-happens.md)):
+
+````
+```python id=ex3 level=2 vary="szazalek:60:100:0.5, nev:web01|db01"
+nev = "web01"
+szazalek = 85.0
+```
+````
+
+- A number is `name:min:max` or `name:min:max:step`; a text is
+  `name:first|second`; a logical value is `name:False|True`.
+- The program must give the name a plain value on one line of its own.
+- QA runs the example with every text, and with both ends and the middle of a
+  range. It must not fail, and the output must depend on the value.
+
+Every Python example, solution and recorded run that decides or repeats has a
+**Folyamatábra** button (up to 45 lines). `flow=open` shows the flowchart from
+the start.
+
+In the step view a program with a list, tuple, dictionary or set also has a
+**Memória** button: names on the left, objects on the right, an arrow from each
+name to its object. `memory=open` shows it from the start. Use it where the
+question is which name stands for which object.
+
+A `plan` block is an algorithm in Hungarian. The reader shows it next to its
+flowchart:
+
+````
+```plan
+kérd be a foglaltságot
+ha legalább 90:
+    írd ki: KRITIKUS
+különben ha legalább 80:
+    írd ki: FIGYELEM
+különben:
+    írd ki: OK
+minden névre:
+    írd ki a nevet
+```
+````
+
+- `ha …:`, `különben ha …:` and `különben:` open a decision; a line starting
+  with `minden`, `amíg` or `ismételd` a loop. What belongs to them is indented.
+- `web/src/flow.ts` reads plans and programs with the same rules.
+
 ### Data files
 
 A chapter may ship small data files under `data/` (`.json`, `.jsonl`,
@@ -225,6 +281,9 @@ The task.
   and `shows(text, value, what, units, about, other)` also asks for the unit and
   the label, wherever they stand. `typed_in(value)` tells whether the program
   contains the number itself; comments do not count.
+- `predicted(name, want, why)` checks what the learner wrote into a variable
+  before running the program; `why` points to the rule. `decides(out, want,
+  options, given)` requires exactly one of the possible messages.
 - A check that returns a text passes, and the learner sees the text. Use it for
   what a program can show but not judge.
 - An exam's reference solution is the first Python block in its
@@ -233,6 +292,17 @@ The task.
   finds the check file from `check=`.
 - `starter` and `solves` blocks are exercise code: they are not run as
   examples and need no `id`/`level`.
+- The starting code has to end by itself. `kind=debug endless=true` is the
+  exception: there the learner has to find out why it never stops.
+- `kind=modify` is a working program with a different need
+  ([ADR 0031](adr/0031-from-following-to-planning.md)). It needs a `starter`,
+  which has to run without an error and must not pass yet.
+- `follows=<id>` names an earlier checked exercise. The editor starts from the
+  learner's own solution of it, or from the reference if they looked at that.
+  QA requires that the earlier reference does not pass here.
+- A `solves=<id> alt="Ciklus nélkül"` block is a second right solution under a
+  name of its own. QA runs it like an `_ok_` file; the reader shows it below the
+  reference, and the solution text compares the two.
 
 ### Terminal sessions
 
@@ -283,10 +353,48 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   `solution for=` block gives the detailed reasoning.
 - `prediction id= for=<example>`: the learner writes what the example
   prints, then runs it. `lines=N` compares only the first N lines.
-- `viz id= kind=sampling|tokenizer|jsonscan`: the parameters are a
+- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar|numberline|parts|gitboard|caselab|probe|review|commits`:
+  the parameters are a
   ```` ```json ```` block inside the directive; the rest of the body is
   the caption. The data is computed by `stacklab.viz` on the server, so the
-  same code is unit-tested.
+  same code is unit-tested. `bits` is a row of switches: `width` (4, 8 or 16),
+  `value`, `show` (any of `sum`, `hex`, `signed`, `count`), `targets`
+  (`{"text": …, "value": …}`, numbers to set by hand), and `mask` with `op`
+  for a second row and the result. `encoding` takes a text apart into
+  characters, code points and bytes: `samples` (`{"label": …, "text": …}`),
+  `write`, `read` (another code page reads the same bytes), `bits`, `names`.
+  `nextword` lets the learner continue a sentence with the words a counted model
+  allows: `sentences`, `context` (how many words it looks back) and `choose` (the
+  learner sets that number). `terminal` is a pretended PowerShell: `cwd`, `dirs`,
+  `files` (path and what the program in it prints) and `goals` (`text`, with
+  `cwd`, `has`, `says` or `who` as the condition).
+  `signature` shows which value of a typed call goes to which parameter:
+  `samples` (`{"header": …, "call": …}`) and `goals` (`text`, with `got` for
+  the expected values or `says` for a word of the problem). `grammar` measures a
+  text against ABNF rules: `rules` (a list, the last one is the goal) and `samples`.
+  On a `numberline` the learner marks the numbers a sentence allows: `first`,
+  `last`, `items` (`{"text": …, "test": "3 <= n < 8", "why": …}`). In `parts`
+  the learner gives a role to every marked part of a sentence: `roles` and
+  `items` (`{"parts": [["text", "role"], ["text"]], "why": …}`); a part without
+  a role is only shown. `gitboard` is a model of the three places of Git, with one
+  text per file: `work`, `index`, `commits` (`{"id": …, "message": …, "files": …}`)
+  and `goals`, met one after the other (`text`, with `status`, `commits`, `lost`,
+  `work` or `ran` as the condition). `caselab` hides broken programs behind the
+  learner's own test cases: `rule` and every `steps` of `broken` (with a `why`) list
+  where a group starts and the answer from there (`[[0, "free"], [6, "paid"]]`),
+  `first`, `last` and `unit` describe the input. `probe` has `items`, each a wrong
+  calculation: `input`, the result `want`ed, and `steps` (`does`, `code` with `x` as
+  the value of the step before, `value`); the faulty step also has `want`, and the
+  item its `fixed` code. The tests run every `code` and compare the values.
+  `review` puts a received function next to its request: `items` with `request`,
+  `code` (a list of lines) and `needs` (`text`, the `lines` that decide about it,
+  empty if there is none, `holds`, and a `call` with what it `got` and what the
+  request `want`s). The tests run the calls here too.
+  `commits` lets the reader put a piece of work together from six `pieces` with
+  fixed ids (`net`, `shape`, `featureTest`, `feature`, `fixTest`, `fix`; each with
+  `kind`, `title`, `text`, the test pieces also with `cases`). `code` lists the
+  lines of the program with the pieces they need (`if: "shape&!feature"`). The
+  tests run every state of the program and let Git say when a revert clashes.
 - `walkthrough id= kind=request title=`: the steps are an ordered list;
   each item starts with a bold title, and a `✗` in the title marks a
   failure path. `kind=trace for=<example>` records a real run instead.
@@ -311,7 +419,7 @@ link to it uses its title, and no public chapter may link to it.
 
 ### Concepts, worked examples, the ladder and threads (standard 2)
 
-A **concept** explains one new idea in four labelled parts. `covers` lists
+A **concept** explains one new idea in five labelled parts. `covers` lists
 the syllabus constructs it explains:
 
 ```markdown
@@ -322,6 +430,9 @@ the syllabus constructs it explains:
 
 **Mire használjuk?** Real uses.
 
+**Miről ismered fel?** What in the wording of a problem points to it, and how it
+differs from the tool next to it.
+
 **Mire figyelj?** Limits and common errors.
 :::
 ```
@@ -330,8 +441,11 @@ A **worked** example shows the thinking from problem to program, with the
 parts **A feladat**, **Terv**, **Megvalósítás** and **Ellenőrzés**. Code
 blocks may follow any part.
 
-Every **exercise** carries `ladder=guided`, `ladder=independent` or
-`ladder=transfer`.
+Every **exercise** carries `ladder=try`, `ladder=guided`,
+`ladder=independent` or `ladder=transfer`.
+
+A **check** with `kind=choose` describes a need without naming the tool, and
+asks which one fits. Its wrong options are tools that nearly work.
 
 A **project** in a registry thread names it: `:::project id=pj1
 thread=monitor builds_on="P3"`. The program at the end of the chapter is
@@ -377,6 +491,7 @@ an example.
 | `OBJECTIVES` | full ids, `"P3.o2 P2.o4"`; at least one from its own chapter |
 | `KIND` | `program` (default), `debug` or `read` |
 | `STARTER` | the code the learner starts from; may be missing |
+| `DESCRIBED` | constructs not taught yet, `"meth:center"`; the task quotes their description in a `>` block, because reading it is the task |
 | `SOLUTION` | the reference program; its output is the expected output |
 | `MISTAKES` | at least two pairs of (explanation, wrong program) |
 | `make(rng)` | the drawn values; `$name` in the texts and programs stands for them |
@@ -443,3 +558,10 @@ To print a chapter's AST:
 ```
 uv run stacklab content ast P1
 ```
+
+## Trace tables
+
+`:::trace id= for=<example> watch="i, osszeg" line=3 first="1 | 1"` asks the
+learner for the values of the watched names after each time that line has run.
+The right values come from a real run; `first=` (optional) gives the first row.
+`qa run` wants 2 to 12 rows and a value for every name.

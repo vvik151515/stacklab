@@ -1,0 +1,6 @@
+a = "tünet"
+b = "találgatás"
+c = "tünet"
+d = "ok"
+e = "találgatás"
+f = "ok"

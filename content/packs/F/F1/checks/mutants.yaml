@@ -8,3 +8,12 @@
 - program: pj-vizsgalo
   change: "input('Méret (üres: vége): ').strip() -> input('Méret (üres: vége): ')"
   why: a split a szóközöket úgyis eldobja, a csupa szóközös sorról pedig a feladat nem beszél
+- program: pb-arlista
+  part: main
+  why: a kiíró sorokat a kiinduló kód adja; a feladat a vegosszeg függvényről szól, és azt az ellenőrzés közvetlenül hívja
+- program: pb-blokk
+  part: main
+  why: a próbáló ciklust a kiinduló kód adja; a függvényt az ellenőrzés közvetlenül hívja
+- program: gy-ablak
+  change: "mbit * 1000 ** 2 * szazalek / 100 -> round(mbit * 1000 ** 2 * szazalek / 100)"
+  why: bit per másodpercben ez milliós egész szám, a kerekítése nem látszik

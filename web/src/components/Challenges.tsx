@@ -7,7 +7,9 @@ import { linkProps, navigate } from "../router";
 import type { ChallengeList, ChallengeRow, ChallengeView, RunResult, SituationResult, TrialResult, TrialRun } from "../types";
 import { Blocks } from "./Blocks";
 import { Editor } from "./Editor";
+import { Flow } from "./Flow";
 import { RunOutput } from "./Output";
+import { Stuck } from "./ProjectPlan";
 import { Marked, Verdict } from "./Situations";
 import { StdinBox, usesInput } from "./Stdin";
 
@@ -132,8 +134,11 @@ function Challenge({ view, onChange }: { view: ChallengeView; onChange: (v: Chal
           <h2>{open ? "2. Hogyan fogsz hozzá?" : "A terved"}</h2>
           <label>
             <b>Milyen lépésekre bontod?</b>
-            <span className="small muted">Soronként egy lépés, a saját szavaiddal. Olyan kicsi legyen, hogy külön ki tudd próbálni.</span>
-            <textarea rows={4} maxLength={4000} value={notes.parts} readOnly={!open} onChange={(e) => set("parts", e.target.value)} />
+            <span className="small muted">Soronként egy lépés, a saját szavaiddal. Olyan kicsi legyen, hogy külön ki tudd próbálni. A „ha …:”, „különben:”, „minden …:” kezdetű sorok alá beljebb írd a hozzájuk tartozó lépéseket, és a rajz is megmutatja.</span>
+            <span className="plan-steps">
+              <textarea className="steps" rows={6} maxLength={4000} value={notes.parts} readOnly={!open} onChange={(e) => set("parts", e.target.value)} />
+              {notes.parts.trim() && <Flow source={notes.parts} lang="plan" />}
+            </span>
           </label>
           <label>
             <b>Melyik lépéshez mit használsz, és miért azt?</b>
@@ -159,6 +164,7 @@ function Challenge({ view, onChange }: { view: ChallengeView; onChange: (v: Chal
       {open && (
         <section className="challenge-step">
           <h2>Elakadtál?</h2>
+          <Stuck />
           {view.help.map((h, k) => <aside className="box hint" key={k}><div className="box-head">{k + 1}. segítség</div><Blocks nodes={h.children ?? []} /></aside>)}
           <div className="btn-row">
             {view.hints < view.help_steps && <button className="btn" disabled={busy} onClick={() => act(async () => onChange(await api.challengeHint(view.id, view.seed)))}>Kérek segítséget ({view.hints + 1}/{view.help_steps})</button>}
@@ -259,7 +265,7 @@ function Work({ view, right, busy, act, reload }: { view: ChallengeView; right: 
   );
 }
 
-function OwnTrials({ rows }: { rows: TrialRun[] }) {
+export function OwnTrials({ rows }: { rows: TrialRun[] }) {
   const bad = rows.filter((r) => !r.passed);
   return (
     <div className="output" aria-live="polite">

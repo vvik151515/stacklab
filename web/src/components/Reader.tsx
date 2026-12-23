@@ -107,11 +107,11 @@ export function Reader({ id, prefs, setCommands }: { id: string; prefs: Prefs; s
     const jump = (el: string) => () => goTo(el);
     const out: Command[] = sections.map((s, k) => ({ id: `s-${s.anchor}`, group: "Rész", label: `${k + 1}. ${s.text}`, run: jump(s.anchor) }));
     for (const n of collect(ctx.chapter.body, (n) => n.type === "code" && n.attrs?.lang === "python" && Boolean(params(n).id)))
-      out.push({ id: `c-${params(n).id}`, group: "Példa", label: params(n).id, run: jump(`kod-${params(n).id}`) });
+      out.push({ id: `c-${params(n).id}`, group: "Példa", label: `${ctx.chapter.names[params(n).id]}: ${(n.text ?? "").split("\n")[0].slice(0, 50)}`, run: jump(`kod-${params(n).id}`) });
     for (const n of collect(ctx.chapter.body, (n) => n.type === "directive" && ["exercise", "exam", "project"].includes(String(n.attrs?.name))))
-      out.push({ id: `e-${params(n).id}`, group: "Feladat", label: jumpLabel(n), run: jump(`feladat-${params(n).id}`) });
+      out.push({ id: `e-${params(n).id}`, group: "Feladat", label: jumpLabel(n, ctx.chapter.names[params(n).id]), run: jump(`feladat-${params(n).id}`) });
     for (const n of collect(ctx.chapter.body, (n) => n.type === "directive" && n.attrs?.name === "check"))
-      out.push({ id: `k-${params(n).id}`, group: "Kérdés", label: jumpLabel(n), run: jump(`kerdes-${params(n).id}`) });
+      out.push({ id: `k-${params(n).id}`, group: "Kérdés", label: jumpLabel(n, ctx.chapter.names[params(n).id]), run: jump(`kerdes-${params(n).id}`) });
     out.push({ id: "focus", group: "Nézet", label: focus ? "Kilépés a fókusz módból" : "Fókusz mód", run: focus ? leaveFocus : enterFocus });
     return out;
   }, [ctx, sections, goTo, focus, enterFocus, leaveFocus]);

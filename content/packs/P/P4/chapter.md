@@ -23,6 +23,8 @@ A [3. fejezet](chapter:P3) szervermonitora már dönt: riaszt, ha baj van. De eg
 - egy szöveg minden karakterét megvizsgálni;
 - pontosan adott számú lépést megtenni, például ötször újrapróbálni.
 
+A ciklus nyelvtana néhány sor. A nehezebb kérdés az, hogyan jut el valaki egy feladattól a ciklusig: mi ismétlődik, meddig, és mit kell közben megjegyezni. Erről külön rész szól.
+
 A fejezet végén a szervermonitor egymás után több szervert ellenőriz, minden adatot addig kér, amíg érvényes nem lesz, és a végén összesítést ír.
 
 :::prereq chapter=P3
@@ -40,16 +42,22 @@ A [3. fejezetből](chapter:P3) ezekre lesz szükség:
 
 A [[ciklus]] egy programrészt ismétel. A `while` („amíg”) ciklus addig hajtja végre a [[ciklusmag]]ot, amíg a feltétele igaz. Olyan, mint egy `if`, amely a blokkja végén visszaugrik, és újra megvizsgálja a feltételt.
 
-Egy lemez foglaltsága naponta 20 GB-tal nő. Hányadik napon éri el a 450 GB-os figyelmeztetési szintet?
+Egy lemezen most 365 GB foglalt, és ez naponta 20 GB-tal nő. Hányadik napon éri el a 450 GB-os figyelmeztetési szintet? Számold végig előbb kézzel, és közben figyeld, mit csinálsz:
 
-```python id=ex1 level=1
+- 365 még 450 alatt van. Hozzáadok 20-at: 385. Ez az 1. nap.
+- 385 még 450 alatt van. Hozzáadok 20-at: 405. Ez a 2. nap.
+- 405 még 450 alatt van. Hozzáadok 20-at: 425. Ez a 3. nap.
+
+Ugyanaz a három lépés jön újra és újra: megnézed, alatta van-e még; hozzáadsz 20-at; számolsz egy napot. A program pontosan ezt írja le, de csak egyszer:
+
+```python id=ex1 level=1 vary="foglalt:300:470:5" flow=open
 foglalt = 365
 nap = 0
 while foglalt < 450:
     foglalt += 20
     nap += 1
     print(f"{nap}. nap: {foglalt} GB")
-print(f"A 450 GB-os küszöböt a(z) {nap}. napon éri el.")
+print(f"A 450 GB-os küszöb elérése: {nap}. nap")
 ```
 
 ```output for=ex1
@@ -58,18 +66,17 @@ print(f"A 450 GB-os küszöböt a(z) {nap}. napon éri el.")
 3. nap: 425 GB
 4. nap: 445 GB
 5. nap: 465 GB
-A 450 GB-os küszöböt a(z) 5. napon éri el.
+A 450 GB-os küszöb elérése: 5. nap
 ```
 
 :::explain for=ex1
-- L1: A kiinduló foglaltság.
-- L2: A napok számlálója; a ciklus előtt nullázzuk.
-- L3: A ciklus feltétele: amíg a foglaltság 450 alatt van, a behúzott sorok újra és újra lefutnak.
-- L4: Egy nap növekedése. Ez a sor gondoskodik arról, hogy a feltétel egyszer hamis legyen.
-- L5: A számláló eggyel nő.
-- L6: A napi állapot kiírása; ez is a ciklusmag része, ezért minden körben lefut.
-- L7: Nincs behúzva, ezért csak a ciklus után, egyszer fut le. A 445 GB még a küszöb alatt van, a 465 már nem, ezért az 5. nap a válasz.
+- L1-2: A kiinduló állapot: ennyi a foglalt hely, és még egy nap sem telt el. Mindkettő a ciklus előtt áll, mert csak egyszer kell beállítani.
+- L3: Az első lépés, a kérdés. Amíg igaz, a behúzott sorok lefutnak, és a program visszatér ide.
+- L4-6: A másik két lépés és a kiírás. A `foglalt += 20` gondoskodik arról, hogy a válasz egyszer „nem” legyen.
+- L7: Nincs behúzva, ezért csak a ciklus után, egyszer fut le.
 :::
+
+Állítsd a kezdőértéket 450-re vagy fölé. A kérdésre már elsőre „nem” a válasz, ezért a ciklusmag **egyszer sem** fut le, és a 0. nap jön ki. Ez helyes: a lemez már ma a küszöbön van.
 
 :::figure id=f-nyomkovetes src=ciklus-nyomkovetes.svg alt="Táblázat négy oszloppal: mikor, nap, foglalt, a feltétel. Kezdet: 0, 365, 365 < 450 igaz. 1. kör után: 1, 385, igaz. 2. kör után: 2, 405, igaz. 3. kör után: 3, 425, igaz. 4. kör után: 4, 445, igaz. 5. kör után: 5, 465, 465 < 450 hamis, piros kiemeléssel. Alatta: a feltétel minden kör elején kiértékelődik; az 5. kör után hamis, ezért a ciklus véget ér."
 Nyomkövető táblázat. Egy ciklust papíron úgy követsz végig, hogy soronként felírod a változók értékét és a feltételt. A StackLab **Lépésenként** gombja ugyanezt mutatja.
@@ -80,13 +87,75 @@ Nyomkövető táblázat. Egy ciklust papíron úgy követsz végig, hogy soronk�
 
 **Hogyan működik?** A `while feltétel:` után a behúzott sorok a ciklusmag. A Python megvizsgálja a feltételt; ha igaz, végrehajtja a ciklusmagot, majd visszatér a feltételhez. Ha a feltétel hamis (akár már az első vizsgálatkor), a ciklusmag kimarad, és a program a ciklus utáni sorral folytatódik. Egy kör (egy [[iteráció]]) a ciklusmag egyszeri végrehajtása.
 
-**Mire használjuk?** Előrejelzésre (hány nap múlva éri el a küszöböt), bemenet ismételt bekérésére (amíg érvényes nem lesz), és változó hosszúságú adatsorok feldolgozására (amíg jön újabb sor).
+**Miről ismered fel?** A feladatban „amíg”, „addig, míg”, „hányadik”, „mikor éri el” szerepel, és a lépések számát te sem tudod előre megmondani. Ha kézzel számolva ugyanazt a mondatot ismétled, a mondat a ciklusmag, az pedig, amikor abbahagyod, a feltétel ellentéte.
 
 **Mire figyelj?** A ciklusmagnak meg kell változtatnia valamit, amitől a feltétel egyszer hamis lesz; ha nem teszi, a ciklus soha nem áll meg: ez a [[végtelen ciklus]]. A StackLab egy idő után leállítja a futást; egy terminálban a Ctrl+C szakítja meg. A számlálókat és az összegeket a ciklus **előtt** kell kezdőértékre állítani, különben minden körben újraindulnak.
 :::
 
 :::claim id=c-while
 A `while` ciklus ismételten kiértékeli a feltételt, és amíg igaz, végrehajtja a ciklusmagot; ha a feltétel hamis (akár már az első vizsgálatkor), a ciklus véget ér.
+:::
+
+:::exercise id=pb-hetek objective=o1 kind=program ladder=try check=pb_hetek
+**Mikorra jön össze?** Egy 96 000 forintos eszközre hetente 15 000 forintot teszel félre. Hány hét múlva van meg az ára? Hetente add hozzá az összeget, és a végén ezt írd ki: `7 hét`. Az ellenőrzés más árral és más heti összeggel is kipróbálja.
+:::
+
+```python starter=pb-hetek
+ar = 96000
+heti = 15000
+```
+
+```python solves=pb-hetek
+ar = 96000
+heti = 15000
+van = 0
+het = 0
+while van < ar:
+    van += heti
+    het += 1
+print(het, "hét")
+```
+
+:::hint for=pb-hetek level=1
+Számold végig kézzel az első három hetet. Két dolgot írsz fel közben: mennyi van már, és hányadik hét ez. Abbahagyod, amikor megvan az ár, tehát addig folytatod, **amíg** kevesebb van.
+:::
+
+:::solution for=pb-hetek
+A feltétel `van < ar`. Nézd meg azt az esetet is, amikor pont kijön: 60 000 forint, heti 15 000. A 4. hét után `60000 < 60000` hamis, a ciklus megáll. A `<=` jellel lenne egy fölösleges ötödik hét.
+
+Osztással és fölfelé kerekítéssel is kiszámolható. A ciklus akkor válik nélkülözhetetlenné, ha a lépések nem egyformák, például minden hónapban többet teszel félre.
+:::
+
+:::exercise id=pb-nemall objective=o1 kind=debug endless=true ladder=try check=pb_nemall
+**Nem áll meg.** Egy akkumulátor 20 százalékról indul, és negyedóránként 15 százalékot töltődik. A program azt írja ki, hány negyedóra múlva lesz tele. Ha futtatod, nem jön eredmény, és egy idő után a StackLab leállítja. Írd fel papíron a `toltes` egymás utáni értékeit, keresd meg, miért nem lesz a feltétel soha hamis, és javítsd ki.
+:::
+
+```python starter=pb-nemall
+toltes = 20
+negyedora = 0
+while toltes != 100:
+    toltes += 15
+    negyedora += 1
+print(negyedora, "negyedóra")
+```
+
+```python solves=pb-nemall
+toltes = 20
+negyedora = 0
+while toltes < 100:
+    toltes += 15
+    negyedora += 1
+print(negyedora, "negyedóra")
+```
+
+:::hint for=pb-nemall level=1
+20, 35, 50, 65, 80, 95, és utána? Van olyan kör, amikor a `toltes` pontosan 100?
+:::
+
+:::solution for=pb-nemall
+A 95 után 110 jön, a 100 kimarad. A `toltes != 100` ezért mindig igaz. A `toltes < 100` már a 110-nél hamis.
+
+A tanulság nem csak erre a programra szól: ha egy érték lépésekben változik, a megálláshoz ne pontos egyezést várj, hanem azt nézd, **elérte vagy túllépte-e** a határt.
 :::
 
 ## Addig olvas, amíg jön: a záró jel
@@ -115,13 +184,10 @@ Beolvasott sorok: 2
 ```
 
 :::explain for=ex2
-- L1: A számláló kezdőértéke, a ciklus előtt.
-- L2: Az első sor beolvasása, szintén a ciklus előtt, hogy a feltételnek legyen mit vizsgálnia.
-- L3: Amíg a sor nem üres, feldolgozzuk.
-- L4: A feldolgozás itt csak számolás.
-- L5: A következő sor beolvasása a ciklusmag végén. Ha ez a sor hiányozna, a `sor` értéke soha nem változna, és a ciklus végtelen lenne.
-- L6: Egy üres sor, hogy az összesítés elváljon a kérdésektől.
-- L7: Az eredmény: két sor jött az üres sor előtt.
+- L2: Az első sort még a ciklus előtt olvassuk be, hogy a feltételnek legyen mit megvizsgálnia.
+- L3-4: Amíg a sor nem üres, feldolgozzuk. A feldolgozás itt csak számolás.
+- L5: A következő sor beolvasása. Ha ez hiányozna, a `sor` értéke soha nem változna, és a ciklus az első sort számolná a végtelenségig.
+- L6: Az üres `print()` azért kell, hogy az összesítés ne a kérdések végére kerüljön.
 :::
 
 ## Kilépés és átugrás: break és continue
@@ -154,14 +220,10 @@ Lemezméret GB-ban (üres: vége): Lemezméret GB-ban (üres: vége): Összesen:
 ```
 
 :::explain for=ex3
-- L1: Az összeg [[gyűjtőváltozó]]ja, a ciklus előtt nullázva.
-- L2: A feltétel mindig igaz: a ciklus csak a `break`-kel ér véget.
-- L3: Egy sor beolvasása, levágva a széleit.
-- L4: Üres sor a záró jel.
-- L5: A `break` azonnal kilép a ciklusból; a program a ciklus utáni `print`-tel folytatódik.
-- L6-8: Ha a szöveg nem csak számjegyekből áll, jelezzük (a `!r` a szöveget idézőjelekkel írja ki, ahogy a `repr`), és a `continue` átugorja a kör hátralévő részét: a hibás érték nem kerül az összegbe, és jön a következő sor.
-- L9: Ide csak érvényes szám jut: hozzáadjuk az összeghez.
-- L10: A ciklus után az eredmény: 500 + 250 = 750.
+- L2: A feltétel mindig igaz, a ciklus csak a `break`-kel ér véget. A beolvasás így elég egyszer, a kör elején.
+- L4-5: Üres sor: vége. A `break` után a program rögtön a ciklus utáni sorral folytatja.
+- L6-8: Ha a szöveg nem csak számjegyekből áll, jelezzük, és a `continue` kihagyja a kör maradékát. A `!r` idézőjelekkel írja ki a szöveget, ahogy a `repr`.
+- L9: Ide már csak érvényes szám juthat el, ezért nem kell `else`.
 :::
 
 :::figure id=f-break src=break-continue.svg alt="Egy szaggatott keretben a while True ciklus négy lépése egymás alatt: szoveg = input, if szoveg == üres: break, if not szoveg.isdecimal(): continue, osszeg += int(szoveg). A break dobozából piros nyíl vezet ki a keretből a ciklus utáni print sorhoz. A continue dobozából narancs nyíl vezet vissza a ciklus elejére, az utolsó dobozból kék nyíl szintén. Mellette: a break kilép a ciklusból; a continue a kör hátralévő részét kihagyja és a következő kör elejére ugrik; a while True magától soha nem áll meg."
@@ -173,13 +235,165 @@ A `break` és a `continue` útja. A `break` a ciklus utáni sorra, a `continue` 
 
 **Hogyan működik?** A `break` azonnal befejezi a legbelső ciklust, amelyben áll; a program a ciklus utáni első sorral folytatódik. A `continue` a ciklusmag hátralévő részét kihagyja, és a következő körrel folytatja (a `while`-nál a feltétel újbóli vizsgálatával). Mindkettő csak cikluson belül állhat, és jellemzően egy `if` ágában.
 
-**Mire használjuk?** A `while True:` + `break` a bemenetolvasás és az újrapróbálás szokásos szerkezete: „kérdezz, és ha jó a válasz, lépj ki”. A `continue` a szűrésre való: az érvénytelen, üres vagy érdektelen elemeket átugorja (például a megjegyzéssorokat egy konfigurációs fájlban).
+**Miről ismered fel?** A kilépés oka a kör **közepén** derül ki: beolvastad, és üres; megnézted, és megvan. Erre való a `break`. A `continue` akkor kell, ha a feladat azt mondja: „hagyd ki”, „ne számítson bele”, de a többivel menj tovább.
 
 **Mire figyelj?** A `while True:` ciklusban minden útnak el kell jutnia egy `break`-hez, különben a ciklus végtelen. A `continue` előtt a ciklusnak már tovább kell lépnie (a következő sort beolvasnia), különben ugyanazt az elemet dolgozza fel újra és újra. Egymásba ágyazott ciklusoknál a `break` csak a belsőből lép ki.
 :::
 
 :::claim id=c-break
 A `break` a legbelső körülvevő ciklust fejezi be, a `continue` pedig a legbelső körülvevő ciklus következő körével folytatja.
+:::
+
+:::exercise id=pb-beallitasok objective=o3 kind=modify ladder=try check=pb_beallitasok
+**Ami nem beállítás.** Egy beállításfájl sorait másolod be, üres sorral a végén. A program megszámolja a sorokat, de a `#` jellel kezdődőeket is, pedig azok csak megjegyzések. Írd át úgy, hogy ezeket hagyja ki.
+:::
+
+```python starter=pb-beallitasok
+darab = 0
+while True:
+    sor = input("> ").strip()
+    if sor == "":
+        break
+    darab += 1
+print("Beállítások:", darab)
+```
+
+```python solves=pb-beallitasok
+darab = 0
+while True:
+    sor = input("> ").strip()
+    if sor == "":
+        break
+    if sor.startswith("#"):
+        continue
+    darab += 1
+print("Beállítások:", darab)
+```
+
+```python solves=pb-beallitasok alt="Csak akkor számol, ha kell"
+darab = 0
+while True:
+    sor = input("> ").strip()
+    if sor == "":
+        break
+    if not sor.startswith("#"):
+        darab += 1
+print("Beállítások:", darab)
+```
+
+:::hint for=pb-beallitasok level=1
+Hol dől el, hogy a sor számít-e: a beolvasás előtt, közte és a számolás között, vagy a számolás után? Melyik szó mondja azt, hogy „ezzel ne foglalkozz, jöjjön a következő”?
+:::
+
+:::solution for=pb-beallitasok
+A vizsgálat helye a kilépés után és a számolás előtt van: a `#`-os sornál a `darab` növelése kimarad, de a ciklus megy tovább.
+
+**A két megoldás összevetése.** Itt mindkettő jó, mert a feldolgozás egyetlen sor. Ha tíz sor volna, a második változatban mind a tízet be kellene húzni egy `if` alá. A `continue` előre kiszűri, ami nem kell, és a lényeg egy szinttel kijjebb marad.
+:::
+
+## Amit közben meg kell jegyezni: a gyűjtőváltozó
+
+A ciklusmag minden körben új adatot kap, és az előző elveszik. Ha a végén az **összes** adatról akarsz mondani valamit, menet közben kell feljegyezned. Az a változó, amelyikben gyűjtöd, a [[gyűjtőváltozó]].
+
+Képzeld el, hogy valaki számokat olvas fel neked, és csak egyetlen kis cetlire írhatsz. Mi áll a cetlin az elején, és mit teszel vele minden új számnál?
+
+| Mit kérdeznek a végén? | A cetlin az elején | Minden új számnál |
+| --- | --- | --- |
+| Hány szám volt? | 0 | eggyel növeled |
+| Mennyi az összegük? | 0 | hozzáadod |
+| Mennyi az átlaguk? | két cetli: darab és összeg | mindkettőt vezeted, a végén osztasz |
+| Melyik a legkisebb? | még semmi | az elsőt felírod, utána csak kisebbre cseréled |
+| Volt-e köztük 100 fölötti? | „nem” | ha találsz, átírod „igen”-re, és többé nem írod vissza |
+
+Egy program négy cetlivel, amely válaszidőket olvas:
+
+```python id=ex12 level=2
+darab = 0
+osszeg = 0
+legkisebb = 0
+volt_lassu = False
+while True:
+    szoveg = input("Válaszidő (ms, üres: vége): ").strip()
+    if szoveg == "":
+        break
+    ido = int(szoveg)
+    darab += 1
+    osszeg += ido
+    if darab == 1 or ido < legkisebb:
+        legkisebb = ido
+    if ido > 100:
+        volt_lassu = True
+print()
+if darab > 0:
+    print(f"{darab} mérés, átlag {osszeg / darab:.1f} ms")
+    print(f"Leggyorsabb: {legkisebb} ms, volt 100 ms fölötti: {volt_lassu}")
+```
+
+```stdin for=ex12
+48
+130
+12
+20
+
+```
+
+```output for=ex12
+Válaszidő (ms, üres: vége): Válaszidő (ms, üres: vége): Válaszidő (ms, üres: vége): Válaszidő (ms, üres: vége): Válaszidő (ms, üres: vége): 
+4 mérés, átlag 52.5 ms
+Leggyorsabb: 12 ms, volt 100 ms fölötti: True
+```
+
+:::explain for=ex12
+- L1-4: A négy cetli, mind a ciklus előtt. Ha bármelyik a ciklusba kerül, minden körben üresen kezdi.
+- L12-13: Az első mérést mindig felírjuk, akármekkora. Enélkül a 0 kezdőérték maradna a legkisebb, és olyan időt írnánk ki, amelyet senki nem mért.
+- L14-15: Csak egy irányba változik. Ha egy `else` ág visszaírná `False`-ra, a végén csak az utolsó mérésről tudnánk.
+- L17-19: Az átlag osztás, ezért csak akkor számoljuk, ha volt mit mérni. Üres bemenetnél nullával osztanánk.
+:::
+
+:::concept id=fo-gyujto title="Gyűjtőváltozó"
+**Milyen problémát old meg?** Egy ciklus egyszerre csak egy elemet lát. Ahhoz, hogy a végén az egészről tudj valamit, az addig látottakból meg kell őrizni egy keveset: egy darabszámot, egy összeget, az eddigi legkisebbet.
+
+**Hogyan működik?** Három helyen szerepel. A ciklus **előtt** kezdőértéket kap; a ciklus**magban** minden elem után frissül; a ciklus **után** felhasználjuk. A jó kezdőérték az, ami akkor igaz, amikor még egyetlen elemet sem láttál.
+
+**Miről ismered fel?** A kérdés az összes elemre vonatkozik: hány, mennyi összesen, melyik a legnagyobb, melyik az első, volt-e köztük olyan.
+
+**Mire figyelj?** A legkisebbnél és a legnagyobbnál a 0 csak akkor jó kezdőérték, ha tudod, hogy az adatok nem lehetnek alatta, illetve fölötte. Ha nem tudod, az első elemből indulj.
+:::
+
+:::exercise id=pb-hideg objective=o2 kind=program ladder=try check=pb_hideg
+**A leghidegebb éjszaka.** A program egész fokokat olvas üres sorig, a beolvasás kész. Egészítsd ki úgy, hogy a végén kiírja a legkisebbet: `Leghidegebb: -7 fok`. Legalább egy szám biztosan jön, de lehet, hogy mind fagypont fölötti, és az is, hogy mind alatta van.
+:::
+
+```python starter=pb-hideg
+while True:
+    szoveg = input("Fok (üres: vége): ").strip()
+    if szoveg == "":
+        break
+    fok = int(szoveg)
+```
+
+```python solves=pb-hideg
+darab = 0
+legkisebb = 0
+while True:
+    szoveg = input("Fok (üres: vége): ").strip()
+    if szoveg == "":
+        break
+    fok = int(szoveg)
+    darab += 1
+    if darab == 1 or fok < legkisebb:
+        legkisebb = fok
+print(f"Leghidegebb: {legkisebb} fok")
+```
+
+:::hint for=pb-hideg level=1
+Játszd végig ezt: 5, 3, 8. Mi áll a cetlin az első szám előtt, és mi az első szám után? Ha 0-val kezdtél, rossz válasz jön ki.
+:::
+
+:::solution for=pb-hideg
+A megjegyzendő érték az első számból indul: `if darab == 1 or fok < legkisebb`.
+
+A nehézség a kezdőérték. A 0 akkor bukik el, ha minden éjszaka fagypont fölött volt: 5, 3, 8 közül egyik sem kisebb nullánál, és a program 0 fokot ír ki. Egy „jó nagy szám”, például 1000, itt működne, de mindig marad benne egy feltételezés. Az első elemből indulni feltételezés nélkül jó.
 :::
 
 ## Adott számú ismétlés: for és range
@@ -217,24 +431,73 @@ visszafelé: 2
 ```
 
 :::explain for=ex4
-- L1: A `range(3)` a 0, 1, 2 számokat adja: 0-tól indul, és a 3 már nincs benne. A `for` minden körben a következő számot teszi az `i` változóba.
-- L2: A ciklusmag háromszor fut le.
-- L3: Két argumentummal: a kezdő érték benne van, a záró nincs: 2024, 2025, 2026.
-- L4: A ciklusváltozónak beszédes nevet adunk: `ev`.
-- L5: Három argumentummal a harmadik a lépésköz; negatív lépésközzel visszafelé számol: 10, 6, 2. A 0 már nincs benne.
-- L6: Az aktuális szám.
-- L7: Az `end=" "` miatt a sor nem zárul le (a [2. fejezetből](chapter:P2)).
-- L8: A `range(len(s))` egy szöveg minden indexét adja: 0-tól 4-ig.
-- L9: Egymás mellé írva.
-- L10: Egy üres `print()` lezárja a sort.
+- L1: Egy argumentummal 0-tól indul, és a megadott szám előtt megáll. A `for` minden körben a következő számot teszi az `i` változóba.
+- L3: Két argumentummal: a kezdő érték benne van, a záró nincs.
+- L5: A harmadik argumentum a lépésköz. Negatív lépésközzel visszafelé halad, és a záró érték (0) most sincs benne.
+- L8: A `range(len(s))` egy szöveg minden indexét adja, itt 0-tól 4-ig.
+- L10: Az üres `print()` lezárja a sort, mert az `end=" "` nem tette meg.
 :::
+
+A három érték hatását próbáld ki. A program minden számot a saját helye alá ír:
+
+```python id=ex13 level=2 vary="eleje:0:9:1, vege:0:9:1, lepes:1:5:1"
+eleje = 1
+vege = 9
+lepes = 3
+print("0123456789")
+for i in range(eleje, vege, lepes):
+    print(" " * i + str(i))
+```
+
+```output for=ex13
+0123456789
+ 1
+    4
+       7
+```
+
+:::explain for=ex13
+- L5-6: Minden kör egy sort ír: annyi szóközt, amennyi a szám, és utána magát a számot. Ezért kerül mindegyik a saját helyére. A körök számát csak a `range` három értéke dönti el.
+:::
+
+Keresd meg, mikor nem jelenik meg semmi. Utána próbáld elérni, hogy maga a `vege` is ott legyen a lépcsőn: nem fog sikerülni, mert a záró érték akkor sincs benne, ha a lépésköz pont rálépne.
+
+### Mit vesz le a válladról a for?
+
+Ugyanaz a három kör kétféleképpen:
+
+```python id=ex14 level=2
+i = 0
+while i < 3:
+    print("while:", i)
+    i += 1
+
+for i in range(3):
+    print("for:", i)
+```
+
+```output for=ex14
+while: 0
+while: 1
+while: 2
+for: 0
+for: 1
+for: 2
+```
+
+:::explain for=ex14
+- L1-4: A számlálót te hozod létre, te hasonlítod, és te növeled.
+- L6-7: Ugyanez a három lépés, de a `range` és a `for` végzi el.
+:::
+
+A `while` változatban három dolgot kell fejben tartanod, három különböző sorban: honnan indul (`i = 0`), meddig tart (`i < 3`), és hogyan lép tovább (`i += 1`). Ha a harmadik kimarad, végtelen ciklus lesz. A `range(3)` mindhármat elintézi egy helyen, ezért ha előre tudod a körök számát, a `for` a biztosabb.
 
 :::concept id=fo-for covers="for bi:range" title="Végighaladás: for és range"
 **Milyen problémát old meg?** Sok ismétlés hossza előre ismert: öt újrapróbálás, a hét napjai, egy szöveg minden karaktere. Ezt `while`-lal is meg lehet írni számlálóval, de a számlálót kézzel kell kezelni (kezdőérték, növelés, feltétel), és bármelyik elrontható. A `for` mindezt egy sorban elvégzi.
 
 **Hogyan működik?** A `for valtozo in sorozat:` végigmegy a sorozat elemein, és minden körben a következő elemet teszi a ciklusváltozóba, majd végrehajtja a ciklusmagot. A sorozat lehet egy `range` vagy egy szöveg (karakterenként; a [6. fejezettől](chapter:P6) listák is). A `range(stop)` a 0-tól a `stop` előttiig, a `range(start, stop)` a `start`-tól a `stop` előttiig, a `range(start, stop, lépés)` adott lépésközzel adja az egész számokat. A záró érték soha nincs benne, ugyanúgy, mint a szeletnél.
 
-**Mire használjuk?** Adott számú ismétlésre (újrapróbálások, napok, órák), indexek bejárására, és szövegek karakterenkénti vizsgálatára: tiltott karakter keresése, számjegyek számolása, egy név érvényességének ellenőrzése.
+**Miről ismered fel?** A feladat megmondja, hányszor („ötször”, „1-től 12-ig”, „negyedóránként egy órán át”), vagy azt mondja, „minden egyes” karakterre, elemre. Ha azt mondja, „amíg”, akkor inkább `while`.
 
 **Mire figyelj?** A `range(1, 10)` a 9-cel ér véget; ha a 10 is kell, `range(1, 11)`. A ciklusváltozó módosítása a ciklusmagban nem változtat a következő kör értékén: azt a `for` mindig a sorozatból veszi. Ha az ismétlések száma nem ismert előre (amíg jön adat, amíg nem érvényes), a `while` a jó eszköz.
 :::
@@ -247,11 +510,37 @@ A `range(start, stop, step)` egész számok sorozatát adja a `start`-tól (benn
 A `for` utasítás egy sorozat (például egy szöveg) elemein halad végig, és minden elemre végrehajtja a ciklusmagot.
 :::
 
+:::exercise id=pb-negyedora objective=o4 kind=program ladder=try check=pb_negyedora
+**Menetrend.** Egy busz reggel 8 és 9 óra között 15 percenként indul. Írd ki az indulásokat egymás alá: `08:00`, `08:15`, `08:30`, `08:45`. A 9 órai már a következő órához tartozik. Az ellenőrzés más órával és más járatközzel is kipróbálja.
+:::
+
+```python starter=pb-negyedora
+ora = 8
+koz = 15
+```
+
+```python solves=pb-negyedora
+ora = 8
+koz = 15
+for perc in range(0, 60, koz):
+    print(f"{ora:02d}:{perc:02d}")
+```
+
+:::hint for=pb-negyedora level=1
+Csak a percek változnak: 0, 15, 30, 45. Honnan indul, mi előtt áll meg, és mennyivel lép? A két számjegyre kiegészítés a [2. fejezetből](chapter:P2) `:02d`.
+:::
+
+:::solution for=pb-negyedora
+A `range(0, 60, koz)` a perceket adja, és mivel a záró érték nincs benne, a 60 magától kimarad.
+
+Beszédes ciklusváltozóval (`perc`) a kiírás szinte magyarul olvasható.
+:::
+
 ## Végig egy szövegen
 
 A `for` közvetlenül egy szövegen is végigmehet: ekkor minden körben a következő karaktert kapja. Így vizsgálható meg egy név vagy egy azonosító minden karaktere. A számlálás itt is gyűjtőváltozóval történik.
 
-```python id=ex5 level=2
+```python id=ex5 level=2 vary="nev:db-02.corp|web01|r2d2.lan.hu"
 nev = "db-02.corp"
 szamjegy = 0
 for karakter in nev:
@@ -272,23 +561,79 @@ Rövid név: db-02
 ```
 
 :::explain for=ex5
-- L1: Egy gépnév.
-- L2: A számjegyek számlálója.
-- L3: A `for` a szöveg minden karakterén végigmegy: `d`, `b`, `-`, `0`, `2`, `.` és így tovább.
-- L4-5: Ha az aktuális karakter számjegy, a számláló nő.
-- L6: A ciklus után: a `0` és a `2`, összesen kettő.
-- L7: Egy üres szöveg, amelyhez karakterenként hozzáfűzünk.
-- L8: Újra végig a karaktereken.
-- L9-10: Az első pontnál kilépünk; a pont és utána semmi nem kerül a rövid névbe.
-- L11: Minden más karaktert hozzáfűzünk. A `+=` szövegnél összefűz.
-- L12: Az eredmény ugyanaz, mint a [2. fejezetben](chapter:P2) a `find` és a szelet adta, csak itt lépésenként látszik, hogyan jön létre.
+- L3: Minden körben a következő karakter kerül a változóba: `d`, `b`, `-`, `0`, `2`, `.` és így tovább. Index nem kell hozzá.
+- L4-5: Számlálás feltétellel, a már ismert gyűjtőváltozóval.
+- L7: Szöveget is lehet gyűjteni. A kezdőérték ilyenkor az üres szöveg.
+- L9-10: Az első pontnál kilépünk, így a pont és ami utána jön, nem kerül a rövid névbe.
+- L11: A `+=` szövegnél a végére fűz. Lépésenként nézve látszik, ahogy a név karakterenként nő.
+:::
+
+:::trace id=kt-rovid for=ex5 watch="karakter, rovid" line=11 first="d | d"
+**Játszd el te a gépet.** A követőtáblában egy sor egy kör: azt írod bele, mennyi az értéke a változóknak, amikor az adott sor éppen lefutott. A programozók is így keresik a hibát papíron, ha a futtatásból nem derül ki, mi történt közben.
+
+A második ciklust kövesd, az eredeti `db-02.corp` névvel. Mit ér a két változó minden egyes alkalommal, amikor a `rovid += karakter` sor lefutott? Az első sort megadtuk. Annyi sort írj, ahányszor ez a sor lefut; a szövegekhez nem kell idézőjel.
+:::
+
+A rövid nevet a [2. fejezetben](chapter:P2) a `find` és egy szelet adta meg, egyetlen sorban. Az ottani a jobb megoldás; ez azt mutatja meg, mi történik közben a gépben. Karakterenként akkor érdemes haladni, ha minden karakterről külön kell dönteni:
+
+:::exercise id=pb-takaras objective=o4 kind=program ladder=try check=pb_takaras
+**Számok kitakarása.** Egy képernyőképen nem látszhatnak a számlaszám számjegyei. Írd ki a szöveget úgy, hogy minden számjegy helyén `*` álljon, a többi karakter maradjon: `HU42-1177` helyett `HU**-****`.
+:::
+
+```python starter=pb-takaras
+szoveg = "HU42-1177"
+```
+
+```python solves=pb-takaras
+szoveg = "HU42-1177"
+takart = ""
+for karakter in szoveg:
+    if karakter.isdecimal():
+        takart += "*"
+    else:
+        takart += karakter
+print(takart)
+```
+
+:::hint for=pb-takaras level=1
+A kész szöveg karakterenként épül, üresről indulva. Minden körben pontosan egy karaktert teszel a végére. Mi dönti el, melyiket?
+:::
+
+:::solution for=pb-takaras
+Minden karakterről külön döntés születik, de mindkét ágban hozzá kell fűzni valamit: a számjegynél csillagot, különben magát a karaktert.
+
+Ha az `else` kimarad, a betűk és a kötőjelek eltűnnek, és az eredmény rövidebb lesz az eredetinél. Ellenőrzésnek elég a hosszakat összehasonlítani: `len(takart) == len(szoveg)`.
 :::
 
 ## Keresés: a ciklus else ága
 
-Egy keresésnél két kimenetel van: megvan, amit keresünk (és akkor a `break` kilép), vagy végigértünk, és nincs meg. A ciklusnak is lehet `else` ága: ez akkor fut le, ha a ciklus **nem** `break`-kel ért véget. Így nem kell külön változóban jegyezni, hogy volt-e találat.
+Egy keresésnél két kimenetel van: megvan, amit keresünk, vagy végigértünk, és nincs meg. Az elsőnél a `break` rögtön kilép. A másodikat eddig egy jelzőváltozóval tudod megoldani:
 
-```python id=ex6 level=3
+```python id=ex15 level=2 vary="nev:web_01|web-01|db 1"
+nev = "web_01"
+engedelyezett = "abcdefghijklmnopqrstuvwxyz0123456789-"
+van_tiltott = False
+for karakter in nev:
+    if karakter not in engedelyezett:
+        print(f"Tiltott karakter: {karakter!r}")
+        van_tiltott = True
+        break
+if not van_tiltott:
+    print("Minden karakter engedélyezett.")
+```
+
+```output for=ex15
+Tiltott karakter: '_'
+```
+
+:::explain for=ex15
+- L3: Az induló feltevés: nincs tiltott karakter. A ciklus csak akkor írja át, ha talál egyet.
+- L9-10: A ciklus után ebből tudjuk meg, hogyan ért véget. Válaszd ki a `web-01` nevet, és ez az ág fut le.
+:::
+
+A `van_tiltott` három helyen szerepel, és csak arra jó, hogy a ciklus után tudjuk, `break`-kel lett-e vége. Ezt a Python magától is tudja. A ciklusnak is lehet `else` ága, amely akkor fut le, ha a ciklus **nem** `break`-kel ért véget:
+
+```python id=ex6 level=3 vary="nev:web_01|web-01|db 1"
 nev = "web_01"
 engedelyezett = "abcdefghijklmnopqrstuvwxyz0123456789-"
 for karakter in nev:
@@ -304,20 +649,19 @@ Tiltott karakter: '_'
 ```
 
 :::explain for=ex6
-- L1: Egy gépnév aláhúzásjellel. A gépnevekben az aláhúzásjel nem megengedett.
-- L2: A megengedett karakterek egy szövegben: kisbetűk, számjegyek és a kötőjel.
-- L3: Végig a név karakterein.
-- L4-6: Ha a karakter nincs a megengedettek között (`not in`), kiírjuk, és a keresés véget ér: elég egy tiltott karakter.
-- L7: Az `else` a `for`-hoz tartozik (ugyanannyira van behúzva), nem az `if`-hez. Csak akkor fut le, ha a ciklus végigért, `break` nélkül.
-- L8: Most nem fut le, mert az `_` miatt `break` volt. A `web-01` névre ez a sor jelenne meg.
+- L3-6: Végigmegyünk a karaktereken. Elég egyetlen tiltott karakter, ezért az elsőnél kilépünk.
+- L7: Az `else` a `for`-ral van egy vonalban, tehát a ciklushoz tartozik, nem az `if`-hez.
+- L8: Az aláhúzásjel miatt most nem fut le. Válaszd ki a `web-01` nevet: a ciklus végigér, és ez a sor jelenik meg.
 :::
+
+**Melyiket írd?** Mindkettő helyes. A második rövidebb, de sokan ritkán találkoznak vele, és félreértik. Ha úgy érzed, a jelzőváltozós változat jobban olvasható, használd azt; idegen kódban viszont mindkettőt fel kell ismerned.
 
 :::concept id=fo-loopelse covers="loop-else" title="A ciklus else ága"
 **Milyen problémát old meg?** Egy keresés végén tudni kell, hogy volt-e találat. Enélkül egy jelzőváltozó kell (`talalt = False` a ciklus előtt, `talalt = True` a találatnál, és egy `if` a ciklus után). A ciklus `else` ága ezt a három lépést egy szerkezetbe sűríti.
 
 **Hogyan működik?** A `for` és a `while` után álló, a ciklussal egy szintre behúzott `else:` ága akkor fut le, ha a ciklus rendesen ért véget: a `for` elfogyott az elemekből, vagy a `while` feltétele hamis lett. Ha a ciklust `break` szakította meg, az `else` ága kimarad.
 
-**Mire használjuk?** Keresésre (van-e tiltott karakter, van-e hibasor), és a korlátozott számú próbálkozásra: „legfeljebb háromszor kérdezz; ha egyszer sem jött jó válasz, jelezz hibát” (a fejezet egyik feladata).
+**Miről ismered fel?** Valamit keresel, és a „nincs meg” esetben is mondanod kell valamit, vagy „legfeljebb háromszor” próbálkozol, és a sikertelen végről külön kell szólni.
 
 **Mire figyelj?** A név félrevezető: az `else` nem azt jelenti, hogy „ha a ciklus egyszer sem futott le”, hanem azt, hogy „ha nem volt `break`”. Egy üres szövegen végigmenő `for` után is lefut. A behúzás dönti el, hogy az `else` a ciklushoz vagy egy `if`-hez tartozik; ha rossz helyen áll, a program csendben mást csinál.
 :::
@@ -344,10 +688,192 @@ for nap in range(1, 4):
 ```
 
 :::explain for=ex7
-- L1: A külső ciklus: az 1., 2. és 3. nap.
-- L2: A belső ciklus minden napon újraindul: 0, 8 és 16 óra (8 órás lépésköz).
-- L3: Egy időpont, két jegyre kiegészített órával, sortörés nélkül.
-- L4: A belső ciklus után, de még a külső ciklusmagban: sortörés minden nap végén. Összesen 3 · 3 = 9 időpont.
+- L1: A külső ciklus köre egy egész nap.
+- L2-3: A belső ciklus minden napon elölről kezdi: 0, 8, 16 óra. Az `end` miatt az időpontok egy sorban maradnak.
+- L4: A belső ciklus után, de még a külső magjában áll, ezért naponta egyszer fut le, és lezárja a sort.
+:::
+
+Egymásba ágyazott ciklusnál a behúzás mondja meg, mi milyen gyakran történik. A három mélység itt három gyakoriság: behúzás nélkül egyszer, egy szinttel beljebb naponta, két szinttel beljebb naponta háromszor. Írás előtt érdemes minden sorról megkérdezni: **ez hányszor történjen?**
+
+:::exercise id=pb-ulohely objective=o4 kind=program ladder=try check=pb_ulohely
+**Ülőhelyek.** Egy teremben soronként betűvel jelölik a székeket. Írd ki a helyeket, minden sort külön sorba, szóközzel elválasztva: 3 sornál és `ABCD` székeknél az első sor `1A 1B 1C 1D`, a második `2A 2B 2C 2D`, a harmadik `3A 3B 3C 3D`.
+:::
+
+```python starter=pb-ulohely
+sorok = 3
+szekek = "ABCD"
+```
+
+```python solves=pb-ulohely
+sorok = 3
+szekek = "ABCD"
+for sor in range(1, sorok + 1):
+    for szek in szekek:
+        print(f"{sor}{szek}", end=" ")
+    print()
+```
+
+:::hint for=pb-ulohely level=1
+Előbb csak az első sort írd meg, egyetlen ciklussal a székek betűin. Ha jó, tedd egy másik ciklus alá, amely a sorokat számolja. Hányszor kell új sort kezdeni?
+:::
+
+:::solution for=pb-ulohely
+A külső ciklus a sorokon megy, a belső a székeken. A `range(1, sorok + 1)` azért kell, mert 1-től számozunk, és az utolsó sor is kell.
+
+A sorvégi `print()` a külső ciklus magjában áll: ha a belsőbe kerül, minden szék külön sorba megy; ha behúzás nélkül marad, az egész terem egyetlen sor lesz.
+:::
+
+## A feladattól a ciklusig
+
+Egy feladat ritkán mondja ki, hogy ciklus kell. Ezt neked kell észrevenned. Nézzük végig egy példán:
+
+> Egy kézikocsi 120 kg-ot bír. A csomagok tömegét sorban begépeled. Az elsőnél, amelyik már nem fér rá, a program szól, és megáll. Ha elfogytak a csomagok, vagy betelt a kocsi, írja ki, mennyi van rajta.
+
+**1. Játszd el kézzel, konkrét számokkal.** Jön egy 50 kg-os: ráfér, 50 kg van a kocsin. Jön egy 40-es: 90. Jön egy 35-ös: 125 volna, nem fér rá, vége.
+
+**2. Válaszolj négy kérdésre.** Mindegyik válasznak megvan a helye a programban:
+
+| Kérdés | Itt a válasz | Hová kerül? |
+| --- | --- | --- |
+| Mi ismétlődik? | jön egy csomag, megnézem, ráfér-e, és felteszem | a ciklusmagba |
+| Meddig? | amíg jön csomag, és ráfér: két ok is megállíthatja | feltételbe vagy `break`-be |
+| Mit kell megjegyezni két csomag között? | mennyi van már a kocsin | a ciklus elé, kezdőértékkel |
+| Mi történik csak egyszer, a végén? | kiírom, mennyi van rajta | a ciklus után, behúzás nélkül |
+
+**3. Írd le a lépéseket magyarul.**
+
+```plan
+a kocsin 0 kg van
+ismételd:
+    kérd be a következő csomag tömegét
+    ha üres a válasz:
+        kilépés
+    ha már nem fér rá:
+        írd ki: nem fér rá
+        kilépés
+    tedd fel a kocsira
+írd ki, mennyi van rajta
+```
+
+**4. Próbáld ki a tervet, mielőtt kódot írsz.** Ne csak azzal, amelyikből készült. Mi történik, ha rögtön üres sor jön? Ha már az első csomag túl nehéz? Ha **pontosan** 120 kg jön össze: 50, 40, 30? Az utolsó dönti el, hogy a „nem fér rá” `>` vagy `>=` lesz.
+
+**5. Fordítsd le.** Soronként megy:
+
+```python id=ex16 level=3 vary="teherbiras:80:200:5"
+teherbiras = 120
+kocsin = 0
+while True:
+    szoveg = input("Csomag (kg, üres: vége): ").strip()
+    if szoveg == "":
+        break
+    tomeg = int(szoveg)
+    if kocsin + tomeg > teherbiras:
+        print(f"A {tomeg} kg-os már nem fér rá.")
+        break
+    kocsin += tomeg
+print(f"A kocsin {kocsin} kg van.")
+```
+
+```stdin for=ex16
+50
+40
+35
+
+```
+
+```output for=ex16
+Csomag (kg, üres: vége): Csomag (kg, üres: vége): Csomag (kg, üres: vége): A 35 kg-os már nem fér rá.
+A kocsin 90 kg van.
+```
+
+:::explain for=ex16
+- L5-6: Az első megállási ok: elfogytak a csomagok.
+- L8-10: A második ok. A feltétel azt nézi, mi **lenne**, ha feltennénk; a kocsira csak utána kerülhet.
+- L11: Ide csak akkor jutunk, ha egyik `break` sem futott le, vagyis a csomag ráfér.
+:::
+
+**Ha ötleted sincs, hogyan kezdd,** hagyd ki a ciklust. Írd meg a programot **egyetlen** csomagra: olvassa be, nézze meg, ráfér-e, írja ki az eredményt. Ha ez működik, húzd be ezeket a sorokat egy `while True:` alá, és kérdezd meg minden sorról, hogy hányszor kell történnie. Ami csak egyszer, az előre vagy hátra kerül.
+
+**Melyik ciklus legyen?** Az dönt, mit mondtál a „meddig?” kérdésre:
+
+| Amit mondtál | Eszköz |
+| --- | --- |
+| „ötször”, „1-től 12-ig” | `for` és `range` |
+| „minden karakterre” | `for` a szövegen |
+| „amíg el nem éri a határt” | `while` feltétellel |
+| „amíg jön adat”, vagy több ok is megállíthatja | `while True` és `break` |
+| „az elsőig, amelyik…” | `for`, benne `break`; ha a „nincs” is számít, `else` |
+
+:::exercise id=pb-hova objective="o2 o5" kind=design ladder=try check=pb_hova
+**Mi hová kerül?** Egy könyvtár minden visszahozott könyvnél beírja, hány napot késett. Üres sorra a program kiírja a könyvek számát, az átlagos késést és a legnagyobbat. Program még nincs, csak öt teendő. Írd mindegyikhez, hová kerül: `"előtte"`, `"benne"` vagy `"utána"`.
+:::
+
+```python starter=pb-hova
+szamlalo_nullazasa = "?"      # a könyvek száma nulláról indul
+kesesi_nap_bekerese = "?"     # megkérdezi a következő könyv késését
+atlag_kiszamitasa = "?"       # elosztja az összes napot a könyvek számával
+legnagyobb_frissitese = "?"   # megnézi, nagyobb-e a mostani az eddigi legnagyobbnál
+ures_sor_vizsgalata = "?"     # megnézi, hogy vége van-e
+```
+
+```python solves=pb-hova
+szamlalo_nullazasa = "előtte"
+kesesi_nap_bekerese = "benne"
+atlag_kiszamitasa = "utána"
+legnagyobb_frissitese = "benne"
+ures_sor_vizsgalata = "benne"
+```
+
+:::hint for=pb-hova level=1
+Mindegyikről kérdezd meg, hányszor kell történnie, ha száz könyvet hoznak vissza. Ha százszor, akkor `"benne"`. Ha egyszer, akkor az a kérdés, kell-e hozzá már az összes adat.
+:::
+
+:::solution for=pb-hova
+A számláló nullázása előtte; a bekérés, az üres sor vizsgálata és a legnagyobb frissítése benne; az átlag utána.
+
+Az átlaggal érdemes elidőzni. A ciklusban is ki lehetne számolni, minden könyv után újra, és az utolsó érték jó volna. Csakhogy száz osztásból kilencvenkilenc fölösleges, és a feladat egyetlen átlagot kér. Ami az összes adatra vonatkozik, az a ciklus után a helyén van.
+:::
+
+### Ha más jön ki, mint vártad: nyomkövető táblázat
+
+Ciklusnál ritkán segít, ha a programot csak nézed. Vezesd végig papíron: minden kör egy sor, minden változó egy oszlop. Ahol a táblázat eltér attól, amit vártál, ott a hiba.
+
+:::exercise id=pb-kovetes objective=o5 kind=predict ladder=try check=pb_kovetes
+**Vezesd végig!** Futtatás nélkül töltsd ki, mennyi az `osszeg` az egyes körök **végén**. Írd be azt is, hány kör van összesen.
+
+```python runnable=false
+osszeg = 0
+for szam in range(2, 14, 3):
+    if szam == 8:
+        continue
+    osszeg += szam
+```
+:::
+
+```python starter=pb-kovetes
+korok = "?"
+elso = "?"
+masodik = "?"
+harmadik = "?"
+negyedik = "?"
+```
+
+```python solves=pb-kovetes
+korok = 4
+elso = 2
+masodik = 7
+harmadik = 7
+negyedik = 18
+```
+
+:::hint for=pb-kovetes level=1
+Először csak a `range` számait írd fel egymás alá, ez a táblázat első oszlopa. Melyik az utolsó, amelyik még 14 alatt van? Utána haladj soronként; a 8-nál állj meg, és nézd meg, mi marad ki.
+:::
+
+:::solution for=pb-kovetes
+Négy kör van, mert a számok: 2, 5, 8, 11.
+
+Az összeg 2, majd 7. A harmadik körben a `continue` kihagyja a hozzáadást, ezért marad 7; a kör ettől még kör, és beleszámít a négybe. A végén 7 + 11 = 18.
 :::
 
 ## A gyakorlatban
@@ -356,7 +882,7 @@ for nap in range(1, 4):
 **Újrapróbálás növekvő várakozással.** Ha egy szolgáltatás átmenetileg nem érhető el (újraindul, túlterhelt), a kliens nem adja fel azonnal, hanem újrapróbálja. Ha minden kliens azonnal és folyamatosan újrapróbálna, a magához térő szolgáltatást rögtön újra túlterhelnék. Ezért a várakozás minden próbálkozás után nő, jellemzően duplázódik, és egy felső határnál (plafon) megáll. Ez az exponenciális visszalépés (exponential backoff). Az alábbi program kiszámolja a várakozási időket; a tényleges várakozást (`time.sleep`) a [37. fejezet](chapter:P13b) mutatja be.
 :::
 
-```python id=ex8 level=3
+```python id=ex8 level=3 vary="alap:2:4:1, plafon:10:120:5"
 alap = 2
 plafon = 60
 osszesen = 0
@@ -380,19 +906,17 @@ print(f"Összesen legfeljebb {osszesen} s, mielőtt hibát jelez.")
 ```
 
 :::explain for=ex8
-- L1: Az alap: minden próbálkozás után kétszeres várakozás.
-- L2: A felső határ másodpercben.
-- L3: A teljes várakozás gyűjtőváltozója.
-- L4: Hat [[újrapróbálás]]: a `range(1, 7)` az 1-től 6-ig adja a sorszámot.
-- L5: A várakozás 2, 4, 8, 16, 32, 64 másodperc lenne.
-- L6-7: A 64 több a plafonnál, ezért 60-ra vágjuk.
-- L8: Az összegzés.
-- L9: Soronként egy próbálkozás; a `:>2` két karakter szélesen, jobbra igazít.
-- L10: 2 + 4 + 8 + 16 + 32 + 60 = 122 másodperc.
+- L4: Hat [[újrapróbálás]], a sorszámuk 1-től 6-ig megy.
+- L5-7: A várakozás 2, 4, 8, 16, 32, 64 volna. Az utolsó több a plafonnál, ezért 60 lesz belőle.
+- L9: A `:>2` két karakter szélesen, jobbra igazít, hogy a számok egymás alá kerüljenek.
+:::
+
+:::trace id=kt-varakozas for=ex8 watch="kiserlet, varakozas, osszesen" line=8
+Az `osszesen` értékét a program csak a legvégén írja ki. Kövesd végig, hogyan gyűlik: mennyi a három változó minden kör végén, a kiinduló értékekkel (`alap = 2`, `plafon = 60`)? Figyelj az utolsó körre.
 :::
 
 :::practice id=pr-felhasznalonev kind=enterprise
-**Egyedi felhasználónév ütközéskor.** A [2. fejezetben](chapter:P2) a felhasználónév a teljes névből készült (`kovacs.anna`). Ha ez már foglalt, a szokásos megoldás egy sorszám a végén: `kovacs.anna2`, `kovacs.anna3`, és így tovább, amíg szabad nevet nem találunk. Hogy hány próbálkozás kell, előre nem tudni, ezért ez `while` feladat. A foglalt neveket itt egy szóközökkel elválasztott szöveg tartalmazza; a 6. és a [7. fejezet](chapter:P7) erre listát és halmazt használ, egy valódi rendszer pedig a címtárban keres.
+**Egyedi felhasználónév ütközéskor.** A [2. fejezetben](chapter:P2) a felhasználónév a teljes névből készült (`kovacs.anna`). Ha ez már foglalt, a szokásos megoldás egy sorszám a végén: `kovacs.anna2`, `kovacs.anna3`, és így tovább, amíg szabad nevet nem találunk. Hogy hány próbálkozás kell, előre nem tudni, ezért ez `while` feladat. A foglalt neveket itt egy szóközökkel elválasztott szöveg tartalmazza; a [6. fejezettől](chapter:P6) erre listát és halmazt használ, egy valódi rendszer pedig a címtárban keres.
 :::
 
 ```python id=ex9 level=3
@@ -411,13 +935,9 @@ Az új felhasználónév: kovacs.anna3
 ```
 
 :::explain for=ex9
-- L1: A foglalt nevek, szóközzel elválasztva, a szöveg elején és végén is szóközzel.
-- L2: Az alapnév.
-- L3: Az első jelölt maga az alapnév.
-- L4: A sorszám kezdőértéke.
-- L5: Amíg a jelölt foglalt: a szóközökkel körülvett keresés miatt a `kovacs.anna` nem találja meg magát a `kovacs.anna2` belsejében.
-- L6-7: A következő sorszám, és belőle az új jelölt.
-- L8: A `kovacs.anna` és a `kovacs.anna2` foglalt, a `kovacs.anna3` szabad.
+- L1: A neveket szóközök választják el, és a szöveg elején meg végén is áll egy.
+- L5: Szóközökkel körülvéve keresünk. Enélkül a `kovacs.anna` a `kovacs.anna2` belsejében is „megvolna”, és a keresés tévedne.
+- L6-7: Minden körben új jelölt készül. Ha a jelölt nem változna, a ciklus nem érne véget.
 :::
 
 :::alternatives id=alt-ciklus
@@ -504,17 +1024,10 @@ Az első hiba ideje: 03:14:07
 :::
 
 :::explain for=ex10
-- L1: A hibák számlálója, a ciklus előtt.
-- L2: A figyelmeztetések számlálója.
-- L3: Az első hiba ideje; az üres szöveg jelzi, hogy még nem volt hiba.
-- L4: A ciklus csak `break`-kel ér véget.
-- L5: Egy sor beolvasása minden kör elején: ez viszi tovább a ciklust.
-- L6-7: Üres sor (a `strip` után üres szöveg hamis): kilépés.
-- L8-11: Hibasor, a szint szóközökkel határolva: a számláló nő; ha még nem jegyeztünk fel hibát, ez az első: az idő a 11. és a 19. index között.
-- L12-13: Különben, ha figyelmeztetés: annak a számlálója nő.
-- L14: Egy üres sor az összesítés előtt.
-- L15: Az összesítés a ciklus után, egyszer.
-- L16-17: Csak ha volt hiba, az első hiba ideje.
+- L3: Az üres szöveg azt jelzi, hogy még nem volt hiba.
+- L4-7: A ciklus minden körben új sort olvas, és üres sornál kilép. A `not sor` ugyanaz, mint a `sor == ""`.
+- L10-11: Csak az első hibánál írjuk be az időt. A feltétel védi meg a későbbi hibáktól, amelyek felülírnák.
+- L16-17: Ha nem volt hiba, nincs mit kiírni.
 :::
 
 :::exercise id=gy-osszeg objective="o2 o3" kind=program ladder=guided check=gy_osszeg
@@ -620,6 +1133,104 @@ A `range` záró értéke nincs benne a sorozatban, ezért három próbához `ra
 **Tünet 2:** a hibaüzenet minden rossz próba után megjelenik, és a második rossz próba után is a program kilépés nélkül tovább kérdezne. **Hipotézis:** az `else` rossz helyen áll. **Ellenőrzés:** az `else` az `if`-fel egy szintre van behúzva, tehát az `if`-hez tartozik: minden olyan körben lefut, amelyben a próba rossz. **Javítás:** az `else` a `for`-hoz kell, a `for`-ral azonos behúzással: akkor fut le, ha a ciklus `break` nélkül ért véget, vagyis egyik próba sem volt jó. A rossz próbákhoz egy külön `print("Érvénytelen port.")` kerülhet a ciklusmag végére.
 
 A tanulság: a két hibás változat egyaránt helyesen fogadja el az első próbára adott érvényes portot; a hibák csak a rossz próbákkal és a „pont az utolsó próba jó” esettel jönnek elő.
+:::
+
+:::exercise id=gy-leghosszabb objective="o2 o3" kind=program ladder=independent check=gy_leghosszabb
+**A leghosszabb sor.** Egy régi jegynyomtatóhoz tudni kell, milyen hosszúak a kinyomtatandó sorok. A program olvasson be sorokat üres sorig, és írja ki, hány volt, hányadik a leghosszabb, és hány karakter: `4 sor, a leghosszabb a 3., 27 karakter`. Ha több egyforma hosszú van, az első számít. A szóközök is helyet foglalnak a papíron, tehát beletartoznak a hosszba. Ha rögtön üres sor jön, ezt írja ki: `Nincs szöveg.`
+
+Írás előtt válaszolj a négy kérdésre: mi ismétlődik, meddig, mit kell megjegyezni, és mi történik a végén.
+:::
+
+```python solves=gy-leghosszabb
+darab = 0
+hossz = 0
+hanyadik = 0
+while True:
+    sor = input("> ")
+    if sor == "":
+        break
+    darab += 1
+    if len(sor) > hossz:
+        hossz = len(sor)
+        hanyadik = darab
+if darab == 0:
+    print("Nincs szöveg.")
+else:
+    print(f"{darab} sor, a leghosszabb a {hanyadik}., {hossz} karakter")
+```
+
+```python solves=gy-leghosszabb alt="Beolvasás a feltétel előtt"
+darab = 0
+hanyadik = 0
+leghosszabb = ""
+sor = input("> ")
+while sor != "":
+    darab += 1
+    if len(sor) > len(leghosszabb):
+        leghosszabb = sor
+        hanyadik = darab
+    sor = input("> ")
+if leghosszabb == "":
+    print("Nincs szöveg.")
+else:
+    print(f"{darab} sor, a leghosszabb a {hanyadik}., {len(leghosszabb)} karakter")
+```
+
+:::hint for=gy-leghosszabb level=1
+Három dolog kell a cetlire: hány sor volt, mekkora az eddigi leghosszabb, és hányadik volt az. A két utóbbi mindig **együtt** változik.
+:::
+
+:::hint for=gy-leghosszabb level=2
+Előbb írd meg úgy, hogy csak a sorokat számolja. Aztán jöjjön a hossz, a „legnagyobb” mintájával. A sorszám nem új adat: abban a pillanatban, amikor új leghosszabbat találsz, éppen annyi a `darab`.
+:::
+
+:::solution for=gy-leghosszabb
+A 0 itt jó kezdőérték a leghosszabbhoz, mert üres sor nem kerülhet a ciklusba, tehát minden sor legalább egy karakter. A `>` jel miatt egyenlő hossznál az első marad.
+
+**A két megoldás összevetése.** Az első csak a hosszt jegyzi meg, a második magát a sort. Ha később a leghosszabb sort ki is kell írni, a másodikban már kéznél van. Az első viszont egyetlen helyen olvas be, ezért nehezebb elrontani. Mindkettő jó: az dönt, mire lesz még szükség.
+
+Tipikus hiba a `strip()` megszokásból: levágja a sor eleji szóközöket, és rövidebbnek méri a sort, mint amennyi a papíron.
+:::
+
+:::exercise id=gy-nyomtato objective="o2 o3" kind=modify ladder=transfer follows=gy-leghosszabb check=gy_nyomtato
+**Megváltozott a kérés: bekezdések és széles sorok.** A jegynyomtatót hosszabb szövegekhez is használni fogják, ezért a programodnak három dolgot másképp kell csinálnia:
+
+- A szövegben lehetnek üres sorok, ezek is sornak számítanak. A végét ezért egy olyan sor jelzi, amelyben egyetlen pont áll: `.`
+- A papírra 32 karakter fér. Ha egy sor hosszabb, a program azonnal szóljon, hányadik az, és mennyi lóg le belőle: `3. sor: 5 karakter lelóg`.
+- A végén ezt írja ki: `6 sor, ebből 1 túl széles`. Ha a szöveg egyetlen sort sem tartalmaz, ugyanez jöjjön nullákkal; külön üzenet nem kell.
+
+Döntsd el, mely sorok maradhatnak a programodból, és melyik cetlire nincs többé szükség.
+:::
+
+```python solves=gy-nyomtato
+SZELESSEG = 32
+darab = 0
+szeles = 0
+while True:
+    sor = input("> ")
+    if sor == ".":
+        break
+    darab += 1
+    if len(sor) > SZELESSEG:
+        szeles += 1
+        print(f"{darab}. sor: {len(sor) - SZELESSEG} karakter lelóg")
+print(f"{darab} sor, ebből {szeles} túl széles")
+```
+
+:::hint for=gy-nyomtato level=1
+Vedd sorra a négy kérdést újra. Ami ismétlődik, majdnem ugyanaz. A „meddig?” válasza megváltozott. A megjegyzendők közül az egyik marad, kettő fölösleges, és jön egy új.
+:::
+
+:::hint for=gy-nyomtato level=2
+A lelógó rész hossza `len(sor)` és a 32 különbsége. A szélességnek érdemes nevet adni a program elején, mert kétszer is szerepel. A `darab` a kiíráskor már ennek a sornak a sorszáma, ha előtte növeled.
+:::
+
+:::solution for=gy-nyomtato
+A szerkezet marad: `while True:`, beolvasás, kilépés, számolás, feltétel. A záró jel egyetlen összehasonlítás, a „leghosszabb” két változója helyett pedig egy számláló kell.
+
+Az üres szöveg külön ága eltűnt, mert a `0 sor, ebből 0 túl széles` értelmes válasz. Előbb azért kellett, mert nulla sornál nincs „leghosszabb”.
+
+Figyeld meg, mitől volt könnyű a módosítás: a megállás, a számolás és a kiírás külön sorokban volt, ezért külön lehetett őket cserélni.
 :::
 
 :::exercise id=gy-hostnev objective=o4 kind=program ladder=transfer check=gy_hostnev
@@ -734,6 +1345,32 @@ Végtelen ciklus.
 Az `i += 1` nincs behúzva, ezért csak a ciklus után futna le, de a ciklus soha nem ér véget: a `print(i)` mindig 0-t ír ki. A javítás: az `i += 1` behúzása a ciklusmagba. Erre a feladatra a `for i in range(5):` a jobb eszköz.
 :::
 
+:::check id=k-atugras objective=o3
+Mi történik, ha ezt a programot elindítod?
+
+```python runnable=false
+i = 0
+while i < 4:
+    if i == 2:
+        continue
+    print(i)
+    i += 1
+```
+
+- [ ] Kiírja: 0, 1, 3.
+  Ehhez az `i`-nek a `continue` előtt is növekednie kellene.
+- [x] Kiírja a 0-t és az 1-et, aztán soha nem áll meg.
+  A 2-nél a `continue` az `i += 1` sort is átugorja, ezért az `i` 2 marad.
+- [ ] Kiírja a 0-t és az 1-et, aztán véget ér.
+  Ezt a `break` csinálná.
+:::
+
+:::solution for=k-atugras
+Kiírja a 0-t és az 1-et, aztán soha nem áll meg.
+
+A `continue` mindent kihagy, ami utána jön, a továbblépést is. A `for` ciklusnál ez nem fordulhat elő, mert ott a következő elemet a Python veszi elő. A `while`-nál a továbblépésnek a `continue` elé kell kerülnie.
+:::
+
 :::check id=k-break-continue objective=o3
 Mit ír ki ez a program?
 
@@ -775,6 +1412,25 @@ Ha a ciklus nem `break`-kel ért véget.
 Ezért keresésre jó: a `break` a találatot jelzi, az `else` a „végigértünk, nincs találat” esetet.
 :::
 
+:::check id=k-valaszt-kilepes objective="o3 o5" kind=choose
+Egy program legfeljebb öt kapcsolatot próbál ki sorban. Az első működőnél megáll. Ha egyik sem működik, egyszer kiírja, hogy `Nincs kapcsolat`. Melyik szerkezet illik hozzá?
+
+- [ ] `while True`, benne `break` az első működőnél
+  Ha egyik sem működik, soha nem áll meg.
+- [ ] `for`, benne `if`–`else`, az `else` ágban a `Nincs kapcsolat`
+  Az üzenet minden sikertelen próbánál megjelenne.
+- [x] `for` öt körrel, benne `break` az első működőnél, és a ciklus `else` ágában a `Nincs kapcsolat`
+  Az üzenet csak akkor jön, ha a ciklus `break` nélkül végigért.
+- [ ] `for` öt körrel, benne `continue` az első működőnél
+  A `continue` nem áll meg, kipróbálná a többit is.
+:::
+
+:::solution for=k-valaszt-kilepes
+`for`, `break`, és a ciklus `else` ága.
+
+Az „öt” megadja a körök számát, ezért `for`. A „megáll” a `break`. A „ha egyik sem” az egész sorozatra vonatkozik, ezért nem kerülhet a ciklusmagba. Jelzőváltozóval is jó.
+:::
+
 :::check id=k-gyujto objective=o2
 Mit ír ki ez a program?
 
@@ -797,6 +1453,53 @@ print(osszeg)
 `3`.
 
 A gyűjtőváltozó kezdőértéke a ciklusmagban áll, ezért minden kör újraindítja. Az utolsó körben 0 + 3 = 3. Helyesen az `osszeg = 0` a ciklus előtt áll, és akkor az eredmény 1 + 2 + 3 = 6.
+:::
+
+:::check id=k-legkisebb objective=o2
+A programnak a legkisebb számot kell megtalálnia. A bemenet 5, 3, 8. Mit ír ki?
+
+```python runnable=false
+legkisebb = 0
+while True:
+    szoveg = input()
+    if szoveg == "":
+        break
+    if int(szoveg) < legkisebb:
+        legkisebb = int(szoveg)
+print(legkisebb)
+```
+
+- [ ] `3`
+  Ez volna a jó válasz, de egyik szám sem kisebb a 0 kezdőértéknél.
+- [x] `0`
+  Egyik szám sem kisebb nullánál, ezért a kezdőérték marad.
+- [ ] `8`
+  Az utolsó szám akkor maradna, ha feltétel nélkül írná felül.
+:::
+
+:::solution for=k-legkisebb
+`0`.
+
+A program olyan számot ír ki, amely nem is szerepelt a bemenetben. A legkisebb keresésénél az első elem legyen a kezdőérték, például egy `darab == 1 or …` feltétellel.
+:::
+
+:::check id=k-valaszt-ciklus objective="o1 o4" kind=choose
+Egy program addig felezi egy kép szélességét, amíg az legfeljebb 800 képpont nem lesz, és kiírja, hány felezés kellett. Melyik ciklus illik hozzá?
+
+- [ ] `for i in range(800):`
+  A 800 határ, nem darabszám. A felezések számát épp keressük.
+- [x] `while szelesseg > 800:`
+  Addig kell folytatni, amíg túl széles. Hogy hány kör lesz, az a kiinduló szélességtől függ.
+- [ ] `for karakter in szelesseg:`
+  A szélesség szám, azon nem lehet végighaladni.
+- [ ] `while szelesseg == 800:`
+  Ez csak akkor futna le, ha a kép már pontosan 800 képpont széles.
+:::
+
+:::solution for=k-valaszt-ciklus
+`while szelesseg > 800:`.
+
+Két lépés kell hozzá. Előbb: tudom-e előre, hányszor? Nem, ezért `while`. Utána: a feladat azt mondja meg, mikor **hagyja abba** (legfeljebb 800), a feltétel viszont azt, meddig **folytassa**: ennek az ellentétét kell leírni, vagyis `> 800`.
 :::
 
 :::check id=k-for-szoveg objective=o4
@@ -854,7 +1557,7 @@ Négy esetben más a válasz. Ha több is igaz, a felsorolásban előbb álló s
 - ha a foglaltság már most legalább 90%: `A foglaltság már most legalább 90%.` és alatta a 2. pont napja;
 - ha tíz éven (3650 napon) belül sem telik meg: `Tíz éven belül nem telik meg.`
 
-A két napot `A 90%-ot a(z) 11. napon éri el.` és `A lemez a(z) 16. napon telik meg.` alakban írja ki. Az 500 GB-os lemezre 365 GB foglalt hellyel és 2%-os napi növekedéssel a 90% a 11., a megtelés a 16. napon következik be. Ellenőrizd a programot legalább három bemenettel, köztük egy 0%-os növekedéssel.
+A két napot `A 90% elérése: 11. nap` és `A lemez megtelik: 16. nap` alakban írja ki. Az 500 GB-os lemezre 365 GB foglalt hellyel és 2%-os napi növekedéssel a 90% a 11., a megtelés a 16. napon következik be. Ellenőrizd a programot legalább három bemenettel, köztük egy 0%-os növekedéssel.
 :::
 
 :::solution for=v-elorejelzes
@@ -881,8 +1584,8 @@ else:
         print("A foglaltság már most legalább 90%.")
     if foglalt >= meret:
         if not mar_most:
-            print(f"A 90%-ot a(z) {kuszob_nap}. napon éri el.")
-        print(f"A lemez a(z) {nap}. napon telik meg.")
+            print(f"A 90% elérése: {kuszob_nap}. nap")
+        print(f"A lemez megtelik: {nap}. nap")
     else:
         print("Tíz éven belül nem telik meg.")
 ```
@@ -894,32 +1597,20 @@ else:
 ```
 
 ```output for=ex11
-Lemez mérete (GB): Foglalt hely (GB): Napi növekedés (%): A 90%-ot a(z) 11. napon éri el.
-A lemez a(z) 16. napon telik meg.
+Lemez mérete (GB): Foglalt hely (GB): Napi növekedés (%): A 90% elérése: 11. nap
+A lemez megtelik: 16. nap
 ```
 
 Értékelési szempontok: (1) a végtelen ciklus elkerülése: a nem pozitív növekedés külön ága és a napok felső korlátja; a már tele lemez az első vizsgálat; (2) halmozódó növekedés a ciklusban (`foglalt * (1 + novekedes / 100)`), nem egyszerű osztás; (3) a 90%-os nap egyszeri feljegyzése; (4) kipróbálás legalább három bemenettel, köztük a 0%-kal, egy már 90% fölötti és egy tele lemezzel.
 :::
 
 :::explain for=ex11
-- L1: A lemez mérete.
-- L2: A foglalt hely; a ciklusban tört szám lesz belőle.
-- L3: A napi növekedés százalékban.
-- L4: Az első kérdés: tele van-e már?
-- L5: Ha igen, nincs mit előre jelezni.
-- L6: Nem pozitív növekedésnél a lemez soha nem telik meg.
-- L7: Az üzenet.
-- L8: Különben jön az előrejelzés.
-- L9: A napok számlálója.
-- L10: A 90%-os nap; a 0 jelzi, hogy még nem érte el.
-- L11: Megjegyezzük, hogy a 90% már az elején megvolt-e, mert a ciklus átírja a `foglalt` értékét.
-- L12: Amíg nincs tele, és nem telt el tíz év: két feltétel `and`-del.
-- L13: Egy nap halmozódó növekedése: 2%-nál 1,02-szeres.
-- L14: A nap számlálója.
-- L15-16: Ha még nem jegyeztük fel, és most érte el a 90%-ot, feljegyezzük.
-- L17-18: Ha már az elején 90% fölött volt, ezt írjuk ki a 90%-os nap helyett.
-- L19-22: A ciklus után: ha a lemez megtelt, és a 90% nem az elejétől állt fenn, a 90%-os nap, és mindkét esetben a megtelés napja.
-- L23-24: Különben a tízéves korlát állította meg a ciklust: az üzenet.
+- L4-7: Két eset, amelyben nincs mit kiszámolni. A tele lemez van elöl, hogy a nem növekvő, de tele lemezről is jót mondjunk.
+- L10: A 0 azt jelzi, hogy a 90%-ot még nem érte el.
+- L11: A kérdést előre kell feltenni, mert a ciklus átírja a `foglalt` értékét, és utána már nem tudnánk megválaszolni.
+- L12: Két ok állíthatja meg: megtelt, vagy letelt tíz év. A második nélkül egy nagyon lassú növekedésnél milliónyi kör is lehetne.
+- L15-16: Csak az első alkalommal írjuk be a napot, ahogy az első hiba idejénél.
+- L19-22: Ha megtelt, a megtelés napja mindig kell; a 90%-é csak akkor, ha nem volt már az elején is fölötte.
 :::
 
 ## A saját programod
@@ -1035,7 +1726,8 @@ print("Bent maradt:", bent)
 - A `while feltétel:` addig ismétli a ciklusmagot, amíg a feltétel igaz. A ciklusmagnak meg kell változtatnia valamit, amitől a feltétel egyszer hamis lesz; különben végtelen ciklus lesz belőle.
 - Az ismeretlen számú bemenet szokásos mintája a záró jel (üres sor) és a `while True:` + `break`.
 - A `break` kilép a legbelső ciklusból, a `continue` a következő körrel folytatja; a hibás bemenetet `continue`-val ugorjuk át.
-- A gyűjtőváltozók (számláló, összeg, legnagyobb, első találat) a ciklus előtt kapnak kezdőértéket, és a ciklusmagban frissülnek.
+- A gyűjtőváltozók (számláló, összeg, legnagyobb, első találat) a ciklus előtt kapnak kezdőértéket, és a ciklusmagban frissülnek. A legkisebbnél és a legnagyobbnál az első elemből indulni mindig biztonságos.
+- Ciklus tervezéséhez négy kérdés kell: mi ismétlődik, meddig, mit kell megjegyezni két kör között, és mi történik egyszer, a végén. Ha elakadsz, írd meg egyetlen elemre, ciklus nélkül.
 - A `for valtozo in sorozat:` egy `range` számain vagy egy szöveg karakterein halad végig. A `range(start, stop, lépés)` záró értéke nincs benne.
 - A ciklus `else` ága akkor fut le, ha nem volt `break`: keresésnél ez a „nincs találat” eset. A behúzás dönti el, hogy az `else` a ciklushoz vagy egy `if`-hez tartozik.
 - Egy ciklust nyomkövető táblázattal ellenőrzöl: körönként felírod a változók értékét és a feltételt. A határesetek: üres bemenet, egyetlen elem, az utolsó próbálkozás.

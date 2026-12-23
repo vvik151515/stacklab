@@ -1,0 +1,5 @@
+nagybetu = "b000"
+nullak = "A000"
+alak = "A123-"
+figyelmeztetes = "A123-0"
+hatar = "A001"

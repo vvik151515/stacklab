@@ -1,19 +1,25 @@
 import { useEffect, useRef, useState } from "react";
+import { capital } from "../labels";
 import { api } from "../api";
-import { article, params, useChapter } from "../chapter";
-import { IconCheck, IconPlay, IconReset } from "../icons";
-import type { AstNode, CheckResult, RunResult } from "../types";
+import { article, earlierWork, params, useChapter } from "../chapter";
+import { IconCheck, IconPlay, IconReset, IconStep } from "../icons";
+import type { AstNode, CheckResult, RunResult, TraceResult, TrialRun } from "../types";
 import { CodeLines } from "../highlight";
 import { Blocks } from "./Blocks";
+import { OwnTrials } from "./Challenges";
 import { Level } from "./CodeCell";
 import { Editor } from "./Editor";
+import { drawable, Flow } from "./Flow";
 import { FolderTask } from "./FolderTask";
 import { LessonBox } from "./Mistakes";
 import { ErrorExplanation, RunOutput } from "./Output";
-import { ProjectPlan, ProjectReview, usePlan } from "./ProjectPlan";
+import { ProjectPlan, ProjectReview, Stuck, Understood, usePlan } from "./ProjectPlan";
+import { Puzzle } from "./Puzzle";
 import { StdinBox, usesInput } from "./Stdin";
+import { Tracer } from "./Tracer";
+import { useWide, WideButton } from "./Wide";
 
-const KIND: Record<string, string> = { program: "program", fix: "javítás", read: "kódolvasás", design: "tervezés", debug: "hibakeresés", predict: "jóslás", parsons: "sorrendbe rakás" };
+const KIND: Record<string, string> = { program: "program", modify: "átírás", fix: "javítás", read: "kódolvasás", design: "tervezés", debug: "hibakeresés", predict: "jóslás", parsons: "sorrendbe rakás" };
 /** The practice ladder (ADR 0012): guided, then independent, then a problem the chapter has not shown. */
 const LADDER: Record<string, { label: string; tip: string }> = {
   try: { label: "Próba", tip: "Néhány sor arról, amit most olvastál; nem számít bele a tudásszintbe" },
@@ -24,17 +30,20 @@ const LADDER: Record<string, { label: string; tip: string }> = {
 
 /** An exercise: task, editor, automatic checks, a hint ladder and the worked solution. */
 export function Exercise({ n }: { n: AstNode }) {
-  const { chapter, index, record, item, updateItem } = useChapter();
+  const ctx = useChapter();
+  const { chapter, index, record, item, updateItem } = ctx;
   const p = params(n);
   const id = p.id ?? "";
   const name = String(n.attrs?.name);
   // a project in a program thread continues the program from the previous chapter
   const thread = name === "project" && p.thread && chapter.path.thread?.id === p.thread ? chapter.path.thread : null;
   const saveId = thread ? thread.item : id;
-  const starter = thread ? thread.own_start ?? thread.start ?? index.starters[id] ?? "" : index.starters[id];
+  const { reached, own: ownBefore, code: carried } = earlierWork(ctx, p.follows);
+  const starter = thread ? thread.own_start ?? thread.start ?? index.starters[id] ?? "" : carried ?? index.starters[id];
   const hints = index.hints[id] ?? [];
   const solution = index.solutions[id];
   const reference = thread?.reference ?? index.references[id];
+  const others = index.others[id] ?? [];
   const checkable = Boolean(p.check) && chapter.checks.includes(p.check);
   const hasCode = starter !== undefined || checkable || Boolean(thread);
   const inFolder = p.place === "folder"; // done outside the app; what is saved here is the path (ADR 0029)
@@ -42,24 +51,39 @@ export function Exercise({ n }: { n: AstNode }) {
   const [code, setCode] = useState(chapter.progress.code[saveId] ?? starter ?? "");
   const [result, setResult] = useState<CheckResult | null>(null);
   const [run, setRun] = useState<RunResult | null>(null);
+  const [trace, setTrace] = useState<{ code: string; result: TraceResult } | null>(null);
   const [busy, setBusy] = useState(false);
   const [refused, setRefused] = useState("");
   // the check file's sample input, so "Futtatás" behaves like the check out of the box
   const [stdin, setStdin] = useState(p.check ? chapter.check_inputs?.[p.check] ?? "" : "");
   const [shown, setShown] = useState(progress?.hints ?? 0);
   const [revealed, setRevealed] = useState(Boolean(progress?.revealed));
-  // every checked project starts with a plan (ADR 0018)
-  const planItem = thread ? `plan-${thread.id}` : name === "project" && checkable ? `plan-${id}` : null;
-  const plan = usePlan(planItem);
+  // a project, an exam and a problem of a new kind start with a plan (ADR 0018, ADR 0031)
+  const planned = name === "project" || ((name === "exam" || p.ladder === "transfer") && !inFolder && !p.follows);
+  const planItem = thread ? `plan-${thread.id}` : planned && checkable ? `plan-${id}` : null;
+  const shape = chapter.trials[id];
+  const [wide, setWide] = useWide();
+  // a smaller task needs no plan, but one can still ask whether the task was understood (ADR 0033)
+  const casesItem = planItem ?? (shape && p.ladder !== "try" && p.kind !== "debug" && !inFolder ? `plan-${id}` : null);
+  const plan = usePlan(casesItem, shape);
+  const puzzled = chapter.puzzles.includes(id);
+  const [own, setOwnRuns] = useState<TrialRun[] | null>(null);
   const [unplanned, setUnplanned] = useState(chapter.progress.code[saveId] !== undefined);
   const timer = useRef<number>(0);
   const saved = useRef(chapter.progress.code[saveId] ?? starter ?? "");
+  useEffect(() => {
+    // the earlier task was solved while this page is open: continue from it, unless something is written here already
+    if (carried === undefined || chapter.progress.code[saveId] !== undefined) return;
+    saved.current = carried;
+    setCode(carried);
+  }, [carried, chapter, saveId]);
 
   useEffect(() => {
     window.clearTimeout(timer.current);
     if (!hasCode || code === saved.current) return;
     timer.current = window.setTimeout(() => {
       saved.current = code;
+      chapter.progress.code[saveId] = code; // a task that follows this one starts from here
       api.saveCode(chapter.id, saveId, code).catch(() => { saved.current = ""; });
     }, 600);
   }, [code, hasCode, chapter, saveId]);
@@ -68,18 +92,21 @@ export function Exercise({ n }: { n: AstNode }) {
   const restart = async () => {
     if (!window.confirm("Elölről kezded ezt a feladatot? A megírt kódod, a próbálkozásaid és a kért segítségek törlődnek; előtte mentés készül.")) return;
     window.clearTimeout(timer.current);
-    await api.reset({ scope: "item", chapter: chapter.id, items: [...new Set([id, saveId, `ujra-${id}`, ...(planItem ? [planItem] : [])])] });
+    await api.reset({ scope: "item", chapter: chapter.id, items: [...new Set([id, saveId, `ujra-${id}`, ...(casesItem ? [casesItem] : [])])] });
     location.hash = `feladat-${id}`;
     location.reload();
   };
 
   const check = async () => {
     setBusy(true);
+    setTrace(null);
+    setOwnRuns(null);
     setRun(null);
     setRefused("");
     try {
       const r = await api.check(chapter.id, id, code, p.data);
       setResult(r);
+      if (r.passed && !inFolder) chapter.progress.code[saveId] = code;
       updateItem(id, { attempts: (progress?.attempts ?? 0) + 1, solved: progress?.solved || r.passed });
     } catch (e) {
       if (!inFolder) throw e;
@@ -91,6 +118,8 @@ export function Exercise({ n }: { n: AstNode }) {
   };
   const tryRun = async () => {
     setBusy(true);
+    setOwnRuns(null);
+    setTrace(null);
     setResult(null);
     try {
       const r = await api.run(code, { chapter: chapter.id, data: p.data, stdin });
@@ -99,6 +128,34 @@ export function Exercise({ n }: { n: AstNode }) {
     } finally {
       setBusy(false);
     }
+  };
+  const follow = async () => {
+    if (trace) { setTrace(null); return; }
+    setBusy(true);
+    setRun(null);
+    setResult(null);
+    setOwnRuns(null);
+    try {
+      setTrace({ code, result: await api.trace(code, stdin, { chapter: chapter.id, data: p.data }) });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const ownCases = async () => {
+    setBusy(true);
+    setRun(null);
+    setResult(null);
+    setTrace(null);
+    try {
+      setOwnRuns(await api.planRun(chapter.id, id, code, plan.text.cases));
+    } finally {
+      setBusy(false);
+    }
+  };
+  /** The steps of the plan become comments under what is there already; the code goes below each of them. */
+  const addSteps = (comments: string) => {
+    setUnplanned(true);
+    if (!code.includes(comments)) setCode(`${code.trimEnd()}${code.trim() ? "\n\n" : ""}${comments}\n`);
   };
   const nextHint = () => {
     const level = shown + 1;
@@ -114,18 +171,17 @@ export function Exercise({ n }: { n: AstNode }) {
 
   const attempts = progress?.attempts ?? 0;
   const status = progress?.solved ? "Megoldva" : attempts ? `${attempts} próbálkozás` : "";
-  const title = name === "exam" ? "Vizsgafeladat" : name === "project" ? "Projekt" : p.ladder === "try" ? "Próbáld ki" : "Feladat";
+  const title = capital(chapter.names[id] ?? "feladat");
   return (
-    <section className={p.ladder === "try" ? "task try" : "task"} id={`feladat-${id}`} aria-label={`${title} ${id}`}>
+    <section className={`task ${p.ladder === "try" ? "try" : ""} ${wide ? "wide" : ""}`} id={`feladat-${id}`} aria-label={title}>
       {thread && <span id={`projekt-${thread.id}`} />}
       <div className="task-head">
-        <h4>
-          {title} <span className="muted" style={{ fontWeight: 400 }}>{id}</span>
-        </h4>
+        <h4>{title}</h4>
         <span className="btn-row">
           {p.ladder && LADDER[p.ladder] && <span className={`rung rung-${p.ladder}`} title={LADDER[p.ladder].tip}>{LADDER[p.ladder].label}</span>}
           {p.kind && <span className="tag">{KIND[p.kind] ?? p.kind}</span>}
           {p.level && <Level n={Number(p.level)} />}
+          {hasCode && !inFolder && <WideButton wide={wide} onToggle={setWide} />}
           {touched && <button className="btn quiet small" onClick={restart}><IconReset /> Elölről</button>}
           {status && <span className={`status ${progress?.solved ? "solved" : ""}`}>{status}</span>}
         </span>
@@ -144,7 +200,17 @@ export function Exercise({ n }: { n: AstNode }) {
           )}
         </p>
       )}
-      {planItem && <ProjectPlan plan={plan} continues={Boolean(thread)} skipped={unplanned} onSkip={() => setUnplanned(true)} />}
+      {p.follows && (
+        <p className="thread-start small">
+          {!reached
+            ? <>Ez a feladat a <a href={`#feladat-${p.follows}`}>{chapter.names[p.follows]}</a> megoldására épül. Előbb azt oldd meg, és itt a saját kódodból folytathatod.</>
+            : ownBefore
+              ? <>Kiindulás: a saját megoldásod, <a href={`#feladat-${p.follows}`}>{chapter.names[p.follows]}</a>.</>
+              : <>Kiindulás: a mintamegoldás, <a href={`#feladat-${p.follows}`}>{chapter.names[p.follows]}</a>.</>}
+        </p>
+      )}
+      {planItem && <ProjectPlan plan={plan} continues={Boolean(thread)} skipped={unplanned} onSkip={() => setUnplanned(true)} id={id} shape={shape} onSteps={addSteps} />}
+      {casesItem && !planItem && shape && reached && <Understood id={id} plan={plan} shape={shape} />}
       {inFolder && hasCode && (!planItem || unplanned || plan.ready) && (
         <>
           <FolderTask chapter={chapter.id} id={id} start={Boolean(p.start)} path={code} onPath={setCode} onCheck={check} busy={busy} error={refused} />
@@ -152,20 +218,24 @@ export function Exercise({ n }: { n: AstNode }) {
           {planItem && (result?.passed || progress?.solved) && <ProjectReview plan={plan} />}
         </>
       )}
-      {!inFolder && hasCode && (!planItem || unplanned || plan.ready) && (
+      {!inFolder && hasCode && reached && (!planItem || unplanned || plan.ready) && (
         <div className="cell">
-          <Editor value={code} onChange={setCode} onRun={checkable ? check : tryRun} label={`${id} megoldása`} minLines={6} />
+          <Editor value={code} onChange={setCode} onRun={checkable ? check : tryRun} label={`${title}, a megoldásod`} minLines={6} />
           {usesInput(code) && <StdinBox value={stdin} onChange={setStdin} />}
           <div className="cell-foot">
             {checkable && (
               <button className="btn primary" onClick={check} disabled={busy}><IconCheck /> {busy ? "Ellenőrzés…" : "Ellenőrzés"}</button>
             )}
             <button className={checkable ? "btn" : "btn primary"} onClick={tryRun} disabled={busy}><IconPlay /> Futtatás</button>
+            <button className="btn" onClick={follow} disabled={busy}><IconStep /> {trace ? "Lépések bezárása" : "Lépésenként"}</button>
+            {casesItem && plan.text.cases.length > 0 && <button className="btn" onClick={ownCases} disabled={busy}>Saját próbáim</button>}
             {starter !== undefined && code !== starter && (
               <button className="btn quiet" onClick={() => setCode(starter)}><IconReset /> Kiinduló kód</button>
             )}
           </div>
           {run && <RunOutput result={run} />}
+          {own && <OwnTrials rows={own} />}
+          {trace && <Tracer code={trace.code} trace={trace.result} />}
           {result && <CheckList r={result} />}
           {planItem && (result?.passed || progress?.solved) && <ProjectReview plan={plan} />}
         </div>
@@ -173,15 +243,20 @@ export function Exercise({ n }: { n: AstNode }) {
       {checkable && name !== "project" && p.ladder !== "try" && ((result?.passed && attempts > 1) || (revealed && attempts > 0 && !progress?.solved)) && (
         <div className="hints"><LessonBox chapter={chapter.id} item={id} /></div>
       )}
-      {(hints.length > 0 || solution) && (
+      {reached && (hints.length > 0 || solution) && (
         <div className="hints">
+          {p.ladder === "independent" && !progress?.solved && <Stuck />}
           {hints.slice(0, shown).map((h, k) => (
             <div className="hint" key={k}>
               <span className="hint-level">{k + 1}. segítség</span>
               <Blocks nodes={h.children ?? []} />
             </div>
           ))}
+          {puzzled && shown > hints.length && !revealed && <Puzzle id={id} data={p.data} />}
           <div className="btn-row" style={{ margin: "0.5rem 0" }}>
+            {puzzled && shown === hints.length && !progress?.solved && !revealed && (
+              <button className="btn quiet" onClick={nextHint} disabled={attempts === 0} title={attempts === 0 ? "Előbb próbáld meg magad" : undefined}>Adj darabokat, összerakom</button>
+            )}
             {shown < hints.length && (
               <button className="btn quiet" onClick={nextHint}>
                 {shown === 0 ? "Kérek egy kis segítséget" : "Kérek még segítséget"} ({shown + 1}/{hints.length})
@@ -189,7 +264,7 @@ export function Exercise({ n }: { n: AstNode }) {
             )}
             {solution && !revealed && (
               <button className="btn quiet" onClick={reveal} disabled={hasCode && attempts === 0 && shown < hints.length} title={hasCode && attempts === 0 ? "Előbb próbáld meg, vagy nézd meg a segítségeket" : undefined}>
-                Megoldás megnézése
+                {progress?.solved ? others.length > 0 ? "Összehasonlítom más megoldásokkal" : "Összehasonlítom a mintával" : "Megoldás megnézése"}
               </button>
             )}
           </div>
@@ -200,15 +275,44 @@ export function Exercise({ n }: { n: AstNode }) {
               {reference !== undefined && (
                 <>
                   <p className="small muted" style={{ margin: "0.8rem 0 0.3rem" }}>{planItem ? "Egy lehetséges megvalósítás. A tiéd felépítése ettől eltérhet; az számít, hogy az ellenőrzések átmennek rajta, és el tudod magyarázni:" : "A mintamegoldás, amelyen az ellenőrzések átmennek:"}</p>
-                  <div className="cell" style={{ margin: 0 }}><CodeLines code={reference} /></div>
+                  <Shown code={reference} stdin={stdin} data={p.data} still={inFolder} />
                   {hasCode && !planItem && <button className="btn quiet" style={{ marginTop: "0.5rem" }} onClick={() => setCode(reference)}>Betöltés a szerkesztőbe</button>}
                 </>
               )}
+              {others.map((o) => (
+                <div key={o.name}>
+                  <p className="small muted" style={{ margin: "0.8rem 0 0.3rem" }}>Egy másik jó út: <b>{o.name}</b></p>
+                  <Shown code={o.code} stdin={stdin} data={p.data} still={inFolder} />
+                </div>
+              ))}
             </aside>
           )}
         </div>
       )}
     </section>
+  );
+}
+
+/** A solution to read. It can be stepped through too: this is often where a compact line is met first. */
+function Shown({ code, stdin, data, still }: { code: string; stdin: string; data?: string; still: boolean }) {
+  const { chapter } = useChapter();
+  const [trace, setTrace] = useState<TraceResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [drawn, setDrawn] = useState(false);
+  const follow = async () => {
+    if (trace) { setTrace(null); return; }
+    setBusy(true);
+    try { setTrace(await api.trace(code, stdin, { chapter: chapter.id, data })); } finally { setBusy(false); }
+  };
+  return (
+    <div className="cell" style={{ margin: 0 }}>
+      {trace ? <Tracer code={code} trace={trace} /> : <CodeLines code={code} />}
+      {drawn && !trace && <Flow source={code} />}
+      <div className="cell-foot">
+        {!still && <button className="btn quiet" onClick={follow} disabled={busy}><IconStep /> {trace ? "Vissza a kódhoz" : "Lépésenként"}</button>}
+        {!trace && drawable(code) && <button className="btn quiet" aria-pressed={drawn} onClick={() => setDrawn(!drawn)}>Folyamatábra</button>}
+      </div>
+    </div>
   );
 }
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -157,6 +158,45 @@ def test_an_unfair_situation_is_reported(pack: Path) -> None:
     )
 
 
+def test_one_chapter_can_be_checked_alone(tmp_path: Path) -> None:
+    (tmp_path / "situations").mkdir()
+    for name in ("p1_a.py", "p10_b.py", "p2_c.py"):
+        (tmp_path / "situations" / name).write_text(SUM, encoding="utf-8")
+    names = [f.name for f in situations.files_of({"P": tmp_path}, only="P1")]
+    assert names == ["p1_a.py"]
+    assert len(situations.files_of({"P": tmp_path})) == 3
+
+
+BROKEN = """
+TITLE = "Hiányzó zárójel"
+KIND = "debug"
+CHAPTER, OBJECTIVES = "P1", "P1.o5"
+TASK = "Javítsd ki a programot, hogy kiírja a $a és a $b összegét."
+STARTER = "print($a + $b"
+SOLUTION = "print($a + $b)"
+WHY = "A nyitó zárójelnek nem volt párja, ezért a program el sem indult."
+MISTAKES = [("Kivonás lett belőle.", "print($a - $b)"), ("Csak az egyik számot írja ki.", "print($a)")]
+
+
+def make(rng):
+    return {"a": rng.randint(2, 90), "b": rng.randint(2, 90)}
+def cases(rng, v):
+    return [{}]
+"""
+
+
+def test_a_program_to_repair_may_fail_to_start(tmp_path: Path) -> None:
+    """A missing bracket is a mistake to find too; any other kind of task still starts from valid Python."""
+    (tmp_path / "situations").mkdir()
+    file = tmp_path / "situations" / "p1_zarojel.py"
+    reg = registry.load(ROOT / "content")
+    file.write_text(BROKEN, encoding="utf-8")
+    assert not [p for p in situations.problems(reg, {"P": tmp_path}, ROOT / "content", seeds=1) if "starter" in p]
+    file.write_text(BROKEN.replace('KIND = "debug"', 'KIND = "program"'), encoding="utf-8")
+    found = situations.problems(reg, {"P": tmp_path}, ROOT / "content", seeds=1)
+    assert any("the starter is not valid Python" in p for p in found)
+
+
 def _event(item: str, kind: str, ts: str, chapter: str = "P1", **payload: Any) -> dict[str, Any]:
     return {"chapter": chapter, "item": item, "kind": kind, "payload": payload, "ts": ts}
 
@@ -261,13 +301,15 @@ def test_an_unseen_situation_comes_first_then_the_oldest() -> None:
     def met(*ids: str) -> list[situations.Attempt]:
         return [situations.Attempt(i, 1, "P1", True, 1, "solved", "1") for i in ids]
 
-    def pick(done: list[situations.Attempt]) -> str:
-        chosen = situations.choose(pool, done, {"P1.o1": 0.9, "P1.o2": 0.3}, order)
+    def pick(done: list[situations.Attempt], resting: tuple[str, ...] = ()) -> str:
+        chosen = situations.choose(pool, done, {"P1.o1": 0.9, "P1.o2": 0.3}, order, resting)
         assert chosen is not None
         return chosen.id
 
     assert pick([]) == "b"  # the least certain objective of the earliest chapter
-    assert pick(met("b")) == "a"
+    assert pick(met("b")) == "c", "from another chapter, so what is needed has to be recognised (ADR 0031)"
+    assert pick(met("b", "c")) == "a"
+    assert pick([], ("P1.o2",)) == "a", "solved a few days ago: a second story is worth more weeks later"
     assert pick(met("b", "a", "c")) == "b"
     assert situations.choose([], [], {}, order) is None
 
@@ -275,9 +317,9 @@ def test_an_unseen_situation_comes_first_then_the_oldest() -> None:
 def test_a_new_situation_is_transfer_evidence_and_a_repeated_one_is_practice() -> None:
     chapter = {"id": "P1", "meta": {"objectives": [{"id": "o1", "text": "cél"}]}, "body": {"type": "document"}}
     settled = [
-        assess.Settled("a", ("P1.o1",), True, True, "1"),
-        assess.Settled("a", ("P1.o1", "P2.o1"), False, False, "2"),
-        assess.Settled("b", ("P2.o1",), True, True, "3"),
+        assess.Settled("a", ("P1.o1",), True, True, "2026-03-01T10:00:00Z"),
+        assess.Settled("a", ("P1.o1", "P2.o1"), False, False, "2026-03-02T10:00:00Z"),
+        assess.Settled("b", ("P2.o1",), True, True, "2026-03-03T10:00:00Z"),
     ]
     row = assess.assessment(chapter, [], {}, settled, {"P1.o1": {"a"}})["objectives"][0]
     assert (row["transfer"]["n"], row["transfer"]["right"], row["transfer"]["items"]) == (1, 1, ["a"])
@@ -305,6 +347,13 @@ def test_advice_puts_a_gap_the_next_chapter_needs_first() -> None:
     ]
     assert steps[0]["link"] == "/olvaso/P2#kerdes-k1" and "A 3. fejezet erre épül." in steps[0]["reason"]
     assert "erre épül" not in steps[1]["reason"]
+
+
+def test_advice_to_look_at_what_has_stayed_comes_before_a_fresh_situation() -> None:
+    chapters = [_state("P1", 1, started=True, practised=True, finished=True)]
+    steps = advice.next_steps(chapters, lambda _: set(), None, 2, lasting=3)
+    assert [s["title"] for s in steps] == ["Nézd meg, mi maradt meg"]
+    assert "3 célnál" in steps[0]["reason"]
 
 
 def test_advice_for_a_beginner_is_the_first_chapter() -> None:
@@ -344,3 +393,20 @@ def test_a_called_function_is_judged_by_its_value_not_by_what_is_printed(tmp_pat
     assert not silent["passed"]
     assert "hiányzik belőle a `return`" in silent["mistake"]
     assert situations.check(twice, 1, "def dupla(x):\n    return x * x\n")["mistake"] == "Négyzet duplázás helyett."
+
+
+def test_a_new_operation_may_be_used_only_when_the_task_describes_it(pack: Path) -> None:
+    """Learning a function from its description cannot be practised on functions the chapters already taught."""
+    reg = registry.load(ROOT / "content")
+    file = pack / "situations" / "sum.py"
+    new = SUM.replace('print("Összeg:", a + b)', 'print("Összeg:".center(20), a + b)')
+
+    def found(text: str) -> str:
+        file.write_text(text, encoding="utf-8")
+        return "\n".join(situations.problems(reg, {"P": pack}, ROOT / "content", seeds=1))
+
+    assert "has not taught yet: meth:center" in found(new)
+    named = new.replace('CHAPTER = "P1"', 'CHAPTER = "P1"\nDESCRIBED = "meth:center"')
+    assert "no quoted line of the task names it" in found(named)
+    quoted = named.replace("és $b.", "és $b.\\n\\n> str.center(width)")
+    assert not re.search("center", found(quoted))

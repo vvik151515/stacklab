@@ -1,0 +1,5 @@
+paholy = "B"
+udvozles = "egyik sem"
+vasarnap = "C"
+babzsak = "A"
+elso = "új működés"

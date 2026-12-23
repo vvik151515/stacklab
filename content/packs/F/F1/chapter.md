@@ -19,7 +19,9 @@ exempt: {}
 
 Az első hét fejezetben a program volt a főszereplő. A gép, amely futtatja, eddig a háttérben maradt, pedig sok kérdésre ott van a válasz. Miért vesznek el a monitor adatai, amikor bezárod? Miért lassul le egy gép, amelyen a processzor alig dolgozik? Miért látszik a boltban vett 1 TB-os lemez csak 931-nek? Miért tart nyolcszor tovább a másolás, mint amit kiszámoltál?
 
-Ez a fejezet nem alkatrészeket sorol fel. A számítógép négy részét és a köztük lévő **sebességkülönbséget** mutatja meg, mert a legtöbb teljesítménygond ebből ered. Amit lehet, kis Python-programokkal játszunk el: lesz saját processzorunk, gyorsítótárunk, ütemezőnk és áramszünetünk.
+Ez a fejezet nem alkatrészeket sorol fel. A számítógép négy részét és a köztük lévő **sebességkülönbséget** mutatja meg, mert a legtöbb teljesítménygond ebből ered. Amit lehet, kis Python-programokkal játszunk el: lesz saját processzorunk, gyorsítótárunk, ütemezőnk és áramszünetünk. Mindegyikhez hozzányúlhatsz, átállíthatod, és lépésenként is végignézheted.
+
+Új Python-elem ebben a fejezetben nincs. Annál többet számolsz és becsülsz: mielőtt egy programot megírsz, papíron is tudni fogod, nagyjából mi fog kijönni.
 
 A végén új program indul, az **adatvizsgáló**. A mostani változata méretekkel számol; a következő fejezetekben megtanulja a biteket, a bájtokat és a szövegkódolást is.
 
@@ -44,14 +46,51 @@ Balról jobbra minden lépés nagyobb és lassabb tárolót jelent. A processzor
 - A [[háttértár]] (SSD vagy merevlemez) a fájlokat őrzi, kikapcsolva is.
 - A hálózaton más gépek érhetők el. A programod szempontjából ez még egy, nagyon távoli tároló.
 
+:::exercise id=pb-hol objective="o2 o5" kind=predict ladder=try check=pb_hol
+**Hol van most?** Négy dolog egy hétköznapi délutánból. Írd be mindegyikhez, hol van éppen: `"processzor"`, `"memória"`, `"háttértár"` vagy `"hálózat"`.
+:::
+
+```python starter=pb-hol
+# két szám, amelyet a gép ebben a pillanatban ad össze
+osszeadas = "?"
+
+# egy félig megírt levél, amelyet még nem mentettél el
+level = "?"
+
+# a tegnap letöltött számla, amelyet ma még nem nyitottál meg
+szamla = "?"
+
+# egy weboldal, amelyen még soha nem jártál
+weboldal = "?"
+```
+
+```python solves=pb-hol
+osszeadas = "processzor"
+level = "memória"
+szamla = "háttértár"
+weboldal = "hálózat"
+```
+
+:::hint for=pb-hol level=1
+Kapcsold ki gondolatban a gépet, és húzd ki a hálózati kábelt. Melyik van meg utána is?
+:::
+
+:::solution for=pb-hol
+Az összeadott számok a processzor regisztereiben vannak, a félkész levél a memóriában, a letöltött számla a háttértáron, az ismeretlen weboldal pedig egy másik gépen, a hálózat túlsó végén.
+
+A levélen látszik, miért számít a különbség: amíg nem mented el, egyetlen áramszünet elviszi. Amikor megnyitod a számlát, a tartalma a memóriába **másolódik**, tehát egyszerre két helyen lesz.
+:::
+
 ## Mit csinál a processzor?
 
 A processzor nem érti a Pythont. Nagyon egyszerű utasításokat ismer: tölts be egy számot, adj hozzá egy másikat, írd vissza, ugorj máshova. A Python értelmezője is ilyen utasításokból áll, és az fut a processzoron. A mi mini processzorunk egyetlen regiszterrel és három utasítással indul:
 
-```python id=ex1 level=1
+```python id=ex1 level=1 vary="elso:0:50, masodik:-20:20"
+elso = 5
+masodik = 7
 program = [
-    ("TOLT", 5),
-    ("HOZZAAD", 7),
+    ("TOLT", elso),
+    ("HOZZAAD", masodik),
     ("KIIR", None),
 ]
 regiszter = 0
@@ -73,27 +112,174 @@ KIIR     után a regiszter: 12
 ```
 
 :::explain for=ex1
-- L1: A program adat: utasítások listája.
-- L2: Minden utasítás egy művelet és egy hozzá tartozó szám.
-- L3: A `HOZZAAD` a regiszterhez ad.
-- L4: A `KIIR` nem kér számot, ezért `None` áll ott.
-- L5: Itt ér véget a program.
-- L6: A processzor egyetlen „zsebe”. Amivel számolni akar, annak előbb ide kell kerülnie.
-- L7: Vedd a következő utasítást, és bontsd két részre.
-- L8: Ismerd fel, melyik művelet ez.
-- L9: Betöltésnél a szám a regiszterbe kerül, a régi érték elveszik.
-- L10-11: Összeadásnál az eredmény is a regiszterben marad.
-- L12-13: Kiíráskor a regiszter tartalma megjelenik.
-- L14: Minden utasítás után megnézzük, mi van a regiszterben.
+- L3-7: A program itt adat: utasítások listája. Egy utasítás a művelet neve és egy szám. A `KIIR` nem kér számot, ezért áll mellette `None`.
+- L8: A regiszter a processzor „zsebe”. Itt egyetlen van belőle: amivel számolni akar, annak előbb ide kell kerülnie.
+- L9: Az utasítások sorban jönnek, és mindegyik rögtön két részre bomlik.
+- L10-11: Betöltésnél a regiszter régi tartalma elveszik.
+- L12-13: Hozzáadni csak ahhoz lehet, ami már a regiszterben van. Az eredmény is ott marad.
+- L16: Minden utasítás után megnézzük a regisztert. A harmadik után nem változik: a kiírás csak olvassa.
 :::
+
+Kivonó utasítás nincs, és nem is hiányzik: húzd a `masodik` értékét nulla alá.
 
 Ez a három lépés ismétlődik másodpercenként több milliárdszor: vedd elő a következő utasítást, értsd meg, hajtsd végre. A neve [[utasítás-végrehajtási ciklus]].
 
-Egy fontos dolog hiányzik még. A valódi gépben a program **ugyanabban a memóriában** van, mint az adatai, és a processzor egy számlálóból tudja, hol tart. Ha egy utasítás átírja ezt a számlálót, a program máshol folytatódik. Ebből lesz az `if` és a `while`:
+:::exercise id=pb-regiszter objective=o1 kind=predict ladder=try check=pb_regiszter
+**Egyetlen zseb.** Vezesd végig fejben vagy papíron ezt a programot az előbbi processzoron, és írd be, mi jelenik meg.
 
-```python id=ex2 level=2
+```python runnable=false
+program = [
+    ("TOLT", 4),
+    ("HOZZAAD", 3),
+    ("KIIR", None),
+    ("TOLT", 10),
+    ("HOZZAAD", -4),
+    ("KIIR", None),
+]
+```
+:::
+
+```python starter=pb-regiszter
+elso_kiiras = "?"
+masodik_kiiras = "?"
+```
+
+```python solves=pb-regiszter
+elso_kiiras = 7
+masodik_kiiras = 6
+```
+
+:::hint for=pb-regiszter level=1
+Írj egy oszlopot a papírra: mi van a regiszterben az első, a második, a harmadik utasítás után? Mi történik a régi számmal, amikor új `TOLT` jön?
+:::
+
+:::solution for=pb-regiszter
+7, aztán 6.
+
+A második `TOLT` nem hozzáad, hanem felülír: a 7 nyomtalanul eltűnik. Aki 13-at írt, az továbbvitte a régi értéket. Ha mindkét részeredmény kellene, az elsőt el kellene tenni valahová, mielőtt az új szám betöltődik. Erre való a memória, mindjárt az is jön.
+:::
+
+:::exercise id=pb-utasitas objective=o1 kind=modify ladder=try check=pb_utasitas
+**Tanuljon új utasítást.** A processzor most függvény: a `futtat(program)` a kiírt számok listáját adja vissza. Három utasítást ismer. Tanítsd meg neki még kettőt:
+
+- `("KIVON", n)`: a regiszterből kivonja az `n` számot;
+- `("TOROL", None)`: a regiszterbe nulla kerül.
+:::
+
+```python starter=pb-utasitas
+def futtat(program):
+    """Végrehajtja a programot, és a kiírt számok listáját adja vissza."""
+    kimenet = []
+    regiszter = 0
+    for muvelet, adat in program:
+        if muvelet == "TOLT":
+            regiszter = adat
+        elif muvelet == "HOZZAAD":
+            regiszter = regiszter + adat
+        elif muvelet == "KIIR":
+            kimenet.append(regiszter)
+    return kimenet
+
+
+print(futtat([("TOLT", 9), ("HOZZAAD", 1), ("KIIR", None)]))
+```
+
+```python solves=pb-utasitas
+def futtat(program):
+    """Végrehajtja a programot, és a kiírt számok listáját adja vissza."""
+    kimenet = []
+    regiszter = 0
+    for muvelet, adat in program:
+        if muvelet == "TOLT":
+            regiszter = adat
+        elif muvelet == "HOZZAAD":
+            regiszter = regiszter + adat
+        elif muvelet == "KIVON":
+            regiszter = regiszter - adat
+        elif muvelet == "TOROL":
+            regiszter = 0
+        elif muvelet == "KIIR":
+            kimenet.append(regiszter)
+    return kimenet
+
+
+print(futtat([("TOLT", 9), ("KIVON", 4), ("KIIR", None), ("TOROL", None), ("KIIR", None)]))
+```
+
+:::hint for=pb-utasitas level=1
+A `for` és a `return` marad. Az elágazás kap két új ágat. Melyik meglévő ágra hasonlít a `KIVON`, és melyikre a `TOROL`?
+:::
+
+:::solution for=pb-utasitas
+Két új `elif`, más nem változik. A `KIVON` a `HOZZAAD` párja, a `TOROL` pedig olyan, mint egy `TOLT`, amely mindig nullát tölt be.
+
+A processzorgyártók ugyanezt döntik el: mi legyen külön utasítás, és mi legyen kirakható a meglévőkből. A `TOROL` helyett `("TOLT", 0)` is jó volna, a `KIVON` helyett pedig negatív szám hozzáadása. Minél több az utasítás, annál rövidebb a program, de annál bonyolultabb az áramkör.
+:::
+
+### Hol tart a program? Az utasításszámláló
+
+Az előbb a program külön listában állt, és a `for` hozta sorban az utasításokat. A valódi gépben nincs `for`. A program **ugyanabban a memóriában** van, mint az adatai: a memória egyforma, számozott rekeszek sora, és a rekesz száma a **címe**. Ebből két dolog következik:
+
+- Az utasításban nem a szám áll, hanem az, hogy *hányadik rekeszben* van a szám.
+- A processzornak tudnia kell, hol tart. Ezt egy külön regiszter mutatja, az **utasításszámláló**: a következő utasítás címe.
+
+```python id=ex16 level=1 memory=open
 memoria = [
-    ("TOLT", 10),  # 0. rekesz
+    ("TOLT", 4),  # 0. rekesz
+    ("HOZZAAD", 5),
+    ("KIIR", None),
+    ("ALLJ", None),
+    5,  # 4. rekesz: innentől adatok
+    7,
+]
+regiszter = 0
+szamlalo = 0
+while True:
+    muvelet, cim = memoria[szamlalo]
+    szamlalo += 1
+    if muvelet == "TOLT":
+        regiszter = memoria[cim]
+    elif muvelet == "HOZZAAD":
+        regiszter += memoria[cim]
+    elif muvelet == "KIIR":
+        print("Kimenet:", regiszter)
+    elif muvelet == "ALLJ":
+        break
+print("A számláló a végén:", szamlalo)
+```
+
+```output for=ex16
+Kimenet: 12
+A számláló a végén: 4
+```
+
+:::explain for=ex16
+- L2-3: A `("TOLT", 4)` most azt jelenti: töltsd be, ami a **4. rekeszben** van. A 4 cím, nem az a szám, amellyel számolunk.
+- L6-7: Az adatok közvetlenül a program után állnak, ugyanabban a sorban. Semmi nem jelzi, hogy ezek már nem utasítások.
+- L11-12: **Elővenni:** az a rekesz jön, amelyre a számláló mutat, és `muvelet`, `cim` lesz belőle.
+- L13: A számláló rögtön a következő rekeszre lép, még a végrehajtás előtt.
+- L14-15: **Értelmezni és végrehajtani:** a `cim` rekesz tartalma kerül a regiszterbe.
+- L20-21: Az `ALLJ` nélkül a 4. rekesz jönne, és a gép az 5-öst próbálná utasításként kettébontani.
+:::
+
+Nyisd meg **Lépésenként**, és kövesd a `szamlalo` értékét. Közben gondold végig: mit töltene be az első utasítás, ha a 4 helyén 5 állna?
+
+### Ugrás: ebből lesz az `if` és a `while`
+
+Eddig a számláló mindig eggyel lépett. Ha egy utasítás **átírja**, a program máshol folytatódik. Egyetlen ilyen utasítás elég: `UGRIK 0` azt jelenti, hogy ha a regiszterben nem nulla van, folytasd a 0. rekesznél. A következő program 3 + 2 + 1-et számol. Előbb a térképe, mellette az, amit Pythonban írnál:
+
+| Rekesz | Mi van benne | Pythonul |
+| --- | --- | --- |
+| 0–2. | `TOLT 10`, `HOZZAAD 11`, `TAROL 10` | `eredmeny += hatra` |
+| 3–5. | `TOLT 11`, `HOZZAAD 12`, `TAROL 11` | `hatra += -1` |
+| 6. | `UGRIK 0` | vissza az elejére, amíg `hatra != 0` |
+| 7–9. | `TOLT 10`, `KIIR`, `ALLJ` | `print(eredmeny)` |
+| 10., 11., 12. | 0, 3, −1 | `eredmeny`, `hatra`, és a mínusz egy |
+
+```python id=ex2 level=2 vary="hanyszor:1:10"
+hanyszor = 3
+memoria = [
+    ("TOLT", 10),  # 0. rekesz: a ciklus eleje
     ("HOZZAAD", 11),
     ("TAROL", 10),
     ("TOLT", 11),
@@ -101,13 +287,15 @@ memoria = [
     ("TAROL", 11),
     ("UGRIK", 0),  # 6. rekesz
     ("TOLT", 10),
-    ("KIIR", 0),
-    ("ALLJ", 0),
-    0,  # 10. rekesz: eredmény
-    3,  # 11. rekesz: hányszor még
+    ("KIIR", None),
+    ("ALLJ", None),
+    0,  # 10. rekesz: az eredmény
+    hanyszor,  # 11. rekesz: mennyi van hátra
     -1,  # 12. rekesz
 ]
-regiszter, szamlalo, lepes = 0, 0, 0
+regiszter = 0
+szamlalo = 0
+lepes = 0
 while True:
     muvelet, cim = memoria[szamlalo]
     szamlalo += 1
@@ -139,42 +327,69 @@ Az adatok a végén: [6, 0, -1]
 ```
 
 :::explain for=ex2
-- L1: A memória egyetlen számozott rekeszsor. A program a 0. rekeszben kezdődik.
-- L2-4: Az utasítás második fele itt már **cím**: melyik rekeszben van az adat. Töltsd be a 10. rekeszt, add hozzá a 11.-et, és írd vissza a 10.-be. Eddig annyi, mint `eredmeny += hanyszor`.
-- L5-7: Most a számláló jön: hozzáadunk mínusz egyet, és visszaírjuk.
-- L8: Ha a regiszter nem nulla, a program a 0. rekesznél folytatódik. Ez a ciklus.
-- L9-11: Ha nulla, továbbmegyünk: betöltjük az eredményt, kiírjuk, és megállunk.
-- L12: Innentől adatok vannak. A processzor számára ez is csak egy rekesz.
-- L13: Háromszor kell körbemenni.
-- L14: A kivonás is összeadás, negatív számmal.
-- L15: A memória vége.
-- L16: Regiszter, utasításszámláló, és a mi lépésszámlálónk.
-- L17: Addig dolgozik, amíg az `ALLJ` le nem állítja.
-- L18: **Betöltés:** az utasítás abból a rekeszből jön, amelyre a számláló mutat.
-- L19: A számláló rögtön a következőre lép.
-- L20: Ezt csak a statisztika kedvéért számoljuk.
-- L21: **Értelmezés:** melyik művelet ez?
-- L22: **Végrehajtás:** a címen lévő érték a regiszterbe kerül.
-- L23-24: Összeadás a memóriában lévő számmal.
-- L25-26: Tárolás: a regiszter a megadott rekeszbe íródik.
-- L27: Az ugrás feltételes: nullánál nem történik semmi.
-- L28: Az ugrás ennyi: a számláló új értéket kap.
-- L29-30: Kiíráskor a regiszter tartalma jelenik meg.
-- L31-32: Leállításkor kilépünk.
-- L33: Tíz utasításból huszonnégy lépés lett, mert a ciklus háromszor futott le.
-- L34: Az eredmény 3 + 2 + 1. A számláló nullán áll.
+- L3-5: `eredmeny += hatra`, gépi lépésekben. Összeadni csak a regiszterben lehet, ezért kell hozzá három utasítás: betölteni, hozzáadni, visszaírni.
+- L6-8: `hatra += -1`, ugyanígy. A kivonás itt is negatív szám hozzáadása.
+- L9: A regiszterben éppen a „hátra” értéke áll, mert az előző utasítás azt írta vissza. Amíg nem nulla, vissza a 0. rekeszhez.
+- L10-12: Ide csak akkor jut a program, ha már semmi nincs hátra.
+- L28-29: A `TAROL` a `TOLT` fordítottja: a regiszter tartalma kerül a megadott rekeszbe.
+- L30-31: Az ugrás ennyi: a számláló új értéket kap. Ha a regiszter nulla, az `and` miatt ez az ág kimarad, és a következő rekesz jön.
+- L36: Tíz utasításból 24 lépés lett: háromszor hét a ciklusban, és három a végén.
 :::
 
-Futtasd **Lépésenként** is, és figyeld a `szamlalo` értékét: hatról nullára ugrik, amíg a regiszter nem nulla.
+Futtasd **Lépésenként** is, és figyeld a `szamlalo` értékét a 6. rekesznél: hétre lép, aztán az ugrás nullára írja át. A csúszka azért 1-ről indul, mert nullával soha nem állna meg: az első kör után −1 volna hátra, aztán −2, és a regiszter sosem lenne nulla.
+
+:::exercise id=pb-ugras objective=o1 kind=predict ladder=try check=pb_ugras
+**Melyik rekesz marad ki?** Ugyanez a processzor kapja ezt a memóriát. Kövesd a számlálót papíron.
+
+```python runnable=false
+memoria = [
+    ("TOLT", 6),  # 0.
+    ("HOZZAAD", 7),
+    ("UGRIK", 4),
+    ("KIIR", None),  # 3.
+    ("KIIR", None),
+    ("ALLJ", None),
+    3,  # 6.
+    2,  # 7.
+]
+```
+
+Az utolsó kérdésnél a 7. rekeszben 2 helyett −3 áll.
+:::
+
+```python starter=pb-ugras
+# mit ír ki?
+kimenet = "?"
+# hány sort ír ki?
+sorok = "?"
+# hány sort ír ki, ha a 7. rekeszben -3 van?
+sorok_masik = "?"
+```
+
+```python solves=pb-ugras
+kimenet = 5
+sorok = 1
+sorok_masik = 2
+```
+
+:::hint for=pb-ugras level=1
+Mi van a regiszterben, amikor a 2. rekeszhez ér? Az ugrás csak akkor történik meg, ha az nem nulla.
+:::
+
+:::solution for=pb-ugras
+Az első esetben 3 + 2 = 5 van a regiszterben, tehát a program a 4. rekeszre ugrik. A 3. rekesz kimarad, és egyetlen 5-ös jelenik meg. A másodikban 3 + (−3) = 0, nincs ugrás, mindkét `KIIR` lefut, és két nulla látszik.
+
+Ez az `if`: egy feltételtől függ, hogy egy rész lefut-e vagy kimarad. Előre ugorva elágazás lesz belőle, visszafelé ugorva ciklus. A processzornak a kettő ugyanaz.
+:::
 
 :::concept id=fo-processzor title="A processzor és az utasításciklus"
 **Milyen problémát old meg?** Egy áramkör, amely egyetlen feladatra készült, csak azt tudja. A processzor viszont utasításokat hajt végre, és az utasítások a memóriában vannak, ezért ugyanaz a gép egyszer szövegszerkesztő, máskor webszerver.
 
 **Hogyan működik?** Az utasításszámláló megmondja, honnan kell elővenni a következő utasítást. A processzor betölti, értelmezi, végrehajtja, és lép tovább. A számolás a regiszterekben történik; a memóriából előbb be kell tölteni az adatot, az eredményt pedig vissza kell írni. Az elágazás és a ciklus is az utasításszámláló átírása.
 
-**Mire használjuk?** Arra, hogy megértsd, mi drága és mi olcsó. Összeadni olcsó; az adatra várni drága. Egy Python-sor sok gépi utasítás, ezért a jó algoritmus többet ér, mint egy kicsit gyorsabb processzor.
+**Miről ismered fel?** „Miért csinálta ezt a program?” A válasz mindig ugyanaz a két adat: hol tartott, és mi volt a regiszterekben. A Lépésenként nézet ugyanezt mutatja a Python szintjén: melyik sor jön, és mi van a változókban.
 
-**Mire figyelj?** A processzor nem tudja, mit jelent, amit csinál. Ha a program rossz címre ugrik, az adatot is utasításnak nézi. Próbáld ki az `ex2` példában: ha az `ALLJ` sort `("UGRIK", 10)`-re cseréled, a regiszter nem nulla, a gép a 10. rekeszben lévő számot próbálja utasításként kettébontani, és hibával leáll.
+**Mire figyelj?** A processzor nem tudja, mit jelent, amit csinál. Ha a program rossz címre ugrik, az adatot is utasításnak nézi. Próbáld ki a [3. példában](example:ex2): ha az `ALLJ` sort `("UGRIK", 10)`-re cseréled, a regiszter nem nulla, a gép a 10. rekeszben lévő számot próbálja utasításként kettébontani, és hibával leáll.
 :::
 
 :::claim id=c-tarolt-program
@@ -187,32 +402,39 @@ Az utasításszámláló (program counter) a következő végrehajtandó utasít
 
 ### Órajel és magok
 
-Az [[órajel]] adja az ütemet. A 3,5 GHz másodpercenként 3,5 milliárd ütést jelent. Hogy ez mennyi, azt a fény sebességével lehet érzékelni:
+Az [[órajel]] adja az ütemet. A 3,5 GHz másodpercenként 3,5 milliárd ütést jelent. Hogy ez mennyi, azt a fénnyel lehet érzékelni:
 
-```python id=ex3 level=2
+```python id=ex3 level=2 vary="orajel_ghz:1:6:0.5"
 orajel_ghz = 3.5
 egy_utem_ns = 1 / orajel_ghz
-feny_meter_masodpercenkent = 299792458
-ut_cm = feny_meter_masodpercenkent * egy_utem_ns / 10**9 * 100
-print(f"Egy ütem: {egy_utem_ns:.2f} ns, ezalatt a fény {ut_cm:.1f} cm-t tesz meg.")
+print(f"Egy ütem: {egy_utem_ns:.2f} ns")
 
-memoria_ns = 100
-print(f"Egy memóriaolvasás: kb. {memoria_ns / egy_utem_ns:.0f} ütem várakozás.")
+FENY_CM_PER_NS = 30
+ut_cm = FENY_CM_PER_NS * egy_utem_ns
+print(f"Ezalatt a fény {ut_cm:.1f} cm-t tesz meg.")
+
+MEMORIA_NS = 100
+utemek = MEMORIA_NS / egy_utem_ns
+print(f"Egy memóriaolvasás: {utemek:.0f} ütem várakozás.")
 ```
 
 ```output for=ex3
-Egy ütem: 0.29 ns, ezalatt a fény 8.6 cm-t tesz meg.
-Egy memóriaolvasás: kb. 350 ütem várakozás.
+Egy ütem: 0.29 ns
+Ezalatt a fény 8.6 cm-t tesz meg.
+Egy memóriaolvasás: 350 ütem várakozás.
 ```
 
 :::explain for=ex3
-- L1: Egy mai asztali processzor szokásos órajele.
-- L2: 1 GHz-nél egy ütem 1 nanoszekundum, a másodperc milliárdod része. Nagyobb órajelnél rövidebb.
-- L3: A fény ennyit tesz meg egy másodperc alatt, légüres térben.
-- L4: Nanoszekundumból másodperc (`/ 10**9`), méterből centiméter (`* 100`).
-- L5: Ennyi idő alatt a jel ki sem ér az alaplap túlsó széléig. A távolság itt már számít.
-- L7: Nagyságrendi érték, a következő részben visszatér.
-- L8: Amíg a memória válaszol, a processzor több száz utasítást végezhetne el.
+- L2: A nanoszekundum (ns) a másodperc milliárdod része. 1 GHz-nél egy ütem éppen 1 ns, nagyobb órajelnél rövidebb.
+- L5: A fény másodpercenként kb. 300 000 km-t tesz meg, vagyis nanoszekundumonként 30 cm-t.
+- L6: Egy ütem alatt a jel ki sem ér az alaplap széléig. Ezen a sebességen már a **távolság** is számít.
+- L9-10: Hányszor fér bele egy ütem a memória válaszidejébe? Ennyi utasítást hajthatna végre a processzor, amíg vár.
+:::
+
+Húzd az órajelet 1-ről 6-ra. Az ütem rövidebb lesz, a memória viszont ugyanannyi ideig keresi az adatot, tehát a gyorsabb processzor **több ütemet vár végig**.
+
+:::misconception id=m-ghz
+**Tévhit:** A nagyobb órajelű processzor gyorsabb. **Valójában:** az órajel csak az ütem; az is számít, mennyi munka fér egy ütembe, és mennyit vár a processzor az adatra. **Miért fontos:** két különböző generációjú processzor GHz-ben nem hasonlítható össze.
 :::
 
 Az órajel húsz éve alig nő, mert a fogyasztás és a hő túl nagy lenne. Helyette több [[mag]] kerül a processzorba: mindegyik önálló processzor, saját regiszterekkel. Egy nyolcmagos gép egyszerre nyolc programot futtat, de **egy** programot nem gyorsít fel nyolcszorosra, csak akkor, ha a program a munkát fel tudja osztani. Egy szokásos Python-program egyetlen magot használ.
@@ -225,7 +447,37 @@ A kétezres évek eleje után az órajelet már nem lehetett a fogyasztás jelen
 A CPython értelmezője egyszerre csak egy szálon hajt végre Python-bájtkódot.
 :::
 
-Ebből következik egy gyakori üzemeltetési jelenség: a nyolcmagos gépen a feladatkezelő 12–13%-os terhelést mutat, a program mégis nem bírja tovább. Egy mag 100%-on dolgozik, a többi áll. 100 / 8 = 12,5.
+Ebből következik egy gyakori üzemeltetési jelenség: a nyolcmagos gépen a feladatkezelő 12–13%-os terhelést mutat, a program mégsem bír többet. Egy mag 100%-on dolgozik, a többi áll. 100 / 8 = 12,5.
+
+:::misconception id=m-tobb-mag
+**Tévhit:** Nyolc magon a programom nyolcszor gyorsabb. **Valójában:** egy szál egy magot használ, és a szokásos Python-program egyetlen szálon fut. **Miért fontos:** ha lassú, előbb az algoritmust és a várakozást nézd meg, ne magot vegyél hozzá.
+:::
+
+:::exercise id=pb-magok objective="o1 o6" kind=program ladder=try check=pb_magok
+**Hány mag dolgozik?** A feladatkezelő az összes mag átlagát mutatja. Neked az kell, hány magnyi munka folyik valójában. A program a két kiinduló számból írja ki ezt egy tizedesjegyre, például így: `1.0 magnyi munka`. Az ellenőrzés más gépekkel is kipróbálja.
+:::
+
+```python starter=pb-magok
+magok = 8
+terheles_szazalek = 12.5
+```
+
+```python solves=pb-magok
+magok = 8
+terheles_szazalek = 12.5
+magnyi = magok * terheles_szazalek / 100
+print(f"{magnyi:.1f} magnyi munka")
+```
+
+:::hint for=pb-magok level=1
+Kezdd könnyű számokkal: egy 8 magos gép 50%-on hány magnyi munkát végez? Milyen művelettel jött ki?
+:::
+
+:::solution for=pb-magok
+A magok számának a terhelés szerinti százaléka: 8 · 12,5 / 100 = 1.
+
+Próbáld ki 16 maggal és 6 százalékkal: megint kb. 1. Ha az eredmény egy körül van, és a program mégis lassú, szinte biztos, hogy egyetlen szálon fut. Ilyenkor hiába adsz a géphez még nyolc magot.
+:::
 
 ## Közel vagy távol: a tárolók sebessége
 
@@ -263,24 +515,72 @@ Európa–Amerika oda-vissza           4.8 év
 ```
 
 :::explain for=ex4
-- L1: Hely és idő párok, nanoszekundumban.
-- L2: Ez a viszonyítási alap.
-- L3: A processzoron belüli gyorsítótár második szintje.
-- L4: A memóriamodulok az alaplapon.
+- L2: Ez a viszonyítási alap, a többi ehhez képest értendő.
 - L5: Egy kis blokk olvasása az SSD tetszőleges helyéről.
-- L6: Merevlemeznél az olvasófejnek oda kell mozdulnia, és meg kell várnia, amíg a lemez alá fordul.
-- L7: Egy üzenet Amerikába és vissza.
-- L8: Kész a táblázat.
-- L9: Egységek a legnagyobbtól lefelé; a sorrend számít.
-- L11: A nanoszekundum helyére másodpercet gondolunk.
-- L12: Leírás.
-- L13-14: Megkeressük az első egységet, amelyből kitelik legalább egy.
-- L15: Egy tizedesjegy elég, ezek nagyságrendek.
-- L16: Egy perc alatt marad a másodperc.
-- L18-19: Minden sorra a hely és a megnyújtott idő.
+- L6: A merevlemezben az olvasófejnek oda kell mozdulnia, és meg kell várnia, amíg a lemez alá fordul.
+- L9: Az egységek a legnagyobbtól lefelé állnak. A sorrend számít, mert az első találat dönt.
+- L13-15: Az első olyan egység kell, amelyből legalább egy kitelik. A `return` a ciklusból is kilép.
+- L16: Ide az jut, ami egy percnél is rövidebb.
+- L18-19: A nanoszekundum helyére másodpercet gondolunk: a szám marad, csak a neve más.
 :::
 
-Ha egy utasítás egy másodperc, a memóriára majdnem két percet, a merevlemezre **három hónapot** kell várni. Ezért nem az a kérdés, hány utasítást hajt végre a program, hanem az, hányszor kell messzire mennie az adatért.
+Ha egy utasítás egy másodperc, a memóriára majdnem két percet, a merevlemezre **három hónapot** kell várni. Ezért nem az a kérdés, hány utasítást hajt végre a program, hanem az, **hányszor kell messzire mennie** az adatért.
+
+Egyetlen olvasást egyik helyről sem veszel észre. A baj akkor kezdődik, amikor sok van belőle:
+
+```python id=ex17 level=2 vary="darab:1000:50000:1000, honnan:memória|SSD|merevlemez"
+EGY_OLVASAS_NS = {"memória": 100, "SSD": 150000, "merevlemez": 8000000}
+darab = 10000
+honnan = "SSD"
+
+osszes_ns = darab * EGY_OLVASAS_NS[honnan]
+masodperc = osszes_ns / 1000**3
+print(f"{darab} olvasás, honnan: {honnan}")
+print(f"Várakozás: {masodperc:.3f} másodperc")
+```
+
+```output for=ex17
+10000 olvasás, honnan: SSD
+Várakozás: 1.500 másodperc
+```
+
+:::explain for=ex17
+- L5: Az összes idő egyszerű szorzás: egy olvasás ideje, annyiszor, ahány olvasás van. Ez csak akkor igaz, ha egymás után jönnek.
+- L6: Nanoszekundumból másodperc: osztás ezerrel háromszor (ezred, milliomod, milliárdod).
+:::
+
+Állítsd át `merevlemez`-re, aztán `memória`-ra. Ugyanaz a program, ugyanannyi munka; az egyik változat végigvárat egy percet, a másikat észre sem veszed.
+
+:::exercise id=pb-fejben objective=o2 kind=predict ladder=try check=pb_fejben
+**Fejben, program nélkül.** Az ilyen becsléshez elég három szám: memória 100 ns, SSD 150 000 ns, merevlemez 8 ms ugrásonként. Számold ki papíron a hármat, és csak a számot írd be. (1 ms = 1 000 000 ns, 1 s = 1000 ms.)
+:::
+
+```python starter=pb-fejben
+# 500 olvasás a merevlemez különböző helyeiről: hány másodperc?
+merevlemez_s = "?"
+
+# 10 000 olvasás a memóriából: hány ezredmásodperc?
+memoria_ms = "?"
+
+# hány memóriaolvasás fér bele egyetlen merevlemez-ugrás idejébe?
+hanyszor = "?"
+```
+
+```python solves=pb-fejben
+merevlemez_s = 4
+memoria_ms = 1
+hanyszor = 80000
+```
+
+:::hint for=pb-fejben level=1
+Előbb szorozz a megadott egységben, és csak a végén válts. Az első: 500 · 8 ms. A harmadiknál mindkét idő legyen nanoszekundumban, mielőtt osztasz.
+:::
+
+:::solution for=pb-fejben
+500 · 8 ms = 4000 ms = **4 s**. 10 000 · 100 ns = 1 000 000 ns = **1 ms**. 8 000 000 ns / 100 ns = **80 000**.
+
+A harmadik szám a legfontosabb. Ha egy program akár egyetlen lemezugrást megspórol, azzal annyi időt nyer, mint nyolcvanezer memóriaolvasással. Ezért éri meg egyszerre beolvasni, amire később úgyis szükség lesz.
+:::
 
 *(egyszerűsítés)* A számok nagyságrendek, nem egy adott gép mérései. Egy mai SSD ennél gyorsabb is lehet, a sorrend viszont nem változik.
 
@@ -294,63 +594,132 @@ Egy 4 KB-os blokk véletlenszerű olvasása SSD-ről kb. 150 000 ns.
 
 ### Miért nem készül minden a leggyorsabból?
 
-Mert drága és kevés fér el belőle. A gép ezért rétegekből áll: kevés gyors, sok lassú. A trükk, hogy a program ritkán ugrál összevissza. Amit most használt, azt hamarosan megint fogja, és ami mellette van, arra is szükség lesz. A [[gyorsítótár]] (cache) erre épít: amit egyszer elhoztunk, annak a másolatát közel tartja, és mindjárt a szomszédait is elhozza.
+Mert drága és kevés fér el belőle. A gép ezért rétegekből áll: kevés gyors, sok lassú. A trükk, hogy a program ritkán ugrál összevissza. Amit most használt, azt hamarosan megint fogja, és ami mellette van, arra is szükség lesz. A [[gyorsítótár]] (cache) erre épít: amit egyszer elhoztunk, annak a másolatát közel tartja, és mindjárt a szomszédait is elhozza. Úgy, ahogy a könyvtárból sem egy oldalt hozol el, hanem az egész könyvet.
 
-```python id=ex5 level=2
-def lassu_olvasasok(cimek, sor_hossz=8, sorok=4):
-    """Hányszor kell a memóriához fordulni, ha 4 darab, 8 rekeszes sor fér a gyorsítótárba."""
+Kövessünk végig nyolc olvasást. A memóriát nyolcas csoportokra, **sorokra** osztjuk: a 0–7. cím a 0. sor, a 8–15. az 1. sor. Közel egyszerre két sor fér el.
+
+```python id=ex18 level=2 memory=open vary="sor_hossz:1:8, helyek:1:4"
+cimek = [0, 1, 2, 8, 9, 0, 1, 17]
+sor_hossz = 8
+helyek = 2
+gyorsitotar = []
+for cim in cimek:
+    sor = cim // sor_hossz
+    if sor in gyorsitotar:
+        print(f"{cim:>2}. cím: megvan")
+    else:
+        print(f"{cim:>2}. cím: LASSÚ, elhozom ezt a sort: {sor}")
+        gyorsitotar.append(sor)
+        if len(gyorsitotar) > helyek:
+            gyorsitotar.pop(0)
+print("A végén közel van:", gyorsitotar)
+```
+
+```output for=ex18
+ 0. cím: LASSÚ, elhozom ezt a sort: 0
+ 1. cím: megvan
+ 2. cím: megvan
+ 8. cím: LASSÚ, elhozom ezt a sort: 1
+ 9. cím: megvan
+ 0. cím: megvan
+ 1. cím: megvan
+17. cím: LASSÚ, elhozom ezt a sort: 2
+A végén közel van: [1, 2]
+```
+
+:::explain for=ex18
+- L6: Melyik sorban van a cím? Az egész osztás a sor számát adja: `9 // 8` az 1. sor.
+- L7-8: **Találat.** Az 1. és a 2. címért már nem kell messzire menni, mert a 0. címmel együtt az egész sor megérkezett.
+- L9-11: **Nincs meg.** Lassú olvasás jön, és a sor száma felkerül a listára.
+- L12-13: Ha nem fér el, a legrégebben behozott sor kiesik. A 17. címnél ez a 0. sor.
+:::
+
+:::trace id=kt-gyorsitotar for=ex18 watch="cim, gyorsitotar" line=7 first="0 | []"
+**Légy te a gyorsítótár.** Az `if` sornál, az eredeti értékekkel (8 rekeszes sorok, két hely): melyik címet kéri a processzor, és mi van ekkor a gyorsítótárban? A listát úgy írd, ahogy a Python: `[0, 1]`.
+:::
+
+Állítsd a `sor_hossz` értékét 1-re: ilyenkor a szomszédok nem jönnek, és minden új cím lassú. Aztán a `helyek` értékét 1-re, és nézd meg, mi történik a második 0. címnél.
+
+:::exercise id=pb-talalat objective=o2 kind=predict ladder=try check=pb_talalat
+**Három hely vagy kettő?** Most egy sor **4** rekesz hosszú. A program sorban ezeket a címeket kéri: `0, 3, 4, 8, 1, 5`. Vezesd papíron, melyik sorok vannak közel.
+:::
+
+```python starter=pb-talalat
+# hány LASSÚ olvasás lesz, ha két sor fér el közel?
+lassu_ket_hely = "?"
+
+# és ha három?
+lassu_harom_hely = "?"
+```
+
+```python solves=pb-talalat
+lassu_ket_hely = 5
+lassu_harom_hely = 3
+```
+
+:::hint for=pb-talalat level=1
+Előbb írd minden cím alá a sorát (`cim // 4`): 0, 0, 1, … Utána már csak a sorok számát kell követni.
+:::
+
+:::solution for=pb-talalat
+A címek sorai: 0, 0, 1, 2, 0, 1. Három hellyel mindhárom sor elfér: három lassú olvasás, a többi találat. Két hellyel a 2. sor kiszorítja a 0.-at, a 0. az 1.-et, az 1. pedig a 2.-at; hatból csak egyetlen találat marad.
+
+Egyetlen hely hiányzott, és a gyorsítótár szinte semmit nem ért. Ez a jelenség a valóságban is ilyen éles: amíg az adatok beleférnek, a program gyors, egy kicsivel nagyobb adatnál pedig hirtelen belassul.
+:::
+
+A bejárás **sorrendje** is számít. Ugyanazt a 64 rekeszt olvassuk el kétféleképpen, és megszámoljuk a lassú olvasásokat. Az előbbi ciklus most függvény, hogy kétszer is használhassuk:
+
+```python id=ex5 level=2 vary="SOR_HOSSZ:1:16, HELYEK:1:9"
+SOR_HOSSZ = 8
+HELYEK = 4
+
+def lassu_olvasasok(cimek):
+    """Hányszor kell a memóriáig menni, ha HELYEK darab sor fér el közel."""
     gyorsitotar = []
     lassu = 0
     for cim in cimek:
-        sor = cim // sor_hossz
+        sor = cim // SOR_HOSSZ
         if sor not in gyorsitotar:
             lassu += 1
             gyorsitotar.append(sor)
-            if len(gyorsitotar) > sorok:
+            if len(gyorsitotar) > HELYEK:
                 gyorsitotar.pop(0)
     return lassu
 
 sorban = list(range(64))
-ugralva = [kezdet + 8 * lepes for kezdet in range(8) for lepes in range(8)]
-print("Sorban:", sorban[:10])
-print("Ugrálva:", ugralva[:10])
+ugralva = []
+for kezdet in range(8):
+    for lepes in range(8):
+        ugralva.append(kezdet + 8 * lepes)
+
 for nev, cimek in [("sorban", sorban), ("ugrálva", ugralva)]:
     lassu = lassu_olvasasok(cimek)
-    print(f"{nev:<8}{len(cimek)} olvasás, ebből lassú: {lassu:>2}, idő: {lassu * 100 + (len(cimek) - lassu)} ns")
+    gyors = len(cimek) - lassu
+    ido_ns = lassu * 100 + gyors * 1
+    print(f"{nev:<8}{cimek[:9]} … lassú: {lassu}, idő: {ido_ns} ns")
 ```
 
 ```output for=ex5
-Sorban: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-Ugrálva: [0, 8, 16, 24, 32, 40, 48, 56, 1, 9]
-sorban  64 olvasás, ebből lassú:  8, idő: 856 ns
-ugrálva 64 olvasás, ebből lassú: 64, idő: 6400 ns
+sorban  [0, 1, 2, 3, 4, 5, 6, 7, 8] … lassú: 8, idő: 856 ns
+ugrálva [0, 8, 16, 24, 32, 40, 48, 56, 1] … lassú: 64, idő: 6400 ns
 ```
 
 :::explain for=ex5
-- L1: A sor hossza és a sorok száma paraméter, hogy kísérletezhess velük.
-- L2: Leírás.
-- L3: Melyik sorok vannak most közel.
-- L4: Ennyiszer kellett a memóriáig menni.
-- L5: Végigmegyünk a kért címeken.
-- L6: Nyolc szomszédos rekesz egy sor: a 0–7. cím a 0. sor, a 8–15. az 1. sor.
-- L7: Nincs közel?
-- L8-9: Akkor lassú olvasás jön, és az **egész** sort elhozzuk, nem csak a kért rekeszt.
-- L10-11: Ha megtelt a hely, a legrégebben behozott sor esik ki.
-- L12: Az eredmény a lassú olvasások száma.
-- L14: Az első bejárás: 0, 1, 2, 3 …
-- L15: A második ugyanazt a 64 rekeszt olvassa, csak nyolcasával ugrálva.
-- L16: Az elejük jól mutatja a különbséget.
-- L17: Az ugráló bejárás minden lépésben másik sorba nyúl.
-- L18-19: Mindkettőt lemérjük ugyanazzal a függvénnyel.
-- L20: A lassú olvasás 100 ns, a gyors 1 ns. Ugyanaz a munka, mégis több mint hétszeres az idő.
+- L10-11: Itt a találatot nem írjuk ki, csak a lassú olvasást számoljuk.
+- L17: Az első sorrend: 0, 1, 2, 3 és így tovább.
+- L18-21: A második ugyanezt a 64 rekeszt olvassa, csak nyolcasával lépked, aztán eggyel arrébb kezdi újra.
+- L25-26: Egy lassú olvasás 100 ns, egy gyors 1 ns.
+- L27: Ugyanaz a munka, ugyanazok az adatok, mégis több mint hétszeres az idő.
 :::
+
+Az ugráló sorrend nyolc sort használ felváltva, és csak négy fér el, ezért mire egy sor újra kellene, már kiesett. Növeld a `HELYEK` értékét egyesével: hétnél még semmi nem változik, nyolcnál egyszerre eltűnik a különbség.
 
 :::concept id=fo-gyorsitotar title="A gyorsítótár"
 **Milyen problémát old meg?** A gyors tároló kicsi, a nagy tároló lassú. A gyorsítótár a kettő közé áll, és a leggyakrabban kellő adatokat a gyors oldalon tartja.
 
 **Hogyan működik?** Kéréskor előbb a gyorsítótárban keres. Ha ott van (találat), azonnal válaszol. Ha nincs, elhozza a lassú helyről, eltesz belőle egy másolatot, és ha nincs hely, kidob egy régit. Azért éri meg, mert a programok többnyire ugyanahhoz az adathoz vagy a szomszédjához nyúlnak.
 
-**Mire használjuk?** Ugyanez az ötlet a gép minden szintjén megvan: a processzorban, az operációs rendszerben (a fájlok tartalma a szabad memóriában marad), a böngészőben, a névfeloldásnál, a webszerverek előtt. A saját programodban is: ha egyszer beolvastál valamit, tedd el egy szótárba.
+**Miről ismered fel?** Ugyanazt a dolgot kéred többször egy lassú helyről, és közben nem változik: egy termék árát, egy gép nevét, egy beállítást. A gép minden szintjén ott van ez az ötlet: a processzorban, az operációs rendszerben (a fájlok tartalma a szabad memóriában marad), a böngészőben, a webszerverek előtt. A saját programodban egy szótár is elég hozzá.
 
 **Mire figyelj?** A másolat elavulhat: az eredeti megváltozott, a gyorsítótár még a régit adja. Ezért „jó nálam, nálad miért nem” hibáknál az egyik első kérdés, hogy honnan jött a válasz. A másik buktató, ha az adatok nem férnek bele: ilyenkor csak dolgozik, de nem segít, ahogy az ugráló bejárásnál láttad.
 :::
@@ -363,6 +732,97 @@ A programok hajlamosak ugyanazt az adatot rövid időn belül újra elérni (id�
 A rendszerekben vannak gyors eszközök, és vannak nagy kapacitásúak, de egyetlen eszköz sem tudja mindkettőt. Ezt a kompromisszumot hívják memóriahierarchiának.
 :::
 
+### Mennyit ér egy jó találati arány?
+
+Azt mondják, a gyorsítótár 90%-ban eltalálja, mi kell. Ez jól hangzik. Számoljuk ki, mennyi ebből egy átlagos olvasás:
+
+```python id=ex19 level=2 vary="talalat_szazalek:0:100"
+talalat_szazalek = 90
+GYORS_NS = 1
+LASSU_NS = 100
+
+kozelrol = talalat_szazalek / 100 * GYORS_NS
+tavolrol = (100 - talalat_szazalek) / 100 * LASSU_NS
+print(f"A találatok része: {kozelrol:.2f} ns")
+print(f"A lassúak része: {tavolrol:.2f} ns")
+print(f"Átlagosan: {kozelrol + tavolrol:.2f} ns")
+```
+
+```output for=ex19
+A találatok része: 0.90 ns
+A lassúak része: 10.00 ns
+Átlagosan: 10.90 ns
+```
+
+:::explain for=ex19
+- L5: Száz olvasásból kilencven gyors: az átlaghoz ennyivel járulnak hozzá.
+- L6: A maradék tíz lassú, és mindegyik százszor annyi ideig tart.
+- L9: A két rész összege egy olvasás átlagos ideje.
+:::
+
+A tíz százaléknyi lassú olvasás viszi el az idő több mint kilencven százalékát. Állítsd a találatot 99-re: az átlag az ötödére esik, pedig csak kilenc százalékponttal javult. Ezért érdemes a ritka, de drága esetekre figyelni, nem a gyakori olcsókra.
+
+:::exercise id=pb-arlista objective=o2 kind=modify ladder=try check=pb_arlista
+**Ne kérdezd meg kétszer.** A `vegosszeg` minden rendelésnél a lemezről kéri le az árat, akkor is, ha ugyanaz a termék már volt. Írd át úgy, hogy egy termék árát **csak egyszer** kérje le, és onnantól közelről vegye. A `ar_a_lemezrol` függvény maradjon, ahogy van; a `naplo` mutatja, hányszor hívtad.
+:::
+
+```python starter=pb-arlista
+LEMEZ = {"csavar": 12, "anya": 8, "alátét": 3}
+naplo = []
+
+
+def ar_a_lemezrol(termek):
+    """Lassú: minden hívás egy ugrás a merevlemezen."""
+    naplo.append(termek)
+    return LEMEZ[termek]
+
+
+def vegosszeg(rendelesek):
+    osszeg = 0
+    for termek in rendelesek:
+        osszeg += ar_a_lemezrol(termek)
+    return osszeg
+
+
+print(vegosszeg(["csavar", "anya", "csavar", "csavar", "anya"]))
+print("Lassú olvasások:", len(naplo))
+```
+
+```python solves=pb-arlista
+LEMEZ = {"csavar": 12, "anya": 8, "alátét": 3}
+naplo = []
+
+
+def ar_a_lemezrol(termek):
+    """Lassú: minden hívás egy ugrás a merevlemezen."""
+    naplo.append(termek)
+    return LEMEZ[termek]
+
+
+def vegosszeg(rendelesek):
+    arak = {}
+    osszeg = 0
+    for termek in rendelesek:
+        if termek not in arak:
+            arak[termek] = ar_a_lemezrol(termek)
+        osszeg += arak[termek]
+    return osszeg
+
+
+print(vegosszeg(["csavar", "anya", "csavar", "csavar", "anya"]))
+print("Lassú olvasások:", len(naplo))
+```
+
+:::hint for=pb-arlista level=1
+Mi volt a [7. példa](example:ex18) két ága? Itt is ez kell: megvan már, vagy el kell hozni. Mi alapján keresel, és mi tartozik hozzá?
+:::
+
+:::solution for=pb-arlista
+Egy szótár a gyorsítótár: a kulcs a termék, az érték az ára. Ha a termék még nincs benne, egyszer elhozzuk és eltesszük; utána minden ágon a szótárból olvasunk. Öt rendeléshez két lassú olvasás elég.
+
+Az ára, hogy ha az ár közben a lemezen megváltozik, a program a régivel számol tovább. Egy végösszegnél ez jó is: ne változzon az ár a számla közepén. Egy egész nap futó programnál viszont időnként újra kell kérdezni.
+:::
+
 ## Mennyi az annyi: bit, bájt, GB, GiB
 
 A bit egyetlen igen–nem érték, a [[bájt]] nyolc bit. Eddig egyszerű. A bajt két szokás okozza:
@@ -370,35 +830,77 @@ A bit egyetlen igen–nem érték, a [[bájt]] nyolc bit. Eddig egyszerű. A baj
 1. A gyártók és a szabvány szerint a kilo ezer. A memória viszont kettő hatványaiban nő, ezért ott 1024-gyel szokás számolni. Erre külön jelölés van: **KiB, MiB, GiB**. A Windows 1024-gyel oszt, mégis GB-ot ír ki.
 2. A tárolást **bájtban**, a hálózat sebességét **bitben** adják meg másodpercenként: 100 Mbit/s.
 
-```python id=ex6 level=2
-bajt = 1 * 1000**4
-print(f"1 TB = {bajt} bájt")
-print(f"A Windows ezt írja ki: {bajt / 1024**3:.0f} GB (valójában GiB)")
-
-tizes = ["kB", "MB", "GB", "TB"]
-kettes = ["KiB", "MiB", "GiB", "TiB"]
-for hatvany, (t, k) in enumerate(zip(tizes, kettes), 1):
-    elteres = (1024**hatvany / 1000**hatvany - 1) * 100
-    print(f"1 {k} = {1024**hatvany:>13} bájt, {elteres:4.1f}%-kal több, mint 1 {t}")
+```python id=ex6 level=2 vary="terabajt:1:20"
+terabajt = 1
+bajt = terabajt * 1000**4
+gib = bajt / 1024**3
+print(f"A dobozon: {terabajt} TB, vagyis {bajt} bájt")
+print(f"A Windows ezt írja ki: {gib:.0f} GB")
 ```
 
 ```output for=ex6
-1 TB = 1000000000000 bájt
-A Windows ezt írja ki: 931 GB (valójában GiB)
+A dobozon: 1 TB, vagyis 1000000000000 bájt
+A Windows ezt írja ki: 931 GB
+```
+
+:::explain for=ex6
+- L2: A gyártó ezres váltással számol: egy billió bájt, pontosan annyi, amennyit ígért.
+- L3: A Windows ugyanezt a bájtszámot 1024-gyel osztja, háromszor egymás után. Az eredmény valójában **GiB**.
+- L5: Nem veszett el semmi: a bájtok száma ugyanaz, csak más egységben, rossz felirattal látod.
+:::
+
+Mekkora a különbség az egyes lépcsőkön?
+
+```python id=ex20 level=2
+parok = [("kB", "KiB"), ("MB", "MiB"), ("GB", "GiB"), ("TB", "TiB")]
+for hatvany, (tizes, kettes) in enumerate(parok, 1):
+    ezres = 1000**hatvany
+    binaris = 1024**hatvany
+    tobblet = binaris / ezres * 100 - 100
+    print(f"1 {kettes} = {binaris:>13} bájt, {tobblet:4.1f}%-kal több, mint 1 {tizes}")
+```
+
+```output for=ex20
 1 KiB =          1024 bájt,  2.4%-kal több, mint 1 kB
 1 MiB =       1048576 bájt,  4.9%-kal több, mint 1 MB
 1 GiB =    1073741824 bájt,  7.4%-kal több, mint 1 GB
 1 TiB = 1099511627776 bájt, 10.0%-kal több, mint 1 TB
 ```
 
-:::explain for=ex6
-- L1: A dobozon álló 1 TB ezres váltással.
-- L2: Egy billió bájt, pontosan annyi, amennyit ígértek.
-- L3: Ugyanez 1024-es váltással 931. Nem veszett el semmi, csak más az egység.
-- L5-6: Ezres előtagok, és a kettes párjaik.
-- L7: A `zip` párba állítja őket, az `enumerate` pedig egytől számozza: ez a hatványkitevő.
-- L8: Hány százalékkal nagyobb a kettes egység.
-- L9: Kilónál még elhanyagolható, teránál már tíz százalék. Egy lemezkvóta beállításakor ez sokat számít.
+:::explain for=ex20
+- L2: Az `enumerate(parok, 1)` egytől számoz, és ez a szám éppen a hatványkitevő. A második elem maga is egy pár, ezért bomlik tovább zárójelben.
+- L5: Hány százaléka a nagyobb a kisebbnek, mínusz a száz: ennyivel több.
+- L6: Kilónál még elhanyagolható, teránál már tíz százalék. Egy lemezkvóta beállításakor ez sokat számít.
+:::
+
+:::exercise id=pb-kvota objective=o3 kind=program ladder=try check=pb_kvota
+**Túllépte?** A szerződés szerint egy ügyfélnek 500 **GB** tárhely jár. A szerver szerint a mappája 470 **GiB**. Az ügyfél szerint 470 kevesebb, mint 500, tehát rendben van. A program döntse el: `Belefér` vagy `Túllépte`. Ha pontosan annyi, belefér. Az ellenőrzés más számokkal is kipróbálja.
+:::
+
+```python starter=pb-kvota
+kvota_gb = 500
+foglalt_gib = 470
+```
+
+```python solves=pb-kvota
+kvota_gb = 500
+foglalt_gib = 470
+kvota_bajt = kvota_gb * 1000**3
+foglalt_bajt = foglalt_gib * 1024**3
+if foglalt_bajt <= kvota_bajt:
+    print("Belefér")
+else:
+    print("Túllépte")
+```
+
+:::hint for=pb-kvota level=1
+Két különböző egységű számot nem lehet összehasonlítani. Melyik az az egység, amelyre mindkettő biztosan, kerekítés nélkül átváltható?
+:::
+
+:::solution for=pb-kvota
+Túllépte: 470 GiB = 504 658 657 280 bájt, a kvóta pedig 500 000 000 000.
+
+Mindkét méretet bájtra váltjuk, és a bájtokat hasonlítjuk össze. Így nem kell fejben tartani, melyik irányba kell osztani, és egész számok maradnak. A vita a szerződésnél kezdődött: a „GB” mellé oda kellett volna írni, hogy bájtban mennyi.
 :::
 
 :::claim id=c-binaris
@@ -407,31 +909,86 @@ Egy bájt 8 bit. Egy megabájt (MB) 1 000 000 bájt, egy mebibájt (MiB) 1 048 5
 
 A második szokás drágább hiba. Mennyi idő letölteni egy 4,7 GB-os telepítőt 100 Mbit/s sebességű vonalon?
 
-```python id=ex7 level=2
-meret_bajt = 4.7 * 1000**3
-vonal_bit_per_s = 100 * 1000**2
+```python id=ex7 level=2 vary="meret_gb:0.5:20:0.1, mbit_per_s:10:1000:10"
+meret_gb = 4.7
+mbit_per_s = 100
 
-rossz = meret_bajt / vonal_bit_per_s
-jo = meret_bajt * 8 / vonal_bit_per_s
-print(f"Bájt osztva bittel: {rossz:.0f} másodperc")
-print(f"Bit osztva bittel: {jo:.0f} másodperc, azaz {jo // 60:.0f} perc {jo % 60:.0f} másodperc")
-print(f"100 Mbit/s = {vonal_bit_per_s / 8 / 1000**2} MB/s")
+bajt = meret_gb * 1000**3
+bit = bajt * 8
+bit_per_s = mbit_per_s * 1000**2
+
+print(f"Hibásan, bájt osztva bittel: {bajt / bit_per_s:.0f} másodperc")
+masodperc = round(bit / bit_per_s)
+print(f"Helyesen, bit osztva bittel: {masodperc} másodperc")
+
+perc = masodperc // 60
+maradek = masodperc % 60
+print(f"Vagyis {perc} perc {maradek} másodperc")
+print(f"A vonal másodpercenként {mbit_per_s / 8} MB-ot visz át")
 ```
 
 ```output for=ex7
-Bájt osztva bittel: 47 másodperc
-Bit osztva bittel: 376 másodperc, azaz 6 perc 16 másodperc
-100 Mbit/s = 12.5 MB/s
+Hibásan, bájt osztva bittel: 47 másodperc
+Helyesen, bit osztva bittel: 376 másodperc
+Vagyis 6 perc 16 másodperc
+A vonal másodpercenként 12.5 MB-ot visz át
 ```
 
 :::explain for=ex7
-- L1: A fájl mérete bájtban.
-- L2: A vonal sebessége **bit** per másodpercben.
-- L4: Itt bájtot osztunk bittel, tehát az eredmény értelmetlen, mégis hihetőnek látszik.
-- L5: Előbb a méretet is bitre váltjuk: egy bájt nyolc bit.
-- L6: Ez az a becslés, amely után valaki nyolcszor tovább ül a gép előtt.
-- L7: A helyes idő, perc és másodperc alakban.
-- L8: Fejben így a legkönnyebb: a Mbit/s értéket oszd nyolccal, és megkapod a MB/s-t.
+- L4-5: A méret előbb bájtban, aztán bitben: egy bájt nyolc bit.
+- L6: A vonal sebessége eleve **bit** per másodperc, itt csak a mega ezres váltása kell.
+- L8: Ha a nyolcas szorzó kimarad, hihető szám jön ki. Ezért olyan gyakori ez a hiba: semmi nem jelzi.
+- L9: Ugyanaz az egység van fent és lent, tehát az osztás eredménye valóban másodperc.
+- L12-13: Hány egész perc van benne, és mennyi marad.
+- L15: Fejben így a legkönnyebb: a Mbit/s értéket oszd nyolccal, és MB/s lesz belőle.
+:::
+
+### Osszak vagy szorozzak?
+
+Ha nem tudod, melyik kell, ne a képletet próbáld felidézni. Írd ki az egységeket is, és vidd végig őket a számoláson. Ami fent és lent is szerepel, kiesik:
+
+| Mit teszel | Szám | Milyen egység marad |
+| --- | --- | --- |
+| a méret | 4,7 | GB |
+| × 1 000 000 000 bájt/GB | 4 700 000 000 | bájt |
+| × 8 bit/bájt | 37 600 000 000 | bit |
+| ÷ 100 000 000 bit/másodperc | 376 | másodperc |
+
+Ha a végén nem az az egység áll, amit kérdeztek, a számolás biztosan hibás, bármilyen szép szám jött ki. A `Hibásan` sorban ez maradt volna: *bájt · másodperc / bit*. Ilyen mennyiség nincs.
+
+:::exercise id=pb-egyseg objective=o3 kind=design ladder=try check=pb_egyseg
+**Szorozz vagy ossz?** Négy átváltás. Írd be mindegyikhez a műveletet, ahogy a szám mögé kerülne: `"* 8"`, `"/ 8"`, `"* 1000"`, `"/ 1000"`, `"* 1024"` vagy `"/ 1024"`.
+:::
+
+```python starter=pb-egyseg
+# egy fájl mérete bájtban van, bitben kell
+bajtbol_bit = "?"
+
+# a vonal 200 Mbit/s; hány MB/s ez?
+mbitbol_mbyte = "?"
+
+# egy virtuális gép memóriája 16 GiB; hány MiB?
+gibbol_mib = "?"
+
+# a mentés 350 MB; hány GB?
+mbbol_gb = "?"
+```
+
+```python solves=pb-egyseg
+bajtbol_bit = "* 8"
+mbitbol_mbyte = "/ 8"
+gibbol_mib = "* 1024"
+mbbol_gb = "/ 1000"
+```
+
+:::hint for=pb-egyseg level=1
+Döntsd el előbb, nagyobb vagy kisebb számnak kell-e kijönnie. Kisebb egységből több kell ugyanahhoz a mennyiséghez.
+:::
+
+:::solution for=pb-egyseg
+`* 8`, `/ 8`, `* 1024`, `/ 1000`.
+
+Az irányt nem kell megjegyezni: kisebb egységből mindig **több** darab kell. A bit kisebb a bájtnál, tehát a szám nő; a GB nagyobb az MB-nál, tehát a szám csökken. A váltószámot a betű adja: ahol `i` van benne (MiB, GiB), ott 1024, ahol nincs, ott 1000, bit és bájt között pedig 8.
 :::
 
 *(egyszerűsítés)* A valóságban ennél valamivel lassabb: a csomagok fejlécei is helyet foglalnak, és a vonalon mások is osztoznak. Becsléshez számolj a névleges sebesség 80–90%-ával.
@@ -439,9 +996,9 @@ Bit osztva bittel: 376 másodperc, azaz 6 perc 16 másodperc
 :::concept id=fo-egysegek title="Bit, bájt és az előtagok"
 **Milyen problémát old meg?** Ugyanaz a mennyiség két egységben kétféle számnak látszik. Ha tudod, melyik egységben beszél a másik fél, a „hiányzó” 69 GB és a „nyolcszor lassabb” hálózat magától megoldódik.
 
-**Hogyan működik?** 1 B = 8 bit. A kilo, mega, giga, tera ezres lépés: 1000, 1000², 1000³, 1000⁴. A kibi, mebi, gibi, tebi 1024-es lépés. Átváltani mindig bájton keresztül érdemes: előbb bájt, aztán a cél egysége.
+**Hogyan működik?** 1 B = 8 bit. A kilo, mega, giga, tera ezres lépés: 1000, 1000², 1000³, 1000⁴. A kibi, mebi, gibi, tebi 1024-es lépés. Átváltani bájton keresztül érdemes: előbb bájt, aztán a cél egysége.
 
-**Mire használjuk?** Lemezvásárláskor, kvótánál, mentési idő becslésénél, felhőszámlánál, letöltésnél.
+**Miről ismered fel?** Két szám „ugyanarról” nem egyezik, és a hányadosuk 8, 1,024, 1,07 vagy 1,1 körül van. Ilyenkor szinte biztosan egységhiba, nem elveszett adat. Lemezvásárlásnál, kvótánál, mentési idő becslésénél és felhőszámlánál mindig előjön.
 
 **Mire figyelj?** A kis `b` bit, a nagy `B` bájt: a Mb/s és a MB/s között nyolcszoros a különbség. A `GB` felirat sokszor GiB-ot takar. Ha pontos szám kell, írd ki bájtban.
 :::
@@ -456,46 +1013,75 @@ Előbb egy szétválasztás. A **program** egy fájl a lemezen. A [[folyamat]] (
 
 Ha több folyamat van, mint mag, az operációs rendszer felváltva engedi őket a processzorra, rövid [[időszelet|időszeletekre]]. Olyan gyorsan vált, hogy egyszerre futónak látszanak. A legegyszerűbb szabály a körbeforgó:
 
-```python id=ex8 level=2
+```python id=ex8 level=2 vary="SZELET:1:6"
 SZELET = 2
 varakozok = [("mentés", 5), ("webszerver", 2), ("naplózó", 3)]
+savok = {"mentés": "", "webszerver": "", "naplózó": ""}
 
 ora = 0
-idovonal = []
 while varakozok:
     nev, hatralevo = varakozok.pop(0)
     futott = min(SZELET, hatralevo)
     ora += futott
-    idovonal.append(f"{nev} {futott}")
+    for masik in savok:
+        jel = "#" if masik == nev else "."
+        savok[masik] += jel * futott
     if hatralevo > futott:
         varakozok.append((nev, hatralevo - futott))
     else:
-        print(f"{ora}. időegység: a(z) {nev} kész")
-print(" | ".join(idovonal))
+        print(f"{ora}. időegység: {nev} kész")
+
+for nev, sav in savok.items():
+    print(f"{nev:<11}{sav}")
 ```
 
 ```output for=ex8
-4. időegység: a(z) webszerver kész
-9. időegység: a(z) naplózó kész
-10. időegység: a(z) mentés kész
-mentés 2 | webszerver 2 | naplózó 2 | mentés 2 | naplózó 1 | mentés 1
+4. időegység: webszerver kész
+9. időegység: naplózó kész
+10. időegység: mentés kész
+mentés     ##....##.#
+webszerver ..##......
+naplózó    ....##..#.
 ```
 
 :::explain for=ex8
-- L1: Egyszerre legfeljebb ennyi ideig futhat valaki.
-- L2: Folyamatok és a még szükséges idejük.
-- L4: Az eltelt idő.
-- L5: Ki mikor futott.
+- L2: Folyamatok, és mindegyik mellett, mennyi idő kell még neki.
 - L6-7: Amíg van várakozó, a sor elején álló kapja a processzort.
-- L8: Vagy a teljes szeletet, vagy amennyi még kell neki.
-- L9: Telik az idő.
-- L10: Feljegyezzük.
-- L11-12: Ha nem lett kész, a sor **végére** áll, a maradékkal.
-- L13-14: Ha kész, kiírjuk, mikor.
-- L15: A teljes sorrend egy sorban.
+- L8: Vagy a teljes szeletet kapja, vagy amennyi még kell neki, ha az kevesebb.
+- L10-12: Rajz az idővonalhoz: aki fut, `#` jelet kap, a többi pontot, annyit, ahány időegység eltelt.
+- L13-14: Ha nem lett kész, a sor **végére** áll, a maradék idővel. Új tuple kell, mert a régi nem módosítható.
+- L18-19: Minden oszlop egy időegység. Egy oszlopban egyetlen `#` lehet, mert itt egy mag van.
 :::
 
-A webszerver a 4. időegységben végez. Ha a mentés egy darabban futna le, a 7.-ig kellene várnia. Az ütemezés a gépet nem teszi gyorsabbá, a rövid feladatokat viszont nem tartja fel a hosszú. A váltásnak ára is van: a folyamat állapotát el kell tenni, a másikét elő kell venni.
+A webszerver a 4. időegységben végez. Húzd a szeletet 5-re: a mentés egy darabban lefut, és a webszervernek a 7.-ig kell várnia. Az összes munka mindkétszer tíz időegység, tehát az ütemezés a gépet nem teszi gyorsabbá, a rövid feladatokat viszont nem tartja fel a hosszú.
+
+Akkor miért nem egy a szelet? Mert a váltásnak ára van: a folyamat állapotát el kell tenni, a másikét elő kell venni. Túl rövid szeletnél a gép főleg váltogat.
+
+:::exercise id=pb-koros objective=o4 kind=predict ladder=try check=pb_koros
+**Ki mikor végez?** Három feladat vár: `[("levél", 1), ("videó", 4), ("kép", 2)]`, a szelet 2. Rajzold le az idővonalat papíron, és írd be, hányadik időegységben végez a három.
+:::
+
+```python starter=pb-koros
+level = "?"
+video = "?"
+kep = "?"
+```
+
+```python solves=pb-koros
+level = 1
+video = 7
+kep = 5
+```
+
+:::hint for=pb-koros level=1
+A levélnek nem kell a teljes szelet: ha előbb kész, a következő azonnal jön. A videó az első köre után hová áll a sorban?
+:::
+
+:::solution for=pb-koros
+A levél az 1., a kép az 5., a videó a 7. időegységben végez. Az idővonal: levél 1, videó 2, kép 2, videó 2.
+
+A kép később érkezett, mint a videó, mégis előbb kész, mert a videó az első szelete után a sor végére került. Aki a levélnek is két egységet adott, mindenhol eggyel többet kapott.
+:::
 
 :::claim id=c-folyamat
 A folyamat egy program futó példánya: a végrehajtható kód, az adatok és a végrehajtás állapota.
@@ -509,55 +1095,84 @@ Időosztásnál az operációs rendszer a folyamatokat felváltva, rövid időre
 
 Mi történne, ha két program ugyanabba a rekeszbe írna? Azért nem történik meg, mert egyik sem a valódi címeket látja. A [[virtuális memória]] minden folyamatnak saját, nullától induló címteret ad. A memória egyforma [[memórialap|lapokra]] van osztva (jellemzően 4 KiB), és az operációs rendszer folyamatonként egy táblában tartja, melyik lap hol van valójában.
 
+A keresés olyan, mint egy könyvben, amelynek minden lapján 50 sor van. A 230. sor hol van? `230 // 50`, tehát a 4. lapon, azon belül `230 % 50`, a 30. sor (nullától számolva). A gép ugyanezt csinálja a címekkel, csak egy lapja 4096 bájt.
+
 :::figure id=f-cimter src=cimter.svg alt="Bal oldalon az A folyamat címtere három lappal, jobb oldalon a B folyamaté két lappal, középen a fizikai memória kilenc kerettel. Az A 0. lapja az 5. keretre, 1. lapja a 2. keretre mutat, 2. lapja a lemezen van. A B 0. lapja a 7. keretre, 1. lapja a 4. keretre mutat. Ugyanaz a 0. lap a két folyamatnál két különböző keret."
 Mindkét folyamatnak van 0. lapja, de ezek a memória két különböző keretében vannak. A folyamat a másik lapjait meg sem tudja nevezni. Az A 2. lapja éppen a lemezen van; ha szükség lesz rá, az operációs rendszer behozza.
 :::
 
-```python id=ex9 level=2
+```python id=ex9 level=2 vary="cim:0:12000:100"
 LAP = 4096
 laptabla = {
     "A": {0: 5, 1: 2},
     "B": {0: 7, 1: 4},
 }
+cim = 100
+lap = cim // LAP
+eltolas = cim % LAP
+print(f"{cim}. cím: {lap}. lap, azon belül {eltolas}")
 
-def fizikai_cim(folyamat, cim):
-    """A valódi memóriacím, vagy None, ha a lap nincs a memóriában."""
-    lap = cim // LAP
-    eltolas = cim % LAP
-    keret = laptabla[folyamat].get(lap)
-    if keret is None:
-        return None
-    return keret * LAP + eltolas
-
-for folyamat, cim in [("A", 100), ("B", 100), ("A", 5000), ("A", 9000)]:
-    print(f"{folyamat} folyamat, {cim:>4}. cím -> {fizikai_cim(folyamat, cim)}")
+for folyamat, lapok in laptabla.items():
+    if lap in lapok:
+        keret = lapok[lap]
+        valodi = keret * LAP + eltolas
+        print(f"{folyamat} folyamat: {keret}. keret, valódi cím {valodi}")
+    else:
+        print(f"{folyamat} folyamat: ez a lap nincs a memóriában")
 ```
 
 ```output for=ex9
-A folyamat,  100. cím -> 20580
-B folyamat,  100. cím -> 28772
-A folyamat, 5000. cím -> 9096
-A folyamat, 9000. cím -> None
+100. cím: 0. lap, azon belül 100
+A folyamat: 5. keret, valódi cím 20580
+B folyamat: 7. keret, valódi cím 28772
 ```
 
 :::explain for=ex9
-- L1: A lapméret bájtban, 4 KiB.
-- L2: Folyamatonként külön tábla: lapszám → keret a valódi memóriában.
-- L3: Az A folyamat 0. lapja az 5. keretben van, az 1. a 2.-ban.
-- L4: A B folyamaté máshol.
-- L5: Kész a tábla.
-- L7: Ezt a számolást a valóságban a processzor végzi, minden memóriaeléréskor.
-- L8: Leírás.
-- L9: Melyik lapon van a cím?
-- L10: Azon belül hányadik bájt?
-- L11: Hol van ez a lap most?
-- L12-13: Nincs a memóriában: a valóságban ilyenkor laphiba keletkezik, és az operációs rendszer intézkedik.
-- L14: A keret eleje, plusz a lapon belüli hely.
-- L16: Négy próba. Az első kettő **ugyanaz** a cím, két folyamatban.
-- L17: Különböző helyre mutatnak. A 9000. cím a 2. lapon volna, amely nincs a memóriában.
+- L2-5: Folyamatonként egy szótár: lapszám → melyik keretben van a valódi memóriában.
+- L7-8: Hányadik lap, és azon belül hányadik bájt. Ezt a számolást a valóságban a processzor végzi, minden memóriaelérésnél.
+- L12-13: Mindkét folyamat **a saját** tábláját kérdezi ugyanarra a lapra.
+- L14: A keret eleje, plusz a lapon belüli hely. Ugyanaz a 100. cím két különböző valódi helyre mutat.
+- L16-17: Ilyenkor a valóságban laphiba keletkezik, és az operációs rendszer dönt: behozza a lapot a lemezről, vagy leállítja a programot.
 :::
 
-Ha elfogy a memória, az operációs rendszer a régen használt lapokat a lemezre teszi, és ha kellenek, visszahozza. Ez a [[lapcsere]] (swap). Életmentő, ha ritka, és bénító, ha folyamatos: a memória 100 ns-os elérése helyére a lemezé kerül. Nézd meg újra az `ex4` kimenetét, hogy érezd, mekkora ugrás ez. Ha már ott sincs hely, a rendszer elutasítja az új kéréseket, vagy leállít egy folyamatot.
+Húzd a címet 4100-ra: már az 1. lapon jársz, és az eltolás újra kicsi. 8200-nál a 2. lap jönne, az pedig egyik táblában sincs.
+
+:::exercise id=pb-lap objective=o4 kind=predict ladder=try check=pb_lap
+**Számolj címet kézzel.** Hogy fejben is menjen, legyen most egy lap **1000** rekesz. Egy folyamat laptáblája: `{0: 3, 1: 7}`. A program az 1250. címet kéri.
+:::
+
+```python starter=pb-lap
+# melyik lapon van az 1250. cím?
+lap = "?"
+
+# hol van a valódi memóriában?
+valodi = "?"
+
+# benne van-e a memóriában a 2100. cím? True vagy False
+van_2100 = "?"
+```
+
+```python solves=pb-lap
+lap = 1
+valodi = 7250
+van_2100 = False
+```
+
+:::hint for=pb-lap level=1
+Az 1000-es lapmérettel a cím ezresei adják a lapot, az utolsó három számjegye az eltolást. A tábla a lapot cseréli le keretre, az eltoláshoz nem nyúl.
+:::
+
+:::solution for=pb-lap
+Az 1250. cím az 1. lap 250. rekesze. Az 1. lap a 7. keretben van, tehát a valódi hely 7000 + 250 = 7250. A 2100. cím a 2. lapon volna, amelyhez nincs bejegyzés.
+
+A folyamat ebből semmit sem lát: ő az 1250. rekeszt kérte, és megkapta. Ezért mozgathatja az operációs rendszer a lapokat a háta mögött.
+:::
+
+Ha elfogy a memória, az operációs rendszer a régen használt lapokat a lemezre teszi, és ha kellenek, visszahozza. Ez a [[lapcsere]] (swap). Életmentő, ha ritka, és bénító, ha folyamatos: a memória 100 ns-os elérése helyére a lemezé kerül. Nézd meg újra a [5. példa](example:ex4) kimenetét, hogy érezd, mekkora ugrás ez. Ha már ott sincs hely, a rendszer elutasítja az új kéréseket, vagy leállít egy folyamatot.
+
+:::misconception id=m-memoria-tele
+**Tévhit:** Ha a memória 90%-on áll, baj van, és üríteni kell. **Valójában:** az operációs rendszer a szabad memóriát gyorsítótárnak használja, és azonnal visszaadja, ha kell. **Miért fontos:** az üres memória kárba vész. A baj jele nem a magas érték, hanem a folyamatos lapcsere.
+:::
 
 ### Kérni kell: rendszerhívás
 
@@ -568,7 +1183,7 @@ Egy szokásos program nem nyúlhat közvetlenül a lemezhez vagy a hálózati k�
 
 **Hogyan működik?** Minden futó program külön folyamat, saját virtuális címtérrel. Az ütemező időszeleteket oszt. A hardverhez csak az operációs rendszer magja (kernel) fér hozzá; a folyamat rendszerhívással kér, a kernel ellenőrzi, és elvégzi helyette.
 
-**Mire használjuk?** Hibakeresésnél ez a térkép: *melyik folyamat* eszi a memóriát, *mire vár* (processzorra, lemezre, hálózatra), *kinek a nevében* fut, ezért mihez van joga. A konténerek ([99. fejezet](chapter:O8a)) is ugyanezekre az eszközökre épülnek.
+**Miről ismered fel?** Egy lassú vagy hibás gépnél ezzel a térképpel érdemes kérdezni: *melyik folyamat* eszi a memóriát, *mire vár* (processzorra, lemezre, hálózatra), és *kinek a nevében* fut, tehát mihez van joga. A konténerek ([99. fejezet](chapter:O8a)) is ugyanezekre az eszközökre épülnek.
 
 **Mire figyelj?** A program és a folyamat nem ugyanaz: a fájl frissítése a már futó folyamatot nem változtatja meg, ezért kell frissítés után újraindítani a szolgáltatást. A feladatkezelő „memória” oszlopa sem egyetlen igazság: a folyamatok közös lapjait többször is számolhatja.
 :::
@@ -591,7 +1206,7 @@ A változóid a folyamat memóriájában vannak. Ha a folyamat kilép, a memóri
 
 De mikor van *tényleg* a lemezen? Az írás lassú, ezért az operációs rendszer előbb csak a memóriában jegyzi fel, és a programnak azt mondja, kész. A lemezre néhány másodperccel később kerül.
 
-```python id=ex10 level=2
+```python id=ex10 level=2 memory=open
 lemez = {}
 memoria = {}
 
@@ -618,22 +1233,96 @@ A program ezt látja: ['rendeles-1', 'rendeles-2']
 ```
 
 :::explain for=ex10
-- L1: Ami itt van, az áram nélkül is megmarad.
-- L2: Az operációs rendszer írási gyorsítótára.
-- L4: Az írás, ahogy a program látja.
-- L5: Leírás.
-- L6: Azonnal kész, mert a lemezhez nem nyúl.
-- L8: A valódi kiírás.
-- L9: Leírás.
-- L10: A lemez megkap mindent, ami addig összegyűlt.
-- L12-13: Első rendelés, és rögtön kiírjuk.
-- L14: Második rendelés, kiürítés nélkül.
-- L15: A program szempontjából mindkettő megvan.
-- L17: Áramszünet: a memória elvész, újrainduláskor csak a lemez tartalma tér vissza.
-- L18: A második rendelés eltűnt, pedig a program sikeresnek hitte.
+- L1-2: Két szótár a két tárolónak: ami a `lemez`-ben van, az áram nélkül is megmarad.
+- L4-6: Az írás a program szemével: azonnal kész, mert a lemezhez nem nyúl.
+- L8-10: A valódi kiírás: a lemez megkap mindent, ami addig összegyűlt.
+- L12-14: Az első rendelés után volt kiürítés, a második után nem.
+- L15: A program mindkettőt látja, mert a memóriából olvas. Innen nem derül ki, hogy baj lehet.
+- L17-18: Áramszünet után a gép a lemez tartalmával indul újra. A második rendelés eltűnt, pedig a program sikeresnek hitte.
 :::
 
 Az adatbázisok ezért külön megkérik a rendszert, hogy a fontos írást azonnal vigye ki, és csak utána mondják, hogy a művelet kész. Ezért lassabb egy adatbázisba írni, mint egy szótárba, és ezért nem szabad a pendrive-ot leválasztás nélkül kihúzni.
+
+:::misconception id=m-torles
+**Tévhit:** Ha a program kiírta, hogy „mentve”, az adat biztonságban van. **Valójában:** lehet, hogy még csak a memóriában van, és egy áramszünetben elvész. **Miért fontos:** a fontos írásnál a tartós kiírást külön kell kérni, és a mentés egy másik eszközön legyen.
+:::
+
+:::exercise id=pb-rendeles objective=o5 kind=debug ladder=try check=pb_rendeles
+**Visszaigazolt, aztán eltűnt.** Egy webáruház csak olyan rendelésről küldhet visszaigazolást, amely egy áramszünetet is túlél. Most a vevő megkapja a levelet, a rendelés mégis elveszhet. Nézd meg, mi történik a `rendel` függvényben, és javítsd ki. A többi függvény jó.
+:::
+
+```python starter=pb-rendeles
+lemez = {}
+memoria = {}
+levelek = []
+
+
+def ir(szam, tartalom):
+    """Gyors: csak a memóriába kerül."""
+    memoria[szam] = tartalom
+
+
+def kiurites():
+    """Lassú: ami a memóriában van, a lemezre kerül."""
+    lemez.update(memoria)
+
+
+def visszaigazol(szam):
+    """Levél a vevőnek; ezt már nem lehet visszavonni."""
+    levelek.append(szam)
+
+
+def rendel(szam, tartalom):
+    ir(szam, tartalom)
+    visszaigazol(szam)
+
+
+rendel(101, "2 csavar")
+print("Levelet kapott:", levelek)
+print("A lemezen van:", sorted(lemez))
+```
+
+```python solves=pb-rendeles
+lemez = {}
+memoria = {}
+levelek = []
+
+
+def ir(szam, tartalom):
+    """Gyors: csak a memóriába kerül."""
+    memoria[szam] = tartalom
+
+
+def kiurites():
+    """Lassú: ami a memóriában van, a lemezre kerül."""
+    lemez.update(memoria)
+
+
+def visszaigazol(szam):
+    """Levél a vevőnek; ezt már nem lehet visszavonni."""
+    levelek.append(szam)
+
+
+def rendel(szam, tartalom):
+    ir(szam, tartalom)
+    kiurites()
+    visszaigazol(szam)
+
+
+rendel(101, "2 csavar")
+print("Levelet kapott:", levelek)
+print("A lemezen van:", sorted(lemez))
+```
+
+:::hint for=pb-rendeles level=1
+Képzelj áramszünetet a `rendel` minden két sora közé. Melyik résben van már levél, de még nincs rendelés a lemezen?
+:::
+
+:::solution for=pb-rendeles
+Hiányzott a `kiurites()`, és a helye is számít: az írás után, de a levél **előtt**. Ha a végére kerül, a levél és a kiírás között marad egy rés, és a rossz pillanatban jött áramszünet ugyanazt okozza.
+
+A módszer máshol is működik: képzeld el, hogy a program két lépés között megáll. Milyen állapot marad utána? Amit nem lehet visszavonni (levél, fizetés, törlés), az kerüljön a végére.
+:::
 
 :::claim id=c-fsync
 Az `fsync` a fájl minden módosított, memóriában lévő adatát a lemezre írja, hogy az összeomlás vagy újraindítás után is visszaolvasható legyen; a hívás addig vár, amíg az eszköz jelzi, hogy az átvitel kész.
@@ -641,7 +1330,73 @@ Az `fsync` a fájl minden módosított, memóriában lévő adatát a lemezre í
 
 ### Egy fájl több helyet foglal, mint a tartalma
 
-A lemez helyét blokkokban osztják ki, és egy blokk egy fájlé. A Windows fájlrendszerénél ez alapesetben 4 KiB. Sok apró fájlnál a különbség nagyobb lehet, mint maga az adat:
+A lemez helyét blokkokban osztják ki, és egy blokk egy fájlé. A Windows fájlrendszerénél ez alapesetben 4 KiB. Olyan ez, mint amikor tízes dobozokban szállítasz: tizenegy tojáshoz is két doboz kell.
+
+```python id=ex21 level=2 vary="meret:0:20000:100"
+import math
+
+BLOKK = 4096
+meret = 4100
+hanyados = meret / BLOKK
+blokkok = math.ceil(hanyados)
+foglalt = blokkok * BLOKK
+print(f"{meret} / {BLOKK} = {hanyados:.3f}, felfelé kerekítve {blokkok} blokk")
+print(f"A lemezen {foglalt} bájt, ebből üres: {foglalt - meret}")
+```
+
+```output for=ex21
+4100 / 4096 = 1.001, felfelé kerekítve 2 blokk
+A lemezen 8192 bájt, ebből üres: 4092
+```
+
+:::explain for=ex21
+- L5: Hányszor telik meg egy blokk? Itt egyszer, és egy kicsi átlóg.
+- L6: A megkezdett blokk is egész blokk, ezért **felfelé** kell kerekíteni. A `round` lefelé vinné, és a fájl vége lemaradna.
+- L7: A lemez ennyit vesz el, akkor is, ha az utolsó blokk majdnem üres.
+:::
+
+:::exercise id=pb-blokk objective=o5 kind=debug ladder=try check=pb_blokk
+**A határon téved.** Ez a függvény `import` nélkül oldja meg a felfelé kerekítést. A legtöbb méretre jó, de a pontosan 4096 bájtos fájlra 2 blokkot ad, az üresre pedig egyet, pedig annak nem kell blokk. Javítsd ki.
+:::
+
+```python starter=pb-blokk
+BLOKK = 4096
+
+
+def blokkok(meret):
+    return meret // BLOKK + 1
+
+
+for meret in [0, 1, 4095, 4096, 4097]:
+    print(meret, blokkok(meret))
+```
+
+```python solves=pb-blokk
+BLOKK = 4096
+
+
+def blokkok(meret):
+    egesz = meret // BLOKK
+    if meret % BLOKK > 0:
+        egesz += 1
+    return egesz
+
+
+for meret in [0, 1, 4095, 4096, 4097]:
+    print(meret, blokkok(meret))
+```
+
+:::hint for=pb-blokk level=1
+A plusz egy a megkezdett blokk miatt van. Honnan tudod, hogy van-e megkezdett blokk? Az osztás melyik másik eredménye mondja meg?
+:::
+
+:::solution for=pb-blokk
+Plusz egy csak akkor kell, ha maradt valami az egész blokkok után, vagyis ha a maradék nem nulla. A `math.ceil(meret / BLOKK)` ugyanezt adja.
+
+A „mindig adj hozzá egyet” a leggyakoribb hiba a kerekítésnél, és a kipróbált véletlen méretek szinte sosem mutatják meg. A határt külön kell kipróbálni: pontosan annyi, eggyel kevesebb, eggyel több. A programban lévő ciklus éppen ezt teszi.
+:::
+
+Sok apró fájlnál a különbség nagyobb lehet, mint maga az adat:
 
 ```python id=ex11 level=2
 import math
@@ -666,14 +1421,10 @@ for darab, meret in [(1000, 100), (1, 100000), (1, 4096), (1, 4097)]:
 ```
 
 :::explain for=ex11
-- L1: A felfelé kerekítéshez kell.
-- L3: Egy blokk mérete.
-- L5: Mennyi helyet vesz el egy ekkora fájl?
-- L6: Leírás.
-- L7: Hány blokk kell? Felfelé kerekítünk, mert megkezdett blokk is egész blokk.
-- L9: Sok kicsi, egy nagy, és két eset a határon.
+- L5-7: Az előbbi három lépés egyetlen sorban, függvénybe téve: osztás, felfelé kerekítés, vissza bájtra.
+- L9: Ugyanaz a 100 000 bájt ezer kis fájlban és egyetlen nagyban, aztán két eset a blokkhatáron.
 - L10-11: A hasznos adat, és amennyit a lemezből elvesz.
-- L12: Ezer apró fájl negyvenszer annyi helyet foglal, mint a tartalma. Egyetlen fájlban ugyanez alig veszít. A 4097. bájt pedig egy új blokkot nyit.
+- L12: Ezer apró fájl negyvenszer annyi helyet foglal, mint a tartalma, egyben viszont alig veszít.
 :::
 
 *(egyszerűsítés)* A fájlrendszerek a legkisebb fájlokat néha a nyilvántartásukban tárolják, és van tömörítés is, ezért a valódi érték eltérhet. A Windows a fájl tulajdonságlapján mindkét számot mutatja: „Méret” és „Méret a lemezen”.
@@ -687,7 +1438,7 @@ Az NTFS alapértelmezett foglalási egysége (cluster) 4 KB.
 
 **Hogyan működik?** A folyamat a memóriában dolgozik. A fájlba írt adat előbb az operációs rendszer írási gyorsítótárába kerül, onnan később a lemezre; az azonnali kiírást külön kérni kell. A lemezen a hely blokkokból áll, ezért a foglalt méret a blokkméret többszöröse.
 
-**Mire használjuk?** Annak eldöntésére, mit kell menteni és milyen gyakran; mentési stratégiánál; annak megértésére, miért fogy el a hely sok apró fájltól.
+**Miről ismered fel?** Két kérdés hozza elő. Mi történik, ha most kimegy az áram: melyik adat hiányozna? Miért fogyott el a hely, ha a fájlok összege jóval kevesebb? Az elsőből derül ki, mit kell menteni és milyen gyakran, a második a sok apró fájlra utal.
 
 **Mire figyelj?** A „sikeres írás” nem jelenti, hogy az adat túlél egy áramszünetet. A „mentve” felirat és a mentés pedig külön dolog: ha ugyanazon a lemezen van a másolat, a lemezzel együtt vész el.
 :::
@@ -697,6 +1448,19 @@ Az NTFS alapértelmezett foglalási egysége (cluster) 4 KB.
 :::practice id=pr-lassu kind=sysadmin
 **„Lassú a szerver.”** A bejelentés sosem mondja meg, mi lassú. A rendszer viszont megmondja, mire várnak a folyamatok. A Linux `vmstat` parancsa például ezeket írja ki: hány folyamat vár processzorra (`r`), mennyi memória jön vissza a lemezről és kerül ki oda (`si`, `so`), a processzor idejének hány százaléka munka (`us`, `sy`), és hány százaléka lemezre várás (`wa`). Négy mérésből négy különböző diagnózis lesz.
 :::
+
+A négy szám egymást is befolyásolja, ezért a kérdések **sorrendje** a lényeg. A lapcsere lemezforgalmat okoz; ha előbb a lemezt nézed, a tünetet látod, nem az okot:
+
+```plan
+ha folyamatos a lapcsere:
+    MEMÓRIA a korlát
+különben ha sok a várás a lemezre:
+    LEMEZ a korlát
+különben ha a processzor tele van, és sorban állnak érte:
+    PROCESSZOR a korlát
+különben:
+    a gépen kívül keresd
+```
 
 ```python id=ex12 level=3
 MAGOK = 4
@@ -729,26 +1493,50 @@ kedd 14:00   A gép ráér: külső válaszra vár (hálózat, adatbázis), vagy
 ```
 
 :::explain for=ex12
-- L1: Ennyi mag van a gépben; e nélkül a várakozók száma nem értelmezhető.
-- L2: Négy időpont mérése, rekordok listájában.
-- L3: Sok futásra kész folyamat, a processzor tele.
-- L4: Intenzív lapcsere.
-- L5: Lapcsere nincs, mégis a lemezre várunk.
-- L6: Szinte semmi sem történik, mégis lassúnak érzik.
-- L7: Ennyi mérésünk van.
-- L9: Egy mérésből egy mondat.
-- L10: Leírás.
-- L11: **Ezt kell először nézni.** A lapcsere lemezforgalmat okoz, ezért a `wa` is magas.
-- L12: Aki csak a `wa` értéket nézi, gyorsabb lemezt venne, pedig memória kell.
-- L13: Ha lapcsere nincs, a várakozás tényleg a lemezé.
-- L14: Éjfélkor jellemzően a mentés.
-- L15: Két feltétel együtt: tele van a processzor, **és** sorban is állnak érte.
-- L16: Itt segít több mag, vagy a feladatok széthúzása.
-- L17: Egyik sem: a gépet hiába bővítenéd.
-- L19-20: Minden mérésre egy sor.
+- L1: Ennyi mag van a gépben. Enélkül a várakozók száma nem értelmezhető: négy várakozó négy magra még nem sor.
+- L2-7: Egy mérés egy rekord, a mérések listában állnak.
+- L11-12: **Ezt kell először nézni.** A második mérésnél a `wa` is magas, de a lapcsere miatt. Aki csak a `wa` értékét nézi, gyorsabb lemezt vesz, pedig memória kell.
+- L13-14: Ide csak lapcsere nélküli mérés jut, tehát a várakozás valóban a lemezé.
+- L15-16: Két feltétel együtt: tele van a processzor, **és** többen várnak rá, mint ahány mag van.
+- L17: Egyik sem. A gépet hiába bővítenéd, nem ő a lassú.
 :::
 
 *(egyszerűsítés)* A határértékek tájékoztató számok. Éles rendszeren a szokásos értékhez hasonlíts: ami az egyik gépen baj, a másikon hétköznap.
+
+:::exercise id=pb-diagnozis objective=o6 kind=predict ladder=try check=pb_diagnozis
+**Négy új mérés.** Menj végig a kérdéseken mindegyiknél, és írd be, mi a korlát: `"memória"`, `"lemez"`, `"processzor"` vagy `"kívül"`. Mindegyik gépben 8 mag van.
+
+| Gép | `r` | `si` + `so` | `us` + `sy` | `wa` |
+| --- | --- | --- | --- | --- |
+| levelező | 2 | 0 | 12 | 55 |
+| webszerver | 1 | 2400 | 20 | 60 |
+| számoló | 31 | 0 | 99 | 0 |
+| címtár | 0 | 0 | 3 | 1 |
+:::
+
+```python starter=pb-diagnozis
+levelezo = "?"
+webszerver = "?"
+szamolo = "?"
+cimtar = "?"
+```
+
+```python solves=pb-diagnozis
+levelezo = "lemez"
+webszerver = "memória"
+szamolo = "processzor"
+cimtar = "kívül"
+```
+
+:::hint for=pb-diagnozis level=1
+Ne a legnagyobb számot keresd, hanem kezdd minden sort ugyanazzal a kérdéssel: van-e lapcsere?
+:::
+
+:::solution for=pb-diagnozis
+Levelező: lemez. Webszerver: memória. Számoló: processzor. Címtár: a gépen kívül.
+
+A levelező és a webszerver `wa` értéke majdnem egyforma, a teendő mégis más. A különbséget a lapcsere oszlopa adja. A címtárnál minden szám alacsony: ez nem azt jelenti, hogy nincs baj, hanem azt, hogy ez a gép valaki másra vár.
+:::
 
 :::claim id=c-vmstat
 A `vmstat` kimenetében az `r` a futásra kész folyamatok száma, az `si` és az `so` a lemezről visszahozott és a lemezre kitett memória másodpercenként, a `wa` a lemezműveletre várással töltött idő.
@@ -758,58 +1546,84 @@ A `vmstat` kimenetében az `r` a futásra kész folyamatok száma, az `si` és a
 **Belefér a mentés az éjszakába?** Egy cég 6 TB adatot ment este tíz és reggel hat között egy másik telephelyre. A mentés az utóbbi hetekben reggel kilenckor is fut még. A javaslat: vegyünk gyorsabb hálózatot. Az adat végigmegy a forráslemezen, a hálózaton és a céllemezen, és a leglassabb szem szabja meg a sebességet. Ez a [[szűk keresztmetszet]]. Mielőtt bárki rendelne valamit, számoljuk ki, mi történik a csere **után**.
 :::
 
-```python id=ex13 level=3
+```python id=ex13 level=3 vary="halozat_gbit:1:10, cellemez:100:600:50"
 ADAT_MB = 6 * 1000**2
 ABLAK_ORA = 8
+halozat_gbit = 1
+cellemez = 200
 
-def mentes(lanc):
-    """A leglassabb láncszem neve és a teljes idő órában."""
-    szuk = min(lanc, key=lambda nev: lanc[nev])
-    return szuk, ADAT_MB / lanc[szuk] / 3600
+halozat = halozat_gbit * 1000 / 8
+lanc = {"forráslemez": 500, "hálózat": halozat, "céllemez": cellemez}
+szuk = min(lanc, key=lambda nev: lanc[nev])
 
-ma = {"forráslemez": 500, "hálózat": 1000 / 8, "céllemez": 200}
-gyors_halozat = dict(ma)
-gyors_halozat["hálózat"] = 10000 / 8
-mindketto = dict(gyors_halozat)
-mindketto["céllemez"] = 450
-
-for nev, lanc in [("ma", ma), ("10 Gbit/s hálózat", gyors_halozat), ("hálózat és céllemez", mindketto)]:
-    szuk, ora = mentes(lanc)
-    itelet = "belefér" if ora <= ABLAK_ORA else "NEM fér bele"
-    print(f"{nev:<20}{ora:>5.1f} óra, {itelet:<12} (korlát: {szuk}, {lanc[szuk]:.0f} MB/s)")
+masodperc = ADAT_MB / lanc[szuk]
+ora = masodperc / 3600
+print(f"Korlát: {szuk}, {lanc[szuk]:.0f} MB/s")
+print(f"Idő: {ora:.1f} óra")
+if ora <= ABLAK_ORA:
+    print("Belefér az éjszakába.")
+else:
+    print("NEM fér bele az éjszakába.")
 ```
 
 ```output for=ex13
-ma                   13.3 óra, NEM fér bele (korlát: hálózat, 125 MB/s)
-10 Gbit/s hálózat     8.3 óra, NEM fér bele (korlát: céllemez, 200 MB/s)
-hálózat és céllemez   3.7 óra, belefér      (korlát: céllemez, 450 MB/s)
+Korlát: hálózat, 125 MB/s
+Idő: 13.3 óra
+NEM fér bele az éjszakába.
 ```
 
 :::explain for=ex13
 - L1: 6 TB megabájtban, hogy a sebességekkel egy egységben legyen.
-- L2: Este tíztől reggel hatig.
-- L4: A lánc egy szótár: láncszem → sebesség MB/s-ban.
-- L5: Leírás.
-- L6: A legkisebb sebességű láncszem **neve**.
-- L7: Az egész lánc ennyivel halad. Másodpercből óra.
-- L9: A hálózat 1 Gbit/s, ezért osztunk nyolccal: 125 MB/s.
-- L10: Másolatot módosítunk, hogy a mostani állapot megmaradjon az összehasonlításhoz.
-- L11: Tízszeres hálózat.
-- L12-13: A harmadik változat az előzőre épül, és a céllemezt is cseréli.
-- L15: Három terv egymás mellett.
-- L16: A függvény mindkettőt visszaadja.
-- L17: A döntéshez igen vagy nem kell.
-- L18: A korlátot is kiírjuk, mert ebből derül ki, mit kellene legközelebb cserélni.
+- L6: Gigabitből megabit, aztán osztás nyolccal: MB/s. Innentől a lánc minden tagja ugyanabban az egységben van.
+- L8: A `min` a szótár **kulcsai** közül választ, de a `key` miatt a sebességüket hasonlítja össze. Az eredmény a leglassabb láncszem neve.
+- L10-11: Az egész lánc a leglassabb tagjával halad. Másodpercből óra: osztás 3600-zal.
 :::
 
-A tízszer gyorsabb hálózat a mentést nem gyorsítja tízszeresére, sőt az éjszakába sem fér bele. A korlát átkerült a céllemezre. Egy szűk keresztmetszet megszüntetése után mindig van egy következő, és csak az a kérdés, elég messze van-e.
+Húzd a hálózatot 10-re. A tízszer gyorsabb vonal a mentést nem gyorsítja tízszeresére: 13,3 óráról csak 8,3-ra csökken, és továbbra sem fér bele. A korlát **átkerült** a céllemezre. Egy szűk keresztmetszet megszüntetése után mindig van egy következő, és csak az a kérdés, elég messze van-e.
+
+Most keresd meg a legszerényebb bővítést, amellyel belefér. Aztán gondold végig, hogyan lehetett volna próbálgatás nélkül megtalálni.
+
+:::exercise id=pb-csere objective=o6 kind=program ladder=try check=pb_csere
+**Fordítsd meg a kérdést.** Ne azt számold, mennyi ideig tart, hanem azt, mekkora sebesség **kell**. Írj egy `cserelendo(lanc, adat_mb, ora)` függvényt. A `lanc` szótár: név → sebesség MB/s-ban. Az eredmény azoknak a láncszemeknek a listája, amelyek lassabbak a szükségesnél, a szótár sorrendjében. Ami éppen elég gyors, azt nem kell cserélni.
+:::
+
+```python starter=pb-csere
+def cserelendo(lanc, adat_mb, ora):
+    """A túl lassú láncszemek nevei."""
+    return []
+
+
+lanc = {"forráslemez": 500, "hálózat": 125, "céllemez": 200}
+print(cserelendo(lanc, 6000000, 8))
+```
+
+```python solves=pb-csere
+def cserelendo(lanc, adat_mb, ora):
+    """A túl lassú láncszemek nevei."""
+    szukseges = adat_mb / (ora * 3600)
+    return [nev for nev, sebesseg in lanc.items() if sebesseg < szukseges]
+
+
+lanc = {"forráslemez": 500, "hálózat": 125, "céllemez": 200}
+print(cserelendo(lanc, 6000000, 8))
+```
+
+:::hint for=pb-csere level=1
+Ha 6 000 000 MB-nak 8 óra alatt kell átmennie, hány MB jut egy másodpercre? Ha ez megvan, már csak minden láncszemet össze kell vele hasonlítani.
+:::
+
+:::solution for=pb-csere
+6 000 000 / (8 · 3600) ≈ 208 MB/s kell. A hálózat (125) és a céllemez (200) is lassabb ennél, tehát mindkettőt cserélni kell. A forráslemez jó.
+
+Az eredeti kérdés egyenként mutatta meg a korlátokat: kicseréled az egyiket, és kiderül, hogy a másik is kevés. A megfordított kérdés egyszerre adja meg mindet. Ha egy számítás azt mondja meg, mi *lesz*, gyakran érdemes megnézni, nem azt akarod-e tudni, mi *kell*.
+:::
 
 :::concept id=fo-szuk title="A szűk keresztmetszet"
 **Milyen problémát old meg?** A bővítés pénzbe kerül. Ha nem azt a részt gyorsítod, amelyik visszafogja a többit, a pénz elment, a lassúság maradt.
 
 **Hogyan működik?** Ha a munka több részen halad át, a leglassabb szabja meg a tempót. Ha pedig a részek egymás után jönnek, az összidő legnagyobb tagját érdemes csökkenteni. Mindkettőnél a mérés az első lépés, nem a tipp.
 
-**Mire használjuk?** Lassú gépnél, lassú weboldalnál, lassú programnál egyaránt. Az öt kérdés: a processzor dolgozik, vagy vár? Ha vár, mire? Van lapcsere? Mi változna, ha ezt a részt végtelen gyorsra cserélném? Mi lesz utána a korlát?
+**Miről ismered fel?** Valaki bővítést javasol, mielőtt bárki mért volna. A kérdések, amelyek döntenek: a processzor dolgozik, vagy vár? Ha vár, mire? Van lapcsere? Mi változna, ha ezt a részt végtelen gyorsra cserélném, és mi lesz utána a korlát?
 
 **Mire figyelj?** A magas kihasználtság önmagában nem baj: egy számítás használja csak ki a processzort. A baj a sorban állás. Az alacsony kihasználtság sem jelenti, hogy minden rendben van, ahogy a kedd délutáni mérés mutatta.
 :::
@@ -824,20 +1638,70 @@ A tízszer gyorsabb hálózat a mentést nem gyorsítja tízszeresére, sőt az 
 | Hálózat vagy távoli szolgáltatás | a gép ráér, a válasz mégis késik | kevesebb oda-vissza kérés, közelebbi kiszolgáló | bármilyen helyi bővítés |
 :::
 
-:::misconception id=m-memoria-tele
-**Tévhit:** Ha a memória 90%-on áll, baj van, és üríteni kell. **Valójában:** az operációs rendszer a szabad memóriát gyorsítótárnak használja, és azonnal visszaadja, ha kell. **Miért fontos:** az üres memória kárba vész. A baj jele nem a magas érték, hanem a folyamatos lapcsere.
+## Becslés: egy kérdésből számítás
+
+„Bele fog férni?” „Megéri?” „Miért ilyen lassú?” Az ilyen kérdésben nincs képlet, és elsőre adat sincs. Ha nem tudod, hol kezdd, tedd fel sorban ezt az öt kérdést:
+
+1. **Mit kérdeznek, és milyen egységben kell a válasz?** Másodperc, óra, GB, igen vagy nem.
+2. **Milyen lépésekből áll a munka?** Írd le szavakkal, program nélkül.
+3. **Egymás után mennek, vagy egyszerre?** Ettől függ, hogyan állnak össze az idők.
+4. **Mennyi egy lépés, és hányszor történik meg?** Kerek számok kellenek, nem pontosak.
+5. **Melyik a legnagyobb tag?** Általában egyetlen szám dönt, a többi elhanyagolható.
+
+A harmadik kérdésnél lehet a legnagyobbat tévedni:
+
+```plan
+ha a lépések egymás után mennek:
+    add össze az idejüket
+különben:
+    a leglassabb ideje számít, a többi közben lefut
+```
+
+Nézzük végig egy példán. *Egy program induláskor 300 kis fájlt olvas be merevlemezről, aztán 200 millió utasítással feldolgozza őket. Mennyi idő, mire elindul?*
+
+| Kérdés | Válasz |
+| --- | --- |
+| egység | másodperc |
+| lépések | beolvasás, feldolgozás |
+| hogyan mennek | egymás után, tehát összeadjuk |
+| egyenként | 300 · 8 ms = 2,4 s; 200 millió · 1 ns = 0,2 s |
+| a nagy tag | a beolvasás; összesen 2,6 s |
+
+A válasz tehát „két-három másodperc”, és azt is tudjuk, hol érdemes javítani: ha a 300 fájl egyetlen fájlban volna, a 2,4 másodperc szinte teljesen eltűnne. A tizedek nem számítanak. Ha a mérés mégis 40 másodpercet mutat, akkor nem a becslés rossz, hanem **olyan lépés is van, amelyről nem tudsz**, és azt kell megkeresni.
+
+:::exercise id=pb-becsles objective="o2 o6" kind=design ladder=try check=pb_becsles
+**Miért lassú az oldal?** Egy weboldalhoz 40 kép tartozik. A böngésző egyenként kéri el őket egy tengerentúli kiszolgálótól: a következőt csak akkor, amikor az előző megjött. Egy kérés oda-vissza 150 ms. Ha minden kép megvan, a kirajzolás még 300 ms. A képek kicsik, a letöltésük ideje elhanyagolható. Előbb papíron válaszold meg az öt kérdést, aztán töltsd ki.
 :::
 
-:::misconception id=m-ghz
-**Tévhit:** A nagyobb órajelű processzor gyorsabb. **Valójában:** az órajel csak az ütem; az is számít, mennyi munka fér egy ütembe, és mennyit vár a processzor az adatra. **Miért fontos:** két különböző generációjú processzor GHz-ben nem hasonlítható össze.
+```python starter=pb-becsles
+# hogyan állnak össze az idők? "összeg" vagy "leghosszabb"
+hogyan = "?"
+
+# mennyi idő alatt van kész az oldal, másodpercben?
+ido_s = "?"
+
+# melyik a nagy tag? "hálózat" vagy "kirajzolás"
+nagy_tag = "?"
+
+# mennyi volna, ha mind a 40 képet egyszerre kérné el?
+egyszerre_s = "?"
+```
+
+```python solves=pb-becsles
+hogyan = "összeg"
+ido_s = 6.3
+nagy_tag = "hálózat"
+egyszerre_s = 0.45
+```
+
+:::hint for=pb-becsles level=1
+A kérések egymásra várnak. Hányszor 150 ms ez? Az utolsó kérdésnél a 40 kérés egyszerre fut, tehát közülük csak a leghosszabb számít; a kirajzolás viszont utána jön.
 :::
 
-:::misconception id=m-tobb-mag
-**Tévhit:** Nyolc magon a programom nyolcszor gyorsabb. **Valójában:** egy szál egy magot használ, és a szokásos Python-program egyetlen szálon fut. **Miért fontos:** ha lassú, előbb az algoritmust és a várakozást nézd meg, ne magot vegyél hozzá.
-:::
+:::solution for=pb-becsles
+40 · 0,15 s = 6 s, plusz 0,3 s kirajzolás: **6,3 s**. A nagy tag a hálózat, pontosabban a negyven oda-vissza út. Ha egyszerre indulnak, 0,15 + 0,3 = **0,45 s**.
 
-:::misconception id=m-torles
-**Tévhit:** Ha a program kiírta, hogy „mentve”, az adat biztonságban van. **Valójában:** lehet, hogy még csak a memóriában van, és egy áramszünetben elvész. **Miért fontos:** a fontos írásnál a tartós kiírást külön kell kérni, és a mentés egy másik eszközön legyen.
+Az utolsó válaszban a kétféle összeállás egyszerre szerepel: a kérések egymás mellett futnak (leghosszabb), a kirajzolás utánuk jön (összeg). A gyorsabb gép vagy a nagyobb sávszélesség itt semmit nem segítene, mert nem az adat mennyisége, hanem az utak száma a sok. A böngészők a valóságban több kérést is indítanak egyszerre.
 :::
 
 ## Feladatok
@@ -845,53 +1709,45 @@ A tízszer gyorsabb hálózat a mentést nem gyorsítja tízszeresére, sőt az 
 :::worked id=mo-arlista
 **A feladat** Egy éjszakai program 10 000 rendeléshez keresi ki a termék árát. Minden rendelésnél megnyitja a merevlemezen az árlistát, a megfelelő helyre ugrik, és kiolvassa az árat. 80 másodpercig fut. A kérés: „kerüljön gyorsabb processzor a gépbe”. Jó ötlet?
 
-**Terv** Nem tippelünk, számolunk. Mire megy el az idő? Két részből áll: a számolásból és az adatra várásból. Mindkettőt megbecsüljük a nagyságrendi táblázatból, aztán kiszámoljuk, mit hoz a kétféle javítás: a gyorsabb processzor, illetve az, hogy az 5 MB-os árlistát egyszer, egyben beolvassuk egy szótárba.
+**Terv** Tízezer rendelést nem lehet elképzelni, egyet viszont igen. Mi történik **egyetlen** rendelésnél? A lemez a megfelelő helyre ugrik (8 ms), aztán a program számol valamennyit; ha ez ezer utasítás, az 1000 ns, vagyis 0,001 ms. Már itt látszik a lényeg: a várakozás nyolcezerszer hosszabb, mint a számolás.
+
+A két lépés egymás után jön, tehát összeadódik, és tízezerszer ismétlődik. Ezután kiszámoljuk, mit hoz a kétféle javítás: a gyorsabb processzor, illetve az, hogy az 5 MB-os árlistát egyszer, egyben beolvassuk egy szótárba (egy ugrás, aztán folyamatos olvasás, megabájtonként 20 ms).
 
 **Megvalósítás**
 
-```python id=ex14 level=3
-RENDELES = 10000
-SZAMOLAS_NS = 1000
-MEMORIA_NS = 100
-FEJMOZGAS_NS = 8 * 1000**2
-OLVASAS_NS_PER_MB = 20 * 1000**2
+```python id=ex14 level=3 vary="rendeles:1000:50000:1000"
+rendeles = 10000
+FEJMOZGAS_MS = 8
+SZAMOLAS_MS = 0.001
 ARLISTA_MB = 5
+OLVASAS_MS_PER_MB = 20
 
-def masodperc(ns):
-    return ns / 1000**3
+szamolas = rendeles * SZAMOLAS_MS / 1000
+varakozas = rendeles * FEJMOZGAS_MS / 1000
+print(f"Ma: {szamolas:.2f} s számolás + {varakozas:.2f} s várakozás")
 
-szamolas = masodperc(RENDELES * SZAMOLAS_NS)
-varakozas = masodperc(RENDELES * FEJMOZGAS_NS)
-print(f"Ma: számolás {szamolas:.2f} s + várakozás {varakozas:.2f} s")
-print(f"Kétszer gyorsabb processzorral: {szamolas / 2 + varakozas:.3f} s")
+gyors_processzor = szamolas / 2 + varakozas
+print(f"Kétszer gyorsabb processzorral: {gyors_processzor:.3f} s")
 
-beolvasas = masodperc(FEJMOZGAS_NS + ARLISTA_MB * OLVASAS_NS_PER_MB)
-kereses = masodperc(RENDELES * MEMORIA_NS)
-print(f"Egyszer beolvasva: {beolvasas:.3f} + {kereses:.3f} + {szamolas:.3f} = {beolvasas + kereses + szamolas:.3f} s")
+beolvasas = (FEJMOZGAS_MS + ARLISTA_MB * OLVASAS_MS_PER_MB) / 1000
+egyszer_olvasva = beolvasas + szamolas
+print(f"Egyszer beolvasva: {egyszer_olvasva:.3f} s")
 ```
 
 ```output for=ex14
-Ma: számolás 0.01 s + várakozás 80.00 s
+Ma: 0.01 s számolás + 80.00 s várakozás
 Kétszer gyorsabb processzorral: 80.005 s
-Egyszer beolvasva: 0.108 + 0.001 + 0.010 = 0.119 s
+Egyszer beolvasva: 0.118 s
 ```
 
-**Ellenőrzés** Kézzel: 10 000 × 8 ms = 80 s, ez megegyezik a mért idővel, tehát a modell jól írja le a helyzetet. A számolás egy század másodperc; a gyorsabb processzor ennek a felét spórolná meg. Az átszervezés ugyanazon a gépen több mint hatszázszoros javulás. A tanulság: (1) előbb becsüld meg, hova megy az idő; (2) a sok apró, távoli kérés helyett egy nagy; (3) amit többször használsz, tartsd közel. Ugyanez a minta tér majd vissza az adatbázisoknál és az API-hívásoknál, csak ott a hálózat a lassú.
+**Ellenőrzés** Kézzel: 10 000 × 8 ms = 80 s, ez megegyezik a mért idővel, tehát a modell jól írja le a helyzetet. A számolás egy század másodperc; a gyorsabb processzor ennek a felét spórolná meg. Az átszervezés ugyanazon a gépen több mint hatszázszoros javulás. Húzd a rendelések számát 50 000-re: az első két sor ötszörösére nő, a harmadik alig. A tanulság: (1) előbb becsüld meg, hova megy az idő; (2) a sok apró, távoli kérés helyett egy nagy; (3) amit többször használsz, tartsd közel. Ugyanez a minta tér majd vissza az adatbázisoknál és az API-hívásoknál, csak ott a hálózat a lassú.
 :::
 
 :::explain for=ex14
-- L1: Ennyiszer kell árat keresni.
-- L2: Egy rendelés számolása ezer utasítás, tehát kb. 1000 ns. Bőkezű becslés.
-- L3-5: Egy olvasás a memóriából, egy ugrás a merevlemezen: 8 ms, és egy megabájt folyamatos olvasása: 20 ms.
-- L6: Az árlista mérete.
-- L8: Kis átváltó, hogy ne kelljen mindenhol nullákat számolni.
-- L9: Nanoszekundumból másodperc.
-- L11-12: A tiszta számolási idő, és amit a lemezre várunk.
-- L13: Egymás mellett látszik, melyik a nagy tag.
-- L14: A processzor csak a kis tagot felezi.
-- L16: Egyetlen ugrás, utána folyamatos olvasás.
-- L17: Innentől minden ár a memóriából jön.
-- L18: A várakozás eltűnt, mert nem gyorsabban várunk, hanem kevesebbszer.
+- L7-8: Egy rendelés két tagja, tízezerszer, ezredmásodpercből másodpercre váltva.
+- L11: A gyorsabb processzor csak a kis tagot felezi, a nagyhoz nem nyúl.
+- L14: Egyetlen ugrás, utána öt megabájt folyamatos olvasás. Ez a rendelések számától **nem függ**.
+- L15: A várakozás eltűnt: nem gyorsabban várunk, hanem kevesebbszer. A szótárban keresés tízezerszer 100 ns, ezt elhagytuk.
 :::
 
 :::exercise id=gy-atvitel objective="o3" kind=program ladder=guided check=gy_atvitel
@@ -968,6 +1824,98 @@ Az első függvényhez egy szótár kell: egység → hány bájt. A hiányzó k
 A kilenc egység egy szótárban áll, így a függvényben nincs elágazás. A minta ciklussal tölti fel, mert a hatványkitevő eggyel nő; ha kézzel írtad be mind a kilencet, az ugyanolyan jó.
 
 A példa eredménye `0 ó 6 p 16 mp`. Tipikus hibák: (1) kimarad a nyolcas szorzó, és 47 másodperc jön ki; (2) a MiB is ezres váltással számol; (3) a kerekítés a felbontás után történik, és `60 mp` is megjelenhet; (4) a perc `egesz // 60`, amely egy óra felett már 65.
+:::
+
+:::exercise id=gy-ablak objective="o3 o6" kind=modify ladder=independent follows=gy-atvitel check=gy_ablak
+**Megváltozott a kérés: csak éjszaka mehet.** A kollégák használják a kalkulátort, és két dologban nem egyezik a valósággal. A vonalon mások is osztoznak, és a másolás csak éjszakánként futhat; reggel megszakad, este onnan folytatódik.
+
+- A `masodperc` kapjon egy harmadik paramétert: `szazalek`, a névleges sebesség hány százaléka jut a másolásra. Aki csak két értéket ad meg, annak az eredmény **ne változzon**.
+- Írj egy új függvényt: `ejszakak(mp, ora)`, hány éjszaka kell `mp` másodpercnyi másoláshoz, ha egy éjszaka `ora` órát mehet. A megkezdett éjszaka is számít.
+
+A `bajtban` és a `felirat` maradjon olyan, amilyen. Írás előtt számold ki papíron: 6 TB, 1000 Mbit/s, 80 százalék, 8 óra. Hány éjszaka?
+:::
+
+```python starter=gy-ablak
+import math
+
+EGYSEG = {"B": 1}
+for hatvany, betu in enumerate("kMGT", 1):
+    EGYSEG[betu + "B"] = 1000**hatvany
+    EGYSEG[betu.upper() + "iB"] = 1024**hatvany
+
+
+def bajtban(mennyiseg, egyseg):
+    """A méret bájtban, egészre kerekítve; ismeretlen egységre None."""
+    if egyseg not in EGYSEG:
+        return None
+    return round(mennyiseg * EGYSEG[egyseg])
+
+
+def masodperc(bajtok, mbit):
+    """Ennyi bájt átvitelének ideje mbit Mbit/s sebességgel."""
+    return bajtok * 8 / (mbit * 1000**2)
+
+
+def felirat(mp):
+    """Óra, perc, másodperc; a tört másodperc felfelé kerekítve."""
+    egesz = math.ceil(mp)
+    return f"{egesz // 3600} ó {egesz % 3600 // 60} p {egesz % 60} mp"
+
+
+print(felirat(masodperc(bajtban(6, "TB"), 1000)))
+```
+
+```python solves=gy-ablak
+import math
+
+EGYSEG = {"B": 1}
+for hatvany, betu in enumerate("kMGT", 1):
+    EGYSEG[betu + "B"] = 1000**hatvany
+    EGYSEG[betu.upper() + "iB"] = 1024**hatvany
+
+
+def bajtban(mennyiseg, egyseg):
+    """A méret bájtban, egészre kerekítve; ismeretlen egységre None."""
+    if egyseg not in EGYSEG:
+        return None
+    return round(mennyiseg * EGYSEG[egyseg])
+
+
+def masodperc(bajtok, mbit, szazalek=100):
+    """Ennyi bájt átvitelének ideje, ha a névleges sebesség ennyi százaléka jut rá."""
+    bit_per_s = mbit * 1000**2 * szazalek / 100
+    return bajtok * 8 / bit_per_s
+
+
+def ejszakak(mp, ora):
+    """Hány éjszaka kell, ha egy éjszaka ennyi órát mehet."""
+    return math.ceil(mp / (ora * 3600))
+
+
+def felirat(mp):
+    """Óra, perc, másodperc; a tört másodperc felfelé kerekítve."""
+    egesz = math.ceil(mp)
+    return f"{egesz // 3600} ó {egesz % 3600 // 60} p {egesz % 60} mp"
+
+
+ido = masodperc(bajtban(6, "TB"), 1000, 80)
+print(felirat(ido), "- éjszakák:", ejszakak(ido, 8))
+```
+
+:::hint for=gy-ablak level=1
+Hogyan lehet egy függvénynek új paramétert adni úgy, hogy a régi hívások ne vegyék észre? Az éjszakáknál ugyanaz a kérdés, mint a blokkoknál: hányszor telik meg, és mi legyen a maradékkal?
+:::
+
+:::hint for=gy-ablak level=2
+`def masodperc(bajtok, mbit, szazalek=100):`, és a sebességet szorozd `szazalek / 100`-zal, mielőtt osztasz vele. Az éjszaka hossza másodpercben `ora * 3600`; ezzel osztod az időt, és felfelé kerekítesz.
+:::
+
+:::solution for=gy-ablak
+A példában 16 óra 40 perc a tiszta idő, nyolcórás éjszakákkal **három** éjszaka. Két éjszaka 16 óra volna, a maradék negyven perc miatt kell a harmadik.
+
+A `szazalek=100` alapérték őrzi meg a régi működést: aki eddig két értékkel hívta, ugyanazt kapja. Ha kötelező paraméter volna, minden régi hívás hibával állna le.
+
+Tipikus hibák: (1) az *időt* szorozzák 80 százalékkal, pedig lassabb vonalon több idő kell, nem kevesebb; (2) a `round` a 2,08 éjszakából kettőt csinál; (3) a kerekítés a `masodperc` függvénybe kerül, és a régi eredmények is megváltoznak.
 :::
 
 :::exercise id=gy-gep objective="o1" kind=debug ladder=independent check=gy_gep
@@ -1081,6 +2029,80 @@ Az ugrás beírja a 2-t, aztán a ciklus alja még hozzáad egyet, ezért a 2. u
 A két hiba más-más fajta. Az elsőt egyetlen futás is megmutatja, a másodikat csak az, ha kétszer futtatod. Az operációs rendszer ugyanezért ad minden folyamatnak saját másolatot a program adataiból.
 :::
 
+:::exercise id=gy-aramszunet objective=o5 kind=program ladder=independent check=gy_aramszunet
+**Mi marad a lemezen?** Egy gép eseménynaplójából kell kideríteni, milyen fájlok vannak meg egy áramszünet után. Az események (művelet, fájlnév) párok, időrendben:
+
+- `("ír", név)`: a fájl elkészül, de egyelőre csak a memóriában;
+- `("töröl", név)`: a fájlt törlik, ez is csak a memóriában történik meg; ami nincs, azt törölni sem hiba;
+- `("kiürít", "")`: a lemez pontosan olyan lesz, mint a memória;
+- `("áramszünet", "")`: a memória elvész, és a gép a lemez tartalmával indul újra.
+
+Írj egy `allapot(esemenyek)` függvényt, amely két rendezett listát ad vissza egy tuple-ben: milyen fájlokat lát a program az utolsó esemény után, és mi van ekkor a lemezen. Kezdetben mindkettő üres.
+
+Mielőtt írni kezdesz, vezesd végig papíron a kiinduló példát két oszloppal: memória, lemez.
+:::
+
+```python starter=gy-aramszunet
+def allapot(esemenyek):
+    """(amit a program lát, ami a lemezen van), mindkettő rendezett lista."""
+    return [], []
+
+
+naplo = [
+    ("ír", "a.txt"),
+    ("kiürít", ""),
+    ("ír", "b.txt"),
+    ("töröl", "a.txt"),
+    ("áramszünet", ""),
+    ("ír", "c.txt"),
+]
+print(allapot(naplo))
+```
+
+```python solves=gy-aramszunet
+def allapot(esemenyek):
+    """(amit a program lát, ami a lemezen van), mindkettő rendezett lista."""
+    memoria = []
+    lemez = []
+    for muvelet, nev in esemenyek:
+        if muvelet == "ír" and nev not in memoria:
+            memoria.append(nev)
+        elif muvelet == "töröl" and nev in memoria:
+            memoria.remove(nev)
+        elif muvelet == "kiürít":
+            lemez = list(memoria)
+        elif muvelet == "áramszünet":
+            memoria = list(lemez)
+    return sorted(memoria), sorted(lemez)
+
+
+naplo = [
+    ("ír", "a.txt"),
+    ("kiürít", ""),
+    ("ír", "b.txt"),
+    ("töröl", "a.txt"),
+    ("áramszünet", ""),
+    ("ír", "c.txt"),
+]
+print(allapot(naplo))
+```
+
+:::hint for=gy-aramszunet level=1
+Két gyűjtemény kell, és egy ciklus, amely az eseményeket sorban lejátssza. Minden eseménynél az a kérdés, melyik gyűjtemény változik. Mi lesz ugyanannak a fájlnak a kétszeri írásából?
+:::
+
+:::hint for=gy-aramszunet level=2
+A kiürítés és az áramszünet ugyanaz a másolás, ellenkező irányban. Másolat kell: a `lemez = memoria` után a két név ugyanarra a listára mutatna, és minden későbbi írás a lemezen is megjelenne. Írd így: `lemez = list(memoria)`.
+:::
+
+:::solution for=gy-aramszunet
+A példa eredménye `(['a.txt', 'c.txt'], ['a.txt'])`. Az `a.txt` törlése nem jutott ki a lemezre, ezért az áramszünet után **visszajött**, a `b.txt` pedig nyomtalanul eltűnt. A `c.txt` már az újraindulás után készült, és a következő áramszünetig él.
+
+A feladat veszélyes pontja a másolás. `lemez = memoria` esetén a program az egyszerű példákon jónak látszik, mert egy eseménnyel később még egyezik a kettő; csak akkor derül ki a baj, ha a kiürítés után is történik valami. A Lépésenként nézet memóriaképén azonnal látszik: két nyíl vezet ugyanahhoz a dobozhoz.
+
+Halmazzal is megy, és ott az ismételt írással nem kell külön foglalkozni. A lista mellett az szól, hogy a sorrendet is megőrizné, ha egyszer arra is szükség lesz.
+:::
+
 :::exercise id=gy-szivargas objective="o4 o6" kind=program ladder=transfer check=gy_szivargas
 **Ki eszi meg a memóriát?** Egy szerver néhány naponta belassul, és újraindítás után megjavul. A gyanú memóriaszivárgás: egy folyamat egyre többet foglal, és soha nem ad vissza. Óránként mérted a folyamatok memóriáját, MiB-ban. Írj két függvényt:
 
@@ -1141,6 +2163,43 @@ print(szivargok(mintak))
 print("Megtelik ennyi óra múlva:", megtelik(mintak, 8192))
 ```
 
+```python solves=gy-szivargas alt="Óráról órára lépve"
+def szivargok(mintak):
+    """Folyamatnév -> átlagos növekedés óránként, csak a szivárgókra."""
+    eredmeny = {}
+    for nev, meresek in mintak.items():
+        szivarog = len(meresek) >= 3
+        for hely in range(1, len(meresek)):
+            if meresek[hely] <= meresek[hely - 1]:
+                szivarog = False
+        if szivarog:
+            eredmeny[nev] = (meresek[-1] - meresek[0]) / (len(meresek) - 1)
+    return eredmeny
+
+
+def megtelik(mintak, meret):
+    """Hány egész óra múlva fogy el a memória; None, ha senki sem szivárog."""
+    foglalt = 0
+    for meresek in mintak.values():
+        foglalt += meresek[-1]
+    novekedes = sum(szivargok(mintak).values())
+    if foglalt <= meret and novekedes == 0:
+        return None
+    ora = 0
+    while foglalt + ora * novekedes <= meret:
+        ora += 1
+    return ora
+
+
+mintak = {
+    "adatbázis": [4000, 4100, 4050, 4080],
+    "webapp": [800, 950, 1130, 1250],
+    "ügynök": [60, 60, 60, 60],
+}
+print(szivargok(mintak))
+print("Megtelik ennyi óra múlva:", megtelik(mintak, 8192))
+```
+
 :::hint for=gy-szivargas level=1
 A növekedésnél szomszédos méréseket kell összehasonlítani, nem csak az elsőt az utolsóval: az adatbázis utolsó mérése is nagyobb az elsőnél, mégsem szivárog. A második függvényben három szám kell: mennyi foglalt most, mennyivel nő óránként, és mennyi a méret. Melyik eset az, amikor nincs mit osztani?
 :::
@@ -1153,6 +2212,8 @@ Szomszédos párok: `zip(meresek, meresek[1:])`, a feltétel rájuk `all(...)`. 
 Az eredmény `{'webapp': 150.0}` és 19 óra. Kézzel: foglalt most 4080 + 1250 + 60 = 5390, szabad 2802, óránként 150 fogy, 2802 / 150 = 18,68, tehát a 19. órában lépi túl.
 
 Tipikus hibák: (1) csak az első és az utolsó mérés összevetése, amitől az ingadozó adatbázis is gyanús; (2) az osztó a mérések száma, nem az eltelt óráké; (3) kerekítés `round`-dal, ami néha egy órával korábbi választ ad; (4) nincs szivárgó, és nullával osztunk; (5) a `0` és a `None` összemosása, pedig az egyik azt jelenti, hogy most baj van, a másik azt, hogy nem lesz.
+
+A második megoldás nem képletet használ, hanem eljátssza az órákat: addig lép, amíg a hely elfogy. Lassabb, viszont nem kell megfejteni hozzá, hová kerül a plusz egy, és mit jelent a határon a „meghaladja”. Ha a képletedben bizonytalan vagy, írj mellé egy ilyet, és hasonlítsd össze a kettőt sok számon: ahol eltérnek, ott a hiba.
 
 A számítás becslés: a szivárgás ritkán egyenletes. A haszna mégis nagy, mert megmondja, hogy a következő ügyeletben vagy a jövő héten kell-e lépni, és melyik folyamat fejlesztőjét kell hívni. Az ideiglenes megoldás a szolgáltatás éjszakai újraindítása, a végleges a hiba javítása.
 :::
@@ -1177,7 +2238,7 @@ Az `if`, a `while` és a függvényhívás is végül ennek a számnak az átír
 :::
 
 :::check id=k-ciklus-lepes objective=o1
-Az `ex2` programjában a 11. rekesz kezdőértékét 3-ról 5-re írod. Mit ír ki a program?
+A [3. példa](example:ex2) programjában a 11. rekesz kezdőértékét 3-ról 5-re írod. Mit ír ki a program?
 
 - [ ] 6, mert a program nem változott.
   Az adat is a memóriában van, és az eredmény ettől függ.
@@ -1329,14 +2390,33 @@ Kb. 410 MB, a tartalom hússzorosa.
 Ezért érdemes a sok apró fájlt egy archívumba csomagolni mentés előtt. A másolás is gyorsabb lesz, mert nem kell fájlonként külön helyre ugrani.
 :::
 
-:::check id=k-wa-swap objective=o6
-Egy szerveren magas a lemezre várás (`wa` 50%), és közben folyamatos a lapcsere. Mit vennél?
+:::check id=k-valaszt-tarolo objective="o2 o5" kind=choose
+Egy webáruház minden oldalletöltésnél megnézi, be van-e jelentkezve a vásárló: másodpercenként több ezerszer. Ha ez az adat elvész, mindenkinek újra be kell lépnie, más baj nem történik. Hol tartanád?
 
-- [ ] Gyorsabb lemezt
+- [ ] Merevlemezen, és minden változás után azonnal kiíratnám.
+  Biztonságos, de másodpercenként száz-egynéhány ugrás fér bele, nem több ezer.
+- [x] A memóriában, és legfeljebb időnként menteném.
+  Gyakran kell, és az elvesztése csak kellemetlen: itt a sebesség fontosabb a tartósságnál.
+- [ ] Egy távoli archívumban, hogy biztosan meglegyen.
+  Minden oldalletöltés egy távoli válaszra várna.
+- [ ] Sehol, minden kérésnél újra kérném a jelszót.
+  Működik, de a vásárló minden kattintásnál gépelne.
+:::
+
+:::solution for=k-valaszt-tarolo
+A memóriában.
+
+Két kérdés dönt: milyen gyakran kell, és mi történik, ha elvész. A kifizetett rendelésnél a második válasz egészen más, ott a lassabb, de tartós írás a jó. Ugyanabban a programban mindkettő előfordul, adatonként más döntéssel.
+:::
+
+:::check id=k-wa-swap objective=o6 kind=choose
+Egy szerveren magas a lemezre várás (`wa` 50%), és közben folyamatos a lapcsere. Mivel kezdenéd?
+
+- [ ] Gyorsabb lemezzel
   Enyhítené a tünetet, de a lemezt a memóriahiány terheli.
-- [x] Több memóriát, vagy megkeresném, melyik folyamat fogyasztja
+- [x] A memóriával: melyik folyamat fogyasztja, és elég-e, ami van
   A lapcsere megszűnésével a lemezforgalom is elmarad.
-- [ ] Több magot
+- [ ] Több maggal
   A processzor most is vár, több mag több várakozót jelentene.
 :::
 
@@ -1374,7 +2454,7 @@ Nézd meg magonkénti bontásban is. A megoldás a program munkájának csökken
 4. Ha a két lépés egyszerre folyik, melyik a szűk keresztmetszet, és mennyi lesz a teljes idő?
 5. Valaki 1 Gbit/s vonalat javasol. Mennyit segít? Te mit javasolnál, ha a képek egyetlen nagy fájlba csomagolva is átvihetők, és a folyamatos olvasás 50 MB/s?
 
-Számolj előbb kézzel, aztán írj `koltozes(darab, meret, mbit, egyben=False)` függvényt, amely más darabszámra és vonalra is megadja a két lépés idejét másodpercben, `{"lemez": …, "hálózat": …}` alakban. Az `egyben=True` az egyetlen nagy fájlt jelenti. A program írja ki a szűk keresztmetszetet is.
+Menj végig a becslés öt kérdésén, és számolj előbb kézzel. Aztán írj `koltozes(darab, meret, mbit, egyben=False)` függvényt, amely más darabszámra és vonalra is megadja a két lépés idejét másodpercben, `{"lemez": …, "hálózat": …}` alakban. Az `egyben=True` az egyetlen nagy fájlt jelenti. A program írja ki a szűk keresztmetszetet is.
 :::
 
 :::solution for=v-archivum
@@ -1388,49 +2468,49 @@ FOLYAMATOS_MB_S = 50
 BLOKK = 4096
 
 def koltozes(darab, meret, mbit, egyben=False):
-    """A lépések ideje másodpercben; egyszerre folynak, ezért a leghosszabb számít."""
+    """A két lépés ideje másodpercben."""
     tartalom = darab * meret
     if egyben:
         olvasas = FEJMOZGAS_S + tartalom / (FOLYAMATOS_MB_S * 1000**2)
     else:
         olvasas = darab * FEJMOZGAS_S
-    return {"lemez": olvasas, "hálózat": tartalom * 8 / (mbit * 1000**2)}
+    atvitel = tartalom * 8 / (mbit * 1000**2)
+    return {"lemez": olvasas, "hálózat": atvitel}
 
-darab, meret = 2000000, 2000
-foglalt = darab * math.ceil(meret / BLOKK) * BLOKK
-print(f"Tartalom: {darab * meret / 1000**3:.1f} GB, a lemezen: {foglalt / 1000**3:.1f} GB")
-for nev, mbit, egyben in [("ma", 100, False), ("1 Gbit/s", 1000, False), ("egy fájlban", 100, True)]:
+darab = 2000000
+meret = 2000
+tartalom_gb = darab * meret / 1000**3
+foglalt_gb = darab * math.ceil(meret / BLOKK) * BLOKK / 1000**3
+print(f"Tartalom: {tartalom_gb:.1f} GB, a lemezen: {foglalt_gb:.1f} GB")
+
+for terv, mbit, egyben in [("ma", 100, False), ("1 Gbit/s", 1000, False), ("egy fájlban", 100, True)]:
     lepesek = koltozes(darab, meret, mbit, egyben)
     szuk = max(lepesek, key=lambda lepes: lepesek[lepes])
-    print(f"{nev:<12} lemez {lepesek['lemez']:>7.0f} s, hálózat {lepesek['hálózat']:>4.0f} s -> {szuk}: {lepesek[szuk] / 60:.1f} perc")
+    perc = lepesek[szuk] / 60
+    print(f"{terv}: lemez {lepesek['lemez']:.0f} s, hálózat {lepesek['hálózat']:.0f} s")
+    print(f"   a korlát: {szuk}, összesen {perc:.1f} perc")
 ```
 
 ```output for=ex15
 Tartalom: 4.0 GB, a lemezen: 8.2 GB
-ma           lemez   16000 s, hálózat  320 s -> lemez: 266.7 perc
-1 Gbit/s     lemez   16000 s, hálózat   32 s -> lemez: 266.7 perc
-egy fájlban  lemez      80 s, hálózat  320 s -> hálózat: 5.3 perc
+ma: lemez 16000 s, hálózat 320 s
+   a korlát: lemez, összesen 266.7 perc
+1 Gbit/s: lemez 16000 s, hálózat 32 s
+   a korlát: lemez, összesen 266.7 perc
+egy fájlban: lemez 80 s, hálózat 320 s
+   a korlát: hálózat, összesen 5.3 perc
 ```
 
 A csomagolás után a lemez 80 másodperc, és a hálózat lesz a korlát, öt és fél perccel. **Most** már segítene a gyorsabb vonal is. A csomagoláshoz egyszer persze végig kell olvasni a fájlokat, és ez ugyanaz a 4,4 óra; ezt viszont előre, munkaidőben is el lehet végezni, a költözés napján pedig csak a gyors rész marad. Jó válasz az is, hogy a csomagot a keletkezéskor kell készíteni, nem utólag.
 :::
 
 :::explain for=ex15
-- L1: Felfelé kerekítéshez.
-- L3-5: Egy fejmozgás ideje, a folyamatos olvasás sebessége, és a blokkméret: a feladat adatai egy helyen.
-- L7: Az `egyben` kapcsoló a javaslatod: egyetlen csomag.
-- L8: Leírás.
-- L9: A hasznos adat mérete bájtban.
+- L7: Az `egyben` kapcsoló a javaslat: egyetlen csomag. Alapból a mostani helyzetet számolja.
 - L10-11: Csomagolva egyetlen ugrás, utána folyamatos olvasás.
-- L12-13: Külön fájloknál fájlonként egy ugrás; mellette maga az olvasás elhanyagolható.
-- L14: A két lépés ideje, névvel. A hálózatnál jön a nyolcas szorzó.
-- L16: A mostani archívum.
-- L17: Fájlonként egész blokkok.
-- L18: Tartalom és foglalt hely.
-- L19: Három terv.
-- L20: A lépések ideje az adott tervben.
-- L21: Ha egyszerre folynak, a leghosszabb szabja meg az időt.
-- L22: A kiírás a korlátot is megnevezi.
+- L12-13: Külön fájloknál fájlonként egy ugrás. Mellette maga az olvasás elhanyagolható.
+- L14: A hálózatnál jön a nyolcas szorzó.
+- L20: Fájlonként egész blokkok, aztán bájtból GB.
+- L25: A két lépés egyszerre folyik, ezért a **leghosszabb** szabja meg az időt, nem az összegük.
 :::
 
 ## A saját programod
@@ -1458,7 +2538,7 @@ A csomagolás után a lemez 80 másodperc, és a hálózat lesz a korlát, öt �
 :::
 
 :::hint for=pj-vizsgalo level=1
-Három külön munka van: a szövegből bájtszám, a bájtszámból kiírandó sorok, és a kérdezgetés. Kezdd a középsővel, egy kézzel beírt bájtszámmal, mert azt a legkönnyebb ellenőrizni. A beolvasásnál döntsd el, mit ad vissza a függvényed, ha a sor érthetetlen. A „legnagyobb egység, amelyből legalább egy kitelik” ugyanaz a minta, mint az `ex4` példa `emberi` függvénye.
+Három külön munka van: a szövegből bájtszám, a bájtszámból kiírandó sorok, és a kérdezgetés. Kezdd a középsővel, egy kézzel beírt bájtszámmal, mert azt a legkönnyebb ellenőrizni. A beolvasásnál döntsd el, mit ad vissza a függvényed, ha a sor érthetetlen. A „legnagyobb egység, amelyből legalább egy kitelik” ugyanaz a minta, mint a [5. példa](example:ex4) `emberi` függvénye.
 :::
 
 :::hint for=pj-vizsgalo level=2
@@ -1481,5 +2561,6 @@ A `nagysag` függvény ugyanaz a két egységrendszerre, csak a lépés és a ne
 - Az operációs rendszer minden futó programnak folyamatot, időszeletet és saját címteret ad; a hardverhez rendszerhívással lehet hozzáférni.
 - A memória tartalma a folyamattal vagy az árammal együtt vész el. A lemezre írás késhet; a hely blokkokban fogy.
 - Lassúságnál előbb mérj: processzor, memória, lemez, vagy valami a gépen kívül? A leglassabb láncszemet cseréld, és számold ki előre, mi lesz utána a korlát.
+- Becslésnél írd ki az egységeket, és döntsd el, egymás után vagy egyszerre mennek-e a lépések: az egyiknél összeadod, a másiknál a leghosszabb számít.
 - Következik a [9. fejezet](chapter:F2): hogyan lesz a bitekből szám, és miért ad a `0.1 + 0.2` furcsa eredményt.
 :::

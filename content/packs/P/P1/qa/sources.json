@@ -96,6 +96,18 @@
       "url": "https://docs.python.org/3.12/library/functions.html#round",
       "excerpt_sha256": "8b828b92e2a07b53496b65a389abeb86e62329f4263358d18479d5e737458916",
       "outcome": "in-section"
+    },
+    {
+      "claim": "c-syntax-first",
+      "url": "https://docs.python.org/3.12/tutorial/errors.html#exceptions",
+      "excerpt_sha256": "7f6204a7d985e0e462ed705e041658b672d06bb9b1d6c29f50497fc064238d9d",
+      "outcome": "in-section"
+    },
+    {
+      "claim": "c-syntax-first",
+      "url": "https://docs.python.org/3.12/tutorial/errors.html#syntax-errors",
+      "excerpt_sha256": "100db750aec1b37c7534489c7ba2bc94a0c9c925050b859b607f7ae1d2355a89",
+      "outcome": "in-section"
     }
   ]
 }

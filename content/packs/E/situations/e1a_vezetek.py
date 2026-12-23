@@ -3,11 +3,11 @@ CHAPTER = "E1a"
 OBJECTIVES = "E1a.o3"
 
 TASK = """
-Egy öntözőrendszer vezetékén 0-tól $utolso-ig számozott mérőpontok vannak. A 0. ponton biztosan van nyomás, a(z) $utolso. ponton biztosan nincs: valahol a kettő között egyetlen szivárgás van, és onnantól a nyomás elvész.
+Egy öntözőrendszer vezetékén 0-tól $utolso-ig számozott mérőpontok vannak. A 0. ponton biztosan van nyomás, az utolsó, $utolso. ponton biztosan nincs: valahol a kettő között egyetlen szivárgás van, és onnantól a nyomás elvész.
 
 Írj egy `szivargas(utolso, van_nyomas)` függvényt. A `van_nyomas(pont)` elküld valakit megnézni egy pontot, és `True` vagy `False` értéket ad. Az eredmény a szivárgás két oldalán lévő **szomszédos** pontok párja: az utolsó nyomás alatti és az első nyomás nélküli.
 
-Egy pont megnézése fél óra, ezért $utolso pontnál legfeljebb **$probak** hívás engedhető meg. A program végén próbáld ki úgy, hogy a nyomás a(z) $hol. ponttól hiányzik.
+Egy pont megnézése fél óra, ezért $utolso pontnál legfeljebb **$probak** hívás engedhető meg. A program végén próbáld ki úgy, hogy a nyomás ettől a ponttól hiányzik: $hol.
 """
 SOLUTION = """
 def szivargas(utolso, van_nyomas):

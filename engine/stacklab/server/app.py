@@ -13,26 +13,39 @@ from __future__ import annotations
 
 import re
 import secrets
+import textwrap
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any, Literal
 from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from stacklab import assess, backup, challenges, registry, situations
+from stacklab import assess, backup, challenges, planning, puzzle, registry, situations
 from stacklab.config import Config
-from stacklab.lab import checks, errors, folder, sandbox, trace
+from stacklab.lab import checks, errors, folder, sandbox, table, trace
 from stacklab.profiles import MAX_IMPORT, SUFFIX, ProfileError, Profiles
 from stacklab.search import Search
 from stacklab.server.coach import Coach
 from stacklab.server.content import Library
 from stacklab.shelf import DOCS, PAGES, SOURCE, Shelf, ShelfError
 from stacklab.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, QUOTE_MAX, Store
-from stacklab.viz import jsonscan, sampling, tokenizer
+from stacklab.viz import (
+    bits,
+    encoding,
+    gitboard,
+    grammar,
+    jsonscan,
+    nextword,
+    numberline,
+    sampling,
+    signature,
+    terminal,
+    tokenizer,
+)
 
 TOKEN_HEADER = "x-stacklab-token"  # noqa: S105 - a header name, not a secret
 TOKEN_PLACEHOLDER = "__STACKLAB_TOKEN__"  # noqa: S105 - replaced by the per-start token
@@ -52,6 +65,20 @@ class CodeIn(BaseModel):
     code: str = Field(max_length=MAX_CODE)
     data: str | None = Field(default=None, max_length=500)
     stdin: str = Field(default="", max_length=10_000)
+
+
+class CaseIn(BaseModel):
+    """A test case of a chapter's task: keyboard input, starting values by name, or a call (ADR 0032)."""
+
+    stdin: str = Field(default="", max_length=4000)
+    values: dict[str, str] = Field(default_factory=dict, max_length=20)
+    call: str = Field(default="", max_length=1000)
+    expected: str = Field(min_length=1, max_length=4000)
+
+
+class CasesIn(BaseModel):
+    code: str = Field(max_length=MAX_CODE)
+    trials: list[CaseIn] = Field(max_length=20)
 
 
 class TrialIn(BaseModel):
@@ -81,6 +108,20 @@ class LessonIn(BaseModel):
     chapter: str = Field(max_length=20)
     item: str = Field(max_length=80)
     text: str = Field(max_length=NOTE_MAX)
+
+
+class PieceIn(BaseModel):
+    text: str = Field(max_length=MAX_CODE)
+    depth: int = Field(ge=0, le=12)
+
+
+class PuzzleIn(BaseModel):
+    placed: list[PieceIn] = Field(max_length=60)
+    data: str | None = Field(default=None, max_length=200)
+
+
+class TableIn(BaseModel):
+    rows: list[list[Annotated[str, Field(max_length=200)]]] = Field(max_length=40)
 
 
 class SaveCodeIn(BaseModel):
@@ -135,6 +176,70 @@ class SamplingIn(BaseModel):
     top_p: float = Field(default=1.0, gt=0, le=1)
     seed: int = Field(default=0, ge=0, le=10**9)
     draws: int = Field(default=20, ge=1, le=200)
+
+
+class BitsIn(BaseModel):
+    value: int = Field(ge=0, lt=2**16)
+    width: Literal[4, 8, 16] = 8
+    mask: int | None = Field(default=None, ge=0, lt=2**16)
+    op: Literal["&", "|", "^"] = "&"
+
+
+Codec = Literal["utf-8", "cp1250", "cp1252", "cp852", "latin-1", "ascii"]
+
+
+class EncodingIn(BaseModel):
+    text: str = Field(max_length=60)
+    write: Codec = "utf-8"
+    read: Codec | None = None
+
+
+class NextWordIn(BaseModel):
+    text: str = Field(max_length=1000)
+    path: list[Annotated[str, Field(max_length=60)]] = Field(default=[], max_length=40)
+    context: int = Field(default=1, ge=1, le=3)
+
+
+Name = Annotated[str, Field(max_length=200)]
+
+
+class TerminalIn(BaseModel):
+    dirs: list[Name] = Field(min_length=1, max_length=40)
+    files: dict[Name, Annotated[str, Field(max_length=600)]] = Field(default={}, max_length=40)
+    cwd: Name
+    line: str = Field(max_length=120)
+
+
+class SignatureIn(BaseModel):
+    header: str = Field(max_length=300)
+    call: str = Field(max_length=200)
+
+
+class GrammarIn(BaseModel):
+    rules: str = Field(max_length=1000)
+    text: str = Field(max_length=80)
+
+
+Texts = Annotated[dict[Name, Annotated[str, Field(max_length=200)]], Field(max_length=20)]
+
+
+class CommitIn(BaseModel):
+    id: str = Field(max_length=40)
+    message: str = Field(max_length=200)
+    files: Texts
+
+
+class GitBoardIn(BaseModel):
+    work: Texts = {}
+    index: Texts = {}
+    commits: list[CommitIn] = Field(default=[], max_length=60)
+    line: str = Field(max_length=200)
+
+
+class NumberLineIn(BaseModel):
+    test: str = Field(max_length=120)
+    first: int = Field(ge=-100, le=10_000)
+    last: int = Field(ge=-100, le=10_000)
 
 
 class JsonScanIn(BaseModel):
@@ -469,9 +574,38 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
             "explanation": explanation,
         }
 
+    def task(cid: str, exercise: str) -> tuple[dict[str, Any], str, list[str]]:
+        found = library.planning_task(cid, exercise)
+        if found is None:
+            raise HTTPException(404, f"no test cases for {cid}/{exercise}")
+        return found
+
+    def case_of(shape: dict[str, Any], c: CaseIn) -> dict[str, Any]:
+        try:
+            return planning.case_of(shape, c.stdin, c.values, c.call)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.post("/api/plan/{cid}/{exercise}/trial")
+    def plan_trial(cid: str, exercise: str, body: CaseIn) -> dict[str, Any]:
+        """Is the output the learner expects for their own case right? The right one is not told."""
+        shape, reference, wrong = task(cid, exercise)
+        return planning.try_out(shape, reference, wrong, case_of(shape, body), body.expected)
+
+    @app.post("/api/plan/{cid}/{exercise}/run")
+    def plan_run(cid: str, exercise: str, body: CasesIn) -> list[dict[str, Any]]:
+        """The learner's program on the learner's own cases; it does not count as a check."""
+        shape, _, _ = task(cid, exercise)
+        named = [(c, c.call or c.stdin or ", ".join(f"{k} = {v}" for k, v in c.values.items())) for c in body.trials]
+        return planning.run_own(
+            body.code, [{"case": case_of(shape, c), "label": label, "expected": c.expected} for c, label in named]
+        )
+
     @app.post("/api/trace")
-    def trace_code(body: CodeIn) -> dict[str, Any]:
-        return trace.trace(body.code, stdin=body.stdin)
+    def trace_code(body: RunIn) -> dict[str, Any]:
+        data = trace.trace(body.code, stdin=body.stdin, files=data_files(body.chapter, body.data))
+        del data["steps"]  # the page shows the views made from them
+        return data
 
     @app.post("/api/check/{cid}/{exercise}")
     def check(request: Request, cid: str, exercise: str, body: CodeIn) -> dict[str, Any]:
@@ -487,6 +621,26 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
             result = checks.run_checks(source, body.code, data=data_files(cid, body.data))
         me(request).add_event(cid, exercise, "check", {"passed": result["passed"], "failed": failed_checks(result)})
         return result
+
+    @app.get("/api/puzzle/{cid}/{exercise}")
+    def puzzle_pieces(cid: str, exercise: str) -> dict[str, Any]:
+        return _there(library.puzzle(cid, exercise))[1]
+
+    @app.post("/api/puzzle/{cid}/{exercise}")
+    def puzzle_check(cid: str, exercise: str, body: PuzzleIn) -> dict[str, Any]:
+        """The checks of the task on what was put together. It is help, so it does not count as an attempt."""
+        reference, made = _there(library.puzzle(cid, exercise))
+        parts = [textwrap.indent(x.text, "    " * x.depth) for x in body.placed]
+        program = "\n".join(t for t in (made["before"], *parts, made["after"]) if t) + "\n"
+        result = checks.run_checks(
+            _there(library.check_source(cid, exercise)), program, data=data_files(cid, body.data)
+        )
+        return {"result": result, "right": puzzle.right_so_far(reference, made["before"], parts)}
+
+    @app.post("/api/table/{cid}/{tid}")
+    def table_check(cid: str, tid: str, body: TableIn) -> dict[str, Any]:
+        """The values a learner expects, against a real run of the example. The right ones are not told."""
+        return table.judge(_there(library.trace_table(cid, tid))[1], body.rows)
 
     @app.post("/api/folder/{cid}/{exercise}")
     def folder_start(cid: str, exercise: str, body: CodeIn) -> dict[str, str]:
@@ -533,6 +687,44 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     @app.post("/api/viz/jsonscan")
     def viz_jsonscan(body: JsonScanIn) -> dict[str, Any]:
         return jsonscan.scan(body.text)
+
+    @app.post("/api/viz/bits")
+    def viz_bits(body: BitsIn) -> dict[str, Any]:
+        return bits.read(body.value, body.width, body.mask, body.op)
+
+    @app.post("/api/viz/encoding")
+    def viz_encoding(body: EncodingIn) -> dict[str, Any]:
+        return encoding.show(body.text, body.write, body.read)
+
+    @app.post("/api/viz/nextword")
+    def viz_nextword(body: NextWordIn) -> dict[str, Any]:
+        return nextword.show(body.text, body.path, body.context)
+
+    @app.post("/api/viz/terminal")
+    def viz_terminal(body: TerminalIn) -> dict[str, Any]:
+        return terminal.run(body.dirs, body.files, body.cwd, body.line)
+
+    @app.post("/api/viz/signature")
+    def viz_signature(body: SignatureIn) -> dict[str, Any]:
+        try:
+            return signature.read(body.header, body.call)
+        except SyntaxError as exc:
+            raise HTTPException(422, "Ez a fejléc nem Python-fejléc.") from exc
+
+    @app.post("/api/viz/grammar")
+    def viz_grammar(body: GrammarIn) -> dict[str, Any]:
+        return grammar.match(body.rules, body.text)
+
+    @app.post("/api/viz/gitboard")
+    def viz_gitboard(body: GitBoardIn) -> dict[str, Any]:
+        return gitboard.run(body.work, body.index, [c.model_dump() for c in body.commits], body.line)
+
+    @app.post("/api/viz/numberline")
+    def viz_numberline(body: NumberLineIn) -> dict[str, Any]:
+        try:
+            return numberline.fits(body.test, body.first, body.last)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
 
     @app.post("/api/events")
     def event(request: Request, body: EventIn) -> dict[str, str]:
@@ -741,6 +933,12 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
             return HTMLResponse(index)  # client-side routes
 
     return app
+
+
+def _there[T](found: T | None) -> T:
+    if found is None:
+        raise HTTPException(404, "no such task")
+    return found
 
 
 def answer[T](action: Callable[[], T]) -> T:

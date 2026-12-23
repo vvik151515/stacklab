@@ -1,0 +1,5 @@
+a = "TypeError"
+b = "ValueError"
+c = "TypeError"
+d = "TypeError"
+e = "TypeError"

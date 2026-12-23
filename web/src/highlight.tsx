@@ -1,4 +1,6 @@
 // A small Python highlighter for read-only code: keywords, strings, numbers, comments, calls.
+import { type Mark, skipNote, verdictOf } from "./labels";
+
 const KW = new Set(
   "False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case".split(" "),
 );
@@ -26,7 +28,7 @@ export function highlightLine(line: string, python: boolean): React.ReactNode[] 
   return out;
 }
 
-export function CodeLines({ code, lang = "python", current, errLine, hot }: { code: string; lang?: string; current?: number; errLine?: number | null; hot?: Set<number> }) {
+export function CodeLines({ code, lang = "python", current, errLine, hot, marks }: { code: string; lang?: string; current?: number; errLine?: number | null; hot?: Set<number>; marks?: Map<number, Mark> }) {
   const lines = code.replace(/\n$/, "").split("\n");
   return (
     <pre className="code" tabIndex={0}>
@@ -34,9 +36,11 @@ export function CodeLines({ code, lang = "python", current, errLine, hot }: { co
         {lines.map((l, i) => (
           <span
             key={i}
-            className={["ln", current === i + 1 ? "current" : "", errLine === i + 1 ? "errline" : "", hot?.has(i + 1) ? "current" : ""].join(" ").trim()}
+            className={["ln", current === i + 1 ? "current" : "", errLine === i + 1 ? "errline" : "", hot?.has(i + 1) ? "current" : "", l.trim() && marks?.has(i + 1) ? marks.get(i + 1)!.state : ""].join(" ").trim()}
+            title={skipNote(marks?.get(i + 1), l)}
           >
-            {highlightLine(l, lang === "python")}
+            <span className="src">{highlightLine(l, lang === "python")}</span>
+            {verdictOf(marks?.get(i + 1), l) && <span className={`verdict-tag ${marks!.get(i + 1)!.state === "skip" ? "unasked" : String(marks!.get(i + 1)!.test)}`}>{verdictOf(marks?.get(i + 1), l)}</span>}
             {"\n"}
           </span>
         ))}

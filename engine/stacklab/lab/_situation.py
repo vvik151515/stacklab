@@ -88,6 +88,7 @@ def make(seed: int) -> dict[str, Any]:
         "objectives": ns["OBJECTIVES"].split(),
         "title": ns["TITLE"],
         "kind": ns.get("KIND", "program"),
+        "described": ns.get("DESCRIBED", "").split(),
         "task": fill(ns["TASK"]),
         "starter": fill(ns.get("STARTER", "")),
         "solution": solution,

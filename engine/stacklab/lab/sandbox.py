@@ -40,10 +40,10 @@ def child_env() -> dict[str, str]:
     return env
 
 
-def _clip(text: str) -> str:
-    if len(text) <= MAX_OUTPUT:
+def _clip(text: str, limit: int = MAX_OUTPUT) -> str:
+    if len(text) <= limit:
         return text
-    return text[:MAX_OUTPUT] + f"\n… (output cut at {MAX_OUTPUT} characters)"
+    return text[:limit] + f"\n… (output cut at {limit} characters)"
 
 
 def run_files(
@@ -53,6 +53,7 @@ def run_files(
     stdin: str = "",
     args: Sequence[str] = (),
     env: Mapping[str, str] | None = None,
+    max_output: int = MAX_OUTPUT,
 ) -> RunResult:
     """Write ``files`` into an empty folder and run ``entry`` there."""
     with tempfile.TemporaryDirectory(prefix="stacklab-run-") as tmp:
@@ -80,7 +81,9 @@ def run_files(
             )
         except subprocess.TimeoutExpired:
             return RunResult(None, "", "", time.perf_counter() - start)
-        return RunResult(proc.returncode, _clip(proc.stdout), _clip(proc.stderr), time.perf_counter() - start)
+        return RunResult(
+            proc.returncode, _clip(proc.stdout, max_output), _clip(proc.stderr), time.perf_counter() - start
+        )
 
 
 def run_code(code: str, timeout: float, stdin: str = "", data: dict[str, str] | None = None) -> RunResult:

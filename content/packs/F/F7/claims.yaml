@@ -72,3 +72,13 @@ claims:
     checked: '2026-12-22'
   - type: run
     example: ex6
+- id: c-abnf
+  text: In ABNF a quoted letter matches both its lower and upper case form.
+  evidence:
+  - type: external-doc
+    source: RFC 5234, section 2.3
+    url: https://www.rfc-editor.org/rfc/rfc5234.txt
+    excerpt: ABNF strings are case insensitive and the character set for these strings is US-ASCII.
+    excerpt_sha256: ef78d2ab28c7f86b114035a6a07a9cd0fd7c3dfe0f823d3d696f0e73c33df910
+    checked: '2026-12-23'
+    version: RFC 5234

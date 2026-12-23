@@ -159,38 +159,38 @@ claims:
   - type: run
     example: ex10
 - id: c-plugin-codes
-  text: Monitoring Plugins return 0 (OK), 1 (Warning), 2 (Critical) or 3 (Unknown); the status is determined by the return code.
+  text: Nagios plugins return 0 (OK), 1 (Warning), 2 (Critical) or 3 (Unknown); the status is determined by the return code.
   evidence:
   - type: external-doc
-    source: Monitoring Plugins Development Guidelines, 2.4 Plugin Return Codes
-    url: https://www.monitoring-plugins.org/doc/guidelines.html
+    source: Nagios Plugins Development Guidelines, Plugin Return Codes
+    url: https://nagios-plugins.org/doc/guidelines.html
     excerpt: Numeric Value | Service Status | Status Description | 0 | OK | The plugin was able to check the service and it appeared to be functioning properly
     excerpt_sha256: d1a68caa8541802319b7d2a7e5316537a15bd955e428a30c050f5db636df0258
-    checked: '2026-12-22'
+    checked: '2026-12-23'
   - type: external-doc
-    source: Monitoring Plugins Development Guidelines, 2.4 Plugin Return Codes
-    url: https://www.monitoring-plugins.org/doc/guidelines.html
+    source: Nagios Plugins Development Guidelines, Plugin Return Codes
+    url: https://nagios-plugins.org/doc/guidelines.html
     excerpt: 1 | Warning | The plugin was able to check the service, but it appeared to be above some
     excerpt_sha256: f5be970cea308dc212fca61e604b48546758c85383da9b858fc9cd54d9694d9c
-    checked: '2026-12-22'
+    checked: '2026-12-23'
   - type: external-doc
-    source: Monitoring Plugins Development Guidelines, 2.4 Plugin Return Codes
-    url: https://www.monitoring-plugins.org/doc/guidelines.html
+    source: Nagios Plugins Development Guidelines, Plugin Return Codes
+    url: https://nagios-plugins.org/doc/guidelines.html
     excerpt: 2 | Critical | The plugin detected that either the service was not running or it was above some
     excerpt_sha256: 6a4bbc730ff90d45fed517ecc4af35e02867f9112bebd4f1af6d7e05eb667f9b
-    checked: '2026-12-22'
+    checked: '2026-12-23'
   - type: external-doc
-    source: Monitoring Plugins Development Guidelines, 2.4 Plugin Return Codes
-    url: https://www.monitoring-plugins.org/doc/guidelines.html
+    source: Nagios Plugins Development Guidelines, Plugin Return Codes
+    url: https://nagios-plugins.org/doc/guidelines.html
     excerpt: 3 | Unknown | Invalid command line arguments were supplied to the plugin
     excerpt_sha256: 45685736bf68bde3c95df4e096a0fe38353492ac2c63d018ead5b5ea8976cb3b
-    checked: '2026-12-22'
+    checked: '2026-12-23'
   - type: external-doc
-    source: Monitoring Plugins Development Guidelines, 2.1 Print only one line of text
-    url: https://www.monitoring-plugins.org/doc/guidelines.html
-    excerpt: the status should always be determined by the return code.
-    excerpt_sha256: 765846a5e12002bc8dcc5387efc7556b87140fd016b8096196796a355e0b6dc8
-    checked: '2026-12-22'
+    source: Nagios Core Documentation, Nagios Plugin API, Return Code
+    url: https://assets.nagios.com/downloads/nagioscore/docs/nagioscore/4/en/pluginapi.html
+    excerpt: Nagios Core determines the status of a host or service by evaluating the return code from plugins
+    excerpt_sha256: 50aa23087641ae65822d5bc64f2399462a0f88550f939461775353a058ba291a
+    checked: '2026-12-23'
     version: web
 - id: c-port-ranges
   text: 'RFC 6335: System Ports 0-1023, User Ports 1024-49151, Dynamic Ports 49152-65535.'

@@ -86,7 +86,7 @@ nothing added to commit but untracked files present (use "git add" to track)
 
 **Hogyan működik?** A [[repó]] egy mappa, amelyben ott a `.git`. A [[commit]] egy pillanatkép: a projekt minden követett fájljának állapota egy adott pillanatban, mellette a szerző, az idő, egy üzenet és az **előző** commit azonosítója. Így a commitok láncot alkotnak. Ezt az egész módszert [[verziókezelés|verziókezelésnek]] hívják.
 
-**Mire használjuk?** Visszalépésre, összehasonlításra, és arra, hogy bátran kísérletezz: ha elrontottad, egy parancs visszahozza az utolsó jó állapotot.
+**Miről ismered fel?** Másolatot készítenél egy fájlból, mielőtt belenyúlsz. Ez a jel: repó kell neki. Onnantól bátran kísérletezhetsz, mert ha elrontottad, egy parancs visszahozza az utolsó jó állapotot.
 
 **Mire figyelj?** A Git nem ment el semmit magától. Csak azt őrzi, amit te commitoltál. És a `.git` a **projekt** mappájában legyen: ha véletlenül a szülőmappában futtatod a `git init` parancsot, minden projekted egyetlen közös előzménybe kerül.
 :::
@@ -138,7 +138,7 @@ Ha a `-m` kimarad, a Git megnyit egy szövegszerkesztőt, hogy ott írd meg az �
 
 **Hogyan működik?** Három hely van. A [[munkamappa]] az, amit a lemezen látsz és szerkesztesz. Az [[előkészítő terület]] (*staging area*) azt tartalmazza, ami a **következő** commitba kerül; ide a `git add` másol. A harmadik a commitok sora; ide a `git commit` ment, mégpedig az előkészített tartalmat.
 
-**Mire használjuk?** Két külön változásból így két külön commitot készíthetsz, akkor is, ha egyszerre dolgoztál rajtuk.
+**Miről ismered fel?** A `git status` két csoportba sorolja a változásaidat, vagy csak egy részüket akarod most rögzíteni. Két külön gondolatból így két külön commit lesz, akkor is, ha egyszerre dolgoztál rajtuk.
 
 **Mire figyelj?** Az `add` a fájl **pillanatnyi tartalmát** másolja, nem a nevét jegyzi fel. Ha utána még módosítasz rajta, az új rész nem kerül a commitba, amíg újra nem adod hozzá.
 :::
@@ -184,6 +184,50 @@ a lemezen: 4 tárgy
 A Git a fájlt pontosan abban az állapotban készíti elő, amilyen a `git add` futtatásakor volt.
 :::
 
+:::viz id=v-harom kind=gitboard
+```json
+{"title": "Kövesd a szöveget a három helyen", "work": {"README.md": "A csomaglista leírása", "pakolas.py": "3 tárgy"}, "goals": [{"text": "Rögzítsd egy commitban csak a pakolas.py fájlt.", "commits": 1, "status": "?? README.md"}, {"text": "Írd át a pakolas.py szövegét 4 tárgyra, készítsd elő, aztán írd át 5 tárgyra. Kérdezd le az állapotát: git status --short", "ran": "git status", "status": "MM pakolas.py\n?? README.md"}, {"text": "Készíts commitot most. Előbb mondd ki, 4 vagy 5 tárgy lesz benne.", "commits": 2, "status": " M pakolas.py\n?? README.md"}, {"text": "Kerüljön commitba minden, ami még hátravan.", "status": ""}]}
+```
+A fájlok tartalma itt egyetlen sor, és a bal oldali mezőben átírhatod: ez felel meg a szerkesztésnek és a mentésnek. Minden parancs után nézd meg, melyik oszlopban jelent meg a szöveg. A második lépésnél ugyanaz a fájl három helyen három különböző tartalommal áll.
+:::
+
+:::exercise id=pb-melyik objective=o1 kind=predict ladder=try check=pb_melyik
+**Mi van a képen?** A mappában egy `level.txt` fájl van, a tartalma `Szia`. Sorban ezek történnek:
+
+1. `git add level.txt`
+2. átírod a szöveget erre: `Szia Panni`, és mentesz
+3. `git commit -m "Köszönés"`
+4. átírod erre: `Kedves Panni`, és mentesz
+5. `git add level.txt`
+:::
+
+```python starter=pb-melyik
+# Mi áll a fájlban a "Köszönés" commitban?
+commitban = "?"
+
+# Mi áll az 5. lépés után az előkészítő területen?
+elokeszitve = "?"
+
+# Hány commitban szerepel a "Szia Panni" szöveg?
+hanyban = "?"
+```
+
+```python solves=pb-melyik
+commitban = "Szia"
+elokeszitve = "Kedves Panni"
+hanyban = 0
+```
+
+:::hint for=pb-melyik level=1
+Három oszlopot rajzolj, és minden lépésnél írd át azt az egyet, amelyiket a lépés érinti. A mentés csak a munkamappát változtatja.
+:::
+
+:::solution for=pb-melyik
+Az 1. lépés a `Szia` szöveget másolta át, a commit ezt rögzítette. A `Szia Panni` csak a munkamappában létezett, és a 4. lépés felülírta: **egyetlen** commitban sincs benne, tehát elveszett.
+
+Ha ezt a változatot is meg akartad őrizni, a 2. lépés után kellett volna egy újabb `add` és `commit`.
+:::
+
 :::exercise id=pb-kimarad objective="o1" kind=program ladder=try check=pb_kimarad
 **Mi marad ki?** Írj egy `kimarad(munka, elokeszitett)` függvényt. Mindkettő szótár: fájlnév → tartalom. Adja vissza ábécérendben azoknak a fájloknak a listáját, amelyeknek a **mostani** tartalma nem kerülne bele a következő commitba: vagy nincsenek előkészítve, vagy azóta megváltoztak.
 :::
@@ -198,7 +242,11 @@ print(kimarad({"a.py": "új", "b.py": "x", "c.py": "y"}, {"a.py": "régi", "b.py
 
 ```python solves=pb-kimarad
 def kimarad(munka, elokeszitett):
-    return sorted(nev for nev, szoveg in munka.items() if elokeszitett.get(nev) != szoveg)
+    fajlok = []
+    for nev, szoveg in munka.items():
+        if elokeszitett.get(nev) != szoveg:
+            fajlok.append(nev)
+    return sorted(fajlok)
 
 
 print(kimarad({"a.py": "új", "b.py": "x", "c.py": "y"}, {"a.py": "régi", "b.py": "x"}))
@@ -209,7 +257,7 @@ A két eset egyetlen feltétellel leírható: az előkészített tartalom nem eg
 :::
 
 :::solution for=pb-kimarad
-A `get` hiányzó kulcsnál `None` értéket ad, ez pedig egyetlen szöveggel sem egyenlő. Így a „nincs ott” és a „régi van ott” esetet ugyanaz az összehasonlítás kezeli.
+A `get` hiányzó kulcsnál `None` értéket ad, ez pedig egyetlen szöveggel sem egyenlő. Így a „nincs ott” és a „régi van ott” esetet ugyanaz az összehasonlítás kezeli. Egy sorban: `sorted(nev for nev, szoveg in munka.items() if elokeszitett.get(nev) != szoveg)`.
 
 A valódi `git status` ugyanezt teszi: a két terület tartalmát veti össze.
 :::
@@ -238,6 +286,18 @@ index 76478d2..44e841e 100644
 - L3: A különbség soronként: a `-` kezdetű sor az előző, a `+` kezdetű a mostani változat. A jel nélküli sorok nem változtak, csak a helyet mutatják.
 :::
 
+A rövid állapot két oszlopból áll, és a helyük számít. Az első az **előkészítő területről** szól, a második a **munkamappáról**:
+
+| Jelzés | Mit jelent? | Bekerül a következő commitba? |
+| --- | --- | --- |
+| `·M` | megváltozott a lemezen | nem |
+| `M·` | megváltozott, és elő van készítve | igen |
+| `MM` | elő van készítve, és azóta újra megváltozott | csak az előkészített változat |
+| `A·` | új fájl, előkészítve | igen |
+| `??` | új fájl, a Git még nem követi | nem |
+
+A `·` itt a szóköz helyét mutatja. A parancs kimenetében tényleg szóköz áll ott, ezért kell odafigyelni, hogy a betű melyik oszlopban van.
+
 Ezt a kimenetet elsőre nehéz olvasni, pedig csak négy dolgot kell megnézni rajta:
 
 - a `---` és a `+++` sor: melyik fájl régi és új változatáról van szó;
@@ -252,7 +312,7 @@ A Git tehát egy **átírt** sort két sornak lát: egy törlésnek és egy hozz
 
 **Hogyan működik?** A [[különbség]] (*diff*) két állapotot hasonlít össze soronként. Hogy melyik kettőt, azt te mondod meg: `git diff` a munkamappát az előkészített állapottal; `git diff --staged` az előkészítettet az utolsó committal; `git diff A B` két tetszőleges commitot.
 
-**Mire használjuk?** Minden commit előtt. Ilyenkor derül ki az ottfelejtett próbakiírás, a véletlenül törölt sor vagy a beírt jelszó. Később ugyanezt fogod nézni mások munkájánál is.
+**Miről ismered fel?** Commit előtt állsz, vagy valami tegnap óta másképp működik. Ilyenkor derül ki az ottfelejtett próbakiírás, a véletlenül törölt sor vagy a beírt jelszó. Később ugyanezt fogod nézni mások munkájánál is.
 
 **Mire figyelj?** Az `add` után a `git diff` **üres**, és ez sokakat megijeszt. Nem veszett el semmi: az előkészített és a mostani állapot egyforma. Ilyenkor a `git diff --staged` kell. A nem követett új fájlok pedig egyáltalán nem látszanak a `diff` kimenetében, csak a `status` mutatja őket.
 :::
@@ -276,6 +336,42 @@ beb0247 Kiírja a csomaglistát
 - L3: Az előkészített rész összefoglalva. A `--stat` fájlonként egy sort ír.
 - L6: A változás bekerült az előzményekbe, saját üzenettel.
 - L9: Az előzmények, a legfrissebb elöl. Soronként egy azonosító és egy üzenet.
+:::
+
+:::exercise id=pb-allapot objective="o1 o3" kind=predict ladder=try check=pb_allapot
+**Olvasd le a két oszlopot.** A `git status --short` ezt írja (a `·` egy szóköz):
+
+> `MM·etlap.py`
+> `·M·README.md`
+> `A··arak.py`
+> `??·jegyzet.txt`
+:::
+
+```python starter=pb-allapot
+# Most git commit következik. Hány fájl változása kerül bele, legalább részben?
+commitban = "?"
+
+# Melyik fájl jelenik meg a git diff és a git diff --staged kimenetében is?
+mindketto = "?"
+
+# Melyik fájl nem látszik egyik diffben sem?
+egyik_sem = "?"
+```
+
+```python solves=pb-allapot
+commitban = 2
+mindketto = "etlap.py"
+egyik_sem = "jegyzet.txt"
+```
+
+:::hint for=pb-allapot level=1
+Az első oszlop az előkészített terület: ott hány fájlnál van betű? A `git diff` a második, a `git diff --staged` az első oszlopról szól.
+:::
+
+:::solution for=pb-allapot
+Az első oszlopban az `etlap.py` és az `arak.py` kap jelet, ez a **kettő** kerül a commitba. Az `etlap.py` mindkét oszlopban szerepel, ezért mindkét különbségben látszik, de **más** tartalommal: egyszer az előkészített, egyszer az azóta írt rész.
+
+A `jegyzet.txt` nem követett. A Git nem tudja mihez hasonlítani, ezért csak a `status` említi. Emiatt marad ki sok első commitból az új fájl.
 :::
 
 Ha a lista hosszú, a Git lapozóban mutatja: a szóköz lapoz, a `q` kilép. Windowson egy ilyen figyelmeztetést is láthatsz: *LF will be replaced by CRLF*. Ez a sorvégek jelöléséről szól, nem hiba.
@@ -314,9 +410,14 @@ DIFF = """--- a/etlap.py
 
 
 def szamol(diff):
-    sorok = [sor for sor in diff.split("\n") if not sor.startswith(("--- ", "+++ "))]
-    be = sum(1 for sor in sorok if sor.startswith("+"))
-    ki = sum(1 for sor in sorok if sor.startswith("-"))
+    be, ki = 0, 0
+    for sor in diff.split("\n"):
+        if sor.startswith("--- ") or sor.startswith("+++ "):
+            continue
+        if sor.startswith("+"):
+            be += 1
+        elif sor.startswith("-"):
+            ki += 1
     return be, ki
 
 
@@ -328,7 +429,7 @@ Előbb hagyd ki a fejlécsorokat, és csak utána számolj. Mi különbözteti m
 :::
 
 :::solution for=pb-diff
-A fejlécek kiszűrése után az első karakter dönt. A `startswith` több szöveget is kaphat egyszerre, tuple-ben; két külön feltétel is megfelel.
+A fejléceket átugorjuk, minden más sornál az első karakter dönt. A sorrend számít: a `+++ b/etlap.py` is `+` jellel kezdődik, ezért a fejléc vizsgálata áll elöl.
 
 *(egyszerűsítés)* Ha egy fájlban olyan sort törölsz, amely maga is `-- ` jelekkel kezdődik, az a különbségben `--- ` lesz, és ez a program fejlécnek nézi. Ritka eset, de jól mutatja, miért jobb a kész eszközt kérdezni: `git diff --numstat`.
 :::
@@ -378,7 +479,7 @@ index f884ada..9cbd1bd 100644
 
 **Hogyan működik?** A [[commitazonosító]] hosszú hexadecimális szám, a szokásos repókban 40 jegyű. A Git a commit **tartalmából** számolja ki: a fájlokból, a szerzőből, az időből, az üzenetből és az előző commit azonosítójából. Ha bármelyik egyetlen betűben más volna, az azonosító is más lenne. Az első hét jegy általában elég a megnevezéséhez. A [[HEAD]] mindig azt a commitot jelöli, amelyikre a munkád épül, rendszerint az utolsót. A `HEAD~1` az eggyel korábbi, a `HEAD~2` a kettővel.
 
-**Mire használjuk?** `git show`, `git diff`, `git restore --source=…`: mindegyiknek meg kell mondani, melyik állapotról beszélsz.
+**Miről ismered fel?** A `git log` sorainak elején, vagy egy parancsban, amely régi állapotot kér: `git show`, `git diff`, `git restore --source=…`. Mindegyiknek meg kell mondani, melyik állapotról beszélsz.
 
 **Mire figyelj?** Mivel az azonosító a teljes múlttól függ, egy régi commit nem írható át észrevétlenül: minden utána következő azonosítója megváltozna. Ez védelem, és egyben ok arra, hogy a rögzített múltat **ne** próbáld átírni.
 :::
@@ -392,9 +493,48 @@ A Git mindent ellenőrző összeggel azonosít: egy hexadecimális számmal, ame
 
 **Hogyan működik?** Egy commitba az kerül, ami **együtt** értelmes: egy hibajavítás a tesztjével, vagy egy új funkció. A [[commitüzenet]] első sora röviden megmondja, mit tesz a változás. Próba: „ez a commit …” után jól hangzik-e? *Ez a commit kiírja, hány dolog van a listán.* Ha *és* kellene a mondatba, valószínűleg két commit. Ha az ok nem nyilvánvaló, egy üres sor után az is odakerül: a **mit** a különbségből látszik, a **miért** sehonnan.
 
-**Mire használjuk?** Hibakereséshez, a munkád átadásához, és ahhoz, hogy egy hónap után folytatni tudd.
+**Miről ismered fel?** Azon gondolkodsz, mit írj az üzenetbe, és csak egy hosszú felsorolás jut eszedbe. Ez a jel arra, hogy valójában több commit van előtted.
 
 **Mire figyelj?** A `git add .` mindent előkészít, ami a mappában van. Kényelmes, de előtte mindig `git status`. A fájlok megnevezése lassabb, viszont tudod, mi kerül be.
+:::
+
+:::exercise id=pb-csoport objective=o2 kind=design ladder=try check=pb_csoport
+**Öt változás, hány commit?** Egy kvízprogramon dolgoztál. A `git diff` öt helyen mutat változást. Mindegyikhez írd be, hová való: `"pontozás"` (a pontszámítás javítása), `"kérdések"` (új kérdéssor) vagy `"kimarad"` (nem kell commitba).
+:::
+
+```python starter=pb-csoport
+# kviz.py: a hibás válasz mostantól nem von le pontot
+a = "?"
+
+# kerdesek.txt: tíz új földrajzkérdés
+b = "?"
+
+# kviz.py: print("ITT VAGYOK", pont)
+c = "?"
+
+# teszt_pontok.txt: két minta, amely a javított pontszámítást ellenőrzi
+d = "?"
+
+# README.md: „A kérdések között már földrajz is van.”
+e = "?"
+```
+
+```python solves=pb-csoport
+a = "pontozás"
+b = "kérdések"
+c = "kimarad"
+d = "pontozás"
+e = "kérdések"
+```
+
+:::hint for=pb-csoport level=1
+Képzeld el, hogy az egyik gondolatot holnap vissza kell vonni. Mi az, aminek vele együtt kell eltűnnie?
+:::
+
+:::solution for=pb-csoport
+A javítás és a mintái együtt értelmesek, ahogy az új kérdések és a róluk szóló mondat is. Nem a **fájl** dönt, hanem a gondolat: a README mondata a kérdésekhez tartozik.
+
+A próbakiírás egyik commitba sem való, töröld, mielőtt előkészíted a fájlt. A `kviz.py` két változása közül ez a rejtettebb: aki `git diff` nélkül commitol, beleteszi.
 :::
 
 ### Ami nem való a repóba
@@ -426,7 +566,7 @@ jelszo.txt
 
 **Hogyan működik?** A [[.gitignore]] a projekt gyökerében lévő szövegfájl. Ami illik valamelyik mintájára, azt a `status` nem mutatja, és a `git add .` kihagyja. Magát a `.gitignore` fájlt commitolni kell, mert a projekt része.
 
-**Mire használjuk?** Naplók (`*.log`), gyorsítótár (`__pycache__/`), virtuális környezet (`.venv/`), helyi beállítások, jelszavak. Az első commit **előtt** érdemes elkészíteni.
+**Miről ismered fel?** A `git status` olyan fájlt kínál, amelyet nem te írtál, vagy olyat, amelyet senkinek sem mutatnál meg. Napló (`*.log`), gyorsítótár (`__pycache__/`), virtuális környezet (`.venv/`), helyi beállítás, jelszó: ezek mintáját az első commit **előtt** érdemes felvenni.
 
 **Mire figyelj?** Csak a még nem követett fájlokra hat. Ha a `jelszo.txt` egyszer bekerült egy commitba, a `.gitignore` már nem segít, és a törlése sem: a régi commitban örökre benne marad. Ilyenkor a jelszót **le kell cserélni**.
 :::
@@ -552,13 +692,55 @@ index 9cbd1bd..f884ada 100644
 
 **Hogyan működik?** A [[visszaállítás]] (`git restore`) fájlokat másol vissza egy korábbi állapotból. A [[visszavonó commit]] (`git revert`) nem töröl semmit: kiszámolja egy régi commit fordítottját, és új commitként rögzíti. A közben készült többi munka megmarad.
 
-**Mire használjuk?** Az elsőt nem commitolt hibánál vagy egyetlen fájl régi változatához. A másodikat akkor, ha a hibás lépés már az előzmények része, főleg ha mások is látták.
+**Miről ismered fel?** „Bárcsak ott tartanék, ahol egy órája.” Ha a hibás munka még nem commit, vagy egyetlen fájl régi változata kell: `restore`. Ha a hibás lépés már az előzmények része, főleg ha mások is látták: `revert`.
 
 **Mire figyelj?** Egyetlen szabályt jegyezz meg: **ami egyszer commit volt, az szinte mindig visszahozható; ami nem, az nem.** Kockázatos lépés előtt ezért commitolj. A neten talált `git reset --hard` minden nem mentett módosítást eldob; ne futtasd, amíg nem tudod pontosan, mit tesz.
 :::
 
 :::claim id=c-commitolt
 Amit egyszer commitoltak, az a Gitben szinte mindig visszanyerhető.
+:::
+
+:::viz id=v-vissza kind=gitboard
+```json
+{"title": "Próbáld ki, mi vész el", "work": {"README.md": "Étlap készítése", "arak.py": "tea 450, kávé 900"}, "index": {"README.md": "Étlap készítése", "arak.py": "tea 450"}, "commits": [{"id": "3c1a9e0", "message": "Kiírja a tea árát", "files": {"arak.py": "tea 380"}}, {"id": "b27d410", "message": "Drágább tea", "files": {"arak.py": "tea 450"}}, {"id": "91fe6c2", "message": "Leírás az étlaphoz", "files": {"README.md": "Étlap készítése", "arak.py": "tea 450"}}], "goals": [{"text": "A kávét tévedésből írtad be. Állítsd vissza az arak.py fájlt, és olvasd el, mit ír az ábra.", "lost": true}, {"text": "A tea mégsem drágult. Vond vissza azt az egy commitot úgy, hogy a leírás megmaradjon.", "commits": 4, "work": {"arak.py": "tea 380", "README.md": "Étlap készítése"}}, {"text": "Meggondoltad magad: hozd vissza a drágább teát a munkamappába egy régi commitból (--source).", "work": {"arak.py": "tea 450"}, "status": " M arak.py"}]}
+```
+Az első lépésnél a `kávé 900` sehol nem volt rögzítve. A másodiknál semmi sem vész el, pedig ott is egy régi állapot tér vissza. A különbség csak annyi, hogy commit volt-e.
+:::
+
+:::exercise id=pb-vissza objective=o4 kind=design ladder=try check=pb_vissza
+**Melyik parancs?** Négy helyzet, négy lehetőség: `"restore"`, `"restore --staged"`, `"restore --source"`, `"revert"`.
+:::
+
+```python starter=pb-vissza
+# A git add . a jelszo.txt fájlt is előkészítette. A fájl kell, a commitba nem való.
+a = "?"
+
+# Tegnapelőtt bekerült egy hibás számítás. Azóta öt jó commit készült, a csapat is megkapta.
+b = "?"
+
+# Az utolsó commit óta összevissza írtad át az urlap.py fájlt. Semmi sem kell belőle.
+c = "?"
+
+# A README.md egy hónappal ezelőtti változata jobb volt. Csak ez az egy fájl kell onnan.
+d = "?"
+```
+
+```python solves=pb-vissza
+a = "restore --staged"
+b = "revert"
+c = "restore"
+d = "restore --source"
+```
+
+:::hint for=pb-vissza level=1
+Két kérdés dönt: meddig jutott a változás (lemez, előkészítve, commit), és egy fájlról vagy egy egész commitról van szó?
+:::
+
+:::solution for=pb-vissza
+Az `a` esetben csak az előkészítést vonod vissza, a fájl a lemezen marad. A `b` már az előzmények része, és mások is látták: új, visszavonó commit kell. A `c` a sima `restore`, és ez az egyetlen a négy közül, amely után a mostani szöveg sehol nem marad meg; győződj meg róla, hogy tényleg nem kell. A `d` egy fájl régi tartalmát hozza a munkamappába, amelyet aztán új commitként rögzíthetsz.
+
+Ha bizonytalan vagy, előbb commitolj. Onnantól bármelyik tévedés visszafordítható.
 :::
 
 ## A gyakorlatban
@@ -653,6 +835,10 @@ print(len(hosszu), "commit,", elso_rossz(hosszu)[2], "próba")
 - L25-26: Egy mesterséges, hosszú előzmény: ezernél is több commit, és mégis csak tíz próba.
 :::
 
+:::trace id=kt-felez for=ex2 watch="jo_hely, rossz_hely, kozep" line=17 first="0 | 4 | 2"
+Kövesd az első, ötcommitos keresést. Mit ér a három változó, amikor a `probak` nő? Az utolsó sorból már ki tudod olvasni, melyik commit az első rossz.
+:::
+
 :::exercise id=gy-elso objective="o1 o2" kind=program ladder=guided check=gy_elso place=folder start=tura_uj
 **A tura projekt előzményei.** Tedd Git alá a [12. fejezet](chapter:D1) `tura` projektjét. Ha már nincs meg, hozz létre egy kiinduló mappát a gombbal.
 
@@ -701,6 +887,51 @@ Három commit lesz: `.gitignore` a két mintával; a program; a leírás. Mindeg
 Egy jó sorrend: előbb a `.gitignore`, mert onnantól a napló és a jelszó véletlenül sem kerülhet be. Utána `etlap.py`, például *Javítja a gulyás árát*, végül a `README.md`, például *Leírja, hogyan kell új ételt felvenni*.
 
 A `jelszo.txt` a lemezen marad, a Git nem látja. Ha valaki előbb commitolta volna, és csak utána veszi fel a `.gitignore` fájlba, a jelszó az előzményekben maradna.
+:::
+
+:::exercise id=gy-terv objective="o2 o4" kind=design ladder=independent check=gy_terv
+**Iskolaújság Gitben.** Négy szerkesztő ír közös mappába: cikkek (`.txt`), fényképek, egy tördelőprogram, amely elkészíti a `kesz/` mappát, és egy `belepes.txt` a nyomda jelszavával. Mielőtt bárki `git init` parancsot ad ki, döntsétek el a szabályokat. A felsorolt lehetőségek egyikét írd be.
+:::
+
+```python starter=gy-terv
+# Mi legyen a legelső commitban?  "minden fájl" / ".gitignore és a program" / "a kész újság"
+elso = "?"
+
+# A kesz/ mappa, amelyet a program bármikor újra elkészít:  "követjük" / "kihagyjuk"
+kesz = "?"
+
+# belepes.txt:  "követjük" / "kihagyjuk"
+jelszo = "?"
+
+# Mi legyen egy commit?  "egy nap munkája" / "egy cikk vagy egy javítás" / "egy teljes lapszám"
+egyseg = "?"
+
+# A tördelőprogramot nagyon átírnátok. Mi legyen előtte?  "commit" / "git restore" / "másolat a mappáról"
+elotte = "?"
+```
+
+```python solves=gy-terv
+elso = ".gitignore és a program"
+kesz = "kihagyjuk"
+jelszo = "kihagyjuk"
+egyseg = "egy cikk vagy egy javítás"
+elotte = "commit"
+```
+
+:::hint for=gy-terv level=1
+Mindegyiknél képzeld el a bajt: mi történik, ha egy hónap múlva egyetlen dolgot kell visszavonni, vagy ha a mappát megkapja valaki kívülről?
+:::
+
+:::hint for=gy-terv level=2
+A `.gitignore` csak a még nem követett fájlokra hat. Mi következik ebből a sorrendre?
+:::
+
+:::solution for=gy-terv
+A `.gitignore` az első commitban van, különben a jelszó már bekerülhetett volna. A `kesz/` a forrásokból bármikor előáll, a követése csak zajt adna minden commithoz.
+
+Egy nap munkája túl vegyes, egy teljes lapszám túl nagy: egyiket sem lehetne egy hibás cikk miatt visszavonni. A cikk vagy a javítás az a méret, amelyről egy mondatot lehet írni.
+
+A nagy átírás előtti commit a legolcsóbb biztosíték. A másolat is megőrizné az állapotot, de az összehasonlítást és az indoklást elveszítenéd vele; a `restore` pedig nem előtte, hanem utána kell, ha rosszul sikerült.
 :::
 
 :::exercise id=gy-visszavon objective="o3 o4" kind=debug ladder=independent check=gy_visszavon place=folder start=etterem_hiba
@@ -791,6 +1022,42 @@ def forro(naplo, legalabb):
 print(forro(NAPLO, 1))
 ```
 
+```python solves=gy-forro alt="előbb commitokra bont, aztán számol"
+NAPLO = """commit Olcsóbb tea
+
+etlap.py
+commit Revert "Olcsóbb tea"
+
+etlap.py
+commit Limonádé az étlapra
+
+etlap.py
+README.md"""
+
+
+def commitok(naplo):
+    lista = []
+    for sor in naplo.split("\n"):
+        if sor.startswith("commit "):
+            lista.append((sor[len("commit ") :], []))
+        elif sor:
+            lista[-1][1].append(sor)
+    return lista
+
+
+def forro(naplo, legalabb):
+    darab = {}
+    for uzenet, fajlok in commitok(naplo):
+        if not uzenet.startswith("Revert "):
+            for fajl in fajlok:
+                darab[fajl] = darab.get(fajl, 0) + 1
+    parok = [(fajl, db) for fajl, db in darab.items() if db >= legalabb]
+    return sorted(parok, key=lambda par: (-par[1], par[0]))
+
+
+print(forro(NAPLO, 1))
+```
+
 :::hint for=gy-forro level=1
 Háromféle sor van: commit kezdete, üres sor, fájlnév. Egy változóban jegyezd meg, hogy a legutóbb látott commit számít-e.
 :::
@@ -802,7 +1069,96 @@ A számlálás szótárral megy, a végén szűrés és rendezés: `key=lambda p
 :::solution for=gy-forro
 A `szamit` változó addig marad érvényben, amíg új commit nem kezdődik. Így a visszavonás **minden** fájlja kimarad.
 
+A másik megoldás előbb rendes adatot készít a szövegből: üzenet és fájllista párokat. Hosszabb, viszont a számolás már nem foglalkozik a napló alakjával, és ha új kérdés jön (ki, mikor, hány commitban), a `commitok` függvényt változtatás nélkül használhatod.
+
 A valódi projektekben ezt az elemzést valóban használják, például annak eldöntésére, melyik részhez kell először több teszt. A gyakori változás önmagában nem hiba: egy szövegfájl, amelyet naponta bővítenek, szintén elöl áll. Az eredmény kérdés, nem ítélet.
+:::
+
+:::exercise id=gy-friss objective=o3 kind=modify follows=gy-forro ladder=transfer check=gy_friss
+**És mostanában?** A csapat kipróbálta a programot, és két kérése van:
+
+- A régi előzmény félrevezet. A harmadik, elhagyható adat az `utolso`: ha megadják, csak az utolsó ennyi **számító** commitot vegye figyelembe. A napló elején van a legfrissebb.
+- A leírások úgyis gyakran változnak. A `.md` végű fájlok soha ne kerüljenek az eredménybe.
+
+Az eddigi hívások (`forro(naplo, 1)`) továbbra is működjenek. Gondold végig: a visszavonó commit beleszámít az `utolso` darabba?
+:::
+
+```python starter=gy-friss
+NAPLO = """commit Olcsóbb tea
+
+etlap.py
+commit Revert "Olcsóbb tea"
+
+etlap.py
+commit Limonádé az étlapra
+
+etlap.py
+README.md"""
+
+
+def forro(naplo, legalabb):
+    darab = {}
+    szamit = False
+    for sor in naplo.split("\n"):
+        if sor.startswith("commit "):
+            szamit = not sor.startswith("commit Revert ")
+        elif sor and szamit:
+            darab[sor] = darab.get(sor, 0) + 1
+    parok = [(fajl, db) for fajl, db in darab.items() if db >= legalabb]
+    return sorted(parok, key=lambda par: (-par[1], par[0]))
+
+
+print(forro(NAPLO, 1))
+```
+
+```python solves=gy-friss
+NAPLO = """commit Olcsóbb tea
+
+etlap.py
+commit Revert "Olcsóbb tea"
+
+etlap.py
+commit Limonádé az étlapra
+
+etlap.py
+README.md"""
+
+
+def forro(naplo, legalabb, utolso=None):
+    darab = {}
+    szamit = False
+    eddig = 0
+    for sor in naplo.split("\n"):
+        if sor.startswith("commit "):
+            szamit = not sor.startswith("commit Revert ")
+            if szamit:
+                eddig += 1
+            if utolso is not None and eddig > utolso:
+                break
+        elif sor and szamit and not sor.endswith(".md"):
+            darab[sor] = darab.get(sor, 0) + 1
+    parok = [(fajl, db) for fajl, db in darab.items() if db >= legalabb]
+    return sorted(parok, key=lambda par: (-par[1], par[0]))
+
+
+print(forro(NAPLO, 1))
+print(forro(NAPLO, 1, 1))
+```
+
+:::hint for=gy-friss level=1
+Számold meg, hány számító commit kezdődött el eddig. Mikor hagyhatod abba az egész bejárást?
+:::
+
+:::hint for=gy-friss level=2
+Az alapérték `None` legyen, ne 0: a „nincs korlát” és a „nulla commit” két különböző dolog.
+:::
+
+:::solution for=gy-friss
+A korlát a **számító** commitokra vonatkozik, ezért a számláló csak akkor nő, ha a commit nem visszavonás. Amint eggyel több lenne a megengedettnél, a `break` véget vet a bejárásnak; mivel a napló elején vannak a frissek, a maradék úgyis régebbi.
+
+Tipikus hibák: a visszavonás is fogyasztja a keretet, ezért kevesebb igazi commit marad; az `if utolso and …` feltétel a `0` értéket korlát nélkülinek veszi; és a szűrés a `legalabb` vizsgálata után, az eredményen történik, ami itt még jó, de egy „hány fájl változott” kérdésnél már nem volna az.
+
+Ha a másik, `commitok` függvényes megoldásból indulsz, a korlát egyetlen szelet: a számító commitok listájából az első `utolso` elem.
 :::
 
 ## Ellenőrző kérdések
@@ -941,6 +1297,40 @@ Ami nem volt commit vagy előkészítve, azt a Git nem tudja visszahozni. Kocká
 `git revert`.
 
 A hiba és a javítása is látszik az előzményekben. Ez nem szégyen, hanem információ.
+:::
+
+:::check id=k-valaszt-mentes objective="o4 o2" kind=choose
+Egy ismeretlen parancsot szeretnél kipróbálni a projektedben, és nem tudod, mit tesz a fájlokkal. A mappában kétórányi, még nem rögzített munka van. Mi legyen előbb?
+
+- [ ] Semmi, legfeljebb utána `git restore`
+  A `restore` az utolsó rögzített állapotot hozza vissza: a kétórányi munka nélkül.
+- [x] Egy commit, akkor is, ha a munka még félkész
+  Onnantól minden visszahozható. Az üzenet lehet őszinte: „Félkész: új keresőmező”.
+- [ ] Egy `git add .`, commit nélkül
+  Több a semminél, de a következő `add` felülírja, és nem látszik az előzményekben.
+:::
+
+:::solution for=k-valaszt-mentes
+Commit előbb.
+
+Később megtanulod, hogyan lehet a félkész lépéseket egy másik ágon tartani vagy összevonni. A biztonság addig is fontosabb, mint a szép előzmény.
+:::
+
+:::check id=k-valaszt-kereses objective=o3 kind=choose
+A program három napja még jó végösszeget adott, most rosszat. Azóta 60 commit készült, és egy állapotot két perc kipróbálni. Hogyan keresed meg a hibát?
+
+- [ ] Elolvasom mind a 60 commit különbségét
+  Lehet, hogy átsiklasz rajta: a hibás sor ártalmatlannak látszhat.
+- [ ] Elölről haladva mindegyik állapotot kipróbálom
+  Biztosan megtalálod, de akár két órába is telhet.
+- [x] Felezek: a középsőt próbálom ki, és azzal a felével folytatom, amelyben a hiba keletkezett
+  Hat próba, tizenkét perc. A megtalált commit különbségét már érdemes figyelmesen elolvasni.
+:::
+
+:::solution for=k-valaszt-kereses
+Felezés.
+
+Két dolog kell hozzá: tudni, hogy az eleje jó, a vége rossz, és egy gyors, egyértelmű próba. Ha a hiba néha jön, néha nem, a felezés félrevezet.
 :::
 
 ## Vizsgafeladat

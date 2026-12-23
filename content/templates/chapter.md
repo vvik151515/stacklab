@@ -29,6 +29,8 @@ exempt: {}                 # pl. figures: "<indoklás>"
 
 **Mire használjuk?** <Valós felhasználás: naplóelemzés, monitorozás, fájlfeldolgozás, automatizálás.>
 
+**Miről ismered fel?** <Mi utal rá egy feladat szövegében, és miben más, mint a szomszédos eszköz.>
+
 **Mire figyelj?** <Korlátok, gyakori hiba, mikor nem ez a jó eszköz.>
 :::
 
@@ -40,14 +42,37 @@ exempt: {}                 # pl. figures: "<indoklás>"
 <Képaláírás.>
 :::
 
+:::exercise id=pb-<név> objective="o1" kind=predict ladder=try check=pb_<név>
+<Rövid próba rögtön a magyarázat után: egy-két perc, egyetlen cél. Előbb megértés (predict), aztán átírás (modify),
+végül írás (program). Két fogalom után mindig jön egy.>
+:::
+
+:::hint for=pb-<név> level=1
+<Egy segítség elég, a magyarázat ott van felette.>
+:::
+
+:::solution for=pb-<név>
+<A gondolat, amely a megoldáshoz vezet.>
+
+<Mi történne, ha valaki a tipikus hibát követi el?>
+:::
+
 ## <2. szakasz: kódpéldák fokozatosan>
 
 ```python id=ex1 level=1
 <futtatható példa>
 ```
 
+:::trace id=kt-<név> for=ex1 watch="<név>, <név>" line=<sor> first="<érték> | <érték>"
+<Ahol a kimenetből nem látszik, mi történt közben: a tanuló írja le a változók értékét körről körre.>
+:::
+
+:::viz id=v-<név> kind=<a témához illő ábra, docs/content-format.md>
+<```json blokk a paraméterekkel, utána a képaláírás: mit próbáljon ki, és mit figyeljen meg.>
+:::
+
 :::explain for=ex1
-- L1: <mit csinál ez a sor, és miért>
+- L1: <egész mondat: mi a sor szerepe, és miért van rá szükség; ne a kód fordítása>
 :::
 
 ## <3. szakasz: a gyakorlatban>
@@ -98,9 +123,23 @@ exempt: {}                 # pl. figures: "<indoklás>"
 :::
 
 :::solution for=gy1
-<Részletes megoldás lépésenként, a döntések indoklásával.>
+<A gondolatmenet: mit ad a feladat, mit kér, melyik része dönti el a módszert; utána a megoldás lépésenként.>
 
 <A teljes, futtatható kód és a tipikus hibás próbálkozások.>
+:::
+
+:::exercise id=gy1b kind=modify ladder=guided follows=gy1 check=gy1b
+<Megváltozott követelmény: a tanuló a saját, kész megoldásából indul. Mi maradhat, és mit kell átírni?>
+:::
+
+:::hint for=gy1b level=1
+<Melyik döntést érinti a változás?>
+:::
+
+:::solution for=gy1b
+<Mi maradt érintetlen, és miért; mi változott.>
+
+<A két megoldás összevetése: melyik mikor jobb (python solves=gy1b alt="<a másik út neve>").>
 :::
 
 :::exercise id=gy2 kind=debug ladder=independent
@@ -131,6 +170,20 @@ exempt: {}                 # pl. figures: "<indoklás>"
 <A kód.>
 :::
 
+:::exercise id=gy-terv kind=design ladder=independent check=gy_terv
+<Döntések kód nélkül: melyik eset, melyik eszköz, mi az első lépés. A válasz egy-egy érték.>
+:::
+
+:::hint for=gy-terv level=1
+<Kérdés, amely a döntéshez vezet.>
+:::
+
+:::solution for=gy-terv
+<Miért ezek a döntések.>
+
+<Mi történne a másik választással.>
+:::
+
 ## Ellenőrző kérdések
 
 :::check id=k1
@@ -141,6 +194,16 @@ exempt: {}                 # pl. figures: "<indoklás>"
 <Válasz.>
 
 <Indoklás: miért ez, és miért nem a többi.>
+:::
+
+:::check id=k2 kind=choose
+<Egy igény a saját szavaival, az eszköz megnevezése nélkül: mivel oldanád meg? A rossz válaszok majdnem jó eszközök.>
+:::
+
+:::solution for=k2
+<A döntő szó vagy feltétel a leírásban.>
+
+<Miért nem elég a többi eszköz.>
 :::
 
 ## Vizsgafeladat

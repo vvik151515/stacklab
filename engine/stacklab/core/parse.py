@@ -27,10 +27,13 @@ DIRECTIVES = frozenset(
         "misconception", "check", "exam", "project", "summary",
         # chapter standard 2 (ADR 0012)
         "concept", "worked",
+        # practice (ADR 0033)
+        "trace",
     }
 )  # fmt: skip
-NEEDS_FOR = frozenset({"explain", "hint", "solution"})
-NO_ID = frozenset({"code-ref", "prereq", "summary"}) | NEEDS_FOR
+ATTACHED = frozenset({"explain", "hint", "solution"})  # shown at the element that for= names
+NEEDS_FOR = ATTACHED | {"trace"}
+NO_ID = frozenset({"code-ref", "prereq", "summary"}) | ATTACHED
 
 
 @dataclass

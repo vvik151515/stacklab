@@ -8,7 +8,9 @@ import type { AstNode, Evidence } from "../types";
 import { CodeCell } from "./CodeCell";
 import { Terminal } from "./Terminal";
 import { Exercise } from "./Exercise";
+import { Flow } from "./Flow";
 import { Prediction, Quiz } from "./Quiz";
+import { TraceTable } from "./TraceTable";
 import { Viz } from "../viz/Viz";
 import { Walkthrough } from "./Walkthrough";
 
@@ -34,6 +36,7 @@ function InlineNode({ n }: { n: AstNode }) {
     case "link": {
       const href = String(n.attrs?.href ?? "");
       if (href.startsWith("chapter:")) return <ChapterLink id={href.slice("chapter:".length)}><Inline nodes={kids} /></ChapterLink>;
+      if (/^(example|task):/.test(href)) return <a href={href.replace("example:", "#kod-").replace("task:", "#feladat-")}><Inline nodes={kids} /></a>;
       const external = /^https?:/.test(href);
       return <a href={href} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}><Inline nodes={kids} /></a>;
     }
@@ -100,6 +103,7 @@ function Block({ n }: { n: AstNode }) {
     case "code":
       if (n.attrs?.lang === "stdin") return null; // shown in the example's input box
       if (n.attrs?.lang === "terminal") return <Terminal node={n} />;
+      if (n.attrs?.lang === "plan") return <div className="plan-pair"><pre>{n.text}</pre><Flow source={n.text ?? ""} lang="plan" /></div>;
       return n.attrs?.lang === "python" && params(n).id ? <CodeCell node={n} /> : <StaticCode n={n} />;
     case "table":
       return <Table n={n} />;
@@ -207,6 +211,8 @@ function Directive({ n }: { n: AstNode }) {
       return <Prediction n={n} />;
     case "viz":
       return <Viz n={n} />;
+    case "trace":
+      return <TraceTable n={n} />;
     case "walkthrough":
       return <Walkthrough n={n} />;
     case "code-ref":
@@ -252,7 +258,7 @@ function Claim({ n }: { n: AstNode }) {
       <div className="claim-text"><Blocks nodes={n.children ?? []} /></div>
       <button className={`stamp ev-${kind}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
         <b>{first ? EV_LABEL[kind] ?? kind : "Nincs igazolva"}</b>
-        <span>{first ? first.source ?? first.path ?? first.example ?? first.note ?? "" : "Ehhez az állításhoz még nincs bizonyíték."}</span>
+        <span>{first ? first.source ?? first.path ?? (first.example && chapter.names[first.example]) ?? first.note ?? "" : "Ehhez az állításhoz még nincs bizonyíték."}</span>
         {evidence.length > 1 && <span>+{evidence.length - 1} további bizonyíték</span>}
       </button>
       {open && (
@@ -263,7 +269,7 @@ function Claim({ n }: { n: AstNode }) {
               {e.excerpt && <div>„{e.excerpt}”</div>}
               {e.note && <div>{e.note}</div>}
               {e.url && <SourceLink url={e.url} />}
-              {e.example && <div className="small">A példa: <a href={`#kod-${e.example}`}>{e.example}</a></div>}
+              {e.example && <div className="small">A példa: <a href={`#kod-${e.example}`}>{chapter.names[e.example] ?? "a fejezetben"}</a></div>}
               {e.path && <div className="small"><code>{e.path}</code></div>}
             </div>
           ))}

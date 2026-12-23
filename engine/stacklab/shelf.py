@@ -177,4 +177,4 @@ def repack(raw: Path, target: Path) -> None:
     except zipfile.BadZipFile as exc:
         raise ShelfError("A letöltött fájl hibás. Próbáld újra.") from exc
     if missing:
-        raise ShelfError(f"A letöltött fájl nem a várt dokumentáció: hiányzik belőle a(z) {min(missing)}.")
+        raise ShelfError(f"A letöltött fájl nem a várt dokumentáció: ez a fájl hiányzik belőle: {min(missing)}.")

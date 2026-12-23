@@ -94,7 +94,7 @@ claims:
     checked: '2026-12-22'
     version: '3.12'
   - type: run
-    example: ex8
+    example: ex20
 - id: c-defaultdict
   text: "For a missing key a defaultdict calls its default_factory and inserts the result."
   evidence:
@@ -106,7 +106,7 @@ claims:
     checked: '2026-12-22'
     version: '3.12'
   - type: run
-    example: ex9
+    example: ex21
 - id: c-set
   text: "A set is an unordered collection without duplicates, for membership tests, removing duplicates and set operations."
   evidence:

@@ -39,7 +39,7 @@ class Folder:
         try:
             return (self.path / name).read_text(encoding="utf-8-sig")
         except UnicodeDecodeError:
-            raise AssertionError(f"a(z) {name} nem UTF-8 kódolású; mentsd el újra UTF-8 kódolással") from None
+            raise AssertionError(f"{name}: a fájl nem UTF-8 kódolású; mentsd el újra UTF-8 kódolással") from None
 
     def run(self, program: str, *args: str, stdin: str = "", cwd: str = ".") -> Run:
         """Run a Python program of the folder, as the learner does it in the terminal."""
@@ -58,7 +58,7 @@ class Folder:
                 check=False,
             )
         except subprocess.TimeoutExpired:
-            raise AssertionError(f"a(z) {program} 5 másodperc alatt sem fejeződött be") from None
+            raise AssertionError(f"{program}: 5 másodperc alatt sem fejeződött be") from None
         return Run(done.returncode, done.stdout, done.stderr)
 
     def git(self, *args: str, check: bool = True) -> str:

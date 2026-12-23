@@ -105,6 +105,13 @@ class Coach:
                 out.append(st)
         return out
 
+    def _waiting(self, states: list[advice.ChapterState], today: date | None = None) -> tuple[set[str], set[str]]:
+        """Objectives solved without help and not confirmed later: those still resting, and those worth another try."""
+        now = (today or date.today()).isoformat()
+        rows = {f"{c.id}.{o['id']}": o["lasting"] for c in states for o in c.objectives}
+        open_ = {o: str(r["due"]) for o, r in rows.items() if r and not r["done"]}
+        return {o for o, due in open_.items() if due > now}, {o for o, due in open_.items() if due <= now}
+
     # --- new situations --------------------------------------------------------------
 
     def pool(self, states: list[advice.ChapterState]) -> list[situations.Situation]:
@@ -142,6 +149,7 @@ class Coach:
             len(fresh),
             self.review(states)["advise"],
             self._challenge_step(states),
+            len(self._waiting(states)[1]),
         )
         return {
             "steps": steps,
@@ -329,13 +337,16 @@ class Coach:
         if item is None or item.kind != "check" or not item.options or not practised:
             return None
         correct = assess.grade(item, choice)
+
+        def asked(coach: Coach) -> dict[str, recall.Card]:
+            found = [k for k in coach._cards(coach.states()) if k.chapter == cid and k.side == "theory"]
+            return {k.objective: k for k in found if k.objective in item.objectives}
+
+        # a question on two objectives also starts the one never asked; the answer is about the one that came back
+        before = asked(self)
         self.store.add_event(cid, iid, "review", {"choice": choice, "correct": correct, "confidence": confidence})
-        after = Coach(self.library, self.store)
-        mine = [
-            k
-            for k in after._cards(after.states())
-            if k.chapter == cid and k.side == "theory" and k.objective in item.objectives
-        ]
+        after = asked(Coach(self.library, self.store))
+        mine = [k for o, k in after.items() if o in before] or list(after.values())
         first = min(mine, key=lambda k: k.due) if mine else None
         return {
             "correct": correct,
@@ -386,7 +397,7 @@ class Coach:
         states = self.states()
         sure = {f"{c.id}.{o['id']}": float(o["transfer"]["p"]) for c in states for o in c.objectives}
         pool = [s for s in self.pool(states) if objective is None or objective in s.objectives]
-        chosen = situations.choose(pool, self.attempts, sure, tuple(self.reg.path))
+        chosen = situations.choose(pool, self.attempts, sure, tuple(self.reg.path), self._waiting(states)[0])
         if chosen is None:
             return None
         used = {a.seed for a in self.attempts if a.situation == chosen.id}

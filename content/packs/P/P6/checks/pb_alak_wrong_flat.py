@@ -1,0 +1,5 @@
+heti_homersekletek = "tuple"
+egy_konyv = "lista"
+konyvtar = "lista"
+eladott_jegyek = "egy érték"
+latogatok = "lista"

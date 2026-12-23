@@ -1,0 +1,5 @@
+kizarva = "A"
+lista = "B"
+jovo_het = "igen"
+pelda = "ugyanaz a cím kétféle írással"
+cimzett = "saját magadnak"

@@ -1,0 +1,30 @@
+/* Names, objects and arrows of the step view. The arrows lie over the boxes and never catch the pointer. */
+.memory { overflow-x: auto; padding: 0.9rem; border-top: 1px solid var(--rule); font-family: var(--font-ui); font-size: 0.8rem; background-color: var(--sheet); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 12px 12px; }
+.memory h4 { margin: 0 0 0.3rem; font-size: 0.74rem; font-weight: 700; color: var(--graphite); }
+.memory p { margin: 0; }
+.mem-board { position: relative; display: flex; align-items: flex-start; gap: 2.8rem; width: max-content; min-width: 100%; padding-right: 1.6rem; }
+.mem-frames, .mem-objects { display: flex; flex-direction: column; gap: 0.8rem; align-items: flex-start; }
+.mem-frames { align-items: stretch; min-width: 8rem; }
+.mem-frame { padding: 0.5rem 0.6rem; border: 1.5px solid var(--rule-strong); background: var(--sheet); }
+.mem-frame:not(:first-child) { border-color: var(--petrol); }
+.mem-name { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 1.6rem; border-top: 1px solid var(--rule); }
+.mem-name code { font-weight: 700; }
+.mem-value { font-family: var(--font-code); white-space: pre; }
+.mem-dot { flex: none; display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--petrol); }
+.mem-object { padding: 0.4rem 0.6rem 0.5rem; border: 1.5px solid var(--petrol); background: var(--sheet); }
+.mem-object.shared { border-color: var(--ochre); }
+.mem-cells { display: flex; }
+.mem-cell { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.15rem; min-width: 2rem; padding: 0.15rem 0.5rem 0.3rem; border: 1px solid var(--rule-strong); margin-left: -1px; }
+.mem-cell:first-child { margin-left: 0; }
+.mem-cells.upright { flex-direction: column; }
+.mem-cells.upright .mem-cell { flex-direction: row; justify-content: space-between; gap: 1rem; margin: -1px 0 0; padding: 0.25rem 0.5rem; }
+.mem-cells.set, .mem-cells.frozenset { gap: 0.3rem; }
+.mem-cells.set .mem-cell, .mem-cells.frozenset .mem-cell { margin: 0; padding: 0.25rem 0.5rem; border-radius: 999px; }
+.mem-key { font-family: var(--font-code); font-size: 0.72rem; color: var(--graphite); white-space: pre; }
+.mem-cell.more { justify-content: center; color: var(--graphite); border-style: dashed; }
+.mem-shared { padding-top: 0.35rem; color: var(--ochre); font-weight: 600; }
+.mem-arrows { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.mem-arrows path { fill: none; stroke: var(--petrol); stroke-width: 1.6; }
+.mem-arrows path.shared { stroke: var(--ochre); }
+.mem-arrows marker path { fill: var(--petrol); stroke: none; }
+.mem-arrows marker path.shared { fill: var(--ochre); }

@@ -37,15 +37,16 @@ A korábbiakból: a szövegek indexelése és szeletelése (`s[0]`, `s[-1]`, `s[
 
 A [[lista]] szögletes zárójelben, vesszővel elválasztva sorolja fel az értékeit. Egy értéke az [[elem]]. Amit a szövegek indexeléséről tudsz, az itt is érvényes: az első elem indexe 0, az utolsóé −1.
 
-```python id=ex1 level=1
+```python id=ex1 level=1 vary="kuszob:5:450:5"
 szabad_gb = [120, 35, 410, 8]
+kuszob = 50
 print(szabad_gb)
 print("Lemezek száma:", len(szabad_gb))
 print("Első:", szabad_gb[0], "utolsó:", szabad_gb[-1])
 print("Középső kettő:", szabad_gb[1:3])
 print("Van 8 GB-os?", 8 in szabad_gb)
 for gb in szabad_gb:
-    if gb < 50:
+    if gb < kuszob:
         print("Kevés a hely:", gb, "GB")
 ```
 
@@ -61,14 +62,10 @@ Kevés a hely: 8 GB
 
 :::explain for=ex1
 - L1: Négy szám egy név alatt, sorrendben.
-- L2: A lista kiírva úgy néz ki, ahogy a programban leírnád.
-- L3: A `len` az elemek számát adja.
-- L4: Az első elem a 0. indexen van, az utolsó a −1-en.
-- L5: A szelet is lista: az 1. és a 2. indexű elem, a 3. már nem.
-- L6: Az `in` azt vizsgálja, van-e ilyen értékű elem.
-- L7: A `for` sorban minden elemet megad, index nélkül.
-- L8: A feltétel az aktuális elemre vonatkozik.
-- L9: Két lemezre teljesül.
+- L4: A `len` az elemek számát adja, ahogy a szövegnél a karakterekét.
+- L5-6: Az indexelés és a szelet ugyanaz, mint a szövegeknél. A szelet is lista: az 1. és a 2. indexű elem, a 3. már nem.
+- L7: Az `in` azt vizsgálja, van-e ilyen értékű elem.
+- L8-10: A `for` sorban adja az elemeket. A `gb` minden körben egy szám, nem index.
 :::
 
 Ha olyan indexet kérsz, amely nincs, a program leáll. A három elem indexe 0, 1 és 2, ezért a 3-as már kívül esik:
@@ -83,8 +80,32 @@ IndexError: list index out of range
 ```
 
 :::explain for=ex2
-- L1: Három elem, az utolsó indexe 2.
-- L2: Nincs 3-as index. Az utolsó elemhez a `szerverek[-1]` a biztos út, mert a lista hosszától függetlenül jó.
+- L1: Három elem van, az utolsó indexe 2.
+- L2: Nincs 3-as index. Az utolsó elemhez a `szerverek[-1]` a biztos út, mert az a lista hosszától függetlenül jó.
+:::
+
+:::exercise id=pb-szelso objective=o1 kind=program ladder=try check=pb_szelso
+**Mennyit melegedett?** A `meresek` lista egy nap hőmérsékleteit tartalmazza, időrendben. Írd ki két sorban, hány mérés volt, és mennyivel volt melegebb az utolsó az elsőnél: `Mérések: 5` és `Változás: 6`. Más hosszúságú listával is működjön.
+:::
+
+```python starter=pb-szelso
+meresek = [14, 17, 22, 23, 20]
+```
+
+```python solves=pb-szelso
+meresek = [14, 17, 22, 23, 20]
+print("Mérések:", len(meresek))
+print("Változás:", meresek[-1] - meresek[0])
+```
+
+:::hint for=pb-szelso level=1
+Az első elem indexe mindig 0. Az utolsóé attól függ, hány elem van; melyik index jó akkor is, ha ezt nem tudod előre?
+:::
+
+:::solution for=pb-szelso
+Az utolsó elem a `meresek[-1]`. A `meresek[4]` erre az öt mérésre jó, a holnapi négyre viszont `IndexError`.
+
+Ha lehűlés volt, a különbség negatív. Ez nem hiba: az előjel mondja meg az irányt.
 :::
 
 A lista elemei cserélhetők, bővíthetők, törölhetők. Egy frissítési várólistán ez így néz ki:
@@ -113,18 +134,128 @@ A db01 indexe: 1
 ```
 
 :::explain for=ex3
-- L1: Két szerver vár.
-- L2: Az `append` egy elemet tesz a lista végére.
-- L3: Az `insert` a megadott index elé szúr be: a tűzfal előre kerül.
+- L2: Az `append` a lista végére tesz egy elemet.
+- L3: Az `insert` a megadott index elé szúr be: a tűzfal a 0. hely elé, vagyis legelőre kerül.
 - L4: Az `extend` egy másik lista minden elemét hozzáfűzi.
-- L5: Hat szerver.
-- L7: A `pop(0)` kiveszi az első elemet, és vissza is adja. Zárójelben szám nélkül az utolsót veszi ki.
-- L8: A kivett érték a `kesz` változóban van.
+- L7-8: A `pop(0)` kiveszi az első elemet, és vissza is adja, ezért el lehet tenni egy változóba.
 - L9: A `remove` érték szerint töröl: az első egyezőt.
-- L10: A `del` index szerint töröl, itt az utolsót.
-- L11: Az indexelt értékadás lecseréli az elemet.
-- L12: Három szerver maradt.
+- L10-11: A `del` a megadott helyen töröl, az indexelt értékadás kicseréli, ami ott van.
 - L13: Az `index` megkeresi az értéket, és a helyét adja.
+:::
+
+Nem kell fejből tudni őket. Nézd végig egyszer **Lépésenként**, a **Memória** gombbal együtt, és később ide lapozz vissza:
+
+| Amit szeretnél | Így írod | Mit ad vissza a hívás? |
+| --- | --- | --- |
+| egy elem a végére | `lista.append(x)` | `None` |
+| egy elem egy adott hely elé | `lista.insert(0, x)` | `None` |
+| egy másik lista elemei a végére | `lista.extend(masik)` | `None` |
+| kivenni egy elemet, és megkapni | `lista.pop(0)`, az utolsót `lista.pop()` | a kivett elemet |
+| törölni egy adott értéket | `lista.remove(x)` | `None` |
+| törölni egy adott helyről | `del lista[0]` | nem hívás, nincs értéke |
+| kicserélni egy elemet | `lista[0] = x` | nem hívás, nincs értéke |
+| megtudni, hol van | `lista.index(x)` | az első találat indexét |
+
+:::exercise id=pb-varolista objective=o1 kind=predict ladder=try check=pb_varolista
+**Ki maradt a sorban?** Futtatás nélkül írd be a három változó értékét. Írd le papíron a listát minden sor után.
+
+```python runnable=false
+sor = ["A", "B", "C"]
+sor.append("D")
+kivett = sor.pop(0)
+sor.insert(1, "E")
+sor.remove("C")
+hossz = len(sor)
+masodik = sor[1]
+```
+:::
+
+```python starter=pb-varolista
+kivett = "?"
+hossz = "?"
+masodik = "?"
+```
+
+```python solves=pb-varolista
+kivett = "A"
+hossz = 3
+masodik = "E"
+```
+
+:::hint for=pb-varolista level=1
+A `pop(0)` után minden elem eggyel előrébb kerül: a `"B"` lesz a 0. Melyik két elem közé kerül így az `"E"`?
+:::
+
+:::solution for=pb-varolista
+`kivett` `"A"`, `hossz` 3, `masodik` `"E"`.
+
+A lista soronként: `A B C D`, majd `B C D`, `B E C D`, végül `B E D`. Ha a törlésnél elcsúsztál, az index változását nézted el: a `pop(0)` után már nem az `"A"` van a 0. helyen.
+:::
+
+### Gyűjtés ciklussal
+
+A [4. fejezetben](chapter:P4) a ciklus minden körben felülírta a változót, ezért az előző válasz elveszett. Listával mindegyik megmarad. A minta mindig ugyanaz: **üres lista a ciklus előtt, `append` a ciklusban, felhasználás a ciklus után**.
+
+```python id=ex18 level=1
+nevek = []
+while True:
+    nev = input("Szerver neve (üres: vége): ")
+    if nev == "":
+        break
+    nevek.append(nev)
+
+print()
+print("Darab:", len(nevek))
+print("Az utoljára felvett:", nevek[-1])
+```
+
+```stdin for=ex18
+web01
+db01
+mail01
+
+```
+
+```output for=ex18
+Szerver neve (üres: vége): Szerver neve (üres: vége): Szerver neve (üres: vége): Szerver neve (üres: vége): 
+Darab: 3
+Az utoljára felvett: mail01
+```
+
+:::explain for=ex18
+- L1: Üres lista. A ciklus **előtt** áll, különben minden körben újra kiürülne.
+- L4-5: Az üres sor a vége jel, ezt már nem gyűjtjük be.
+- L6: Minden név a lista végére kerül, az előzőek megmaradnak.
+- L9-10: A ciklus után az összes név megvan, bármit megkérdezhetsz tőle.
+:::
+
+:::exercise id=pb-jelentkezok objective=o1 kind=program ladder=try check=pb_jelentkezok
+**Jelentkezők.** A program neveket kér be, amíg üres sor nem jön. A végén írja ki, hányan jelentkeztek, és ki volt az első: `Jelentkezők: 3` és `Első: Anna`. Ha senki sem jelentkezett, csak ennyit írjon: `Nincs jelentkező`.
+:::
+
+```python solves=pb-jelentkezok
+nevek = []
+while True:
+    nev = input("Név: ")
+    if nev == "":
+        break
+    nevek.append(nev)
+
+if len(nevek) == 0:
+    print("Nincs jelentkező")
+else:
+    print("Jelentkezők:", len(nevek))
+    print("Első:", nevek[0])
+```
+
+:::hint for=pb-jelentkezok level=1
+A gyűjtés ugyanaz, mint a példában. Mi történne a `nevek[0]` sorban, ha rögtön üres sor jön? Ezt az esetet a kiírás előtt kell megvizsgálni.
+:::
+
+:::solution for=pb-jelentkezok
+A gyűjtés után egy elágazás dönt: üres listának nincs 0. eleme, a `nevek[0]` `IndexError` volna.
+
+Az üres lista a leggyakrabban elfelejtett próbaeset. Minden listás programnál tedd fel a kérdést: mi történik, ha egyetlen elem sincs benne? A `len(nevek) == 0` helyett írhatod azt is, hogy `if not nevek:`, mert az üres lista hamisnak számít.
 :::
 
 :::concept id=fo-lista covers="list bi:list del meth:append meth:extend meth:insert meth:pop meth:remove meth:index" title="A lista"
@@ -132,7 +263,7 @@ A db01 indexe: 1
 
 **Hogyan működik?** Az elemek sorszámozott helyeken állnak, 0-tól. A lista **módosítható**: az `append`, `insert`, `extend`, `pop`, `remove`, `del` és az indexelt értékadás ugyanazt a listát változtatja meg, nem újat készít. Üres listát a `[]` ad, a `list(...)` pedig bármiből listát készít, amin a `for` végig tud menni: `list(range(3))` értéke `[0, 1, 2]`.
 
-**Mire használjuk?** Egyforma jellegű dolgok sorozatára: szerverek, mérések, naplósorok, fájlnevek, feladatok várólistája. A gyűjtés szokásos menete: üres lista a ciklus előtt, `append` a ciklusban.
+**Miről ismered fel?** Többes számban beszélsz az adatról: *szerverek*, *mérések*, *jelentkezők*. Vagy számozott változókat kezdenél írni: `szerver1`, `szerver2`. Vagy a ciklus végén még egyszer szükséged volna arra, ami az elején jött.
 
 **Mire figyelj?** A nem létező index `IndexError`, a hiányzó érték a `remove` és az `index` esetén `ValueError`; ha nem biztos, hogy benne van, előbb kérdezd meg az `in`-nel. Az `append(["a", "b"])` egyetlen elemként teszi be a listát, két elemhez `extend` kell. Az `append` és a társai `None`-t adnak vissza, ezért a `lista = lista.append(x)` elveszíti a listát.
 :::
@@ -147,9 +278,9 @@ A `remove(x)` az első olyan elemet törli, amelynek értéke `x`; ha nincs ilye
 
 ## Két név, egy lista
 
-Számoknál és szövegeknél eddig nem számított, mi történik pontosan a `b = a` sorban. Listánál számít, mert a lista megváltoztatható.
+A `b = a` sorról eddig elég volt annyit tudni, hogy a `b` ugyanazt az értéket kapja. Listánál ez kevés. Az alábbi program két nevet ad egy listának, és készít egy másolatot is.
 
-```python id=ex4 level=2
+```python id=ex4 level=2 memory=open
 eredeti = ["web01", "db01"]
 masik = eredeti
 masolat = eredeti[:]
@@ -175,27 +306,74 @@ True False
 - L1: Létrejön egy lista, az `eredeti` név mutat rá.
 - L2: Nem készül új lista: a `masik` név ugyanarra mutat.
 - L3: A teljes szelet új lista, ugyanazokkal az elemekkel.
-- L4-6: Az egyetlen közös lista bővül, ezért az `eredeti` néven is három elem látszik, és a `masik` néven is.
-- L7: A másolat a két elemmel maradt.
-- L8: Az `is` azt mondja meg, hogy két név **ugyanarra** az objektumra mutat-e.
+- L4: Az egyetlen közös lista bővül. Az `eredeti` nevet a sor nem is említi, mégis három elemet látsz rajta.
+- L8: Az `is` azt mondja meg, hogy két név **ugyanarra** az objektumra mutat-e. Az első párnál igen, a másolatnál nem.
 :::
 
 :::figure id=f-ketnev src=ketnev.svg alt="Balra három név: eredeti, masik, masolat. Az eredeti és a masik nyila ugyanahhoz a listához vezet, amelynek elemei web01, db01 és mail01. A masolat nyila egy másik listához vezet, amelynek elemei web01 és db01. Az első listánál felirat: a masik.append("mail01") ezt bővítette, ezért két néven is látszik."
-Az értékadás nevet köt a listához, nem másol. A StackLab **Lépésenként** gombja ezt ki is írja: a közös listánál megjelenik, hogy „ugyanaz a lista: eredeti”.
+A nyíl azt jelenti: ez a név erre a listára mutat. A saját programodnál is megnézheted: **Lépésenként**, majd **Memória**.
 :::
+
+Minden ilyen sornál egyetlen kérdést kell eldönteni: **a név mutat máshová, vagy a lista változik meg?** Ha `a` és `b` ugyanarra a listára mutat:
+
+| Sor | Mi történik? | Látszik az `a` néven? |
+| --- | --- | --- |
+| `b = [9]` | a `b` egy új listára mutat | nem |
+| `b.append(9)` | a közös lista bővül | igen |
+| `b[0] = 9` | a közös lista egyik eleme cserélődik | igen |
+| `b = b + [9]` | új lista készül, a `b` már arra mutat | nem |
+| `b += [9]` | a közös lista bővül, mint az `extend`-nél | igen |
+
+Az utolsó kettő hasonlít, mégis mást tesz. Számnál azért nem vettél észre ebből semmit, mert a szám nem tud megváltozni: a `b += 1` mindig új értéket készít.
 
 :::concept id=fo-referencia covers="list" title="Név és lista: referencia vagy másolat"
 **Milyen problémát old meg?** Egy lista nagy is lehet. Ha minden értékadás és függvényhívás lemásolná, az lassú volna, és egy függvény nem tudna a hívó listájába gyűjteni. A Python ezért a nevet köti hozzá a már létező listához.
 
 **Hogyan működik?** A változó egy [[referencia]]: az objektumra mutat, nem tartalmazza. A `b = a` után két név mutat egyetlen listára, és a függvény paramétere is a hívó listájára mutat. [[másolat|Másolatot]] külön kell kérni: `a[:]` vagy `list(a)`. Az `==` a tartalmat hasonlítja össze, az `is` azt, hogy ugyanaz az objektum-e.
 
-**Mire használjuk?** Ha egy függvénynek el kell rendeznie vagy rövidítenie a kapott listát, de a hívóé nem változhat, másolattal dolgozunk. A közös lista akkor jó, ha a cél éppen az, hogy több rész ugyanabba gyűjtsön.
+**Miről ismered fel?** Egy lista megváltozott, pedig ahhoz a névhez hozzá sem nyúltál. Vagy listát adsz át egy függvénynek, és nem mindegy, hogy utána a sajátod milyen marad. Ha a függvénynek rendeznie vagy rövidítenie kell, másolattal dolgozzon.
 
 **Mire figyelj?** A másolat egyszintű: ha a listában listák vannak, a belső listák közösek maradnak. Számnál, szövegnél és tuple-nél a közös referencia nem okoz meglepetést, mert azokat nem lehet megváltoztatni.
 :::
 
 :::claim id=c-binding
 A Pythonban az értékadás nem másol objektumot, hanem kapcsolatot hoz létre a név és az objektum között. A módosítható gyűjteményeknél ezért néha másolat kell, hogy az egyik módosítása ne érintse a másikat.
+:::
+
+:::exercise id=pb-kozos objective=o2 kind=predict ladder=try check=pb_kozos
+**Hány lista van?** Futtatás nélkül írd be, mi a három lista a program végén. Rajzold le a neveket és a nyilakat, és minden sornál döntsd el: a név mutat máshová, vagy a lista változik?
+
+```python runnable=false
+a = [1, 2]
+b = a
+c = a[:]
+b.append(3)
+c.append(4)
+b = [0]
+a.append(5)
+```
+:::
+
+```python starter=pb-kozos
+a = "?"
+b = "?"
+c = "?"
+```
+
+```python solves=pb-kozos
+a = [1, 2, 3, 5]
+b = [0]
+c = [1, 2, 4]
+```
+
+:::hint for=pb-kozos level=1
+A negyedik sorban az `a` és a `b` még ugyanaz a lista. A hatodik sor után már nem: ettől kezdve a `b` hová mutat?
+:::
+
+:::solution for=pb-kozos
+`a` `[1, 2, 3, 5]`, `b` `[0]`, `c` `[1, 2, 4]`.
+
+A `b.append(3)` a közös listát bővíti, ezért a 3 az `a` néven is ott van. A `b = [0]` nem törli ki ezt a listát, csak a `b` nevet viszi át egy újra; az `a` ott marad, ahol volt. A `c` már a harmadik sorban különvált.
 :::
 
 ### Bejárás közben ne törölj
@@ -223,18 +401,47 @@ Bejárás közben törölve: ['web01', 'teszt2', 'db01']
 ```
 
 :::explain for=ex5
-- L1: Két tesztgép van a listában, egymás mellett.
-- L2: A ciklus belül sorszámmal lépked: 0., 1., 2. elem.
-- L3-4: Az 1. helyen a `teszt1` áll, ezt törli. A `teszt2` ekkor az 1. helyre csúszik, a ciklus viszont a 2.-kal folytatja.
+- L2-4: Az 1. helyen a `teszt1` áll, ezt törli. A `teszt2` ekkor az 1. helyre csúszik, a ciklus viszont a 2. hellyel folytatja.
 - L5: A `teszt2` bent maradt, hibaüzenet nélkül.
-- L7: Ugyanaz a kiindulás.
-- L8-9: A megoldás: egy új, üres lista, a régin pedig csak végigmegyünk.
-- L10-11: Ami marad, az az újba kerül.
-- L12: Csak az éles szerverek.
+- L8: A megoldás egy új, üres lista. A régin csak végigmegyünk, nem nyúlunk hozzá.
+- L10-11: Ami marad, az az újba kerül. A feltétel is megfordult: nem azt írjuk le, mit törlünk, hanem azt, mit tartunk meg.
+:::
+
+:::trace id=kt-torles for=ex5 watch="nev" line=3
+Kövesd az első, hibás ciklust: melyik nevet nézi meg a program az egyes körökben? A lista közben rövidül, a ciklus viszont mindig a következő **helyre** lép. Írd fel papírra a négy nevet, húzd ki a töröltet, és tedd az ujjad a következő helyre.
 :::
 
 :::claim id=c-iterate
 Az a kód, amely bejárás közben módosítja ugyanazt a gyűjteményt, könnyen hibás lesz. Egyszerűbb a gyűjtemény másolatán végigmenni, vagy új gyűjteményt készíteni.
+:::
+
+:::exercise id=pb-maradek objective=o2 kind=predict ladder=try check=pb_maradek
+**Mi marad?** Az alábbi program a páros számokat törölné. Vezesd végig: melyik helyen jár a ciklus, és mi áll ott éppen? Írd be a végső listát.
+
+```python runnable=false
+szamok = [2, 4, 5, 6, 8, 9]
+for szam in szamok:
+    if szam % 2 == 0:
+        szamok.remove(szam)
+```
+:::
+
+```python starter=pb-maradek
+szamok = "?"
+```
+
+```python solves=pb-maradek
+szamok = [4, 5, 8, 9]
+```
+
+:::hint for=pb-maradek level=1
+Az első kör a 0. helyet nézi: ott a 2 áll, törlődik. A lista most `[4, 5, 6, 8, 9]`. A második kör az 1. helyet nézi. Mi van ott?
+:::
+
+:::solution for=pb-maradek
+`[4, 5, 8, 9]`: két páros szám bent maradt.
+
+Minden törlés után a hátralévők eggyel előrébb csúsznak, a ciklus viszont továbblép, ezért a törölt utáni elemet meg sem nézi. Így maradt bent a 4 a 2 után és a 8 a 6 után. Ha a listában nem volnának szomszédos páros számok, a program jónak látszana.
 :::
 
 ### A lista mint alapérték
@@ -264,18 +471,54 @@ print(naploz("db01 indul"))
 ```
 
 :::explain for=ex6
-- L1: Az üres lista a definíció végrehajtásakor jön létre, egyszer.
-- L2-3: Az `append` ezt az egy listát bővíti, és a függvény ezt adja vissza.
-- L5: A jó változat alapértéke `None`: ez csak jelzés.
-- L6-7: Ha a hívó nem adott listát, minden híváskor új, üres lista készül.
-- L8: Ez már csak az adott hívásé.
-- L9: Visszaadjuk.
-- L11-12: Az első hívás üzenete a közös alapértékben marad, ezért a második hívás eredményében is ott van.
+- L1: Az üres lista a `def` sor végrehajtásakor jön létre, egyetlenegyszer.
+- L2-3: Az `append` mindig ezt az egy listát bővíti, és a függvény ezt adja vissza.
+- L5: A jó változat alapértéke `None`: csak azt jelzi, hogy a hívó nem adott listát.
+- L6-7: Ilyenkor **minden hívásnál** új, üres lista készül.
+- L11-12: Az első hívás üzenete a közös listában maradt, ezért a második hívásnál is ott van.
 - L13-14: Ugyanez a két hívás a jó változattal: csak a saját üzenete szerepel benne.
 :::
 
 :::claim id=c-mutable-default
 Az alapérték kiértékelése egyszer történik meg. Ez akkor számít, ha az alapérték módosítható objektum, például lista: a függvény a hívások során átadott értékeket halmozza benne.
+:::
+
+:::exercise id=pb-kosar objective=o2 kind=debug ladder=try check=pb_kosar
+**Idegen áru a kosárban.** Béla csak kenyeret vett, a kosarában mégis alma is van. Javítsd ki a függvényt. Ha a hívó ad kosarat, az áru továbbra is abba kerüljön, akkor is, ha az a kosár éppen üres.
+:::
+
+```python starter=pb-kosar
+def kosarba(aru, kosar=[]):
+    kosar.append(aru)
+    return kosar
+
+
+anna = kosarba("alma")
+bela = kosarba("kenyér")
+print("Béla:", bela)
+```
+
+```python solves=pb-kosar
+def kosarba(aru, kosar=None):
+    if kosar is None:
+        kosar = []
+    kosar.append(aru)
+    return kosar
+
+
+anna = kosarba("alma")
+bela = kosarba("kenyér")
+print("Béla:", bela)
+```
+
+:::hint for=pb-kosar level=1
+Hányszor jön létre az alapértékként megadott lista? Olyan alapérték kell, amelyik nem lista, csak azt jelzi, hogy nem kaptunk kosarat.
+:::
+
+:::solution for=pb-kosar
+Az alapérték `None`, és az új lista a függvény törzsében készül, minden hívásnál.
+
+A vizsgálat `is None` legyen. Az `if not kosar:` a hívó üres kosarát is újra cserélné: az áru egy másik listába kerülne, a hívóé pedig üres maradna.
 :::
 
 ## Összetartozó adatok: tuple
@@ -295,7 +538,54 @@ def ora_perc(percek):
 
 ora, perc = ora_perc(135)
 print(ora, "óra", perc, "perc")
+```
 
+```output for=ex7
+db01 3
+db01: 73%
+2 óra 15 perc
+```
+
+:::explain for=ex7
+- L1-2: Három összetartozó érték, kerek zárójelben. Indexelni ugyanúgy lehet, mint a listát.
+- L4: [[kicsomagolás|Kicsomagolás]]: balra három név, jobbra három érték, sorrendben.
+- L5: A nevekkel ez olvasható. A `szerver[1] / szerver[2]` ugyanennyi, de senki nem tudja, mi az 1 és a 2.
+- L9: A függvénynek két eredménye van. A vessző egyetlen tuple-t készít belőlük, zárójel itt nem kell.
+- L11: A hívó rögtön kicsomagolja: 135 perc az 2 óra és 15 perc.
+:::
+
+:::exercise id=pb-nevreszek objective=o3 kind=program ladder=try check=pb_nevreszek
+**Vezetéknév, keresztnév.** Írj egy `nevreszek(nev)` függvényt, amely az első szóköznél kettévágja a nevet, és a két részt együtt adja vissza. A `"Nagy Anna Mária"` eredménye `("Nagy", "Anna Mária")`. A szóköz helyét a `find` megmondja.
+:::
+
+```python starter=pb-nevreszek
+vezetek, kereszt = nevreszek("Kovács Anna")
+print(kereszt, vezetek)
+```
+
+```python solves=pb-nevreszek
+def nevreszek(nev):
+    hely = nev.find(" ")
+    return nev[:hely], nev[hely + 1:]
+
+
+vezetek, kereszt = nevreszek("Kovács Anna")
+print(kereszt, vezetek)
+```
+
+:::hint for=pb-nevreszek level=1
+Két szelet kell: ami a szóköz előtt van, és ami utána. Maga a szóköz egyikbe sem tartozik. A `return` mögé a kettő vesszővel elválasztva kerül.
+:::
+
+:::solution for=pb-nevreszek
+A függvény egy kételemű tuple-t ad vissza, a hívó pedig két névre szedi szét.
+
+Ha a függvény összefűzve adná vissza a nevet, a hívónak újra szét kellene vágnia. Két külön függvény is jó volna, de kétszer keresné meg ugyanazt a szóközt.
+:::
+
+A kicsomagolásnak két további alakja sokszor jól jön: a maradék összegyűjtése és a csere.
+
+```python id=ex19 level=2
 elso, *tobbi = ["fw01", "web01", "db01"]
 print("Először:", elso, "- utána:", tobbi)
 
@@ -304,29 +594,47 @@ elsodleges, tartalek = tartalek, elsodleges
 print("Átállás után:", elsodleges)
 ```
 
-```output for=ex7
-db01 3
-db01: 73%
-2 óra 15 perc
+```output for=ex19
 Először: fw01 - utána: ['web01', 'db01']
 Átállás után: db02
 ```
 
-:::explain for=ex7
-- L1: Három összetartozó érték, kerek zárójelben.
-- L2: Indexelni ugyanúgy lehet, mint a listát, és a `len` is működik.
-- L4: [[kicsomagolás|Kicsomagolás]]: balra három név, jobbra három érték, sorrendben.
-- L5: A nevek olvashatóbbak, mint a `szerver[1] / szerver[2]`.
-- L7: Egy függvény, amelynek két eredménye van.
-- L8: A leírás.
-- L9: A vesszővel elválasztott két érték egyetlen tuple. A tuple-t a vessző hozza létre, a zárójel itt elhagyható.
-- L11: A hívó rögtön kicsomagolja.
-- L12: 135 perc: 2 óra 15 perc.
-- L14: A csillagos név a maradékot kapja, mindig listában.
-- L15: Egy elem elöl, kettő a maradékban.
-- L17: Két név egy sorban.
-- L18: Csere: a jobb oldal előbb tuple-lé áll össze, és csak utána kap értéket a két név. Segédváltozó nem kell.
-- L19: A szerepek felcserélődtek.
+:::explain for=ex19
+- L1: A csillagos név a maradékot kapja, mindig listában.
+- L4: Két név egy sorban kap értéket.
+- L5: Csere. Előbb a jobb oldal áll össze: `("db02", "db01")`, és csak utána kap értéket a két név. Két külön sorban, `elsodleges = tartalek` és `tartalek = elsodleges` formában, az első név értéke elveszne.
+:::
+
+:::exercise id=pb-csere objective=o3 kind=predict ladder=try check=pb_csere
+**Előbb a jobb oldal.** Futtatás nélkül írd be a három értéket.
+
+```python runnable=false
+a, b = 2, 5
+a, b = b, a + b
+elso, *kozepe, utolso = [a, b, 1, 9]
+```
+:::
+
+```python starter=pb-csere
+a = "?"
+b = "?"
+kozepe = "?"
+```
+
+```python solves=pb-csere
+a = 5
+b = 7
+kozepe = [7, 1]
+```
+
+:::hint for=pb-csere level=1
+A második sornál előbb írd le, mi áll a jobb oldalon számokkal: `(5, 2 + 5)`. Csak ezután kapnak új értéket a nevek.
+:::
+
+:::solution for=pb-csere
+`a` 5, `b` 7, `kozepe` `[7, 1]`.
+
+Az `a + b` még a régi `a`-val számol, mert a jobb oldal teljesen elkészül, mielőtt bármelyik név megváltozna. A harmadik sorban az első és az utolsó elem kap külön nevet, és ami közöttük van, az a csillagosé.
 :::
 
 A tuple nem módosítható. Ez védelem: ha egyszer összeállt, egy távoli függvény sem írhatja át.
@@ -341,7 +649,6 @@ TypeError: 'tuple' object does not support item assignment
 ```
 
 :::explain for=ex8
-- L1: Egy szerver adatai.
 - L2: Az értékadás hibát ad. Ha új érték kell, új tuple készül: `szerver = ("db01", 400, 500)`.
 :::
 
@@ -350,7 +657,7 @@ TypeError: 'tuple' object does not support item assignment
 
 **Hogyan működik?** A tuple vesszővel elválasztott értékek sorozata, többnyire zárójelben. Létrehozás után nem változtatható. A kicsomagolás a helyük szerint nevekhez rendeli az értékeket: `nev, meret = adat`. Egy csillagos név (`*tobbi`) a maradékot gyűjti listába. A `tuple(lista)` listából készít tuple-t.
 
-**Mire használjuk?** Egy rekordra, amelynek minden helye mást jelent; több eredmény visszaadására; két változó cseréjére. A szervermonitor adata **tuple-ök listája** lesz: a lista a szerverek sora, minden eleme egy szerver.
+**Miről ismered fel?** Az adataid különböző **szerepűek**, és egyikük a többi nélkül nem ér semmit: név és méret, kezdet és vég. Listába egyforma dolgok kerülnek, akárhány; tuple-be néhány különböző, mindig ugyanannyi. A kettő együtt a leggyakoribb: a szervermonitor adata **tuple-ök listája** lesz.
 
 **Mire figyelj?** Az egyelemű tuple-höz is kell a vessző: `("db01",)`; a `("db01")` csak egy szöveg zárójelben. Ha a nevek és az értékek száma eltér, `ValueError` jön. Háromnál-négynél több mezőnél már nehéz fejben tartani, melyik hely mi: erre a [7. fejezet](chapter:P7) szótára, majd a [42. fejezet](chapter:P14a) osztályai adnak jobb megoldást.
 :::
@@ -365,7 +672,11 @@ A csillagos célnál a megmaradt elemek listája kerül a csillagos névhez; ez 
 
 ## Bejárás sorszámmal és párban
 
-A `for` elemeket ad, indexet nem. Ha a sorszám is kell, vagy két lista járna együtt, nem kell `range`-dzsel indexelni: erre kész függvények vannak, amelyek minden körben egy tuple-t adnak.
+A `for` elemeket ad, indexet nem. Ha a sorszám is kell, indexekkel is megoldható:
+
+`for i in range(len(nevek)):` és benne `print(i + 1, nevek[i])`
+
+Itt háromszor lehet elrontani az indexet. Ugyanez kész függvénnyel egy lépés: `for sorszam, nev in enumerate(nevek, start=1):`. A `for` és az `in` között két név áll, mert minden körben egy kételemű tuple jön, és azt rögtön kicsomagolod.
 
 ```python id=ex9 level=2
 nevek = ["web01", "db01", "mail01"]
@@ -393,13 +704,10 @@ Leállítási sorrend: ['mail01', 'db01', 'web01']
 ```
 
 :::explain for=ex9
-- L1: Két lista, amelyek ugyanazokról a szerverekről szólnak.
-- L2: Az azonos indexű elemek tartoznak össze.
-- L4: Az `enumerate` a sorszámot és az elemet adja. A `start=1` miatt 1-től számol.
-- L5: Számozott lista.
-- L7: A `zip` párba állítja a két lista elemeit.
-- L8: Egy sor: név balra, szám jobbra igazítva.
-- L10: A `reversed` hátulról előre ad elemeket. Amit utoljára indítottál, azt állítod le először.
+- L1-2: Két lista ugyanazokról a szerverekről; az azonos helyen álló elemek tartoznak össze.
+- L4-5: Az `enumerate` minden körben egy (sorszám, elem) párt ad, a `start=1` miatt 1-től.
+- L7-8: A `zip` az azonos helyen álló elemeket adja párban.
+- L10: A `reversed` hátulról előre halad: amit utoljára indítottál, azt állítod le először.
 - L11: A `list` megmutatja, mit ad a `zip`: tuple-öket.
 :::
 
@@ -408,7 +716,7 @@ Leállítási sorrend: ['mail01', 'db01', 'web01']
 
 **Hogyan működik?** Egyik sem készít új listát, hanem körönként adja a következő értéket. Az `enumerate(lista, start=0)` (sorszám, elem) párokat, a `zip(a, b)` az azonos helyen álló elemek párjait, a `reversed(lista)` az elemeket hátulról. Az eredeti lista nem változik.
 
-**Mire használjuk?** Számozott kiíratásra, sorszámmal ellátott hibaüzenetre („a 3. sor hibás”), két összetartozó lista együttes bejárására, fordított sorrendű leállításra.
+**Miről ismered fel?** A ciklusban `lista[i]` alakot írnál. Ha a sorszám kell, `enumerate`; ha két lista azonos helyű elemei, `zip`; ha visszafelé kell haladni, `reversed`. Ha egyik sem, akkor index sem kell.
 
 **Mire figyelj?** A `zip` a rövidebb lista végén megáll, a fölösleg hibaüzenet nélkül kimarad. Ha a két listának egyforma hosszúnak kell lennie, írd ezt: `zip(a, b, strict=True)`; eltérésnél így `ValueError` jön. A `print(zip(a, b))` nem az elemeket mutatja, ahhoz `list(...)` kell köré.
 :::
@@ -417,38 +725,146 @@ Leállítási sorrend: ['mail01', 'db01', 'web01']
 A `zip` alapesetben megáll, amikor a legrövidebb bemenet elfogy, a hosszabbak maradékát figyelmen kívül hagyja. A `strict=True` argumentummal eltérő hosszúságnál `ValueError` keletkezik.
 :::
 
+:::exercise id=pb-szamla objective=o1 kind=program ladder=try check=pb_szamla
+**Számla.** Két listában vannak a tételek és az áraik. Írd ki soronként a tétel nevét és az árát (`kenyér: 620 Ft`), a végén pedig az összeget (`Összesen: 1540 Ft`). Más listákkal is működjön.
+:::
+
+```python starter=pb-szamla
+tetelek = ["kenyér", "tej", "alma"]
+arak = [620, 380, 540]
+```
+
+```python solves=pb-szamla
+tetelek = ["kenyér", "tej", "alma"]
+arak = [620, 380, 540]
+osszeg = 0
+for tetel, ar in zip(tetelek, arak):
+    print(f"{tetel}: {ar} Ft")
+    osszeg += ar
+print(f"Összesen: {osszeg} Ft")
+```
+
+:::hint for=pb-szamla level=1
+Két lista jár együtt: melyik függvény adja párban az elemeiket? Az összeghez egy gyűjtőváltozó kell, amely a ciklus előtt 0.
+:::
+
+:::solution for=pb-szamla
+A `zip` párokat ad, a `for` sora rögtön két névre bontja őket.
+
+Ha az egyik listából hiányzik egy ár, a `zip` szó nélkül elhagyja a hozzá tartozó tételt, és a végösszeg kevesebb lesz. Számlánál ez komoly hiba: itt érdemes a `zip(tetelek, arak, strict=True)` alakot írni.
+:::
+
 ## Új lista egy másikból
 
 A leggyakoribb listás ciklus így néz ki: üres lista, végigmenni, feltétel, `append`. Erre van egy tömör forma, a [[listaértelmezés]].
 
-```python id=ex10 level=2
+```python id=ex10 level=2 vary="kuszob:35:100:5"
 foglaltsag = [73, 91, 40, 88, 95]
+kuszob = 85
 
 magas = []
 for ertek in foglaltsag:
-    if ertek >= 85:
+    if ertek >= kuszob:
         magas.append(ertek)
 print(magas)
 
-print([ertek for ertek in foglaltsag if ertek >= 85])
+print([ertek for ertek in foglaltsag if ertek >= kuszob])
 print([100 - ertek for ertek in foglaltsag])
-print(["RIASZT" if ertek >= 90 else "ok" for ertek in foglaltsag])
+print(["RIASZT" if ertek >= kuszob else "ok" for ertek in foglaltsag])
 ```
 
 ```output for=ex10
 [91, 88, 95]
 [91, 88, 95]
 [27, 9, 60, 12, 5]
-['ok', 'RIASZT', 'ok', 'ok', 'RIASZT']
+['ok', 'RIASZT', 'ok', 'RIASZT', 'RIASZT']
 ```
 
 :::explain for=ex10
-- L1: Öt lemez foglaltsága százalékban.
-- L3-6: A hosszú forma: üres lista, bejárás, feltétel, gyűjtés.
-- L7: Három elem maradt.
-- L9: Ugyanaz egy sorban: **mit** gyűjtünk, **min** megyünk végig, **melyikek** kellenek.
-- L10: Feltétel nélkül minden elemből lesz egy új: itt a szabad hely.
-- L11: A feltételes kifejezés elöl áll, mert az a gyűjtött értéket dönti el. A lista hossza nem változik.
+- L4-7: A hosszú alak: üres lista, bejárás, feltétel, gyűjtés.
+- L10: Ugyanez egy sorban. Az eredménye pontosan ugyanaz.
+- L11: Feltétel nélkül minden elemből lesz egy új, itt a szabad hely. A lista hossza nem változik.
+- L12: Itt sem marad ki senki: a feltételes kifejezés minden elemhez kiválaszt egy szöveget.
+:::
+
+**Hogyan lesz a négy sorból egy?** Minden része megmarad, csak máshová kerül:
+
+| A ciklusban | Az egysoros alakban |
+| --- | --- |
+| `magas = []` | a szögletes zárójel: új lista készül |
+| `magas.append(ertek)` | `ertek`, **legelöl** |
+| `for ertek in foglaltsag:` | `for ertek in foglaltsag`, középen |
+| `if ertek >= kuszob:` | `if ertek >= kuszob`, a végén |
+
+A Python nem balról jobbra halad benne: a `for` ad egy elemet, az `if` eldönti, kell-e, és csak utána számolja ki azt, ami legelöl áll. Olvasni is így érdemes, középről kezdve: *végigmegyek a foglaltságokon, megtartom, ami legalább 85, és magát az értéket gyűjtöm*. Írni is kezdheted középen, a `for` résszel.
+
+A két `if` könnyen összekeverhető. A **végén** álló `if` kihagy elemeket, és nincs `else` ága. Az **elöl** álló `… if … else …` nem hagy ki semmit, csak eldönti, mi kerüljön a listába.
+
+:::exercise id=pb-visszaolvas objective=o5 kind=predict ladder=try check=pb_visszaolvas
+**Olvasd középről.** Futtatás nélkül írd be a három listát.
+
+```python runnable=false
+szavak = ["alma", "fa", "körte", "só"]
+a = [len(szo) for szo in szavak]
+b = [szo for szo in szavak if len(szo) > 2]
+c = ["rövid" if len(szo) <= 2 else szo for szo in szavak]
+```
+:::
+
+```python starter=pb-visszaolvas
+a = "?"
+b = "?"
+c = "?"
+```
+
+```python solves=pb-visszaolvas
+a = [4, 2, 5, 2]
+b = ["alma", "körte"]
+c = ["alma", "rövid", "körte", "rövid"]
+```
+
+:::hint for=pb-visszaolvas level=1
+Előbb azt döntsd el, hány eleműek lesznek. Melyikben van a végén `if`, amely kihagyhat szavakat?
+:::
+
+:::solution for=pb-visszaolvas
+`a` `[4, 2, 5, 2]`, `b` `["alma", "körte"]`, `c` `["alma", "rövid", "körte", "rövid"]`.
+
+Csak a `b` lett rövidebb, mert csak annak a végén van szűrő `if`. Az `a` és a `c` minden szóhoz ad egy elemet: az első a hosszát, a másik vagy a szót, vagy a `"rövid"` szöveget.
+:::
+
+:::exercise id=pb-arak objective=o5 kind=program ladder=try check=pb_arak
+**Árlista.** Írj két függvényt. Az `olcsok(arak, hatar)` azokat az árakat adja vissza listában, amelyek legfeljebb `hatar` forintba kerülnek. Az `emelt(arak, forint)` egy új árlistát ad, amelyben minden ár ennyivel magasabb. A kapott lista egyiknél se változzon. Ha elakadsz, írd meg előbb ciklussal, aztán alakítsd egysorossá.
+:::
+
+```python starter=pb-arak
+arak = [620, 1200, 380, 990]
+print(olcsok(arak, 990))
+print(emelt(arak, 50))
+```
+
+```python solves=pb-arak
+def olcsok(arak, hatar):
+    return [ar for ar in arak if ar <= hatar]
+
+
+def emelt(arak, forint):
+    return [ar + forint for ar in arak]
+
+
+arak = [620, 1200, 380, 990]
+print(olcsok(arak, 990))
+print(emelt(arak, 50))
+```
+
+:::hint for=pb-arak level=1
+Az egyik kihagy elemeket, a másik átalakít mindet. Kezdd mindkettőt a közepével: `for ar in arak`. Mit írsz elé, és kell-e mögé `if`?
+:::
+
+:::solution for=pb-arak
+Az első szűr: elöl maga az ár áll, a végén a feltétel. A második átalakít: elöl a számítás, feltétel nincs.
+
+Ciklussal is ugyanolyan jó megoldás mindkettő. A rövid alak előnye, hogy a kapott listát nem lehet benne véletlenül megváltoztatni, mert mindig újat épít.
 :::
 
 :::concept id=fo-comprehension covers="comprehension genexp" title="Listaértelmezés és generátorkifejezés"
@@ -456,7 +872,7 @@ print(["RIASZT" if ertek >= 90 else "ok" for ertek in foglaltsag])
 
 **Hogyan működik?** A `[kifejezés for elem in lista if feltétel]` végigmegy a listán, kihagyja azokat az elemeket, amelyekre a feltétel hamis, a többihez kiszámolja a kifejezést, és új listába teszi. Az eredeti nem változik. Szögletes zárójel nélkül, egy függvény argumentumaként ez [[generátorkifejezés]]: `sum(gb for gb in meretek if gb > 100)`. Ez nem épít listát, hanem egyesével adja az értékeket.
 
-**Mire használjuk?** Listaértelmezést, ha a kész lista kell; generátorkifejezést, ha csak összesítjük: `sum`, `any`, `all`, `max`.
+**Miről ismered fel?** A mondatodban ott van, hogy *azok, amelyek…* (szűrés) vagy *mindegyiknek a…* (átalakítás), és az eredmény egy új lista. Ha a kész listára nincs is szükség, csak az összegére vagy egy igen–nem válaszra, hagyd el a szögletes zárójelet: `sum(…)`, `any(…)`, `all(…)`.
 
 **Mire figyelj?** Ha egy sorban már két feltétel és egy bonyolult számítás van, a rendes ciklus olvashatóbb. Csak azért ne írj listaértelmezést, hogy minden elemre meghívj egy `print`-et: arra a `for` való.
 :::
@@ -469,10 +885,11 @@ A listaértelmezés szögletes zárójelben egy kifejezésből, utána egy `for`
 
 Az összegzést és a maximumkeresést a [4. fejezetben](chapter:P4) gyűjtőváltozóval írtad meg. Listánál ezekre is van kész függvény.
 
-```python id=ex11 level=2
+```python id=ex11 level=2 vary="lassu:30:3000:10"
 import statistics
 
-valaszidok = [42, 38, 45, 40, 39, 1870, 41]
+lassu = 1870
+valaszidok = [42, 38, 45, 40, 39, lassu, 41]
 print("Darab:", len(valaszidok), "összeg:", sum(valaszidok))
 print("Leggyorsabb:", min(valaszidok), "leglassabb:", max(valaszidok))
 print(f"Átlag: {statistics.mean(valaszidok):.1f} ms")
@@ -493,15 +910,13 @@ Mind 2 másodpercen belüli? True
 ```
 
 :::explain for=ex11
-- L1: A `statistics` modul az átlaghoz és a mediánhoz.
-- L3: Hét kérés válaszideje ezredmásodpercben. Egy közülük nagyon lassú volt.
-- L4: A `sum` összead.
-- L5: A `min` és a `max` a két szélső érték.
-- L6: Az átlag 302 ms, pedig ilyen kérés nem is volt: az egyetlen lassú felhúzta.
-- L7: A [[medián]] a sorba rendezett értékek közül a középső: 41 ms. Ez mutatja a tipikus kérést.
-- L8: Az `any` igaz, ha legalább egy elemre teljesül.
-- L9: Az `all` igaz, ha mindegyikre.
-- L10: Számlálás: minden megfelelő elem 1-et ad az összeghez.
+- L1: A `statistics` modulban van az átlag és a medián kész függvénye.
+- L4: Hét kérés válaszideje ezredmásodpercben. Egy közülük nagyon lassú volt.
+- L5-6: A `sum` összead, a `min` és a `max` a két szélső értéket adja. Gyűjtőváltozó egyikhez sem kell.
+- L7: Az átlag 302 ms, pedig ilyen kérés nem is volt: az egyetlen lassú felhúzta.
+- L8: A [[medián]] a sorba rendezett értékek közül a középső: 41 ms. Ez mutatja a tipikus kérést. Állítsd át a lassú kérés idejét, és figyeld, melyik szám mozdul vele.
+- L9-10: Az `any` igaz, ha legalább egy elemre teljesül a feltétel; az `all`, ha mindegyikre.
+- L11: Számlálás: minden megfelelő elem 1-et ad az összeghez.
 :::
 
 :::concept id=fo-osszesites covers="bi:sum bi:min bi:max bi:any bi:all mod:statistics" title="Lista összesítése"
@@ -509,7 +924,7 @@ Mind 2 másodpercen belüli? True
 
 **Hogyan működik?** Mind végigmegy az elemeken. A `sum` összead, a `min` és a `max` a szélső értéket adja, az `any` és az `all` logikai értékeket összesít, és megáll, amint az eredmény eldőlt. A `statistics.mean` az átlag, a `statistics.median` a középső érték; páros számú elemnél a két középső átlaga.
 
-**Mire használjuk?** Összes foglalt hely, leglassabb kérés, „minden mentés sikeres volt?”, tipikus válaszidő.
+**Miről ismered fel?** A kérdésre egyetlen érték a válasz: *mennyi összesen*, *melyik a legnagyobb*, *van-e olyan*, *igaz-e mindre*. Ha a legnagyobb **neve** is kell, a `max` is kaphat kulcsot, ahogy a rendezés a következő részben.
 
 **Mire figyelj?** Üres listánál a `sum` 0, az `any` hamis, az `all` igaz, a `min` és a `max` viszont `ValueError`, az átlag és a medián pedig `StatisticsError`. Ha a lista üres is lehet, vizsgáld meg előbb: `if lista:`, vagy adj alapértéket: `max(lista, default=0)`. Az `all([])` igaz értéke is becsaphat: a „minden mentés sikeres” akkor is igaz, ha egyetlen mentés sem futott.
 :::
@@ -522,9 +937,55 @@ A `statistics.median` a középső értéket adja; páros számú adatnál a ké
 Az `all` akkor is igazat ad, ha a bejárt sorozat üres.
 :::
 
+:::exercise id=pb-lepesek objective=o5 kind=program ladder=try check=pb_lepesek
+**Heti lépésszám.** A `napok` lista egy hét napi lépésszámait tartalmazza, a `cel` a napi cél. Írd ki négy sorban az összes lépést, a legjobb napot, hány napon volt meg legalább a cél, és hogy minden nap megvolt-e:
+
+`Összesen: 54750`, `Legjobb: 12050`, `Megvolt: 4 nap`, `Mindig megvolt: nem`
+
+Az utolsó sorban `igen` vagy `nem` álljon.
+:::
+
+```python starter=pb-lepesek
+napok = [8200, 6100, 9400, 12050, 7900, 8000, 3100]
+cel = 8000
+```
+
+```python solves=pb-lepesek
+napok = [8200, 6100, 9400, 12050, 7900, 8000, 3100]
+cel = 8000
+print("Összesen:", sum(napok))
+print("Legjobb:", max(napok))
+print("Megvolt:", sum(1 for nap in napok if nap >= cel), "nap")
+if all(nap >= cel for nap in napok):
+    print("Mindig megvolt: igen")
+else:
+    print("Mindig megvolt: nem")
+```
+
+:::hint for=pb-lepesek level=1
+Négy kérdés, négy eszköz. A harmadiknál előbb szűrj, aztán számolj: a megfelelő napok listájának a hossza is jó. A negyediknél a „minden” szó mutatja, mi kell.
+:::
+
+:::solution for=pb-lepesek
+Az összeg `sum`, a legjobb `max`, a számlálás `sum(1 for …)` vagy `len([…])`, a „mindig” `all`.
+
+A pontosan 8000 lépéses nap is számít, mert a feladat „legalább”-ot ír. Az utolsó sort a harmadikból is ki lehet számolni: akkor volt meg mindig, ha a megfelelő napok száma egyenlő a napok számával.
+:::
+
 ## Rendezés
 
 A rendezés két formában létezik. A `sorted(lista)` új, rendezett listát ad vissza. A `lista.sort()` magát a listát rendezi át, és `None`-t ad vissza. Mindkettőnek megmondhatod, **mi szerint** rendezzen.
+
+Ehhez egy kis függvényt kap, a **kulcsot**. A rendezés minden elemhez kiszámoltat vele egy értéket, ezeket hasonlítja össze, és az eredeti elemeket teszi sorba:
+
+| Elem | Kulcs a százalék: `sz[1]` | Kulcs a százalék csökkenően, aztán a név: `(-sz[1], sz[0])` |
+| --- | --- | --- |
+| `("web01", 73)` | `73` | `(-73, "web01")` |
+| `("log01", 91)` | `91` | `(-91, "log01")` |
+| `("mail01", 40)` | `40` | `(-40, "mail01")` |
+| `("db01", 91)` | `91` | `(-91, "db01")` |
+
+A második oszlopban két 91-es áll, köztük a kulcs nem tud dönteni. A harmadikban már igen: a `-91` egyforma, de a `"db01"` a `"log01"` elé kerül.
 
 ```python id=ex12 level=2
 szerverek = [("web01", 73), ("log01", 91), ("mail01", 40), ("db01", 91)]
@@ -551,16 +1012,13 @@ Rendezés után: ('log01', 91)
 ```
 
 :::explain for=ex12
-- L1: Négy szerver, név és foglaltság. Kettő egyformán 91%.
-- L3: Egy függvény, amely a szerverből kiveszi a rendezés szempontját.
-- L4: A második elem a százalék.
-- L6: Kulcs nélkül a tuple-ök az első elemük szerint rendeződnek: név szerint.
-- L7: A `key` egy függvényt kap, zárójel nélkül. A `sorted` minden elemre meghívja, és az eredmények szerint rendez.
-- L8: A `lambda` ugyanaz névtelenül, helyben: kap egy `sz` elemet, és az `sz[1]` értéket adja. A `reverse=True` csökkenő sorrend.
-- L9: Két szempont egy tuple-ben: előbb a százalék csökkenően (ezért a mínusz), egyezésnél a név szerint.
-- L10: A `sorted` az eredeti listát nem változtatta meg.
-- L11: A `sort` helyben rendez.
-- L12: Most már maga a lista rendezett.
+- L3-4: A kulcs rendes függvényként: egy szervert kap, és a százalékát adja vissza.
+- L6: Kulcs nélkül a tuple-ök az első elemük szerint rendeződnek, itt név szerint.
+- L7: A `key` magát a függvényt kapja, ezért nincs mögötte zárójel: nem mi hívjuk meg, hanem a rendezés, minden elemre.
+- L8: A `lambda sz: sz[1]` ugyanaz, mint a `foglaltsag`, csak név nélkül, helyben leírva. A `reverse=True` megfordítja a sorrendet.
+- L9: Két szempont egy tuple-ben, ahogy a táblázat harmadik oszlopában.
+- L10: A `sorted` egyik hívása sem változtatta meg az eredeti listát.
+- L11-12: A `sort` viszont magát a listát rendezte át.
 :::
 
 A két 91%-os szerver a `reverse=True` sorban az eredeti sorrendben maradt (`log01`, `db01`). Ez nem véletlen: a Python rendezése [[stabil rendezés|stabil]], az egyformának számító elemek sorrendjét megtartja.
@@ -570,7 +1028,7 @@ A két 91%-os szerver a `reverse=True` sorban az eredeti sorrendben maradt (`log
 
 **Hogyan működik?** A [[rendezési kulcs]] egy függvény, amely az elemből kiszámolja, mi alapján hasonlítsa össze a rendezés. A `lambda paraméter: kifejezés` egy ilyen kis függvény, név és `return` nélkül: a kifejezés értéke az eredménye. Ha a kulcs tuple, előbb az első elem dönt, egyezésnél a második. A `sorted` új listát ad, a `sort` a meglévőt rendezi át.
 
-**Mire használjuk?** `sorted`-ot, ha az eredeti sorrendre még szükség van, vagy ha a listát paraméterben kaptad: a hívó listáját nem illik átrendezni. `sort`-ot a saját listádon, ha a régi sorrend már nem kell.
+**Miről ismered fel?** *Leg*-gel kezdődő szót látsz: legsúlyosabb, legrégebbi, három legnagyobb. Vagy a kiírás sorrendje számít. Ha csak egyetlen legnagyobb kell, rendezés nélkül is megkapod: `max(szerverek, key=lambda sz: sz[1])`. A `sorted` a biztos választás; a `sort` akkor jó, ha a lista a tiéd, és a régi sorrend már nem kell.
 
 **Mire figyelj?** A `lista = lista.sort()` után a `lista` értéke `None`. A szövegként tárolt számok betűrendben rendeződnek: a `"100"` a `"91"` elé kerül, mert az `1` kisebb, mint a `9`. A nagybetűk a kisbetűk elé rendeződnek; ha ez zavar: `key=lambda nev: nev.lower()`. Vegyes típusokat (szám és szöveg) nem lehet együtt rendezni, ez `TypeError`.
 :::
@@ -581,6 +1039,40 @@ A `list.sort` helyben módosítja a listát, és `None`-t ad vissza, hogy ne leh
 
 :::claim id=c-stable
 A Python rendezése garantáltan stabil: ha több rekordnak azonos a kulcsa, az eredeti sorrendjük megmarad.
+:::
+
+**Egy sűrű sor kibontva.** A „két legtelibb szerver” így néz ki egy sorban:
+
+`sorted(szerverek, key=lambda sz: (-sz[1], sz[0]))[:2]`
+
+Három lépés, belülről kifelé: a `lambda` minden szerverhez elkészíti a kulcsot; a `sorted` a kulcsok szerint új listát épít; a `[:2]` ennek az elejét veszi. Ha így nehéz leírni, írd külön sorokba, az eredmény ugyanaz:
+
+`sorrend = sorted(szerverek, key=lambda sz: (-sz[1], sz[0]))`, majd `ketto = sorrend[:2]`
+
+:::exercise id=pb-leghosszabb objective=o4 kind=program ladder=try check=pb_leghosszabb
+**A leghosszabb szavak.** Írj egy `leghosszabbak(szavak, darab)` függvényt, amely a megadott számú leghosszabb szót adja vissza listában, a leghosszabbal kezdve. Az egyforma hosszúak maradjanak az eredeti sorrendjükben. A kapott lista ne változzon meg.
+:::
+
+```python starter=pb-leghosszabb
+print(leghosszabbak(["szerver", "fa", "alkalmazás", "port", "hálózat"], 3))
+```
+
+```python solves=pb-leghosszabb
+def leghosszabbak(szavak, darab):
+    return sorted(szavak, key=lambda szo: len(szo), reverse=True)[:darab]
+
+
+print(leghosszabbak(["szerver", "fa", "alkalmazás", "port", "hálózat"], 3))
+```
+
+:::hint for=pb-leghosszabb level=1
+Mi alapján kell összehasonlítani két szót? Ezt adja vissza a kulcs. Az eredmény eleje szelettel vehető le.
+:::
+
+:::solution for=pb-leghosszabb
+A kulcs a szó hossza, a sorrend csökkenő, a végén egy szelet.
+
+A `len` már maga is egy függvény, amely egy szóból számot készít, ezért a `key=len` is elég, `lambda` nélkül. Az egyforma hosszú szavak azért maradnak sorrendben, mert a rendezés stabil, a `reverse=True` mellett is.
 :::
 
 ## Szövegből mezők: split és join
@@ -611,16 +1103,81 @@ web01 | 08:15:02 | /index.html
 ```
 
 :::explain for=ex13
-- L1: Egy webszerver naplósora.
-- L2: Argumentum nélkül a `split` a szóközöknél vág.
-- L3: Hét mező, **mind szöveg**, a számok is.
+- L2-3: Argumentum nélkül a `split` a szóközöknél vág. Hét mező lett, **mind szöveg**, a számok is.
 - L4: Az első három mező nevet kap, a többi a `keres` listába kerül.
-- L5: A `split(":")` a kettőspontnál vág: óra, perc, másodperc.
-- L6: Számoláshoz át kell alakítani: az `int("08")` értéke 8.
+- L5-6: A `split(":")` a kettőspontnál vág. Számoláshoz át kell alakítani: az `int("08")` értéke 8.
 - L7: A `join` az elválasztó szöveg metódusa: ezt teszi az elemek közé.
 - L9: Megadott elválasztónál a két vessző között üres mező van, és az is számít.
-- L10: Argumentum nélkül viszont bármennyi szóköz egyetlen elválasztó.
-- L11: A `split(" ")` minden egyes szóköznél vág, ezért üres szövegek is keletkeznek.
+- L10-11: Argumentum nélkül bármennyi szóköz egyetlen elválasztó; a `split(" ")` viszont minden egyes szóköznél vág.
+:::
+
+**Láncolt hívások balról jobbra.** A feldolgozó programokban gyakori az ilyen sor:
+
+`szazalek = int(sor.split()[4].replace("%", ""))`
+
+Kövesd úgy, hogy minden lépés után leírod, mi van a kezedben:
+
+| Lépés | Ami ott tartunk |
+| --- | --- |
+| `sor` | `'/dev/sdb1 500G 455G 45G 91% /var'` |
+| `.split()` | `['/dev/sdb1', '500G', '455G', '45G', '91%', '/var']` |
+| `[4]` | `'91%'` |
+| `.replace("%", "")` | `'91'` |
+| `int(…)` | `91` |
+
+A pontok és az indexek balról jobbra következnek, mindegyik azon dolgozik, amit az előző adott. A körbefogó `int(…)` kerül sorra utoljára. Írni is így érdemes: lépésenként bővítsd a sort, és közben `print`-tel nézd meg, hol tartasz.
+
+:::exercise id=pb-meresek objective="o5 o6" kind=debug ladder=try check=pb_meresek
+**A 9 nagyobb, mint a 100?** A program egy szenzor pontosvesszővel elválasztott méréseiből a legnagyobbat keresi, de a 9-et találja annak. Hibaüzenet nincs. Nézd meg a `print(meresek)` kimenetét: mi különös az elemeken? Javítsd ki.
+:::
+
+```python starter=pb-meresek
+szoveg = "9;21;100;35"
+meresek = szoveg.split(";")
+print("Legnagyobb:", max(meresek))
+```
+
+```python solves=pb-meresek
+szoveg = "9;21;100;35"
+meresek = [int(mezo) for mezo in szoveg.split(";")]
+print("Legnagyobb:", max(meresek))
+```
+
+:::hint for=pb-meresek level=1
+Az elemek idézőjelben vannak. Két szöveg közül az a „nagyobb”, amelyiknek az első eltérő karaktere hátrébb van az ábécében, és a `"9"` a `"1"` után jön.
+:::
+
+:::solution for=pb-meresek
+A `split` szövegeket ad, ezért a `max` betűrendben hasonlított össze.
+
+Az átalakítás a beolvasásnál a legjobb helyen van: utána a lista már számokból áll, és a `max`, a `sum` meg a rendezés is jól működik. Ez a hiba azért veszélyes, mert egyforma hosszú számoknál nem látszik.
+:::
+
+:::exercise id=pb-monogram objective=o6 kind=program ladder=try check=pb_monogram
+**Monogram.** Írj egy `monogram(nev)` függvényt: a `"kovács anna mária"` eredménye `"K. A. M."`. A nevek között több szóköz is lehet.
+:::
+
+```python starter=pb-monogram
+print(monogram("kovács anna mária"))
+```
+
+```python solves=pb-monogram
+def monogram(nev):
+    betuk = [resz[0].upper() + "." for resz in nev.split()]
+    return " ".join(betuk)
+
+
+print(monogram("kovács anna mária"))
+```
+
+:::hint for=pb-monogram level=1
+Három lépés: vágd szét a nevet, minden részből készíts egy betűt és egy pontot, végül fűzd össze őket szóközzel. Melyik `split` nem törődik a szóközök számával?
+:::
+
+:::solution for=pb-monogram
+Vágás, átalakítás, összefűzés: a szövegfeldolgozó programok nagy része ebből a három lépésből áll.
+
+Az argumentum nélküli `split` elnyeli a fölösleges szóközöket. A `split(" ")` üres részeket is adna, és az üres szöveg `[0]` eleme `IndexError`.
 :::
 
 :::concept id=fo-split covers="meth:split meth:join" title="split és join"
@@ -628,13 +1185,110 @@ web01 | 08:15:02 | /index.html
 
 **Hogyan működik?** A `szoveg.split()` a szóközök, tabulátorok és sorvégek mentén vág, és az üres darabokat elhagyja. A `szoveg.split(",")` pontosan a megadott jelnél vág, az üres mezőket is megtartja. A `split(":", 1)` legfeljebb egyszer vág; a `split(maxsplit=2)` szóközöknél legfeljebb kétszer, a maradék egyben marad. Az `elvalaszto.join(lista)` szövegek listájából egyetlen szöveget készít.
 
-**Mire használjuk?** Szóközzel igazított kimenethez (`df`, `ps`) argumentum nélkül, vesszős vagy kettőspontos adatnál elválasztóval. A `join` jelentéssorhoz, üzenethez, felsoroláshoz kell. Többsoros szöveget a `split("\n")` vág sorokra; a `\n` a sorvég jele.
+**Miről ismered fel?** Egy sorban több adat van, és mindig ugyanaz a jel választja el őket. Szóközzel igazított oszlopoknál (`df`, `ps`) argumentum nélkül vágj, vesszőnél vagy kettőspontnál add meg az elválasztót. Többsoros szöveget a `split("\n")` vág sorokra; a `\n` a sorvég jele. A `join` az ellenkező irány: listából egy sor.
 
 **Mire figyelj?** Minden mező szöveg, a számokat `int`-tel vagy `float`-tal alakítod át. A `join` csak szövegeket fogad el: számoknál előbb `[str(x) for x in szamok]` kell. Az üres szöveg `split(",")` eredménye nem üres lista, hanem `[""]`, vagyis egy üres mező. Idézőjelek közé tett vesszőt a `split` nem ismer fel: az igazi CSV-fájlokhoz a [23. fejezet](chapter:P10) `csv` modulja való.
 :::
 
 :::claim id=c-split
 Ha a `split` nem kap elválasztót, az egymás utáni térközöket egyetlen elválasztónak tekinti, és az eredmény elején és végén nincs üres szöveg. Megadott elválasztónál az egymás utániak között üres szövegek keletkeznek.
+:::
+
+## Előbb az adat alakja, aztán a kód
+
+Listás feladatnál a program azon dől el, **milyen alakban tárolod az adatot**. Ha ez jó, a kérdések többsége egy sor. Ha rossz, minden kérdés külön küzdelem. Ezért ezzel kezdd, papíron.
+
+> Egy iskolai futóversenyen minden futónak felírják a nevét, az osztályát és az idejét másodpercben. Ki van a dobogón? Hányan értek be öt percen belül? Kik indultak a 9.b-ből?
+
+**1. Írj le egyetlen elemet, konkrét adatokkal.** Mi tartozik egy futóhoz? `("Anna", "9.b", 287)`. Három különböző szerepű érték, mindig ennyi: ez tuple.
+
+**2. Írd le az egészet három-négy elemmel.** Sok egyforma dolog: ez lista. Az adat tehát tuple-ök listája. Ezt a kis listát használod majd próbaadatnak is.
+
+**3. Fordítsd le a kérdéseket.** A magyar mondat szavai elárulják, melyik művelet kell:
+
+| Ha ezt kérdezik | Ez kell hozzá | Eszköz |
+| --- | --- | --- |
+| *azok, amelyek…*, *kik…* | szűrés | `[… for … if …]` |
+| *mindegyiknek a…* | átalakítás | `[… for …]` |
+| *mennyi*, *hány*, *átlagosan* | összesítés | `sum`, `len`, `mean` |
+| *van-e*, *mind…-e* | eldöntés | `any`, `all` |
+| *legnagyobb*, *első három*, *sorrendben* | rendezés | `sorted`, `max`, szelet |
+
+A dobogó rendezés, aztán szelet, aztán átalakítás, mert csak a nevek kellenek. A „hányan öt percen belül” szűrés, aztán összesítés. A „kik a 9.b-ből” szűrés és átalakítás egyszerre.
+
+**4. Írd meg a kérdéseket egyenként,** és mindegyik után hasonlítsd össze az eredményt azzal, amit a kis listából kézzel kiolvasol.
+
+```python id=ex20 level=3 vary="hatar:275:315:5"
+futok = [
+    ("Anna", "9.b", 287),
+    ("Bence", "9.a", 312),
+    ("Csilla", "9.b", 301),
+    ("Dani", "10.a", 279),
+]
+hatar = 300
+
+sorrend = sorted(futok, key=lambda futo: futo[2])
+dobogo = [nev for nev, osztaly, mp in sorrend[:3]]
+print("Dobogó:", ", ".join(dobogo))
+
+belul = [futo for futo in futok if futo[2] <= hatar]
+print("Időn belül:", len(belul))
+
+print("9.b:", [nev for nev, osztaly, mp in futok if osztaly == "9.b"])
+```
+
+```output for=ex20
+Dobogó: Dani, Anna, Csilla
+Időn belül: 2
+9.b: ['Anna', 'Csilla']
+```
+
+:::explain for=ex20
+- L1-6: A próbaadat, soronként egy futóval. Négy elég ahhoz, hogy fejben is ellenőrizni tudd, mégis van benne két azonos osztály, és valaki a határon túl.
+- L9-11: Rendezés, szelet, átalakítás, három külön névvel. Egy sorba is beférne, de így mindegyik lépés kiíratható.
+- L13-14: Szűrés, majd a megmaradtak száma.
+- L16: A `for` sorában kicsomagolva a nevek beszélnek. A `futo[1] == "9.b"` ugyanaz, csak tudni kell, mi az 1.
+:::
+
+**Ha ötleted sincs, hogyan kezdd,** válaszolj a kérdésre kézzel, a kis lista alapján, és figyeld meg, mit csinál a szemed. Végigmész rajta? Az egy `for`. Kihagysz sorokat? Az egy `if`. Fejben tartod az eddigi legjobbat? Az gyűjtőváltozó vagy `max`. A programod ugyanezt fogja tenni.
+
+:::exercise id=pb-alak objective="o1 o3" kind=design ladder=try check=pb_alak
+**Milyen alakban tárolnád?** Program még nincs, csak öt adat. Írd mindegyikhez a legegyszerűbb alakot, amelyik elég: `"egy érték"`, `"lista"`, `"tuple"` vagy `"tuple-ök listája"`.
+:::
+
+```python starter=pb-alak
+# hét nap délben mért hőmérséklete, grafikonhoz
+heti_homersekletek = "?"
+
+# egy könyv címe, szerzője és kiadási éve
+egy_konyv = "?"
+
+# a könyvtár összes könyve, mindegyiknek ez a három adata
+konyvtar = "?"
+
+# hány jegyet adtak el ma; az egyes eladások nem érdekesek
+eladott_jegyek = "?"
+
+# a mai látogatók neve és érkezési ideje
+latogatok = "?"
+```
+
+```python solves=pb-alak
+heti_homersekletek = "lista"
+egy_konyv = "tuple"
+konyvtar = "tuple-ök listája"
+eladott_jegyek = "egy érték"
+latogatok = "tuple-ök listája"
+```
+
+:::hint for=pb-alak level=1
+Két kérdést tegyél fel mindegyiknél. Egy dologról van szó, vagy sokról? Egy dologhoz egy adat tartozik, vagy több?
+:::
+
+:::solution for=pb-alak
+Egy dolog egy adattal: egy érték. Sok dolog egy-egy adattal: lista. Egy dolog több adattal: tuple. Sok dolog, mindegyik több adattal: tuple-ök listája.
+
+Az eladott jegyek számához nem kell lista, mert az egyes eladásokra később senki nem kíváncsi: egy számláló elég. Ha viszont holnap azt is megkérdezik, melyik órában volt a legtöbb eladás, az egyetlen szám már kevés. Ezért érdemes a kérdéseket előre összegyűjteni.
 :::
 
 ## A gyakorlatban
@@ -675,23 +1329,12 @@ Riasztás: /var, /srv/mentes
 ```
 
 :::explain for=ex14
-- L1: Háromszoros idézőjel: a szöveg több soros lehet. Az első sor a fejléc.
-- L2: A gyökér, 73%.
-- L3: A `/var`, 91%.
-- L4: A `/home`, 12%.
-- L5: A mentések helye, 96%.
-- L7: A feldolgozás külön függvény, így más szöveggel is kipróbálható.
-- L8: A leírás megadja, mit tartalmaz a visszaadott lista.
-- L9: Ide gyűlnek a párok.
+- L1-5: Háromszoros idézőjel: a szöveg több soros lehet. Az első sor a fejléc.
 - L10: Sorokra vágás; a `[1:]` a fejlécet hagyja ki.
 - L11: Az oszlopokat változó számú szóköz igazítja, ezért kell az argumentum nélküli `split`.
-- L12: Az ötödik mező `73%` alakú: a jel nélkül már számmá alakítható.
-- L13: Egy pár kerül a listába.
-- L14: A kész lista.
+- L12-13: Az ötödik mező `73%` alakú. A jel nélkül már számmá alakítható, és a párba szám kerül.
 - L16-17: A főprogram egyszer dolgozza fel a szöveget, és csökkenő foglaltság szerint megy végig rajta.
-- L18: A jelzés csak 90%-tól jelenik meg.
-- L19: Egy sor.
-- L20: A riasztás szövege a szűrt nevekből, vesszővel összefűzve.
+- L20: Szűrés, átalakítás és összefűzés egy sorban: csak a riasztó helyek neve, vesszővel elválasztva.
 :::
 
 :::practice id=pr-percentilis kind=enterprise
@@ -725,18 +1368,11 @@ p99:     1870.0 ms
 ```
 
 :::explain for=ex15
-- L1: A felfelé kerekítéshez.
-- L2: Az átlaghoz és a mediánhoz.
-- L4: A függvény a listát és a kért százalékot kapja.
 - L5: A percentilisnek több elterjedt számítási módja van; ez a legegyszerűbb, a legközelebbi rang módszere.
 - L6: A `sorted` új listát ad, a hívó adatai nem rendeződnek át.
-- L7: 20 mérés 95%-a: a 19. helyen álló érték.
-- L8: A 19. elem indexe 18.
-- L10: Húsz mérés, közte két nagyon lassú.
+- L7-8: 20 mérés 95%-a: a 19. helyen álló érték. A helyet 1-től számoljuk, az indexet 0-tól, ezért kell a −1.
 - L11: Az átlag 193 ms körül van. Ilyen kérés nem volt.
-- L12: A tipikus kérés 41 ms.
-- L13: Négy percentilis.
-- L14: A p90 még 45 ms, a p95 már 1250: minden tizedik kérés több mint egy másodpercig tart. Ezt a panaszt az átlagból nem lehetett kiolvasni.
+- L13-14: A p90 még 45 ms, a p95 már 1250: húszból két kérés több mint egy másodpercig tart. Ezt a panaszt az átlagból nem lehetett kiolvasni.
 :::
 
 :::claim id=c-percentile
@@ -819,18 +1455,11 @@ for ido, utvonal, kod, ms in leglassabbak(keresek(naplo)):
 :::
 
 :::explain for=ex16
-- L1-5: A napló öt sora. A 42 ms-os, az 1870-es, a 95-ös, az időtúllépéses 30 000-es, és a 310-es kérés.
-- L7: Az első függvény: szövegből adat.
-- L8: A leírás a mezők sorrendjét rögzíti; a hívó erre épít.
-- L9: A gyűjtőlista.
+- L1-5: Öt kérés. A válaszidők hossza szándékosan eltér, kétjegyűtől ötjegyűig.
 - L10-11: Soronként négy mező, négy névvel. Ha egy sor nem négymezős, itt `ValueError` jelzi, nem később egy rossz eredmény.
 - L12: A két szám számként kerül be.
-- L13: A kész lista.
-- L15: A második függvény: a kérdés megválaszolása.
-- L16: A leírás.
 - L17: Rendezés a negyedik mező szerint, csökkenően, majd az első `darab` elem.
-- L19: A tuple kicsomagolása már a `for` sorában.
-- L20: Jobbra igazított válaszidő, hogy a nagyságrend is látszódjon.
+- L19-20: A tuple kicsomagolása már a `for` sorában. A jobbra igazított válaszidőnél a nagyságrend is látszik.
 :::
 
 :::exercise id=gy-legtelibbek objective="o3 o4 o6" kind=program ladder=guided check=gy_legtelibbek
@@ -892,7 +1521,7 @@ print(jelentes(legtelibbek(beolvas(adat))))
 ```
 
 :::hint for=gy-legtelibbek level=1
-Kezdd a `beolvas` függvénnyel, és nézd meg az eredményét egy külön `print`-tel. Kétszer kell vágni: előbb a `;`, majd minden darabnál a `:` mentén. Gondold végig, mit ad a `"".split(";")`. A rendezésnél a kulcs két szempontból álló tuple lehet, ahogy az `ex12` példában.
+Kezdd a `beolvas` függvénnyel, és nézd meg az eredményét egy külön `print`-tel. Kétszer kell vágni: előbb a `;`, majd minden darabnál a `:` mentén. Gondold végig, mit ad a `"".split(";")`. A rendezésnél a kulcs két szempontból álló tuple lehet, ahogy a [14. példában](example:ex12).
 :::
 
 :::hint for=gy-legtelibbek level=2
@@ -903,6 +1532,68 @@ A `beolvas` eleje: `if not szoveg: return []`, a ciklusban `nev, szazalek = resz
 A három függvény három kérdésre felel: mi az adat, melyik kell belőle, hogyan írjuk le. A `beolvas` rögtön számmá alakít, így a rendezés számokat hasonlít össze. A két szempontú kulcsnál a mínusz fordítja meg a százalék sorrendjét, a név pedig növekvő marad. A kiírt sor: `db01 91%, web01 73%`.
 
 Tipikus hibák: (1) a százalék szöveg marad, ekkor a 100%-os szerver a 91%-os mögé kerül; (2) az üres szöveg nincs külön kezelve: a `"".split(";")` értéke `[""]`, és a kicsomagolás `ValueError`-t ad; (3) `szerverek.sort(...)` a `sorted` helyett, ekkor a hívó listája is átrendeződik; (4) `reverse=True` két szempontnál, ekkor a nevek is fordított sorrendbe kerülnek; (5) a `[:2]` beégetése a `darab` helyett.
+:::
+
+:::exercise id=gy-ketadat objective="o3 o4 o6" kind=modify ladder=independent follows=gy-legtelibbek check=gy_ketadat
+**Megváltozott a kérés: a memória is számít.** Az ellenőrző program új változata a lemez mellett a memóriát is küldi: `web01:73:40;db01:91:88`. Alakítsd át az előző programodat:
+
+1. A `beolvas` most `(név, lemez, memória)` tuple-öket adjon.
+2. Néhány régi gép még a memória nélkül küldi az adatát (`mail01:40`). Ilyenkor a memória értéke legyen 0.
+3. A `legtelibbek` a rosszabbik érték szerint rendezzen: egy 20%-os lemezű, de 95%-os memóriájú szerver megelőzi a 90%-os lemezűt. Egyezésnél továbbra is a név dönt.
+4. A `jelentes` a rosszabbik értéket írja a név mellé: `db01 91%, web01 73%`.
+
+Írás előtt nézd végig a három függvényt: melyik sor számít arra, hogy a tuple-nek pontosan két eleme van?
+:::
+
+```python solves=gy-ketadat
+def beolvas(szoveg):
+    """(név, lemez, memória) tuple-ök; hiányzó memóriánál 0."""
+    if not szoveg:
+        return []
+    eredmeny = []
+    for resz in szoveg.split(";"):
+        nev, lemez, *tobbi = resz.split(":")
+        memoria = 0
+        if tobbi:
+            memoria = int(tobbi[0])
+        eredmeny.append((nev, int(lemez), memoria))
+    return eredmeny
+
+
+def rosszabbik(szerver):
+    """A lemez és a memória közül a nagyobb."""
+    nev, lemez, memoria = szerver
+    return max(lemez, memoria)
+
+
+def legtelibbek(szerverek, darab=2):
+    """A legterheltebb szerverek; egyezésnél név szerint."""
+    return sorted(szerverek, key=lambda sz: (-rosszabbik(sz), sz[0]))[:darab]
+
+
+def jelentes(szerverek):
+    """Egy sor a jelentéshez."""
+    return ", ".join([f"{szerver[0]} {rosszabbik(szerver)}%" for szerver in szerverek])
+
+
+adat = "web01:73:40;db01:91:88;mail01:40"
+print(jelentes(legtelibbek(beolvas(adat))))
+```
+
+:::hint for=gy-ketadat level=1
+A „rosszabbik érték” két helyen is kell: a rendezésnél és a kiírásnál. Ha egy kis függvénybe teszed, mindkettő ugyanazt használja. A beolvasásnál a csillagos név felfogja, ha van harmadik mező, és üres lista lesz, ha nincs.
+:::
+
+:::hint for=gy-ketadat level=2
+A `beolvas` ciklusában: `nev, lemez, *tobbi = resz.split(":")`, majd a memória 0, és ha a `tobbi` nem üres, `int(tobbi[0])`. A kis függvény: `max(szerver[1], szerver[2])`. A kulcs: `(-rosszabbik(sz), sz[0])`.
+:::
+
+:::solution for=gy-ketadat
+Mindhárom függvény változott, mert mindegyik a mezők **helyére** épített. Ez a tuple-ök ára: egy új mező végigfut a programon. A [7. fejezetben](chapter:P7) látsz majd rá jobbat.
+
+A `rosszabbik` külön függvény. Ha a `max(…)` a kulcsban és a kiírásban is benne volna, egy következő kérésnél (például a processzor is számítson) könnyen csak az egyiket javítanád ki.
+
+Tipikus hibák: (1) `nev, lemez, memoria = resz.split(":")` a régi sornál `ValueError`; (2) a rendezés a rosszabbik szerint megy, a kiírás viszont a lemezt mutatja, és a jelentés értelmetlennek látszik; (3) a két százalékot összeadod, és egy kétszer 60%-os szerver megelőzi a 95%-osat.
 :::
 
 :::exercise id=gy-aktivak objective="o1 o2" kind=debug ladder=independent check=gy_aktivak
@@ -952,7 +1643,7 @@ Az `eredmeny = szerverek` nem másolat, ezért a törlés a hívó `osszes` list
 :::
 
 :::exercise id=gy-kieses objective="o3 o4 o5" kind=program ladder=transfer check=gy_kieses
-**Mennyi volt a valódi kiesés?** Egy szolgáltatás kieséseit több figyelőrendszer jelzi. Mindegyik `(kezdet, vég)` párokat ad, a nap percében számolva: a `(600, 630)` a 10:00-tól 10:30-ig tartó kiesés. Ugyanazt a leállást többen is jelenthetik, eltérő határokkal, ezért az idők átfedhetik egymást. Az [5. fejezet](chapter:P5) SLA-számításához az kell, hány perc volt **összesen**, az átfedő perceket csak egyszer számolva. Írj egy `teljes_kieses(kiesesek)` függvényt, amely ezt a számot adja vissza. A párok sorrendje tetszőleges, a lista lehet üres, és nem változhat meg. Példa: a `(600, 630)`, `(620, 650)` és `(700, 710)` együtt 60 perc. A fejezet ezt a feladatot így nem mutatta meg.
+**Mennyi volt a valódi kiesés?** Egy szolgáltatás kieséseit több figyelőrendszer jelzi. Mindegyik `(kezdet, vég)` párokat ad, a nap percében számolva: a `(600, 630)` a 10:00-tól 10:30-ig tartó kiesés. Ugyanazt a leállást többen is jelenthetik, eltérő határokkal, ezért az idők átfedhetik egymást. Az [5. fejezet](chapter:P5) SLA-számításához az kell, hány perc volt **összesen**, az átfedő perceket csak egyszer számolva. Írj egy `teljes_kieses(kiesesek)` függvényt, amely ezt a számot adja vissza. A párok sorrendje tetszőleges, a lista lehet üres, és nem változhat meg. Példa: a `(600, 630)`, `(620, 650)` és `(700, 710)` együtt 60 perc.
 :::
 
 ```python starter=gy-kieses
@@ -982,6 +1673,19 @@ def teljes_kieses(kiesesek):
 print(teljes_kieses([(600, 630), (620, 650), (700, 710)]))
 ```
 
+```python solves=gy-kieses alt="Percenként megjelölve"
+def teljes_kieses(kiesesek):
+    """Az összes kiesés percben, az átfedéseket egyszer számolva."""
+    kiesett = [False] * 1440
+    for kezdet, veg in kiesesek:
+        for perc in range(kezdet, veg):
+            kiesett[perc] = True
+    return sum(1 for perc in kiesett if perc)
+
+
+print(teljes_kieses([(600, 630), (620, 650), (700, 710)]))
+```
+
 :::hint for=gy-kieses level=1
 Rajzold fel a három kiesést egy vonalra. Ha a párokat a kezdetük szerint sorba rendezed, minden új kiesésnél elég egyetlen dolgot tudni: meddig tartott az eddig megszámolt idő. Három eset van: az új később kezdődik, belelóg és túlnyúlik rajta, vagy teljesen benne van.
 :::
@@ -994,6 +1698,8 @@ Két gyűjtőváltozó kell: `osszes = 0` és `eddig = None`. A `sorted(kiesesek
 A kulcs a rendezés: ha a kiesések kezdet szerint jönnek, egy új kiesés csak az eddig megszámolt idő végével fedhet át. Ezért egyetlen szám, az `eddig` elég a múltról. A három eset: a teljesen új rész egész hossza számít; a túlnyúló kiesésnek csak az új része; a teljesen benne lévő semmit nem ad hozzá.
 
 Ellenőrzés a példán: 600–630 az első, 30 perc; a 620–650 túlnyúlik, 20 perc; a 700–710 új, 10 perc. Összesen 60.
+
+**A két megoldás összevetése.** A második egy 1440 elemű listát készít, a nap minden percéhez egyet, és megjelöli a kiesett perceket. Ha egy percet ketten is megjelölnek, az akkor is egy perc: az átfedéssel nem kell külön foglalkozni, rendezni sem kell. Az ára, hogy csak egész percekkel és egyetlen nappal működik. Egy évnyi, másodpercre pontos adatnál már több mint 31 millió elem kellene; az első megoldásnak ott is elég egyetlen szám.
 
 Tipikus hibák: (1) `sum(veg - kezdet for kezdet, veg in kiesesek)`: az átfedést kétszer számolja, 70-et ad; (2) kimarad a rendezés, és a fordított sorrendű adat rossz eredményt ad; (3) az `eddig = veg` feltétel nélkül is lefut, ekkor egy hosszú kiesésbe eső rövid visszahúzza a határt, és a következő kiesés egy részét újra megszámolja; (4) `kiesesek.sort()`, amely a hívó listáját rendezi át. Ugyanez a gondolatmenet jó naptári foglalások, karbantartási ablakok és műszakok összevonására.
 :::
@@ -1020,6 +1726,28 @@ lista.append(["db01", "mail01"])
 `["web01", ["db01", "mail01"]]`, két elem.
 
 Az `append` azt teszi a végére, amit kap, akkor is, ha az egy lista. Ha a másik lista elemeit külön-külön akarod hozzáadni, `extend` kell.
+:::
+
+:::check id=k-zip objective=o1
+A `nevek` listában négy név van, a `pontok` listában csak három szám. Mit ír ki a program?
+
+```python runnable=false
+for nev, pont in zip(nevek, pontok):
+    print(nev, pont)
+```
+
+- [ ] Négy sort, az utolsóban `None` áll a pont helyén.
+  A `zip` nem pótolja a hiányzó értéket.
+- [x] Három sort, a negyedik név kimarad.
+  A `zip` a rövidebb lista végén megáll.
+- [ ] `ValueError` hibát ad.
+  Csak akkor, ha azt is megadod: `strict=True`.
+:::
+
+:::solution for=k-zip
+Három sort.
+
+A hiányzó adatra semmi nem figyelmeztet, ezért ahol a két listának egyforma hosszúnak kell lennie, a `zip(nevek, pontok, strict=True)` a jobb: az eltérésnél hibát ad.
 :::
 
 :::check id=k-ketnev objective=o2
@@ -1078,6 +1806,25 @@ A `szelsok(ertekek)` függvény utolsó sora: `return min(ertekek), max(ertekek)
 `(40, 91)`.
 
 A függvény egyetlen értéket ad vissza, egy kételemű tuple-t. A hívó így írja: `legkisebb, legnagyobb = szelsok([73, 91, 40])`.
+:::
+
+:::check id=k-valaszt-alak objective="o3 o4" kind=choose
+Egy időjárás-állomás óránként mér: időpont, hőmérséklet, páratartalom. A nap végén a három legmelegebb óra kell, időponttal. Miben gyűjtöd a méréseket?
+
+- [ ] Három változóban: a legmelegebb, a második és a harmadik.
+  Minden mérésnél cserélgetni kellene őket, és ha holnap öt óra kell, írhatod át az egészet.
+- [ ] Három külön listában: időpontok, hőmérsékletek, páratartalmak.
+  Ha a hőmérsékleteket rendezed, az időpontok nem mozdulnak velük.
+- [x] `(időpont, fok, pára)` tuple-ök listájában.
+  Rendezéskor egy mérés minden adata együtt mozog.
+- [ ] Egyetlen listában, egymás után: `[8, 21, 40, 9, 22, 38]`.
+  Rendezés után nem lehetne tudni, melyik szám mit jelent.
+:::
+
+:::solution for=k-valaszt-alak
+Tuple-ök listájában.
+
+Egy mérés három összetartozó adat, ebből van sok. Így a kérdés egy sor: rendezés a hőmérséklet szerint, csökkenően, majd az első három.
 :::
 
 :::check id=k-egyelemu objective=o3
@@ -1174,6 +1921,25 @@ A `mentesek` a mai mentések sikerességét tartalmazza (`True` vagy `False`). A
 Ha a lista üres.
 
 Az üres listában nincs olyan elem, amely megcáfolná az állítást, ezért az `all` igaz. Az ellenőrzésben a darabszámot is nézni kell: `len(mentesek) > 0 and all(mentesek)`.
+:::
+
+:::check id=k-valaszt-eldontes objective=o5 kind=choose
+A `nevek` listában több tízezer fájlnév van. Csak azt kell tudni, van-e közöttük `.tmp` végű. Melyik illik a kérdéshez?
+
+- [x] `any(nev.endswith(".tmp") for nev in nevek)`
+  Igen–nem választ ad, és az első találatnál megáll.
+- [ ] `[nev for nev in nevek if nev.endswith(".tmp")]`
+  Felépíti az összes találat listáját. Akkor jó, ha a nevek is kellenek.
+- [ ] `".tmp" in nevek`
+  Ez egy olyan fájlt keres, amelynek a teljes neve `.tmp`.
+- [ ] `sorted(nevek)[-1].endswith(".tmp")`
+  Csak a betűrendben utolsó nevet nézi meg.
+:::
+
+:::solution for=k-valaszt-eldontes
+Az `any`.
+
+A „van-e” kérdésre egyetlen logikai érték a válasz. Ha a lista elején van találat, az `any` a többi nevet már meg sem nézi; a listaértelmezés mindig végigmegy.
 :::
 
 :::check id=k-median objective=o5
@@ -1285,23 +2051,13 @@ A határesetek: ha a `darab` nagyobb a mentések számánál, a második szelet 
 :::
 
 :::explain for=ex17
-- L1-4: Négy mentés, összekevert sorrendben: a második legfrissebb, a legfrissebb, a legrégebbi és a harmadik.
-- L6: Az első függvény a szövegből adatot készít.
-- L7: A mezők sorrendje a leírásban.
-- L8: A gyűjtőlista.
+- L1-4: Négy mentés, összekevert sorrendben: a legfrissebb nem az első.
 - L9-11: Soronként három mező, a méret számként.
-- L12: A kész lista.
-- L14: A második függvény dönt.
-- L15: A leírás a sorrendet is rögzíti.
 - L16: A tuple első eleme a dátum, ezért kulcs sem kell; csökkenő sorrendben a legfrissebb van elöl.
-- L17: Két szelet, egy tuple-ben. A határ mindkettőben ugyanaz, ezért semmi nem marad ki.
-- L19: A harmadik függvény összesít.
-- L20: A leírás.
+- L17: Két szelet egy tuple-ben. A határ mindkettőben ugyanaz, ezért semmi nem marad ki, és semmi nem szerepel kétszer.
 - L21: Generátorkifejezés: csak a méretek adódnak össze. Üres listára 0.
 - L23: A két visszaadott lista kicsomagolva.
-- L24: A megmaradó nevek egy sorban.
 - L25-26: A törölhetők egyenként, dátummal.
-- L27: 402 + 395 = 797 GB.
 :::
 
 ## A saját programod
@@ -1342,6 +2098,7 @@ A rosszabbik érték egyszerre dönti el az állapotot és a sorrendet, ezért �
 - A listaértelmezés szűr és átalakít: `[kifejezés for elem in lista if feltétel]`. Összesítéshez `sum`, `min`, `max`, `any`, `all`; üres listánál a `min` és a `max` hibát ad.
 - A `sorted` új listát ad, a `sort` helyben rendez és `None`-t ad vissza. A `key` mondja meg, mi szerint; a tuple-kulcs több szempontot kezel.
 - A `split` mezőkre vág, a `join` összefűz. A mezők szövegek: a számokat rögtön alakítsd át, különben a rendezés csendben rossz lesz.
+- Listás feladatnál előbb az adat alakját döntsd el: írj le egy elemet, aztán hármat. Utána a kérdés szavaiból kiderül, hogy szűrni, átalakítani, összesíteni vagy rendezni kell.
 - A kiugró értékek az átlagot elhúzzák. A tipikus esetet a medián, a lassú végét a p95 és a p99 mutatja.
 - Következik a [7. fejezet](chapter:P7): szótárak és halmazok. A mezőket a helyük helyett a nevükkel éred el, és egy szervert azonnal megtalálsz a neve alapján.
 :::

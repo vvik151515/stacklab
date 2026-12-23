@@ -51,9 +51,44 @@ A leggyakoribb kérdésed ez lesz: „pontosan mit csinál ez?” Erre a referen
 
 **Hogyan működik?** A **bevezető** kézen fog, és sorrendben halad. Az **útmutató** egyetlen feladatot old meg lépésekben. A **referencia** minden részletet leír, magyarázat nélkül, kereshető sorrendben. A negyedik fajta, a **háttéranyag**, a „miért” kérdésre válaszol.
 
-**Mire használjuk?** Ha elakadsz, előbb nevezd meg, melyik kérdésed van. „Hogyan kezdjek hozzá?” esetén a referencia elriaszt. „Mi történik, ha üres a szöveg?” esetén a bevezető nem segít.
+**Miről ismered fel?** Ha elakadsz, előbb nevezd meg, melyik kérdésed van. „Hogyan kezdjek hozzá?” esetén a referencia elriaszt. „Mi történik, ha üres a szöveg?” esetén a bevezető nem segít. Az oldal is elárulja magát: a bevezető mesél, az útmutató lépéseket sorol, a referencia fejlécekkel és rövid mondatokkal van tele.
 
 **Mire figyelj?** A referenciát nem elejétől végéig olvassuk. Megkeresed a függvényt, és négy dolgot nézel meg: a fejlécét, mit ad vissza, mit csinál különleges esetben, és melyik változattól létezik. A Python referenciája modulonként halad; a modulok téma szerint állnak. A szövegkezelők között van például a `textwrap`, amely hosszú szövegeket tördel és rövidít. Később a leírásából kell majd megtanulnod.
+:::
+
+:::exercise id=pb-hol objective=o4 kind=design ladder=try check=pb_hol
+**Melyiket nyitod ki?** Négy kérdés, négy leírásfajta. Mindegyik mellé azt írd, amelyik a leggyorsabban felel: `"bevezető"`, `"útmutató"`, `"referencia"` vagy `"háttéranyag"`.
+:::
+
+```python starter=pb-hol
+# Mit ad vissza a sum, ha üres a lista?
+elso = "?"
+
+# Soha nem írtam még weboldalt. Mivel kezdjem?
+masodik = "?"
+
+# Miért nem változtatható meg egy szöveg a Pythonban?
+harmadik = "?"
+
+# Egy könyvtárat már használok; most e-mailt is kell küldenem vele.
+negyedik = "?"
+```
+
+```python solves=pb-hol
+elso = "referencia"
+masodik = "bevezető"
+harmadik = "háttéranyag"
+negyedik = "útmutató"
+```
+
+:::hint for=pb-hol level=1
+Mit szeretnél a végén: egy pontos mondatot, egy induló tudást, egy elvégzett feladatot, vagy azt, hogy értsd az okát?
+:::
+
+:::solution for=pb-hol
+A `sum` üres listára adott eredménye egyetlen pontos mondat: **referencia**. A teljesen új témához **bevezető** kell. A „miért” **háttéranyag**. Az e-mail egy konkrét feladat, az alapokat már ismered: **útmutató**.
+
+A második és a negyedik kérdés könnyen összekeverhető. A bevezető tanítani akar, és ő választja a példát. Az útmutató feltételezi az alapokat, és a te feladatodat oldja meg.
 :::
 
 ## Egy függvény leírásának részei
@@ -103,6 +138,25 @@ True
 
 A fejléc neve [[szignatúra]]. A bonyolultabbak elsőre titkosírásnak látszanak, pedig csak néhány jel ismétlődik bennük:
 
+Műveleteket is kérdezhetsz így. A `partition` a szövegek művelete, ezért a `str` (szöveg) típus nevével együtt kell leírni:
+
+```terminal id=t2 level=1
+> python -c "help(str.partition)"
+Help on method_descriptor:
+
+partition(self, sep, /) unbound builtins.str method
+    Partition the string into three parts using the given separator.
+…
+```
+
+:::explain for=t2
+- L1: A `str.partition` jelentése: a szövegek `partition` művelete.
+:::
+
+A sor végi megjegyzés azt mondja, minek a művelete: a `str` típusé. A fejléc első neve, a `self`, meglepő lehet. Nem kell megadnod: a `self` az a szöveg, amely a **pont előtt** áll. A `"nyelv: hu".partition(":")` hívásban a `self` a `"nyelv: hu"`, a `sep` pedig a `":"`. A weboldal ezt el is hagyja, és így írja: `str.partition(sep)`.
+
+A `sorted` fejlécében már több jel van:
+
 :::figure id=f-szignatura src=szignatura.svg alt="A sorted függvény fejléce részekre bontva: sorted, zárójelben iterable, perjel, csillag, key egyenlő None, reverse egyenlő False. A perjel előtti iterable csak hely szerint adható át. A csillag utáni key és reverse csak név szerint. Az egyenlőségjel utáni érték az alapértelmezés, ezért ez a kettő elhagyható."
 A `sorted` fejléce. A perjel és a csillag nem argumentum: csak elválasztja, mit hogyan lehet átadni.
 :::
@@ -115,6 +169,17 @@ A `sorted` fejléce. A perjel és a csillag nem argumentum: csak elválasztja, m
 | `*` | ami **utána** van, azt csak név szerint adhatod meg | `sorted(lista, True)` hibás |
 | `*név` | akárhány érték | `print(*objects, …)` |
 | `[név]` | régebbi jelölés: elhagyható | `str.lstrip([chars])` |
+
+Próbáld ki a jeleket, mielőtt hibát kapnál tőlük a saját programodban. A hívást te írod, az ábra pedig megmutatja, melyik érték hová kerül:
+
+:::viz id=v-fejlec kind=signature
+```json
+{"title": "Melyik érték hová kerül?", "samples": [{"header": "sorted(iterable, /, *, key=None, reverse=False)", "call": "sorted([71, 94, 88])"}, {"header": "print(*objects, sep=' ', end='\\n')", "call": "print('alma', 'körte')"}, {"header": "rajzol(alak, /, szin='fekete', *, vastag=1)", "call": "rajzol('kör')"}], "goals": [{"text": "sorted: kérj csökkenő sorrendet.", "got": {"reverse": "True"}}, {"text": "sorted: add a True értéket név nélkül, és olvasd el, miért hibás.", "says": "legfeljebb"}, {"text": "print: három érték kerüljön az objects helyére, kötőjel legyen köztük.", "got": {"sep": "'-'"}}, {"text": "rajzol: legyen piros, de a szin nevet ne írd le.", "got": {"szin": "'piros'"}}, {"text": "rajzol: érd el, hogy kétszer kapjon értéket a szin.", "says": "Kétszer"}]}
+```
+A kék felső szélű dobozok a hívásodból kaptak értéket, a szürkék az alapértékükkel dolgoznak, a pirosnak nincs miből. A függvény közben nem fut le: csak a fejléc szabályait követjük végig.
+:::
+
+A Python ugyanezt teszi minden hívásnál, még mielőtt a függvény első sora lefutna. Ha valami nem illik a fejlécre, `TypeError` lesz belőle:
 
 ```python id=ex2 level=1 expect=error
 pontok = [71, 94, 88]
@@ -142,9 +207,48 @@ A `sorted` két elhagyható argumentumát csak név szerint lehet megadni.
 
 **Hogyan működik?** Balról jobbra olvasod. Az egyenlőségjel nélküli nevek kötelezők. Az egyenlőségjelesek elhagyhatók. A `*` utániakat ki kell írni névvel: az ilyen [[kulcsszavas argumentum]] azért jó, mert a hívásnál is látszik, mit jelent. A `sorted(pontok, True)` olvasójának fogalma sem volna, mire vonatkozik a `True`.
 
-**Mire használjuk?** Ez az első, amit megnézel egy új függvénynél. A `help(divmod)` a gépeden lévő változat leírását írja ki, a weboldal ugyanezt példákkal.
+**Miről ismered fel?** Ez az első, amit megnézel egy új függvénynél, és akkor is ide térsz vissza, ha `TypeError` hibát kapsz, amelyben *argument* szerepel. A `help(divmod)` a gépeden lévő változat leírását írja ki, a weboldal ugyanezt példákkal.
 
 **Mire figyelj?** A fejléc azt mondja meg, **hogyan** hívd, azt nem, hogy **mit** csinál. A `Return …` kezdetű mondatot mindig olvasd el: abból derül ki, hogy új értéket kapsz-e, vagy a függvény a kapott listát alakítja át, és `None` jön vissza.
+:::
+
+:::exercise id=pb-visszaad objective=o1 kind=predict ladder=try check=pb_visszaad
+**Mit kapsz vissza?** Három leírás első mondatai, és mindegyik alatt egy hívás. Csak a mondatokból dolgozz, ne futtasd.
+:::
+
+```python starter=pb-visszaad
+# random.shuffle(x): Shuffle the sequence x in place.
+#   uj = random.shuffle(nevek)
+# Mi lesz az uj?  "kevert lista" / "None"
+uj = "?"
+
+# random.sample(population, k): Returns a new list containing elements from
+# the population while leaving the original population unchanged.
+#   harom = random.sample(nevek, 3)
+# A nevek listában 10 név volt. Hány lesz benne a hívás után?
+maradt = "?"
+
+# dict.pop(key[, default]): If key is in the dictionary, remove it and return
+# its value, else return default.
+#   pont = pontok.pop("Eszti", 0)
+# A pontok szótárban nincs "Eszti". Mi lesz a pont?
+pont = "?"
+```
+
+```python solves=pb-visszaad
+uj = "None"
+maradt = 10
+pont = 0
+```
+
+:::hint for=pb-visszaad level=1
+Keresd meg minden mondatban az igét: *shuffle … in place*, *returns a new list*, *remove … and return*. Mi történik a kapott adattal, és mi jön vissza?
+:::
+
+:::solution for=pb-visszaad
+Az *in place* azt jelenti: helyben. A `shuffle` a kapott listát keveri meg, és nem ad vissza semmit, vagyis `None` jön. A `sample` **új** listát ad, az eredeti változatlan (*unchanged*), tehát marad a 10 név. A `pop` harmadik mondatrésze a hiányzó kulcsról szól: *else return default*, ezért `0`.
+
+A `nevek = random.shuffle(nevek)` sor emiatt gyakori hiba: a megkevert lista elveszik, a `nevek` értéke `None` lesz.
 :::
 
 :::exercise id=pb-dal objective="o2" kind=program ladder=try check=pb_dal
@@ -246,6 +350,38 @@ wikipedia.org
 - L4: Ha nincs előtag, a szöveg változatlan. Ezt is a leírás ígéri.
 :::
 
+Miért csak a bal szélről tűnnek el a betűk, és mikor áll meg? A kísérlet az eredményt mutatja, a belsejét nem. Ha írsz egy saját, egyszerű változatot, a szabály is láthatóvá válik:
+
+```python id=ex9 level=2
+def levag(szoveg, jelek):
+    """Amit az lstrip a leírása szerint tesz."""
+    marad = szoveg
+    while marad != "" and marad[0] in jelek:
+        marad = marad[1:]
+    return marad
+
+print(levag("w.wiki.hu", "w."))
+print("w.wiki.hu".lstrip("w."))
+```
+
+```output for=ex9
+iki.hu
+iki.hu
+```
+
+:::explain for=ex9
+- L1-2: Két adat: a szöveg, és azok a jelek, amelyeket le szabad venni.
+- L3: Kezdetben az egész szöveg megvan.
+- L4: Két feltétel. Az első megvéd attól, hogy üres szövegből kérjünk első betűt. A második azt kérdezi, benne van-e a **bal szélső** jel a levehetők között.
+- L5: Ha benne van, egy jel elmarad az elejéről, és jöhet a következő kör.
+- L6: Az első olyan jelnél, amely nincs a készletben, vége. Ami utána áll, ahhoz már nem nyúlunk.
+- L8-9: A saját változat és a beépített ugyanazt adja. Ez is kísérlet: a magyarázatunkat ellenőrizzük vele.
+:::
+
+:::trace id=kt-lstrip for=ex9 watch="marad" line=5 first=".wiki.hu"
+Mi marad a szövegből minden alkalommal, amikor a `marad = marad[1:]` sor lefutott? Figyeld meg, melyik betűnél nem áll meg, pedig te megállnál.
+:::
+
 Az ilyen hiba azért veszélyes, mert a legtöbb címnél **jó** az eredmény: a `www.python.org` hibátlanul átmegy. Csak a `w` betűvel kezdődőnél romlik el.
 
 :::claim id=c-lstrip
@@ -257,9 +393,94 @@ Az `lstrip` argumentuma nem előtag, hanem a levágandó karakterek halmaza.
 
 **Hogyan működik?** Egy [[kísérlet]] három részből áll: mit vársz, mit futtatsz, mit kaptál. A várakozást **előbb** kell kimondani, különben utólag bármilyen eredményt természetesnek látsz. Három esetet mindig érdemes kipróbálni: egy szokásosat, egy üreset, és azt, amikor nem található, amit keresel.
 
-**Mire használjuk?** Minden új függvénynél, még mielőtt a programodba kerül. Külön fájlban vagy a `python -c` paranccsal, hogy csak egy dolgot vizsgálj egyszerre.
+**Miről ismered fel?** Olyan függvényt írnál be a programodba, amelyet még nem használtál, vagy azon kapod magad, hogy „biztosan így működik”. Kísérletezz külön fájlban vagy a `python -c` paranccsal, hogy egyszerre csak egy dolgot vizsgálj.
 
 **Mire figyelj?** A kísérlet csak arra az esetre felel, amelyet kipróbáltál. A leírás minden esetre vonatkozik, de félreérthető. A kettő **együtt** ad biztos tudást.
+:::
+
+:::exercise id=pb-varom objective=o2 kind=predict ladder=try check=pb_varom
+**Előbb a várakozás.** A `zfill` leírásából eddig csak az első mondatot olvastad. A többi:
+
+> A leading sign prefix (`'+'`/`'-'`) is handled by inserting the padding *after* the sign character rather than before. The original string is returned if *width* is less than or equal to `len(s)`.
+
+Magyarul: ha előjellel kezdődik, a nullák az előjel **után** kerülnek; ha a szöveg már elég hosszú, változatlanul jön vissza. Írd be, mit vársz, és csak utána ellenőrizd.
+:::
+
+```python starter=pb-varom
+# "7".zfill(3)
+szokasos = "?"
+
+# "2027".zfill(2)
+hosszabb = "?"
+
+# "-5".zfill(4)
+elojeles = "?"
+
+# "".zfill(2)
+ures = "?"
+```
+
+```python solves=pb-varom
+szokasos = "007"
+hosszabb = "2027"
+elojeles = "-005"
+ures = "00"
+```
+
+:::hint for=pb-varom level=1
+Mind a négy eset az idézett mondatok egyikéhez tartozik. A teljes hossz a `width`, az előjel is beleszámít.
+:::
+
+:::solution for=pb-varom
+`007`, `2027`, `-005`, `00`.
+
+A második a legfontosabb: a `zfill` **nem vág**. Aki azt hiszi, hogy a `zfill(2)` mindig két jelet ad, annak a `2027` meglepetés. A `-005` négy jel, mert az előjel is számít.
+
+Ha valamelyiket elvétetted, nézd meg, melyik mondat döntötte volna el. Az a mondat a tanulság, nem az eredmény.
+:::
+
+### Ha a nevét sem tudod
+
+Eddig mindig megkaptad a függvény nevét. A saját programodnál viszont csak azt tudod, mit szeretnél elérni. A név megkeresése külön lépés, és nem emlékezetből megy:
+
+1. **Mondd ki, miből mi legyen.** Például: egy szövegből két rész, az első kettőspontnál kettévágva. Amíg ezt nem tudod egy mondatban leírni, a keresés sem fog menni.
+2. **Kérdezd meg, minek a művelete.** Szövegből indulsz, tehát a szövegek műveletei között keresel. Lista, szótár, véletlen: mind külön fejezet a referenciában.
+3. **Fusd végig a neveket.** A legtöbb egy angol ige vagy egy darabja: *split* (vág), *find* (keres), *part* (rész). A `dir` ki is írja őket.
+4. **Két-három jelöltnek olvasd el az első mondatát.** Ennyi elég, hogy kiderüljön, érdemes-e tovább olvasni.
+5. **Ha nincs ilyen, rakd össze abból, amit ismersz.** Egy saját tízsoros függvény is jó megoldás. Ha később találsz rá készet, kicseréled.
+
+```python id=ex8 level=2
+muveletek = [nev for nev in dir(str) if not nev.startswith("_")]
+print(muveletek[:5])
+
+for nev in muveletek:
+    if "split" in nev or "part" in nev:
+        print(nev)
+```
+
+```output for=ex8
+['capitalize', 'casefold', 'center', 'count', 'encode']
+partition
+rpartition
+rsplit
+split
+splitlines
+```
+
+:::explain for=ex8
+- L1: A `dir(str)` a szövegek összes műveletének nevét adja, listában. Az aláhúzással kezdődők a Python belső ügyei, ezeket kihagyjuk.
+- L2: Az első öt név, ábécésorrendben. Van köztük ismerős?
+- L4-6: Csak azokat írjuk ki, amelyek nevében a vágás vagy a rész angol szava szerepel. Öt jelölt maradt a több tucatból.
+:::
+
+:::concept id=fo-dir covers="bi:dir" title="dir: mit tud ez a típus?"
+**Milyen problémát old meg?** Tudod, milyen adatod van, de nem tudod, mit lehet vele csinálni. Találgatni hosszú volna.
+
+**Hogyan működik?** A `dir` egy típus vagy modul nevét kapja, és szövegek listájaként visszaadja minden műveletének a nevét. Csak neveket ad, magyarázatot nem: ahhoz a `help` vagy a weboldal kell.
+
+**Miről ismered fel?** Van egy adatod, és úgy kezdődik a kérdésed: „lehet ezzel olyat csinálni, hogy…”. A név keresése ilyenkor jön, a leírás olvasása csak utána.
+
+**Mire figyelj?** A lista a **te** Python-változatod műveleteit mutatja, ezért arra is jó, hogy eldöntsd, megvan-e nálad egy művelet. Attól viszont, hogy egy név ígéretes, még nem biztos, hogy azt csinálja, amire gondolsz.
 :::
 
 :::worked id=mo-partition
@@ -328,6 +549,39 @@ Ha beírsz egy kérdést a keresőbe, blogbejegyzést, fórumválaszt, videót �
 **Mire figyelj?** Az elsődleges forrás is tévedhet, és a program is eltérhet tőle. Ezért kell mellé kísérlet. Amire nincs leírás, csak megfigyelésed, arra ne építs: a következő kiadásban megváltozhat.
 :::
 
+Két szempont, és az első fontosabb. Hogyan lesz ebből sorrend? Írjunk minden találat mellé egy párt: **nem** elsődleges-e, és **nem** a mi változatunkról szól-e.
+
+```python id=ex10 level=2
+verzio = (3, 12)
+talalatok = [
+    ("fórumválasz", "másodlagos", (3, 12)),
+    ("hivatalos leírás", "elsődleges", (3, 8)),
+    ("hivatalos leírás", "elsődleges", (3, 12)),
+]
+
+for nev, fajta, melyik in talalatok:
+    nem_elsodleges = fajta != "elsődleges"
+    mas_valtozat = melyik != verzio
+    print((nem_elsodleges, mas_valtozat), nev, melyik)
+
+print(sorted([(True, False), (False, True), (False, False)]))
+```
+
+```output for=ex10
+(True, False) fórumválasz (3, 12)
+(False, True) hivatalos leírás (3, 8)
+(False, False) hivatalos leírás (3, 12)
+[(False, False), (False, True), (True, False)]
+```
+
+:::explain for=ex10
+- L1-6: A saját változatunk és három találat.
+- L8-11: Mindkét kérdést úgy tesszük fel, hogy a `False` legyen a jó válasz. A párban a fontosabb szempont áll elöl.
+- L13: A párok rendezése az első elemmel kezdődik, és csak egyenlőségnél nézi a másodikat. A `False` megelőzi a `True` értéket, ezért a legjobb találat párja, a `(False, False)` kerül előre.
+:::
+
+A rendezésnek már csak meg kell mondani, hogy ezt a párt számolja ki minden elemhez. Erre való a `key`, amelynek a `*` utáni helyét az előbb láttad:
+
 ```python id=ex5 level=2
 FORRASOK = [
     ("blogbejegyzés", "másodlagos", (3, 6)),
@@ -338,7 +592,11 @@ FORRASOK = [
 
 def rangsor(forrasok, verzio):
     """A legjobb forrás elöl: előbb az elsődleges, azon belül a pontos változat."""
-    return sorted(forrasok, key=lambda f: (f[1] != "elsődleges", f[2] != verzio))
+    def rossz_pontok(forras):
+        nev, fajta, melyik = forras
+        return (fajta != "elsődleges", melyik != verzio)
+
+    return sorted(forrasok, key=rossz_pontok)
 
 for nev, fajta, melyik in rangsor(FORRASOK, (3, 12)):
     print(f"{fajta:<12}{melyik[0]}.{melyik[1]:<4}{nev}")
@@ -354,9 +612,12 @@ másodlagos  3.6   blogbejegyzés
 :::explain for=ex5
 - L1-6: Négy találat. Mindegyikről azt jegyeztük fel, milyen fajta, és melyik Python-változatról szól.
 - L8-9: Rangsorolni csak a saját változatunk ismeretében lehet, ezért az is paraméter.
-- L10: A rendezés kulcsa egy pár: elsődleges-e, és a mi változatunkról szól-e. A `False` kisebb, mint a `True`, ezért ami **megfelel**, az kerül előre.
-- L12-13: A 3.12-es változathoz keresünk, és a pontos változatú hivatalos leírás lesz az első.
+- L10-12: A segédfüggvény egyetlen találathoz adja meg az előbbi párt. Belül van, ezért látja a `verzio` értékét.
+- L14: A `sorted` minden elemre meghívja, és a kapott párok szerint rendez. A találatok maguk nem változnak.
+- L16-17: A 3.12-es változathoz keresünk, és a pontos változatú hivatalos leírás lesz az első.
 :::
+
+Ugyanez egy sorban, `lambda` alakban: `key=lambda f: (f[1] != "elsődleges", f[2] != verzio)`. Rövidebb, de az olvasónak fejben kell tartania, mi az `f[1]` és az `f[2]`.
 
 A fórumválasz a 3.12-es változatról szól, mégis a régebbi hivatalos leírás mögé került. Ez döntés kérdése: ha a dolog a 3.8 óta változott, a friss fórumválasz hasznosabb lehet. A szabály csak segít; a végső szó a kísérleté a saját gépeden.
 
@@ -376,7 +637,11 @@ print(hianyzik({"removeprefix": (3, 9), "zfill": (2, 2)}, (3, 8)))
 
 ```python solves=pb-azota
 def hianyzik(fuggvenyek, verzio):
-    return [nev for nev, ettol in fuggvenyek.items() if ettol > verzio]
+    hianyzok = []
+    for nev, ettol in fuggvenyek.items():
+        if ettol > verzio:
+            hianyzok.append(nev)
+    return hianyzok
 
 
 print(hianyzik({"removeprefix": (3, 9), "zfill": (2, 2)}, (3, 8)))
@@ -387,6 +652,8 @@ Egy függvény akkor hiányzik, ha a megjelenése **későbbi**, mint a mi vált
 :::
 
 :::solution for=pb-azota
+A ciklus egyetlen feltételes listaépítés, ezért így is írható: `[nev for nev, ettol in fuggvenyek.items() if ettol > verzio]`.
+
 Ha a függvény a `(3, 9)`-ben jelent meg, a `(3, 9)`-ben már megvan, tehát szigorú `>` kell.
 
 Szövegként összehasonlítva rossz volna az eredmény: a `"3.12"` a betűrendben megelőzi a `"3.9"` szöveget. Ez a hiba valódi programokban is előfordult, amikor megjelent a 3.10.
@@ -414,7 +681,7 @@ Egy RFC több tíz oldal. Ezt sem kell végigolvasni:
 
 **Hogyan működik?** Az RFC 2119 nagybetűs kulcsszavakat rögzít. A **MUST** feltétlen követelmény, a **MUST NOT** feltétlen tiltás. A **SHOULD** ajánlás: el lehet térni tőle, de csak megfontolt okból. A **MAY** valódi szabadság: a másik félnek mindkét esetre fel kell készülnie.
 
-**Mire használjuk?** Olvasás közben minden ilyen mondatból egy [[követelmény]] lesz, és minden követelményből egy ellenőrzés. A MUST megsértése hiba, a SHOULD megsértése figyelmeztetés, a MAY pedig egy olyan eset, amelyet a programnak el kell fogadnia.
+**Miről ismered fel?** Nagybetűs angol segédigéket látsz egy leírásban. Olvasás közben minden ilyen mondatból egy [[követelmény]] lesz, és minden követelményből egy ellenőrzés. A MUST megsértése hiba, a SHOULD megsértése figyelmeztetés, a MAY pedig egy olyan eset, amelyet a programnak el kell fogadnia.
 
 **Mire figyelj?** Ezeket a szavakat csak akkor kell így érteni, ha a dokumentum ezt kimondja, és nagybetűvel írja őket. A saját leírásaidban is használhatod őket, de akkor következetesen.
 :::
@@ -425,6 +692,48 @@ Az RFC 2119 szerint a MUST a leírás feltétlen követelményét jelöli.
 
 :::claim id=c-should
 A SHOULD ajánlás: különleges körülmények között lehet érvényes ok arra, hogy valaki eltérjen tőle.
+:::
+
+:::exercise id=pb-must objective=o3 kind=design ladder=try check=pb_must
+**Kaputelefon névtáblája.** Egy társasház kaputelefonjához ez a leírás tartozik, és az elején ott áll, hogy a kulcsszavakat az RFC 2119 szerint kell érteni:
+
+> 1. The name MUST NOT be empty.
+> 2. The name SHOULD be at most 20 characters long.
+> 3. The name MAY contain a flat number.
+> 4. The keyboard is easy to clean.
+
+Mit tegyen a program a négy esetben? `"hiba"`, `"figyelmeztetés"`, `"elfogadja"` vagy `"nem követelmény"`.
+:::
+
+```python starter=pb-must
+# A név: "" (üres)
+ures = "?"
+
+# A név: "Szentgyörgyváry-Kovács Eszter"
+hosszu = "?"
+
+# A név: "Kovács 3/2"
+szamos = "?"
+
+# A 4. mondat: mit ellenőrizzen belőle a program?
+billentyuzet = "?"
+```
+
+```python solves=pb-must
+ures = "hiba"
+hosszu = "figyelmeztetés"
+szamos = "elfogadja"
+billentyuzet = "nem követelmény"
+```
+
+:::hint for=pb-must level=1
+Keresd meg mind a négyhez a mondatát, és abban a nagybetűs szót. Hol nincs ilyen?
+:::
+
+:::solution for=pb-must
+Az üres név MUST NOT, tehát **hiba**. A 29 betűs név SHOULD: a program **figyelmeztet**, de elfogadja, mert lehet jó oka. A lakásszám MAY: **elfogadja**, szó nélkül. A negyedik mondat csak tájékoztat, nincs mit ellenőrizni rajta.
+
+A MAY mondatot könnyű átugrani, mert nem tilt semmit. Pedig ez is munkát ad: aki csak betűket enged a névbe, az elutasít egy olyan nevet, amely a leírás szerint jó.
 :::
 
 A szabványok az alakot gyakran nem mondatokkal, hanem **nyelvtannal** írják le. Ez az RFC 3339-ben a dátum:
@@ -439,9 +748,20 @@ A szabványok az alakot gyakran nem mondatokkal, hanem **nyelvtannal** írják l
 
 **Hogyan működik?** Minden sor egy nevet határoz meg: bal oldalon a név, jobb oldalon az, miből áll. A `4DIGIT` pontosan négy számjegy. Az idézőjelben álló jelet szó szerint kell leírni. A `;` utáni rész megjegyzés. A `/` választást jelent, a szögletes zárójel elhagyható részt, az `1*DIGIT` egy vagy több számjegyet.
 
-**Mire használjuk?** Bemenetek ellenőrzésére és próbaesetek gyűjtésére. Alulról felfelé érdemes olvasni: előbb a legkisebb részeket, aztán azt, hogyan állnak össze.
+**Miről ismered fel?** Rövid sorokat látsz: név, egyenlőségjel, aztán jelek és más nevek. Alulról felfelé érdemes olvasni: előbb a legkisebb részeket, aztán azt, hogyan állnak össze. Bemenet ellenőrzéséhez és próbaesetek gyűjtéséhez ez a legpontosabb forrás.
 
-**Mire figyelj?** A nyelvtan az **alakot** írja le, az értelmet nem mindig. A `2027-02-31` minden részének jó az alakja, mégsem létező nap. Ezért áll a sor mellett a megjegyzés, és ezért van a szabványban külön fejezet a megkötésekről.
+**Mire figyelj?** A nyelvtan az **alakot** írja le, az értelmet nem mindig. A `2027-02-31` minden részének jó az alakja, mégsem létező nap. Ezért áll a sor mellett a megjegyzés, és ezért van a szabványban külön fejezet a megkötésekről. Egy meglepetés: az idézőjelben álló **betű** kis- és nagybetűként is jó, tehát a `"Z"` a `z` jelet is megengedi.
+:::
+
+:::claim id=c-abnf
+Az RFC-k nyelvtanában (ABNF) az idézőjelbe tett betűk kis- és nagybetűs alakja egyenértékű.
+:::
+
+:::viz id=v-nyelvtan kind=grammar
+```json
+{"title": "Melyik szabály melyik jelet veszi el?", "rules": ["date-fullyear = 4DIGIT", "date-month = 2DIGIT ; 01-12", "date-mday = 2DIGIT ; 01-31, a hónaptól függ", "full-date = date-fullyear \"-\" date-month \"-\" date-mday"], "samples": ["2027-03-05", "2027-3-5", "2027/03/05", "2027-02-31", "2027-03-051"]}
+```
+Próbáld végig a kész szövegeket, aztán írj sajátot. Melyiknél akad el előbb, és mire várt volna? Keress olyan szöveget is, amelynek jó az alakja, mégsem létező nap. A nyelvtan alul átírható: hogyan engednéd meg a `2027-3-5` alakot is?
 :::
 
 Alakítsuk át követelménylistává, és írjuk meg:
@@ -454,9 +774,65 @@ Alakítsuk át követelménylistává, és írjuk meg:
 | 4 | a hónap 1 és 12 közötti | megjegyzés |
 | 5 | a nap a hónapnak megfelelő, szökőévvel | megjegyzés, 5.7. szakasz |
 
+Az első négy követelmény egy-egy egyszerű kérdés. Az ötödik nehezebb, ezért külön oldjuk meg. Az RFC szerint szökőév az, amelyik néggyel osztható, kivéve a századfordulókat; azok közül csak a 400-zal oszthatók. Két alakban írjuk meg:
+
+```python id=ex11 level=3
+def szokoev(ev):
+    if ev % 400 == 0:
+        return True
+    if ev % 100 == 0:
+        return False
+    return ev % 4 == 0
+
+def szokoev_tomor(ev):
+    return ev % 4 == 0 and (ev % 100 != 0 or ev % 400 == 0)
+
+for ev in (2027, 2028, 1900, 2000):
+    print(ev, szokoev(ev), szokoev_tomor(ev))
+
+elteres = [ev for ev in range(1, 3001) if szokoev(ev) != szokoev_tomor(ev)]
+print("eltérés:", elteres)
+```
+
+```output for=ex11
+2027 False False
+2028 True True
+1900 False False
+2000 True True
+eltérés: []
+```
+
+:::explain for=ex11
+- L1-3: A legritkább eset jön elöl: a 400-zal osztható év biztosan szökőév, itt vége.
+- L4-5: Ide csak az jut, ami 400-zal nem osztható. Ha százas, akkor nem szökőév.
+- L6: Ami ezután marad, annál már csak a négyes szabály számít.
+- L8-9: Ugyanez egyetlen kifejezésben: osztható néggyel, **és** vagy nem százas, vagy 400-zal is osztható. A zárójel nélkül a sor mást jelentene, mert az `and` erősebben köt, mint az `or`.
+- L11-12: Négy év, mindegyik más úton jut el a válaszig.
+- L14-15: Két alakról nem ránézésre döntjük el, hogy ugyanaz. Háromezer évre összevetjük, és nincs eltérés.
+:::
+
+Az első alakot mondatról mondatra a szabályból írtuk, a második tömörebb. A programba az első kerül: ha valaki a szabvánnyal veti össze, könnyebb dolga lesz. A többi követelmény:
+
 ```python id=ex6 level=3
 def szokoev(ev):
-    return ev % 4 == 0 and (ev % 100 != 0 or ev % 400 == 0)
+    if ev % 400 == 0:
+        return True
+    if ev % 100 == 0:
+        return False
+    return ev % 4 == 0
+
+def napok_szama(ev, honap):
+    if honap == 2:
+        return 29 if szokoev(ev) else 28
+    if honap in (4, 6, 9, 11):
+        return 30
+    return 31
+
+def csak_szamjegy(szoveg):
+    for jel in szoveg:
+        if jel not in "0123456789":
+            return False
+    return True
 
 def datum_hiba(szoveg):
     """Az első megsértett követelmény, vagy None (RFC 3339, full-date)."""
@@ -465,17 +841,20 @@ def datum_hiba(szoveg):
         return "1: három rész kell"
     if [len(resz) for resz in reszek] != [4, 2, 2]:
         return "2: rossz hosszúságú rész"
-    if not all(jel in "0123456789" for resz in reszek for jel in resz):
+    if not csak_szamjegy("".join(reszek)):
         return "3: nem számjegy"
     ev, honap, nap = [int(resz) for resz in reszek]
     if not 1 <= honap <= 12:
         return "4: nincs ilyen hónap"
-    napok = [31, 29 if szokoev(ev) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-    if not 1 <= nap <= napok[honap - 1]:
+    if not 1 <= nap <= napok_szama(ev, honap):
         return "5: nincs ilyen nap"
     return None
 
-for proba in ["2027-03-05", "2027-3-5", "2027/03/05", "2027-13-05", "2027-02-29", "2028-02-29", "1900-02-29"]:
+probak = [
+    "2027-03-05", "2027-3-5", "2027/03/05", "2027-0a-05",
+    "2027-13-05", "2027-02-29", "2028-02-29",
+]
+for proba in probak:
     print(proba, datum_hiba(proba))
 ```
 
@@ -483,23 +862,25 @@ for proba in ["2027-03-05", "2027-3-5", "2027/03/05", "2027-13-05", "2027-02-29"
 2027-03-05 None
 2027-3-5 2: rossz hosszúságú rész
 2027/03/05 1: három rész kell
+2027-0a-05 3: nem számjegy
 2027-13-05 4: nincs ilyen hónap
 2027-02-29 5: nincs ilyen nap
 2028-02-29 None
-1900-02-29 5: nincs ilyen nap
 ```
 
 :::explain for=ex6
-- L1-2: A szökőév külön szabály, ezért külön függvény. Néggyel osztható, de a százasok közül csak a 400-zal oszthatók. Ez az RFC meghatározása is.
-- L4-5: A függvény az első megsértett követelményt adja vissza, és a leírása megnevezi, melyik szabályt ellenőrzi.
-- L6-8: Az első követelmény szerint a szövegnek három részre kell esnie. Az üzenet sorszáma visszavezet a táblázathoz.
-- L9-10: A második követelmény a részek pontos hossza. A `2027-3-5` itt bukik el.
-- L11-12: A harmadik: minden jel a tíz ASCII-számjegy egyike. Az `isdecimal` más írások számjegyeit is elfogadná, ezért itt nem elég.
-- L13: Innentől a részek biztosan számmá alakíthatók. Ezért kellett a jeleket előbb ellenőrizni.
-- L14-15: A negyedik követelmény a hónap határai.
-- L16-18: Az ötödik a napé, és ez az évtől is függ, mert a február hossza változik. A lista 0-tól számoz, a hónapok 1-től, ezért kell a `- 1`.
-- L19: Ide csak akkor jut el a program, ha egyik követelmény sem sérült.
-- L21-22: Hét próba: egy jó, és minden szabályhoz legalább egy. A `None` azt jelenti, nincs hiba. 1900 nem szökőév, 2028 igen.
+- L1-6: Az előbbi függvény, változatlanul.
+- L8-13: Hány napos a hónap? A február az évtől is függ, négy hónap harmincnapos, a többi harmincegy.
+- L15-19: A harmadik követelmény külön függvényt kapott. Az első rossz jelnél `False`; ha a ciklus végigért, minden jel számjegy volt. Az `isdecimal` más írások számjegyeit is elfogadná, ezért itt nem elég.
+- L21-22: A függvény az első megsértett követelményt adja vissza, és a leírása megnevezi, melyik szabályt ellenőrzi.
+- L23-25: Az első követelmény szerint a szövegnek három részre kell esnie. Az üzenet sorszáma visszavezet a táblázathoz.
+- L26-27: A második követelmény a részek pontos hossza. A `2027-3-5` itt bukik el.
+- L28-29: A harmadik: a részeket összefűzve egyszerre nézzük át a jeleket.
+- L30: Innentől a részek biztosan számmá alakíthatók. Ezért kellett a jeleket előbb ellenőrizni.
+- L31-32: A negyedik követelmény a hónap határai.
+- L33-34: Az ötödik a napé. Ezt csak jó hónappal lehet kiszámolni, tehát a sorrend sem mindegy.
+- L35: Ide csak akkor jut el a program, ha egyik követelmény sem sérült.
+- L37-42: Hét próba: két jó, és minden szabályhoz egy olyan, amely csak azt sérti. A `None` azt jelenti, nincs hiba.
 :::
 
 :::claim id=c-szokoev
@@ -524,10 +905,16 @@ for proba in ["06:30", "06:30!", "6:30", "06:30!!"]:
 ```
 
 ```python solves=pb-nyelvtan
+def ket_szamjegy(resz):
+    if len(resz) != 2:
+        return False
+    return resz[0] in "0123456789" and resz[1] in "0123456789"
+
+
 def jo_alak(szoveg):
     torzs = szoveg.removesuffix("!")
     ora, jel, perc = torzs.partition(":")
-    return jel == ":" and all(len(r) == 2 and all(j in "0123456789" for j in r) for r in [ora, perc])
+    return jel == ":" and ket_szamjegy(ora) and ket_szamjegy(perc)
 
 
 for proba in ["06:30", "06:30!", "6:30", "06:30!!"]:
@@ -539,9 +926,11 @@ A szögletes zárójel elhagyható részt jelöl, legfeljebb egyszer. Vedd le el
 :::
 
 :::solution for=pb-nyelvtan
+A `2DIGIT` kétszer szerepel a nyelvtanban, ezért külön függvény lett belőle. Így a `jo_alak` utolsó sora majdnem úgy olvasható, mint maga a szabály.
+
 A `removesuffix` legfeljebb **egy** felkiáltójelet vesz le, ezért a `06:30!!` helyesen bukik el.
 
-Az `rstrip("!")` mindkettőt levágná, és átengedné.
+Az `rstrip("!")` mindkettőt levágná, és átengedné. Próbáld ki a szabályt az előző ábrában is: a nyelvtan átírható.
 :::
 
 ## A gyakorlatban
@@ -621,6 +1010,18 @@ for nev in ["tabor.2026.jpg", "README", ".gitignore"]:
     print(szetvag(nev))
 ```
 
+```python solves=gy-fajlnev alt="a pont helyét keresve, rfind művelettel"
+def szetvag(fajlnev):
+    hol = fajlnev.rfind(".")
+    if hol <= 0:
+        return fajlnev, ""
+    return fajlnev[:hol], fajlnev[hol + 1:]
+
+
+for nev in ["tabor.2026.jpg", "README", ".gitignore"]:
+    print(szetvag(nev))
+```
+
 :::hint for=gy-fajlnev level=1
 Az egyik különbség: az **utolsó** előfordulásnál vág. A másik a „nem található” eset: itt a teljes szöveg a tuple **végére** kerül, nem az elejére.
 :::
@@ -631,6 +1032,8 @@ A `"README"` és a `".gitignore"` esetében is üres a tuple első eleme. Mindke
 
 :::solution for=gy-fajlnev
 Az első rész akkor üres, ha nincs pont, vagy ha az egyetlen pont a név elején van. Mindkét esetben ugyanaz a válasz.
+
+A másik megoldás a már ismert `rfind` művelettel dolgozik: a `-1` és a `0` hely ugyanazt a két különleges esetet jelenti. Rövid, de két dologra magadnak kell figyelned: a `+ 1` eltolásra és arra, hogy a `-1` index is érvényes hely. Az `rpartition` ezeket elintézi helyetted.
 
 Tipikus hiba, ha valaki a `split(".")` első és utolsó elemét veszi: a `tabor.2026.jpg` nevéből így eltűnik a `2026`. Egy másik, ha azt gondolja, hogy a „nem található” eset ugyanolyan, mint a `partition` esetében: akkor a `README` név helyett kiterjesztés lesz.
 :::
@@ -728,6 +1131,58 @@ Azt, hogy túl hosszú első szónál csak a helykitöltő marad, a leírás nem
 A 3.8-as Python kérdésére a leírás felel: *Added in version 3.4*, tehát ott is megvan.
 :::
 
+:::exercise id=gy-probak objective=o3 kind=design ladder=independent check=gy_probak
+**Melyik próba mit bizonyít?** Egy színház jegykódjaihoz ez a leírás tartozik. Mielőtt bármilyen kód készülne, válaszd ki a próbaeseteket.
+
+> code = ALPHA 3DIGIT [ "-" 1DIGIT ]
+> 1. The letter MUST be uppercase.
+> 2. The three digits MUST NOT be "000".
+> 3. A code SHOULD NOT end with "-0".
+
+Hét kód áll rendelkezésre: `A123`, `A001`, `A000`, `a123`, `b000`, `A123-`, `A123-0`. Mindegyik kérdéshez azt az egyet írd be, amelyik a legtöbbet elárulja.
+:::
+
+```python starter=gy-probak
+# Csak az 1. szabályt sérti, mást nem
+nagybetu = "?"
+
+# Csak a 2. szabályt sérti, mást nem
+nullak = "?"
+
+# Az alakja rossz: az elhagyható rész csak félig van ott
+alak = "?"
+
+# Elfogadható, de figyelmeztetés jár érte
+figyelmeztetes = "?"
+
+# Jó kód, és éppen a 2. szabály határa mellett áll
+hatar = "?"
+```
+
+```python solves=gy-probak
+nagybetu = "a123"
+nullak = "A000"
+alak = "A123-"
+figyelmeztetes = "A123-0"
+hatar = "A001"
+```
+
+:::hint for=gy-probak level=1
+Írd fel mind a hét kód mellé, melyik szabályt sérti. Van, amelyik kettőt is.
+:::
+
+:::hint for=gy-probak level=2
+A `b000` két okból hibás. Ha a program elutasítja, melyik szabályt ellenőrizte? A határ melletti jó kód azt mutatja meg, nem túl szigorú-e a program.
+:::
+
+:::solution for=gy-probak
+Az `a123` csak a nagybetűs, az `A000` csak a nullás szabályt sérti. A `b000` azért gyenge próba, mert **két** okból rossz: egy olyan program is elutasítja, amely az egyik szabályt elfelejtette.
+
+Az `A123-` a szögletes zárójelről szól: az elhagyható rész vagy egészben van ott, vagy sehogy. Az `A001` a határ jó oldala. Ha a program ezt elutasítja, valószínűleg a „nullával kezdődik” feltételt írta a „csupa nulla” helyett.
+
+Ez a gondolat minden ellenőrző programnál ugyanaz: szabályonként egy eset, amely **csak azt** sérti, és egy jó eset közvetlenül a határ mellett.
+:::
+
 :::exercise id=gy-ido objective="o3" kind=program ladder=transfer check=gy_ido
 **Időpont a szabvány szerint.** Az RFC 3339 5.6. szakasza az időt így írja le:
 
@@ -758,15 +1213,23 @@ def szamjegyek(szoveg):
     return szoveg != "" and all(jel in "0123456789" for jel in szoveg)
 
 
+def ketjegyu(szoveg):
+    return len(szoveg) == 2 and szamjegyek(szoveg)
+
+
 def ido_hibak(szoveg):
     egesz, pont, tort = szoveg.partition(".")
     if pont and not szamjegyek(tort):
         return ["alak"]
     reszek = egesz.split(":")
-    if len(reszek) != 3 or not all(len(resz) == 2 and szamjegyek(resz) for resz in reszek):
+    if len(reszek) != 3 or not all(ketjegyu(resz) for resz in reszek):
         return ["alak"]
     hatarok = [("óra", 23), ("perc", 59), ("másodperc", 60)]
-    return [nev for (nev, legtobb), resz in zip(hatarok, reszek) if int(resz) > legtobb]
+    hibak = []
+    for (nev, legtobb), resz in zip(hatarok, reszek):
+        if int(resz) > legtobb:
+            hibak.append(nev)
+    return hibak
 
 
 for proba in ["10:15:00", "10:15", "24:61:00", "10:15:00.5", "10:15:00."]:
@@ -787,6 +1250,112 @@ Előbb az alak, utána az érték. Az alakhoz a nyelvtan minden jele tartozik: h
 Tipikus hibák: a `10:15:00.` elfogadása (az `1*` miatt hibás), a `9:15:00` elfogadása (`2DIGIT`), és a `-1` átengedése, mert az `int("-1")` működik. A betűnkénti ellenőrzés az utolsót is kizárja.
 
 A program csak az időpontot nézi. A teljes időbélyeghez a dátum és az időzóna is kell; azt a [22. fejezet](chapter:D3) kész eszközökkel oldja meg.
+:::
+
+:::exercise id=gy-zona objective=o3 kind=modify follows=gy-ido ladder=transfer check=gy_zona
+**A menetrend külföldre megy.** Az időpontokat mostantól más országokban is olvassák, ezért kell melléjük az eltolás a világidőtől. Ugyanannak a szabványnak a folytatása:
+
+> time-numoffset = ("+" / "-") time-hour ":" time-minute
+> time-offset = "Z" / time-numoffset
+> full-time = partial-time time-offset
+
+Írj a kész program mellé egy `teljes_hibak(szoveg)` függvényt. Az `ido_hibak` maradjon meg, és működjön úgy, mint eddig.
+
+- `["alak"]`, ha a szöveg nem felel meg a `full-time` szabálynak; az eltolás elhagyása is ilyen;
+- különben az időpont hibái a régi sorrendben, a végükön `"eltolás"`, ha az eltolás órája 23-nál vagy a perce 59-nél nagyobb.
+
+Mielőtt írnál: melyik részhez tudod felhasználni azt, ami már megvan?
+:::
+
+```python starter=gy-zona
+def szamjegyek(szoveg):
+    return szoveg != "" and all(jel in "0123456789" for jel in szoveg)
+
+
+def ketjegyu(szoveg):
+    return len(szoveg) == 2 and szamjegyek(szoveg)
+
+
+def ido_hibak(szoveg):
+    egesz, pont, tort = szoveg.partition(".")
+    if pont and not szamjegyek(tort):
+        return ["alak"]
+    reszek = egesz.split(":")
+    if len(reszek) != 3 or not all(ketjegyu(resz) for resz in reszek):
+        return ["alak"]
+    hatarok = [("óra", 23), ("perc", 59), ("másodperc", 60)]
+    hibak = []
+    for (nev, legtobb), resz in zip(hatarok, reszek):
+        if int(resz) > legtobb:
+            hibak.append(nev)
+    return hibak
+
+
+def teljes_hibak(szoveg):
+    return ["alak"]
+
+
+for proba in ["10:15:00Z", "10:15:00+02:00", "10:15:00", "25:15:00-24:00"]:
+    print(proba, teljes_hibak(proba))
+```
+
+```python solves=gy-zona
+def szamjegyek(szoveg):
+    return szoveg != "" and all(jel in "0123456789" for jel in szoveg)
+
+
+def ketjegyu(szoveg):
+    return len(szoveg) == 2 and szamjegyek(szoveg)
+
+
+def ido_hibak(szoveg):
+    egesz, pont, tort = szoveg.partition(".")
+    if pont and not szamjegyek(tort):
+        return ["alak"]
+    reszek = egesz.split(":")
+    if len(reszek) != 3 or not all(ketjegyu(resz) for resz in reszek):
+        return ["alak"]
+    hatarok = [("óra", 23), ("perc", 59), ("másodperc", 60)]
+    hibak = []
+    for (nev, legtobb), resz in zip(hatarok, reszek):
+        if int(resz) > legtobb:
+            hibak.append(nev)
+    return hibak
+
+
+def teljes_hibak(szoveg):
+    if szoveg[-1:] in ("Z", "z"):
+        return ido_hibak(szoveg[:-1])
+    ido, eltolas = szoveg[:-6], szoveg[-6:]
+    if eltolas[:1] not in ("+", "-"):
+        return ["alak"]
+    hibak = ido_hibak(ido)
+    eltolas_hibai = ido_hibak(eltolas[1:] + ":00")
+    if "alak" in hibak or "alak" in eltolas_hibai:
+        return ["alak"]
+    if eltolas_hibai:
+        hibak.append("eltolás")
+    return hibak
+
+
+for proba in ["10:15:00Z", "10:15:00+02:00", "10:15:00", "25:15:00-24:00"]:
+    print(proba, teljes_hibak(proba))
+```
+
+:::hint for=gy-zona level=1
+A `full-time` két részből áll: egy időpontból, amelyet már tudsz ellenőrizni, és egy eltolásból. Az eltolás vagy egyetlen jel, vagy pontosan hat: számold meg a nyelvtanból.
+:::
+
+:::hint for=gy-zona level=2
+Az eltolás `+` utáni része is `óra:perc`. Mit kellene hozzáfűzni, hogy a meglévő `ido_hibak` ezt is ellenőrizni tudja?
+:::
+
+:::solution for=gy-zona
+A nyelvtan megmutatja, hol lehet vágni: a `Z` egy jel, a számos eltolás mindig hat, tehát hátulról mindkettő biztosan levehető. Az eltolás órája és perce ugyanaz a két szabály (`time-hour`, `time-minute`), mint az időpontban, ezért `":00"` hozzáfűzésével a régi függvény ezt is ellenőrzi.
+
+Tipikus hibák: a kis `z` elutasítása, pedig az ABNF megengedi; az eltolás nélküli időpont elfogadása, mert „eddig is jó volt”; és az eltolás ellenőrzése a régi függvény lemásolásával. Az utóbbi működik, de két helyen kell majd javítani.
+
+Hasonlítsd össze az első változattal: a kész függvényhez nem nyúltál, csak ráépítettél. Ezt az tette lehetővé, hogy az `ido_hibak` listát ad vissza, és nem maga írja ki a hibát.
 :::
 
 ## Ellenőrző kérdések
@@ -927,6 +1496,40 @@ A 3.9-es Python nem ismeri.
 Ezért kell mindig a **használt** változat leírását olvasni, és nem a legfrissebbét.
 :::
 
+:::check id=k-valaszt-kesz objective="o2 o4" kind=choose
+Hosszú üzeneteket kell legfeljebb 40 betűs sorokra tördelned, szóhatáron. Ciklussal meg tudnád írni. Mi legyen az első lépésed?
+
+- [ ] Megírom a ciklust: amit én írtam, azt értem
+  Lehet, hogy végül ez lesz, de a sorvégi szóközöket és a túl hosszú szavakat is neked kell kitalálnod.
+- [ ] Bemásolok egy megoldást egy blogból, és ha az első üzenetre jó, kész
+  Egyetlen szokásos eset semmit sem árul el a határokról.
+- [x] Megnézem a szövegkezelő modulok listáját, és a jelöltet három kísérlettel kipróbálom
+  Pár perc. Ha van kész, a különleges eseteit már mások végiggondolták; ha nincs, akkor is pontosabban tudod, mit kell írnod.
+:::
+
+:::solution for=k-valaszt-kesz
+Előbb körülnézek, és kísérletezek.
+
+A saját ciklus akkor jobb, ha a készen kapott függvény mást csinál, mint ami neked kell, vagy a gyakorlás a cél. A döntéshez viszont látni kell, mi van a polcon. Itt a `textwrap` modulban keresnéd.
+:::
+
+:::check id=k-valaszt-hallgat objective="o2 o3" kind=choose
+Egy függvény leírása nem mondja meg, mi történik üres szövegnél. Kipróbáltad: `None` jött vissza. A programodban ez az eset elő fog fordulni. Mit teszel?
+
+- [ ] A `None` eredményre építek, hiszen láttam
+  Amit a leírás nem ígér, az a következő változatban megváltozhat.
+- [x] Az üres szöveget a hívás előtt, saját feltétellel kezelem
+  Így a program nem függ attól, amit senki sem ígért meg.
+- [ ] Kihagyom az esetet, mert a leírás sem foglalkozik vele
+  Attól még elő fog fordulni, és akkor derül ki, amikor nem vagy ott.
+:::
+
+:::solution for=k-valaszt-hallgat
+Saját feltétel a hívás előtt.
+
+A kísérlet megmutatta, hogy ez az eset létezik, és ez a fontos. A választ viszont te adod meg rá. Ugyanezt láttad a kijelzős feladatban, ahol a túl hosszú első szónak saját szabály kellett.
+:::
+
 ## Vizsgafeladat
 
 :::exam id=v-szekreny objective="o3" check=v_szekreny
@@ -1028,6 +1631,7 @@ A napló haszna később jelenik meg: fél év múlva nem az egész leírást ke
 :::summary
 - A dokumentáció több könyv: bevezető, útmutató, referencia. Előbb a kérdésedet nevezd meg, aztán nyiss ki egyet.
 - A szignatúrából kiolvasható, mi kötelező, mi az alapérték, és mit kell név szerint megadni (`*` után).
+- Ha a függvény nevét sem tudod: mondd ki, miből mi legyen, keresd meg, minek a művelete, és olvasd el a jelöltek első mondatát.
 - Leírás és kísérlet együtt: előbb mondd ki, mit vársz, és próbáld ki a különleges eseteket is.
 - Amire a program épül, azt az elsődleges forrásban nézd meg, a használt változathoz tartozó leírásban.
 - Szabványból követelménylista lesz, a listából ellenőrzések. MUST: hiba, SHOULD: figyelmeztetés, MAY: el kell fogadni.

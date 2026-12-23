@@ -1,0 +1,5 @@
+joslat = "leszálló megálló"
+kulcs = "felszálló megálló és napszak"
+valasztas = "súlyozott sorsolással"
+ismeretlen = "semmit"
+meres = "a tanításhoz használt utakon"

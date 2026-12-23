@@ -35,7 +35,15 @@ A korábbiakból: egy függvényt a nevével és zárójellel hívsz meg (`len("
 
 ## Egy név egy programrésznek: def és return
 
-A [[függvény]] definíciója a `def` szóval kezdődik. A zárójelben a [[paraméter]]ek állnak: ezeken a neveken éri el a függvény a kapott értékeket. A `return` adja vissza az eredményt. Az alábbi függvény azt számolja ki, hány százaléka egy rész az egésznek.
+Ez a két sor szinte egyforma:
+
+`lemez = 365 / 500 * 100`
+
+`memoria = 12288 / 16384 * 100`
+
+Mi ugyanaz bennük, és mi más? Ugyanaz a **művelet**: rész osztva az egésszel, szorozva százzal. Más a **két szám**. A függvénybe az kerül, ami ugyanaz; ami más, annak nevet adsz, és a használatkor töltöd ki.
+
+A [[függvény]] definíciója a `def` szóval kezdődik. A zárójelben a [[paraméter]]ek állnak: ezek a kitöltendő helyek nevei. A `return` adja vissza az eredményt:
 
 ```python id=ex1 level=1
 def szazalek(resz, egesz):
@@ -53,15 +61,22 @@ Memória: 75.0%
 ```
 
 :::explain for=ex1
-- L1: A `def` egy `szazalek` nevű függvényt hoz létre két paraméterrel. Ekkor még semmi nem számolódik ki, a Python csak megjegyzi, mit kell majd tenni.
-- L2: A függvény törzse, behúzva. A `return` kiszámolja a kifejezést, és az értékével visszatér a hívás helyére.
+- L1: Létrejön egy `szazalek` nevű függvény két paraméterrel. Ekkor még semmi nem számolódik ki, a Python csak megjegyzi, mit kell majd tenni.
+- L2: A `return` kiszámolja a kifejezést, és az értékével visszatér oda, ahol a függvényt hívták.
 - L4: A hívás: a `resz` most 365, az `egesz` 500. A visszakapott 73.0 a `lemez` változóba kerül.
-- L5: Ugyanaz a függvény más számokkal: a memória MiB-ban.
-- L6: A kiírás már a főprogram dolga, a függvény csak számolt.
-- L7: A második eredmény, egy tizedesjeggyel.
+- L5: Ugyanaz a függvény más számokkal. A sorrend számít: az első szám az első paraméterbe megy.
 :::
 
 A két szó, amelyet könnyű összekeverni: a **paraméter** a név a függvény definíciójában (`resz`), az [[argumentum]] pedig a konkrét érték a hívásban (`365`).
+
+**A hívás helyére az érték kerül.** Ha egy sorban függvényhívást látsz, gondolatban cseréld ki arra, amit visszaad, belülről kifelé. Így bármilyen zsúfolt sor kibontható:
+
+| Lépés | Ami a sorból maradt |
+| --- | --- |
+| eredeti | `print(round(szazalek(1, 3), 1))` |
+| a legbelső hívás kész | `print(round(33.33333333333333, 1))` |
+| a kerekítés kész | `print(33.3)` |
+| a kiírás | a képernyőn: `33.3` |
 
 :::figure id=f-hivas src=hivas.svg alt="Balra a főprogram: lemez = szazalek(365, 500), majd print(lemez). Jobbra a függvény kerete: resz = 365, egesz = 500, return resz / egesz * 100. Az 1-es, kék nyíl a hívástól a függvényhez visz: az argumentumok a paraméterekbe kerülnek. A 2-es, zöld nyíl a returntől vissza a híváshoz: a hívás helyére a visszaadott 73.0 kerül, a keret megszűnik. A hívás alatt a főprogram vár."
 Egy hívás útja. A főprogram a hívásnál megáll, a függvény lefut a saját nevekkel, és a hívás helyére a visszaadott érték kerül. A StackLab **Lépésenként** gombja ugyanezt mutatja: a függvénybe lépve megjelenik a saját kerete.
@@ -72,13 +87,39 @@ Egy hívás útja. A főprogram a hívásnál megáll, a függvény lefut a saj�
 
 **Hogyan működik?** A `def név(paraméterek):` sor után a behúzott sorok a függvény törzse. A definíció végrehajtásakor a törzs még nem fut le, csak a híváskor. Hívásnál az argumentumok sorban a paraméterekbe kerülnek, a törzs lefut, a `return` pedig azonnal befejezi a függvényt, és visszaadja a mögötte álló értéket. Ez a [[visszatérési érték]]: a hívás helyére kerül, változóba tehető, kiírható, vagy tovább lehet vele számolni.
 
-**Mire használjuk?** Minden önálló lépésre, amelynek neve lehet: átváltás, állapot eldöntése, bemenet bekérése, egy jelentéssor összeállítása. Akkor is megéri, ha csak egyszer hívod meg, mert a név olvashatóbb, mint a számítás, és a függvény külön kipróbálható.
+**Miről ismered fel?** Lemásolsz néhány sort, és csak egy-két értéket írsz át bennük. Vagy megjegyzést írnál egy programrész fölé, hogy „itt számolja a százalékot”: ha nevet tudsz adni neki, függvény lehet belőle, akkor is, ha csak egyszer hívod.
 
 **Mire figyelj?** A függvénynek a hívás előtt már léteznie kell, ezért a definíciók a program elejére kerülnek. A zárójel a hívás része: a `szazalek` önmagában csak a függvényre mutat, a `szazalek(365, 500)` futtatja le. A `return` utáni sorok már nem futnak le.
 :::
 
 :::claim id=c-def
 A függvény definíciója nem hajtja végre a függvény törzsét; az csak a függvény hívásakor fut le.
+:::
+
+:::exercise id=pb-fogyasztas objective=o1 kind=program ladder=try check=pb_fogyasztas
+**Átlagfogyasztás.** Írj egy `fogyasztas(liter, km)` függvényt, amely visszaadja, hány litert fogyaszt egy autó 100 kilométeren. 36 literrel 600 kilométert megtett autónál ez 6.0. A program utolsó sora már kész, a függvény hiányzik.
+:::
+
+```python starter=pb-fogyasztas
+print(fogyasztas(36, 600))
+```
+
+```python solves=pb-fogyasztas
+def fogyasztas(liter, km):
+    return liter / km * 100
+
+
+print(fogyasztas(36, 600))
+```
+
+:::hint for=pb-fogyasztas level=1
+Számold ki előbb kézzel, konkrét számokkal: 36 liter 600 kilométerre. Mennyi jut egy kilométerre? És százra? Utána írd a számok helyére a paraméterek nevét.
+:::
+
+:::solution for=pb-fogyasztas
+Egy kilométerre `liter / km` jut, százra ennek a százszorosa.
+
+A függvény a hívás **fölé** kerül, mert a program fentről lefelé halad, és a hívásnál már léteznie kell. A paraméterek sorrendje a te döntésed volt a hívásig: onnantól az első érték mindig a liter.
 :::
 
 ## Kiírni vagy visszaadni?
@@ -111,13 +152,11 @@ b fele: 8192.0
 ```
 
 :::explain for=ex2
-- L1-2: Egy függvény, amely GiB-ot vált át MiB-ra, és az eredményt csak kiírja.
-- L4-5: A másik változat visszaadja az eredményt, és nem ír ki semmit.
-- L7: A hívás közben megjelenik a 16384. Mivel nincs `return`, az `a` értéke `None`.
-- L8: Itt semmi nem jelenik meg, a 16384 a `b` változóba kerül.
-- L9: Az `a` értéke valóban `None`, a szám elveszett.
-- L10: A `b` értéke 16384.
-- L11: A `b`-vel tovább lehet számolni. Az `a / 2` itt `TypeError` hibát adna.
+- L1-2: Az egyik változat csak kiírja az eredményt.
+- L4-5: A másik visszaadja, és nem ír ki semmit.
+- L7: A hívás közben megjelenik a 16384, de az `a` nem ezt kapja. Mivel nincs `return`, az értéke `None`.
+- L8: Itt semmi nem jelenik meg, a szám a `b` változóba kerül.
+- L11: Ezzel tovább lehet számolni. Az `a / 2` itt `TypeError` hibát adna.
 :::
 
 A szokásos munkamegosztás: a legtöbb függvény **számol és visszaad**, a kiírás pedig egy helyen, a főprogramban vagy egy külön kiíró függvényben történik. Így ugyanazt az értéket egyszer képernyőre írhatod, máskor fájlba vagy riasztásba teheted.
@@ -126,11 +165,43 @@ A szokásos munkamegosztás: a legtöbb függvény **számol és visszaad**, a k
 A `return` a kifejezés értékével azonnal kilép a függvényhívásból; ha nincs mögötte kifejezés, az érték `None`. Ha a függvény `return` nélkül ér véget, a hívás értéke szintén `None`.
 :::
 
+:::exercise id=pb-vegosszeg objective=o1 kind=debug ladder=try check=pb_vegosszeg
+**Elveszett összeg.** A program két tétel árát adná össze, de hibával leáll. Futtasd, és olvasd el a hibaüzenetet: melyik két értéket próbálja összeadni a Python? Javítsd ki a függvényt; a főprogram maradjon.
+:::
+
+```python starter=pb-vegosszeg
+def tetel(darab, egysegar):
+    print(darab * egysegar)
+
+
+osszesen = tetel(3, 450) + tetel(2, 1200)
+print("Összesen:", osszesen)
+```
+
+```python solves=pb-vegosszeg
+def tetel(darab, egysegar):
+    return darab * egysegar
+
+
+osszesen = tetel(3, 450) + tetel(2, 1200)
+print("Összesen:", osszesen)
+```
+
+:::hint for=pb-vegosszeg level=1
+A hibaüzenetben kétszer szerepel a `NoneType`. Tedd a hívás helyére, amit a függvény visszaad: mi áll a `+` két oldalán?
+:::
+
+:::solution for=pb-vegosszeg
+A képernyőn megjelent a 1350 és a 2400, ezért úgy látszik, a függvény jól dolgozik. A `+` két oldalán mégis `None` állt.
+
+A `print` helyére `return` kell. A két részösszeg ezután nem íródik ki, és ez így van rendjén: a főprogram dönti el, mit mutat meg.
+:::
+
 ## Több kijárat: döntés a függvényben
 
 Egy függvényben több `return` is lehet; az első, amelyikhez a program eljut, befejezi a függvényt. Ezért a döntéseket gyakran `else` nélkül, egymás után írjuk: a szélső esetek előbb kilépnek, és ami utánuk jön, már csak a maradékkal foglalkozik.
 
-```python id=ex3 level=2
+```python id=ex3 level=2 flow=open
 def allapot(szazalek):
     if szazalek >= 90:
         return "KRITIKUS"
@@ -138,26 +209,61 @@ def allapot(szazalek):
         return "FIGYELEM"
     return "OK"
 
-for ertek in range(79, 91):
-    if ertek == 79 or ertek == 80 or ertek >= 89:
-        print(ertek, allapot(ertek))
+for ertek in range(78, 92):
+    print(ertek, allapot(ertek))
 ```
 
 ```output for=ex3
+78 OK
 79 OK
 80 FIGYELEM
+81 FIGYELEM
+82 FIGYELEM
+83 FIGYELEM
+84 FIGYELEM
+85 FIGYELEM
+86 FIGYELEM
+87 FIGYELEM
+88 FIGYELEM
 89 FIGYELEM
 90 KRITIKUS
+91 KRITIKUS
 ```
 
 :::explain for=ex3
-- L1: A függvény egy foglaltsági százalékból állapotot ad.
-- L2-3: Előbb a súlyosabb eset: ha igaz, a függvény itt véget ér.
+- L2-3: Előbb a súlyosabb eset. Ha igaz, a függvény itt véget ér, a többi sor nem fut le.
 - L4: Ide csak 90 alatti érték jut, ezért elég a 80-at vizsgálni.
-- L5: A második kijárat.
 - L6: Ami idáig eljut, az rendben van. Nem kell hozzá `else`.
-- L8-9: A kipróbálás: végig a 79 és 90 közötti számokon, de csak a két küszöb két oldalát nézzük meg.
-- L10: Négy sor elég, hogy lásd: a 80 már FIGYELEM, a 90 már KRITIKUS. Mivel a függvény visszaadja az állapotot, ciklusból is ki lehet próbálni, bemenet nélkül.
+- L8-9: A kipróbálás. Mivel a függvény visszaadja az állapotot, egy ciklus bemenet nélkül végig tudja nézni a két küszöb környékét: a 79 még `OK`, a 80 már `FIGYELEM`.
+:::
+
+:::exercise id=pb-belepo objective=o1 kind=program ladder=try check=pb_belepo
+**Belépőjegy.** Egy fürdőben 6 év alatt ingyenes a belépés (0 Ft), 6 évestől 17 éves korig 1500 Ft, 65 évestől 1800 Ft, mindenki másnak 3200 Ft. Írj egy `jegyar(kor)` függvényt, amely visszaadja az árat. Próbáld ki ciklussal a határok környékén.
+:::
+
+```python solves=pb-belepo
+def jegyar(kor):
+    if kor < 6:
+        return 0
+    if kor < 18:
+        return 1500
+    if kor >= 65:
+        return 1800
+    return 3200
+
+
+for kor in range(4, 20):
+    print(kor, jegyar(kor))
+```
+
+:::hint for=pb-belepo level=1
+Négy kijárat kell, és mindegyikhez egy `return`. Ha az első `if` már kizárta a hat év alattiakat, a másodiknál elég azt nézni, hogy 18 alatti-e.
+:::
+
+:::solution for=pb-belepo
+A határok: 5 évesen 0, 6 évesen 1500, 17 évesen 1500, 18 évesen 3200, 64 évesen 3200, 65 évesen 1800. Ezt a hat értéket érdemes megnézni, a többi közöttük van.
+
+A 65 fölöttiek vizsgálata bárhová kerülhet a 18 alattiak után. A „mindenki más” viszont csak utolsó lehet, mert nincs feltétele: ami mögé kerülne, soha nem futna le.
 :::
 
 ## Amikor nincs eredmény: None
@@ -187,17 +293,11 @@ A localhost névben nincs tartomány.
 ```
 
 :::explain for=ex4
-- L1: A függvény egy gépnevet kap.
 - L2: A törzs első sora egy [[dokumentációs szöveg]]: leírja, mit ad vissza a függvény. A programot nem befolyásolja, a `help(tartomany)` ezt mutatja meg.
-- L3: Az első pont indexe, vagy −1.
 - L4-5: Ha nincs pont, nincs mit visszaadni: `None`.
-- L6: Különben a pont utáni rész.
-- L8: Van benne pont: `corp.example`.
-- L9: Nincs benne pont: `None`.
-- L10: Az első eredmény.
-- L11: A `None` kiírva a `None` szó.
-- L12: A vizsgálat az `is None` alakkal történik, nem `==`-vel.
-- L13: A hívó dönt arról, mi legyen ilyenkor.
+- L6: Ide csak akkor jutunk, ha volt pont, ezért a szelet biztosan jó.
+- L11: A `None` kiírva a `None` szó. Nem szöveg, csak így jelenik meg.
+- L12-13: A függvény jelez, a hívó dönt. A vizsgálat `is None` alakú, nem `==`.
 :::
 
 :::concept id=fo-none covers="none is" title="A hiányzó érték: None és is None"
@@ -205,7 +305,7 @@ A localhost névben nincs tartomány.
 
 **Hogyan működik?** A `None` egyetlen, külön érték, amely a hiányt jelöli. Az `x is None` akkor igaz, ha az `x` éppen ez az érték, az `x is not None` a tagadása. A `None` az `if` feltételében hamis, de a 0 és az üres szöveg is az.
 
-**Mire használjuk?** A „nincs eredmény” jelzésére egy függvény visszatérési értékeként, és olyan paraméter alapértékeként, amelyet nem kötelező megadni (például `maximum=None`: nincs felső határ).
+**Miről ismered fel?** A függvényednek van olyan bemenete, amelyre nincs értelmes válasz: nem található, nem számolható, nem adták meg. Ha azon gondolkodsz, milyen „különleges számot” adj vissza ilyenkor, a `None` kell.
 
 **Mire figyelj?** Ne `if not napok:` alakban vizsgáld, ha a 0 is érvényes eredmény: a „0 nap múlva megtelik” egészen mást jelent, mint a „nem telik meg”. A `None`-nal nem lehet számolni: a `None + 1` `TypeError`. Ha ezt a hibát látod, általában egy `return` hiányzik valahonnan.
 :::
@@ -216,6 +316,46 @@ A PEP 8 stílusútmutató szerint a `None`-nal való összehasonlítást mindig 
 
 :::claim id=c-docstring
 A dokumentációs szöveg (docstring) egy karakterlánc, amely a modul, a függvény, az osztály vagy a metódus definíciójának első utasítása.
+:::
+
+:::exercise id=pb-helye objective=o3 kind=modify ladder=try check=pb_helye
+**A nulladik hely.** A függvény megmondja, hányadik karakter egy jel a szövegben, 1-től számolva. Ha a jel nincs benne, most 0-t ad, és a program azt írja ki: `helye: 0`. Írd át úgy, hogy ilyenkor a függvény `None`-t adjon vissza, a program pedig ezt írja ki: `nincs benne`.
+:::
+
+```python starter=pb-helye
+def helye(szoveg, jel):
+    return szoveg.find(jel) + 1
+
+
+szoveg = "web01"
+hely = helye(szoveg, ".")
+print("helye:", hely)
+```
+
+```python solves=pb-helye
+def helye(szoveg, jel):
+    hely = szoveg.find(jel)
+    if hely == -1:
+        return None
+    return hely + 1
+
+
+szoveg = "web01"
+hely = helye(szoveg, ".")
+if hely is None:
+    print("nincs benne")
+else:
+    print("helye:", hely)
+```
+
+:::hint for=pb-helye level=1
+Két helyen kell változtatni: a függvény **jelez**, a főprogram **dönt**. Kezdd a függvénnyel: mit ad a `find`, ha nincs találat, és mikor kell ezt megnézni, a `+ 1` előtt vagy után?
+:::
+
+:::solution for=pb-helye
+A `find` eredményét a hozzáadás előtt kell megvizsgálni, mert a `−1 + 1` nulla, és abból már nem látszik, miért annyi.
+
+A különbség akkor válik fontossá, amikor valaki tovább számol az eredménnyel. A 0-val minden művelet elvégezhető, és csendben rossz eredményt ad; a `None`-nal az első művelet hibát jelez, éppen ott, ahol az ellenőrzés kimaradt.
 :::
 
 ## Ki lát mit: helyi és globális változók
@@ -243,15 +383,11 @@ Küszöb: 90
 ```
 
 :::explain for=ex5
-- L1: Globális változó: a függvényeken kívül jött létre.
-- L3: A `szazalek` paraméter helyi változó.
-- L4: A `kulonbseg` is helyi. A `kuszob` nem jött létre a függvényben, ezért a Python kívül keresi meg, és a globálisat olvassa.
-- L5: Ez csak a helyi `szazalek` nevet állítja át.
-- L6: Az eredmény 93 − 90 = 3.
-- L8: Egy globális változó a főprogramban.
-- L9: A függvény a 93-at kapja meg.
-- L10: A `foglaltsag` 93 maradt: a függvényben a helyi név kapott új értéket, nem ez.
-- L11: A `kuszob` sem változott. A `print(kulonbseg)` itt `NameError` hibát adna, mert az a név csak a függvényben létezett.
+- L3: A `szazalek` paraméter helyi változó, a híváskor születik.
+- L4: A `kulonbseg` is helyi. A `kuszob` nem jött létre a függvényben, ezért a Python kívül keresi meg.
+- L5: Ez csak a helyi `szazalek` nevet állítja át, a hívó változóját nem.
+- L10: A `foglaltsag` 93 maradt, pedig a függvény „lenullázta” azt, amit kapott.
+- L11: A `print(kulonbseg)` itt `NameError` hibát adna, mert az a név csak a függvényben létezett.
 :::
 
 :::figure id=f-hatokor src=hatokor.svg alt="Két keret egymás mellett. Balra a globális keret három névvel: kuszob = 90, foglaltsag = 93, tullepes = függvény. Jobbra a tullepes hívásának helyi kerete: szazalek = 93, amely 0-ra változik, és kulonbseg = 3. Szaggatott nyíl a helyi keretből a globális kuszob névhez, a felirata: olvasás. Alatta: olvasáskor előbb a helyi, aztán a globális keret; az értékadás helyi nevet hoz létre, a foglaltsag értéke 93 marad; a visszatérés után a helyi keret megszűnik."
@@ -275,10 +411,8 @@ UnboundLocalError: cannot access local variable 'riasztasok' where it is not ass
 ```
 
 :::explain for=ex6
-- L1: Egy számláló a főprogramban.
-- L3-4: A függvény kiírna egy riasztást, és növelné a számlálót. Itt áll le a program. Mivel a függvényben értékadás történik a `riasztasok` névre, a Python az egész függvényben helyi változónak tekinti, a `+= 1` pedig olvasná a még nem létező helyi értéket.
-- L5: Idáig nem jut el.
-- L7: A hívás, amely a hibát kiváltja.
+- L3-4: Itt áll le a program. A függvényben értékadás történik a `riasztasok` névre, ezért a Python az egész függvényben helyi változónak tekinti. A `+= 1` előbb olvasna, de a helyi névnek még nincs értéke.
+- L7: A hiba csak a híváskor derül ki, a definíció még hiba nélkül lefut.
 :::
 
 Két javítás van. A `global` szó azt mondja a Pythonnak, hogy a név a globális változót jelenti. A másik, általában jobb megoldás: a függvény megkapja a számlálót, és visszaadja az új értékét.
@@ -307,14 +441,11 @@ Riasztások száma: 2
 ```
 
 :::explain for=ex7
-- L1: A számláló.
 - L3-5: Az első megoldás: a `global` kijelenti, hogy a `riasztasok` a globális változó, ezért most valóban az nő.
-- L6: A riasztás.
 - L8: A második megoldás: a függvény paraméterben kapja meg, hol tart a számláló.
-- L9-10: Kiírja a riasztást, és visszaadja az új értéket.
+- L10: Az új értéket visszaadja, nem írja át.
 - L12: Ebből a sorból nem látszik, hogy a `riasztasok` is megváltozik.
 - L13: Ebből viszont igen: a változás az értékadásban van, a hívás helyén.
-- L14: Mindkét hívás eggyel növelte: 2.
 :::
 
 :::concept id=fo-global covers="global" title="Helyi és globális változók"
@@ -322,13 +453,51 @@ Riasztások száma: 2
 
 **Hogyan működik?** Amelyik név a függvényben értéket kap (a paraméterek is), az a függvény egészében helyi. A többi nevet a Python kívül keresi. A `global név` sor ezt felülírja: a név ettől a globális változót jelenti, értékadásnál is.
 
-**Mire használjuk?** A globális neveket főleg állandókra, amelyeket minden függvény olvas, de egyik sem változtat. Ezeket csupa nagybetűvel szokás írni: `KRITIKUS = 90`. Minden mást paraméterben adunk át, és visszatérési értékben kapunk meg. A `global` ritkán kell.
+**Miről ismered fel?** `UnboundLocalError` vagy `NameError` jön olyan névre, amelyet „biztosan létrehoztál”. Vagy egy függvény ugyanarra a hívásra egyszer ezt, másszor azt adja. Mindkettőnél azt kérdezd meg: melyik keretben él ez a név? Globális névnek főleg az állandó való, amelyet mindenki olvas, de senki nem változtat; ezt csupa nagybetűvel írjuk: `KRITIKUS = 90`.
 
 **Mire figyelj?** A globális változót módosító függvény eredménye attól függ, mi futott le előtte, ezért nehéz kipróbálni és hibát keresni benne. Az `UnboundLocalError` szinte mindig azt jelenti, hogy a függvény egy kívül létrehozott változót próbál megváltoztatni.
 :::
 
 :::claim id=c-local
 Ha egy név egy blokkban kap értéket, akkor annak a blokknak a helyi változója, hacsak nincs `global` vagy `nonlocal` módon megjelölve. Ha a függvény a helyi változót azelőtt használja, hogy értéket kapott volna, `UnboundLocalError` keletkezik.
+:::
+
+:::exercise id=pb-hatokor objective=o2 kind=predict ladder=try check=pb_hatokor
+**Ki változott meg?** Futtatás nélkül írd be, mi a három változó értéke a program végén. Rajzolj két keretet, mint az ábrán, és vezesd végig.
+
+```python runnable=false
+ar = 1000
+
+def akcio(ar):
+    ar = ar - 200
+    return ar
+
+uj = akcio(ar)
+akcio(uj)
+vegso = akcio(uj)
+```
+:::
+
+```python starter=pb-hatokor
+ar = "?"
+uj = "?"
+vegso = "?"
+```
+
+```python solves=pb-hatokor
+ar = 1000
+uj = 800
+vegso = 600
+```
+
+:::hint for=pb-hatokor level=1
+A függvény `ar` neve és a főprogram `ar` neve két külön név, akkor is, ha ugyanúgy hívják őket. A nyolcadik sorban mi történik a visszaadott értékkel?
+:::
+
+:::solution for=pb-hatokor
+`ar` 1000, `uj` 800, `vegso` 600.
+
+A függvény a saját `ar` nevét állítja át, a főprogramét nem. A nyolcadik sor hívása kiszámolja a 600-at, de senki nem teszi el, ezért nyom nélkül eltűnik, és az `uj` 800 marad. A kilencedik sor ugyanabból a 800-ból indul.
 :::
 
 ## Alapértékek és kulcsszavas argumentumok
@@ -359,13 +528,9 @@ FIGYELEM
 
 :::explain for=ex8
 - L1: Az első paraméter kötelező, a másik kettőnek alapértéke van.
-- L2: A dokumentációs szöveg.
-- L3-4: A kritikus küszöb vizsgálata, az első kijárat.
-- L5-6: A figyelmeztetési küszöb, a második kijárat.
-- L7: A maradék.
-- L9: Csak a kötelező argumentum: a küszöbök 80 és 90.
+- L3-7: A döntés ugyanaz, mint előbb, de a küszöbök már nem beírt számok, hanem paraméterek.
 - L10: Sorrendben megadva: figyelmeztetés 70-től, kritikus 85-től.
-- L11: Kulcsszóval csak a `kritikus` változik, a figyelmeztetés marad 80. A 92 így csak FIGYELEM.
+- L11: Kulcsszóval csak a `kritikus` változik, a figyelmeztetés marad 80. A 92 így csak `FIGYELEM`.
 - L12: Kulcsszóval a sorrend is szabad.
 :::
 
@@ -374,7 +539,7 @@ FIGYELEM
 
 **Hogyan működik?** A `paraméter=érték` alak a definícióban alapértéket ad. Ha a hívás nem adja meg az argumentumot, a paraméter ezt kapja. Az argumentumok sorrendben vagy névvel (`kritikus=95`) adhatók meg; a névvel megadottak a sorrendben megadottak után jönnek. Az alapértékes paraméterek a definícióban a kötelezők után állnak.
 
-**Mire használjuk?** Küszöbökre, próbálkozások számára, mértékegységre, elválasztójelre: mindenre, aminek van szokásos értéke. A névvel megadott argumentum a hívást is olvashatóbbá teszi: az `allapot(92, kritikus=95)` magáért beszél, az `allapot(92, 80, 95)` nem.
+**Miről ismered fel?** A hívások nagy részében ugyanazt az értéket írnád be újra. Vagy egy meglévő függvénynek új beállítás kell, de a régi hívásokat nem akarod átírni: az új paraméter alapértéke legyen az, ahogy eddig működött.
 
 **Mire figyelj?** A Python az alapértéket egyszer számolja ki, a definíció végrehajtásakor, nem minden hívásnál. Számnál, szövegnél és `None`-nál ez nem okoz gondot. A módosítható értékeknél (listák, [6. fejezet](chapter:P6)) viszont igen, ezért ott `None` az alapérték.
 :::
@@ -385,6 +550,38 @@ Ha egy paraméternek alapértéke van, a hívásból elhagyható, és ilyenkor a
 
 :::claim id=c-kwarg
 A függvényhívásban a kulcsszavas argumentumoknak a pozíció szerint megadott argumentumok után kell állniuk.
+:::
+
+:::exercise id=pb-vonal objective=o3 kind=program ladder=try check=pb_vonal
+**Elválasztó vonal.** Írj egy `vonal` függvényt, amely egy vonalat ad vissza szövegként. A hossza szokásosan 20, a jele szokásosan `-`. A hívó mindkettőt megváltoztathatja, és bármelyiket elhagyhatja.
+:::
+
+```python starter=pb-vonal
+print(vonal())
+print(vonal(5))
+print(vonal(jel="="))
+print(vonal(8, "*"))
+```
+
+```python solves=pb-vonal
+def vonal(hossz=20, jel="-"):
+    return jel * hossz
+
+
+print(vonal())
+print(vonal(5))
+print(vonal(jel="="))
+print(vonal(8, "*"))
+```
+
+:::hint for=pb-vonal level=1
+A négy hívásból kiolvasható a definíció: melyik paraméter jön elsőként, és mi a második neve? Egy szöveget a `*` ismétel, ahogy az [1. fejezetben](chapter:P1).
+:::
+
+:::solution for=pb-vonal
+Az első sor a lényeg: `def vonal(hossz=20, jel="-"):`.
+
+A sorrendet a `vonal(5)` dönti el, az öt a hossz. A `jel` nevet a harmadik hívás írja elő: kulcsszavas argumentumnál a paraméter neve is a függvény használatához tartozik, ezért ha később átnevezed, a hívások elromlanak.
 :::
 
 ## Akárhány argumentum
@@ -413,15 +610,13 @@ None
 
 :::explain for=ex9
 - L1: A csillag miatt a függvény akárhány argumentummal hívható.
-- L2: A leírás azt is megmondja, mi történik argumentum nélkül.
-- L3: Még nincs legnagyobb: `None`.
-- L4: Végig a kapott értékeken.
+- L3: Még nincs legnagyobb: `None`. Ha 0-ról indulna, argumentum nélkül 0-t adna, mintha volna egy üres lemez.
 - L5: Az első értéknél az `eddigi is None` igaz, és a rövidzár miatt a `>` ki sem értékelődik. Utána a szokásos összehasonlítás dönt.
-- L6: Az új legnagyobb.
-- L7: Az eredmény a ciklus után, a `for`-ral egy szinten.
-- L9: Három érték: 91.
-- L10: Egyetlen érték.
-- L11: Egy sincs: `None`. Ha az `eddigi` 0-ról indulna, itt 0 jelenne meg, mintha volna egy üres lemez.
+- L7: Az eredmény a ciklus után jön, a `for`-ral egy szinten.
+:::
+
+:::trace id=kt-legtelibb for=ex9 watch="ertek, eddigi" line=5
+**Mit lát a feltétel?** Az `if` sort nézzük, mindhárom hívásban, egymás után. Mennyi a két változó abban a pillanatban, amikor a program a kérdést felteszi, tehát még mielőtt az `eddigi` megváltozna? Két dologra figyelj: mi történik az `eddigi` értékével, amikor új hívás kezdődik, és hányszor fut le a sor a harmadik, üres hívásnál.
 :::
 
 :::concept id=fo-csillag covers="star-args" title="Változó számú argumentum: *args"
@@ -429,9 +624,9 @@ None
 
 **Hogyan működik?** A definícióban a `*nev` a többi paraméter után az összes megmaradt, pozíció szerinti argumentumot egyetlen, sorban bejárható csomagban adja át. Ennek a csomagnak a típusa `tuple`, erről a [6. fejezet](chapter:P6) szól. A `**nev` ugyanezt teszi a kulcsszavas argumentumokkal; ahhoz a [7. fejezet](chapter:P7) szótára kell.
 
-**Mire használjuk?** Összesítő és kiíró függvényekre, amelyek bármennyi értéket elfogadnak, mint a `print`. Mások kódjában gyakran `*args` néven látod.
+**Miről ismered fel?** A hívó dolga, hogy kettő vagy húsz értéket ad: összeg, legnagyobb, kiírás. Mások kódjában gyakran `*args` néven látod. Ha viszont tudod, hogy pontosan két érték kell, két rendes paraméter a jobb.
 
-**Mire figyelj?** Gondold végig, mi történjen nulla argumentumnál. Ha a függvénynek pontosan két érték kell, írj két rendes paramétert: a hiányzó argumentumot akkor a Python jelzi, nem a te kódod hibázik el valamit később.
+**Mire figyelj?** Gondold végig, mi történjen nulla argumentumnál. Két rendes paraméternél a hiányzót a Python jelzi; a csillagosnál neked kell.
 :::
 
 :::claim id=c-star
@@ -442,7 +637,7 @@ A `*azonosító` alakú paraméter egy tuple-t kap, amely a fölös pozíció sz
 
 Nem mindent kell megírnod. A Python [[standard könyvtár]]a több száz kész [[modul]]t tartalmaz, amelyek a Pythonnal együtt települnek. Egy modul függvényeit az `import` után, a modul nevével és egy ponttal éred el.
 
-```python id=ex10 level=2
+```python id=ex10 level=2 vary="szabad:20:200:5, mag:1:60:1"
 import math
 import random
 
@@ -452,9 +647,10 @@ print("Pontosan:", szabad / naponta)
 print("Lefelé:", math.floor(szabad / naponta))
 print("Felfelé:", math.ceil(szabad / naponta))
 
-random.seed(42)
+mag = 42
+random.seed(mag)
 print("Véletlen:", random.randint(1, 100), random.randint(1, 100))
-random.seed(42)
+random.seed(mag)
 print("Ugyanaz:", random.randint(1, 100), random.randint(1, 100))
 ```
 
@@ -467,16 +663,12 @@ Ugyanaz: 82 15
 ```
 
 :::explain for=ex10
-- L1: A `math` modul: matematikai függvények.
-- L2: A `random` modul: véletlenszámok.
-- L4: A szabad hely GB-ban.
-- L5: A napi növekedés.
-- L6: A hányados: 6,75 nap.
+- L1-2: Két modul betöltése. Ettől a sortól él a `math` és a `random` név.
 - L7: A `floor` lefelé kerekít: 6 nap múlva még van hely.
-- L8: A `ceil` felfelé: a 7. napon megtelik. Ha a kérdés az, hány **egész** nap kell valamihez, felfelé kerekítünk.
-- L10: A `seed` (mag) rögzíti, honnan induljon a véletlenszám-sorozat.
-- L11: Két szám 1 és 100 között; a `randint` mindkét határt visszaadhatja.
-- L12-13: Ugyanaz a mag, ugyanaz a két szám. Mag nélkül minden futás mást adna.
+- L8: A `ceil` felfelé: a 7. napon megtelik. Ha a megkezdett nap is számít, ez kell.
+- L11: A `seed` (mag) rögzíti, honnan induljon a véletlenszám-sorozat.
+- L12: Két szám 1 és 100 között; a `randint` mindkét határt visszaadhatja, nem úgy, mint a `range`.
+- L13-14: Ugyanaz a mag, ugyanaz a két szám. Válassz másik magot: a számok változnak, de a két sor akkor is egyforma marad.
 :::
 
 :::concept id=fo-import covers="import mod:math mod:random" title="Modulok: import, math, random"
@@ -484,7 +676,7 @@ Ugyanaz: 82 15
 
 **Hogyan működik?** Az `import math` betölti a modult, és létrehozza a `math` nevet. A tartalmát ponttal éred el: `math.ceil(6.75)`, `math.pi`. A `from math import ceil` csak a `ceil` nevet hozza létre, így a modul neve nélkül hívható. Az importok a program elején állnak.
 
-**Mire használjuk?** A `math` függvényeiből leggyakrabban a `ceil`, a `floor` és a `sqrt` kell. A `random` próbaadatokhoz, mintavételhez és szétszórt időzítéshez jó: `randint(a, b)`, `choice(szöveg)`, `uniform(a, b)`. A `help(math.ceil)` leírja, mit tud egy függvény.
+**Miről ismered fel?** A feladat olyan általános, hogy valaki biztosan megoldotta már: felfelé kerekítés, gyökvonás, dobókocka, dátum. Mielőtt sajátot írsz, nézz utána. A `math`-ból leggyakrabban a `ceil`, a `floor` és a `sqrt` kell, a `random`-ból a `randint(a, b)`, a `choice(szöveg)` és az `uniform(a, b)`. A `help(math.ceil)` leírja, mit tud egy függvény.
 
 **Mire figyelj?** Ne nevezd el a saját fájlodat `random.py`-nak vagy `math.py`-nak: az `import random` ilyenkor a te fájlodat találhatja meg. A `random` nem való jelszóhoz vagy hozzáférési kulcshoz, mert a sorozata kiszámítható; arra a `secrets` modul készült. Saját modult a [34. fejezetben](chapter:P12a) írsz.
 :::
@@ -499,6 +691,155 @@ A `math.ceil(x)` a legkisebb olyan egész számot adja, amely nagyobb vagy egyen
 
 :::claim id=c-seed
 A `random` modulnál ugyanazzal a maggal a számsorozat futásról futásra megismételhető, amíg nem fut egyszerre több szál. A modul álvéletlen generátorai biztonsági célra nem használhatók.
+:::
+
+:::exercise id=pb-satrak objective="o3 o5" kind=program ladder=try check=pb_satrak
+**Hány sátor kell?** Írj egy `satrak(letszam, ferohely=4)` függvényt, amely visszaadja, hány sátrat kell vinni, hogy mindenkinek jusson hely. 9 főnek három négyszemélyes sátor kell, 8 főnek kettő.
+:::
+
+```python starter=pb-satrak
+print(satrak(9))
+print(satrak(8))
+print(satrak(9, ferohely=6))
+```
+
+```python solves=pb-satrak
+import math
+
+
+def satrak(letszam, ferohely=4):
+    return math.ceil(letszam / ferohely)
+
+
+print(satrak(9))
+print(satrak(8))
+print(satrak(9, ferohely=6))
+```
+
+:::hint for=pb-satrak level=1
+Számold ki a 9 / 4 és a 8 / 4 értékét. Melyik irányba kell kerekíteni, hogy senki ne maradjon kint? A `math` modult előbb be kell tölteni.
+:::
+
+:::solution for=pb-satrak
+A 9 / 4 = 2,25, és mivel fél sátrat nem lehet vinni, felfelé kell kerekíteni: `math.ceil`. A 8 / 4 pontosan 2, azt a `ceil` nem emeli tovább.
+
+A `letszam // ferohely + 1` a 9-re jó, a 8-ra viszont eggyel több sátrat ad. Kerekítésnél mindig próbáld ki azt az esetet is, amikor pont kijön.
+:::
+
+## Egy nagy feladat felbontása
+
+Az eddigi feladatok megmondták, milyen függvényt írj. Egy valódi feladat nem mondja meg:
+
+> Egy kirándulásra kisbuszokat bérelnek. Egy buszba 8 utas fér, a bérlése 45 000 Ft, és a költséget egyenlően osztják el. Írjuk ki, hány busz kell, és mennyit fizet egy utas.
+
+**1. Mondd ki, milyen kérdésekre kell választ adni.** Hány busz kell? Mennyi jut egy utasra? Hogyan nézzen ki a kiírt sor? Három kérdés, három függvény. Ha egy kérdésben „és” van, bontsd tovább.
+
+**2. Mindegyikhez írd le, mit kap, és mit ad vissza.** Konkrét számokkal, mert ezek lesznek a próbáid:
+
+| Függvény | Mit kap? | Mit ad vissza? | Példa |
+| --- | --- | --- | --- |
+| `buszok` | az utasok száma | egész szám | 20 → 3 |
+| `fejenkent` | a buszok és az utasok száma | forint | 3, 20 → 6750 |
+| `osszegzes` | mindhárom szám | egy kész sor | 20, 3, 6750 → szöveg |
+
+:::figure id=f-felbontas src=felbontas.svg alt="Felül a főprogram kerete: utasok = 20. Alatta három függvény kerete egymás mellett: buszok, fejenkent, osszegzes. Mindegyikhez lefelé mutató kék nyíl viszi az argumentumokat, és felfelé mutató zöld nyíl hozza vissza az eredményt. buszok: be 20, vissza 3. fejenkent: be 3 és 20, vissza 6750. osszegzes: be 20, 3 és 6750, vissza egy kész sor. A három függvény között nincs nyíl. Alul: a függvények nem egymásnak adják az adatot, hanem a főprogramnak, és a főprogram adja tovább."
+Az adatok útja. A függvények nem tudnak egymásról: a főprogram kapja meg az egyik eredményét, és ő adja oda a következőnek.
+:::
+
+**3. Írd meg előbb a főprogramot, mintha a függvények már kész volnának.** Hogy lefusson, a függvények egyelőre egy beírt értéket adnak vissza:
+
+```python id=ex15 level=3
+def buszok(utasok):
+    return 3
+
+def fejenkent(busz_db, utasok):
+    return 6750
+
+def osszegzes(utasok, busz_db, ar):
+    return f"{utasok} utas, {busz_db} busz, fejenként {ar} Ft"
+
+utasok = 20
+busz_db = buszok(utasok)
+ar = fejenkent(busz_db, utasok)
+print(osszegzes(utasok, busz_db, ar))
+```
+
+```output for=ex15
+20 utas, 3 busz, fejenként 6750 Ft
+```
+
+:::explain for=ex15
+- L1-5: A két számoló függvény még csal: mindig a példában kiszámolt értéket adja. A nevük, a paramétereik és az eredményük típusa viszont már végleges.
+- L10-13: A főprogram elkészült. Úgy olvasható, mint a terv, és rögtön látszik, ha egy függvény nem kap meg valamit, amire szüksége van.
+:::
+
+A program fut, és a felépítés már jó. Most egyenként kicserélheted a beírt értékeket valódi számításra, és minden csere után futtathatod.
+
+**4. Töltsd ki a függvényeket, egyesével.** Mindegyik kicsi, és a táblázatból tudod, milyen eredményt vársz:
+
+```python id=ex16 level=3 vary="utasok:1:60:1"
+import math
+
+def buszok(utasok, ferohely=8):
+    """Hány busz kell, hogy minden utas leüljön."""
+    return math.ceil(utasok / ferohely)
+
+def fejenkent(busz_db, utasok, busz_ara=45000):
+    """Egy utas költsége, egész forintra kerekítve."""
+    return round(busz_db * busz_ara / utasok)
+
+def osszegzes(utasok, busz_db, ar):
+    """A szervezőnek szóló sor."""
+    return f"{utasok} utas, {busz_db} busz, fejenként {ar} Ft"
+
+utasok = 20
+busz_db = buszok(utasok)
+ar = fejenkent(busz_db, utasok)
+print(osszegzes(utasok, busz_db, ar))
+```
+
+```output for=ex16
+20 utas, 3 busz, fejenként 6750 Ft
+```
+
+:::explain for=ex16
+- L3-5: A férőhely alapértéket kapott, így a főprogramhoz nem kellett nyúlni, de egy nagyobb busszal is használható.
+- L7-9: Ez a függvény nem számolja ki újra a buszokat, hanem megkapja. Így a két számítás külön is ellenőrizhető.
+- L15-18: Ugyanaz a négy sor, mint az előbb. Állítsd az utasok számát 24-ről 25-re, és nézd meg, mi történik az árral.
+:::
+
+**Ha ötleted sincs, hogyan kezdd,** írd meg az egészet függvény nélkül, egyetlen konkrét esetre. Utána menj végig rajta, és minden rész fölé írd oda egy mondatban, mire válaszol. A mondatokból lesznek a függvények nevei. Tapasztalt programozók is gyakran így haladnak: előbb működjön, aztán legyen szép.
+
+**Honnan tudod, hogy jó a felbontás?** Három kérdés segít. Ki tudod próbálni a függvényt egyetlen hívással, bemenet nélkül? A nevéből kiderül, mit ad vissza? Ha megváltozik egy szabály, egy helyen kell javítani?
+
+:::exercise id=pb-mozi objective=o4 kind=design ladder=try check=pb_mozi
+**Mit adjon vissza?** Egy mozi pénztárprogramjához öt függvényt tervezel. Program még nincs. Írd mindegyikhez, mit ad vissza: `"szám"`, `"szöveg"`, `"igaz-hamis"`, `"szám vagy None"` vagy `"semmi"`.
+:::
+
+```python starter=pb-mozi
+van_szabad_hely = "?"      # eldönti, eladható-e még jegy
+jegy_ara = "?"             # kiszámolja egy jegy árát a kedvezményekkel
+jegy_felirata = "?"        # összeállítja, mi kerüljön a jegyre
+szomszedos_helyek = "?"    # megkeresi az első sort, ahol két hely egymás mellett szabad
+osszesito_kiirasa = "?"    # a nap végén a képernyőre írja a bevételt
+```
+
+```python solves=pb-mozi
+van_szabad_hely = "igaz-hamis"
+jegy_ara = "szám"
+jegy_felirata = "szöveg"
+szomszedos_helyek = "szám vagy None"
+osszesito_kiirasa = "semmi"
+```
+
+:::hint for=pb-mozi level=1
+Képzeld el, hogy te vagy a főprogram, és megkérdezed a függvényt. Milyen választ vársz? Van olyan kérdés, amelyre néha nincs válasz?
+:::
+
+:::solution for=pb-mozi
+Az eldöntés `True` vagy `False`, az ár szám, a felirat szöveg. A sor száma szám, de telt háznál nincs ilyen sor, ezért `None` is lehet. Az utolsó függvény csak kiír.
+
+A jegy felirata a tanulságos. Csábító, hogy a függvény rögtön ki is írja, de akkor csak a képernyőre jó. Ha szövegként adja vissza, ugyanaz a függvény a nyomtatónak és az e-mailnek is megfelel.
 :::
 
 ## A gyakorlatban
@@ -532,15 +873,11 @@ for kliens in range(1, 4):
 ```
 
 :::explain for=ex11
-- L1: A véletlenszámokhoz.
-- L3: Kötelező a próbálkozás sorszáma; az alapnak és a plafonnak szokásos értéke van.
-- L4: A mértékegység a leírásban szerepel, különben a hívó csak találgatna.
-- L5-7: A felső határ duplázódik: 2, 4, 8, 16, 32, de a plafonnál megáll.
+- L3-4: Az alapnak és a plafonnak szokásos értéke van. A mértékegység a leírásban szerepel, különben a hívó csak találgatna.
+- L5-7: A felső határ duplázódik: 2, 4, 8, 16, 32, és a plafonnál megállna.
 - L8: Egy véletlen tört szám 0 és a felső határ között.
 - L10: A rögzített mag csak azért kell, hogy a példa mindig ugyanazt írja ki. Éles programban ezt a sort elhagyod.
-- L11-13: Három kliens egy-egy sorban; mindegyik öt próbálkozással.
-- L14: A függvény hívása közvetlenül az f-stringben.
-- L15: A sor lezárása. A három kliens idői eltérnek, a terhelés szétterül.
+- L11-15: Három kliens egy-egy sorban, öt-öt próbálkozással. Az idők eltérnek, a terhelés szétterül.
 :::
 
 :::practice id=pr-sla kind=enterprise
@@ -567,12 +904,10 @@ print(f"99,9%  évente:  {kieses_perc(99.9, napok=365):7.1f} perc")
 
 :::explain for=ex12
 - L1: A százalék kötelező, az időszak alapból 30 nap.
-- L2: A leírás megadja, mit és milyen egységben kap a hívó.
-- L3: Az időszak percekben, szorozva a kiesés arányával.
-- L5: 43 200 perc 1%-a: több mint hét óra.
-- L6: Egy kilences után a tizede: háromnegyed óra sincs.
-- L7: Még egy kilences: alig négy perc. Ennyi idő alatt kézzel nem lehet hibát elhárítani.
-- L8: Éves időszakra kulcsszóval: 525,6 perc, közel kilenc óra.
+- L3: Balról jobbra: napokból órák, órákból percek, és ebből annyi rész, amennyi a 100%-ból hiányzik.
+- L6: Háromnegyed óra sincs az egész hónapra.
+- L7: Még egy kilences, és alig négy perc marad. Ennyi idő alatt kézzel nem lehet hibát elhárítani.
+- L8: Éves időszakra kulcsszóval: közel kilenc óra.
 :::
 
 :::alternatives id=alt-fuggveny
@@ -664,20 +999,12 @@ Port: 8080, próbálkozások: 3
 :::
 
 :::explain for=ex13
-- L1: A kérdés kötelező, a két határnak alapértéke van: alul 0, felül nincs korlát.
-- L2: A leírás: mit tesz, és mikor tér vissza.
+- L1: Alul 0 a szokásos határ, felül alapból nincs korlát.
 - L3: A ciklusból csak a `return` vezet ki.
-- L4: Egy válasz beolvasása.
 - L5-7: Ha nem csak számjegyekből áll (a mínuszjel sem számjegy), üzenet, és újra a kérdés.
-- L8: Ide csak számjegyekből álló szöveg jut.
-- L9-10: Az alsó határ alatt üzenet; a kör véget ér, a ciklus újra kérdez.
 - L11: A felső határt csak akkor vizsgáljuk, ha van.
-- L12: Üzenet.
 - L13-14: Minden rendben: a `return` a ciklust és a függvényt is befejezi.
-- L16: Az első használat, sorrendben megadott határokkal.
-- L17: A második: az alsó határ marad 0, a felső kulcsszóval 10.
-- L18: Üres sor a kérdések után.
-- L19: A két érvényes szám.
+- L16-17: Két használat. Az elsőnél sorrendben adtuk meg a határokat, a másodiknál csak a felsőt, névvel.
 :::
 
 :::exercise id=gy-lemezsor objective="o1 o3" kind=program ladder=guided check=gy_lemezsor
@@ -809,8 +1136,77 @@ A program ezután is `False`-t ír ki. **2. hipotézis:** a hossz vizsgálata a 
 A tanulság: a globális nevet olvasó függvény az első próbán jól működhet, ha véletlenül éppen azzal a változóval hívod meg. Ezért érdemes egy függvényt legalább két különböző argumentummal kipróbálni. Az is látszik, miért jó a kis függvény: a két hibát külön-külön lehetett megtalálni.
 :::
 
+:::exercise id=gy-riaszto objective="o3 o4" kind=modify ladder=independent follows=gy-lemezsor check=gy_riaszto
+**Megváltozott a kérés: két küszöb, a régi hívások maradnak.** A lemezes jelentésedet közben más programok is használni kezdték. Ezekben ilyen hívások vannak, és egyiket sem írhatod át:
+
+- `lemezsor("/", 365, 500)`
+- `lemezsor("/", 73, 100, 70)`
+- `lemezsor("/var", 92, 100, kuszob=95)`
+
+Ezeknek pontosan ugyanazt kell adniuk, mint eddig. Az új kérés:
+
+1. Lehessen megadni egy alacsonyabb, figyelmeztető szintet `figyelem` néven. Ha megadják, és a foglaltság eléri, de a riasztási küszöböt nem, a sor vége `FIGYELEM`. Ha nem adják meg, nincs ilyen felirat.
+2. Legyen egy `riasztasok(*sorok)` függvény, amely akárhány kész sort kap, és visszaadja, hány végződik `RIASZTÁS`-ra.
+
+Írás előtt döntsd el: hová kerül az új paraméter, és mi legyen az alapértéke, hogy a három régi hívás ne vegye észre a változást?
+:::
+
+```python solves=gy-riaszto
+def foglaltsag(foglalt, meret):
+    """A foglaltság százalékban, vagy None, ha a méret 0."""
+    if meret == 0:
+        return None
+    return foglalt / meret * 100
+
+
+def lemezsor(nev, foglalt, meret, kuszob=90, figyelem=None):
+    """Egy lemez állapotsora; a figyelmeztető szint elhagyható."""
+    szazalek = foglaltsag(foglalt, meret)
+    if szazalek is None:
+        return f"{nev}: nincs adat"
+    if szazalek >= kuszob:
+        return f"{nev}: {szazalek:.1f}% RIASZTÁS"
+    if figyelem is not None and szazalek >= figyelem:
+        return f"{nev}: {szazalek:.1f}% FIGYELEM"
+    return f"{nev}: {szazalek:.1f}%"
+
+
+def riasztasok(*sorok):
+    """Hány sor végződik RIASZTÁS-ra."""
+    darab = 0
+    for sor in sorok:
+        if sor.endswith("RIASZTÁS"):
+            darab += 1
+    return darab
+
+
+elso = lemezsor("/", 365, 500)
+masodik = lemezsor("/var", 85, 100, figyelem=80)
+harmadik = lemezsor("/home", 95, 100)
+print(elso)
+print(masodik)
+print(harmadik)
+print("Riasztások:", riasztasok(elso, masodik, harmadik))
+```
+
+:::hint for=gy-riaszto level=1
+Ha az új paraméter a `kuszob` elé kerül, a `lemezsor("/", 73, 100, 70)` hívásban a 70 rossz helyre jut. Az alapérték pedig jelentse azt, hogy „nem adták meg”. Melyik érték való erre?
+:::
+
+:::hint for=gy-riaszto level=2
+A paraméterek sorrendje: `nev, foglalt, meret, kuszob=90, figyelem=None`. Az új feltétel a riasztás vizsgálata után jön, és előbb azt nézi, hogy a `figyelem` nem `None`. A `riasztasok` egy számláló egy `for` ciklusban.
+:::
+
+:::solution for=gy-riaszto
+Az új paraméter a sor végére kerül, `None` alapértékkel. Így a régi hívások betű szerint ugyanazt jelentik, mint eddig.
+
+Ha 80 volna az alapérték, a függvény önmagában jól működne, de a régi programok jelentéseiben egyszer csak megjelenne egy `FIGYELEM` felirat, amelyet senki nem kért. Ha pedig a `figyelem` a `kuszob` elé kerülne, a `lemezsor("/", 73, 100, 70)` hibaüzenet nélkül mást csinálna.
+
+Ez a helyzet a gyakorlatban mindennapos: amit mások is használnak, azt úgy érdemes bővíteni, hogy aki nem kéri az újat, az ne vegye észre.
+:::
+
 :::exercise id=gy-ipv4 objective="o1 o4" kind=program ladder=transfer check=gy_ipv4
-**IPv4-cím ellenőrzése.** Egy beállítófájlba kerülő IPv4-címet ellenőrizni kell. A cím négy, ponttal elválasztott számból áll, mindegyik 0 és 255 között (`192.168.0.1`). Fölösleges kezdő nulla nem lehet benne (`192.168.01.1`), mert azt egyes programok nyolcas számrendszerbeli számnak olvassák. Számjegynek csak a `0`–`9` jelek számítanak; az `isdecimal` más írások számjegyeit is elfogadja, ezért itt nem elég. Írj egy `ervenyes_ipv4(cim)` függvényt, amely `True` vagy `False` értéket ad vissza. A megoldást bontsd legalább két függvényre: az egyik egyetlen számot ellenőrizzen, a másik járja be a címet, és hívja az elsőt. A fejezet ezt a feladatot így nem mutatta meg; a karakterenkénti bejárás a [4. fejezetből](chapter:P4) ismerős. Az ellenőrzés sok címmel hívja meg a függvényt, a szélső esetekkel együtt.
+**IPv4-cím ellenőrzése.** Egy beállítófájlba kerülő IPv4-címet ellenőrizni kell. A cím négy, ponttal elválasztott számból áll, mindegyik 0 és 255 között (`192.168.0.1`). Fölösleges kezdő nulla nem lehet benne (`192.168.01.1`), mert azt egyes programok nyolcas számrendszerbeli számnak olvassák. Számjegynek csak a `0`–`9` jelek számítanak; az `isdecimal` más írások számjegyeit is elfogadja, ezért itt nem elég. Írj egy `ervenyes_ipv4(cim)` függvényt, amely `True` vagy `False` értéket ad vissza. A megoldást bontsd legalább két függvényre: az egyik egyetlen számot ellenőrizzen, a másik járja be a címet, és hívja az elsőt. Az ellenőrzés sok címmel hívja meg a függvényt, a szélső esetekkel együtt.
 :::
 
 ```python starter=gy-ipv4
@@ -855,6 +1251,33 @@ print(ervenyes_ipv4("192.168.0.1"))
 print(ervenyes_ipv4("192.168.0.256"))
 ```
 
+```python solves=gy-ipv4 alt="Pontról pontra, kereséssel"
+def ervenyes_szam(szoveg):
+    """Igaz, ha a szöveg 0 és 255 közötti szám, fölösleges kezdő nulla nélkül."""
+    if szoveg == "":
+        return False
+    for karakter in szoveg:
+        if karakter not in "0123456789":
+            return False
+    return szoveg == str(int(szoveg)) and int(szoveg) <= 255
+
+
+def ervenyes_ipv4(cim):
+    """Igaz, ha a cim szabályos IPv4-cím."""
+    if cim.count(".") != 3:
+        return False
+    for kor in range(3):
+        pont = cim.find(".")
+        if not ervenyes_szam(cim[:pont]):
+            return False
+        cim = cim[pont + 1:]
+    return ervenyes_szam(cim)
+
+
+print(ervenyes_ipv4("192.168.0.1"))
+print(ervenyes_ipv4("192.168.0.256"))
+```
+
 :::hint for=gy-ipv4 level=1
 Először csak egyetlen számot ellenőrizz: írj egy függvényt, amely a `"168"`-ra igazat, a `"256"`-ra, az `"01"`-re, az `"a"`-ra és az üres szövegre hamisat ad. Ezt külön ki is próbálhatod. Utána jön a cím: gyűjtsd a karaktereket egy szövegbe, és minden pontnál nézd meg, mi gyűlt össze.
 :::
@@ -867,6 +1290,8 @@ A bejáró függvényben két gyűjtőváltozó kell: `resz = ""` és `pontok = 
 A gondolatmenet: a feladat két kérdésből áll. Jó-e **egy** szám? És négy ilyen van-e, pontokkal elválasztva? Az elsőre az `ervenyes_szam` felel három vizsgálattal: nem üres, és minden karaktere a `0`–`9` jelek egyike; nincs fölösleges kezdő nulla (az egyetlen `0` viszont jó), és legfeljebb 255. A második a bejárás. A ciklus az első rossz résznél `return False`-szal kilép. A végén két feltétel marad: pontosan három pont volt, és az utolsó, pont nélkül záruló rész is jó.
 
 Ellenőrzés: `0.0.0.0` és `255.255.255.255` érvényes; `1.2.3` (két pont), `1.2.3.4.5` (négy pont), `1..2.3` (üres rész), `1.2.3.` (üres utolsó rész), `1.2.3.256`, `01.2.3.4` és `1.2.3.a` érvénytelen.
+
+**A két megoldás összevetése.** Az első karakterenként gyűjt, és közben számolja a pontokat. A második előbb megnézi, hogy három pont van-e, és onnantól tudja, hány részt kell levágni; a szükséges ellenőrzés így nem maradhat a ciklus végére. A kezdő nullát is másképp fogja meg: ha a szöveget számmá és vissza alakítjuk, a `"01"`-ből `"1"` lesz, tehát nem ugyanaz. Az első közelebb van ahhoz, amit már sokszor csináltál, a másodikat könnyebb egyben átlátni.
 
 Tipikus hibák: (1) kimarad az utolsó rész ellenőrzése, ekkor az `1.2.3.999` érvényes lesz; (2) nem számolja a pontokat, ekkor az `1.2.3` is átmegy; (3) a kezdő nulla tiltása az egyetlen `0`-t is elutasítja, ekkor a `10.0.0.1` rossz lesz. Éles programban ezt nem magad írod meg: a standard könyvtár `ipaddress` modulja ellenőrzi a címeket. A feladat ellenőrzése is ahhoz hasonlítja a függvényedet.
 :::
@@ -901,7 +1326,7 @@ print(novel(4))
 Az `x + 1` értéke elveszik, mert nincs előtte `return`. Hibaüzenet sincs: a program csendben rossz eredményt ad.
 :::
 
-:::check id=k-print-vagy-return objective="o1 o4"
+:::check id=k-print-vagy-return objective="o1 o4" kind=choose
 Egy függvény kiszámolja a havi mentések összes méretét. Az eredmény kell a képernyőre és egy riasztáshoz is. Melyik a jó megoldás?
 
 - [x] A függvény `return`-nel visszaadja a méretet, a kiírás és a riasztás a hívó dolga.
@@ -979,6 +1404,25 @@ A függvény: `def mentes(cel, tomorit=True, megorzes=7):`. Melyik hívás tartj
 Az első változat hibaüzenet nélkül lefut, csak éppen nem azt teszi, amit vártál: a `megorzes` 7 marad. Ezért jó szokás a beállítás jellegű argumentumokat névvel megadni.
 :::
 
+:::check id=k-valaszt-parameter objective="o2 o3" kind=choose
+Egy függvény napi jelentést készít. A cég neve minden jelentésben ugyanaz, a dátum mindig más, a nyelv szinte mindig magyar, de néha angol. Melyik fejléc illik hozzá?
+
+- [ ] `def jelentes():`, a dátum és a nyelv globális változó
+  A hívásból nem látszana, milyen dátummal készül, és könnyű elfelejteni átírni.
+- [ ] `def jelentes(datum, nyelv, cegnev):`
+  Működik, de minden hívásban ki kellene írni azt is, ami szinte soha nem változik.
+- [x] `def jelentes(datum, nyelv="hu"):`, a cégnév nagybetűs állandó
+  Ami mindig más, kötelező; ami ritkán, annak alapértéke van; ami soha, az állandó.
+- [ ] `def jelentes(datum="2026-01-01", nyelv="hu"):`
+  Ha a hívó elfelejti a dátumot, a függvény csendben rossz napról készít jelentést.
+:::
+
+:::solution for=k-valaszt-parameter
+`def jelentes(datum, nyelv="hu"):`.
+
+A kérdés mindig az, milyen gyakran változik az érték. Ha minden hívásnál, legyen kötelező paraméter: a hiányát a Python azonnal jelzi. Ha ritkán, legyen alapértéke. Ha soha, elég egy állandó a program elején.
+:::
+
 :::check id=k-none-vizsgalat objective=o3
 A `napok_megtelesig(...)` a hátralévő napok számát adja vissza, vagy `None`-t, ha a lemez nem telik meg. Melyik feltétel jelzi helyesen, hogy nem telik meg?
 
@@ -1022,7 +1466,7 @@ def van_szokoz(szoveg):
 A függvény csak az első karaktert nézi meg. A `return False` a ciklus után, a `for`-ral egy szinten áll jó helyen: akkor igaz, hogy nincs szóköz, ha **egyik** karakter sem volt az.
 :::
 
-:::check id=k-modul objective=o5
+:::check id=k-modul objective=o5 kind=choose
 Egy lemezen 125 GB szabad hely van, és naponta 20 GB telik meg. Hányadik napon fogy el a hely? Melyik kifejezés adja a választ?
 
 - [ ] `125 // 20`
@@ -1109,20 +1553,12 @@ A MAIL01 sora a kérdezett határeset: 100 GB hely napi 20 GB mellett pontosan 5
 :::
 
 :::explain for=ex14
-- L1: A `ceil` függvényhez.
-- L3: Az első függvény csak számokkal dolgozik.
 - L4: A leírás mindhárom lehetséges eredményt megnevezi.
-- L5-6: Ha már tele van, 0 nap.
-- L7-8: Ha nem nő (vagy csökken), nincs ilyen nap. Ez a vizsgálat az osztást is védi.
-- L9: A hátralévő hely osztva a napi növekedéssel, felfelé kerekítve.
-- L11: A második függvény a szöveget állítja össze. A növekedés elhagyható.
-- L12: A leírás.
-- L13: Az első függvény hívása.
-- L14-18: Előbb a hiányzó érték, saját szöveggel; utána a 0, ez a megtelt lemez; végül a szokásos eset.
-- L20: (500 − 365) / 20 = 6,75, felfelé 7.
+- L5-6: Ha már tele van, 0 nap. Ez az első, hogy a tele, de nem növekvő lemez is ide jusson.
+- L7-8: Ha nem nő, nincs ilyen nap. Ez a vizsgálat az osztást is védi.
+- L14-18: Előbb a hiányzó érték, utána a 0, végül a szokásos eset.
 - L21: A növekedés alapértéke 0, ezért nem telik meg.
-- L22: Tele van.
-- L23: Pontosan 5 nap.
+- L23: Pontosan 5 nap, a felfelé kerekítés nem ad hozzá egyet.
 :::
 
 ## A saját programod
@@ -1166,6 +1602,7 @@ Más felosztás is lehet jó. Ezekkel a kérdésekkel ellenőrizd a sajátodat: 
 - A paraméterek és a függvényben értéket kapó változók helyiek. A globális változót olvasni lehet, de amit a függvény használ, azt inkább paraméterben add át, az eredményt pedig `return`-nel vidd ki.
 - Az alapértelmezett érték a szokásos beállítás, a kulcsszavas argumentum pedig megnevezi, mi tér el tőle. A `*nev` akárhány argumentumot összegyűjt.
 - Az `import` egy modult tesz elérhetővé. A `math.ceil` felfelé kerekít; a `random` sorozata rögzített maggal megismételhető, biztonsági célra nem való.
-- Egy hosszú programot úgy bontasz fel, hogy minden önálló lépésnek nevet adsz. Ami változik, abból paraméter lesz; a kis függvényeket külön próbálod ki.
+- Felbontás: mondd ki, milyen kérdésekre kell válasz; mindegyikhez írd le, mit kap, és mit ad vissza; írd meg a főprogramot beírt eredményekkel; aztán töltsd ki a függvényeket egyenként.
+- Amit mások is használnak, azt új, a sor végére kerülő, alapértékes paraméterrel bővítsd: a régi hívások így nem változnak.
 - Következik a [6. fejezet](chapter:P6): listák és tuple-ök. A monitor meg tudja jegyezni az összes szerver adatát, és rendezni is tudja őket.
 :::

@@ -10,9 +10,11 @@ from typing import Any
 import yaml
 
 from stacklab import registry
-from stacklab.core import coderef, standard, syllabus
+from stacklab.core import coderef, knobs, standard, syllabus
 from stacklab.core.loader import ChapterSource
+from stacklab.core.names import EXAMPLE_LINK, TASK_LINK, names
 from stacklab.core.parse import DIRECTIVES, NEEDS_FOR, NO_ID, Node, ParsedChapter, parse_chapter
+from stacklab.lab import table
 
 CASE_ID_RE = re.compile(r"^C\d{3}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -93,7 +95,9 @@ def validate_chapter(
         elif n.type in ("image", "link"):
             _check_local_target(n, chapter_dir, line, add)
     _check_chapter_references(parsed.body, ctx.registry, add)
+    _check_item_references(parsed.body, add)
     _check_outputs(nodes, add)
+    _check_trace_tables(nodes, add)
     for unused in sorted(set(claims or {}) - used_claims):
         add("warning", None, f"claims.yaml entry {unused!r} is not used in the chapter")
     _check_standard(parsed, chapter, chapter_dir, ctx, glossary, claims, add)
@@ -129,6 +133,27 @@ def _check_outputs(nodes: list[Node], add: Any) -> None:
             expect = n.attrs["params"].get("expect")
             if expect not in (None, "ok", "error"):
                 add("error", n.line, "expect= must be ok or error")
+            if vary := n.attrs["params"].get("vary"):
+                try:
+                    for knob in knobs.parse(vary):
+                        knobs.with_value(n.text or "", knob.name, knob.samples()[0])
+                except (ValueError, SyntaxError) as exc:
+                    add("error", n.line, f"vary=: {exc}")
+
+
+def _check_trace_tables(nodes: list[Node], add: Any) -> None:
+    """``:::trace for=ex2 watch="i, osszeg" line=5``; whether the values can be asked is checked by `qa run`."""
+    code = {n.attrs["params"].get("id"): n.text or "" for n in nodes if n.type == "code"}
+    for n in nodes:
+        if n.type == "directive" and n.attrs["name"] == "trace":
+            target = n.attrs["params"].get("for")
+            if target not in example_ids(nodes):
+                add("error", n.line, f":::trace for={target}: no python example with that id")
+                continue
+            try:
+                table.parse(n.attrs["params"], code[target])
+            except ValueError as exc:
+                add("error", n.line, f":::trace {exc}")
 
 
 def _check_standard(
@@ -159,6 +184,8 @@ def _check_standard(
     rep = standard.check(parsed, chapter, ctx.registry, chapter_dir, glossary, claims, syl)
     for dim, reason in sorted(rep.exempt.items()):
         add("warning", None, f"standard: {dim} exempt: {reason}")
+    for line in rep.advice:
+        add("warning", None, f"advice: {line}")
     severity = "error" if status == "complete" else "warning"
     for dim, reasons in rep.unmet().items():
         for r in reasons:
@@ -306,6 +333,25 @@ def _check_chapter_references(body: Node, reg: registry.Registry | None, add: An
             visit(child)
 
     visit(body)
+
+
+def _check_item_references(body: Node, add: Any) -> None:
+    """``[4. példa](example:ex4)``, ``[2. feladat](task:gy-port)``: an internal id never stands in the text."""
+    known = names(body.walk())
+    line: int | None = None
+    for n in body.walk():
+        line = n.line or line
+        href = str(n.attrs.get("href", "")) if n.type == "link" else ""
+        if href.startswith((EXAMPLE_LINK, TASK_LINK)):
+            target = href.partition(":")[2]
+            label = "".join(x.text or "" for x in n.walk())
+            if target not in known:
+                add("error", line, f"link to {target}: no such example or task in this chapter")
+            elif not label.startswith(known[target][:-1]):  # "4. példa", "4. példában"
+                add("error", line, f"{target} is the {known[target]!r} of this chapter, not {label!r}")
+        elif n.type == "inline_code" and n.text in known:
+            word = EXAMPLE_LINK if known[n.text].endswith("példa") else TASK_LINK
+            add("error", line, f"{n.text} is an internal id: write [{known[n.text]}]({word}{n.text})")
 
 
 def _check_local_target(n: Node, chapter_dir: Path, line: int | None, add: Any) -> None:

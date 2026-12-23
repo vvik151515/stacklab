@@ -234,6 +234,30 @@ def used(code: str) -> set[str]:
     return v.found
 
 
+def first_lines(code: str) -> dict[str, int]:
+    """Construct -> the first line that uses it."""
+    out: dict[str, int] = {}
+
+    class Located(_Visitor):
+        line = 1
+
+        def visit(self, node: ast.AST) -> None:
+            before, outer = set(self.found), self.line
+            self.line = getattr(node, "lineno", outer)
+            super().visit(node)
+            for c in self.found - before:  # what a part of the node added is already there, with its own line
+                out.setdefault(c, self.line)
+            self.line = outer
+
+    tree = ast.parse(code)
+    v = Located()
+    v.defined.update(
+        n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef)
+    )
+    v.visit(tree)
+    return out
+
+
 # Hungarian names of the syntax constructs, for the reader and the reports.
 SYNTAX: dict[str, str] = {
     "int": "egész szám", "float": "lebegőpontos szám", "str": "szöveg (karakterlánc)", "bool": "logikai érték",

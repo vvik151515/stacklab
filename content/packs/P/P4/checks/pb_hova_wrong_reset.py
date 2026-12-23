@@ -1,0 +1,5 @@
+szamlalo_nullazasa = "benne"
+kesesi_nap_bekerese = "benne"
+atlag_kiszamitasa = "utána"
+legnagyobb_frissitese = "benne"
+ures_sor_vizsgalata = "benne"

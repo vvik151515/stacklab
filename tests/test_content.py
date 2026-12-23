@@ -8,6 +8,7 @@ import pytest
 
 from stacklab import registry
 from stacklab.core import coderef, loader
+from stacklab.core.names import names
 from stacklab.core.parse import parse_attrs, parse_chapter
 from stacklab.core.validate import Context, validate_chapter
 
@@ -112,6 +113,35 @@ def test_validator_rejects(tmp_path: Path, change: tuple[str, str], expected: st
     text = GOOD.replace(*change)
     assert text != GOOD
     assert any(expected in p for p in _problems(tmp_path, text)), _problems(tmp_path / "again", text)
+
+
+NAMED = GOOD.replace("```python\nx = 2 ** 100", "```python id=ex1\nx = 2 ** 100")
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Nézd meg az [1. példát](example:ex1), aztán az [1. feladatot](task:gy1).", None),
+        ("Nézd meg az [2. példát](example:ex1).", "ex1 is the '1. példa' of this chapter"),
+        ("Nézd meg az [1. példát](example:ex9).", "link to ex9: no such example or task"),
+        ("Nézd meg az `ex1` példát.", "ex1 is an internal id: write [1. példa](example:ex1)"),
+    ],
+)
+def test_an_example_is_named_as_the_reader_sees_it(tmp_path: Path, text: str, expected: str | None) -> None:
+    """The page used to show the ids, and one of them, k-valaszt-in, gave the answer away (C066)."""
+    found = [p for p in _problems(tmp_path, NAMED + f"\n{text}\n") if "ex1" in p or "ex9" in p or "gy1" in p]
+    assert (found == []) if expected is None else (len(found) == 1 and expected in found[0])
+
+
+def test_every_item_is_numbered_by_its_kind() -> None:
+    text = (
+        "```python id=a\nx = 1\n```\n\n:::check id=k kind=single objective=o1\n- [x] igen\n- [ ] nem\n:::\n\n"
+        ":::exercise id=t ladder=try\n:::\n\n:::exercise id=g ladder=guided\n:::\n\n"
+        "```python id=b\nx = 2\n```\n\n:::exam id=v\n:::\n"
+    )
+    assert names(parse_chapter(f"---\nid: P1\n---\n{text}").body.walk()) == {
+        "a": "1. példa", "k": "1. kérdés", "t": "1. próba", "g": "1. feladat", "b": "2. példa", "v": "vizsgafeladat",
+    }  # fmt: skip
 
 
 def test_expect_error_example_need_not_compile(tmp_path: Path) -> None:

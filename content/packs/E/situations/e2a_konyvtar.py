@@ -8,7 +8,7 @@ Egy könyvtárnak ez a kérés ment el: *„Írj `bent(polc, kint)` függvényt:
 
 A kapott magyarázat: *„A függvény végigmegy a polcon, kihagyja a kikölcsönzött könyveket, és az eredeti listát nem módosítja.”*
 
-Olvasd el a kódot, vidd végig a saját bemeneteden, és javítsd ki, hogy a **kérésnek** feleljen meg. A program a(z) `$polc` polcra és a `$kint` kikölcsönzött könyvekre írja ki az eredményt, utána pedig a polcot.
+Olvasd el a kódot, vidd végig a saját bemeneteden, és javítsd ki, hogy a **kérésnek** feleljen meg. A program az eredményt írja ki, utána pedig a polcot. A polc: `$polc`, a kikölcsönzött könyvek: `$kint`.
 """
 STARTER = """
 def bent(polc, kint):

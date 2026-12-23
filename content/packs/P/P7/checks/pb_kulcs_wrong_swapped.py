@@ -1,0 +1,6 @@
+forgalom_kulcs = "óra"
+forgalom_gyujt = "darab"
+bevetel_kulcs = "ital"
+bevetel_gyujt = "összeg"
+kivitt_kulcs = "ital"
+kivitt_gyujt = "lista"

@@ -5,6 +5,36 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-23
+
+All nineteen chapters are reworked, from the first program to the project that
+closes the fourth stage (ADR 0031 to 0034). They start from the problem, take
+dense lines apart, and leave more and more of the thinking to the learner. The
+feature level stays v0.4. No chapter has an independent expert review yet.
+
+### Added
+- 189 more tasks in the chapters: predictions, decisions without code, finished programs to change after a new request, and searches for a mistake. Tasks between the explanations are in every chapter.
+- 64 new situations. Every objective has at least two, about different problems.
+- The step view goes inside a line: the order of the operations, what was left out and why, and the difference between a false condition and one never examined. A flowchart follows the steps, a drawing shows which name points to which object.
+- Values of the examples can be changed in place, and the explanations say which values they are about.
+- Plans in words become a live flowchart before there is any code.
+- Trace tables to fill in, the solution in mixed pieces after the last hint, and the learner's own example before the code of every task.
+- Figures made for one topic in chapters 9 to 19: bits, bytes, a word model, a terminal, call headers, grammars, limits, sentences, the three places of Git, test cases, halving a calculation, reviewing received code, and planning commits.
+- A finished task can be continued from the learner's own solution, and compared with another one. Knowledge that lasts after a week is shown on its own.
+
+### Changed
+- Every concept says how a problem points to it. Examples and tasks have numbers instead of internal ids.
+- What the topic decides is advice from `stacklab content check`, not an error (ADR 0032).
+- Long lines go on below in the editor too, so questions are readable on a phone.
+- The plugin return codes in chapter 3 cite the Nagios documentation, because the earlier page has not answered for days.
+
+### Fixed
+- A long recording of the step view was cut, so twenty examples could not be stepped through.
+- A condition with `and` or `or` took two steps although it is one line.
+- The answer of a review told the date of a new objective instead of the one that came back.
+- Chapter 1 called `print` a reserved word.
+- Sentences with an open article (`a(z)`) in chapters, situations and messages.
+
 ## [0.4.1] - 2026-12-23
 
 Fixes after a second outside review. Every finding was run on our own code

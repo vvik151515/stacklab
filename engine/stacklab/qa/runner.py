@@ -30,14 +30,15 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
+from itertools import product
 from pathlib import Path
 from typing import Any
 
 from stacklab import registry
-from stacklab.core import coderef, standard, syllabus
+from stacklab.core import coderef, knobs, standard, syllabus
 from stacklab.core.parse import Node, parse_chapter
 from stacklab.core.validate import Context, load_claims, load_glossary, validate_chapter
-from stacklab.lab import folder, sandbox, terminal
+from stacklab.lab import folder, sandbox, table, terminal
 from stacklab.qa import mutants
 
 SCHEMA = 1
@@ -127,8 +128,59 @@ def run_examples(
             if _normalise(actual) != _normalise(expected[eid]):
                 run.passed = False
                 run.problem = f"output differs: expected {_normalise(expected[eid])!r}, got {_normalise(actual)!r}"
+        if run.passed and params.get("vary"):
+            run.problem = _vary_problem(n.text or "", params["vary"], timeout, data, stdins.get(str(eid), ""))
+            run.passed = not run.problem
         runs.append(run)
     return runs
+
+
+def _vary_problem(code: str, vary: str, timeout: float, data: dict[str, str] | None, stdin: str) -> str:
+    """The values offered for an experiment must run, and change what the reader sees (ADR 0032).
+
+    A value may matter only together with another one, such as the two sides of an ``and``."""
+    offered = knobs.parse(vary)
+
+    def beside(others: list[knobs.Knob], values: tuple[str, ...]) -> str:
+        program = code
+        for other, value in zip(others, values, strict=True):
+            program = knobs.with_value(program, other.name, value)
+        return program
+
+    def outputs(program: str, knob: knobs.Knob) -> set[str]:
+        found = set()
+        for value in knob.samples():
+            exit_code, out, err, _ = run_example(knobs.with_value(program, knob.name, value), timeout, data, stdin)
+            if exit_code != 0:
+                last = err.strip().splitlines()[-1] if err.strip() else "timed out"
+                raise ValueError(f"vary=: the program fails with {knob.name} = {value}: {last}")
+            found.add(out)
+        return found
+
+    try:
+        for knob in offered:
+            if len(outputs(code, knob)) > 1:
+                continue
+            others = [k for k in offered if k != knob]
+            if not any(len(outputs(beside(others, vs), knob)) > 1 for vs in product(*(k.samples() for k in others))):
+                return f"vary=: {knob.name} changes nothing in the output"
+    except ValueError as exc:
+        return str(exc)
+    return ""
+
+
+def check_trace_tables(nodes: list[Node], chapter_dir: Path) -> list[str]:
+    """A table to fill in asks about a line that runs a few times, and about names that get a value (ADR 0033)."""
+    out = []
+    for n in nodes:
+        if n.type == "directive" and n.attrs["name"] == "trace":
+            try:
+                wrong = table.problem(*table.of(n, nodes, chapter_dir))
+            except (ValueError, StopIteration) as exc:
+                wrong = str(exc) or "its example is missing"
+            if wrong:
+                out.append(f"trace table {n.attrs['params'].get('id')}: {wrong}")
+    return out
 
 
 def run_terminals(nodes: list[Node], chapter_dir: Path) -> list[ExampleRun]:
@@ -202,14 +254,22 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
     It must also accept each of these with comments added or formatted differently.
     It must reject each ``checks/<check>_wrong_*.py``, the previous chapter's program, and
     the reference solution spoiled in one place (``mutants``).
-    The starting code must end by itself, because the learner runs it first, and must not pass yet."""
-    from stacklab.lab.checks import run_checks
+    The starting code must end by itself, because the learner runs it first, and must not pass yet;
+    in a ``kind=modify`` task it also has to run without an error. The solution of the task that this one
+    ``follows`` must not pass either: the requirement has changed."""
+    from stacklab.lab.checks import run_checks, stdin_of
 
     solutions = {
         n.attrs["params"]["solves"]: n.text or ""
         for n in nodes
         if n.type == "code" and n.attrs["lang"] == "python" and n.attrs["params"].get("solves")
+        if not n.attrs["params"].get("alt")
     }
+    others: dict[str, list[tuple[str, str]]] = {}  # the solutions shown next to the reference (ADR 0031)
+    for n in nodes:
+        if n.type == "code" and n.attrs["params"].get("solves") and n.attrs["params"].get("alt"):
+            title = f"alt={n.attrs['params']['alt']!r}"
+            others.setdefault(n.attrs["params"]["solves"], []).append((title, n.text or ""))
     starters = {
         n.attrs["params"]["starter"]: n.text or ""
         for n in nodes
@@ -220,32 +280,31 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
             program_in = [c for c in n.walk() if c.type == "code" and c.attrs["lang"] == "python"]
             if program_in:  # an exam's program is an example inside its solution
                 solutions.setdefault(n.attrs["params"].get("for", ""), program_in[0].text or "")
-    problems: list[str] = []
     try:
         known = mutants.accepted(chapter_dir)
     except ValueError as exc:
         return [str(exc)]
-    for n in nodes:
-        if (
-            n.type != "directive"
-            or n.attrs["name"] not in ("exercise", "exam", "project")
-            or not n.attrs["params"].get("check")
-        ):
-            continue
-        eid, name = n.attrs["params"].get("id"), n.attrs["params"]["check"]
+    items = [
+        n
+        for n in nodes
+        if n.type == "directive"
+        and n.attrs["name"] in ("exercise", "exam", "project")
+        and n.attrs["params"].get("check")
+    ]
+
+    def one(n: Node) -> list[str]:
+        problems: list[str] = []
+        eid, name = str(n.attrs["params"].get("id")), n.attrs["params"]["check"]
         check_file = chapter_dir / "checks" / f"{name}.py"
         if not check_file.is_file():
-            problems.append(f"exercise {eid}: checks/{name}.py not found")
-            continue
+            return [f"exercise {eid}: checks/{name}.py not found"]
         if n.attrs["params"].get("place") == "folder":
-            problems.extend(check_folder_exercise(str(eid), name, n.attrs["params"].get("start"), chapter_dir))
-            continue
+            return check_folder_exercise(eid, name, n.attrs["params"].get("start"), chapter_dir)
         source = check_file.read_text(encoding="utf-8")
         try:
             data = sandbox.chapter_data(chapter_dir, n.attrs["params"].get("data"))
         except ValueError as exc:
-            problems.append(f"exercise {eid}: {exc}")
-            continue
+            return [f"exercise {eid}: {exc}"]
         previous = None
         if thread := n.attrs["params"].get("thread"):
             program = chapter_dir / "projects" / f"{thread}.py"
@@ -265,29 +324,37 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
                 def passes(code: str, source: str = source, data: dict[str, str] | None = data) -> bool:
                     return bool(run_checks(source, code, timeout, data)["passed"])
 
-                problems.extend(
-                    _refused_rewrites(str(eid), "the reference solution", solutions[eid], res["stdout"], passes)
-                )
-                gaps = mutants.unnoticed(solutions[eid], passes, known.pop(eid, mutants.Known()))
+                problems.extend(_refused_rewrites(eid, "the reference solution", solutions[eid], res["stdout"], passes))
+                gaps = mutants.unnoticed(solutions[eid], passes, known.get(eid, mutants.Known()))
                 problems.extend(f"exercise {eid}: {g}" for g in gaps)
-        for other in sorted((chapter_dir / "checks").glob(f"{name}_ok_*.py")):
-            res = run_checks(source, other.read_text(encoding="utf-8"), timeout, data)
+        samples = [
+            (f.name, f.read_text(encoding="utf-8")) for f in sorted((chapter_dir / "checks").glob(f"{name}_ok_*.py"))
+        ]
+        for title, text in samples + others.get(eid, []):
+            res = run_checks(source, text, timeout, data)
             if not res["passed"]:
                 failed = [c["title"] for c in res["checks"] if not c["passed"]] or [str(res.get("load_error"))]
-                problems.append(f"exercise {eid}: the right solution {other.name} fails: {'; '.join(failed)}")
+                problems.append(f"exercise {eid}: the right solution {title} fails: {'; '.join(failed)}")
             else:
 
                 def accepts(code: str, source: str = source, data: dict[str, str] | None = data) -> bool:
                     return bool(run_checks(source, code, timeout, data)["passed"])
 
-                problems.extend(
-                    _refused_rewrites(str(eid), other.name, other.read_text(encoding="utf-8"), res["stdout"], accepts)
-                )
+                problems.extend(_refused_rewrites(eid, title, text, res["stdout"], accepts))
         if eid in starters:
-            if sandbox.run_code(starters[eid], timeout, data=data).timed_out:
-                problems.append(f"exercise {eid}: the starting code does not end by itself")
+            started = sandbox.run_code(starters[eid], timeout, stdin_of(source), data)
+            endless = n.attrs["params"].get("kind") == "debug" and n.attrs["params"].get("endless") == "true"
+            if started.timed_out != endless:
+                problems.append(f"exercise {eid}: the starting code {'ends' if endless else 'does not end'} by itself")
+            elif endless:
+                pass  # finding out why it never stops is the task
+            elif n.attrs["params"].get("kind") == "modify" and started.exit_code:
+                problems.append(f"exercise {eid}: a program to change must work before the change")
             elif run_checks(source, starters[eid], timeout, data)["passed"]:
                 problems.append(f"exercise {eid}: the starting code already passes every check")
+        earlier = n.attrs["params"].get("follows", "")
+        if earlier in solutions and run_checks(source, solutions[earlier], timeout, data)["passed"]:
+            problems.append(f"exercise {eid}: the solution of {earlier} already passes: nothing has changed")
         wrong = sorted((chapter_dir / "checks").glob(f"{name}_wrong_*.py"))
         if not wrong:
             problems.append(f"exercise {eid}: no known-wrong solution (checks/{name}_wrong_*.py)")
@@ -297,7 +364,13 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
             if run_checks(source, w.read_text(encoding="utf-8"), timeout, data)["passed"]:
                 shown = w.relative_to(chapter_dir.parent).as_posix()
                 problems.append(f"exercise {eid}: the known-wrong solution {shown} passes every check")
-    problems.extend(f"checks/{mutants.FILE}: no checked program {pid!r}" for pid in sorted(known))
+        return problems
+
+    with ThreadPoolExecutor(max_workers=2) as pool:  # each of them starts up to mutants.WORKERS programs
+        problems = [p for found in pool.map(one, items) for p in found]
+    ids = {str(n.attrs["params"].get("id")) for n in items}
+    problems.extend(f"solves={eid} alt=: no checked exercise with this id" for eid in sorted(set(others) - ids))
+    problems.extend(f"checks/{mutants.FILE}: no checked program {pid!r}" for pid in sorted(set(known) - ids))
     return problems
 
 
@@ -441,6 +514,7 @@ def verify(
     for r in runs:
         if not r.passed:
             reasons["code_examples"].append(f"example {r.id or '(no id)'} at line {r.line}: {r.problem}")
+    reasons["code_examples"].extend(check_trace_tables(nodes, chapter_dir))
     reasons["exercises"].extend(check_exercises(nodes, chapter_dir, timeout))
     for cid, ps in evidence.items():
         reasons["source_verification"].extend(f"claim {cid}: {p}" for p in ps)

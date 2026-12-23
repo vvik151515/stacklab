@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 5. Függvények (P5)
 
-A fejezet jelenlegi tartalom-hash-e: `3542b4d69d2a`.
+A fejezet jelenlegi tartalom-hash-e: `10383f2dbf1a`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T00:47:04Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T05:37:23Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
-- Futtatott példák: 14/14 adta a fejezetben leírt kimenetet.
+- Futtatott példák: 16/16 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 5; ismert hibás megoldás: 20, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 14; ismert hibás megoldás: 41, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 
@@ -50,7 +50,7 @@ Független átnéző az, aki ért a témához, és nem írta a fejezetet. Egy AI
 Amit az átnéző ellenőriz, mert a gép nem tudja eldönteni:
 
 - **Fogalmak (6):** szakmailag pontos-e mind a négy rész (probléma, működés, felhasználás, buktatók): `fo-def`, `fo-none`, `fo-global`, `fo-alapertek`, `fo-csillag`, `fo-import`.
-- **Ábrák (2):** helyes-e, és egyezik-e a szöveggel: `hivas.svg`, `hatokor.svg`.
+- **Ábrák (3):** helyes-e, és egyezik-e a szöveggel: `hivas.svg`, `hatokor.svg`, `felbontas.svg`.
 - **A jelöletlen magyarázó szöveg:** pontos-e, nincs-e benne félrevezető egyszerűsítés.
 - **A gyakorlati példák:** életszerűek-e, és a számok reálisak-e.
 - **A feladatok és a megoldások:** szakmailag helyes-e a minta és a tipikus hibák leírása.

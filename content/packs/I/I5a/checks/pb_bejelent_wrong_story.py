@@ -1,0 +1,5 @@
+a = "Actual"
+b = "Steps to reproduce"
+c = "Actual"
+d = "Expected"
+e = "nem kell bele"

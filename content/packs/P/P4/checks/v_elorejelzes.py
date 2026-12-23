@@ -12,11 +12,11 @@ def _run(*answers):
 
 
 def _day90(day):
-    return f"A 90%-ot a(z) {day}. napon éri el."
+    return f"A 90% elérése: {day}. nap"
 
 
 def _day_full(day):
-    return f"A lemez a(z) {day}. napon telik meg."
+    return f"A lemez megtelik: {day}. nap"
 
 
 def _expect(data, *want):
@@ -24,7 +24,7 @@ def _expect(data, *want):
     told = "méret {}, foglalt {}, növekedés {}%".format(*data)
     for text in want:
         assert text in out, f"{told}: ezt vártam: {text!r}, de ez jött: {out.strip()!r}"
-    for text in (FULL, STILL, ALREADY, NEVER, "napon éri el", "napon telik meg"):
+    for text in (FULL, STILL, ALREADY, NEVER, "90% elérése", "lemez megtelik"):
         assert text not in out or any(text in x for x in want), f"{told}: ez itt nem igaz: {text!r}"
 
 

@@ -1,0 +1,6 @@
+a = "szemmel"
+b = "paraméter"
+c = "szemmel"
+d = "paraméter"
+e = "szemmel"
+elso = "a"

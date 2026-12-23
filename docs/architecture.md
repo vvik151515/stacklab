@@ -138,7 +138,9 @@ learner's browser:
 - `errors`: Hungarian explanations of common exceptions.
 
 **Visualisations** (`engine/stacklab/viz/`). The generators run on the server
-and return data, and the web reader draws it. Each result states whether it
+and return data, and the web reader draws it. Figures whose data is complete in
+the chapter are computed in the page; their programs are run by the tests
+([ADR 0034](adr/0034-a-figure-made-for-its-topic.md)). Each result states whether it
 is a real run, recorded data or a simulation.
 
 **Learner data** (`engine/stacklab/profiles.py`, `store.py`) is a folder per

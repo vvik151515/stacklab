@@ -1,0 +1,5 @@
+paholy = "B"
+udvozles = "A"
+vasarnap = "egyik sem"
+babzsak = "A"
+elso = "jellemző teszt"

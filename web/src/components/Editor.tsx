@@ -51,6 +51,7 @@ export function Editor({ value, onChange, onRun, label, minLines = 4 }: Props) {
           ...historyKeymap,
         ]),
         EditorView.updateListener.of((u) => u.docChanged && cb.current.onChange(u.state.doc.toString())),
+        EditorView.lineWrapping, // on a narrow screen the end of a question would be cut off
         EditorView.contentAttributes.of({ "aria-label": label }),
         EditorView.theme({ ".cm-content": { minHeight: `${minLines * 1.6}em` } }),
       ],

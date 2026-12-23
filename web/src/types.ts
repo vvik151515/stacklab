@@ -68,6 +68,8 @@ export interface QaDimension {
 export interface Chapter {
   id: string;
   pack: string;
+  /** Id -> "3. kérdés", "2. példa": what is shown instead of an internal id (ADR 0032). */
+  names: Record<string, string>;
   meta: Record<string, unknown> & { title?: string; title_en?: string; objectives?: { id: string; text: string }[] };
   body: AstNode;
   glossary: Record<string, GlossaryEntry>;
@@ -75,6 +77,9 @@ export interface Chapter {
   code_refs: Record<string, CodeRef>;
   checks: string[];
   check_inputs?: Record<string, string>;
+  /** Tasks for which the learner can write test cases before the code. */
+  trials: Record<string, TrialShape>;
+  puzzles: string[];
   qa: { checked?: string; current?: boolean; dimensions: Record<string, QaDimension> } | null;
   verification?: Verification;
   registry: { hu: string; en: string; prerequisites: string[] };
@@ -165,6 +170,7 @@ export interface Knowledge {
   sides: number;
   measured: number;
   mastered: number;
+  lasting: number;
 }
 
 export interface Explanation {
@@ -192,25 +198,67 @@ export interface TraceValue {
   same?: string[];
 }
 
-export interface TraceStep {
+/** One operation inside a line, a part that was left out, or the operation at which the line stopped. */
+export interface CalcRow {
+  expr?: string;
+  value?: string | null; // null: the call only printed
+  failed?: boolean;
+  skipped?: string;
+  why?: "and" | "or" | "if";
+}
+
+/** One line that ran, with the variables after it. A line that calls a function of the program has two views. */
+export interface TraceView {
   line: number;
-  event: "line" | "return" | "exception";
+  kind?: string;
+  phase: "whole" | "into" | "back";
   function: string;
   stack: string[];
   locals: Record<string, TraceValue>;
+  /** What a changed name stood for before the line. */
+  before: Record<string, string>;
   globals?: Record<string, TraceValue>;
   stdout_len: number;
+  /** Which picture of `memory` belongs to it. */
+  memory?: number | null;
+  rows: CalcRow[];
+  test?: boolean;
+  skip?: [number, number];
+  loop?: "next" | "done";
+  calls?: string;
   value?: { type: string; repr: string };
   exception?: string;
 }
 
+/** A value written where it stands, or an arrow to an object. */
+export type MemoryCell = { text: string } | { to: number };
+
+export interface MemoryObject {
+  type: string;
+  kind: string;
+  size: number;
+  cells: [string | null, MemoryCell][];
+}
+
+export interface MemoryPicture {
+  frames: { name: string; names: [string, MemoryCell][] }[];
+  objects: MemoryObject[];
+  left_out: boolean;
+}
+
 export interface TraceResult {
-  steps: TraceStep[];
+  views: TraceView[];
+  memory?: MemoryPicture[];
   stdout: string;
   truncated: boolean;
   error: { type: string; message: string; line: number | null } | null;
   explanation?: Explanation | null;
 }
+
+/** The sample solution in mixed pieces; `before` and `after` are what the starting code already has. */
+export interface PuzzleData { before: string; after: string; pieces: string[]; trap: boolean }
+
+export interface TableResult { cells: boolean[][]; count: "" | "few" | "many"; done: boolean }
 
 export interface CheckResult {
   loaded: boolean;
@@ -332,6 +380,10 @@ export interface ChallengeView extends ChallengeRow {
   review: { code: string; why: AstNode; tools: string[]; own_tools: string[]; mistakes: { why: string; caught: boolean }[] } | null;
 }
 export interface TrialResult { verdict: "right" | "wrong" | "almost" | "undefined" | "example"; catches: number }
+/** What a test case of a chapter's task consists of: keyboard input, the starting values with their examples, or a call. */
+export interface TrialShape { stdin: boolean; values: Record<string, string | number>; call?: string[] }
+export interface OwnCase { stdin: string; values: Record<string, string>; call: string; expected: string; catches?: number }
+export interface CaseResult extends TrialResult { mistakes: number }
 export interface TrialRun { stdin: string; expected: string; passed: boolean; actual: string; error: { type: string; message: string; line: number | null } | null }
 export interface SituationResult {
   passed: boolean;
@@ -375,8 +427,8 @@ export interface Mistake {
 export interface MasterySide { p: number; n: number; right: number; level: "mastered" | "progressing" | "weak" | "no-evidence"; items: string[] }
 export interface TestScore { done: boolean; answered: number; right: number; ts: string | null }
 export interface Assessment {
-  objectives: { id: string; text: string; theory: MasterySide; practice: MasterySide; transfer: MasterySide; status: "mastered" | "needs-situation" | "open"; own_work: { items: string[]; done: boolean } | null; missing: ("theory" | "practice" | "situation" | "repair" | "own-work")[]; repair_from: string | null }[];
+  objectives: { id: string; text: string; theory: MasterySide; practice: MasterySide; transfer: MasterySide; status: "mastered" | "needs-situation" | "open"; own_work: { items: string[]; done: boolean } | null; lasting: { since: string; done: boolean; due: string | null } | null; missing: ("theory" | "practice" | "situation" | "repair" | "own-work")[]; repair_from: string | null }[];
   sections: { id: string; title: string; examples: number; tried: number; predictions: number; predicted_right: number; clarity: string | null; difficulty: string | null }[];
   tests: { items: string[]; skipped: boolean; pre: TestScore | null; post: TestScore | null; gain?: { pre: number; post: number; normalized: number | null } };
-  model: { p_init: number; p_learn: number; p_slip: number; mastered: number };
+  model: { p_init: number; p_learn: number; p_slip: number; mastered: number; lasting_days: number };
 }

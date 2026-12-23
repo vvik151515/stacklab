@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { numbered } from "../labels";
+import { capital, jumpLabel, numbered } from "../labels";
 import { api } from "../api";
-import { ChapterContext, params, textOf, useChapter as useChapterCtx } from "../chapter";
+import { ChapterContext, earlierWork, params, useChapter as useChapterCtx } from "../chapter";
 import { IconCheck, IconPlay, IconReset, IconStep } from "../icons";
 import { navigate } from "../router";
 import type { AstNode, CheckResult, RunResult, TraceResult } from "../types";
@@ -24,8 +24,8 @@ export function Workspace({ id, item }: { id: string; item?: string }) {
     const ex = collect(ctx.chapter.body, (n) => n.type === "code" && n.attrs?.lang === "python" && Boolean(params(n).id) && !params(n).starter && !params(n).solves);
     const tasks = collect(ctx.chapter.body, (n) => n.type === "directive" && n.attrs?.name === "exercise");
     return [
-      ...tasks.map((n) => ({ id: params(n).id, kind: "exercise" as const, node: n, label: textOf(n).slice(0, 70) })),
-      ...ex.map((n) => ({ id: params(n).id, kind: "example" as const, node: n, label: (n.text ?? "").split("\n")[0].slice(0, 60) })),
+      ...tasks.map((n) => ({ id: params(n).id, kind: "exercise" as const, node: n, label: jumpLabel(n, ctx.chapter.names[params(n).id]) })),
+      ...ex.map((n) => ({ id: params(n).id, kind: "example" as const, node: n, label: `${ctx.chapter.names[params(n).id]}: ${(n.text ?? "").split("\n")[0].slice(0, 50)}` })),
     ];
   }, [ctx]);
   const current = items.find((i) => i.id === item) ?? items[0];
@@ -40,8 +40,8 @@ export function Workspace({ id, item }: { id: string; item?: string }) {
           <label className="small">
             <span className="sr-only">Elem</span>
             <select value={current?.id} onChange={(e) => navigate(`/munkafelulet/${id}/${e.target.value}`)}>
-              <optgroup label="Feladatok">{items.filter((i) => i.kind === "exercise").map((i) => <option key={i.id} value={i.id}>{i.id}: {i.label}</option>)}</optgroup>
-              <optgroup label="Példák">{items.filter((i) => i.kind === "example").map((i) => <option key={i.id} value={i.id}>{i.id}: {i.label}</option>)}</optgroup>
+              <optgroup label="Feladatok">{items.filter((i) => i.kind === "exercise").map((i) => <option key={i.id} value={i.id}>{i.label}</option>)}</optgroup>
+              <optgroup label="Példák">{items.filter((i) => i.kind === "example").map((i) => <option key={i.id} value={i.id}>{i.label}</option>)}</optgroup>
             </select>
           </label>
         </header>
@@ -52,9 +52,11 @@ export function Workspace({ id, item }: { id: string; item?: string }) {
 }
 
 function Bench({ item }: { item: Item }) {
-  const { chapter, index, record } = (useChapterCtx());
+  const ctx = useChapterCtx();
+  const { chapter, index, record } = ctx;
   const p = params(item.node);
-  const original = item.kind === "example" ? item.node.text ?? "" : index.starters[item.id] ?? "";
+  const earlier = earlierWork(ctx, p.follows);
+  const original = item.kind === "example" ? item.node.text ?? "" : earlier.code ?? index.starters[item.id] ?? "";
   const [code, setCode] = useState(chapter.progress.code[item.id] ?? original);
   const [run, setRun] = useState<RunResult | null>(null);
   const [trace, setTrace] = useState<TraceResult | null>(null);
@@ -77,7 +79,7 @@ function Bench({ item }: { item: Item }) {
     setBusy(true);
     try {
       if (what === "run") { const r = await api.run(code, { chapter: chapter.id, data: p.data, stdin }); setRun(r); setTrace(null); setCheck(null); record(item.id, "run", { exit_code: r.exit_code }); }
-      if (what === "trace") { setTrace(await api.trace(code, stdin)); setRun(null); setCheck(null); }
+      if (what === "trace") { setTrace(await api.trace(code, stdin, { chapter: chapter.id, data: p.data })); setRun(null); setCheck(null); }
       if (what === "check") { setCheck(await api.check(chapter.id, item.id, code, p.data)); setRun(null); setTrace(null); }
     } finally {
       setBusy(false);
@@ -88,7 +90,8 @@ function Bench({ item }: { item: Item }) {
   return (
     <div className="ws-grid">
       <section className="ws-pane ws-content" aria-label="Leírás">
-        <h2>{item.kind === "exercise" ? "Feladat" : "Példa"} {item.id}</h2>
+        <h2>{capital(chapter.names[item.id] ?? "")}</h2>
+        {!earlier.reached && <p className="small">Ez a feladat a {chapter.names[p.follows]} megoldására épül. Előbb azt oldd meg, és itt a saját kódodból folytathatod.</p>}
         {item.kind === "exercise" ? <div className="article"><Blocks nodes={item.node.children ?? []} /></div> : (
           <>
             {explain.length > 0 ? (
@@ -99,7 +102,7 @@ function Bench({ item }: { item: Item }) {
         )}
       </section>
       <section className="ws-pane ws-editor" aria-label="Szerkesztő">
-        <Editor value={code} onChange={setCode} onRun={() => act(checkable ? "check" : "run")} label={`${item.id} kódja`} minLines={18} />
+        <Editor value={code} onChange={setCode} onRun={() => act(checkable ? "check" : "run")} label={`${chapter.names[item.id]}, kód`} minLines={18} />
         {usesInput(code) && <StdinBox value={stdin} onChange={setStdin} />}
         <div className="cell-foot">
           {checkable && <button className="btn primary" onClick={() => act("check")} disabled={busy}><IconCheck /> Ellenőrzés</button>}

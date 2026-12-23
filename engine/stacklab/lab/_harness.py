@@ -153,7 +153,39 @@ def shows(
     raise AssertionError(problem)
 
 
-for helper in (run_program, run_with, typed_in, numbers, rounds_to, shows):
+def predicted(name: str, want: Any, why: str) -> None:
+    """The learner wrote what they expect into a variable, before running anything. ``why`` leads back to the rule
+    and does not give the answer away."""
+    got = getattr(sys.modules["solution"], name, "?")
+    if got == "?" or got is ...:
+        raise AssertionError(f"ide még nem írtál választ: {name}")
+    if isinstance(got, str) and isinstance(want, str):
+        right = " ".join(got.split()) == " ".join(want.split())
+    elif isinstance(got, str) and got.strip() == str(want):
+        raise AssertionError(f"{name}: jó irány, de idézőjel nélkül írd; így szöveg, nem {type(want).__name__}")
+    else:
+        right = got == want and isinstance(got, bool) == isinstance(want, bool)
+    if not right:
+        raise AssertionError(f"{name}: {why}")
+
+
+def decides(out: str, want: str, options: tuple[str, ...], given: str) -> None:
+    """The program picks exactly this one of its possible messages. Case, spaces and the final full stop are free."""
+
+    def plain(text: str) -> str:
+        return " ".join(text.lower().split()).rstrip(".")
+
+    printed = plain(out)
+    said = [o for o in options if plain(o) in printed]
+    said = [o for o in said if not any(plain(o) in plain(p) and o != p for p in said)]
+    if said == [want]:
+        return
+    if want in said:
+        raise AssertionError(f"{given}: egyszerre több válasz is megjelenik: {', '.join(said)}")
+    raise AssertionError(f"{given}: ezt vártam: {want!r}, de ez jött: {said[0] if said else out.strip()!r}")
+
+
+for helper in (run_program, run_with, typed_in, numbers, rounds_to, shows, predicted, decides):
     vars(checks)[helper.__name__] = helper
 try:
     with contextlib.redirect_stdout(buffer):

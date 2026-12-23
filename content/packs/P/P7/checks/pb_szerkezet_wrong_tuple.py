@@ -1,0 +1,5 @@
+rendszamok = "halmaz"
+varakozok = "halmaz"
+munkaorak = "szótár"
+pont = "tuple"
+konyv = "tuple"

@@ -1,0 +1,6 @@
+a = "táblázat"
+b = "paraméter"
+c = "szemmel"
+d = "paraméter"
+e = "táblázat"
+elso = "c"

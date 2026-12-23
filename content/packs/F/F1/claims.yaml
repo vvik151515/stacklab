@@ -130,7 +130,7 @@ claims:
     excerpt_sha256: 77c719334c8cb72b7f5db9ded36b920ff0ecb9c835dbffcdcd0513e4f614d8aa
     checked: '2026-12-22'
   - type: run
-    example: ex6
+    example: ex20
 - id: c-folyamat
   text: "A process is a running instance of a program: code, data and execution context."
   evidence:

@@ -133,7 +133,7 @@ def public(c: Situation, seed: int, hints: int) -> dict[str, Any]:
     }
 
 
-def _ended(stdin: str) -> str:
+def ended(stdin: str) -> str:
     """The input with an empty line at its end: a forgotten closing line is no misunderstanding."""
     return stdin.rstrip("\n") + "\n\n"
 
@@ -144,7 +144,7 @@ def try_out(c: Situation, seed: int, stdin: str, expected: str) -> dict[str, Any
     if _lines(stdin) == _lines(v["cases"][0]["stdin"]):
         return {"verdict": "example", "catches": []}
     programs = [v["solution"], *(m["program"] for m in v["mistakes"])]
-    job = {"mode": "each", "programs": programs, "case": {"stdin": _ended(stdin)}}
+    job = {"mode": "each", "programs": programs, "case": {"stdin": ended(stdin)}}
     got, _ = situations.run_job(job, 10)
     if got is None or got[0]["error"]:
         return {"verdict": "undefined", "catches": []}
@@ -164,7 +164,7 @@ def run_trials(program: str, trials: Iterable[Trial]) -> list[dict[str, Any]]:
     if not trials:
         return []
     got, run = situations.run_job(
-        {"mode": "run", "program": program, "cases": [{"stdin": _ended(t.stdin)} for t in trials]}, 10
+        {"mode": "run", "program": program, "cases": [{"stdin": ended(t.stdin)} for t in trials]}, 10
     )
     if got is None:
         kind = "Timeout" if run.timed_out else "HarnessError"
@@ -226,5 +226,7 @@ def _unfair(v: dict[str, Any]) -> list[str]:
     return out
 
 
-def problems(reg: registry.Registry, pack_roots: dict[str, Path], content_root: Path, seeds: int = 4) -> list[str]:
-    return situations.problems(reg, pack_roots, content_root, seeds, FOLDER, _unfair)
+def problems(
+    reg: registry.Registry, pack_roots: dict[str, Path], content_root: Path, seeds: int = 4, only: str = ""
+) -> list[str]:
+    return situations.problems(reg, pack_roots, content_root, seeds, FOLDER, _unfair, only)

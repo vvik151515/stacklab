@@ -1,0 +1,6 @@
+bemenet = "B"
+kimenet = "A"
+hatar = "B"
+tiltas = "A"
+pelda = "B"
+esetek = "legalább négy"

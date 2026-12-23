@@ -3,7 +3,7 @@ CHAPTER = "K4"
 OBJECTIVES = "K4.o2"
 
 TASK = """
-Egy buszjáratnál minden megálló $ar forint. Az új követelmény: **a(z) $hatar. megállótól** (azt is beleértve) megállónként csak $olcso forint jár, tehát az első $elso megálló a régi áron megy, a többi az újon.
+Egy buszjáratnál minden megálló $ar forint. Az új követelmény: az első $elso megálló a régi áron megy, **minden további** már csak $olcso forint. Az első olcsóbb megálló sorszáma tehát $hatar.
 
 A mostani program három helyen is ugyanazzal a számmal szoroz. Írd át úgy, hogy mindhárom függvény az új szabály szerint működjön, és a szabály **egyetlen** függvényben, az `ar(megallok)` függvényben legyen: ez a teljes utat árazza be. A `retur` oda-vissza út, a két irány külön-külön számít. A `csoport` minden utasra ugyanazt az utat fizeti.
 

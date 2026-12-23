@@ -7,7 +7,7 @@ Egy iskolai tombolán mindenki annyi szelvényt kapott, ahányat vett. A szelvé
 
 Írj egy `nyertes(vasarlasok, sorszam)` függvényt, amely megmondja, kié a kihúzott szelvény. A `vasarlasok` szótár: név → a vett szelvények száma. Van, aki végül nullát vett. Ha nincs ilyen sorszámú szelvény, az eredmény `None`.
 
-A program végén írd ki, kié a(z) `$sorszam` sorszámú szelvény, ha a vásárlások: `$vasarlasok`
+A program végén írd ki, kié ez a sorszámú szelvény: `$sorszam`. A vásárlások: `$vasarlasok`
 """
 SOLUTION = """
 def nyertes(vasarlasok, sorszam):

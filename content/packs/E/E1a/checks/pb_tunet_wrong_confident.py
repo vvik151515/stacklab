@@ -1,0 +1,6 @@
+a = "tünet"
+b = "ok"
+c = "ok"
+d = "tünet"
+e = "ok"
+f = "ok"

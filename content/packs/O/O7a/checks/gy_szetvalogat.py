@@ -39,7 +39,7 @@ def check_secret(folder):
         bad = [n for n in names if n.endswith(".log") or n == "jelszo.txt"]
         assert not bad, f"ez a fájl bekerült az előzményekbe: {bad[0]}"
     for name in ["jelszo.txt", "futas.log"]:
-        assert folder.exists(name), f"a(z) {name} eltűnt a lemezről; elég, ha a Git nem látja"
+        assert folder.exists(name), f"{name} eltűnt a lemezről; elég, ha a Git nem látja"
 
 
 def check_ignore(folder):

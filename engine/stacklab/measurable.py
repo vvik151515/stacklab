@@ -19,8 +19,10 @@ from datetime import date, timedelta
 from typing import Any
 
 from stacklab import assess, situations
+from stacklab.core.standard import NOT_REWORKED
 
 ROUNDS = 6  # reviews and later variants; the reviews of ADR 0019 reach this in about five months
+MIN_STORIES = 2  # one story shows that the story is known; the second, that the skill is (ADR 0031)
 # Objectives about explaining and weighing up, with no program or output to judge. Each needs its reason here.
 QUESTIONS_ONLY = {
     "U1.o1": "explains how a language model works",
@@ -87,6 +89,10 @@ def problems(cid: str, meta: dict[str, Any], body: dict[str, Any], known: Iterab
         full = f"{cid}.{o.get('id')}"
         if full not in QUESTIONS_ONLY and not any(full in s.objectives for s in known):
             out.append(f"objective {full} has no situation: only questions of the chapter show whether it is known")
+        elif full not in QUESTIONS_ONLY and cid not in NOT_REWORKED:
+            stories = [s.id for s in known if full in s.objectives]
+            if len(stories) < MIN_STORIES:
+                out.append(f"objective {full} has one situation only ({stories[0]}): it needs a different one too")
     for first, who in ((True, "gets everything right"), (False, "gets everything wrong at first and learns it later")):
         for row in _outcomes(cid, meta, items, known, first):
             if row["missing"]:

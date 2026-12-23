@@ -763,7 +763,7 @@ A lassúak része: 10.00 ns
 A tíz százaléknyi lassú olvasás viszi el az idő több mint kilencven százalékát. Állítsd a találatot 99-re: az átlag az ötödére esik, pedig csak kilenc százalékponttal javult. Ezért érdemes a ritka, de drága esetekre figyelni, nem a gyakori olcsókra.
 
 :::exercise id=pb-arlista objective=o2 kind=modify ladder=try check=pb_arlista
-**Ne kérdezd meg kétszer.** A `vegosszeg` minden rendelésnél a lemezről kéri le az árat, akkor is, ha ugyanaz a termék már volt. Írd át úgy, hogy egy termék árát **csak egyszer** kérje le, és onnantól közelről vegye. A `ar_a_lemezrol` függvény maradjon, ahogy van; a `naplo` mutatja, hányszor hívtad.
+**Ne kérdezd meg kétszer.** A `vegosszeg` minden rendelésnél a lemezről kéri le az árat, akkor is, ha ugyanaz a termék már volt. Írd át úgy, hogy egy termék árát **csak egyszer** kérje le, és onnantól közelről vegye. Az `ar_a_lemezrol` függvény maradjon, ahogy van; a `naplo` mutatja, hányszor hívtad.
 :::
 
 ```python starter=pb-arlista

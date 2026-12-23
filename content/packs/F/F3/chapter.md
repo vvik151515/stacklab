@@ -847,7 +847,7 @@ A `len` a kódpontokat számolja. A `\u0301` egyetlen kódpont, akkor is, ha a p
 Az egyik egy kódpont, a másik kettő. A hosszuk már elárulja, hogy nem lehetnek egyenlők.
 :::
 
-A megoldás a [[normalizálás]]: összehasonlítás előtt mindkét szöveget ugyanarra az alakra hozzuk. Ehhez a Python beépített Unicode-táblázata, a `unicodedata` kell.
+A megoldás a [[normalizálás]]: összehasonlítás előtt mindkét szöveget ugyanarra az alakra hozzuk. Ehhez a Python beépített Unicode-táblázata, az `unicodedata` kell.
 
 ```python id=ex20 level=2
 import unicodedata
@@ -873,7 +873,7 @@ LATIN SMALL LETTER A 0
 ```
 
 :::explain for=ex20
-- L1: A `unicodedata` modul nem végez cserét a szövegeiden magától; te kéred meg egy-egy átalakításra vagy kérdezed meg egy karakterről.
+- L1: Az `unicodedata` modul nem végez cserét a szövegeiden magától; te kéred meg egy-egy átalakításra vagy kérdezed meg egy karakterről.
 - L5: Az NFC alak összevonja, amit lehet: betű és ékezet egy kódpont lesz.
 - L8: Az NFD alak szétbontja. Bármelyik jó, ha **mindkét** oldalon ugyanazt használod; a szokásos az NFC.
 - L11: A `name` a karakter hivatalos neve. A `combining` a kombináló jeleknél nem nulla, minden másnál nulla: erről ismered fel őket programból.
@@ -882,7 +882,7 @@ LATIN SMALL LETTER A 0
 :::concept id=fo-normalizalas covers="mod:unicodedata" title="Normalizálás, unicodedata"
 **Milyen problémát old meg?** Ugyanaz az írásjel több kódpontsorozattal is leírható. Az `==` a kódpontokat hasonlítja össze, ezért két azonos név különbözőnek számíthat.
 
-**Hogyan működik?** A `unicodedata.normalize("NFC", szoveg)` egységes, összevont alakra hozza a szöveget, az `"NFD"` betűre és jelre bontja. A `unicodedata.name(kar)` a karakter hivatalos nevét, a `unicodedata.combining(kar)` kombináló jelnél nem nulla számot ad.
+**Hogyan működik?** Az `unicodedata.normalize("NFC", szoveg)` egységes, összevont alakra hozza a szöveget, az `"NFD"` betűre és jelre bontja. Az `unicodedata.name(kar)` a karakter hivatalos nevét, az `unicodedata.combining(kar)` kombináló jelnél nem nulla számot ad.
 
 **Miről ismered fel?** Két szöveg azonosnak látszik, de az `==` hamis, vagy a hosszuk eltér. Összehasonlítás, keresés, szótárkulcs és ismétlődésszűrés előtt érdemes megelőzni: előbb NFC, aztán a szóközök, utána kisbetű, és csak a végén `==`.
 
@@ -1557,7 +1557,7 @@ Kell egy második alak, amelyben az ékezet megmarad: NFC, kisbetű, rendezett s
 :::solution for=gy-ekezetes
 A régi függvény nem lett rossz, csak nem elég: a `kulcs` mellé kell egy enyhébb alak, amely az ékezetet megtartja. A kettő összevetése azt is elárulja, volt-e a mintában ékezet.
 
-Tipikus hibák: (1) az ékezetet a `ord(k) >= 128` feltétellel keresi, és a bontott ékezetnél vagy az `ß` betűnél téved; (2) csak a mintát hozza az új alakra, a címet nem, ezért a nagybetűs `KÓR` cím kimarad; (3) a bontott ékezettel írt mintát nem ismeri fel azonosnak.
+Tipikus hibák: (1) az ékezetet az `ord(k) >= 128` feltétellel keresi, és a bontott ékezetnél vagy az `ß` betűnél téved; (2) csak a mintát hozza az új alakra, a címet nem, ezért a nagybetűs `KÓR` cím kimarad; (3) a bontott ékezettel írt mintát nem ismeri fel azonosnak.
 
 Figyeld meg, mennyit segített, hogy a szabály egyetlen, névvel ellátott függvényben állt. A `keres` szerkezete alig változott.
 :::

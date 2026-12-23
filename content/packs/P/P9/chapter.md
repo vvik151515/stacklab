@@ -221,7 +221,7 @@ ValueError -> invalid literal for int() with base 10: ''
 :::explain for=ex4
 - L1: Egy jó és két rossz szöveg.
 - L2-3: Az első átmegy rajta.
-- L4: A kivétel az `hiba` nevet kapja, de csak ezen az ágon belül használható.
+- L4: A kivétel a `hiba` nevet kapja, de csak ezen az ágon belül használható.
 - L5: A `type(hiba).__name__` a típus neve, a `hiba` kiírva pedig az üzenete. Az üzenet idézőjelben mutatja a kapott szöveget, így az üres is látszik.
 :::
 

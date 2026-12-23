@@ -1320,7 +1320,7 @@ Rule  EU   1981  max   Mar  lastSun  1:00u  1:00
 Rule  EU   1996  max   Oct  lastSun  1:00u  0
 ```
 
-Próbáld elolvasni, mielőtt továbbmész. Segítség: a `u` a világidő jele, a `max` azt jelenti, *amíg nem döntenek másképp*. Az utolsó oszlop az, ami a téli eltoláshoz hozzáadódik.
+Próbáld elolvasni, mielőtt továbbmész. Segítség: az `u` a világidő jele, a `max` azt jelenti, *amíg nem döntenek másképp*. Az utolsó oszlop az, ami a téli eltoláshoz hozzáadódik.
 
 A két sor tehát ezt mondja: 1981 óta március utolsó vasárnapján, 1996 óta október utolsó vasárnapján, világidő szerint 1 órakor változik az eltolás, előbb egy órával több lesz, aztán visszaáll. Az egész unió ugyanabban a pillanatban vált, ezért Budapest és Párizs között átállás közben sincs különbség.
 

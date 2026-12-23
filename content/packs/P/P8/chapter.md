@@ -143,7 +143,7 @@ Ha a felkiáltójel új sorba kerül, a név végén még ott van valami. Nézd 
 :::
 
 :::solution for=pb-meghivo
-A `sor` értéke `"Anna\n"`, ezért a `f"Kedves {sor}!"` a felkiáltójelet a következő sorba tenné.
+A `sor` értéke `"Anna\n"`, ezért az `f"Kedves {sor}!"` a felkiáltójelet a következő sorba tenné.
 
 Előbb le kell vágni a sorvége jelet. A `strip()` is jó, csak többet tesz: a név eleji és végi szóközöket is levágja.
 :::
@@ -820,7 +820,7 @@ kedd: rendben
 
 **Miről ismered fel?** Kérdezd meg: ha a programot kétszer futtatom, egy vagy két példány legyen az eredményből? Egy: `"w"`. Kettő: `"a"`.
 
-**Mire figyelj?** A `write` csak szöveget fogad el: a `f.write(42)` hiba, `str(42)` vagy f-string kell. Az `encoding="utf-8"` íráskor is kötelező.
+**Mire figyelj?** A `write` csak szöveget fogad el: az `f.write(42)` hiba, `str(42)` vagy f-string kell. Az `encoding="utf-8"` íráskor is kötelező.
 :::
 
 :::claim id=c-w-truncate
@@ -828,7 +828,7 @@ A `"w"` mód a megnyitáskor kiüríti a meglévő fájlt, az `"a"` a végére �
 :::
 
 :::exercise id=pb-modok objective=o3 kind=predict ladder=try check=pb_modok
-**Mi marad a fájlban?** A `x.txt` kezdetben nem létezik. A négy blokk egymás után fut le. Írd be mindegyik után, mi van a fájlban. A sorvége jelet is írd: `"a\n"`.
+**Mi marad a fájlban?** Az `x.txt` kezdetben nem létezik. A négy blokk egymás után fut le. Írd be mindegyik után, mi van a fájlban. A sorvége jelet is írd: `"a\n"`.
 
 ```python runnable=false
 with open("x.txt", "a", encoding="utf-8") as f:
@@ -2175,7 +2175,7 @@ Három eltérés van: BOM, `\r\n` és egy szóköz az egyik név után. Az első
 :::
 
 :::solution for=gy-ketlista
-Az `utf-8-sig` BOM nélküli fájlra is jó, ezért mindkettőt ugyanaz a függvény olvassa. Ha a `strip` előtt a `lstrip("\ufeff")` hívással vágnád le a BOM-ot, az is működne, csak a következő olvasónak nehezebb kitalálni, miért van ott.
+Az `utf-8-sig` BOM nélküli fájlra is jó, ezért mindkettőt ugyanaz a függvény olvassa. Ha a `strip` előtt az `lstrip("\ufeff")` hívással vágnád le a BOM-ot, az is működne, csak a következő olvasónak nehezebb kitalálni, miért van ott.
 
 A nyomozás sorrendje ennél a feladatnál fontosabb, mint a kód: előbb a bájtok, aztán a magyarázat, és csak utána a javítás.
 :::

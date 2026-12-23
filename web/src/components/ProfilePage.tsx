@@ -6,6 +6,7 @@ import type { Knowledge, Library } from "../types";
 import { DataPanel } from "./DataPanel";
 import { DocsPanel } from "./DocsPanel";
 import { FeedbackOverview } from "./Feedback";
+import { KnowBar } from "./KnowBar";
 
 /** Everything the program keeps about one learner, and every way to save, move or forget it. */
 export function ProfilePage() {
@@ -92,11 +93,7 @@ function KnowledgePanel({ know }: { know: Knowledge | null }) {
             {started.map((c) => (
               <li key={c.id}>
                 <a {...linkProps(`/olvaso/${c.id}`)}>{c.number ? `${c.number}. ` : ""}{c.hu}</a>
-                <span className="know-bar" role="img" aria-label={`${c.mastered} elsajátítva, ${c.measured - c.mastered} folyamatban, összesen ${c.sides}`}>
-                  <i className="k-mastered" style={{ flexGrow: c.mastered }} />
-                  <i className="k-measured" style={{ flexGrow: c.measured - c.mastered }} />
-                  <i style={{ flexGrow: c.sides - c.measured }} />
-                </span>
+                <KnowBar c={c} />
                 <span className="small muted">{c.mastered} / {c.sides}</span>
                 {c.weak.length > 0 && <div className="small know-weak">Ezt érdemes átnézni:<ul>{c.weak.map((w) => <li key={w}>{w}</li>)}</ul></div>}
               </li>

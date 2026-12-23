@@ -4,15 +4,11 @@ import { Mark } from "../icons";
 import { chapterLabel, numbered } from "../labels";
 import { useShortRoute } from "../prefs";
 import { linkProps } from "../router";
+import { KnowBar } from "./KnowBar";
 import { NextSteps } from "./NextSteps";
-import type { Library, LibraryChapter } from "../types";
+import type { Knowledge, Library, LibraryChapter } from "../types";
 
-// done first, so the bar fills from the left as a chapter is verified
-const STATE_ORDER = ["done", "stale", "in_progress", "failed", "planned", "not_available"];
-
-function Unit({ c, seen }: { c: LibraryChapter; seen?: { items: number } }) {
-  const states = Object.values(c.states);
-  const done = states.filter((s) => s === "done").length;
+function Unit({ c, seen, own }: { c: LibraryChapter; seen?: { items: number }; own?: Knowledge["chapters"][number] }) {
   const body = (
     <>
       <span className="unit-num" role="img" aria-label={chapterLabel(c.number)}>{c.number ?? "+"}</span>
@@ -20,9 +16,7 @@ function Unit({ c, seen }: { c: LibraryChapter; seen?: { items: number } }) {
       <span className="unit-meta">
         {seen && <span className="tag">{seen.items} elem gyakorolva</span>}
       </span>
-      <span className="unit-bar" role="img" aria-label={`${done} / ${states.length} szempont kész`}>
-        {[...states].sort((a, b) => STATE_ORDER.indexOf(a) - STATE_ORDER.indexOf(b)).map((s, k) => <i key={k} className={`st-${s}`} />)}
-      </span>
+      {own && <KnowBar c={own} />}
     </>
   );
   return (
@@ -93,13 +87,17 @@ function Route({ lib, inOrder, short, setShort }: { lib: Library; inOrder: Libra
 
 export function Dashboard() {
   const [lib, setLib] = useState<Library | null>(null);
+  const [know, setKnow] = useState<Knowledge | null>(null);
   const [error, setError] = useState("");
   const [short, setShort] = useShortRoute();
   useEffect(() => { api.library().then(setLib).catch((e) => setError(String(e.message ?? e))); }, []);
+  // the list is useful without the bars too, so it does not wait for them
+  useEffect(() => { api.knowledge().then(setKnow).catch(() => setKnow(null)); }, []);
   if (error) return <div className="error-box">A tananyag nem tölthető be: {error}</div>;
   if (!lib) return <div className="loading">Betöltés…</div>;
 
   const byId = new Map(lib.packs.flatMap((p) => p.chapters).map((c) => [c.id, c]));
+  const own = new Map(know?.chapters.map((c) => [c.id, c]));
   const inOrder = lib.stages.flatMap((s) => s.chapters).map((id) => byId.get(id)).filter((c): c is LibraryChapter => !!c);
   const available = inOrder.filter((c) => c.available);
   const saved = lib.summary.last_position;
@@ -127,8 +125,9 @@ export function Dashboard() {
       {available.length > 0 && (
         <section className="pack" aria-labelledby="pack-open">
           <h2 id="pack-open">Most olvasható</h2>
+          {know && <p className="muted bar-key">A sáv a saját haladásod a fejezet céljaiban: <i className="k-mastered" /> elsajátítva, <i className="k-measured" /> folyamatban.</p>}
           <ol className="units">
-            {available.map((c) => <Unit key={c.id} c={c} seen={lib.summary.chapters[c.id]} />)}
+            {available.map((c) => <Unit key={c.id} c={c} seen={lib.summary.chapters[c.id]} own={own.get(c.id)} />)}
           </ol>
         </section>
       )}
@@ -140,7 +139,7 @@ export function Dashboard() {
           <h2 id={`stage-${s.id}`}><span className="pack-id">{k + 1}. szakasz</span> {s.hu}</h2>
           <StageGoal s={s} />
           <ol className="units">
-            {units.map((c) => <Unit key={c.id} c={c} seen={lib.summary.chapters[c.id]} />)}
+            {units.map((c) => <Unit key={c.id} c={c} seen={lib.summary.chapters[c.id]} own={own.get(c.id)} />)}
           </ol>
         </section>
       ))}

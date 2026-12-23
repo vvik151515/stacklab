@@ -10,8 +10,8 @@ import { Refused, server } from "./helpers";
 const anna = { id: "p1", name: "Anna", created: "2026-01-05T10:00:00Z", last_used: null, last_position: null, last_chapter: null };
 const bela = { ...anna, id: "p2", name: "Béla" };
 const everyone = { profiles: [anna, bela], deleted: [], first_chapter: "P1" };
-const library: Library = { packs: [], dimensions: [], stages: [], route: [], threads: [], summary: { chapters: {}, last_position: null, projects: [] } };
-const answers = { "GET profiles": everyone, "GET library": library, "GET next": { steps: [], situations: {} }, "POST profiles/p1/open": anna };
+const library: Library = { packs: [], stages: [], route: [], threads: [], summary: { chapters: {}, last_position: null, projects: [] } };
+const answers = { "GET profiles": everyone, "GET library": library, "GET next": { steps: [], situations: {} }, "GET knowledge": { chapters: [], sides: 0, measured: 0, mastered: 0, lasting: 0 }, "POST profiles/p1/open": anna };
 
 beforeEach(() => vi.spyOn(console, "error").mockImplementation(() => {})); // React repeats every caught error there
 

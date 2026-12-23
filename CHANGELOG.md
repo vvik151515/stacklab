@@ -45,6 +45,7 @@ Formátum: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Verziózás
 - A 20. és a 21. fejezet magyarázatai ugyanolyan részletesek, mint a legjobb korábbi fejezeteké. A fejezetszabvány kimondja, hogy a mélység a tananyag haladtával nem csökken.
 
 ### Javítva
+- A fejezetlista sávja a tanuló saját haladását mutatja, jelmagyarázattal. Eddig azt jelezte, hogy a fejezet elkészítésének hány szempontja van kész, ezért minden kész fejezetnél ugyanolyan zöld volt.
 - Ha a tanuló programjából hiányzik egy változó vagy függvény, amelyet a feladat kér, az ellenőrzés közérthetően megnevezi. Eddig a Python saját üzenete jelent meg egy `solution` nevű modulról.
 - A helyi kapu három webes lépése semmit nem futtatott, mégis sikert jelzett: az `npm.ps1` elvesztette a feladat nevét. Most már lefutnak, és a kapu elbukik, ha egyetlen webes teszt sem futott.
 - Egy feladat nagy nézetében az ellenőrzés eredménye és a gombok lemaradtak, ha nem fértek be az ablakba, és görgetni sem lehetett hozzájuk. A szerkesztő a jobb szélen is túllógott.

@@ -112,6 +112,8 @@ rajta:
   ki kell próbálni, amelyek korábban nem fordulhattak elő (a 100 58 százaléka).
 - Az oldalt böngészőben is ki kell próbálni: az üzeneteket, a szóközöket, egy
   szándékosan rossz választ.
+- Mit gondol egy jelzésről az, aki csak tanul? Amit magyarázat nélkül a saját
+  haladásának nézne, az a saját haladását mutassa.
 
 ## Ágak és pull requestek
 

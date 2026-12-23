@@ -7,7 +7,9 @@
 .puzzle-board { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 1rem; margin-bottom: 0.6rem; }
 .puzzle .code { margin: 0; border: 0; background: none; font-size: 0.8rem; opacity: 0.75; }
 .piece { display: block; width: 100%; margin: 0 0 0.35rem; padding: 0.4rem 0.6rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--ground); color: var(--ink); text-align: left; cursor: pointer; }
-.piece code { font-family: var(--font-code); font-size: 0.8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.puzzle .piece code { padding: 0; border: 0; background: none; font-family: var(--font-code); font-size: 0.8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.puzzle .code .ln { padding-left: 2em; text-indent: -2em; }
+.puzzle .code .ln::before { content: none; } /* the pieces in between have no numbers either */
 .piece:hover { border-color: var(--petrol); }
 .piece-row { border-left: 3px solid transparent; padding-left: 0.3rem; }
 .piece-row .piece { margin-bottom: 0.2rem; background: var(--sheet); }
@@ -19,14 +21,20 @@
 @media (max-width: 48rem) { .puzzle-board { grid-template-columns: minmax(0, 1fr); } }
 
 .trace-table { margin: 1.6rem 0; padding: 0 1.1rem 1rem; border: 1px solid var(--rule); border-left: 3px solid var(--petrol); border-radius: var(--radius-m); background: var(--sheet); }
+.trace-table .tracer, .trace-table .scrub { font: 0.86rem/1.5 var(--font-ui); }
 .trace-table .task-head { padding-left: 0; padding-right: 0; }
 .trace-table .table-scroll { overflow-x: auto; margin: 0.6rem 0; }
 .trace-table table { border-collapse: collapse; font-family: var(--font-ui); font-size: 0.88rem; }
 .trace-table th, .trace-table td { padding: 0.25rem 0.5rem; border: 0; border-bottom: 1px solid var(--rule); text-align: left; }
 .trace-table tbody th { font-weight: 400; color: var(--graphite); }
 .trace-table thead .small { font-weight: 400; color: var(--graphite); }
-.trace-table input { width: 9rem; max-width: 40vw; padding: 0.3rem 0.45rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--ground); color: var(--ink); font: 0.86rem/1.4 var(--font-code); }
+.trace-table .btn-row, .trace-table .diagnosis { font: 0.9rem/1.5 var(--font-ui); }
+.trace-table .btn-row .btn { font-family: var(--font-ui); }
+.trace-table .diagnosis { margin: 0.8rem 0 0; }
+.trace-table > p { margin-top: 0.7rem; }
+.trace-table input { width: 9rem; padding: 0.3rem 0.45rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--ground); color: var(--ink); font: 0.86rem/1.4 var(--font-code); }
 .trace-table td.ok input { border-color: var(--green); background: var(--green-soft); }
 .trace-table td.bad input { border-color: var(--red); background: var(--red-soft); }
 .trace-table td.given code { padding: 0 0.45rem; color: var(--graphite); }
+@media (max-width: 40rem) { .trace-table table, .trace-table input { width: 100%; } .trace-table th, .trace-table td { padding: 0.25rem 0.2rem; } .trace-table .btn.small { padding: 0.2rem; } }
 @media print { .trace-table .btn-row, .puzzle { display: none; } }

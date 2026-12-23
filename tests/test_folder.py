@@ -34,6 +34,22 @@ def test_the_checks_run_on_a_copy(tmp_path: Path) -> None:
     assert sorted(p.name for p in tmp_path.iterdir()) == before == [".git", "szia.py"]
 
 
+def test_the_same_work_is_recognised(tmp_path: Path) -> None:
+    """Handing in an unchanged folder again must not look like new work (C082)."""
+    first, second = tmp_path / "a", tmp_path / "b"
+    for place in (first, second):
+        folder.build(REFERENCE, place)
+    before = folder.run_checks(CHECK, first)["work"]
+    assert str(tmp_path) not in before
+    (first / "__pycache__").mkdir()
+    (first / "__pycache__" / "szia.pyc").write_bytes(b"1")
+    (first / ".git" / "index").touch()
+    assert folder.run_checks(CHECK, first)["work"] == before, "running it or looking at it changes nothing"
+    assert folder.run_checks(CHECK, second)["work"] != before, "made again in another folder"
+    folder.build('folder.write("jegyzet.txt", "1")', first)
+    assert folder.run_checks(CHECK, first)["work"] != before
+
+
 def test_a_passed_check_may_say_what_it_saw(tmp_path: Path) -> None:
     result = folder.run_checks("def check_it(folder):\n    return 'ezt láttam'\n", tmp_path)
     assert result["passed"] and result["checks"][0]["message"] == "ezt láttam"

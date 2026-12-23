@@ -12,6 +12,7 @@ from. The object they all get is ``Folder`` in ``_folder.py``.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -90,6 +91,18 @@ def snapshot(source: Path, target: Path) -> None:
     shutil.copytree(source, target, symlinks=True, ignore=lambda _, names: SKIP.intersection(names))
 
 
+def mark(project: Path, copy: Path) -> str:
+    """The same for the same content in the same place, so a work handed in twice is recognised. Of Git's own files
+    only the list of commits counts: the others change when somebody just looks."""
+    h = hashlib.sha256(os.path.normcase(os.path.abspath(project)).encode())
+    for file in sorted(f for f in copy.rglob("*") if f.is_file()):
+        name = file.relative_to(copy)
+        if ".git" not in name.parts or name.parts[-3:] == (".git", "logs", "HEAD"):
+            data = file.read_bytes()
+            h.update(f"\0{name.as_posix()}\0{len(data)}\0".encode() + data)
+    return h.hexdigest()
+
+
 def _run(mode: str, script: str, folder: Path, timeout: float) -> sandbox.RunResult:
     with tempfile.TemporaryDirectory(prefix="stacklab-home-") as home:
         return sandbox.run_files(
@@ -139,6 +152,7 @@ def run_checks(check_source: str, folder: Path, timeout: float = 60.0) -> dict[s
             return refuse("a mappa nem ellenőrizhető", str(exc))
         except OSError as exc:
             return refuse("a mappa nem olvasható", str(exc))
+        work = mark(folder, copy)
         done = _run("check", check_source, copy, timeout)
     if done.timed_out:
         return refuse("Timeout", f"az ellenőrzés {timeout:g} másodperc után leállt")
@@ -147,4 +161,5 @@ def run_checks(check_source: str, folder: Path, timeout: float = 60.0) -> dict[s
     except (json.JSONDecodeError, IndexError):
         return refuse("HarnessError", (done.stderr.strip().splitlines() or ["no result"])[-1])
     result["passed"] = bool(result["checks"]) and all(c["passed"] for c in result["checks"])
+    result["work"] = work
     return result

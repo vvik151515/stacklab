@@ -5,9 +5,9 @@ title_en: "Your first program: expressions, variables, output"
 standard: 2
 status: complete
 objectives:
-  - {id: o1, text: "Lefuttatsz egy Python-programot, és a kimenetéből soronként megmondod, mit csinált.", competency: python}
-  - {id: o2, text: "Egész és tört számokkal számolsz az alapműveletekkel, az egészosztással, a maradékkal és a hatványozással, és előre megmondod, milyen sorrendben számol a Python.", competency: python}
-  - {id: o3, text: "Változókban tárolsz értékeket, és egy számítást elnevezett, ellenőrizhető lépésekre bontasz.", competency: python}
+  - {id: o1, text: "Lefuttatsz egy Python-programot, és a kimenetéből soronként megmondod, mit csinált.", competency: python, writes: false}
+  - {id: o2, text: "Egész és tört számokkal számolsz az alapműveletekkel, az egészosztással, a maradékkal és a hatványozással, és előre megmondod, milyen sorrendben számol a Python.", competency: python, writes: true}
+  - {id: o3, text: "Változókban tárolsz értékeket, és egy számítást elnevezett, ellenőrizhető lépésekre bontasz.", competency: python, writes: true}
   - {id: o4, text: "Egy számítást kérő feladat szövegéből kiolvasod a kérdést, az adatokat és a lépéseket, programmá alakítod (lemezfoglaltság, időtartam, mértékegység-átváltás), és kézi számolással ellenőrzöd.", competency: python}
   - {id: o5, text: "Egy hibaüzenetből megállapítod, melyik sorban és milyen jellegű hiba történt, és tudod, melyik hibára nem figyelmeztet a Python.", competency: python}
 terms: [program, értelmező, utasítás, kifejezés, érték, típus, egész szám, lebegőpontos szám, karakterlánc, operátor, műveleti sorrend, változó, értékadás, értéktábla, megjegyzés, hibaüzenet, szintaktikai hiba]

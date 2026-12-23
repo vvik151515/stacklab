@@ -638,7 +638,10 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
                 raise HTTPException(422, str(exc)) from exc
         else:
             result = checks.run_checks(source, body.code, data=data_files(cid, body.data, exercise))
-        me(request).add_event(cid, exercise, "check", {"passed": result["passed"], "failed": failed_checks(result)})
+        work = {"work": result.pop("work")} if "work" in result else {}
+        me(request).add_event(
+            cid, exercise, "check", {"passed": result["passed"], "failed": failed_checks(result), **work}
+        )
         return result
 
     @app.get("/api/puzzle/{cid}/{exercise}")

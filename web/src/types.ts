@@ -437,7 +437,7 @@ export interface Mistake {
 export interface MasterySide { p: number; n: number; right: number; level: "mastered" | "progressing" | "weak" | "no-evidence"; items: string[] }
 export interface TestScore { done: boolean; answered: number; right: number; ts: string | null }
 export interface Assessment {
-  objectives: { id: string; text: string; theory: MasterySide; practice: MasterySide; transfer: MasterySide; status: "mastered" | "needs-situation" | "open"; own_work: { items: string[]; done: boolean } | null; lasting: { since: string; done: boolean; due: string | null } | null; missing: ("theory" | "practice" | "situation" | "repair" | "own-work")[]; repair_from: string | null }[];
+  objectives: { id: string; text: string; theory: MasterySide; practice: MasterySide; transfer: MasterySide; status: "mastered" | "needs-situation" | "open"; own_work: { items: string[]; done: boolean } | null; writing: { done: boolean } | null; lasting: { since: string; done: boolean; due: string | null } | null; missing: ("theory" | "practice" | "situation" | "repair" | "writing" | "own-work")[]; repair_from: string | null }[];
   sections: { id: string; title: string; examples: number; tried: number; predictions: number; predicted_right: number; clarity: string | null; difficulty: string | null }[];
   tests: { items: string[]; skipped: boolean; pre: TestScore | null; post: TestScore | null; gain?: { pre: number; post: number; normalized: number | null } };
   model: { p_init: number; p_learn: number; p_slip: number; mastered: number; lasting_days: number };

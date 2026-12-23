@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "chapter": "P5",
-  "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9",
-  "checked": "2026-12-23T05:37:23Z",
+  "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4",
+  "checked": "2026-12-23T13:45:15Z",
   "environment": {
     "python": "3.12.10",
     "implementation": "CPython",
@@ -11,79 +11,79 @@
   "dimensions": {
     "alternatives": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "case_analysis": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "code_examples": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "exercises": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "figures": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "glossary": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "ladder": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "line_explanations": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "misconceptions": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "output_word": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "practice_examples": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "prerequisites": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "projects": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "qa_report": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "quiz_exam": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "self_study": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "solutions": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "source_verification": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     },
     "theory": {
       "state": "done",
-      "content_hash": "10383f2dbf1a46e8e5a8a13765b5a3ab980307a549be3fcf81bbafad5cf09de9"
+      "content_hash": "1e06dd4faea2762e62df9689ebfd679ffbaeecea6d8b9252fa803fa8e4e376d4"
     }
   }
 }

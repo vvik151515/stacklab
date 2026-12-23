@@ -37,13 +37,22 @@ Some objectives promise a way of working: a clean Git history, a handover, a
 bug log. A single function cannot show that, so an objective marked
 ``own_work: true`` is mastered only with a task that was done in the learner's
 own folder and passed its checks (ADR 0030). A guided task does not count,
-because the steps are given there.
+because the steps are given there. After the solution was shown, the work has
+to be made again: the same folder with the same content, checked once more
+days later, shows nothing new.
+
+Telling what a program prints is not writing one. An objective that promises
+both is marked ``writes: true``, and is mastered only with a program the
+learner wrote without help: a task that is not guided, or a situation that
+asks for a program (ADR 0036).
 
 **Lasting knowledge.** What works today may only be fresh in memory. So the
 first situation solved without help starts a clock: after ``LASTING_DAYS`` the
 objective is worth another one, if there is one, with a different story
-(ADR 0031). The latest outcome after that day decides. This is shown apart
-from *mastered*, because nothing has gone wrong while the days pass.
+(ADR 0031). The latest outcome after that day decides. If it was a failure,
+the next success counts ``REPAIR_DAYS`` later, because an hour after the
+solution it shows what was just read. All this is shown apart from *mastered*,
+because nothing has gone wrong while the days pass.
 
 **Model.** Bayesian Knowledge Tracing (Corbett and Anderson, 1995) per
 objective, with fixed, documented parameters. An item linked to several
@@ -201,6 +210,7 @@ class Settled:
     new: bool  # the learner had not met this situation before
     ts: str
     repair: bool = False  # it had failed, and days later the learner got it with new data
+    reads: bool = False  # the learner told what a program prints, and wrote none
 
 
 # --- evidence and the model -----------------------------------------------------------
@@ -253,9 +263,11 @@ def observations(events: list[dict[str, Any]], measured: list[Item]) -> dict[str
 
 
 def own_work(events: list[dict[str, Any]], measured: list[Item]) -> set[str]:
-    """The tasks the learner did alone in a folder of their own: passed before the solution was shown, or days after."""
+    """The tasks the learner did alone in a folder of their own: passed before the solution was shown, or made again
+    days after. ``work`` marks the folder and its content (``lab.folder.mark``)."""
     folder = {i.id for i in measured if i.checked and i.folder and not i.guided}
     shown: dict[str, date] = {}
+    known: set[tuple[str, str]] = set()  # passed with the solution at hand
     done: set[str] = set()
     for e in events:
         if e["item"] not in folder:
@@ -264,9 +276,11 @@ def own_work(events: list[dict[str, Any]], measured: list[Item]) -> set[str]:
         if e["kind"] == "reveal":
             shown[e["item"]] = day
         elif e["kind"] == "check" and e["payload"].get("passed"):
-            seen = shown.get(e["item"])
-            if seen is None or (day - seen).days >= REPAIR_DAYS:
+            seen, work = shown.get(e["item"]), e["payload"].get("work")
+            if seen is None or ((day - seen).days >= REPAIR_DAYS and (e["item"], work) not in known):
                 done.add(e["item"])
+            elif work:
+                known.add((e["item"], work))
     return done
 
 
@@ -277,9 +291,13 @@ def lasting(settled: Sequence[Settled], objective: str) -> dict[str, Any] | None
     first = next((local_day(s.ts) for s in mine if s.correct and (s.new or s.repair)), None)
     if first is None:
         return None
-    later = [s for s in mine if (local_day(s.ts) - first).days >= LASTING_DAYS]
-    done = bool(later) and later[-1].correct
-    due = local_day(later[-1].ts) + timedelta(days=REPAIR_DAYS) if later else first + timedelta(days=LASTING_DAYS)
+    done, due = False, first + timedelta(days=LASTING_DAYS)
+    for s in mine:
+        day = local_day(s.ts)
+        if not s.correct:
+            done, due = False, max(due, day + timedelta(days=REPAIR_DAYS))
+        elif day >= due:
+            done = True
     return {"since": first.isoformat(), "done": done, "due": None if done else due.isoformat()}
 
 
@@ -348,6 +366,7 @@ def mastery(
         row["transfer"] = _side([(s.correct, GUESS_FLOOR) for s in unaided], (covered or {}).get(full, set()))
         tasks = [i.id for i in measured if i.folder and not i.guided and oid in i.objectives]
         row["own_work"] = {"items": tasks, "done": bool(set(tasks) & set(own))} if o.get("own_work") else None
+        row["writing"] = {"done": _wrote(oid, full, timeline, by_id, settled)} if o.get("writes") else None
         row["lasting"] = lasting(settled, full)
         row["missing"] = _missing(row)
         row["status"] = {(): "mastered", ("situation",): "needs-situation"}.get(tuple(row["missing"]), "open")
@@ -355,9 +374,19 @@ def mastery(
     return out
 
 
+def _wrote(
+    oid: str, full: str, timeline: list[Observation], by_id: dict[str, Item], settled: Sequence[Settled]
+) -> bool:
+    """Did the learner write a working program for the objective without help?"""
+    tasks = (by_id[ob.item] for ob in timeline if ob.correct)
+    return any(i.kind in TASKS and not i.guided and oid in i.objectives for i in tasks) or any(
+        s.correct and not s.reads and full in s.objectives for s in settled
+    )
+
+
 def _missing(row: dict[str, Any]) -> list[str]:
     """What the learner still has to show: ``theory``, ``practice``, ``situation`` (an unseen one),
-    ``repair`` or ``own-work``."""
+    ``repair``, ``writing`` or ``own-work``."""
     theory, practice, transfer = (row[s] for s in SIDES)
     out = []
     if theory["items"] and theory["level"] != "mastered":
@@ -368,6 +397,8 @@ def _missing(row: dict[str, Any]) -> list[str]:
         out.append("repair")
     elif transfer["items"] and not transfer["right"]:
         out.append("situation")
+    if row["writing"] and not row["writing"]["done"]:
+        out.append("writing")
     if row["own_work"] and not row["own_work"]["done"]:
         out.append("own-work")
     return out

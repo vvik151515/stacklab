@@ -14,7 +14,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - A program that stops itself with a message is a result in tasks and situations, and a function may be expected to raise an exception.
 - Explanations for four more error types: missing and existing files, permissions, and wrong encodings.
 
+### Changed
+- An objective that promises writing is mastered only with a program written without help. Until now, questions and one program read were enough (ADR 0036).
+- After a solution was shown, a success confirms lasting knowledge only three days later, and a folder counts as own work only if it was made again.
+- The step view says when its recording ends before the program does.
+
 ### Fixed
+- The step view could show a branch that ran as skipped (`if [x]:` with a zero in the list), and `[1] + 5` for `a += [5]`. Programs with classes can be stepped through, and an object is asked for its truth only as often as without the step view.
+- The checks of the monitor in chapters 7, 20 and 21 accepted a program that ignored the memory when it decided the state. The checks of six more tasks accepted a program that forgot one side of a condition.
 - The monitor of chapter 7 promised files for chapter 12; they come in chapter 20.
 
 ## [0.4.2] - 2026-12-23
@@ -32,7 +39,7 @@ feature level stays v0.4. No chapter has an independent expert review yet.
 - Plans in words become a live flowchart before there is any code.
 - Trace tables to fill in, the solution in mixed pieces after the last hint, and the learner's own example before the code of every task.
 - Figures made for one topic in chapters 9 to 19: bits, bytes, a word model, a terminal, call headers, grammars, limits, sentences, the three places of Git, test cases, halving a calculation, reviewing received code, and planning commits.
-- A finished task can be continued from the learner's own solution, and compared with another one. Knowledge that lasts after a week is shown on its own.
+- A finished task can be continued from the learner's own solution, and compared with another one. Knowledge that is still there two weeks later is shown on its own.
 
 ### Changed
 - Every concept says how a problem points to it. Examples and tasks have numbers instead of internal ids.

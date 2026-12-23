@@ -52,11 +52,25 @@ def test_one_story_does_not_show_a_skill(monkeypatch: pytest.MonkeyPatch) -> Non
     assert _problems("P1.o1", "a") == [], "a chapter that is not reworked yet keeps the old rule"
 
 
+def test_an_objective_with_a_reading_situation_says_whether_it_promises_writing() -> None:
+    """Quizzes and one reading situation showed "writes the result into a file" as mastered (C082)."""
+    known = [situations.Situation(s, Path(), "P1", ("P1.o1",), s, reads=s == "a") for s in "ab"]
+    body = parse_chapter(BODY).body.to_dict()
+
+    def found(**more: Any) -> list[str]:
+        return measurable.problems("P1", {"objectives": [{"id": "o1", "text": "cél", **more}]}, body, known)
+
+    assert len(found()) == 1 and "`writes: true`" in found()[0]
+    assert found(writes=True) == found(writes=False) == []
+
+
 def test_a_rule_that_closes_the_way_after_a_failure_is_found(monkeypatch: pytest.MonkeyPatch) -> None:
     """Until v0.3.5 only the first variant of a situation counted, so one failure was final."""
     real = assess.Settled
 
-    def first_sight_only(sid: str, objectives: Any, correct: bool, new: bool, ts: str, repair: bool) -> assess.Settled:
+    def first_sight_only(
+        sid: str, objectives: Any, correct: bool, new: bool, ts: str, repair: bool, reads: bool
+    ) -> assess.Settled:
         return real(sid, objectives, correct, new, ts)
 
     monkeypatch.setattr(measurable.assess, "Settled", first_sight_only)

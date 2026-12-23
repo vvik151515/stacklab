@@ -5,7 +5,7 @@ title_en: "Learning on your own: reading documentation, standards and RFCs"
 standard: 2
 status: complete
 objectives:
-  - {id: o1, text: "Egy függvény hivatalos leírásából megmondod, mit vár, mi az alapértelmezés, és melyik hívás lesz hibás.", competency: self-directed-learning}
+  - {id: o1, text: "Egy függvény hivatalos leírásából megmondod, mit vár, mi az alapértelmezés, és melyik hívás lesz hibás.", competency: self-directed-learning, writes: false}
   - {id: o2, text: "Egy addig ismeretlen függvényt kizárólag a leírása alapján használsz, és rövid kísérlettel igazolod a határeseteit.", competency: self-directed-learning}
   - {id: o3, text: "Egy szabvány mondataiból és nyelvtanából ellenőrizhető követelménylistát, abból működő programot készítesz.", competency: self-directed-learning}
   - {id: o4, text: "Eldöntöd, mennyire bízhatsz meg egy forrásban: ki írta, melyik változatról szól, és érvényes-e még.", competency: english-technical}

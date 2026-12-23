@@ -8,7 +8,7 @@ objectives:
   - {id: o1, text: "Átváltasz tízes, kettes és tizenhatos számrendszer között, kézzel és Pythonnal is.", competency: computing-fundamentals}
   - {id: o2, text: "Megmondod, hány érték fér el adott számú biten, és mi történik, ha a szám nem fér el.", competency: computing-fundamentals}
   - {id: o3, text: "Ugyanazt a bájtot előjel nélküli és előjeles számként is értelmezed.", competency: computing-fundamentals}
-  - {id: o4, text: "Bitműveletekkel kapcsolókat állítasz be és kérdezel le, és több adatot csomagolsz egy számba.", competency: computing-fundamentals}
+  - {id: o4, text: "Bitműveletekkel kapcsolókat állítasz be és kérdezel le, és több adatot csomagolsz egy számba.", competency: computing-fundamentals, writes: true}
   - {id: o5, text: "Megmagyarázod, miért pontatlan a 0.1 + 0.2, és pénzhez, összehasonlításhoz megfelelő ábrázolást választasz.", competency: computing-fundamentals}
 terms: [bit, számrendszer, helyi érték, kettes számrendszer, tizenhatos számrendszer, túlcsordulás, kettes komplemens, bitművelet, maszk, eltolás, jelzőbit, lebegőpontos szám, bájtsorrend]
 exempt: {}

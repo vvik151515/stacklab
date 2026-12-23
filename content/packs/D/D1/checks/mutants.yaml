@@ -2,3 +2,6 @@
 - program: pb-nevek
   change: "ord(karakter) >= 128 -> ord(karakter) > 128"
   why: a 128-as kódpont láthatatlan vezérlőjel, fájlnévben nem fordul elő
+- program: gy-pontper
+  change: "parancs.startswith('./') or indul(utvonal, parancs, itt) -> indul(utvonal, parancs, itt)"
+  why: a ./ kezdetű, nem létező parancsot a következő sor ././ kezdettel keresné, és azt sem találja meg

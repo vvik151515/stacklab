@@ -74,7 +74,7 @@ def check_signed(solution, stdout):
 
 def check_unknown(solution, stdout):
     """hibás számra: Nem értem, és tovább kérdez"""
-    for text in ("szám", "szám alma", "szám 0b12", "szám 0x", "szám -5", "szám 1.5", "szám 12 34", "szám 0xG1"):
+    for text in ("szám", "szám alma", "szám 0b12", "szám 0x", "szám -5", "szám 1.5", "szám 12 34", "szám 0xG1", "5 alma"):
         try:
             out = _run(text, "szám 9", "")
         except Exception as exc:

@@ -6,7 +6,7 @@ standard: 2
 status: complete
 objectives:
   - {id: o1, text: "Egy kérésből pontos leírást készítesz: bemenet, kimenet, határok, különleges esetek, mielőtt kódot fogadnál el hozzá.", competency: code-review}
-  - {id: o2, text: "Egy kapott függvényt elolvasol, és megmondod, mit csinál valójában, akkor is, ha a mellé írt magyarázat mást állít.", competency: code-review}
+  - {id: o2, text: "Egy kapott függvényt elolvasol, és megmondod, mit csinál valójában, akkor is, ha a mellé írt magyarázat mást állít.", competency: code-review, writes: false}
   - {id: o3, text: "Saját teszttel vagy ellenpéldával bizonyítod, hogy egy hihető megoldás hibás.", competency: software-testing}
   - {id: o4, text: "Eldöntöd, hogy a kapott kódot elfogadod, javítod vagy elveted, és bizonyítékkal indokolod.", competency: code-review}
 terms: [kódátnézés, hihető hiba, kitalált függvény, leírás, mellékhatás, ellenpélda, körkörös teszt, összehasonlító próba]

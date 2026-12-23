@@ -6,10 +6,10 @@ standard: 2
 status: complete
 objectives:
   - {id: o1, text: "Saját függvényt írsz paraméterekkel és visszatérési értékkel, és megkülönbözteted a return és a print szerepét.", competency: python}
-  - {id: o2, text: "Megmondod, melyik változó helyi és melyik globális, és a függvénynek paraméterben adod át, amire szüksége van.", competency: python}
+  - {id: o2, text: "Megmondod, melyik változó helyi és melyik globális, és a függvénynek paraméterben adod át, amire szüksége van.", competency: python, writes: true}
   - {id: o3, text: "Alapértelmezett és kulcsszavas argumentumokat használsz, és a hiányzó értéket None-nal jelzed, amelyet is None vizsgálattal kezelsz.", competency: python}
   - {id: o4, text: "Egy hosszabb, ismétlődő programot kis, önállóan kipróbálható függvényekre bontasz, és leírod, melyik mit ad vissza.", competency: python}
-  - {id: o5, text: "A standard könyvtár moduljait importálod és használod (math, random), és tudod, mikor ismételhető meg egy véletlenszám-sorozat.", competency: python}
+  - {id: o5, text: "A standard könyvtár moduljait importálod és használod (math, random), és tudod, mikor ismételhető meg egy véletlenszám-sorozat.", competency: python, writes: true}
 terms: [függvény, paraméter, argumentum, visszatérési érték, helyi változó, globális változó, hatókör, alapértelmezett érték, dokumentációs szöveg, modul, standard könyvtár]
 exempt: {}
 ---

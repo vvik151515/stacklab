@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 17. Hibakeresés I: előidézés, szűkítés, nyomkövetés (E1a)
 
-A fejezet jelenlegi tartalom-hash-e: `b9900cdecef8`.
+A fejezet jelenlegi tartalom-hash-e: `e3826617edda`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T06:41:51Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T13:47:49Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 8/8 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

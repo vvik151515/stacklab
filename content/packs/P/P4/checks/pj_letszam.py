@@ -28,6 +28,8 @@ def check_in_out(solution, stdout):
     out = _run(*lines)
     _has(out, lines, "Bent: 3", "Bent: 15", "Bent: 10")
     _end(out, lines, 15, 0, 10)
+    lines = ("5", "+4", "-3")  # kimenni akkor is lehet, ha ugyanennyien már nem férnének be
+    _end(_run(*lines), lines, 4, 0, 1)
 
 
 def check_full(solution, stdout):
@@ -54,7 +56,7 @@ def check_too_many_leave(solution, stdout):
 
 def check_unknown(solution, stdout):
     """értelmezhetetlen sor: Nem értem, és nem változik semmi"""
-    for line in ("7", "+", "-", "+két", "be 3", "+0", "+-2"):
+    for line in ("7", "73", "*2", "+", "-", "+két", "be 3", "+0", "+-2"):
         lines = ("10", "+4", line)
         out = _run(*lines)
         _has(out, lines, "Nem értem")

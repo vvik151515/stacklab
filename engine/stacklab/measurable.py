@@ -69,7 +69,15 @@ def _outcomes(
                 add(tasks, item, "reveal", day)
     by_id = {s.id: s for s in mine}
     settled = [
-        assess.Settled(a.situation, by_id[a.situation].objectives, a.outcome == "solved", a.new, a.ts, a.repair)
+        assess.Settled(
+            a.situation,
+            by_id[a.situation].objectives,
+            a.outcome == "solved",
+            a.new,
+            a.ts,
+            a.repair,
+            by_id[a.situation].reads,
+        )
         for a in situations.attempts(tasks)
     ]
     covered: dict[str, set[str]] = {}
@@ -93,6 +101,11 @@ def problems(cid: str, meta: dict[str, Any], body: dict[str, Any], known: Iterab
             stories = [s.id for s in known if full in s.objectives]
             if len(stories) < MIN_STORIES:
                 out.append(f"objective {full} has one situation only ({stories[0]}): it needs a different one too")
+        if not o.keys() & {"writes", "own_work"} and any(full in s.objectives and s.reads for s in known):
+            out.append(
+                f"objective {full} has a reading situation: say `writes: true` if it promises that the learner makes "
+                "something, or `writes: false` if reading shows all of it"
+            )
     for first, who in ((True, "gets everything right"), (False, "gets everything wrong at first and learns it later")):
         for row in _outcomes(cid, meta, items, known, first):
             if row["missing"]:

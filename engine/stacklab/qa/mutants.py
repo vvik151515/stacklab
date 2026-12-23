@@ -9,6 +9,7 @@ The changes are the mistakes beginners make:
 - another operation: ``+`` and ``-``, ``*`` and ``/``, ``//`` to ``/``, ``%`` to ``//``;
 - rounding a quotient before the last step;
 - ``and`` for ``or``, a ``not`` left out;
+- one side forgotten: ``max(a, b)`` or ``a or b`` with a part left out (not in the learner's own ``assert``);
 - a cleaning step left out: ``strip``, ``lower``, ``upper``;
 - a printed number with the wrong sign (not in the trial calls and the messages of a test).
 
@@ -106,7 +107,11 @@ def _shown(node: ast.AST, parent: ast.AST | None, own: set[str]) -> bool:
     return prints and isinstance(parent, ast.Call) and node in parent.args
 
 
-def _changes(node: ast.AST, parent: ast.AST | None, own: set[str]) -> Iterator[Change]:
+def _sides(node: ast.AST) -> list[ast.expr]:
+    return node.values if isinstance(node, ast.BoolOp) else node.args if isinstance(node, ast.Call) else []
+
+
+def _changes(node: ast.AST, parent: ast.AST | None, own: set[str], tested: bool) -> Iterator[Change]:
     """The ways to spoil one node. Each works on a copy of it and returns what stands in its place."""
     if isinstance(node, ast.Compare):
         for k, op in enumerate(node.ops):
@@ -137,6 +142,21 @@ def _changes(node: ast.AST, parent: ast.AST | None, own: set[str]) -> Iterator[C
             return n
 
         yield other_word
+    two = isinstance(node, ast.BoolOp) or (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in ("max", "min")
+        and not any(isinstance(a, ast.Starred) for a in node.args)
+    )
+    count = len(_sides(node)) if two and not tested else 0
+    for k in range(count if count > 1 else 0):
+
+        def forgotten(n: ast.AST, k: int = k) -> ast.AST:
+            rest = _sides(n)
+            del rest[k]
+            return rest[0] if len(rest) == 1 else n
+
+        yield forgotten
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
         yield lambda n: n.operand if isinstance(n, ast.UnaryOp) else n
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in CLEANING:
@@ -169,12 +189,13 @@ def variants(source: str) -> Iterator[Variant]:
     functions = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
     parts = {id(n): f.name for f in functions for n in ast.walk(f)}
     own = {f.name for f in functions}
+    tested = {id(n) for a in nodes if isinstance(a, ast.Assert) for n in ast.walk(a.test)}
     messages = {id(n) for a in nodes if isinstance(a, ast.Assert) and a.msg for n in ast.walk(a.msg)}
     seen = {ast.unparse(tree)}
     for i, node in enumerate(nodes):
         if id(node) in messages:
             continue
-        for change in _changes(node, parents.get(id(node)), own):
+        for change in _changes(node, parents.get(id(node)), own, id(node) in tested):
             changed = copy.deepcopy(tree)
             twin = list(ast.walk(changed))[i]
             before = ast.unparse(twin)

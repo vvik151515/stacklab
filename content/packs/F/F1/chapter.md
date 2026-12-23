@@ -5,7 +5,7 @@ title_en: "How a computer works"
 standard: 2
 status: complete
 objectives:
-  - {id: o1, text: "Végigköveted, hogyan hajt végre a processzor egy programot: betöltés, értelmezés, végrehajtás, ugrás.", competency: computing-fundamentals}
+  - {id: o1, text: "Végigköveted, hogyan hajt végre a processzor egy programot: betöltés, értelmezés, végrehajtás, ugrás.", competency: computing-fundamentals, writes: false}
   - {id: o2, text: "Nagyságrendileg megmondod, mennyibe kerül egy adat elérése a gyorsítótárból, a memóriából, a háttértárról és a hálózatról, és mikor segít a gyorsítótár.", competency: computing-fundamentals}
   - {id: o3, text: "Helyesen váltasz át bit, bájt, GB és GiB között, és megbecsülöd egy adatátvitel idejét.", competency: computing-fundamentals}
   - {id: o4, text: "Elmagyarázod, mit ad az operációs rendszer a programnak: folyamatot, időszeletet, saját címteret és rendszerhívást.", competency: computing-fundamentals}

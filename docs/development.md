@@ -69,6 +69,9 @@ What the mistakes found so far led to:
 | a question or a list gives the answer away | shuffled answers; `tests/test_web_labels.py` runs the page's label function on every chapter |
 | a text shown to the learner keeps a placeholder of the template | `tests/test_situations.py`: the explanations hold the drawn values |
 | a goal about a way of working that quizzes alone can master | `own_work: true` needs a passed task in the learner's own folder (ADR 0030) |
+| a goal that promises a written program, mastered by reading one | `writes: true` or `writes: false` wherever a reading situation belongs to the objective (`stacklab content check`, ADR 0036) |
+| a check that forgets one side of a decision (`max(a, b)`, `a and b`) | programs with a side left out in `stacklab qa run` |
+| a tool that watches a program changes it, or misreads it | every example and a class that notices being asked, watched and run alone (`tests/test_lab.py`) |
 | an explanation written only to cover a line | whole sentences of at least three words in `stacklab content check` (ADR 0030); its quality needs a reader |
 | a problem that tells which method it needs | word list and rules in `stacklab situations check` (ADR 0025) |
 | an objective that nothing measures, or that cannot be reached after a failure | two made-up learners in `stacklab content check` (ADR 0024) |
@@ -85,6 +88,8 @@ What only a reader can find. Go through it for every new or changed chapter:
 - Does the situation need the objective it names, in a context the chapter
   did not show?
 - Does the title or the story of a challenge tell which tool it needs?
+- Did a fixed number become a setting? Then try the calculation again with
+  values that were not possible before (58% of 100).
 - Try the page itself in a browser: the messages, the spaces, a wrong answer
   on purpose.
 

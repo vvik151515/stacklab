@@ -6,7 +6,7 @@ Engine feature level: **v0.4**. Chapters: **186**.
 
 Legend: · not_available · ○ planned · ◐ in_progress · ✗ failed · ↻ stale · ● done
 
-Totals (chapter × dimension): not_available 558, planned 3173, in_progress 19, stale 72, done 270
+Totals (chapter × dimension): not_available 558, planned 3173, in_progress 19, stale 54, done 288
 
 Chapters are listed in the recommended learning order; the number is the position in it.
 
@@ -20,7 +20,7 @@ Chapters are listed in the recommended learning order; the number is the positio
 | 6 | P6 | Listák és tuple-ök / Lists and tuples | P | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 7 | P7 | Szótárak és halmazok / Dictionaries and sets | P | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 8 | F1 | Hogyan működik a számítógép: processzor, memória, tár, operációs rendszer / How a computer works: processor, memory, storage, operating system | F | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
-| 9 | F2 | Számrendszerek és adatábrázolás / Number systems and data representation | F | v0.4 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
+| 9 | F2 | Számrendszerek és adatábrázolás / Number systems and data representation | F | v0.4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● | · | · | · |
 | 10 | F3 | Szövegkódolás: ASCII, Unicode, UTF-8 / Text encoding: ASCII, Unicode, UTF-8 | F | v0.4 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
 | 11 | M1 | Az első nyelvi modell: a következő szó megszámolva / A first language model: counting the next word | M | v0.4 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |
 | 12 | D1 | Saját szerkesztő, terminál és projektmappa / Your own editor, terminal and project folder | D | v0.4 | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ◐ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | ↻ | · | · | · |

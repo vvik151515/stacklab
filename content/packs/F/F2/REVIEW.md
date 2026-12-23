@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 9. Számrendszerek és adatábrázolás (F2)
 
-A fejezet jelenlegi tartalom-hash-e: `5315756c6897`.
+A fejezet jelenlegi tartalom-hash-e: `a53a8cef301c`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T00:46:47Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T03:34:23Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
-- Futtatott példák: 16/16 adta a fejezetben leírt kimenetet.
+- Futtatott példák: 31/31 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 5; ismert hibás megoldás: 22, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 26; ismert hibás megoldás: 56, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 

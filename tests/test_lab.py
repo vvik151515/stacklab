@@ -6,6 +6,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from stacklab.core import files
 from stacklab.core.parse import parse_chapter
 from stacklab.lab import checks, errors, trace
 
@@ -311,14 +312,15 @@ def test_watching_a_program_does_not_change_it() -> None:
         for n in code:
             p = n.attrs["params"]
             shown = text.get(("output", p.get("id")))
-            if n.attrs["lang"] == "python" and p.get("id") and shown is not None and not p.get("data"):
+            if n.attrs["lang"] == "python" and p.get("id") and shown is not None:
                 stdin = text.get(("stdin", p["id"]), "")
-                programs.append((f"{file.parent.name} {p['id']}", n.text or "", stdin, shown, p.get("expect")))
+                near = files.beside(code, file.parent, p)
+                programs.append((f"{file.parent.name} {p['id']}", n.text or "", stdin, near, shown, p.get("expect")))
     assert len(programs) > 200
 
-    def differs(program: tuple[str, str, str, str, str | None]) -> str | None:
-        name, code, stdin, shown, expect = program
-        t = trace.trace(code, stdin=stdin)
+    def differs(program: tuple[str, str, str, dict[str, str | bytes], str, str | None]) -> str | None:
+        name, code, stdin, near, shown, expect = program
+        t = trace.trace(code, stdin=stdin, files=near)
         if t["truncated"]:
             return None
         error = (t["error"] or {}).get("type")

@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 8. Hogyan működik a számítógép (F1)
 
-A fejezet jelenlegi tartalom-hash-e: `2ff19484437c`.
+A fejezet jelenlegi tartalom-hash-e: `b8b001ca72f5`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-22T21:35:18Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T00:46:16Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 15/15 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
@@ -40,7 +40,7 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 
 Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (17) csak a kivonat hash-ét ellenőrzi.
 
-Összevetés az élő oldalakkal (2026-12-22): 30 idézetből 30 a megjelölt helyen áll.
+Összevetés az élő oldalakkal (2026-12-23): 30 idézetből 30 a megjelölt helyen áll.
 
 Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 

@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 11. Az első nyelvi modell: a következő szó megszámolva (M1)
 
-A fejezet jelenlegi tartalom-hash-e: `99620ab4d5e5`.
+A fejezet jelenlegi tartalom-hash-e: `b9d3a4e11125`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-22T22:04:08Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T00:45:45Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 14/14 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
@@ -32,7 +32,7 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 
 Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (9) csak a kivonat hash-ét ellenőrzi.
 
-Összevetés az élő oldalakkal (2026-12-22): 12 idézetből 12 a megjelölt helyen áll.
+Összevetés az élő oldalakkal (2026-12-23): 12 idézetből 12 a megjelölt helyen áll.
 
 Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 

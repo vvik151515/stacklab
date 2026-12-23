@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 15. Git I: saját előzmények a gépen (O7a)
 
-A fejezet jelenlegi tartalom-hash-e: `2566fefee1a9`.
+A fejezet jelenlegi tartalom-hash-e: `ec9c222cc691`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-22T22:53:28Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T00:47:06Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 12/12 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
@@ -23,14 +23,14 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 | `c-nev`: Every Git commit carries the configured name and e-mail address, immutably. | Pro Git, First-Time Git Setup (kivonat, webes, olvasva 2026-12-22); futtatás: `t6` |
 | `c-pillanatkep`: Git thinks of its data as a series of snapshots. | Pro Git, What is Git? (kivonat, webes, olvasva 2026-12-22) |
 | `c-add`: Git stages a file as it is when git add runs. | Pro Git, Recording Changes to the Repository (kivonat, webes, olvasva 2026-12-22); futtatás: `ex1` |
-| `c-azonosito`: Everything in Git is identified by a 40-character checksum of its contents. | Pro Git, What is Git? (kivonat, webes, olvasva 2026-12-22); futtatás: `t6` |
+| `c-azonosito`: Everything in Git is identified by a checksum of its contents, 40 hexadecimal digits in SHA-1 repositories and 64 in SHA-256 ones. | Pro Git, What is Git? (kivonat, webes, olvasva 2026-12-22); Git, hash-function-transition documentation, Object names (kivonat, webes, olvasva 2026-12-23); futtatás: `t6` |
 | `c-gitignore`: gitignore does not affect files already tracked. | Git, gitignore documentation (kivonat, webes, olvasva 2026-12-22); futtatás: `t7` |
 | `c-restore`: git restore <file> discards local changes. | Pro Git, Undoing Things (kivonat, webes, olvasva 2026-12-22); futtatás: `t8` |
 | `c-commitolt`: Anything committed can almost always be recovered. | Pro Git, Undoing Things (kivonat, webes, olvasva 2026-12-22) |
 
-Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (7) csak a kivonat hash-ét ellenőrzi.
+Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (8) csak a kivonat hash-ét ellenőrzi.
 
-Összevetés az élő oldalakkal (2026-12-22): 7 idézetből 7 a megjelölt helyen áll.
+Összevetés az élő oldalakkal (2026-12-23): 8 idézetből 8 a megjelölt helyen áll.
 
 Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 

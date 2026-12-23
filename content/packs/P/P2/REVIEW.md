@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 2. Típusok, szövegek, bemenet és átalakítás (P2)
 
-A fejezet jelenlegi tartalom-hash-e: `98b91fddad02`.
+A fejezet jelenlegi tartalom-hash-e: `8eada0b55ce2`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-22T21:35:03Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T00:46:10Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 13/13 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 11; ismert hibás megoldás: 22, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 11; ismert hibás megoldás: 23, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 
@@ -30,11 +30,11 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 | `c-format-align`: < left-aligns and > right-aligns a value within the given width. | Python 3.12, Format Specification Mini-Language (2 kivonat, offline: `pydoc:formatstrings`); futtatás: `ex8` |
 | `c-print-keywords`: print's sep is the text between values, end the text after the last value. | Python 3.12, built-in print() (help(print)) (2 kivonat, offline: `builtin:print`); futtatás: `ex8` |
 | `c-abs`: abs() returns the absolute value of a number. | Python 3.12, built-in abs() (help(abs)) (kivonat, offline: `builtin:abs`); futtatás: `ex10` |
-| `c-kerberos-skew`: MIT Kerberos tolerates 300 s (5 min) clock skew by default; the Default Domain Policy of Active Directory allows 5 minutes. | MIT Kerberos documentation, krb5.conf, [libdefaults] clockskew (kivonat, webes, olvasva 2026-12-22); Microsoft Learn, Maximum tolerance for computer clock synchronization (kivonat, webes, olvasva 2026-12-22) |
+| `c-kerberos-skew`: MIT Kerberos tolerates 300 s (5 min) clock skew by default; the Default Domain Policy of Active Directory allows 5 minutes. | MIT Kerberos documentation, krb5.conf, [libdefaults] clockskew (kivonat, webes, olvasva 2026-12-22); Microsoft Learn, Maximum tolerance for computer clock synchronization (kivonat, webes, olvasva 2026-12-23) |
 
 Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (2) csak a kivonat hash-ét ellenőrzi.
 
-Összevetés az élő oldalakkal (2026-12-22): 19 idézetből 19 a megjelölt helyen áll.
+Összevetés az élő oldalakkal (2026-12-23): 19 idézetből 19 a megjelölt helyen áll.
 
 Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 

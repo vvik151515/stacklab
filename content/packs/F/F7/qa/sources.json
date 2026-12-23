@@ -42,6 +42,12 @@
       "url": "https://www.rfc-editor.org/rfc/rfc3339",
       "excerpt_sha256": "ff83b4984181738eae99c1139f5394362846d2cb1b4f9dc25c96920d1a0c05cc",
       "outcome": "in-section"
+    },
+    {
+      "claim": "c-abnf",
+      "url": "https://www.rfc-editor.org/rfc/rfc5234.txt",
+      "excerpt_sha256": "ef78d2ab28c7f86b114035a6a07a9cd0fd7c3dfe0f823d3d696f0e73c33df910",
+      "outcome": "in-section"
     }
   ]
 }

@@ -13,7 +13,7 @@ def check_good(solution, stdout):
 
 def check_parts(solution, stdout):
     """pontosan két-két számjegy, köztük kettőspont"""
-    for text in ("6:30", "06:3", "006:30", "0630", "06:30:00", "ab:cd", "", ":"):
+    for text in ("6:30", "06:3", "006:30", "0630", "06:30:00", "ab:cd", "0a:30", "a6:30", "06:3a", "", ":"):
         _eq(solution.jo_alak(text), False, f"jo_alak({text!r})")
 
 

@@ -25,7 +25,7 @@ introduces:
        mod:collections]
   F2: [bi:bin, bi:hex, bi:oct, bitwise]
   F3: [bytes, bi:bytes, bi:ascii, bi:ord, bi:chr, meth:encode, meth:decode, mod:unicodedata]
-  F7: [bi:help, bi:divmod, meth:partition, meth:rpartition, meth:lstrip, meth:rstrip, meth:removeprefix, meth:removesuffix,
+  F7: [bi:help, bi:dir, bi:divmod, meth:partition, meth:rpartition, meth:lstrip, meth:rstrip, meth:removeprefix, meth:removesuffix,
        meth:zfill, mod:textwrap]
   D2: [assert]
   P8: [bi:open, with, attribute, mod:pathlib, mod:os, mod:datetime, meth:read, meth:readline, meth:write,

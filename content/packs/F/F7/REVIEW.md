@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 13. Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása (F7)
 
-A fejezet jelenlegi tartalom-hash-e: `172964142dd6`.
+A fejezet jelenlegi tartalom-hash-e: `007864c33fa5`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T00:45:39Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T06:06:20Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
-- Futtatott példák: 8/8 adta a fejezetben leírt kimenetet.
+- Futtatott példák: 13/13 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 10; ismert hibás megoldás: 32, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 16; ismert hibás megoldás: 48, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 
@@ -27,10 +27,11 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 | `c-must`: MUST marks an absolute requirement of the specification. | RFC 2119, 1 (kivonat, webes, olvasva 2026-12-22) |
 | `c-should`: SHOULD allows valid reasons to ignore an item in particular circumstances. | RFC 2119, 3 (kivonat, webes, olvasva 2026-12-22) |
 | `c-szokoev`: Leap years are divisible by four; centennial years only when divisible by 400. | RFC 3339, 2 (kivonat, webes, olvasva 2026-12-22); futtatás: `ex6` |
+| `c-abnf`: In ABNF a quoted letter matches both its lower and upper case form. | RFC 5234, section 2.3 (kivonat, webes, olvasva 2026-12-23) |
 
-Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (7) csak a kivonat hash-ét ellenőrzi.
+Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (8) csak a kivonat hash-ét ellenőrzi.
 
-Összevetés az élő oldalakkal (2026-12-23): 7 idézetből 7 a megjelölt helyen áll.
+Összevetés az élő oldalakkal (2026-12-23): 8 idézetből 8 a megjelölt helyen áll.
 
 Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 
@@ -44,7 +45,7 @@ Független átnéző az, aki ért a témához, és nem írta a fejezetet. Egy AI
 
 Amit az átnéző ellenőriz, mert a gép nem tudja eldönteni:
 
-- **Fogalmak (6):** szakmailag pontos-e mind a négy rész (probléma, működés, felhasználás, buktatók): `fo-fajtak`, `fo-szignatura`, `fo-kiserlet`, `fo-forras`, `fo-must`, `fo-nyelvtan`.
+- **Fogalmak (7):** szakmailag pontos-e mind a négy rész (probléma, működés, felhasználás, buktatók): `fo-fajtak`, `fo-szignatura`, `fo-kiserlet`, `fo-dir`, `fo-forras`, `fo-must`, `fo-nyelvtan`.
 - **Ábrák (1):** helyes-e, és egyezik-e a szöveggel: `szignatura.svg`.
 - **A jelöletlen magyarázó szöveg:** pontos-e, nincs-e benne félrevezető egyszerűsítés.
 - **A gyakorlati példák:** életszerűek-e, és a számok reálisak-e.

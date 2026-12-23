@@ -55,7 +55,7 @@ minden rendben
 - L11: Idáig csak akkor jut el a program, ha mindhárom állítás igaz volt.
 :::
 
-A csend tehát jó hír. Most egy hibás változat: valaki `<` helyett `<=` jelet írt.
+A csend tehát jó hír. Most egy hibás változat: valaki `<` helyett `<=` jelet írt. Két állítás vizsgálja. Futtatás előtt mondd meg: melyik veszi észre a hibát, és miért nem veszi észre a másik?
 
 ```python id=ex2 level=1 expect=error
 def jegyar(kor):
@@ -385,7 +385,14 @@ A régi változat két esetben is hibás. A rokon esetet (120 perc) senki nem je
 :::concept id=fo-regresszio title="Regressziós teszt"
 **Milyen problémát old meg?** Ugyanaz a hiba vissza szokott jönni: valaki fél év múlva „egyszerűsíti” a sort, amelynek az okát már senki nem ismeri. Azt, hogy valami, ami működött, egy változtatás után elromlik, [[regresszió|regressziónak]] hívják.
 
-**Hogyan működik?** Négy lépés, ebben a sorrendben. (1) Tesztet írsz a bejelentett esetre. (2) Lefuttatod a **hibás** programon, és megnézed, hogy elbukik, méghozzá azért, amiért vártad. (3) Javítasz. (4) Minden tesztet lefuttatsz, nem csak az újat. Az így született teszt a [[regressziós teszt]], és örökre a többi között marad.
+**Hogyan működik?** Négy lépés, ebben a sorrendben.
+
+1. Tesztet írsz a bejelentett esetre.
+2. Lefuttatod a **hibás** programon, és megnézed, hogy elbukik, méghozzá azért, amiért vártad.
+3. Javítasz.
+4. Minden tesztet lefuttatsz, nem csak az újat.
+
+Az így született teszt a [[regressziós teszt]], és örökre a többi között marad.
 
 **Miről ismered fel?** Olyan hiba érkezett, amelyet **nem** a tesztjeid találtak meg. Ez azt jelenti, hogy lyuk volt közöttük, és most pontosan tudod, hol.
 
@@ -802,6 +809,71 @@ Az `all` üres sorozatra `True`, ezért esetek nélkül minden rossz változat �
 A példában a hiányzó eset a `(0, True)`. A nulla az egész számoknál majdnem mindig külön figyelmet érdemel.
 :::
 
+:::exercise id=pb-odavissza objective="o1 o4" kind=program ladder=try recalls="F2.o1" check=pb_odavissza
+**Oda és vissza.** Egy rajzprogram minden színt három számként tárol: vörös, zöld, kék, mindegyik 0 és 255 között. A fájlba hat tizenhatos jegyet ír, színenként kettőt, nagybetűvel: a `(255, 128, 0)` színből `"FF8000"` lesz. Az egyik irányt a `kodba(szin)`, a másikat a `vissza(kod)` végzi.
+
+Írj hozzájuk egy `teszt(kodba, vissza)` függvényt. A kényelmes próba az oda-vissza út: `vissza(kodba(szin))` éppen az eredeti szín. Ehhez semmit nem kell kiszámolnod, bármilyen színt megadhatsz.
+
+Csakhogy ez egyedül kevés. Mielőtt gépelsz, gondold végig: milyen tévedést követhet el **mindkét** függvény egyszerre, úgy, hogy az oda-vissza út mégis hibátlannak látszik? És melyik színnél bukik ki, ha valamelyik szám kódja csak egy jegyből áll?
+:::
+
+```python starter=pb-odavissza
+def teszt(kodba, vissza):
+    szin = (255, 128, 0)
+    assert vissza(kodba(szin)) == szin
+
+
+def kodba(szin):
+    voros, zold, kek = szin
+    return f"{voros:02X}{zold:02X}{kek:02X}"
+
+
+def vissza(kod):
+    return int(kod[0:2], 16), int(kod[2:4], 16), int(kod[4:6], 16)
+
+
+teszt(kodba, vissza)
+print("rendben")
+```
+
+```python solves=pb-odavissza
+def teszt(kodba, vissza):
+    kod = kodba((255, 128, 0))
+    assert kod == "FF8000", f"(255, 128, 0): FF8000 kellene, de {kod} lett"
+    for szin in [(0, 0, 0), (255, 255, 255), (1, 2, 3), (15, 16, 200)]:
+        kapott = vissza(kodba(szin))
+        assert kapott == szin, f"{szin}: oda-vissza {kapott} lett"
+
+
+def kodba(szin):
+    voros, zold, kek = szin
+    return f"{voros:02X}{zold:02X}{kek:02X}"
+
+
+def vissza(kod):
+    return int(kod[0:2], 16), int(kod[2:4], 16), int(kod[4:6], 16)
+
+
+teszt(kodba, vissza)
+print("rendben")
+```
+
+:::hint for=pb-odavissza level=1
+Képzeld el, hogy mindkét függvény szerzője a kék színt hitte elsőnek. Mit ad az oda-vissza út? Melyik az az adat a feladat szövegében, amelyik elárulja a tévedést?
+:::
+
+:::hint for=pb-odavissza level=2
+Az átváltást a [9. fejezetben](chapter:F2) gyakoroltad. A 10 tizenhatosban `A`, egyetlen jegy, ezért nulla kell elé. Vegyél fel olyan színt, amelyben 16-nál kisebb szám is van, és legyen benne három **különböző** szám.
+:::
+
+:::solution for=pb-odavissza
+Két külön kérdés van. Az oda-vissza út azt mutatja meg, hogy a két függvény **illik egymáshoz**. Azt, hogy a megbeszélt alakot írják-e, csak egy kívülről ismert pár dönti el, itt a `(255, 128, 0)` és az `"FF8000"`. Ha mindkét függvény tízes számrendszerben dolgozna, vagy mindkettő a kékkel kezdené, az oda-vissza út hibátlan volna, a fájlt mégsem értené egyetlen másik program sem.
+
+A színek sem véletlenek. A `(0, 0, 0)` és a `(255, 255, 255)` a két széle, az `(1, 2, 3)` az elmaradt nullát fogja meg, a `(15, 16, 200)` pedig az egy- és a kétjegyű kód határán áll.
+
+Ilyen páros a programokban sok van: mentés és betöltés, tömörítés és kibontás, titkosítás és visszafejtés. Mindegyiknél ez a kettő kell: néhány oda-vissza út, és mellé legalább egy ismert érték.
+:::
+
 ## A gyakorlatban
 
 :::practice id=pr-ellenorzok kind=enterprise
@@ -848,7 +920,14 @@ Törékeny az a teszt, amely egy olyan, tőle független változtatástól is el
 :::worked id=mo-busz
 **A feladat** Egy buszmegálló kijelzője a következő járatot mutatja. A leírás: *a `kovetkezo(most, indulasok)` adja meg az első indulást, amely nem korábbi a mostani időnél. Ha ma már nem megy több busz, a legkorábbi holnapi indulást, ha pedig nincs menetrend, `None` értéket.* Az idők percek éjfél óta, a lista nincs rendezve.
 
-**Terv** Most a teszt készül el **először**. Mondatról mondatra: (1) „nem korábbi”: ez határ, tehát kell egy eset, amikor pont most indul a busz. (2) „ma már nem megy több”: az utolsó utáni perc. (3) „nincs menetrend”: üres lista. (4) „a lista nincs rendezve”: az esetekben se legyen az, különben észre sem vesszük, ha a program erre számít. Csak ezután jön a kód.
+**Terv** Most a teszt készül el **először**. Mondatról mondatra:
+
+1. „nem korábbi”: ez határ, tehát kell egy eset, amikor pont most indul a busz.
+2. „ma már nem megy több”: az utolsó utáni perc.
+3. „nincs menetrend”: üres lista.
+4. „a lista nincs rendezve”: az esetekben se legyen az, különben észre sem vesszük, ha a program erre számít.
+
+Csak ezután jön a kód.
 
 **Megvalósítás** A táblázat a leírásból született, egyetlen sor kód nélkül. Az első futtatáskor a függvény még nem létezett, a teszt tehát elbukott, ahogy kell:
 

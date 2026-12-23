@@ -80,7 +80,7 @@ Az AI-kódsegéd olyan kódot is adhat, amely helyesnek látszik, de a nyelvtana
 Egy 2025-ös felmérésben a fejlesztők 66%-a jelölte meg gondként a majdnem jó, de nem egészen helyes AI-megoldásokat.
 :::
 
-Az egyik fajta szerencsére azonnal kiderül. A kérés: *„Számold ki a pontszámok átlagát a `statistics` modullal.”*
+Az egyik fajta szerencsére azonnal kiderül. A kérés: *„Számold ki a pontszámok átlagát a `statistics` modullal.”* Futtasd a választ, és olvasd el az üzenetet: a modul hiányzik, vagy csak valami belőle?
 
 ```python id=ex2 level=1 expect=error
 import statistics
@@ -451,6 +451,80 @@ Balra ugyanaz a félreértés kerül mindkét helyre, és a kettő egyetért. Jo
 **Mire figyelj?** Ha a két megoldás ugyanabból a forrásból való, nem független. Két AI egyetértése ezért gyenge érv: hasonló szövegekből tanultak. És ha ötszáz próbából nincs eltérés, nézd meg, hogy a bemenetek között **van-e** különleges: üres, egyelemű, ismétlődő.
 :::
 
+:::exercise id=pb-keverek objective="o3 o4" kind=debug ladder=try recalls="F2.o5" check=pb_keverek
+**A festékkeverő.** Egy festékbolt gépe csak akkor indulhat el, ha a színek részaránya együtt pontosan 1. A kérés: *„Írj `teljes(reszek)` függvényt. A `reszek` pozitív számok listája, mindegyik legfeljebb két tizedesjeggyel. Az eredmény `True`, ha az összegük 1, különben `False`.”* A válasz a lenti kód, és ez a mondat:
+
+> A függvény összeadja a részeket, és megnézi, kijön-e az 1. Három példán kipróbáltam, mindegyik helyes.
+
+1. Az `ellenpelda` névhez írj egy listát, amely a leírás szerint teljes keverék, a **kapott** függvény mégis `False` értéket ad rá. Futtasd, és nézd meg, tényleg így van-e.
+2. Csak ezután javítsd ki a `teljes` függvényt. A majdnem teljes keverék, például a `[0.33, 0.33, 0.33]`, továbbra se induljon el.
+:::
+
+```python starter=pb-keverek
+def teljes(reszek):
+    osszeg = 0
+    for resz in reszek:
+        osszeg += resz
+    return osszeg == 1
+
+
+# a kapott válasz három példája
+print(teljes([0.5, 0.5]), teljes([0.25, 0.75]), teljes([0.3, 0.3]))
+
+ellenpelda = [0.4, 0.6]
+print("az ellenpélda:", teljes(ellenpelda))
+```
+
+```python solves=pb-keverek
+def teljes(reszek):
+    szazadok = 0
+    for resz in reszek:
+        szazadok += round(resz * 100)
+    return szazadok == 100
+
+
+# a kapott válasz három példája
+print(teljes([0.5, 0.5]), teljes([0.25, 0.75]), teljes([0.3, 0.3]))
+
+ellenpelda = [0.7, 0.2, 0.1]
+print("az ellenpélda:", teljes(ellenpelda))
+```
+
+```python solves=pb-keverek alt="közelítő összehasonlítással"
+import math
+
+
+def teljes(reszek):
+    return math.isclose(sum(reszek), 1)
+
+
+# a kapott válasz három példája
+print(teljes([0.5, 0.5]), teljes([0.25, 0.75]), teljes([0.3, 0.3]))
+
+ellenpelda = [0.7, 0.2, 0.1]
+print("az ellenpélda:", teljes(ellenpelda))
+```
+
+:::hint for=pb-keverek level=1
+A kapott válasz példáiban a tagok fele és negyede szerepel. Miért éppen ezeknél nincs baj, és melyik tizedes törteknél lesz? A [9. fejezet](chapter:F2) egyetlen összeadással megmutatta.
+:::
+
+:::hint for=pb-keverek level=2
+Két taggal nem fogsz találni. Próbálj hármat, tizedekből, és cseréld meg a sorrendjüket is. A javításhoz fordíts mindent századokra, és egész számokat adj össze. Miért kell a `round`? Nézd meg, mennyi `0.29 * 100`.
+:::
+
+:::solution for=pb-keverek
+A `[0.7, 0.2, 0.1]` jó ellenpélda: az összeg `0.9999999999999999` lesz. A `[0.1, 0.2, 0.7]` viszont nem az, pedig ugyanaz a három szám. A kerekítési hiba az összeadás sorrendjétől is függ, ezért lehetett három, sőt harminc példát kipróbálni úgy, hogy egyik sem bukott el.
+
+Századokkal a kérdés egész számokról szól, és ott az `==` megbízható. A `math.isclose` is jó: az egymilliárdodnyi eltérést elnézi, a 0,99-et nem fogadja el.
+
+Van egy csábító félmegoldás: a ciklus helyére `sum(reszek)` kerül, az `== 1` pedig marad. A Python 3.12 óta a `sum` pontosabban ad össze törteket, ezért az ellenpéldád eltűnik. A hiba nem: a `[0.01, 0.29, 0.7]` keveréket ez is visszautasítja. Attól, hogy a **talált** ellenpélda már jó, az ok még ott lehet.
+:::
+
+:::claim id=c-sum
+A Python 3.12 óta a `sum` törtszámoknál pontosabb összegző eljárást használ.
+:::
+
 ## Döntés
 
 A végén három lehetőség van, és mindháromhoz tartozik indok:
@@ -653,7 +727,12 @@ Mindkettő megoldható, és a jó tesztedet mindkettő kiállja. A különbség 
 
 > `return max(szoveg.split(), key=len)`: a `max` a hossz alapján kiválasztja a leghosszabb szót.
 
-**Terv** (1) A kérés mondatait követelményekre bontjuk: lista; több egyforma; sorrend; ismétlés nélkül; írásjel; üres. (2) Elolvassuk a kódot: melyik követelményhez melyik sor tartozik? (3) Mindegyikhez egy eset, kézzel számolva. (4) Döntés.
+**Terv**
+
+1. A kérés mondatait követelményekre bontjuk: lista; több egyforma; sorrend; ismétlés nélkül; írásjel; üres.
+2. Elolvassuk a kódot: melyik követelményhez melyik sor tartozik?
+3. Mindegyikhez egy eset, kézzel számolva.
+4. Döntés.
 
 **Megvalósítás** Már az elolvasás is sokat mond: a `max` egyetlen szót ad, tehát a lista, a több egyforma és az ismétlés is kimaradt. Az írásjelről nincs szó, üres szövegre a `max` hibával leáll. Hat követelményből egy sem teljesül hiánytalanul, ezért **elvetem**; a leírás és az esetek megmaradnak, és a saját változatot már ezek ellenőrzik:
 

@@ -331,6 +331,11 @@ The task.
 - `follows=<id>` names an earlier checked exercise. The editor starts from the
   learner's own solution of it, or from the reference if they looked at that.
   QA requires that the earlier reference does not pass here.
+- `recalls="P7.o5"` names objectives of earlier chapters that an exercise or
+  exam needs ([ADR 0038](adr/0038-introduced-is-not-learned.md)). The text must
+  not link to that chapter, and one of the hints must. The reader says at first
+  only that earlier knowledge is needed; which one appears with the solution,
+  after the task is solved, or after three attempts.
 - A `solves=<id> alt="Ciklus nélkül"` block is a second right solution under a
   name of its own. QA runs it like an `_ok_` file; the reader shows it below the
   reference, and the solution text compares the two.

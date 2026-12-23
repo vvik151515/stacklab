@@ -222,6 +222,7 @@
 .stuck ol { margin: 0.4rem 0 0.6rem; padding-left: 1.4rem; }
 .stuck li { margin: 0.3rem 0; }
 .thread-start { margin: 0.2rem 0 0.6rem; padding: 0.4rem 0.7rem; border-left: 3px solid var(--petrol); background: var(--petrol-soft); font-family: var(--font-ui); }
+.thread-start ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
 @media (max-width: 900px) {
   .concept .parts-list { grid-template-columns: minmax(0, 1fr); }
   .concept .part:nth-child(odd) { border-right: 0; }

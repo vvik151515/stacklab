@@ -19,6 +19,7 @@ import { StdinBox, usesInput } from "./Stdin";
 import { useGiven } from "./Files";
 import { Tracer } from "./Tracer";
 import { useWide, WideButton } from "./Wide";
+import { linkProps } from "../router";
 
 const KIND: Record<string, string> = { program: "program", modify: "átírás", fix: "javítás", read: "kódolvasás", design: "tervezés", debug: "hibakeresés", predict: "jóslás", parsons: "sorrendbe rakás" };
 /** The practice ladder (ADR 0012): guided, then independent, then a problem the chapter has not shown. */
@@ -69,6 +70,7 @@ export function Exercise({ n }: { n: AstNode }) {
   const casesItem = planItem ?? (shape && p.ladder !== "try" && p.kind !== "debug" && !inFolder ? `plan-${id}` : null);
   const plan = usePlan(casesItem, shape);
   const puzzled = chapter.puzzles.includes(id);
+  const earlier = chapter.recalls[id] ?? [];
   const [own, setOwnRuns] = useState<TrialRun[] | null>(null);
   const [unplanned, setUnplanned] = useState(chapter.progress.code[saveId] !== undefined);
   const timer = useRef<number>(0);
@@ -182,6 +184,7 @@ export function Exercise({ n }: { n: AstNode }) {
         <span className="btn-row">
           {p.ladder && LADDER[p.ladder] && <span className={`rung rung-${p.ladder}`} title={LADDER[p.ladder].tip}>{LADDER[p.ladder].label}</span>}
           {p.kind && <span className="tag">{KIND[p.kind] ?? p.kind}</span>}
+          {earlier.length > 0 && <span className="tag" title="Olyasmi is kell hozzá, amit egy korábbi fejezetben tanultál. Hogy mi az, azt neked kell megtalálnod.">Régi tudás is kell</span>}
           {p.level && <Level n={Number(p.level)} />}
           {hasCode && !inFolder && <WideButton wide={wide} onToggle={setWide} />}
           {touched && <button className="btn quiet small" onClick={restart}><IconReset /> Elölről</button>}
@@ -245,6 +248,16 @@ export function Exercise({ n }: { n: AstNode }) {
       )}
       {checkable && name !== "project" && p.ladder !== "try" && ((result?.passed && attempts > 1) || (revealed && attempts > 0 && !progress?.solved)) && (
         <div className="hints"><LessonBox chapter={chapter.id} item={id} /></div>
+      )}
+      {earlier.length > 0 && (progress?.solved || revealed || attempts > 2) && (
+        <div className="thread-start small">
+          {progress?.solved ? "Ezt hoztad magaddal korábbról:" : "Ha itt akadtál el, ide érdemes visszamenni:"}
+          <ul>
+            {earlier.map((e) => (
+              <li key={e.chapter + e.objective}><a {...linkProps(`/olvaso/${e.chapter}`)}>{e.number}. fejezet: {e.hu}</a>. {e.objective}</li>
+            ))}
+          </ul>
+        </div>
       )}
       {reached && (hints.length > 0 || solution) && (
         <div className="hints">

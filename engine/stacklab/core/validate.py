@@ -10,7 +10,7 @@ from typing import Any
 import yaml
 
 from stacklab import registry
-from stacklab.core import coderef, compare, files, knobs, standard, syllabus
+from stacklab.core import coderef, compare, files, knobs, returning, standard, syllabus
 from stacklab.core.loader import ChapterSource
 from stacklab.core.names import EXAMPLE_LINK, TASK_LINK, names
 from stacklab.core.parse import DIRECTIVES, NEEDS_FOR, NO_ID, Node, ParsedChapter, parse_chapter
@@ -96,6 +96,12 @@ def validate_chapter(
             _check_local_target(n, chapter_dir, line, add)
     _check_chapter_references(parsed.body, ctx.registry, add)
     _check_item_references(parsed.body, add)
+    if ctx.registry is not None:
+        packs = {p: ctx.repo_root / "content" / "packs" / p for p in ctx.registry.packs}
+        for at, message in returning.problems(
+            nodes, cid, ctx.registry, packs | {chapter_dir.parent.name: chapter_dir.parent}
+        ):
+            add("error", at, message)
     _check_outputs(nodes, add)
     _check_trace_tables(nodes, add)
     _check_comparisons(nodes, add)

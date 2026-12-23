@@ -1,5 +1,5 @@
 # Szervermonitor, 7. változat (P7): rekordok név szerint, szerepkörönkénti határértékek és összesítés.
-# A 12. fejezetben az adatok fájlból jönnek, és a jelentés fájlba kerül.
+# A 20. fejezetben az adatok fájlból jönnek, és a jelentés fájlba kerül.
 
 import statistics
 

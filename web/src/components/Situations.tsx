@@ -11,6 +11,7 @@ import { Editor } from "./Editor";
 import { LessonBox } from "./Mistakes";
 import { ErrorExplanation, RunOutput } from "./Output";
 import { StdinBox, usesInput } from "./Stdin";
+import { useFiles } from "./Files";
 
 const OUTCOME: Record<SituationRow["outcome"], string> = { open: "félbehagyva", solved: "megoldva", revealed: "megoldás megnézve" };
 
@@ -135,6 +136,8 @@ function Situation({ view, onChange }: { view: SituationView; onChange: (v: Situ
   const [code, setCode] = useState(view.code ?? view.starter);
   const example = view.example ?? { output: "" }; // only a reading task has none
   const [stdin, setStdin] = useState(example.stdin ?? "");
+  const [given] = useState(() => Object.entries(example.files ?? {}).map(([name, text]) => ({ name, text, encoding: example.encodings?.[name] })));
+  const beside = useFiles(given);
   const [run, setRun] = useState<RunResult | null>(null);
   const [result, setResult] = useState<SituationResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -161,7 +164,7 @@ function Situation({ view, onChange }: { view: SituationView; onChange: (v: Situ
     setResult(r);
     if (r.passed) onChange(await api.situation(view.id, view.seed));
   });
-  const tryRun = () => act(async () => { setResult(null); setRun(await api.run(code, { stdin })); });
+  const tryRun = () => act(async () => { setResult(null); setRun(await api.run(code, { stdin, files: beside.files })); });
   const reveal = () => {
     if (window.confirm("Megnézed a megoldást? Ez a helyzet így nem számít megoldottnak.")) void act(async () => onChange(await api.revealSituation(view.id, view.seed)));
   };
@@ -173,10 +176,12 @@ function Situation({ view, onChange }: { view: SituationView; onChange: (v: Situ
       <div className="situation-task prose"><Blocks nodes={view.body.children ?? []} /></div>
       <div className="example-io">
         {example.stdin !== null && example.stdin !== undefined && <div><div className="small muted">Ha a bemenet ez:</div><pre>{example.stdin || "(üres sor)"}</pre></div>}
-        <div><div className="small muted">{example.call ? <>A <code>{example.call}</code> hívás értéke:</> : example.stdin != null ? "a program ezt írja ki:" : "A program kimenete ezekkel az adatokkal:"}</div><pre>{example.output}</pre></div>
+        <div><div className="small muted">{example.call ? <>A <code>{example.call}</code> hívás értéke:</> : example.stdin != null ? "a program ezt írja ki:" : "A program kimenete ezekkel az adatokkal:"}</div><pre>{example.output || "(semmit)"}</pre></div>
+        {Object.entries(example.written ?? {}).map(([name, text]) => <div key={name}><div className="small muted">{text === null ? <>Ez a fájl törlődik: <b>{name}</b></> : <><b>{name}</b>, a futás után:</>}</div>{text !== null && <pre>{text || "(üres)"}</pre>}</div>)}
       </div>
       <p className="small muted">{example.call ? "Az ellenőrzés meghívja a függvényedet, és a visszaadott értéket nézi, nem a kiírást. A függvény neve és a paraméterei pontosan a feladat szerintiek legyenek." : "A kiírt soroknak pontosan így kell kinézniük."}{example.stdin != null && <> Az <code>input()</code> kérdései nem számítanak a kimenetbe, azokat szabadon fogalmazhatod.</>}</p>
       <div className="cell">
+        {beside.box}
         <Editor value={code} onChange={setCode} onRun={check} label="A megoldásod" minLines={8} />
         {usesInput(code) && <StdinBox value={stdin} onChange={setStdin} />}
         <div className="cell-foot">
@@ -210,6 +215,8 @@ function Settled({ view }: { view: SituationView }) {
   );
 }
 
+const fileText = (files: Record<string, string | null> | undefined, name: string) => files?.[name] === null ? "(törölve)" : files?.[name] === undefined ? "(változatlan, vagy nincs ilyen fájl)" : files[name] || "(üres)";
+
 export function Verdict({ r }: { r: SituationResult }) {
   if (r.error === "Timeout") return <div className="output"><div className="verdict bad">✗ A program nem állt le időben</div><p>Nézd meg a ciklusok feltételét: mitől lesz hamis?</p></div>;
   if (r.error) return <div className="output"><div className="verdict bad">✗ Az ellenőrzés nem futott le</div></div>;
@@ -223,6 +230,7 @@ export function Verdict({ r }: { r: SituationResult }) {
         <>
           <p className="small">{f.shown ? "A példában megadott esetnél:" : "Egy olyan esetnél, amely a feladatban nem szerepel:"} {f.values && Object.entries(f.values).map(([k, v]) => `${k} = ${String(v)}`).join(", ")}</p>
           {f.stdin !== undefined && <><div className="small muted">Bemenet</div><pre>{f.stdin.trim() ? f.stdin : "(üres sor)"}</pre></>}
+          {Object.entries(f.files ?? {}).map(([name, text]) => <div key={name}><div className="small muted">Fájl: {name}</div><pre>{text || "(üres)"}</pre></div>)}
           {f.call && <><div className="small muted">Hívás</div><pre>{f.call}</pre></>}
           {f.error ? (
             <>
@@ -235,6 +243,12 @@ export function Verdict({ r }: { r: SituationResult }) {
               <div><div className="small muted">{f.call ? "Várt érték" : "Várt kimenet"}</div><pre>{f.expected}</pre></div>
             </div>
           )}
+          {!f.error && [...new Set([...Object.keys(f.written ?? {}), ...Object.keys(f.wrote ?? {})])].filter((name) => f.written?.[name] !== f.wrote?.[name]).map((name) => (
+            <div className="compare" key={name}>
+              <div><div className="small muted">{name}, ahogy a programod hagyta</div><pre>{fileText(f.wrote, name)}</pre></div>
+              <div><div className="small muted">{name}, ahogy kellene</div><pre>{fileText(f.written, name)}</pre></div>
+            </div>
+          ))}
           {f.almost && <p className="small">Csak a szóközökben vagy a kis- és nagybetűkben tér el.</p>}
         </>
       )}

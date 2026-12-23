@@ -1,0 +1,10 @@
+# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+- program: pb-naplozo
+  change: "input('Mi történt? ').strip() -> input('Mi történt? ')"
+  why: a csupa szóközből álló válaszról a feladat nem beszél
+- program: v-raktar
+  change: "len(hibasorok) -> -len(hibasorok)"
+  why: a képernyőre írt visszajelzést a feladat nem köti meg
+- program: v-raktar
+  change: "len(keszlet) -> -len(keszlet)"
+  why: a képernyőre írt visszajelzést a feladat nem köti meg

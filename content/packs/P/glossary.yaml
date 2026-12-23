@@ -338,3 +338,35 @@ terms:
     hu: különbség
     en: difference
     definition: "Azok az elemek, amelyek az első halmazban benne vannak, a másodikban nincsenek."
+  fájlobjektum:
+    hu: fájlobjektum
+    en: file object
+    definition: "Kapcsolat egy megnyitott fájlhoz. Nem maga a tartalom: ettől kérsz sorokat, vagy ennek adsz kiírandó szöveget, amíg be nem zárod."
+  olvasási hely:
+    hu: olvasási hely
+    en: file position
+    definition: "A megnyitott fájlnak az a pontja, ahonnan a következő olvasás folytatódik. Minden olvasás előreviszi."
+  sorvége jel:
+    hu: sorvége jel
+    en: line ending
+    definition: "Láthatatlan karakter a sor végén, Pythonban \\n. A lemezen Linuxon egy bájt, Windowson kettő: \\r\\n."
+  megnyitási mód:
+    hu: megnyitási mód
+    en: file mode
+    definition: "Az open második argumentuma: r olvas, w kiürít és ír, a a végére ír, x csak új fájlt hoz létre."
+  puffer:
+    hu: puffer
+    en: buffer
+    definition: "Átmeneti hely a memóriában, ahol a kiírandó szöveg összegyűlik, mielőtt a lemezre kerül."
+  attribútum:
+    hu: attribútum
+    en: attribute
+    definition: "Egy objektumhoz tartozó adat, amelyet ponttal, zárójel nélkül érsz el, például ut.name."
+  fájlnévminta:
+    hu: fájlnévminta
+    en: glob pattern
+    definition: "Fájlnevek leírása helyettesítő jelekkel: a * akárhány, a ? pontosan egy karakter helyén áll."
+  ellenőrzőösszeg:
+    hu: ellenőrzőösszeg
+    en: checksum
+    definition: "Egy fájl összes bájtjából számolt érték. Ha két fájlé eltér, a tartalmuk biztosan különbözik."

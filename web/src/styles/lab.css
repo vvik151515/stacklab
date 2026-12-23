@@ -246,3 +246,16 @@
 .folder-path input { font: 0.9rem var(--font-code); padding: 0.45rem 0.6rem; border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--sheet); color: var(--ink); }
 .folder-task > .folder-note { margin: 0.6rem 0.85rem; }
 .folder-note.bad { color: var(--red); }
+
+/* the files next to a program (ADR 0035) */
+.files { border-bottom: 1px solid var(--rule); background: var(--ground); }
+.files-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.7rem; padding: 0.45rem 1rem; font-family: var(--font-ui); }
+.file-name { font-family: var(--font-code); font-size: 0.85rem; font-weight: 600; }
+.files-do { margin-left: auto; display: flex; gap: 0.3rem; }
+.file-lines { margin: 0; padding: 0.4rem 0; max-height: 17rem; overflow: auto; list-style: none; counter-reset: fsor; font-family: var(--font-code); font-size: 0.82rem; line-height: 1.55; background: var(--sheet); }
+.file-lines li { counter-increment: fsor; white-space: pre; padding-right: 1rem; }
+.file-lines li:not(.empty)::before { content: counter(fsor); display: inline-block; width: 2.6rem; margin-right: 0.9rem; text-align: right; color: var(--graphite); user-select: none; }
+.file-lines li.empty { padding-left: 1rem; }
+.files .stdin { width: calc(100% - 2rem); margin: 0 1rem 0.8rem; min-height: 0; font-size: 0.82rem; }
+.written { margin-top: 0.7rem; }
+.written .files-head { padding: 0.35rem 0 0.2rem; }

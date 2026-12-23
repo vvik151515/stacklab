@@ -7,6 +7,7 @@ second run.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -71,7 +72,9 @@ def views(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def trace(code: str, timeout: float = 5.0, stdin: str = "", files: dict[str, str] | None = None) -> dict[str, Any]:
+def trace(
+    code: str, timeout: float = 5.0, stdin: str = "", files: Mapping[str, str | bytes] | None = None
+) -> dict[str, Any]:
     placed = {**(files or {}), "tracer.py": TRACER, "learner.py": code}
     # the recording is not the program's output: 500 steps with their variables are longer than what a program may print
     run = sandbox.run_files(placed, "tracer.py", timeout, stdin, max_output=MAX_RECORDING)

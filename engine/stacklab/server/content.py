@@ -9,7 +9,7 @@ from typing import Any
 
 from stacklab import planning, puzzle, registry, review
 from stacklab.config import Config
-from stacklab.core import coderef, constructs, loader, syllabus
+from stacklab.core import coderef, constructs, files, loader, syllabus
 from stacklab.core.names import names
 from stacklab.core.parse import Node, parse_chapter
 from stacklab.core.validate import load_claims, load_glossary
@@ -186,7 +186,7 @@ class Library:
             p = n.attrs.get("params") or {}
             if n.type != "directive" or n.attrs["name"] not in ("exercise", "exam", "project") or not p.get("check"):
                 continue
-            if p.get("data") or p.get("place") == "folder":
+            if p.get("data") or p.get("place") == "folder" or files.given(nodes, p["id"]):
                 continue
             reference, starter = self._programs(cid, src, nodes, p)
             words = {x.text for x in n.walk() if x.type == "inline_code"}
@@ -194,6 +194,10 @@ class Library:
             if shape := planning.form(reference, starter, told):
                 out[p["id"]] = shape
         return out
+
+    def files(self, src: loader.ChapterSource, item: str) -> dict[str, bytes]:
+        """The ``file`` blocks of one task."""
+        return files.given(parse_chapter(src.file.read_text(encoding="utf-8")).body.walk(), item) if item else {}
 
     def _programs(self, cid: str, src: loader.ChapterSource, nodes: list[Node], p: dict[str, str]) -> tuple[str, str]:
         """The sample solution and the starting code of a task, or of the task it follows."""

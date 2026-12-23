@@ -195,7 +195,9 @@ class Writer:
         label = {"output": "Várt kimenet", "stdin": "Bemenet (amit a program beolvas)", "terminal": "Terminál"}.get(
             n["attrs"].get("lang", ""), ""
         )
-        if params.get("starter"):
+        if n["attrs"].get("lang") == "file":
+            label = f"{'A futás után' if params.get('after') else 'Fájl'}: {params.get('name', '')}"
+        elif params.get("starter"):
             label = "Kiinduló kód"
         elif params.get("solves"):
             label = f"Egy másik jó út: {params['alt']}" if params.get("alt") else "Mintamegoldás"

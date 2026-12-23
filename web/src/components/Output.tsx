@@ -1,4 +1,5 @@
 import type { Explanation, RunResult } from "../types";
+import { Written } from "./Files";
 
 export function ErrorExplanation({ e }: { e: Explanation }) {
   return (
@@ -45,6 +46,7 @@ export function RunOutput({ result, expected, expectError }: { result: RunResult
       ) : (
         result.stdout && <pre>{result.stdout}</pre>
       )}
+      {Boolean(result.written?.length) && <Written files={result.written!} />}
       {result.stderr && <pre style={{ color: "var(--red)" }}>{result.stderr}</pre>}
       {result.explanation && <ErrorExplanation e={result.explanation} />}
     </div>

@@ -128,6 +128,9 @@ def public(s: Situation, seed: int) -> dict[str, Any]:
             "stdin": first.get("stdin"),
             "call": first.get("call"),
             "output": first["expected"]["value"] if "call" in first else first["expected"]["out"],
+            "files": first.get("files", {}),
+            "encodings": first.get("encodings", {}),
+            "written": first["expected"].get("files", {}),
         },
     }
 
@@ -151,7 +154,12 @@ def same(a: dict[str, Any], b: dict[str, Any]) -> bool:
         return False
     if a.get("value") is not None or b.get("value") is not None:
         return bool(a.get("value") == b.get("value"))
-    return _lines(a["out"]) == _lines(b["out"])
+    return _lines(a["out"]) == _lines(b["out"]) and _written(a) == _written(b)
+
+
+def _written(result: dict[str, Any]) -> dict[str, list[str] | None]:
+    """The files a program made, changed or deleted (``None``), compared like the printed lines."""
+    return {name: None if text is None else _lines(text) for name, text in result.get("files", {}).items()}
 
 
 def alike(a: str, b: str) -> bool:
@@ -162,7 +170,7 @@ def alike(a: str, b: str) -> bool:
 
 
 def _described(case: dict[str, Any]) -> dict[str, Any]:
-    return {k: case[k] for k in ("stdin", "values", "call") if k in case}
+    return {k: case[k] for k in ("stdin", "values", "call", "files", "encodings") if k in case}
 
 
 def _read_check(v: dict[str, Any], answer: str) -> dict[str, Any]:
@@ -206,9 +214,11 @@ def check(s: Situation, seed: int, program: str, timeout: float = 10.0) -> dict[
         "shown": k == 0,
         "expected": expected,
         "actual": actual,
+        "written": case["expected"].get("files", {}),
+        "wrote": mine.get("files", {}),
         "error": mine["error"],
         "explanation": errors.explain_type(mine["error"]["type"]) if mine["error"] else None,
-        "almost": not mine["error"] and alike(expected, actual),
+        "almost": not mine["error"] and alike(expected, actual) and _written(case["expected"]) == _written(mine),
     }
     result["mistake"] = next(
         (m["why"] for m in v["mistakes"] if all(same(o, g) for o, g in zip(m["outputs"], got, strict=True))), None
@@ -408,8 +418,8 @@ def _variant_problems(
     for k, c in enumerate(v["cases"]):
         if c["expected"]["error"]:
             out.append(f"the solution fails on case {k + 1}: {c['expected']['error']}")
-        elif "call" not in c and not c["expected"]["out"].strip():
-            out.append(f"the solution prints nothing on case {k + 1}")
+        elif "call" not in c and not c["expected"]["out"].strip() and not c["expected"].get("files"):
+            out.append(f"the solution prints nothing and writes no file on case {k + 1}")
     if len(v["mistakes"]) < MIN_MISTAKES:
         out.append(f"{len(v['mistakes'])} known mistake(s); at least {MIN_MISTAKES} are required")
     for m in v["mistakes"]:

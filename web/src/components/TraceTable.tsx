@@ -43,7 +43,7 @@ export function TraceTable({ n }: { n: AstNode }) {
   };
   const follow = async () => {
     if (trace) { setTrace(null); return; }
-    setTrace(await api.trace(example.text ?? "", index.inputs[p.for] ?? "", { chapter: chapter.id, data: params(example).data }));
+    setTrace(await api.trace(example.text ?? "", index.inputs[p.for] ?? "", { chapter: chapter.id, data: params(example).data, files: index.files[p.for] }));
   };
   const wrong = result?.cells.flat().filter((c) => !c).length ?? 0;
   const name = capital(chapter.names[id] ?? "követőtábla");

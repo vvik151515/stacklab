@@ -177,6 +177,31 @@ for item in ...:
   interpreter (`python -I`), in an empty temporary folder, with a minimal
   environment and a timeout.
 
+### Files next to a program
+
+A `file` block is a file in the folder where a program starts
+([ADR 0035](adr/0035-files-next-to-the-program.md)):
+
+````
+```file name=belepes.log for="ex1 gy-hibas"
+08:02 anna sikeres
+```
+
+```file name=jelentes.txt after=ex5
+anna: 1
+```
+````
+
+- `for=` names the examples and tasks that find it there. The reader shows it
+  next to them, and the learner can rewrite it. A check uses the original.
+- `after=` is the content after the example has run. `qa run` compares it.
+- `name` is a relative path with forward slashes and an ending; not a `.py` file.
+- `encoding=cp1250` and `newline=crlf` decide which bytes are written. The
+  default is UTF-8 with LF, and the file ends with a line ending.
+- In a check, `with_files({"belepes.log": "…"}, stdin)` runs the program in a
+  folder with exactly these files, and returns what it prints and the folder
+  afterwards. Text comes back with its line endings; a value may also be bytes.
+
 ### Values to change, flowcharts and plans
 
 `vary=` on an example names the values the reader may change on the spot
@@ -353,7 +378,7 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   `solution for=` block gives the detailed reasoning.
 - `prediction id= for=<example>`: the learner writes what the example
   prints, then runs it. `lines=N` compares only the first N lines.
-- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar|numberline|parts|gitboard|caselab|probe|review|commits`:
+- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar|numberline|parts|gitboard|caselab|probe|review|commits|filecursor`:
   the parameters are a
   ```` ```json ```` block inside the directive; the rest of the body is
   the caption. The data is computed by `stacklab.viz` on the server, so the
@@ -390,6 +415,10 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   `code` (a list of lines) and `needs` (`text`, the `lines` that decide about it,
   empty if there is none, `holds`, and a `call` with what it `got` and what the
   request `want`s). The tests run the calls here too.
+  `filecursor` is one text file with its reading place, the text that waits in the
+  memory, and the disk: `name`, `text`, `write` (the line the write button adds) and
+  `goals` (`text`, with `met`: `nothing`, `emptied`, `added` or `waiting`). The tests
+  give the same commands to a real file.
   `commits` lets the reader put a piece of work together from six `pieces` with
   fixed ids (`net`, `shape`, `featureTest`, `feature`, `fixTest`, `fix`; each with
   `kind`, `title`, `text`, the test pieces also with `cases`). `code` lists the
@@ -500,7 +529,8 @@ an example.
 A case is a dictionary: `stdin` (lines for `input()`), `values` (new values
 for the starting variables of the program), `call` (an expression, such as
 `"average(3, 4)"`; then only its value is compared, not what the program
-prints).
+prints), `files` (name and text of the files in the folder, and `encodings` for those
+that are not UTF-8). The files a program writes, changes or deletes are compared too.
 
 In a `read` task the learner writes down what a program prints
 ([ADR 0024](adr/0024-every-objective-can-be-reached.md)). `SOLUTION` is the

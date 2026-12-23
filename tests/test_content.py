@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -287,3 +288,13 @@ def test_the_written_chapters_name_other_chapters_by_their_number() -> None:
         parsed = parse_chapter(md.read_text(encoding="utf-8"))
         wrong = [str(p) for p in validate_chapter(parsed, cid, md.parent, ctx) if p.severity == "error"]
         assert not wrong
+
+
+def test_the_growing_programs_name_the_chapter_they_continue_in() -> None:
+    """The comment on top of the P7 monitor promised files for the 12th chapter; the path had moved them to the 20th."""
+    reg = registry.load(REPO / "content")
+    for file in sorted((REPO / "content" / "packs").glob("*/*/projects/*.py")):
+        thread = next(t for t in reg.threads if t.id == file.stem)
+        after = thread.chapters[thread.chapters.index(file.parent.parent.name) + 1 :]
+        named = re.findall(r"(\d+)\. fejezet", file.read_text(encoding="utf-8"))
+        assert set(named) <= {str(reg.number(c)) for c in after}, f"{file.parent.parent.name}: {named}"

@@ -17,6 +17,7 @@ import { CaseLab } from "./CaseLab";
 import { Probe } from "./Probe";
 import { Commits } from "./Commits";
 import { Review } from "./Review";
+import { FileCursor } from "./FileCursor";
 
 export interface VizProps { data: Record<string, unknown>; id: string }
 
@@ -36,6 +37,7 @@ const KINDS: Record<string, { title: string; C: (p: VizProps) => React.ReactNode
   caselab: { title: "Mennyit fog meg a készleted?", C: CaseLab },
   probe: { title: "Melyik lépés rontotta el?", C: Probe },
   review: { title: "Melyik mondathoz melyik sor tartozik?", C: Review },
+  filecursor: { title: "Hol tart a fájl?", C: FileCursor },
   commits: { title: "Milyen commitokra bontanád?", C: Commits },
 };
 

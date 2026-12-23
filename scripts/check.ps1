@@ -48,6 +48,7 @@ foreach ($task in 'typecheck', 'lint', 'test') {
 
 $failed = @()
 $passed = 0
+$web = 0
 foreach ($step in $steps) {
     $output = @(Receive-Job $step.Job -Wait -AutoRemoveJob -ErrorAction Continue)
     # a step that died before reporting has no exit line and counts as failed
@@ -55,10 +56,13 @@ foreach ($step in $steps) {
     $lines = @($output | Where-Object { $_ -notmatch '^exit:-?\d+$' })
     Write-Host "== $($step.Name)" -ForegroundColor Cyan
     if ($ok) { $lines | Select-Object -Last 1 | Write-Host } else { $lines | Write-Host }
-    foreach ($line in $lines) { if ($line -match '(\d+) passed') { $passed += [int]$Matches[1] } }
+    foreach ($line in $lines) {
+        if ($step.Name -like 'pytest*' -and $line -match '(\d+) passed') { $passed += [int]$Matches[1] }
+        if ($step.Name -eq 'web test' -and $line -match 'Tests\D+(\d+) passed') { $web = [int]$Matches[1] }
+    }
     if (-not $ok) { $failed += $step.Name; Write-Host "   FAILED: $($step.Name)" -ForegroundColor Red }
 }
-Write-Host "tests: $passed passed, from $($testFiles.Count) files"
+Write-Host "tests: $passed passed, from $($testFiles.Count) files; web tests: $web passed"
 if ($failed.Count -gt 0) {
     Write-Host "check: FAILED ($($failed -join ', '))" -ForegroundColor Red
     exit 1

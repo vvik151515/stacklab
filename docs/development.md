@@ -108,7 +108,8 @@ What only a reader can find. Go through it for every new or changed chapter:
   Merge after the local gate passes on the PR's head commit, and record the
   result of
   `scripts\check.ps1` in the PR.
-- Pull requests written by hand by the owner get the `hand-written` label.
+- Pull requests that the maintainer writes by hand get the `hand-written`
+  label.
 
 ## Commits
 
@@ -119,8 +120,9 @@ What only a reader can find. Go through it for every new or changed chapter:
   lines.
 - A `fix:` commit includes a regression test that fails without the fix, so
   every bug can be replayed as an exercise ([ADR 0007](adr/0007-tanoda-as-case-study.md)).
-- No AI attribution trailers or session links. The `commit-msg` hook rejects
-  them.
+- StackLab is developed with an AI coding assistant, and the README says so.
+  That holds for nearly every commit, so commits carry no separate mark; what
+  is written by hand is marked instead (`hand-written`).
 - Commit as the work progresses. A mistake is fixed with a new commit or a
   `git revert`. Pushed history is not rewritten. The one exception so far is
   noted in the changelog.
@@ -130,7 +132,7 @@ What only a reader can find. Go through it for every new or changed chapter:
 | Hook | Checks |
 | --- | --- |
 | `pre-commit` | privacy scan of staged content |
-| `commit-msg` | privacy and attribution scan of the message |
+| `commit-msg` | privacy scan of the message |
 | `pre-push` | blocks direct pushes to `main`; verifies the repository is private; scans the full history; runs `scripts\check.ps1` |
 
 `pre-push` allows two explicit exceptions for `main`:
@@ -143,14 +145,13 @@ What only a reader can find. Go through it for every new or changed chapter:
 
 1. Every planned function works end to end. A UI shell or a placeholder does
    not count.
-2. Unit, integration and E2E tests pass in the local gate.
-3. `docs/modules/Mxx.md` describes the module's features, dependencies, API,
-   data model and limits.
+2. The tests pass in the local gate, and the feature was tried in a browser.
+3. [architecture.md](architecture.md) names the new parts, and a decision that
+   was not obvious has an ADR.
 4. The QA reports for the related content are clean, or each exception is
    justified.
-5. A demo is recorded in `docs/demo/`.
-6. The changelog and the roadmap are updated, and the milestone is tagged.
-7. The README (Hungarian) and `docs/parancsok.md` describe the change: what
+5. The changelog and the roadmap are updated, and the milestone is tagged.
+6. The README (Hungarian) and `docs/parancsok.md` describe the change: what
    works, what is in progress and what is planned are kept apart, screenshots
    come from the real app, and every command output shown was produced by
    running it. `tests/test_standard.py` checks the documented outputs that

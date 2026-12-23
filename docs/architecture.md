@@ -6,8 +6,8 @@ designed, with its milestone in the [roadmap](roadmap.md).
 ## Overview
 
 ```
-<TANULAS_ROOT>/
-├── python_training/        repository: engine, public packs, docs, tests
+<any folder>/
+├── stacklab/               repository: engine, public packs, docs, tests
 ├── private/                private content packs, dev notes (not in git)
 ├── userdata/               learner data: one folder per profile (not in git)
 └── config.local.toml       paths to the two folders above (not in git)
@@ -206,7 +206,7 @@ The UI always shows which mode ran.
   `.stacklab/repo.example.json`). Any other result blocks the push.
 - **Publish guard** (`privacy.scan`).
   - Generic rules: local paths, secrets, e-mail addresses, raw model-call
-    records, AI attribution trailers, databases, files outside the
+    records, databases, files outside the
     top-level allow-list.
   - Optional local rules, loaded from the private zone.
   - It runs in four modes: staged changes (pre-commit), the commit message

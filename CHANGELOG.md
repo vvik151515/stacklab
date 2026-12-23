@@ -24,6 +24,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - Every chapter from 2 to 23 has at least one task that needs something from an earlier chapter; until now fifteen had none.
 
 ### Changed
+- The project's professional origin may be told in public, and the README says which part AI has in it. The commit hook no longer looks for AI attribution (ADR 0039).
 - In a test case of the learner's own, a JSON file counts by its data: line breaks and the order of the keys do not matter.
 - Enumerations squeezed into one paragraph are lists now, in all chapters.
 - The explanations of chapters 20 and 21 are as detailed as those of the best earlier chapters. The chapter standard says that depth does not shrink as the course goes on.

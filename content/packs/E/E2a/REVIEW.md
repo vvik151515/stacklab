@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 18. AI által írt kód ellenőrzése I: egyetlen függvény (E2a)
 
-A fejezet jelenlegi tartalom-hash-e: `ec21806a6232`.
+A fejezet jelenlegi tartalom-hash-e: `15827002d681`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T18:53:41Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T18:58:25Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 8/8 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

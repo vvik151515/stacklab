@@ -1219,6 +1219,76 @@ A kulcs `ut.suffix.lower()`.
 A `collections.Counter` is jó. Ha a kiterjesztést a név utolsó pontja alapján, `split(".")` segítségével keresnéd, a pont nélküli fájlnál külön eset kellene; a `suffix` ott üres szöveget ad.
 :::
 
+:::exercise id=pb-atnevez objective=o4 kind=program ladder=try check=pb_atnevez recalls="F7.o2 P6.o4"
+**Átnevezési terv.** A telefon `IMG_7.jpg`, `IMG_12.jpg`, `IMG_103.jpg` néven menti a képeket, és a mappában a 103-as áll legelöl, mert a nevek szövegként rendeződnek. A képek új neve `tura_007.jpg`, `tura_012.jpg`, `tura_103.jpg` lesz: a szám mindig három jegyű.
+
+Átnevezni még ne nevezz át semmit. Írd ki a **tervet**, hogy valaki előbb átnézhesse, soronként így: `IMG_7.jpg -> tura_007.jpg`, az új név szerint rendezve. Csak azok a `.jpg` fájlok kellenek, amelyeknek a neve `IMG_` kezdetű.
+
+Nullákkal kiegészíteni és egy szöveg elejét levágni többféleképp lehet. Ha nem jut eszedbe kész művelet, keresd meg a leírásokban, és próbáld ki egy külön sorban.
+:::
+
+```file name=kepek/IMG_7.jpg for=pb-atnevez
+(kép)
+```
+
+```file name=kepek/IMG_12.jpg for=pb-atnevez
+(kép)
+```
+
+```file name=kepek/IMG_103.jpg for=pb-atnevez
+(kép)
+```
+
+```file name=kepek/terkep.png for=pb-atnevez
+(térkép)
+```
+
+```python starter=pb-atnevez
+from pathlib import Path
+
+for ut in sorted(Path("kepek").iterdir()):
+    print(ut.name)
+```
+
+```python solves=pb-atnevez
+from pathlib import Path
+
+terv = []
+for ut in Path("kepek").glob("IMG_*.jpg"):
+    szam = ut.stem.removeprefix("IMG_")
+    terv.append((f"tura_{szam.zfill(3)}.jpg", ut.name))
+for uj, regi in sorted(terv):
+    print(f"{regi} -> {uj}")
+```
+
+```python solves=pb-atnevez alt="számmá alakítva"
+from pathlib import Path
+
+
+def sorszam(ut):
+    return int(ut.stem.split("_")[1])
+
+
+for ut in sorted(Path("kepek").glob("IMG_*.jpg"), key=sorszam):
+    print(f"{ut.name} -> tura_{sorszam(ut):03}.jpg")
+```
+
+:::hint for=pb-atnevez level=1
+Bontsd három lépésre: a fájlnév kiterjesztés nélkül, abból a szám, a számból a három jegyű szöveg. Az elsőt az útvonal egyik része adja. A sorrendhez az kell, hogy előbb minden pár elkészüljön: a rendezést a [6. fejezetből](chapter:P6) ismered.
+:::
+
+:::hint for=pb-atnevez level=2
+A szöveg elejének levágását és a kiegészítést a [13. fejezetben](chapter:F7) a hivatalos leírásukból ismerted meg: `"IMG_7".removeprefix("IMG_")` és `"7".zfill(3)`. Ha számmá alakítod, az f-string is kiegészíti: `f"{7:03}"`.
+:::
+
+:::solution for=pb-atnevez
+A két megoldás ugyanazt adja. Az első végig szöveggel dolgozik, és a kész neveket rendezi: a nullák miatt az ábécérend és a számok sorrendje egybeesik, éppen ezért kellettek. A második számot készít, és a szám szerint rendez.
+
+A második megáll, ha van egy `IMG_uj.jpg` is, mert abból nem lesz szám. Az első átengedné, és `tura_0uj.jpg` lenne belőle. A képernyőn mindkettő azonnal kiderül. Ha a program rögtön átnevezne, a másodiknál a fájlok fele már az új nevén volna, a másik fele a régin.
+
+Ezért szokás minden olyan programnál, amely fájlokat nevez át, mozgat vagy töröl, előbb csak a tervet kiírni. Az üzemeltetők *dry run* néven keresik, vagyis száraz próbának: a program mindent kiszámol, de semmihez nem nyúl.
+:::
+
 ## Mi van valójában a fájlban?
 
 A [10. fejezetben](chapter:F3) láttad, mi történik, ha a bájtokat rossz táblázattal olvassák. Fájlnál ez így jelentkezik:

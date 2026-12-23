@@ -2138,6 +2138,81 @@ A `percek` nem tudja, mi lesz a hibás járattal, és nem is dolga. A főprogram
 Az éjfélnél a különbség negatív, ezért hozzá kell adni 1440 percet. A maradékos osztás ezt feltétel nélkül elintézi: a `-1390 % 1440` értéke 50. Az `if perc < 0: perc += 1440` ugyanolyan jó, és talán könnyebb olvasni.
 :::
 
+:::exercise id=gy-kartyak objective="o4 o2" kind=program ladder=transfer check=gy_kartyak recalls="F2.o1 P7.o5"
+**Hány kártya van a leltárban?** Egy cég leltárában a hálózati kártyák címét többen, többféleképp írták be: `3C:52:82:0A:F1:07` és `3c-52-82-0a-f1-07` **ugyanaz** a kártya. Egy cím hat bájt, mindegyik pontosan két tizenhatos jegy. Az elválasztó `:` vagy `-`, de egy címen belül végig ugyanaz.
+
+1. Írj `egyseges(cim)` függvényt: a címet nagybetűvel, kettőspontokkal adja vissza. Ha a szöveg nem cím, `ValueError` jöjjön, és az üzenetben szerepeljen a kapott szöveg.
+2. A főprogram a `CIMEK` listából írja ki a hibás címeket, soronként egyet, `Hibás: ` kezdettel, utána az üzenettel. A végén írja ki, hány különböző kártya van: `Kártyák: 2`.
+
+Próbáld ki a függvényt olyan szövegekkel is, amelyek majdnem jók. Gondolj arra, amit egy fáradt ember gépel: egy bájt kimarad, `0` helyett `O`, szóköz kerül egy jegy helyére.
+:::
+
+```python starter=gy-kartyak
+CIMEK = [
+    "3C:52:82:0A:F1:07",
+    "3c-52-82-0a-f1-07",
+    "00:1A:2B:3C:4D:5E",
+    "3C:52:82:0A:F1",
+    "3C:52:82:OA:F1:07",
+]
+
+
+def egyseges(cim):
+    """A cím nagybetűvel, kettőspontokkal; ValueError, ha nem cím."""
+    return cim
+
+
+print("Kártyák:", len(CIMEK))
+```
+
+```python solves=gy-kartyak
+CIMEK = [
+    "3C:52:82:0A:F1:07",
+    "3c-52-82-0a-f1-07",
+    "00:1A:2B:3C:4D:5E",
+    "3C:52:82:0A:F1",
+    "3C:52:82:OA:F1:07",
+]
+JEGYEK = "0123456789ABCDEF"
+
+
+def egyseges(cim):
+    """A cím nagybetűvel, kettőspontokkal; ValueError, ha nem cím."""
+    jel = "-" if "-" in cim else ":"
+    bajtok = cim.upper().split(jel)
+    if len(bajtok) != 6:
+        raise ValueError(f"hat bájt kell: {repr(cim)}")
+    for bajt in bajtok:
+        if len(bajt) != 2 or bajt[0] not in JEGYEK or bajt[1] not in JEGYEK:
+            raise ValueError(f"nem két tizenhatos jegy ({repr(bajt)}): {repr(cim)}")
+    return ":".join(bajtok)
+
+
+kartyak = set()
+for cim in CIMEK:
+    try:
+        kartyak.add(egyseges(cim))
+    except ValueError as hiba:
+        print("Hibás:", hiba)
+print("Kártyák:", len(kartyak))
+```
+
+:::hint for=gy-kartyak level=1
+Két kérdés van egymás után. Hány részre esik a szöveg az elválasztónál? És jó-e mindegyik rész? A tizenhatos jegyeket a [9. fejezetben](chapter:F2) használtad, a különböző elemek megszámolására a [7. fejezet](chapter:P7) adott eszközt.
+:::
+
+:::hint for=gy-kartyak level=2
+Kézenfekvő az `int(bajt, 16)`, és arra várni, hogy ő szóljon. Próbáld ki előbb ezeket: `int(" A", 16)`, `int("+A", 16)`. Mit adnak? Ha a jegyeket egyenként nézed meg, ilyen meglepetés nincs.
+:::
+
+:::solution for=gy-kartyak
+Az egységes alak az, ami miatt a halmaz jól számol: két írásmódból egyetlen szöveg lesz, és az ismétlődés magától kiesik.
+
+A buktató az `int`. A `"nyolc"` szövegre valóban szól, de a `" A"` és a `"+A"` szövegre nem: a szélső szóközt és az előjelet elnézi, és 10-et ad. Átalakításnak ez kényelmes, **ellenőrzésnek** kevés. Mielőtt egy beépített műveletre bíznád, hogy elutasítsa a rosszat, próbáld ki néhány majdnem jó szöveggel.
+
+Az üzenetben két dolog áll: mi a baj, és melyik szöveggel. A főprogramnak ezért nem kell tudnia, hányféle hiba van, csak kiírja, amit kapott.
+:::
+
 :::exercise id=gy-koteg objective="o3 o5" kind=modify ladder=independent follows=gy-kviz check=gy_koteg recalls="P6.o4"
 **Megváltozott a kérés: csak hibátlan listából készüljön eredmény.** A vetélkedő szervezői nem szeretnék, ha hiányos rangsor kerülne ki a falra. A program a `pontok.txt` alapján mostantól egy `rangsor.txt` fájlt ír, de csak akkor, ha **minden** sor jó:
 

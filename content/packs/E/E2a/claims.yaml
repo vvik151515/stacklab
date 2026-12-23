@@ -44,7 +44,7 @@ claims:
   - type: external-doc
     source: Python 3.12, Built-in Functions, sum()
     url: https://docs.python.org/3.12/library/functions.html
-    excerpt: 'Changed in version 3.12: Summation of floats switched to an algorithm that gives higher accuracy and better commutativity on most builds.'
-    excerpt_sha256: 962db1ba7e96887666a88eaae16df6021fd33babcf01601f30a3ef04262dcfa8
+    excerpt: Summation of floats switched to an algorithm that gives higher accuracy on most builds.
+    excerpt_sha256: 9e4fafea478778acd2aba9351dc4995bf521bb6f4cc19dedc2eb2b5fbf1ac5a3
     checked: '2026-12-23'
     version: '3.12'

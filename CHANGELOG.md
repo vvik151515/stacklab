@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ## [Unreleased]
 
 ### Added
+- A README in English next to the full Hungarian one, with a short recording of the application.
+- A code tour: one press of *Check* followed from the browser to the stored result, in English and in Hungarian. Seven problems from the development are written up for readers in `docs/cases/`.
+- Indexes for the documentation, the decisions and the course folder; pages of their own for the features and for the installation.
 - `StackLab.cmd` is enough for the first start: it builds the web page when it is missing or older than its source. `stacklab package` writes the download of a release, with the page built in, so whoever only learns needs neither Git nor Node.js.
 - Chapter 23, JSON, CSV and configuration files: what a format keeps and what it loses, the way to a value inside nested data, malformed files as opposed to wrong contents, settings with defaults and with a word about every unknown name, and choosing a format. It has 31 examples, 26 tasks and fourteen new situations. The monitor reads all its settings from one TOML file, and writes its report as JSON too.
 - A figure for nested data: click a value to see the way to it, or type a way and see what one holds at each step, up to the error Python would give.
@@ -25,6 +28,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - Every chapter from 2 to 23 has at least one task that needs something from an earlier chapter; until now fifteen had none.
 
 ### Changed
+- The documentation is arranged by reader: `guide`, `authoring`, `engineering`, `project`. The status page lists the finished chapters with their real counts. Tests follow every link, compare the two languages, and check that the code and the numbers quoted are the real ones.
 - The learning app no longer installs the development tools (tests, linters).
 - The web page loads its pages and the code editor when they are first needed: 257 kB at the start instead of 873 kB. An error in one page no longer takes the whole program down.
 - The web part is checked by a linter (Biome) and by tests of its own (Vitest), on data made by the engine (ADR 0040).
@@ -35,7 +39,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - The explanations of chapters 20 and 21 are as detailed as those of the best earlier chapters. The chapter standard says that depth does not shrink as the course goes on.
 
 ### Fixed
-
+- In the large view of an exercise, the result of a check and the buttons were cut off when they did not fit into the window, and could not be scrolled to. The editor also ran over the right edge.
 - The next release would not have started from the stable copy: the program looked for a file that has become a folder.
 - The JSON figure can be used with the keyboard too; until now only the mouse could go through its characters.
 - Search finds a term by a form with an ending („függvényről”, „CSV-ről”) even when a task uses that very form. Until now the one exact match kept the term out of the list.
@@ -321,7 +325,7 @@ level stays v0.3.
 - Next steps on the dashboard, each with its reason: a weak objective to go back to (first what the next chapter builds on), an unseen situation, an unfinished one.
 - Learner profiles (ADR 0016). At start the app asks who is learning: choose, create or load a profile. Each learner has their own progress, knowledge level, solutions, projects, bookmark, assessments and backups, and continues where they stopped. The profile page shows the knowledge level per chapter and the versions of the learner's projects, and saves, moves and resets the data. `stacklab profile list|export|import` does the same from the command line. The data of v0.3.0 is copied into the first profile; the old file stays.
 - Starting again: one exercise, one chapter, the whole knowledge profile, or everything. A backup is made first and can be restored from the profile page.
-- A visual identity for StackLab: a mark (an S of two stacked frames), new light and dark colours, Archivo for headings and the interface, and the learning path drawn as a stack on the overview, with the learner's current stage in amber ([design system](docs/design-system.md)).
+- A visual identity for StackLab: a mark (an S of two stacked frames), new light and dark colours, Archivo for headings and the interface, and the learning path drawn as a stack on the overview, with the learner's current stage in amber ([design system](docs/engineering/design-system.md)).
 
 ### Changed
 - `StackLab.cmd` keeps the stable copy up to date: at start it installs a newer release if there is one, and goes back to the previous one if that fails. If the app is already running, it opens it in the browser.
@@ -399,7 +403,7 @@ verified chapters (P1, P2 and the private case-study chapter).
 - The Python pack is split into 19 beginner-sized chapters in learning order, including a new chapter on command-line programs and automation. The registry has 103 chapters. U1 depends on what it really uses (P10, P11, F3) and moves to v0.5; v0.3 is now chapters P1–P4.
 - Personal and identifying details were removed from the READMEs, the requirements, the competency map and the registry.
 - The repository identity used by `repo-check` moved to the untracked file `.tanoda/local/repo.json`.
-- Chapter standard 1 ([docs/chapter-standard.md](docs/chapter-standard.md), ADR 0009). It defines 18 elements per chapter and the validator checks each one. A chapter template is included, and the registry has eleven new completion dimensions (23 in all).
+- Chapter standard 1 ([docs/chapter-standard.md](docs/authoring/chapter-standard.md), ADR 0009). It defines 18 elements per chapter and the validator checks each one. A chapter template is included, and the registry has eleven new completion dimensions (23 in all).
 
 ## [0.1.0] - 2026-12-21
 
@@ -421,7 +425,7 @@ v0.1 Foundations.
   `app-security` competency, and `cases` links from topic chapters to
   case-study chapters, which the registry validates.
 - Tests for the pre-push rules on `main`.
-- Content format ([docs/content-format.md](docs/content-format.md)): chapter
+- Content format ([docs/content-format.md](docs/authoring/content-format.md)): chapter
   parser to a JSON AST (markdown-it-py), validator, chapter loader,
   `code-ref` with stale detection, `case` and glossary links, and the
   `tanoda content check|ast|ref` commands.

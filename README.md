@@ -353,15 +353,15 @@ adatot cserélnek: CSV-, JSON- és TOML-fájlokkal.
 | 9 | Számrendszerek és adatábrázolás | 31 | 26 |
 | 10 | Szövegkódolás: ASCII, Unicode, UTF-8 | 22 | 20 |
 | 11 | Az első nyelvi modell: a következő szó megszámolva | 21 | 19 |
-| 12 | Saját szerkesztő, terminál és projektmappa | 14 | 14 |
+| 12 | Saját szerkesztő, terminál és projektmappa | 15 | 15 |
 | 13 | Önálló tanulás: dokumentáció, szabványok, RFC-k olvasása | 13 | 16 |
-| 14 | Műszaki angol I: hibaüzenetek és dokumentáció | 9 | 16 |
-| 15 | Git I: saját előzmények a gépen | 12 | 15 |
+| 14 | Műszaki angol I: hibaüzenetek és dokumentáció | 9 | 17 |
+| 15 | Git I: saját előzmények a gépen | 13 | 16 |
 | 16 | Első saját tesztek: assert, határértékek, regresszió | 12 | 16 |
 | 17 | Hibakeresés I: előidézés, szűkítés, nyomkövetés | 10 | 18 |
 | 18 | AI által írt kód ellenőrzése I: egyetlen függvény | 8 | 15 |
 | 19 | Projektszakasz: két régi program saját repóban | 12 | 15 |
-| 20 | Fájlok és szövegfeldolgozás | 30 | 22 |
+| 20 | Fájlok és szövegfeldolgozás | 30 | 23 |
 | 21 | Kivételek és hibakezelés | 30 | 20 |
 | 22 | Idő, időzóna, időbélyeg | 24 | 22 |
 | 23 | JSON, CSV és konfigurációs fájlok | 31 | 26 |

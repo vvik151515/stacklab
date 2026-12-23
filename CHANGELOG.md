@@ -32,7 +32,7 @@ feature level stays v0.4. No chapter has an independent expert review yet.
 - Plans in words become a live flowchart before there is any code.
 - Trace tables to fill in, the solution in mixed pieces after the last hint, and the learner's own example before the code of every task.
 - Figures made for one topic in chapters 9 to 19: bits, bytes, a word model, a terminal, call headers, grammars, limits, sentences, the three places of Git, test cases, halving a calculation, reviewing received code, and planning commits.
-- A finished task can be continued from the learner's own solution, and compared with another one. Knowledge that lasts after a week is shown on its own.
+- A finished task can be continued from the learner's own solution, and compared with another one. Knowledge that is still there two weeks later is shown on its own.
 
 ### Changed
 - Every concept says how a problem points to it. Examples and tasks have numbers instead of internal ids.

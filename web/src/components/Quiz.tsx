@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { questionTitle } from "../labels";
+import { questionTitle, toExample } from "../labels";
 import { api } from "../api";
 import { params, useChapter } from "../chapter";
 import { head, norm } from "../predict";
@@ -159,7 +159,7 @@ export function Prediction({ n }: { n: AstNode }) {
   const right = actual !== null && norm(actual) === norm(guess);
   return (
     <section className="task predict" aria-label="Jóslás">
-      <div className="task-head"><h4>Mielőtt futtatod</h4><span className="status">a(z) {target} példához</span></div>
+      <div className="task-head"><h4>Mielőtt futtatod</h4><span className="status">{toExample(chapter.names[target])}</span></div>
       <div className="task-body">
         <Blocks nodes={n.children ?? []} />
         <label className="small muted" htmlFor={`guess-${target}`}>A te jóslásod: mit ír ki a program?</label>

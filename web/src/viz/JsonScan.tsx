@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { article } from "../labels";
 import type { VizProps } from "./Viz";
 import { VizHead } from "./Viz";
 import { useViz } from "./useViz";
@@ -56,14 +57,14 @@ export function JsonScan({ data }: VizProps) {
         )}
         <p className="small" style={{ minHeight: "2.6em", margin: "0.7rem 0 0" }}>
           {cur ? (
-            <><code>{cur.ch === " " ? "␠" : cur.ch}</code> a(z) {cur.i}. helyen: {ROLE[cur.role]}{cur.typographic && <>; ez a {cur.typographic}, a JSON számára közönséges betű</>}.</>
+            <><code>{cur.ch === " " ? "␠" : cur.ch}</code> {article(cur.i)} {cur.i}. helyen: {ROLE[cur.role]}{cur.typographic && <>; ez a {cur.typographic}, a JSON számára közönséges betű</>}.</>
           ) : (
             <span className="muted">Vidd az egeret egy karakterre: megmutatja, hol tart az értelmező. Zöld: string belseje; kék: a stringet nyitó és záró " jel.</span>
           )}
         </p>
         {r && (
           <div className={`verdict ${r.verdict.ok ? "ok" : "bad"}`} style={{ marginTop: "0.4rem" }}>
-            {r.verdict.ok ? "✓ json.loads: érvényes JSON" : `✗ json.loads: ${r.verdict.message} (a(z) ${r.verdict.pos}. karakternél)`}
+            {r.verdict.ok ? "✓ json.loads: érvényes JSON" : `✗ json.loads: ${r.verdict.message} (${article(r.verdict.pos)} ${r.verdict.pos}. karakternél)`}
           </div>
         )}
       </div>

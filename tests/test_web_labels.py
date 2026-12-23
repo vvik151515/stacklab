@@ -83,3 +83,19 @@ console.log(JSON.stringify([
     assert "a 8. sor feltétele hamis" in lines[8][1] and "nem vizsgálta meg" in lines[8][1]
     assert [(d["line"], d["text"], d["test"]) for d in story] == [(2, "95 >= 90", True), (8, "95 < 5", False)]
     assert "A többi feltételt már meg sem nézi" in story[0]["note"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is needed only to build the web page")
+def test_a_prediction_names_its_example_as_the_page_does() -> None:
+    """The heading said "a(z) ex2 példához" until v0.4.1: an internal id, and no article (casebook C071)."""
+    script = f"""
+import {{ toExample }} from "{LABELS}";
+console.log(JSON.stringify([toExample("2. példa"), toExample("5. példa"), toExample(undefined)]));
+"""
+    run = subprocess.run(
+        ["node", "--input-type=module", "-e", script], capture_output=True, encoding="utf-8", check=False
+    )
+    assert run.returncode == 0, run.stderr
+    assert json.loads(run.stdout) == ["a 2. példához", "az 5. példához", "a példához"]
+    for file in (ROOT / "web" / "src").rglob("*.tsx"):
+        assert "a(z)" not in file.read_text(encoding="utf-8"), file.name

@@ -2,6 +2,9 @@ import type { AstNode, CalcRow, TraceView } from "./types";
 
 // Plain functions without React, so that tests/test_web_labels.py can run them on the real chapters.
 
+export const KIND: Record<string, string> = { list: "lista", dict: "szótár", set: "halmaz", tuple: "tuple", frozenset: "frozenset" };
+export const FRAME: Record<string, string> = { "<modul>": "főprogram", "<lambda>": "lambda", "<genexpr>": "generátorkifejezés" };
+
 export function textOf(n: AstNode): string {
   if (n.type === "text" || n.type === "inline_code" || n.type === "term") return n.text ?? "";
   if (n.type === "softbreak") return " ";
@@ -26,6 +29,11 @@ export function article(n: number | null | undefined): string {
   if (n == null) return "a";
   const s = String(n);
   return n === 1 || s[0] === "5" || (n >= 1000 && n < 2000) ? "az" : "a";
+}
+
+/** "2. példa" -> "a 2. példához" */
+export function toExample(name: string | undefined): string {
+  return name ? `${article(parseInt(name))} ${name.replace(/példa$/, "példához")}` : "a példához";
 }
 
 /** "5. fejezet"; a chapter of a private pack has no number and is called an insert. */

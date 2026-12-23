@@ -2212,7 +2212,14 @@ Felszabadul: 797 GB
 
 A határesetek: ha a `darab` nagyobb a mentések számánál, a második szelet üres, és 0 GB szabadul fel. Ha a `darab` 0, minden mentés törölhető. A program ilyenkor pontosan azt teszi, amit kértek tőle, éles rendszerben mégis hiba volna: ott a megőrzés kisebb értékét (például 1 alatt) érdemes elutasítani, és a törlés előtt a listát megmutatni.
 
-Értékelési szempontok: (1) a méret számként kerül a listába; (2) a rendezés nem módosítja a kapott listát (`sorted`); (3) a két lista együtt pontosan az összes mentés, egy sem vész el és egy sem ismétlődik; (4) az összesítés üres listára is működik; (5) a függvények nem írnak a képernyőre; (6) legalább a 2, a 0 és a 10 értékkel is kipróbáltad.
+Értékelési szempontok:
+
+- a méret számként kerül a listába;
+- a rendezés nem módosítja a kapott listát (`sorted`);
+- a két lista együtt pontosan az összes mentés, egy sem vész el és egy sem ismétlődik;
+- az összesítés üres listára is működik;
+- a függvények nem írnak a képernyőre;
+- legalább a 2, a 0 és a 10 értékkel is kipróbáltad.
 :::
 
 :::explain for=ex17

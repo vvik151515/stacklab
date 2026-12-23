@@ -1755,7 +1755,13 @@ MAIL01: 5 nap múlva telik meg
 
 A MAIL01 sora a kérdezett határeset: 100 GB hely napi 20 GB mellett pontosan 5 nap, a `ceil` az egész számot nem emeli tovább.
 
-Értékelési szempontok: (1) a számítás és a megfogalmazás két külön függvény, és egyik sem ír a képernyőre; (2) a `None` vizsgálata `is None`, így a megtelt lemez (0) nem keveredik össze a nem növekvővel; (3) nincs nullával osztás; (4) felfelé kerekítés, `round` és `//` helyett; (5) kipróbálás legalább a négy esettel.
+Értékelési szempontok:
+
+- a számítás és a megfogalmazás két külön függvény, és egyik sem ír a képernyőre;
+- a `None` vizsgálata `is None`, így a megtelt lemez (0) nem keveredik össze a nem növekvővel;
+- nincs nullával osztás;
+- felfelé kerekítés, `round` és `//` helyett;
+- kipróbálás legalább a négy esettel.
 :::
 
 :::explain for=ex14

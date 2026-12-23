@@ -2011,7 +2011,12 @@ else:
 Naplósor: RIASZTÁS 03:14:07: ERROR disk full on /var
 ```
 
-Értékelési szempontok: (1) az üres sor külön ága; (2) a szint a helye szerint kivágva és `==`-vel összehasonlítva; (3) helyes logikai operátorok, a súlyosabb eset előbb; (4) kipróbálás mind a négy esetre, köztük egy olyan INFO sorral, amelynek az üzenetében szerepel az `ERROR` szó.
+Értékelési szempontok:
+
+- az üres sor külön ága;
+- a szint a helye szerint kivágva és `==`-vel összehasonlítva;
+- helyes logikai operátorok, a súlyosabb eset előbb;
+- kipróbálás mind a négy esetre, köztük egy olyan INFO sorral, amelynek az üzenetében szerepel az `ERROR` szó.
 :::
 
 :::explain for=ex15

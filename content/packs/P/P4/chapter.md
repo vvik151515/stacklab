@@ -1822,7 +1822,12 @@ Lemez mérete (GB): Foglalt hely (GB): Napi növekedés (%): A 90% elérése: 11
 A lemez megtelik: 16. nap
 ```
 
-Értékelési szempontok: (1) a végtelen ciklus elkerülése: a nem pozitív növekedés külön ága és a napok felső korlátja; a már tele lemez az első vizsgálat; (2) halmozódó növekedés a ciklusban (`foglalt * (1 + novekedes / 100)`), nem egyszerű osztás; (3) a 90%-os nap egyszeri feljegyzése; (4) kipróbálás legalább három bemenettel, köztük a 0%-kal, egy már 90% fölötti és egy tele lemezzel.
+Értékelési szempontok:
+
+- a végtelen ciklus elkerülése: a nem pozitív növekedés külön ága és a napok felső korlátja; a már tele lemez az első vizsgálat;
+- halmozódó növekedés a ciklusban (`foglalt * (1 + novekedes / 100)`), nem egyszerű osztás;
+- a 90%-os nap egyszeri feljegyzése;
+- kipróbálás legalább három bemenettel, köztük a 0%-kal, egy már 90% fölötti és egy tele lemezzel.
 :::
 
 :::explain for=ex11

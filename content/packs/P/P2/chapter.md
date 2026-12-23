@@ -1046,7 +1046,13 @@ A rövid név `nev[:pont]`. A tartomány a pont utáni karakterrel kezdődik, ez
 :::solution for=gy-gepnev
 A `"  Web01.Example.COM "` bemenetből a `strip()` a `"Web01.Example.COM"`, a `lower()` a `"web01.example.com"` szöveget adja. A `find(".")` az első pont indexét adja: 5. A rövid név a `nev[:5]`, vagyis `"web01"`; a tartomány a `nev[6:]`, vagyis `"example.com"`. A második pontot a `find` nem keresi, mert az első találatnál megáll. Ezért marad egyben az `example.com`.
 
-Tipikus hibák: (1) a `strip()` eredményét nem tárolni el, ekkor a szóközök a rövid név elejére kerülnek; (2) a tartomány szeletét `pont`-tól indítani, ekkor a pont is benne marad (`".example.com"`); (3) `rfind`-ot használni, ekkor az utolsó pontnál vág, és a rövid név `"web01.example"` lesz. A program egy korlátja: ha a névben nincs pont, a `find` −1-et ad, és a rövid név az utolsó karakter nélküli szöveg lesz. Ezt a [3. fejezetben](chapter:P3) egy döntéssel javítod.
+Tipikus hibák:
+
+- a `strip()` eredményét nem tárolni el, ekkor a szóközök a rövid név elejére kerülnek;
+- a tartomány szeletét `pont`-tól indítani, ekkor a pont is benne marad (`".example.com"`);
+- `rfind`-ot használni, ekkor az utolsó pontnál vág, és a rövid név `"web01.example"` lesz.
+
+A program egy korlátja: ha a névben nincs pont, a `find` −1-et ad, és a rövid név az utolsó karakter nélküli szöveg lesz. Ezt a [3. fejezetben](chapter:P3) egy döntéssel javítod.
 :::
 
 :::exercise id=gy-szazalek objective="o1 o2" kind=debug ladder=independent check=gy_szazalek
@@ -1169,7 +1175,11 @@ Melyik ismert minta hasonlít rá? Az idő három része rögzített helyen áll
 :::solution for=gy-ido
 A gondolatmenet: a bemenet egy szöveg rögzített szerkezettel, mint a naplósor. A szeletekből számokat csinálunk, és az [1. fejezet](chapter:P1) számolásával másodperccé alakítjuk: 3 · 3600 + 14 · 60 + 7 = 11 647. Egy nap 86 400 másodperc, a hátralévő idő a különbség: 74 753. Ellenőrzés: a `23:59:59` időpontra 86 399 és 1, a `00:00:00`-ra 0 és 86 400 jön ki.
 
-Tipikus hibák: (1) a szeleteket nem alakítani számmá: ekkor a `"03" * 3600` egy 7200 karakteres szöveg lesz, az összeadás szövegeket fűz össze, és csak a `86400 - eltelt` kivonásnál jön `TypeError`; (2) elcsúszott szelet (`ido[2:4]`), ekkor a kettőspont is a percbe kerül, és az `int` `ValueError` hibát ad; (3) a perc szorzója 60 helyett 100.
+Tipikus hibák:
+
+- a szeleteket nem alakítani számmá: ekkor a `"03" * 3600` egy 7200 karakteres szöveg lesz, az összeadás szövegeket fűz össze, és csak a `86400 - eltelt` kivonásnál jön `TypeError`;
+- elcsúszott szelet (`ido[2:4]`), ekkor a kettőspont is a percbe kerül, és az `int` `ValueError` hibát ad;
+- a perc szorzója 60 helyett 100.
 
 **A két megoldás összevetése.** Az első arra épít, hogy minden szám pontosan két jegyű. A feladat ezt ígéri, így rövid és jó. A második a kettőspontokat keresi meg, ezért a `3:14:07` alakkal is boldogul, amelyen az első elcsúszik. Ha az adatot ember gépeli, a második megéri a két plusz sort; ha egy program írja ki mindig ugyanúgy, az első elég.
 :::
@@ -1447,7 +1457,12 @@ Foglaltság: 73.0%
 Szabad:     125.73 GiB
 ```
 
-Értékelési szempontok: (1) a bemenet tisztítása (`strip`, `upper`, a „GB” eltávolítása), mielőtt az `int` megkapja; (2) helyes átváltás: a gyártói GB tízes, a GiB kettes alapú; (3) igazított, egységes kimenet f-stringgel; (4) kipróbálás két bemenettel, köztük egy „GB” végűvel.
+Értékelési szempontok:
+
+- a bemenet tisztítása (`strip`, `upper`, a „GB” eltávolítása), mielőtt az `int` megkapja;
+- helyes átváltás: a gyártói GB tízes, a GiB kettes alapú;
+- igazított, egységes kimenet f-stringgel;
+- kipróbálás két bemenettel, köztük egy „GB” végűvel.
 :::
 
 :::explain for=ex13

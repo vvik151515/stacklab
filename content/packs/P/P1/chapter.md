@@ -951,7 +951,12 @@ print(round(kieses_perc, 1), "perc engedélyezett kiesés")
 :::worked id=mo-megtelik
 **A feladat** Egy naplókat tároló partíción 18 500 MB szabad hely van, és a naplók naponta 1200 MB-tal nőnek. Hány teljes napig elég a hely, mennyi marad utána, és az utolsó, töredék napon nagyjából hány óra múlva telik meg? Bemenet: a két szám. Kimenet: a teljes napok száma, a maradék hely MB-ban, és a töredék nap órában, egy tizedesre.
 
-**Terv** Mielőtt kódot írnánk, kézzel kiszámoljuk egy kisebb példán, hogy legyen mihez hasonlítani. 2500 MB szabad helyből 1200 MB/nap mellett: 2 teljes nap (2400 MB), és marad 100 MB. A 100 MB az 1200-nak az 1/12-e, vagyis egy nap 1/12-e, azaz 2 óra. A lépések tehát: (1) teljes napok: egészosztás; (2) a maradék hely: maradék; (3) a maradék hely a napi növekedés hányadrésze, szorozva 24 órával; (4) kiírás, a tört számot kerekítve.
+**Terv** Mielőtt kódot írnánk, kézzel kiszámoljuk egy kisebb példán, hogy legyen mihez hasonlítani. 2500 MB szabad helyből 1200 MB/nap mellett: 2 teljes nap (2400 MB), és marad 100 MB. A 100 MB az 1200-nak az 1/12-e, vagyis egy nap 1/12-e, azaz 2 óra. A lépések tehát:
+
+1. Teljes napok: egészosztás.
+2. A maradék hely: maradék.
+3. A maradék hely a napi növekedés hányadrésze, szorozva 24 órával.
+4. Kiírás, a tört számot kerekítve.
 
 **Megvalósítás** Az első próbálkozás a sima osztással számol:
 
@@ -1064,7 +1069,11 @@ A 200 000 másodpercben a 86 400 kétszer van meg: 2 nap, és marad 200 000 − 
 
 **A két megoldás összevetése.** Az első a legnagyobb egységgel kezd, ahogy fejben is számolnánk, de ehhez tudni kell, hogy egy nap 86 400 másodperc. A második alulról építkezik: leválasztja a másodperceket, a maradék már csupa teljes perc, abból leválasztja a perceket, és így tovább. Csak a 60 és a 24 kell hozzá, nagy számokat nem kell megjegyezni. Mindkettő jó. Ha csak napokra és órákra van szükség, az első rövidebb.
 
-Tipikus hibák: (1) `/`-rel osztani `//` helyett, ekkor az `ora` értéke `7.555…` lesz; (2) az órákat az eredeti `masodperc`-ből számolni (`masodperc // 3600`), ekkor az `ora` 55 lesz, mert a napokat is tartalmazza; (3) a `maradek` frissítését kihagyni, ekkor a perc a napok utáni maradékból jön, és 453 lesz.
+Tipikus hibák:
+
+- `/`-rel osztani `//` helyett, ekkor az `ora` értéke `7.555…` lesz;
+- az órákat az eredeti `masodperc`-ből számolni (`masodperc // 3600`), ekkor az `ora` 55 lesz, mert a napokat is tartalmazza;
+- a `maradek` frissítését kihagyni, ekkor a perc a napok utáni maradékból jön, és 453 lesz.
 :::
 
 :::exercise id=gy-rendeles objective="o3 o4" kind=modify ladder=independent check=gy_rendeles
@@ -1194,7 +1203,12 @@ print(ora, "óra", perc, "perc")
 ```
 
 :::hint for=gy-mentes level=1
-Melyik ismert mintára hasonlít? Két lépés: (1) az átvitel ideje = az átviendő bitek száma / a másodpercenkénti bitek száma; ehhez mindkettőt ugyanarra az egységre, bitre kell hozni. (2) A másodpercek felbontása órára és percre ugyanaz, mint az üzemidőnél.
+Melyik ismert mintára hasonlít?
+
+Két lépés:
+
+1. Az átvitel ideje = az átviendő bitek száma / a másodpercenkénti bitek száma; ehhez mindkettőt ugyanarra az egységre, bitre kell hozni.
+2. A másodpercek felbontása órára és percre ugyanaz, mint az üzemidőnél.
 :::
 
 :::hint for=gy-mentes level=2
@@ -1506,7 +1520,13 @@ Szabad: 437.7 GiB
 Elég még: 52 teljes napig, utána kb. 5.3 óráig
 ```
 
-Értékelési szempontok: (1) a százalék és a GiB helyes egységgel és kerekítéssel (a GiB-nál 1024³, nem 1000³); (2) a napoknál `//` és `%`, nem tört szám; (3) a kerekítés csak a kiírásnál; (4) beszédes változónevek; (5) az ellenőrzés leírva, például 52 · 9 · 10⁹ + 2 · 10⁹ = 470 · 10⁹.
+Értékelési szempontok:
+
+- a százalék és a GiB helyes egységgel és kerekítéssel (a GiB-nál 1024³, nem 1000³);
+- a napoknál `//` és `%`, nem tört szám;
+- a kerekítés csak a kiírásnál;
+- beszédes változónevek;
+- az ellenőrzés leírva, például 52 · 9 · 10⁹ + 2 · 10⁹ = 470 · 10⁹.
 :::
 
 :::explain for=ex13
@@ -1536,7 +1556,13 @@ Vegyél egyetlen kiírt sort, például a lemez foglaltságát. Mi kell hozzá? 
 :::
 
 :::hint for=pj-monitor level=2
-Három rész egymás után: (1) az öt adat változókban, csupa egész szám; (2) a számítások, mindegyik saját változóba; (3) a kiírás. A szabad hely GiB-ban: `(meret - foglalt) / 1024 ** 3`. Az üzemidő: `nap = mp // 86400`, a maradék `mp % 86400`, ebből az óra `// 3600`, a perc `% 3600 // 60`. Kerekítés: `round(ertek, 1)`.
+Három rész egymás után:
+
+1. Az öt adat változókban, csupa egész szám.
+2. A számítások, mindegyik saját változóba.
+3. A kiírás.
+
+A szabad hely GiB-ban: `(meret - foglalt) / 1024 ** 3`. Az üzemidő: `nap = mp // 86400`, a maradék `mp % 86400`, ebből az óra `// 3600`, a perc `% 3600 // 60`. Kerekítés: `round(ertek, 1)`.
 :::
 
 :::solution for=pj-monitor

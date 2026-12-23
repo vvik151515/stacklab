@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 12. Saját szerkesztő, terminál és projektmappa (D1)
 
-A fejezet jelenlegi tartalom-hash-e: `af1060afdd00`.
+A fejezet jelenlegi tartalom-hash-e: `d3b13cf34b33`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T17:44:53Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T18:53:33Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 15/15 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

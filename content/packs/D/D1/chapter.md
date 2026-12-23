@@ -810,7 +810,11 @@ Az első kettő mutatja, hogy nem mappa nyer, hanem mindig az adott **név** els
 :::worked id=mo-indul
 **A feladat** Egy tanfolyamon a résztvevők beküldik, melyik mappában álltak, milyen parancsot írtak be, és hol van valójában a fájljuk. Írjunk függvényt, amely megmondja, elindult-e a program, és ha nem, mit kellett volna beírni.
 
-**Terv** (1) A beírt útvonalból és az aktuális mappából kiszámoljuk, hol kereste a Python a fájlt. (2) Ha ez megegyezik a valódi hellyel, elindult. (3) Ha nem, kell a helyes relatív útvonal. Ehhez megszámoljuk, hány mappa közös a két út elején. A nem közös részből minden szint egy `..` lépés felfelé, utána jönnek a cél mappái.
+**Terv**
+
+1. A beírt útvonalból és az aktuális mappából kiszámoljuk, hol kereste a Python a fájlt.
+2. Ha ez megegyezik a valódi hellyel, elindult.
+3. Ha nem, kell a helyes relatív útvonal. Ehhez megszámoljuk, hány mappa közös a két út elején. A nem közös részből minden szint egy `..` lépés felfelé, utána jönnek a cél mappái.
 
 **Megvalósítás** A közös részt egy ciklus számolja, amely az első eltérésnél megáll. A `..` lépések száma: az aktuális mappa hossza mínusz a közös rész.
 

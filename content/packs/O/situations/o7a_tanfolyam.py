@@ -3,7 +3,7 @@ CHAPTER = "O7a"
 OBJECTIVES = "O7a.o4"
 
 TASK = """
-Egy tanfolyam órarendje Gitben van. Az előzmény az állapotok listája, a legrégebbi elöl; egy állapot szótár: nap → óra kezdete. Kiderült, hogy a(z) `$melyik` sorszámú állapotot (0-tól számolva) létrehozó commit hibás volt.
+Egy tanfolyam órarendje Gitben van. Az előzmény az állapotok listája, a legrégebbi elöl; egy állapot szótár: nap → óra kezdete. Kiderült, hogy az egyik commit hibás volt. Az általa létrehozott állapot sorszáma, 0-tól számolva: `$melyik`.
 
 Írj egy `visszavon(elozmeny, melyik)` függvényt (`melyik` legalább 1), amely úgy dolgozik, mint a `git revert`:
 

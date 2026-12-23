@@ -7,7 +7,7 @@ the end; ``stacklab qa run`` compares it.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from pathlib import Path, PurePosixPath
 
 from stacklab.core.parse import Node
@@ -76,7 +76,7 @@ def expected(nodes: Iterable[Node], target: str | None) -> dict[str, bytes]:
     }
 
 
-def beside(nodes: Iterable[Node], chapter_dir: Path, params: dict[str, str]) -> dict[str, str | bytes]:
+def beside(nodes: Iterable[Node], chapter_dir: Path, params: Mapping[str, str]) -> dict[str, str | bytes]:
     """Everything in the folder of an example or a task: its ``file`` blocks and the files of ``data=``."""
     return {**sandbox.chapter_data(chapter_dir, params.get("data")), **given(nodes, params.get("id"))}
 

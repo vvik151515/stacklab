@@ -7,12 +7,14 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from stacklab import search
 from stacklab.config import Config
 from stacklab.core.parse import parse_chapter
-from stacklab.server.app import PROFILE_HEADER, TOKEN_HEADER, create_app
+from stacklab.server import search
+from stacklab.server.app import create_app
 from stacklab.server.content import Library
-from stacklab.store import Store
+from stacklab.server.context import PROFILE_HEADER
+from stacklab.server.guard import TOKEN_HEADER
+from stacklab.storage.store import Store
 
 REPO = Path(__file__).resolve().parents[1]
 PACKS = {p: REPO / "content" / "packs" / p for p in ("P", "F")}

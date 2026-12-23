@@ -9,7 +9,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from stacklab.config import Config
-from stacklab.server.app import PROFILE_HEADER, TOKEN_HEADER, create_app
+from stacklab.server.app import create_app
+from stacklab.server.context import PROFILE_HEADER
+from stacklab.server.guard import TOKEN_HEADER
 
 REPO = Path(__file__).resolve().parents[1]
 FIXTURE = Path(__file__).parent / "fixtures" / "standard" / "P"

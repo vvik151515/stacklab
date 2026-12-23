@@ -12,11 +12,13 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from stacklab import backup
 from stacklab.config import Config
-from stacklab.profiles import FIRST_NAME, ProfileError, Profiles
-from stacklab.server.app import PROFILE_HEADER, TOKEN_HEADER, create_app
-from stacklab.store import DB_NAME, LEGACY_DB_NAME, TABLES, Store
+from stacklab.server.app import create_app
+from stacklab.server.context import PROFILE_HEADER
+from stacklab.server.guard import TOKEN_HEADER
+from stacklab.storage import backup
+from stacklab.storage.profiles import FIRST_NAME, ProfileError, Profiles
+from stacklab.storage.store import DB_NAME, LEGACY_DB_NAME, TABLES, Store
 
 REPO = Path(__file__).resolve().parents[1]
 FIXTURE = Path(__file__).parent / "fixtures" / "standard" / "P"

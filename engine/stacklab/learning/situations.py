@@ -28,13 +28,14 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from stacklab import assess, registry
+from stacklab import registry
 from stacklab.core import constructs, syllabus
 from stacklab.core.parse import parse_chapter
 from stacklab.lab import errors, sandbox
-from stacklab.recall import local_day
+from stacklab.learning import assess
+from stacklab.learning.recall import local_day
 
-HARNESS = (Path(__file__).parent / "lab" / "_situation.py").read_text(encoding="utf-8")
+HARNESS = (Path(__file__).parents[1] / "lab" / "_situation.py").read_text(encoding="utf-8")
 FOLDER = "situations"
 PREFIX = "helyzet"  # event items: helyzet:<situation>:<seed>
 MIN_CASES = 4
@@ -395,17 +396,26 @@ def _quietly(file: Path, seed: int) -> None:
 def _variant_problems(
     v: dict[str, Any], reg: registry.Registry, pack_roots: dict[str, Path], syl: syllabus.Syllabus
 ) -> list[str]:
-    out: list[str] = []
-    by_id = {c.id: c for c in reg.chapters}
+    """What is wrong with one variant: with its task, its programs, its cases, or its known mistakes."""
+    if v["chapter"] not in {c.id for c in reg.chapters}:
+        return [f"unknown chapter {v['chapter']}"]
+    return (
+        _task_problems(v, reg, pack_roots)
+        + _program_problems(v, syl.available(v["chapter"], reg) | set(v["described"]))
+        + _case_problems(v)
+        + _mistake_problems(v)
+    )
+
+
+def _task_problems(v: dict[str, Any], reg: registry.Registry, pack_roots: dict[str, Path]) -> list[str]:
     cid = v["chapter"]
-    if cid not in by_id:
-        return [f"unknown chapter {cid}"]
-    taught = syl.available(cid, reg)
     quotes = "\n".join(line for line in v["task"].splitlines() if line.startswith(">"))
-    for new in v["described"]:
-        if new.partition(":")[2] not in quotes:
-            out.append(f"{new} is said to be described, but no quoted line of the task names it")
-    taught = taught | set(v["described"])
+    out = [
+        f"{new} is said to be described, but no quoted line of the task names it"
+        for new in v["described"]
+        if new.partition(":")[2] not in quotes
+    ]
+    by_id = {c.id: c for c in reg.chapters}
     usable = {cid, *reg.ancestors(cid)}
     for o in v["objectives"]:
         chapter, _, oid = o.partition(".")
@@ -415,9 +425,15 @@ def _variant_problems(
             out.append(f"objective {o} does not exist")
     if not any(o.startswith(f"{cid}.") for o in v["objectives"]):
         out.append(f"no objective of its own chapter {cid}")
-    for name, program in [("solution", v["solution"]), ("starter", v["starter"])] + [
-        (f"mistake {k + 1}", m["program"]) for k, m in enumerate(v["mistakes"])
-    ]:
+    return out
+
+
+def _program_problems(v: dict[str, Any], taught: set[str]) -> list[str]:
+    """Every program has to be valid, and may use only what has been taught."""
+    out = []
+    programs = {"solution": v["solution"], "starter": v["starter"]}
+    programs |= {f"mistake {k + 1}": m["program"] for k, m in enumerate(v["mistakes"])}
+    for name, program in programs.items():
         try:
             foreign = sorted(constructs.used(program) - taught)
         except SyntaxError as exc:
@@ -425,21 +441,29 @@ def _variant_problems(
                 out.append(f"the {name} is not valid Python: {exc}")
             continue
         if foreign:
-            out.append(f"the {name} uses what {cid} has not taught yet: {', '.join(foreign)}")
+            out.append(f"the {name} uses what {v['chapter']} has not taught yet: {', '.join(foreign)}")
+    return out
+
+
+def _case_problems(v: dict[str, Any]) -> list[str]:
+    out = []
     if v["kind"] == "read":
         if v["cases"] != [{"expected": v["cases"][0]["expected"]}]:
             out.append("a reading task has one case, without input: the program as shown")
     elif len(v["cases"]) < MIN_CASES:
         out.append(f"{len(v['cases'])} case(s); at least {MIN_CASES} are required")
     for k, c in enumerate(v["cases"]):
-        if c["expected"]["error"]:
-            out.append(f"the solution fails on case {k + 1}: {c['expected']['error']}")
-        elif (
-            "call" not in c
-            and not c["expected"]["out"].strip()
-            and not (c["expected"].get("files") or c["expected"].get("stop"))
-        ):
+        right = c["expected"]
+        visible = "call" in c or right["out"].strip() or right.get("files") or right.get("stop")
+        if right["error"]:
+            out.append(f"the solution fails on case {k + 1}: {right['error']}")
+        elif not visible:
             out.append(f"the solution prints nothing and writes no file on case {k + 1}")
+    return out
+
+
+def _mistake_problems(v: dict[str, Any]) -> list[str]:
+    out = []
     if len(v["mistakes"]) < MIN_MISTAKES:
         out.append(f"{len(v['mistakes'])} known mistake(s); at least {MIN_MISTAKES} are required")
     for m in v["mistakes"]:

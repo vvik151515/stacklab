@@ -22,8 +22,8 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
 
-from stacklab.assess import TASKS, Item, Observation
-from stacklab.assess import local_day as local_day
+from stacklab.learning.assess import TASKS, Item, Observation
+from stacklab.learning.assess import local_day as local_day
 
 INTERVALS = (1, 3, 7, 16, 35, 90)  # days to wait in box 1, 2, …
 REBUILD_DAYS = (7, 30)  # a solved exercise comes back after the first, a rewritten one after the second

@@ -49,15 +49,18 @@ target-version = "py312"
 src = ["engine", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+select = ["E", "F", "W", "I", "B", "C90", "UP", "S", "SIM", "RUF"]
 ignore = ["RUF001", "RUF002", "RUF003"]  # Hungarian text uses typographic quotes and dashes on purpose
+
+[tool.ruff.lint.mccabe]
+max-complexity = 18
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S603", "S607"]
 "engine/stacklab/gh/repo_check.py" = ["S603", "S607"]
 "engine/stacklab/privacy/scan.py" = ["S603", "S607"]
-"engine/stacklab/cli.py" = ["S603", "S607"]
-"engine/stacklab/copies.py" = ["S603", "S607"]  # fixed commands: git, uv, npm; no shell
+"engine/stacklab/cli/*.py" = ["S603", "S607"]
+"engine/stacklab/storage/copies.py" = ["S603", "S607"]  # fixed commands: git, uv, npm; no shell
 
 [tool.mypy]
 python_version = "3.12"

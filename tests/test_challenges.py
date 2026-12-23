@@ -7,7 +7,8 @@ from typing import Any
 
 import pytest
 
-from stacklab import challenges, registry, situations
+from stacklab import registry
+from stacklab.learning import challenges, situations
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKS = {p: ROOT / "content" / "packs" / p for p in ("P", "F")}

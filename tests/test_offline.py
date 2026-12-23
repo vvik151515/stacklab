@@ -11,7 +11,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from stacklab.config import Config
-from stacklab.server.app import PROFILE_HEADER, TOKEN_HEADER, create_app
+from stacklab.server.app import create_app
+from stacklab.server.context import PROFILE_HEADER
+from stacklab.server.guard import TOKEN_HEADER
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ROOT / "engine" / "stacklab"
@@ -21,8 +23,8 @@ LOCAL = ("127.0.0.1", "::1", "localhost")
 NETWORK_CODE = {
     "gh/repo_check.py",  # before a push: is the repository still private?
     "qa/sources.py",  # `stacklab sources check`, run by the maintainer
-    "shelf.py",  # the Python documentation, when the learner asks for it
-    "copies.py",  # asks the local port whether the app is already running
+    "storage/shelf.py",  # the Python documentation, when the learner asks for it
+    "storage/copies.py",  # asks the local port whether the app is already running
 }
 
 

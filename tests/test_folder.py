@@ -9,7 +9,7 @@ import pytest
 
 from stacklab.core.parse import parse_chapter
 from stacklab.lab import folder, terminal
-from stacklab.qa import runner
+from stacklab.qa import exercises, runner
 
 CHECK = '''def check_greets(folder):
     """köszön"""
@@ -120,13 +120,13 @@ def test_qa_tries_every_sample_of_a_folder_exercise(tmp_path: Path) -> None:
     files = {"gy.py": CHECK, "gy_ref.py": REFERENCE, "gy_wrong_nothing.py": 'folder.write("szia.py", "print(1)")'}
     for name, text in files.items():
         (tmp_path / "checks" / name).write_text(text, encoding="utf-8")
-    assert runner.check_folder_exercise("gy", "gy", None, tmp_path) == []
+    assert exercises.folder_problems("gy", None, tmp_path) == []
     (tmp_path / "checks" / "gy_wrong_right.py").write_text(REFERENCE, encoding="utf-8")
     (tmp_path / "start").mkdir()
     (tmp_path / "start" / "kesz.py").write_text(REFERENCE, encoding="utf-8")
     (tmp_path / "checks" / "gy_wrong_right.py").write_text("", encoding="utf-8")
     (tmp_path / "checks" / "gy_ref.py").write_text("", encoding="utf-8")
-    problems = runner.check_folder_exercise("gy", "gy", "kesz", tmp_path)
+    problems = exercises.folder_problems("gy", "kesz", tmp_path)
     assert any("gy_wrong_right.py passes" in p for p in problems)
     assert any("starting folder already passes" in p for p in problems)
 

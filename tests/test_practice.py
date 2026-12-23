@@ -2,8 +2,8 @@
 
 import textwrap
 
-from stacklab import puzzle
 from stacklab.lab import table
+from stacklab.learning import puzzle
 
 REFERENCE = """def nagyok(szamok):
     jo = []

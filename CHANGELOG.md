@@ -24,6 +24,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - Every chapter from 2 to 23 has at least one task that needs something from an earlier chapter; until now fifteen had none.
 
 ### Changed
+- The engine is arranged by task: `learning`, `storage` and `qa` have packages of their own, the server has one router per topic, and the commands one module per area. The API and the commands are the same as before. Tests check which package may use which, and the lint step limits how complex a function may be.
 - The project's professional origin may be told in public, and the README says which part AI has in it. The commit hook no longer looks for AI attribution (ADR 0039).
 - In a test case of the learner's own, a JSON file counts by its data: line breaks and the order of the keys do not matter.
 - Enumerations squeezed into one paragraph are lists now, in all chapters.

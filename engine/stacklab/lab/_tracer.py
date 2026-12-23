@@ -8,7 +8,7 @@ import keyword
 import re
 import sys
 import types
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from itertools import islice
 from typing import Any
 
@@ -349,159 +349,190 @@ class Watcher:
         return last[0] if last and len(last[0]) <= MAX_INLINE else ""
 
 
-def main() -> None:
-    with open(FILE, encoding="utf-8") as f:
-        source = f.read()
-    out = io.StringIO()
-    steps: list[dict[str, Any]] = []
-    result: dict[str, Any] = {"steps": steps, "stdout": "", "error": None, "truncated": False}
-    watcher = Watcher(source)
-    running: dict[int, dict[str, Any]] = {}  # frame -> its step that runs now
-    frames: dict[int, int] = {}  # frame -> its number; a frame that ended gives its number up
-    pictures: dict[str, int] = {}  # drawn memory -> its number
+def in_program(frame: types.FrameType | None) -> Iterator[types.FrameType]:
+    """The frames of the learner's own code, the innermost first."""
+    while frame is not None:
+        if frame.f_code.co_filename == FILE:
+            yield frame
+        frame = frame.f_back
 
-    aside = [False]  # looking at an object may run its methods: those are not steps of the program
 
-    def note(k: int, value: Any) -> tuple[dict[str, Any] | None, dict[str, Any]]:
+def name_of(frame: types.FrameType) -> str:
+    return "<modul>" if frame.f_code.co_name == "<module>" else frame.f_code.co_name
+
+
+def seen(names: Mapping[str, object]) -> list[tuple[str, object]]:
+    return [(k, v) for k, v in names.items() if visible(k, v)]
+
+
+class Recorder:
+    """Runs the program once and writes down a step for every line, return and exception."""
+
+    def __init__(self, source: str) -> None:
+        self.watcher = Watcher(source)
+        self.out = io.StringIO()
+        self.steps: list[dict[str, Any]] = []
+        self.truncated = False
+        self.running: dict[int, dict[str, Any]] = {}  # frame -> its step that runs now
+        self.frames: dict[int, int] = {}  # frame -> its number; a frame that ended gives its number up
+        self.pictures: dict[str, int] = {}  # drawn memory -> its number
+        self.aside = False  # looking at an object may run its methods: those are not steps of the program
+
+    # --- the values of the parts, reported by the calls that Watcher put into the program ---
+
+    def _note(self, k: int, value: Any) -> tuple[dict[str, Any] | None, dict[str, Any]]:
         """Records the value of a part. Returns the step it belongs to, and what is shown of the value."""
-        step = running.get(id(sys._getframe(2)))
+        step = self.running.get(id(sys._getframe(2)))
         if step is None or len(step["calc"]) >= MAX_CALC:
             return step, {}
-        aside[0] = True
+        self.aside = True
         try:
             shown = show(value)
         finally:
-            aside[0] = False
+            self.aside = False
         if type(value) in PLAIN:
             shown["truth"] = bool(value)
         step["calc"].append((k, shown))
         return step, shown
 
-    def watch(k: int, value: Any) -> Any:
-        note(k, value)
+    def watch(self, k: int, value: Any) -> Any:
+        self._note(k, value)
         return value
 
-    def truth(k: int, value: Any) -> bool:
-        step, shown = note(k, value)
+    def truth(self, k: int, value: Any) -> bool:
+        step, shown = self._note(k, value)
         answer = bool(value)
         if step is not None:
             step["truth"] = shown["truth"] = answer  # the last one asked decides
         return answer
 
-    def stack_of(frame: types.FrameType | None) -> list[str]:
-        names: list[str] = []
-        while frame is not None:
-            if frame.f_code.co_filename == FILE:
-                names.append("<modul>" if frame.f_code.co_name == "<module>" else frame.f_code.co_name)
-            frame = frame.f_back
-        return list(reversed(names))
+    # --- the steps ---
 
-    def memory_of(frame: types.FrameType | None) -> int | None:
+    def _memory(self, frame: types.FrameType) -> int | None:
         """The picture is the same for many steps, so every one of them is stored once."""
-        chain: list[tuple[str, list[tuple[str, object]]]] = []
-        while frame is not None:
-            if frame.f_code.co_filename == FILE:
-                name = "<modul>" if frame.f_code.co_name == "<module>" else frame.f_code.co_name
-                values = [(k, v) for k, v in frame.f_locals.items() if visible(k, v)]
-                chain.append((name, [(k, v) for k, v in values if not isinstance(v, (types.FunctionType, type))]))
-            frame = frame.f_back
+        chain = [
+            (name_of(f), [(k, v) for k, v in seen(f.f_locals) if not isinstance(v, (types.FunctionType, type))])
+            for f in in_program(frame)
+        ]
         drawn = picture(chain[::-1])
-        return None if drawn is None else pictures.setdefault(json.dumps(drawn, ensure_ascii=False), len(pictures))
+        if drawn is None:
+            return None
+        return self.pictures.setdefault(json.dumps(drawn, ensure_ascii=False), len(self.pictures))
 
-    def record(frame: types.FrameType, event: str, extra: dict[str, Any] | None = None) -> None:
-        if len(steps) >= MAX_STEPS:
-            result["truncated"] = True
+    def _record(self, frame: types.FrameType, event: str, extra: dict[str, Any] | None = None) -> None:
+        if len(self.steps) >= MAX_STEPS:
+            self.truncated = True
             raise StepLimit
-        own = [(k, v) for k, v in frame.f_locals.items() if visible(k, v)]
-        outer = (
-            [(k, v) for k, v in frame.f_globals.items() if visible(k, v)]
-            if frame.f_locals is not frame.f_globals
-            else []
-        )
+        own = seen(frame.f_locals)
+        outer = seen(frame.f_globals) if frame.f_locals is not frame.f_globals else []
         shown = [show(v) for _, v in own + outer]
         mark_shared(own + outer, shown)
+        stack = [name_of(f) for f in in_program(frame)][::-1]
         step: dict[str, Any] = {
             "line": frame.f_lineno,
             "event": event,
-            "frame": frames.setdefault(id(frame), len(frames) + len(steps)),
+            "frame": self.frames.setdefault(id(frame), len(self.frames) + len(self.steps)),
             "calc": [],
-            "function": stack_of(frame)[-1],
-            "stack": stack_of(frame),
+            "function": stack[-1],
+            "stack": stack,
             "locals": {k: s for (k, _), s in zip(own, shown, strict=False)},
-            "stdout_len": len(out.getvalue()),
-            "memory": memory_of(frame),
+            "stdout_len": len(self.out.getvalue()),
+            "memory": self._memory(frame),
         }
         if frame.f_code.co_name != "<module>":
             step["globals"] = {k: s for (k, _), s in zip(outer, shown[len(own) :], strict=True)}
-        if extra:
-            step.update(extra)
-        head = watcher.heads.get(frame.f_lineno)
+        step.update(extra or {})
+        head = self.watcher.heads.get(frame.f_lineno)
         step["head"] = head.lineno if head else 0
         step["test_line"] = isinstance(head, ast.If | ast.While)
-        if event == "exception" and id(frame) in running:
-            running[id(frame)]["failed"] = True
-        if event == "line":
-            running[id(frame)] = step
-        elif event == "return":
-            running.pop(id(frame), None)
-            frames.pop(id(frame), None)
-        steps.append(step)
+        self._now(frame, event, step)
+        self.steps.append(step)
 
-    def same_statement(frame: types.FrameType) -> bool:
+    def _now(self, frame: types.FrameType, event: str, step: dict[str, Any]) -> None:
+        """Which step runs in which frame."""
+        if event == "line":
+            self.running[id(frame)] = step
+        elif event == "return":
+            self.running.pop(id(frame), None)
+            self.frames.pop(id(frame), None)
+        elif event == "exception" and id(frame) in self.running:
+            self.running[id(frame)]["failed"] = True
+
+    def _same_statement(self, frame: types.FrameType) -> bool:
         """A statement on several lines reports each of its lines; to the reader it is one step.
 
         Python reports a line again where the two sides of an ``and`` or ``or`` meet, and for each round of a
         comprehension. Only a loop written on one line really runs its line more than once in a row.
         """
-        now, head = running.get(id(frame)), watcher.heads.get(frame.f_lineno)
+        now, head = self.running.get(id(frame)), self.watcher.heads.get(frame.f_lineno)
         if now is None or head is None or now["head"] != head.lineno:
             return False
-        return frame.f_lineno not in watcher.short
+        return frame.f_lineno not in self.watcher.short
 
-    def tracer(frame: types.FrameType, event: str, arg: Any) -> Any:
-        if frame.f_code.co_filename != FILE or aside[0]:
+    def _event(self, frame: types.FrameType, event: str, arg: Any) -> Any:
+        """Python calls this before every line, and at every return and exception (``sys.settrace``)."""
+        if frame.f_code.co_filename != FILE or self.aside:
             return None
-        if event == "line" and not same_statement(frame):
-            record(frame, "line")
+        if event == "line" and not self._same_statement(frame):
+            self._record(frame, "line")
         elif event == "return":
-            record(frame, "return", {"value": show(arg)})
+            self._record(frame, "return", {"value": show(arg)})
         elif event == "exception":
-            record(frame, "exception", {"exception": f"{arg[0].__name__}: {arg[1]}"})
-        return tracer
+            self._record(frame, "exception", {"exception": f"{arg[0].__name__}: {arg[1]}"})
+        return self._event
 
-    try:
-        code = compile(watcher.program(), FILE, "exec")
-    except SyntaxError as exc:
-        result["error"] = {"type": type(exc).__name__, "message": exc.msg, "line": exc.lineno}
-    else:
+    # --- the whole run ---
+
+    def run(self) -> dict[str, Any]:
+        error = None
+        try:
+            code = compile(self.watcher.program(), FILE, "exec")
+        except SyntaxError as exc:
+            error = {"type": type(exc).__name__, "message": exc.msg, "line": exc.lineno}
+        else:
+            error = self._execute(code)
+        for step in self.running.values() if self.truncated else ():
+            step["unfinished"] = True
+        for step in self.steps:
+            self.watcher.about(step)
+            del step["head"], step["test_line"]
+        return {
+            "steps": self.steps,
+            "stdout": self.out.getvalue(),
+            "error": error,
+            "truncated": self.truncated,
+            "memory": [json.loads(p) for p in self.pictures],
+        }
+
+    def _execute(self, code: types.CodeType) -> dict[str, Any] | None:
+        """Runs the program; what stopped it, if anything did."""
         real_stdout = sys.stdout
-        sys.stdout = out
-        setattr(builtins, WATCH, watch)
-        setattr(builtins, TRUTH, truth)
-        sys.settrace(tracer)
+        sys.stdout = self.out
+        setattr(builtins, WATCH, self.watch)
+        setattr(builtins, TRUTH, self.truth)
+        sys.settrace(self._event)
         try:
             exec(code, {"__name__": "__main__"})  # noqa: S102 - running the learner's code is the point
         except StepLimit:
-            pass
+            return None
         except BaseException as exc:
-            tb = exc.__traceback__
             line = None
+            tb = exc.__traceback__
             while tb is not None:
                 if tb.tb_frame.f_code.co_filename == FILE:
                     line = tb.tb_lineno
                 tb = tb.tb_next
-            result["error"] = {"type": type(exc).__name__, "message": str(exc), "line": line}
+            return {"type": type(exc).__name__, "message": str(exc), "line": line}
         finally:
             sys.settrace(None)
             sys.stdout = real_stdout
-    for step in running.values() if result["truncated"] else ():
-        step["unfinished"] = True
-    for step in steps:
-        watcher.about(step)
-        del step["head"], step["test_line"]
-    result["stdout"] = out.getvalue()
-    result["memory"] = [json.loads(p) for p in pictures]
-    sys.stdout.write(json.dumps(result, ensure_ascii=False))
+        return None
+
+
+def main() -> None:
+    with open(FILE, encoding="utf-8") as f:
+        source = f.read()
+    sys.stdout.write(json.dumps(Recorder(source).run(), ensure_ascii=False))
 
 
 main()

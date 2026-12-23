@@ -45,7 +45,7 @@ def test_launchers_do_not_lock_the_command(launcher: str) -> None:
 
 
 def test_repo_root_outside_any_repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from stacklab import cli
+    from stacklab.cli.common import repo_root
 
     monkeypatch.chdir(tmp_path)
-    assert cli._repo_root() == ROOT
+    assert repo_root() == ROOT

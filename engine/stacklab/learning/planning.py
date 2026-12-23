@@ -17,9 +17,9 @@ import re
 from pathlib import Path
 from typing import Any
 
-from stacklab import situations
-from stacklab.challenges import ended
 from stacklab.core import constructs, files
+from stacklab.learning import situations
+from stacklab.learning.challenges import ended
 
 UNSTEADY = frozenset({"mod:random", "mod:time"})  # the same input may print something else
 CLOCK = frozenset({"now", "today", "utcnow"})  # so may a program that asks for the present moment

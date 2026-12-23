@@ -2,7 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from stacklab import registry, review
+from stacklab import registry
+from stacklab.qa import review
 
 REPO = Path(__file__).resolve().parents[1]
 REG = registry.load(REPO / "content")

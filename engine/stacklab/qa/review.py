@@ -14,7 +14,7 @@ Four kinds of checking are kept apart (ADR 0006, ADR 0013, ADR 0014):
    reviewer, and the owner, as a beginner, is not one either.
 4. **Learner feedback**: the owner's own assessment of clarity, usability and
    difficulty, given per section in the app. It stays in the learner database
-   (``stacklab.store``), never in the repository, and never counts as approval
+   (``stacklab.storage.store``), never in the repository, and never counts as approval
    of correctness.
 
 ``REVIEW.md`` is the sheet a reviewer works from. Its generated part sits

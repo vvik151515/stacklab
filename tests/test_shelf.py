@@ -11,9 +11,11 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from stacklab import shelf
 from stacklab.config import Config
-from stacklab.server.app import PROFILE_HEADER, TOKEN_HEADER, create_app
+from stacklab.server.app import create_app
+from stacklab.server.context import PROFILE_HEADER
+from stacklab.server.guard import TOKEN_HEADER
+from stacklab.storage import shelf
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = b"<!doctype html><h1>Built-in Types</h1>"

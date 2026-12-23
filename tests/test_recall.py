@@ -11,11 +11,11 @@ from typing import Any
 
 import pytest
 
-from stacklab import assess, recall
 from stacklab.config import Config
+from stacklab.learning import assess, recall
 from stacklab.server.coach import Coach
 from stacklab.server.content import Library
-from stacklab.store import Store
+from stacklab.storage.store import Store
 
 REPO = Path(__file__).resolve().parents[1]
 D = date(2026, 12, 1)

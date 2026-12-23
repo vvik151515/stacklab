@@ -8,7 +8,8 @@ from typing import Any
 
 import pytest
 
-from stacklab import advice, assess, registry, situations
+from stacklab import registry
+from stacklab.learning import advice, assess, situations
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKS = {k: ROOT / "content" / "packs" / k for k in ("P", "D")}  # a situation may count for a chapter of another pack

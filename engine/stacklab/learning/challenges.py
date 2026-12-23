@@ -1,7 +1,7 @@
 """Challenges: problems that combine several chapters and do not say which method they need (ADR 0025).
 
 A challenge is a file in ``<pack>/challenges/``, in the format of a situation
-(``stacklab.situations``) with three steps of help (``HELP``). It is a whole
+(``stacklab.learning.situations``) with three steps of help (``HELP``). It is a whole
 program that reads input and prints. The task tells what is needed, never how.
 
 Before writing code the learner makes trials of their own: an input, and the
@@ -22,10 +22,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from stacklab import registry, situations
+from stacklab import registry
 from stacklab.core import constructs
 from stacklab.core.parse import parse_chapter
-from stacklab.situations import Attempt, Situation
+from stacklab.learning import situations
+from stacklab.learning.situations import Attempt, Situation
 
 FOLDER = "challenges"
 PREFIX = "osszetett"  # event items: osszetett:<challenge>:<seed>

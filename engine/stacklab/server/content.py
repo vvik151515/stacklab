@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from stacklab import planning, puzzle, registry, review
+from stacklab import registry
 from stacklab.config import Config
 from stacklab.core import coderef, constructs, files, loader, returning, syllabus
 from stacklab.core.names import names
@@ -15,6 +15,8 @@ from stacklab.core.parse import Node, parse_chapter
 from stacklab.core.validate import load_claims, load_glossary
 from stacklab.lab import table
 from stacklab.lab.checks import is_sample, stdin_of
+from stacklab.learning import planning, puzzle
+from stacklab.qa import review
 
 ASSET_SUFFIXES = {".svg", ".png", ".jpg", ".jpeg", ".webp", ".json", ".csv", ".txt"}
 

@@ -6,9 +6,9 @@ import secrets
 from datetime import date, timedelta
 from typing import Any
 
-from stacklab import advice, assess, challenges, mistakes, recall, situations
+from stacklab.learning import advice, assess, challenges, mistakes, recall, situations
 from stacklab.server.content import Library
-from stacklab.store import Store
+from stacklab.storage.store import Store
 
 
 class Coach:

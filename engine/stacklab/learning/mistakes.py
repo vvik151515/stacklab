@@ -21,8 +21,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import date
 from typing import Any
 
-from stacklab.assess import TASKS, Item, text_of
-from stacklab.recall import local_day
+from stacklab.learning.assess import TASKS, Item, text_of
+from stacklab.learning.recall import local_day
 
 PREFIX = "helyzet"  # situations.PREFIX; that module is not needed for the rest
 ANSWERS = ("answer", "posttest", "review")
@@ -104,64 +104,84 @@ def in_chapter(
     solved: Sequence[tuple[date, tuple[str, ...]]] = (),
 ) -> list[Mistake]:
     """The mistakes in the questions and tasks of a chapter. ``solved``: day and objectives of the solved situations."""
+    log = _ChapterLog(cid, body)
     by_id = {i.id: i for i in items if i.kind not in TASKS or i.checked}
-    texts = _described(body)
-    found: dict[str, Mistake] = {}
-    recalled: list[tuple[str, tuple[str, ...]]] = []  # right answers after days, with their objectives
-    lessons: dict[str, str] = {}
-
-    def at(item: Item) -> Mistake:
-        if item.id not in found:
-            anchor = {"check": f"kerdes-{item.id}", "prediction": item.section or ""}.get(
-                item.kind, f"feladat-{item.id}"
-            )
-            objectives = tuple(f"{cid}.{o}" for o in item.objectives)
-            label, _, code = texts.get(item.id, ("", [], ""))
-            found[item.id] = Mistake(cid, item.id, item.kind, label, objectives, f"/olvaso/{cid}#{anchor}", code=code)
-        return found[item.id]
-
     for e in events:
-        item, data, ts = by_id.get(e["item"]), e["payload"], e["ts"]
-        if item is None:
-            continue
-        if e["kind"] == "lesson":
-            lessons[item.id] = str(data.get("text", ""))
-        elif item.kind == "check" and e["kind"] in ANSWERS:
-            if not data.get("correct"):
-                m = at(item)
-                options = texts.get(item.id, ("", [], ""))[1]
-                m.wrong(ts, [options[k] for k in data.get("choice", []) if 0 <= k < len(options)])
-                m.sure = m.sure or data.get("confidence") == "biztos"
-            elif e["kind"] != "answer" and data.get("confidence") != "tipp":
-                recalled.append((ts, tuple(f"{cid}.{o}" for o in item.objectives)))
-                m2 = found.get(item.id)
-                if m2 and m2.fixed is None and local_day(ts) > local_day(m2.ts):
-                    m2.fixed = ts
-        elif item.kind == "prediction" and e["kind"] == "answer" and item.id not in found and not data.get("correct"):
-            at(item).wrong(ts, [_shorten(str(data.get("guess", "")))])
-        elif item.kind in TASKS and e["kind"] == "check":
-            if not data.get("passed"):
-                if item.id not in found or found[item.id].fixed is None:
-                    at(item).wrong(ts, data.get("failed", []))
-            elif item.id in found and not found[item.id].shown and found[item.id].fixed is None:
-                found[item.id].fixed = ts
-        elif item.kind in TASKS and e["kind"] == "reveal":
-            m = at(item)
+        if item := by_id.get(e["item"]):
+            log.read(item, e["kind"], e["payload"], e["ts"])
+    return log.mistakes(solved)
+
+
+class _ChapterLog:
+    """Reads the events of a chapter in order, and keeps the mistakes found so far."""
+
+    def __init__(self, cid: str, body: dict[str, Any]) -> None:
+        self.cid = cid
+        self.texts = _described(body)
+        self.found: dict[str, Mistake] = {}
+        self.recalled: list[tuple[str, tuple[str, ...]]] = []  # right answers after days, with their objectives
+        self.lessons: dict[str, str] = {}
+
+    def _objectives(self, item: Item) -> tuple[str, ...]:
+        return tuple(f"{self.cid}.{o}" for o in item.objectives)
+
+    def _at(self, item: Item) -> Mistake:
+        if item.id not in self.found:
+            anchors = {"check": f"kerdes-{item.id}", "prediction": item.section or ""}
+            link = f"/olvaso/{self.cid}#{anchors.get(item.kind, f'feladat-{item.id}')}"
+            label, _, code = self.texts.get(item.id, ("", [], ""))
+            self.found[item.id] = Mistake(self.cid, item.id, item.kind, label, self._objectives(item), link, code=code)
+        return self.found[item.id]
+
+    def read(self, item: Item, kind: str, data: dict[str, Any], ts: str) -> None:
+        if kind == "lesson":
+            self.lessons[item.id] = str(data.get("text", ""))
+        elif item.kind == "check" and kind in ANSWERS:
+            self._answer(item, kind, data, ts)
+        elif item.kind == "prediction" and kind == "answer":
+            if item.id not in self.found and not data.get("correct"):
+                self._at(item).wrong(ts, [_shorten(str(data.get("guess", "")))])
+        elif item.kind in TASKS and kind == "check":
+            self._checked(item, data, ts)
+        elif item.kind in TASKS and kind == "reveal":
+            m = self._at(item)
             if m.fixed is None:
                 m.shown, m.ts = True, m.ts or ts
 
-    for m in found.values():
-        m.lesson = lessons.get(m.item, "")
-        if m.fixed is not None or m.kind == "check":
-            continue
+    def _answer(self, item: Item, kind: str, data: dict[str, Any], ts: str) -> None:
+        if not data.get("correct"):
+            m = self._at(item)
+            options = self.texts.get(item.id, ("", [], ""))[1]
+            m.wrong(ts, [options[k] for k in data.get("choice", []) if 0 <= k < len(options)])
+            m.sure = m.sure or data.get("confidence") == "biztos"
+        elif kind != "answer" and data.get("confidence") != "tipp":
+            self.recalled.append((ts, self._objectives(item)))
+            earlier = self.found.get(item.id)
+            if earlier and earlier.fixed is None and local_day(ts) > local_day(earlier.ts):
+                earlier.fixed = ts
+
+    def _checked(self, item: Item, data: dict[str, Any], ts: str) -> None:
+        earlier = self.found.get(item.id)
+        if not data.get("passed"):
+            if earlier is None or earlier.fixed is None:
+                self._at(item).wrong(ts, data.get("failed", []))
+        elif earlier and not earlier.shown and earlier.fixed is None:
+            earlier.fixed = ts
+
+    def mistakes(self, solved: Sequence[tuple[date, tuple[str, ...]]]) -> list[Mistake]:
+        for m in self.found.values():
+            m.lesson = self.lessons.get(m.item, "")
+            if m.fixed is None and m.kind != "check":
+                m.fixed = self._put_right_elsewhere(m, solved)
+        return list(self.found.values())
+
+    def _put_right_elsewhere(self, m: Mistake, solved: Sequence[tuple[date, tuple[str, ...]]]) -> str | None:
+        """The same knowledge shown later: a question for a prediction, a new situation for a task."""
+        since = local_day(m.ts)
         if m.kind == "prediction":
-            m.fixed = next(
-                (ts for ts, os in recalled if set(os) & set(m.objectives) and local_day(ts) > local_day(m.ts)), None
-            )
-        else:
-            days = [d for d, os in solved if set(os) & set(m.objectives) and d > local_day(m.ts)]
-            m.fixed = min(days).isoformat() if days else None
-    return list(found.values())
+            return next((ts for ts, os in self.recalled if set(os) & set(m.objectives) and local_day(ts) > since), None)
+        days = [day for day, os in solved if set(os) & set(m.objectives) and day > since]
+        return min(days).isoformat() if days else None
 
 
 def in_situations(events: Iterable[dict[str, Any]], known: Mapping[str, tuple[str, tuple[str, ...]]]) -> list[Mistake]:

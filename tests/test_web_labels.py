@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from stacklab.assess import _walk
 from stacklab.core.parse import parse_chapter
 from stacklab.lab import trace
+from stacklab.learning.assess import _walk
 
 ROOT = Path(__file__).resolve().parents[1]
 LABELS = (ROOT / "web" / "src" / "labels.ts").as_uri()

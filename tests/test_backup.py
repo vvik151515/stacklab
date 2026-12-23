@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from stacklab import backup
-from stacklab.store import Store
+from stacklab.storage import backup
+from stacklab.storage.store import Store
 
 
 @pytest.fixture

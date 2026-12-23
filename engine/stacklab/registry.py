@@ -292,60 +292,69 @@ def validate(reg: Registry) -> list[Problem]:
     def err(msg: str) -> None:
         problems.append(Problem("error", msg))
 
-    dim_ids = [d.id for d in reg.dimensions]
-    for dup in {x for x in dim_ids if dim_ids.count(x) > 1}:
+    for dup in _repeated([d.id for d in reg.dimensions]):
         err(f"duplicate dimension id {dup}")
     for d in reg.dimensions:
         try:
             milestone_key(d.required_from)
         except ValueError as exc:
             err(f"dimension {d.id}: {exc}")
-
-    ids = [c.id for c in reg.chapters]
-    for dup in sorted({x for x in ids if ids.count(x) > 1}):
+    for dup in _repeated([c.id for c in reg.chapters]):
         err(f"duplicate chapter id {dup}")
-    known = set(ids)
     for c in reg.chapters:
-        if c.pack not in reg.packs:
-            err(f"{c.id}: unknown pack {c.pack!r}")
-        elif not c.id.startswith(c.pack):
-            err(f"{c.id}: id does not start with its pack letter {c.pack!r}")
-        try:
-            milestone_key(c.target)
-        except ValueError as exc:
-            err(f"{c.id}: {exc}")
-            continue
-        if not c.hu.strip() or not c.en.strip():
-            err(f"{c.id}: missing Hungarian or English title")
-        if not c.competencies:
-            err(f"{c.id}: no competency mapping")
-        for comp in c.competencies:
-            if comp not in reg.competencies:
-                err(f"{c.id}: unknown competency {comp!r}")
-        for p in c.prerequisites:
-            if p not in known:
-                err(f"{c.id}: unknown prerequisite {p}")
-            elif p == c.id:
-                err(f"{c.id}: depends on itself")
-            else:
-                pt = reg.chapter(p).target
-                if MILESTONE_RE.match(pt) and milestone_key(pt) > milestone_key(c.target):
-                    err(f"{c.id} (target {c.target}) depends on {p}, which is planned later ({pt})")
-
-        for case in c.cases:
-            if case not in known:
-                err(f"{c.id}: unknown case chapter {case}")
-            elif case == c.id:
-                err(f"{c.id}: lists itself as a case")
-            elif not reg.packs.get(reg.chapter(case).pack, {}).get("case_study"):
-                err(f"{c.id}: case {case} is not in a case-study pack")
-
+        _validate_chapter(c, reg, err)
     _validate_inserts(reg, err)
-    cycle = _find_cycle(reg)
-    if cycle:
+    if cycle := _find_cycle(reg):
         err("prerequisite cycle: " + " -> ".join(cycle))
-    _validate_path(reg, known, err)
+    if reg.stages:
+        _validate_stages(reg, err)
+    _validate_route_and_threads(reg, err)
     return problems
+
+
+def _repeated(ids: list[str]) -> list[str]:
+    return sorted({x for x in ids if ids.count(x) > 1})
+
+
+def _validate_chapter(c: Chapter, reg: Registry, err: Callable[[str], None]) -> None:
+    if c.pack not in reg.packs:
+        err(f"{c.id}: unknown pack {c.pack!r}")
+    elif not c.id.startswith(c.pack):
+        err(f"{c.id}: id does not start with its pack letter {c.pack!r}")
+    try:
+        milestone_key(c.target)
+    except ValueError as exc:
+        err(f"{c.id}: {exc}")
+        return
+    if not c.hu.strip() or not c.en.strip():
+        err(f"{c.id}: missing Hungarian or English title")
+    if not c.competencies:
+        err(f"{c.id}: no competency mapping")
+    for comp in c.competencies:
+        if comp not in reg.competencies:
+            err(f"{c.id}: unknown competency {comp!r}")
+    _validate_links(c, reg, err)
+
+
+def _validate_links(c: Chapter, reg: Registry, err: Callable[[str], None]) -> None:
+    """The chapters it builds on, and its cases."""
+    known = {x.id: x for x in reg.chapters}
+    for p in c.prerequisites:
+        if p not in known:
+            err(f"{c.id}: unknown prerequisite {p}")
+        elif p == c.id:
+            err(f"{c.id}: depends on itself")
+        else:
+            pt = known[p].target
+            if MILESTONE_RE.match(pt) and milestone_key(pt) > milestone_key(c.target):
+                err(f"{c.id} (target {c.target}) depends on {p}, which is planned later ({pt})")
+    for case in c.cases:
+        if case not in known:
+            err(f"{c.id}: unknown case chapter {case}")
+        elif case == c.id:
+            err(f"{c.id}: lists itself as a case")
+        elif not reg.packs.get(known[case].pack, {}).get("case_study"):
+            err(f"{c.id}: case {case} is not in a case-study pack")
 
 
 def _validate_inserts(reg: Registry, err: Callable[[str], None]) -> None:
@@ -364,29 +373,32 @@ def _validate_inserts(reg: Registry, err: Callable[[str], None]) -> None:
                 err(f"{c.id}: twin {t} is not a public chapter")
 
 
-def _validate_path(reg: Registry, known: set[str], err: Callable[[str], None]) -> None:
-    if reg.stages:
-        stage_ids = [s.id for s in reg.stages]
-        for dup in sorted({x for x in stage_ids if stage_ids.count(x) > 1}):
-            err(f"duplicate stage id {dup}")
-        path = reg.path
-        for cid in sorted({x for x in path if path.count(x) > 1}):
-            err(f"{cid} appears more than once in the learning path")
-        for cid in path:
-            if cid not in known:
-                err(f"learning path: unknown chapter {cid}")
-        for c in reg.chapters:
-            if c.id not in path:
-                err(f"{c.id}: not in the learning path (stages)")
-                continue
-            for p in c.prerequisites:
-                if p in path and path.index(p) > path.index(c.id):
-                    err(f"{c.id} (number {reg.number(c.id)}) depends on {p}, which comes later in the path")
-        for s in reg.stages:
-            if s.project and s.project not in s.chapters:
-                err(f"stage {s.id}: its project {s.project} is not one of its chapters")
-            if s.outcomes and set(s.outcomes) != set(OUTCOMES):
-                err(f"stage {s.id}: outcomes must say {', '.join(OUTCOMES)}")
+def _validate_stages(reg: Registry, err: Callable[[str], None]) -> None:
+    """The learning path: every chapter once, after the ones it needs."""
+    for dup in _repeated([s.id for s in reg.stages]):
+        err(f"duplicate stage id {dup}")
+    known, path = {c.id for c in reg.chapters}, reg.path
+    for cid in _repeated(path):
+        err(f"{cid} appears more than once in the learning path")
+    for cid in path:
+        if cid not in known:
+            err(f"learning path: unknown chapter {cid}")
+    for c in reg.chapters:
+        if c.id not in path:
+            err(f"{c.id}: not in the learning path (stages)")
+            continue
+        for p in c.prerequisites:
+            if p in path and path.index(p) > path.index(c.id):
+                err(f"{c.id} (number {reg.number(c.id)}) depends on {p}, which comes later in the path")
+    for s in reg.stages:
+        if s.project and s.project not in s.chapters:
+            err(f"stage {s.id}: its project {s.project} is not one of its chapters")
+        if s.outcomes and set(s.outcomes) != set(OUTCOMES):
+            err(f"stage {s.id}: outcomes must say {', '.join(OUTCOMES)}")
+
+
+def _validate_route_and_threads(reg: Registry, err: Callable[[str], None]) -> None:
+    known, path = {c.id for c in reg.chapters}, reg.path
     for st in reg.route:
         for goal in st.goals:
             if goal not in known:
@@ -395,13 +407,12 @@ def _validate_path(reg: Registry, known: set[str], err: Callable[[str], None]) -
         for cid in t.chapters:
             if cid not in known:
                 err(f"thread {t.id}: unknown chapter {cid}")
-        order = [reg.path.index(c) for c in t.chapters if c in reg.path]
+        order = [path.index(c) for c in t.chapters if c in path]
         if order != sorted(order):
             err(f"thread {t.id}: chapters are not in learning-path order")
         if t.form not in THREAD_FORMS:
             err(f"thread {t.id}: form must be one of {', '.join(THREAD_FORMS)}")
-    grown = [c for t in reg.threads for c in t.chapters]
-    for cid in sorted({c for c in grown if grown.count(c) > 1}):
+    for cid in _repeated([c for t in reg.threads for c in t.chapters]):
         err(f"{cid}: belongs to more than one thread")
 
 
@@ -469,7 +480,7 @@ class ChapterStatus:
 
 def compute(reg: Registry, pack_roots: dict[str, Path], level: str = FEATURE_LEVEL) -> list[ChapterStatus]:
     """``pack_roots`` maps a pack id to the directory holding its chapter folders."""
-    from stacklab import review
+    from stacklab.qa import review
 
     out: list[ChapterStatus] = []
     for c in reg.chapters:

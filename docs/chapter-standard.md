@@ -23,7 +23,7 @@ that every element is present and complete.
 | 4 | Terms in Hungarian and English | front matter `terms`; glossary entry with `hu`, `en`, `definition` | every listed term is in the glossary, complete, and used as `[[term]]` | `glossary` |
 | 5 | Figures | `:::figure id src alt` (static), `:::viz` (interactive) | at least one figure; file exists; `alt` text present | `figures` |
 | 6 | Graded, runnable examples | ` ```python id=… level=… ` or ` ```terminal … ` | at least 3 runnable examples, at least 2 levels, levels never decrease | `code_examples` |
-| 7 | Line-by-line explanation | `:::explain for=<example id>` with items `L3:` or `L3-5:` | every non-blank, non-comment line of every runnable example is covered | `line_explanations` |
+| 7 | Line-by-line explanation | `:::explain for=<example id>` with items `L3:` or `L3-5:` | every non-blank, non-comment line of every runnable example is covered; an item is a whole sentence of at least three words, and lines that belong together share one item ([ADR 0030](adr/0030-checks-that-see-what-the-learner-sees.md); chapters 1–10 are exempt from the length) | `line_explanations` |
 | 8 | Programming and debugging exercises | `:::exercise id kind=program\|debug\|predict\|parsons\|design` | at least one `program` and one `debug`; each has a hint and a solution | `exercises` |
 | 9 | Real sysadmin and enterprise examples | `:::practice id kind=sysadmin\|enterprise` | at least one | `practice_examples` |
 | 10 | Analysis of the agent project and StackLab | `:::case` and `:::code-ref` | if the registry entry lists `cases`: at least one; U and T chapters: at least one `code-ref` | `case_analysis` |
@@ -40,7 +40,7 @@ that every element is present and complete.
 | 21 | The thinking from problem to program | `:::worked id` with **A feladat**, **Terv**, **Megvalósítás**, **Ellenőrzés** | at least one, all four parts, before the first exercise (tries do not count) | `ladder` |
 | 22 | Explanation, then guided, then independent practice | `ladder=guided\|independent\|transfer` on every exercise; `ladder=try` for a short task between explanations ([ADR 0022](adr/0022-short-tries-between-explanations.md)) | the three rungs present, in that order; at most three concepts in a row without a try or an exercise (chapters written before ADR 0022 are exempt); a guided exercise has numbered steps or starter code; an example comes first | `ladder` |
 | 23 | A program that grows | `:::project thread=<id> builds_on=<previous>`; `projects/<id>.py` | for chapters in a registry thread: the project builds on the previous thread chapter, the program file exists, the project has a `check`, at least two hints and a solution (ADR 0018); the project chapter of a stage (`project` in the registry) also has an independent program: a `:::project` with `check` and without `thread` | `projects` |
-| 24 | What each item measures | `objective="o1 o2"` on `:::check`, `:::exercise`, `:::exam` (optional on `:::prediction`) | standard 2: every check, exercise and exam names known objective ids, and every objective is measured by at least one item; mastery is estimated per objective ([ADR 0011](adr/0011-adaptive-learning.md)); every objective has a situation, and can be mastered also after a failure ([ADR 0024](adr/0024-every-objective-can-be-reached.md)) | `quiz_exam`, `exercises` |
+| 24 | What each item measures | `objective="o1 o2"` on `:::check`, `:::exercise`, `:::exam` (optional on `:::prediction`) | standard 2: every check, exercise and exam names known objective ids, and every objective is measured by at least one item; mastery is estimated per objective ([ADR 0011](adr/0011-adaptive-learning.md)); every objective has a situation, and can be mastered also after a failure ([ADR 0024](adr/0024-every-objective-can-be-reached.md)); an objective that promises a way of working has `own_work: true` and a `place=folder` task that is not guided ([ADR 0030](adr/0030-checks-that-see-what-the-learner-sees.md)) | `quiz_exam`, `exercises` |
 | 25 | Graded hints | `:::hint for=<id> level=1`, `level=2`, … | standard 2: every exercise has at least two hints (a try at least one), numbered 1, 2, … in order, from a direction to a concrete step | `exercises` |
 
 ## Evidence in `claims.yaml` (standard 1)
@@ -120,27 +120,46 @@ and give each part of a compound claim its own excerpt.
 
 ## Checks that can be trusted
 
-From [ADR 0021](adr/0021-checks-and-measurement-that-can-be-trusted.md).
+From [ADR 0021](adr/0021-checks-and-measurement-that-can-be-trusted.md) and
+[ADR 0030](adr/0030-checks-that-see-what-the-learner-sees.md).
 `stacklab qa run` verifies the first three:
 
 - **Both sides of every limit.** A check tries the value at the limit and the
-  one next to it, for every resource the task names. QA changes each
-  comparison of the reference solution and requires that a check fails. If a
-  change does not matter, `checks/mutants.yaml` says why.
+  one next to it, for every resource the task names.
+- **Every beginner's mistake is noticed.** QA spoils the reference solution in
+  one place at a time (a limit, an operator, an early `round`, a missing
+  `strip`, a wrong sign) and requires that a check fails. If a change does not
+  matter, `checks/mutants.yaml` says why.
 - **Right programs written another way pass.** Add a `checks/<check>_ok_*.py`
   when the task leaves a choice. Change the starting data with `run_with`,
-  not by replacing text in the program.
+  not by replacing text in the program. QA adds comments and other spacing by
+  itself; look at what the program does, not at how it is written.
 - **Wrong programs fail.** Add a `checks/<check>_wrong_*.py` for each typical
-  mistake, also for a fixed output that fits the shown example.
+  mistake, also for a fixed output that fits the shown example. Go through the
+  task sentence by sentence: each thing it asks for needs a program that lacks
+  exactly that.
 - **The task says what the check asks for.** Names, labels, the order of
   special cases, and what happens at 0, at an empty line and with extra
   spaces are written in the task.
 
-Before a chapter is ready, read it once more for what no check can see:
+Before a chapter is ready, read it once more for what no check can see.
+
+First, does it teach?
+
+- cover the code, and read only the explanations: do they say why a line is
+  there and what would happen without it?
+- for each new idea: does the learner know the problem before the tool, and can
+  they tell from an unknown task that this tool is needed?
+- which task would a learner solve by copying the last example? It needs a
+  change that makes them decide something;
+- what does each objective promise, and which task shows exactly that?
+
+Then, is it true?
 
 - the operation in the text is the one in the code (multiply or divide);
 - a rule in a sentence has no exception that a beginner meets soon
-  ("every", "always", "never");
+  ("every", "always", "never", "exactly one", "only"); if it is true only for
+  what was taught so far, say so;
 - a field is found by its place, not by a word that may also be in the text;
 - an impossible input (size 0, a full disk) has its own case or is marked
   *(egyszerűsítés)*;

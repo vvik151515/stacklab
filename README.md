@@ -184,10 +184,12 @@ sem szerepelnek: lejáró tanúsítványokat, akkumulátoros üzemidőt, elgépe
 sorozatszámokat. Az adatok minden alkalommal mások. A program olyan
 bemenetekkel is lefut, amelyeket a feladat nem mutat, és ha egy ismert
 hibát követ el, az ellenőrzés megnevezi. Az eredmény a harmadik becslés az
-elmélet és a gyakorlat mellett. Egy cél addig nem számít elsajátítottnak, amíg egy új helyzetét a tanuló
-meg nem oldotta. Ha elsőre nem sikerült, legalább három nappal a megoldás
-megnézése után, új adatokkal pótolhatja. Van olyan helyzet is, amelyben
-nem írni, hanem olvasni kell egy programot, és leírni, mit ír ki.
+elmélet és a gyakorlat mellett. Egy cél addig nem számít elsajátítottnak,
+amíg egy új helyzetét a tanuló meg nem oldotta. Ha elsőre nem sikerült,
+legalább három nappal a megoldás megnézése után, új adatokkal pótolhatja.
+Ha a cél munkamódszerről szól (például commitok készítéséről), ahhoz a
+saját mappában elvégzett, ellenőrzött munka is kell. Van olyan helyzet is,
+amelyben nem írni, hanem olvasni kell egy programot, és leírni, mit ír ki.
 
 ![Egy új helyzet: az ellenőrzés megnevezi az ismert hibát](docs/img/helyzet.png)
 
@@ -393,7 +395,7 @@ bizonyítékok és a feladat-ellenőrzések (rövidítve):
 
 ```console
 > uv run stacklab qa run P4
-qa P4: content_hash ba9358b2f4d5
+qa P4: content_hash b637f9b8c7e3
   examples: 11/11 passed
   …
 qa P4: OK
@@ -507,5 +509,5 @@ nem kell AI-modell
 ## Állapot
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
-**v0.4.0** (a fejlesztői munkahely: 1–19. fejezet); a munka a **v0.5**-ön
+**v0.4.1** (a fejlesztői munkahely: 1–19. fejezet); a munka a **v0.5**-ön
 folyik. A repó privát, licenc még nincs választva.

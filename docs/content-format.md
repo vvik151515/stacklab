@@ -212,13 +212,21 @@ The task.
   and that each wrong solution fails at least one.
 - `checks/<check>_ok_*.py` are right solutions written another way. Each must
   pass.
-- `checks/mutants.yaml` lists changed comparisons that do not matter, each
-  with a `program`, a `change` and a `why`. QA prints the `change` of every
-  one that no check notices.
+- `checks/mutants.yaml` lists changes of the reference solution that do not
+  matter, each with a `program`, a `change` and a `why`. QA prints the `change`
+  of every one that no check notices. `part: main` (or a function's name)
+  instead of `change` accepts a whole part that the task does not ask for.
 - In a check, `run_program(stdin)` runs the learner's program again with
   other input and returns what it prints. `run_with({"mp": 120})` runs it
   with another starting value by name, `run_with(data={200000: 180})` by the
   old value; both return the variables and the output.
+- For the printed report: `numbers(text)` returns its numbers with their signs,
+  `rounds_to(shown, exact)` compares with the exact value at the places shown,
+  and `shows(text, value, what, units, about, other)` also asks for the unit and
+  the label, wherever they stand. `typed_in(value)` tells whether the program
+  contains the number itself; comments do not count.
+- A check that returns a text passes, and the learner sees the text. Use it for
+  what a program can show but not judge.
 - An exam's reference solution is the first Python block in its
   `solution for=` block. An exercise may use a `solves=` block instead.
 - The API takes the exercise id (`/api/check/U1/gy-parse`); the server

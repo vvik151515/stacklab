@@ -536,6 +536,53 @@ A `range(0, 60, koz)` a perceket adja, és mivel a záró érték nincs benne, a
 Beszédes ciklusváltozóval (`perc`) a kiírás szinte magyarul olvasható.
 :::
 
+:::exercise id=pb-teendok objective=o4 kind=program ladder=try recalls="P3.o2" check=pb_teendok
+**Melyik napon mi a dolog?** Egy szerveren minden harmadik napon frissítés van, minden ötödiken naplótörlés. Írd ki az 1. naptól a `napok`-adikig azokat a napokat, amelyeken van teendő, naponként egy sorban:
+
+- `3. nap: frissítés`
+- `5. nap: naplótörlés`
+- ha a kettő egybeesik, egyetlen sorban mindkettő: `15. nap: frissítés, naplótörlés`
+
+Amelyik napon nincs dolog, arról ne írj semmit.
+:::
+
+```python starter=pb-teendok
+napok = 15
+```
+
+```python solves=pb-teendok
+napok = 15
+for nap in range(1, napok + 1):
+    if nap % 3 == 0 and nap % 5 == 0:
+        print(f"{nap}. nap: frissítés, naplótörlés")
+    elif nap % 3 == 0:
+        print(f"{nap}. nap: frissítés")
+    elif nap % 5 == 0:
+        print(f"{nap}. nap: naplótörlés")
+```
+
+```python solves=pb-teendok alt="Összegyűjti a nap teendőit"
+napok = 15
+for nap in range(1, napok + 1):
+    teendo = ""
+    if nap % 3 == 0:
+        teendo += ", frissítés"
+    if nap % 5 == 0:
+        teendo += ", naplótörlés"
+    if teendo:
+        print(f"{nap}. nap: {teendo[2:]}")
+```
+
+:::hint for=pb-teendok level=1
+Írd meg előbb egyetlen napra, ciklus nélkül, és próbáld ki 3-mal, 5-tel, 15-tel és 4-gyel. A 15 a nehéz: több kérdésre is igen a válasz. Hogy ilyenkor melyik ág fut le, arról a [3. fejezet](chapter:P3) „Elágazás” része szól.
+:::
+
+:::solution for=pb-teendok
+A ciklus az egyszerűbb fele: `range(1, napok + 1)`, mert az utolsó nap is kell. A döntés a nehezebb. A 15 hárommal és öttel is osztható, ezért a legszigorúbb kérdésnek („mindkettő?”) elöl kell állnia. Ha a `nap % 3 == 0` van elöl, a 15. napról lemarad a naplótörlés.
+
+**A két megoldás összevetése.** Két teendőnél a lánc könnyebben olvasható. Ha jön egy harmadik, minden hetedik napra, a láncban már hét eset kell, mert mindegyik mindegyikkel egybeeshet. A második megoldásban ez két új sor: ott minden teendőről külön kérdés dönt, és a szöveg menet közben gyűlik. A `teendo[2:]` az első vesszőt és szóközt vágja le.
+:::
+
 ## Végig egy szövegen
 
 A `for` közvetlenül egy szövegen is végigmehet: ekkor minden körben a következő karaktert kapja. Így vizsgálható meg egy név vagy egy azonosító minden karaktere. A számlálás itt is gyűjtőváltozóval történik.
@@ -693,7 +740,57 @@ for nap in range(1, 4):
 - L4: A belső ciklus után, de még a külső magjában áll, ezért naponta egyszer fut le, és lezárja a sort.
 :::
 
+### Mi történik körről körre?
+
+Gondolj egy mutatós órára. Amíg a kismutató egyet lép, a nagymutató teljesen körbeér, és a következő óránál megint elölről kezdi. A külső ciklus a kismutató, a belső a nagymutató. Az ütemterv eleje így fut le:
+
+| `nap` | `ora` | Melyik sor következik, és mi történik? |
+| --- | --- | --- |
+| 1 | – | a külső ciklus elindul az 1. nappal |
+| 1 | 0 | a belső ciklus az elejéről indul, kiírja: `1. nap 00:00` |
+| 1 | 8 | kiírja: `1. nap 08:00` |
+| 1 | 16 | kiírja: `1. nap 16:00` |
+| 1 | 16 | a belső ciklusnak nincs több száma; a `print()` lezárja a sort |
+| 2 | 16 | vissza a külső ciklus elejére: a `nap` lép, az `ora` még a régi |
+| 2 | 0 | a belső ciklus **újra az elejéről** indul |
+
+Az utolsó két sort érdemes kétszer elolvasni. A belső ciklus nem ott folytatja, ahol az előző napon abbahagyta. A Python megint a `for ora in range(0, 24, 8):` sorhoz ér, és ott új sorozatot kap, amely nullával kezdődik.
+
+:::trace id=kt-utemterv for=ex7 watch="nap, ora" line=3 first="1 | 0"
+**Mikor melyik lép?** Írd fel a két változó értékét minden alkalommal, amikor a kiíró sor lefutott. Az elsőt megadtuk. Hány sor lesz összesen, és melyik oszlop változik gyorsabban?
+:::
+
+### Hányszor történjen meg?
+
 Egymásba ágyazott ciklusnál a behúzás mondja meg, mi milyen gyakran történik. A három mélység itt három gyakoriság: behúzás nélkül egyszer, egy szinttel beljebb naponta, két szinttel beljebb naponta háromszor. Írás előtt érdemes minden sorról megkérdezni: **ez hányszor történjen?**
+
+Próbáld ki a 4. soron. Húzd be a `print()` sort egy szinttel beljebb, a belső ciklusba, aztán tedd a sor legelejére, behúzás nélkül. Mielőtt futtatod, mondd meg, hány sorból áll majd a kiírás. (Beljebb húzva kilenc sor lesz, mert minden időpont után új sor kezdődik. Behúzás nélkül egyetlen hosszú sor, mert csak a legvégén zárjuk le.)
+
+### Amikor a belső ciklus a külsőtől függ
+
+Négy gép között minden kapcsolatot ki kell próbálni, de mindegyiket csak egyszer. Írd fel papíron a párokat, mielőtt továbbolvasol. Valószínűleg így haladtál: az 1-est párosítottad mindenkivel, aki utána jön, aztán a 2-est, de az 1-gyel már nem, mert az a pár megvolt. Vagyis a belső felsorolás **minden körben máshonnan indul**:
+
+```python id=ex17 level=3 vary="gepek:2:7:1"
+gepek = 4
+for egyik in range(1, gepek):
+    for masik in range(egyik + 1, gepek + 1):
+        print(f"{egyik}-{masik}", end="  ")
+    print()
+```
+
+```output for=ex17
+1-2  1-3  1-4  
+2-3  2-4  
+3-4  
+```
+
+:::explain for=ex17
+- L2: Az utolsó gépnek már nincs új párja, ezért itt elég az utolsó előttiig menni: a `range` a 4-et kihagyja.
+- L3: A belső ciklus kezdete a külső változóból számolódik: eggyel az éppen vizsgált gép után. Így nem lesz `2-1`, ami ugyanaz, mint az `1-2`, és `2-2` sem. A végére a `+ 1` azért kell, hogy a 4-es gép benne legyen.
+- L4-5: Egy sorba az azonos gép párjai kerülnek, és minden sor eggyel rövidebb.
+:::
+
+A párok száma 3 + 2 + 1 = 6. Állítsd át a gépek számát 5-re, és mondd meg előre, hány pár jön ki. Ez a minta sokszor visszatér: minden csapat minden csapattal játszik, minden fájlt minden másikkal össze kell vetni.
 
 :::exercise id=pb-ulohely objective=o4 kind=program ladder=try check=pb_ulohely
 **Ülőhelyek.** Egy teremben soronként betűvel jelölik a székeket. Írd ki a helyeket, minden sort külön sorba, szóközzel elválasztva: 3 sornál és `ABCD` székeknél az első sor `1A 1B 1C 1D`, a második `2A 2B 2C 2D`, a harmadik `3A 3B 3C 3D`.
@@ -963,7 +1060,7 @@ Az új felhasználónév: kovacs.anna3
 :::
 
 :::misconception id=m-behuzas-ciklus
-**Tévhit:** Mindegy, hogy az összesítő `print` a ciklusban vagy utána áll. **Valójában:** ha be van húzva, a ciklusmag része, és minden körben lefut; ha nincs, csak egyszer, a ciklus után. **Miért fontos:** a hiba nem ad hibaüzenetet: a program helyes részeredményeket ír ki minden körben, vagy csak az utolsó elemet dolgozza fel.
+**Tévhit:** Mindegy, hogy az összesítő `print` a ciklusban vagy utána áll. **Valójában:** ha be van húzva, a ciklusmag része, és minden körben lefut; ha nincs, csak egyszer, a ciklus után. **Miért fontos:** erről nem kapsz üzenetet: a program részeredményeket ír ki minden körben, vagy csak az utolsó elemet dolgozza fel.
 :::
 
 ## Feladatok
@@ -973,7 +1070,7 @@ Az új felhasználónév: kovacs.anna3
 
 **Terv** Ismeretlen számú sor jön, ezért `while` kell, záró jellel. Három gyűjtőváltozó, mind a ciklus előtt: a hibák száma, a figyelmeztetések száma és az első hiba ideje (üres szöveg, amíg nincs hiba). A ciklusmagban: beolvasás, üres sornál kilépés, majd a szint vizsgálata. Az első hiba idejét csak akkor írjuk be, ha még üres; így a későbbi hibák nem írják felül. A próbaadat: két hiba, köztük egy figyelmeztetés, és egy INFO sor; a határeset: egy olyan részlet, amelyben nincs hiba.
 
-**Megvalósítás** Az első változat a [3. fejezet](chapter:P3) szerint egy `while` feltétellel dolgozik:
+**Megvalósítás** Az első változat a `while` feltételébe teszi a megállást, ahogy a záró jeles példa tette:
 
 ```python runnable=false
 hibak = 0
@@ -1020,7 +1117,21 @@ Hibák: 2, figyelmeztetések: 1
 Az első hiba ideje: 03:14:07
 ```
 
-**Ellenőrzés** A négy sorból kettő hiba, egy figyelmeztetés, és az első hiba ideje 03:14:07, nem a későbbi 03:16:12: az `elso_hiba == ""` feltétel csak az első hibánál igaz. A határeset kézzel: ha egyetlen hiba sincs, a `hibak` 0 marad, és az utolsó `if` miatt nem jelenik meg üres időpont. Ha rögtön üres sort kap, mindkét szám 0. A nyomkövetés: az 1. körben `hibak` = 1 és `elso_hiba` = `"03:14:07"`; a 2. körben `figyelmeztetesek` = 1; a 3. körben nem változik semmi; a 4. körben `hibak` = 2, az `elso_hiba` marad; az 5. körben üres sor, `break`. A tanulság: (1) a ciklusmagnak tovább kell lépnie a következő elemre; (2) a gyűjtőváltozók a ciklus előtt kapnak kezdőértéket; (3) az „első” értéket egy feltétel védi a felülírástól.
+**Ellenőrzés** Vezessük végig a négy sort és az üreset. A táblázat azt mutatja, mennyi a három változó az egyes körök végén:
+
+| Kör | A sor szintje | `hibak` | `figyelmeztetesek` | `elso_hiba` |
+| --- | --- | --- | --- | --- |
+| 1. | ERROR | 1 | 0 | `"03:14:07"` |
+| 2. | WARN | 1 | 1 | `"03:14:07"` |
+| 3. | INFO | 1 | 1 | `"03:14:07"` |
+| 4. | ERROR | 2 | 1 | `"03:14:07"` |
+| 5. | üres sor | 2 | 1 | `"03:14:07"` |
+
+A 4. sor a fontos: a hibák száma nő, az első hiba ideje mégsem változik, mert az `elso_hiba == ""` már hamis. Az 5. körben a `break` a számolás előtt kilép.
+
+Két határeset maradt. Ha egyetlen hiba sincs, a `hibak` 0 marad, és az utolsó `if` miatt nem jelenik meg üres időpont. Ha rögtön üres sor jön, mindkét szám 0.
+
+Három dolgot érdemes innen elvinni. A ciklusmagnak tovább kell lépnie a következő elemre. A gyűjtőváltozók a ciklus előtt kapnak kezdőértéket. Az „első” értéket pedig egy feltétel védi meg attól, hogy a későbbiek felülírják.
 :::
 
 :::explain for=ex10
@@ -1031,7 +1142,9 @@ Az első hiba ideje: 03:14:07
 :::
 
 :::exercise id=gy-osszeg objective="o2 o3" kind=program ladder=guided check=gy_osszeg
-**Lemezek összesítése.** A program kérje be soronként a lemezek foglalt helyét GB-ban, üres sorig. A nem egész számot (például `1TB`) hagyja ki egy üzenettel. A végén írja ki, hány lemezt kapott, mennyi az összes foglalt hely, és mekkora a legnagyobb: `3 lemez, összesen 1350 GB, a legnagyobb 600 GB`. Ha egyetlen érvényes szám sem jött, ezt írja ki: `Nem adtál meg lemezt.` A lépések:
+**Lemezek összesítése.** A program kérje be soronként a lemezek foglalt helyét GB-ban, üres sorig. A nem egész számot (például `1TB`) hagyja ki egy üzenettel. A végén írja ki, hány lemezt kapott, mennyi az összes foglalt hely, és mekkora a legnagyobb: `3 lemez, összesen 1350 GB, a legnagyobb 600 GB`. Ha egyetlen érvényes szám sem jött, ezt írja ki: `Nem adtál meg lemezt.`
+
+A lépések:
 
 1. a három gyűjtőváltozó (`darab`, `osszeg`, `legnagyobb`) kezdőértéke a ciklus előtt: mindhárom 0;
 2. a ciklus `while True:` legyen; a beolvasás kész a kiinduló kódban;
@@ -1086,13 +1199,33 @@ A legnagyobb érték keresése: `if szam > legnagyobb: legnagyobb = szam`. Mivel
 :::
 
 :::solution for=gy-osszeg
-Az `500`, `600`, `abc`, `250` és üres sor bemenetre: az első körben `darab` = 1, `osszeg` = 500, `legnagyobb` = 500; a másodikban 2, 1100, 600; a harmadikban az `abc` nem szám, a `continue` átugorja; a negyedikben 3, 1350, és a 250 nem nagyobb a 600-nál, ezért a `legnagyobb` marad; az ötödikben üres sor, `break`. Az eredmény: `3 lemez, összesen 1350 GB, a legnagyobb 600 GB`. Ha rögtön üres sor jön, a `darab` 0, és a `Nem adtál meg lemezt.` jelenik meg.
+Kövesd végig az `500`, `600`, `abc`, `250` és üres sor bemenetet. A változók a körök végén:
 
-Tipikus hibák: (1) a gyűjtőváltozók nullázása a ciklusban, ekkor minden körben újraindulnak, és csak az utolsó szám marad; (2) a `continue` helyett nincs semmi, ekkor az `int("abc")` `ValueError` hibát ad; (3) a `legnagyobb = szam` feltétel nélkül, ekkor az utolsó szám lesz a „legnagyobb”; (4) a kiírás behúzva a ciklusba, ekkor minden sor után megjelenik egy részösszesítés. Egy korlát: ha negatív számok is előfordulhatnának, a 0 nem jó kezdőérték a legnagyobbhoz; ilyenkor az első érvényes szám legyen az.
+| A bemenet | `darab` | `osszeg` | `legnagyobb` | Mi történt? |
+| --- | --- | --- | --- | --- |
+| `500` | 1 | 500 | 500 | az első szám nagyobb a 0 kezdőértéknél |
+| `600` | 2 | 1100 | 600 | új legnagyobb |
+| `abc` | 2 | 1100 | 600 | nem szám, a `continue` átugorja |
+| `250` | 3 | 1350 | 600 | nem nagyobb, a `legnagyobb` marad |
+| üres sor | 3 | 1350 | 600 | `break` |
+
+Tipikus hibák, és amiről felismered őket:
+
+- a gyűjtőváltozók nullázása a ciklusban áll: a végén csak az utolsó szám látszik;
+- a `continue` hiányzik: az `abc` után `ValueError` állítja le a programot;
+- a `legnagyobb = szam` feltétel nélkül szerepel: az utolsó szám lesz a „legnagyobb”;
+- a kiírás be van húzva a ciklusba: minden sor után megjelenik egy részösszesítés.
+
+Egy korlát: a foglalt hely nem lehet negatív, ezért jó a 0 kezdőértéknek. Ha negatív számok is előfordulhatnának, az első érvényes számból kellene indulni.
 :::
 
 :::exercise id=gy-probalkozas objective="o3 o5" kind=debug ladder=independent check=gy_probalkozas
-**Hibás újrapróbálás.** Az alábbi program legfeljebb háromszor kér egy portszámot (1 és 65535 között). Ha érvényes számot kap, elfogadja és kilép; ha háromszor sem kap érvényeset, a `port` 0 lesz, és egyszer kiírja: `Túl sok hibás próbálkozás, kilépés.` A program hibás: csak két próbát enged, és a hibaüzenet minden rossz próba után megjelenik, nem csak a végén. Keresd meg és javítsd mindkét hibát. A változónevek és a kiírt szövegek maradjanak. Próbáld ki ezekkel: `abc`, `70000`, `443` (a harmadik próbára elfogadja); és három rossz válasszal.
+**Hibás újrapróbálás.** Ennek a programnak legfeljebb háromszor kellene portszámot kérnie (1 és 65535 között):
+
+- ha érvényes számot kap, elfogadja, és kilép;
+- ha háromszor sem kap érvényeset, a `port` értéke 0 lesz, és a végén **egyszer** kiírja: `Túl sok hibás próbálkozás, kilépés.`
+
+Nem ezt teszi. Futtasd le két bemenettel, és írd fel, mit látsz és mit vártál: először `abc`, `70000`, `443` (a harmadikat el kellene fogadnia), aztán három rossz válasszal. Két külön hiba van benne; egyszerre csak az egyiket javítsd. A változónevek és a kiírt szövegek maradjanak.
 :::
 
 ```python starter=gy-probalkozas
@@ -1128,11 +1261,72 @@ A `range` záró értéke nincs benne a sorozatban, ezért három próbához `ra
 :::
 
 :::solution for=gy-probalkozas
-**Tünet 1:** az `abc`, `70000`, `443` bemenetre a program a 443-at már meg sem kérdezi. **Hipotézis:** kevés a próbálkozás. **Ellenőrzés:** a `range(1, 3)` az 1-et és a 2-t adja, a 3 már nincs benne. **Javítás:** `range(1, 4)`.
+A két hiba külön tünetet ad, ezért külön érdemes végigmenni rajtuk.
 
-**Tünet 2:** a hibaüzenet minden rossz próba után megjelenik, és a második rossz próba után is a program kilépés nélkül tovább kérdezne. **Hipotézis:** az `else` rossz helyen áll. **Ellenőrzés:** az `else` az `if`-fel egy szintre van behúzva, tehát az `if`-hez tartozik: minden olyan körben lefut, amelyben a próba rossz. **Javítás:** az `else` a `for`-hoz kell, a `for`-ral azonos behúzással: akkor fut le, ha a ciklus `break` nélkül ért véget, vagyis egyik próba sem volt jó. A rossz próbákhoz egy külön `print("Érvénytelen port.")` kerülhet a ciklusmag végére.
+**A 443-at már meg sem kérdezi.** Feltevés: kevés a próbálkozás. Ellenőrzés: a `range(1, 3)` az 1-et és a 2-t adja, a 3 nincs benne. Javítás: `range(1, 4)`.
 
-A tanulság: a két hibás változat egyaránt helyesen fogadja el az első próbára adott érvényes portot; a hibák csak a rossz próbákkal és a „pont az utolsó próba jó” esettel jönnek elő.
+**Az üzenet minden rossz próba után megjelenik.** Feltevés: az `else` rossz helyen áll. Ellenőrzés: egy szintre van behúzva az `if`-fel, tehát hozzá tartozik, és minden körben lefut, amelyben a próba rossz. Javítás: a `for`-ral azonos behúzás kell. Így akkor fut le, ha a ciklus `break` nélkül ért véget, vagyis egyik próba sem volt jó.
+
+Ha a program elsőre jó portot kap, mindkét hibával együtt is helyesen működik. A bajok csak rossz próbákkal jönnek elő, és azzal az esettel, amikor éppen az **utolsó** próba jó. Ezért kellett két különböző bemenet.
+:::
+
+:::exercise id=gy-futas objective="o2" kind=program ladder=independent recalls="P1.o2 P2.o3" check=gy_futas
+**Mennyi volt a futás?** Egy futó minden kilométer idejét beírja `perc:másodperc` alakban, egymás alá, üres sorig. A program írja ki, hány kilométer volt, és mennyi az összes idő `óra:perc:másodperc` alakban, a percet és a másodpercet mindig két számjeggyel.
+
+Az `5:40`, `6:05` és `5:35` bemenetre a válasz `3 km, összesen 0:17:20`. Minden sor jó alakú, de egy gyalogos kilométer percei egyjegyűek és kétjegyűek is lehetnek, és egy hosszú túránál az összeg több óra is lehet. Ha rögtön üres sor jön, a válasz `0 km, összesen 0:00:00`.
+
+Számold ki kézzel a három idő összegét. Mit csináltál, amikor a másodpercekből több lett hatvannál? A programnak is ezt kell tennie.
+:::
+
+```python solves=gy-futas
+darab = 0
+osszes = 0
+while True:
+    sor = input("Kilométer ideje (üres: vége): ")
+    if sor == "":
+        break
+    jel = sor.find(":")
+    osszes += int(sor[:jel]) * 60 + int(sor[jel + 1:])
+    darab += 1
+ora = osszes // 3600
+perc = osszes % 3600 // 60
+mp = osszes % 60
+print(f"{darab} km, összesen {ora}:{perc:02d}:{mp:02d}")
+```
+
+```python solves=gy-futas alt="Külön perc és másodperc, átvitellel"
+darab = 0
+percek = 0
+masodpercek = 0
+while True:
+    sor = input("Kilométer ideje (üres: vége): ")
+    if sor == "":
+        break
+    jel = sor.find(":")
+    percek += int(sor[:jel])
+    masodpercek += int(sor[jel + 1:])
+    darab += 1
+percek += masodpercek // 60
+masodpercek = masodpercek % 60
+print(f"{darab} km, összesen {percek // 60}:{percek % 60:02d}:{masodpercek:02d}")
+```
+
+:::hint for=gy-futas level=1
+Két kisebb feladat van benne. Az egyik: egy sorból két számot kapni, a kettőspont előttit és utánit. Ha elakadsz, a [2. fejezet](chapter:P2) gépnévbontója ugyanezt teszi a ponttal. A másik: sok másodpercből óra, perc és másodperc. Ezt az [1. fejezet](chapter:P1) két művelete, az egész osztás és a maradék oldja meg.
+:::
+
+:::hint for=gy-futas level=2
+Válassz egyetlen egységet, és mindent abban gyűjts: a sor ideje másodpercben `perc * 60 + mp`. A ciklusban csak egy összeg nő. A felbontás a ciklus után jön, egyszer: `// 3600`, a maradékból `// 60`, végül `% 60`.
+:::
+
+:::solution for=gy-futas
+Az `5:40`, `6:05` és `5:35` percei összesen 16, a másodpercei 80. A 80 másodperc 1 perc és 20 másodperc, tehát 17 perc 20 másodperc. Ezt a váltást egyszer elég elvégezni, a végén.
+
+A feladat nem mondta, milyen eszköz kell hozzá, csak azt, hogy egy jel két részre osztja a sort, és hogy hatvan egységenként lépünk tovább. Az elsőre a `find` és két szelet való, a másodikra az egész osztás és a maradék. Az üres bemenetnél nem kell külön ág: 0 másodpercből is `0:00:00` lesz.
+
+**A két megoldás összevetése.** Az első mindent egyetlen egységre vált, és abban számol. Így egy gyűjtőváltozó elég, és ha később átlag is kell, csak osztani kell a darabszámmal. A második két gyűjtőt vezet, és az átvitelről külön kell gondoskodnia: ha a `percek += masodpercek // 60` kimarad, `0:16:20` jön ki, és semmi nem jelzi a hibát.
+
+Tipikus hibák: a `:02d` elmarad, és `0:7:5` jelenik meg; a perceknél `osszes // 60` áll a maradék nélkül, ezért egy órán túl `1:75:10` lesz belőle.
 :::
 
 :::exercise id=gy-leghosszabb objective="o2 o3" kind=program ladder=independent check=gy_leghosszabb
@@ -1234,7 +1428,15 @@ Figyeld meg, mitől volt könnyű a módosítás: a megállás, a számolás és
 :::
 
 :::exercise id=gy-hostnev objective=o4 kind=program ladder=transfer check=gy_hostnev
-**Gépnév-címke ellenőrzése.** Egy gépnév pontokkal elválasztott részekből, címkékből áll (`web01.example.com`: `web01`, `example`, `com`). Egy címke a szabványok szerint (RFC 1123 és RFC 1035) legfeljebb 63 karakter, csak betűt, számjegyet és kötőjelet tartalmazhat, betűvel vagy számjeggyel kezdődik, és nem végződhet kötőjellel. A program kérjen be **egy** címkét, alakítsa kisbetűssé, és döntse el, érvényes-e. Az eredmény a `ervenyes` logikai változóba kerüljön, és a program írja ki: `Érvényes címke.` vagy `Érvénytelen címke: <ok>`. Az ok lehet `üres`, `túl hosszú`, `tiltott karakter: '_'` vagy `kötőjellel kezdődik vagy végződik`. A fejezet ezt a feladatot így nem mutatta meg; a karakterenkénti vizsgálatot (a ciklus `else` ágával) kell összekötnöd a [3. fejezet](chapter:P3) döntéseivel. Az ellenőrzés sok névvel, a határesetekkel együtt lefuttatja a programot.
+**Gépnév-címke ellenőrzése.** Egy gépnév pontokkal elválasztott részekből, címkékből áll (`web01.example.com`: `web01`, `example`, `com`). Egy címke a szabványok szerint (RFC 1123 és RFC 1035) legfeljebb 63 karakter, csak betűt, számjegyet és kötőjelet tartalmazhat, betűvel vagy számjeggyel kezdődik, és nem végződhet kötőjellel. 
+
+A program kérjen be **egy** címkét, alakítsa kisbetűssé, és döntse el, érvényes-e:
+
+- az eredmény az `ervenyes` logikai változóba kerüljön;
+- jó címkénél ezt írja ki: `Érvényes címke.`
+- rossznál ezt: `Érvénytelen címke: <ok>`, ahol az ok `üres`, `túl hosszú`, `tiltott karakter: '_'` vagy `kötőjellel kezdődik vagy végződik`.
+
+Ilyen feladatot a fejezet nem mutatott meg. Előbb válogasd szét a szabályokat: melyik szól a címke egészéről, és melyik minden egyes karakterről? Az ellenőrzés sok névvel, a határesetekkel együtt is lefuttatja a programot.
 :::
 
 ```python starter=gy-hostnev
@@ -1270,9 +1472,26 @@ Kezdd `ervenyes = False` értékkel, és csak a ciklus `else` ágában legyen `T
 :::
 
 :::solution for=gy-hostnev
-A gondolatmenet: a címkét először egészében ellenőrizzük, mert ezek az esetek egyszerűek, és az üres címkén a karakterenkénti ciklus nem is futna le (ekkor a ciklus `else` ága tévesen érvényesnek mondaná). Utána a karakterek: az első tiltott karakternél `break`, és ha a ciklus végigért, a címke érvényes. Az `ervenyes` kezdőértéke `False`, így minden hibaágban helyes marad. Ellenőrzés: `web01`, `Web-01` (kisbetűsítve), `01web` (az RFC 1123 óta számjeggyel is kezdődhet) és egy 63 karakteres címke érvényes; az üres, a 64 karakteres, a `-web`, a `web-`, a `web_01` és a `web.01` érvénytelen (egy címkében nem lehet pont).
+A szabályok két csoportba esnek. Három a címke egészéről szól (üres, túl hosszú, kötőjel a szélén), ezekhez elég egy `if`–`elif` lánc. A negyedik minden egyes karakterről, ahhoz ciklus kell: az első tiltottnál `break`, és ha a ciklus végigért, a címke érvényes.
 
-Tipikus hibák: (1) az üres címke ellenőrzése kimarad, ekkor a ciklus egyszer sem fut, az `else` lefut, és az üres címke „érvényes”; (2) az `else` az `if`-hez kerül a `for` helyett, ekkor az első rendben lévő karakter után már „érvényes” lesz; (3) `len(cimke) >= 63` a `> 63` helyett, ekkor a pontosan 63 karakteres, szabályos címkét elutasítja. A szabványok az egész névre is adnak korlátot (legfeljebb 255 karakter); a teljes név pontok mentén szétbontva, címkénként ellenőrizhető, ehhez a [6. fejezet](chapter:P6) `split` metódusa kényelmes.
+A sorrend sem mindegy. Az üres címkén a ciklus egyszer sem futna le, `break` sem volna, ezért az `else` ága érvényesnek mondaná. Az ürességet tehát előbb kell megnézni. Az `ervenyes` kezdőértéke `False`, így csak egyetlen helyen kell átírni, ott, ahol minden vizsgálat sikerült.
+
+| Próba | Várt válasz | Mit ellenőriz? |
+| --- | --- | --- |
+| `web01`, `Web-01` | érvényes | a rendes eset és a kisbetűsítés |
+| `01web` | érvényes | az RFC 1123 óta számjeggyel is kezdődhet |
+| 63 és 64 karakter | érvényes, illetve túl hosszú | a határ két oldala |
+| `-web`, `web-` | érvénytelen | kötőjel a két szélen |
+| `web_01`, `web.01` | érvénytelen | tiltott karakter; egy címkében pont sem lehet |
+| üres | érvénytelen | a ciklus el sem indulna |
+
+Tipikus hibák:
+
+- kimarad az üres címke vizsgálata, és az üres szöveg „érvényes” lesz;
+- az `else` az `if`-hez kerül a `for` helyett, és már az első jó karakter után megjelenik, hogy érvényes;
+- `len(cimke) >= 63` áll a `> 63` helyett, és a pontosan 63 karakteres, szabályos címkét elutasítja.
+
+A szabványok az egész névre is adnak korlátot (legfeljebb 255 karakter); a teljes név pontok mentén szétbontva, címkénként ellenőrizhető, ehhez a [6. fejezet](chapter:P6) `split` metódusa kényelmes.
 :::
 
 :::claim id=c-hostname
@@ -1561,7 +1780,9 @@ A két napot `A 90% elérése: 11. nap` és `A lemez megtelik: 16. nap` alakban 
 :::
 
 :::solution for=v-elorejelzes
-A lépések: a két esetet, amelyben nincs mit számolni, előbb kezeljük (`if`–`elif`). A sorrend számít: a tele lemez kerül előre, különben a 100 GB-ból 100 GB foglalt, nem növekvő lemezre azt írná a program, hogy „nem telik meg”. A 0%-os növekedésnél pedig a ciklus csak a napok korlátján állna meg. A ciklus addig fut, amíg a lemez nincs tele **és** nem telt el 3650 nap; a második feltétel biztosítja, hogy a ciklus nagyon kicsi növekedésnél is véget érjen. A 90%-os napot egy gyűjtőváltozó jegyzi fel, csak az első alkalommal.
+A két esetet, amelyben nincs mit számolni, előbb kezeljük (`if`–`elif`). A sorrend itt is számít: a tele lemez kerül előre, különben egy tele lemezre, amelyik nem nő, azt írná a program, hogy „nem telik meg”.
+
+A ciklus addig fut, amíg a lemez nincs tele **és** nem telt el 3650 nap. A második feltétel miatt nagyon kicsi növekedésnél is véget ér. A 90%-os napot egy gyűjtőváltozó jegyzi fel, csak az első alkalommal.
 
 ```python id=ex11 level=3
 meret = int(input("Lemez mérete (GB): "))

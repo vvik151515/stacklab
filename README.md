@@ -116,6 +116,9 @@ létre vagy változott meg. Minden futás külön, ideiglenes mappában történ
 a tanuló saját fájljaihoz nem nyúl
 ([ADR 0035](docs/adr/0035-files-next-to-the-program.md)).
 
+A saját próbaeset is állhat fájlokból: a tanuló átírja vagy elveszi a bemeneti
+fájlt, és megmondja, mi jelenik meg a képernyőn, és mi kerül a kimeneti fájlba.
+
 ![Egy példa a bemeneti fájllal, és amit a futás a mappában megváltoztatott](docs/img/fajlok.png)
 
 ### Terv a kód előtt
@@ -559,6 +562,5 @@ nem kell AI-modell
 ## Állapot
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
-**v0.4.2** (az átdolgozott 1–19. fejezet); a munka a **v0.5**-ön
-folyik. A 20. és a 21. fejezet már a fő ágon van, a következő kiadással
-kerül a tanuláshoz használt példányba. A repó privát, licenc még nincs választva.
+**v0.4.3** (az 1–21. fejezet); a munka a **v0.5**-ön folyik. A repó
+privát, licenc még nincs választva.

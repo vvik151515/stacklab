@@ -82,7 +82,24 @@ class CaseIn(BaseModel):
     stdin: str = Field(default="", max_length=4000)
     values: dict[str, str] = Field(default_factory=dict, max_length=20)
     call: str = Field(default="", max_length=1000)
-    expected: str = Field(min_length=1, max_length=4000)
+    expected: str = Field(default="", max_length=4000)  # what is printed, or the value of the call
+    # only for a task with files: their texts (``None``: not there), what the program leaves in the ones it writes,
+    # and the parts the learner said nothing about
+    files: dict[str, Annotated[str, Field(max_length=4000)] | None] = Field(default_factory=dict, max_length=12)
+    written: dict[str, Annotated[str, Field(max_length=4000)]] = Field(default_factory=dict, max_length=12)
+    unsaid: list[Annotated[str, Field(max_length=100)]] = Field(default_factory=list, max_length=12)
+
+    def said(self) -> dict[str, str]:
+        return {planning.SCREEN: self.expected, **self.written}
+
+    def label(self) -> str:
+        if self.files:
+            typed = [self.stdin.strip()] if self.stdin.strip() else []
+            texts = [
+                f"{k}: nincs ott" if v is None else f"{k}:\n{v.strip() or '(üres)'}" for k, v in self.files.items()
+            ]
+            return "\n\n".join(typed + texts)
+        return self.call or self.stdin or ", ".join(f"{k} = {v}" for k, v in self.values.items())
 
 
 class CasesIn(BaseModel):
@@ -601,7 +618,9 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
 
     def case_of(shape: dict[str, Any], c: CaseIn) -> dict[str, Any]:
         try:
-            return planning.case_of(shape, c.stdin, c.values, c.call)
+            if not any(text.strip() for text in c.said().values()):
+                raise ValueError("írd be, minek kell történnie")
+            return planning.case_of(shape, c.stdin, c.values, c.call, c.files)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
 
@@ -609,16 +628,28 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     def plan_trial(cid: str, exercise: str, body: CaseIn) -> dict[str, Any]:
         """Is the output the learner expects for their own case right? The right one is not told."""
         shape, reference, wrong = task(cid, exercise)
-        return planning.try_out(shape, reference, wrong, case_of(shape, body), body.expected)
+        case = case_of(shape, body)
+        if "files" in shape:
+            return planning.try_files(shape, reference, wrong, case, body.said())
+        return planning.try_out(shape, reference, wrong, case, body.expected)
 
     @app.post("/api/plan/{cid}/{exercise}/run")
     def plan_run(cid: str, exercise: str, body: CasesIn) -> list[dict[str, Any]]:
         """The learner's program on the learner's own cases; it does not count as a check."""
         shape, _, _ = task(cid, exercise)
-        named = [(c, c.call or c.stdin or ", ".join(f"{k} = {v}" for k, v in c.values.items())) for c in body.trials]
-        return planning.run_own(
-            body.code, [{"case": case_of(shape, c), "label": label, "expected": c.expected} for c, label in named]
-        )
+        trials = [
+            {
+                "case": case_of(shape, c),
+                "label": c.label(),
+                "expected": c.expected,
+                "said": c.said(),
+                "unsaid": c.unsaid,
+            }
+            for c in body.trials
+        ]
+        if "files" in shape:
+            return planning.run_own_files(shape, body.code, trials)
+        return planning.run_own(body.code, trials)
 
     @app.post("/api/trace")
     def trace_code(body: RunIn) -> dict[str, Any]:

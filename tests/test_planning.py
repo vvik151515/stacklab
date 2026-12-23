@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import ast
 from pathlib import Path
+from typing import Any
 
 import pytest
 
-from stacklab import planning
+from stacklab import planning, situations
 from stacklab.config import load_config
+from stacklab.core.parse import parse_chapter
 from stacklab.server.content import Library
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,7 +93,153 @@ def test_the_sample_solutions_run_on_the_values_shown() -> None:
                 continue
             found = library.planning_task(cid, exercise)
             assert found is not None
+            if "files" in shape:
+                case = planning.case_of(
+                    shape, "kedd: rendben", {}, folder={f["name"]: f["text"] for f in shape["files"]}
+                )
+                trial = {"case": case, "label": "", "said": {}, "unsaid": [planning.SCREEN, *shape["writes"]]}
+                assert planning.run_own_files(shape, found[1], [trial])[0]["passed"], (cid, exercise)
+                got, _ = situations.run_job({"mode": "run", "program": found[1], "cases": [case]}, 10)
+                assert set(got[0].get("files", {})) <= set(shape["writes"]), (cid, exercise)
+                continue
             rows = planning.run_own(found[1], [{"case": {"values": shape["values"]}, "label": "", "expected": ""}])
             assert rows[0]["error"] is None, (cid, exercise, rows)
             offered += 1
     assert offered >= 5
+
+
+FILES = [{"name": "be.txt", "text": "3\n4\n", "encoding": "utf-8", "newline": "lf"}]
+OLD = {"name": "ossz.txt", "text": "régi\n", "encoding": "utf-8", "newline": "lf"}
+SUMS = """
+try:
+    with open("be.txt", encoding="utf-8") as f:
+        szamok = [int(sor) for sor in f if sor.strip()]
+except FileNotFoundError:
+    raise SystemExit("Nincs be.txt.")
+except ValueError:
+    raise SystemExit("Hibás sor: ez nem szám.")
+with open("ossz.txt", "w", encoding="utf-8") as f:
+    print(sum(szamok), file=f)
+print("Kész:", len(szamok))
+"""
+EARLY = SUMS.replace("\ntry:", '\nopen("ossz.txt", "w").close()\ntry:', 1)  # empties the old result first
+
+
+def _said(case: dict[str, str | None], **said: str) -> dict[str, Any]:
+    shape = planning.form(SUMS, "", given=[*FILES, OLD])
+    assert shape is not None and shape["writes"] == ["ossz.txt"]
+    told = {planning.SCREEN: said.get("screen", ""), "ossz.txt": said.get("ossz", "")}
+    return planning.try_files(shape, SUMS, [EARLY], planning.case_of(shape, "", {}, folder=case), told)
+
+
+def test_a_case_may_consist_of_files() -> None:
+    """Chapters 20 and 21 offered no examples of one's own, because their tasks read files (casebook C083)."""
+    new: dict[str, str | None] = {"be.txt": "5\n", "ossz.txt": "régi\n"}
+    assert _said({f["name"]: f["text"] for f in [*FILES, OLD]}, screen="Kész: 2")["verdict"] == "example"
+    assert _said(new, screen="Kész: 1", ossz="5")["verdict"] == "right"
+    assert _said(new, screen="Kész: 2", ossz="5")["off"] == [planning.SCREEN]
+    assert _said(new, screen="kész:1", ossz="5")["verdict"] == "almost"
+    assert _said(new, screen="Kész: 1", ossz="régi")["off"] == ["ossz.txt"]
+
+
+def test_a_part_left_out_is_named_and_not_judged() -> None:
+    case: dict[str, str | None] = {"be.txt": "5\n", "ossz.txt": "régi\n"}
+    got = _said(case, screen="Kész: 1")
+    assert (got["verdict"], got["unsaid"]) == ("right", ["ossz.txt"])
+
+
+@pytest.mark.parametrize("old", ["", "régi"])
+def test_a_missing_file_is_a_case_and_the_old_result_must_stay(old: str) -> None:
+    got = _said({"be.txt": None, "ossz.txt": "régi\n"}, screen="Nincs be.txt.", ossz=old)
+    assert (got["verdict"], got["unsaid"], got["catches"]) == ("right", [], 1), "one mistake empties the file"
+
+
+def test_the_file_of_an_earlier_run_can_lie_there_although_the_task_shows_none() -> None:
+    shape = planning.form(SUMS, "", given=FILES)
+    assert shape is not None and [f["name"] for f in shape["files"]] == ["be.txt"]
+    case = planning.case_of(shape, "", {}, folder={"be.txt": None, "ossz.txt": "régi\n"})
+    got = planning.try_files(shape, SUMS, [EARLY], case, {planning.SCREEN: "Nincs be.txt."})
+    assert (got["verdict"], got["catches"]) == ("right", 1)
+
+
+def test_the_learners_own_words_count_up_to_the_colon() -> None:
+    shape = planning.form(SUMS, "", given=FILES, own_words=True)
+    assert shape is not None
+    case = planning.case_of(shape, "", {}, folder={"be.txt": "sok\n"})
+    said = {planning.SCREEN: "Hibás sor: a sok betűkből áll"}
+    assert planning.try_files(shape, SUMS, [], case, said)["verdict"] == "right"
+    assert planning.try_files({**shape, "own_words": False}, SUMS, [], case, said)["verdict"] == "wrong"
+
+
+def test_the_learners_program_runs_on_cases_with_files() -> None:
+    shape = planning.form(SUMS, "", given=[*FILES, OLD])
+    assert shape is not None
+    case = planning.case_of(shape, "", {}, folder={"ossz.txt": "régi\n"})
+    trial = {"case": case, "label": "", "said": {planning.SCREEN: "Nincs be.txt."}, "unsaid": []}
+    assert planning.run_own_files(shape, SUMS, [trial])[0]["passed"]
+    (row,) = planning.run_own_files(shape, EARLY, [trial])
+    assert not row["passed"] and "ossz.txt" in row["actual"]
+    assert planning.run_own_files(shape, EARLY, [{**trial, "unsaid": ["ossz.txt"]}])[0]["passed"]
+
+
+def test_a_file_of_a_case_is_stored_like_the_one_of_the_task() -> None:
+    """The byte order mark and the line ends are the point of the task with two lists of names."""
+    given = [{"name": "be.txt", "text": "Anna\n", "encoding": "utf-8-sig", "newline": "crlf"}]
+    program = 'print(open("be.txt", "rb").read())\n'
+    shape = planning.form(program, "", given=given)
+    assert shape is not None
+    case = planning.case_of(shape, "", {}, folder={"be.txt": "Béla\n"})
+    said = {planning.SCREEN: repr("\ufeffBéla\r\n".encode())}
+    assert planning.try_files(shape, program, [], case, said)["verdict"] == "right"
+    latin = planning.form(program, "", given=[{**given[0], "encoding": "cp1250"}])
+    assert latin is not None
+    with pytest.raises(ValueError, match="ebben a kódolásban nincs ilyen jel: λ"):
+        planning.case_of(latin, "", {}, folder={"be.txt": "λ"})
+
+
+def test_a_case_may_have_both_keyboard_input_and_files() -> None:
+    program = 'with open("be.txt", "a", encoding="utf-8") as ki:\n    ki.write(input() + "\\n")\n'
+    shape = planning.form(program, "", given=FILES)
+    assert shape is not None and shape["stdin"] and shape["writes"] == ["be.txt"]
+    case = planning.case_of(shape, "5", {}, folder={"be.txt": "3\n"})
+    assert planning.try_files(shape, program, [], case, {"be.txt": "3\n5"})["verdict"] == "right"
+
+
+@pytest.mark.parametrize(
+    ("program", "names"),
+    [
+        ('uj = Path("a.uj")\nuj.write_text("1")\nuj.replace("a.txt")\n', ["a.txt"]),
+        ('KI = "b.txt"\nwith open(KI, mode="a") as ki:\n    ki.write("1")\n', ["b.txt"]),
+        ('print(open("a.txt").read().replace("a", "b"))\n', []),
+        ('def ment(ut):\n    open(ut, "w").close()\n', None),
+    ],
+)
+def test_the_written_files_are_read_from_the_program(program: str, names: list[str] | None) -> None:
+    assert planning.written(ast.parse(program)) == names
+
+
+# tasks to program without a case of one's own, and why
+NO_OWN_CASE = {
+    ("P1", "v-jelentes"): "the editor is empty, so the names of the values are the learner's",
+    ("P1", "pj-monitor"): "the same",
+    ("M1", "pj-modell"): "draws lots",
+    ("E1a", "gy-keret"): "its input is another function",
+    ("K4", "gy-forditas"): "its input is a folder with programs",
+}
+
+
+def test_every_task_to_program_offers_a_case_of_ones_own() -> None:
+    """ADR 0033 promised it for each task; files switched it off without a word (casebook C083)."""
+    library = Library.load(ROOT, load_config(ROOT))
+    without = set()
+    for cid, src in library.sources().items():
+        for n in parse_chapter(src.file.read_text(encoding="utf-8")).body.walk():
+            p = n.attrs.get("params") or {}
+            if n.type != "directive" or n.attrs["name"] not in ("exercise", "exam", "project") or "check" not in p:
+                continue
+            elsewhere = p.get("place") == "folder" or p.get("data") or p.get("ladder") == "try"
+            if elsewhere or p.get("kind") in ("debug", "design", "predict", "choose"):
+                continue
+            if library.planning_task(cid, p["id"]) is None:
+                without.add((cid, p["id"]))
+    assert {w for w in without if not w[0].startswith("U")} == set(NO_OWN_CASE)

@@ -325,6 +325,9 @@ The task.
 - `kind=modify` is a working program with a different need
   ([ADR 0031](adr/0031-from-following-to-planning.md)). It needs a `starter`,
   which has to run without an error and must not pass yet.
+- `wording=own` says that the task leaves the words after a colon to the
+  learner ("write in your own words why the line is wrong"). In the learner's own
+  test cases a line on the screen is then compared up to its colon.
 - `follows=<id>` names an earlier checked exercise. The editor starts from the
   learner's own solution of it, or from the reference if they looked at that.
   QA requires that the earlier reference does not pass here.

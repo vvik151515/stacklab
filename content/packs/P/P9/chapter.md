@@ -2141,7 +2141,7 @@ Két fájl írása között elmehet az áram, és akkor a napló már új, az eg
 
 ## A saját programod
 
-:::project id=pj-monitor builds_on="P8" thread=monitor check=pj_monitor
+:::project id=pj-monitor builds_on="P8" thread=monitor check=pj_monitor wording=own
 **A szervermonitor, 9. változat.** Eddig csak akkor működött, ha minden a helyén volt. Mostantól felügyelet nélkül is futhat: ha valami várható baj történik, megmondja, mi az, és nem rontja el a korábbi eredményt.
 
 **Mit tudjon a program?** A 8. változat minden szabálya marad, ezekkel az eltérésekkel:

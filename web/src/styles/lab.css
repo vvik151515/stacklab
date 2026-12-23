@@ -209,6 +209,11 @@
 .plan-cases > .trials, .plan-cases > .trial-new, .plan-cases > div { width: 100%; }
 .plan-cases .trials { margin: 0.3rem 0; }
 .plan-cases .trials li { grid-template-columns: 1fr 1fr auto; }
+.case-file { margin: 0.4rem 0 0.8rem; }
+.case-file .files-head { justify-content: space-between; padding: 0.2rem 0; }
+.plan .case-file .files-head label { display: flex; align-items: center; margin: 0; gap: 0.35rem; }
+.case-file textarea { width: 100%; box-sizing: border-box; }
+.plan .case-file textarea { font-family: var(--font-code); font-size: 0.85rem; }
 .case-values { display: grid; align-content: start; gap: 0.3rem; }
 .plan .case-values label { grid-template-columns: minmax(5rem, auto) 1fr; align-items: center; margin: 0; gap: 0.6rem; }
 .case-values input { min-width: 0; padding: 0.35rem 0.5rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); color: inherit; font-family: var(--font-code); font-size: 0.85rem; }

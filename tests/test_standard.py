@@ -230,7 +230,7 @@ def test_template_lists_every_standard_directive() -> None:
 
     template = (REPO / "content" / "templates" / "chapter.md").read_text(encoding="utf-8")
     used = {d for d in DIRECTIVES if f":::{d} " in template or f":::{d}\n" in template}
-    assert DIRECTIVES - used <= {"prediction", "viz", "walkthrough", "scenario", "code-ref"}
+    assert DIRECTIVES - used <= {"prediction", "trace", "viz", "walkthrough", "scenario", "code-ref"}
 
 
 def test_readme_shows_the_real_registry_output() -> None:

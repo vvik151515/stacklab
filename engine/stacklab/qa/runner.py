@@ -38,7 +38,7 @@ from stacklab import registry
 from stacklab.core import coderef, knobs, standard, syllabus
 from stacklab.core.parse import Node, parse_chapter
 from stacklab.core.validate import Context, load_claims, load_glossary, validate_chapter
-from stacklab.lab import folder, sandbox, terminal
+from stacklab.lab import folder, sandbox, table, terminal
 from stacklab.qa import mutants
 
 SCHEMA = 1
@@ -167,6 +167,20 @@ def _vary_problem(code: str, vary: str, timeout: float, data: dict[str, str] | N
     except ValueError as exc:
         return str(exc)
     return ""
+
+
+def check_trace_tables(nodes: list[Node], chapter_dir: Path) -> list[str]:
+    """A table to fill in asks about a line that runs a few times, and about names that get a value (ADR 0033)."""
+    out = []
+    for n in nodes:
+        if n.type == "directive" and n.attrs["name"] == "trace":
+            try:
+                wrong = table.problem(*table.of(n, nodes, chapter_dir))
+            except (ValueError, StopIteration) as exc:
+                wrong = str(exc) or "its example is missing"
+            if wrong:
+                out.append(f"trace table {n.attrs['params'].get('id')}: {wrong}")
+    return out
 
 
 def run_terminals(nodes: list[Node], chapter_dir: Path) -> list[ExampleRun]:
@@ -500,6 +514,7 @@ def verify(
     for r in runs:
         if not r.passed:
             reasons["code_examples"].append(f"example {r.id or '(no id)'} at line {r.line}: {r.problem}")
+    reasons["code_examples"].extend(check_trace_tables(nodes, chapter_dir))
     reasons["exercises"].extend(check_exercises(nodes, chapter_dir, timeout))
     for cid, ps in evidence.items():
         reasons["source_verification"].extend(f"claim {cid}: {p}" for p in ps)

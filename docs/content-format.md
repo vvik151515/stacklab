@@ -524,3 +524,10 @@ To print a chapter's AST:
 ```
 uv run stacklab content ast P1
 ```
+
+## Trace tables
+
+`:::trace id= for=<example> watch="i, osszeg" line=3 first="1 | 1"` asks the
+learner for the values of the watched names after each time that line has run.
+The right values come from a real run; `first=` (optional) gives the first row.
+`qa run` wants 2 to 12 rows and a value for every name.

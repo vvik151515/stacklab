@@ -31,6 +31,7 @@ LABELS = {
     "figure": "Ábra",
     "viz": "Interaktív ábra",
     "walkthrough": "Lépésenként",
+    "trace": "Követőtábla",
     "explain": "Soronként",
     "exercise": "Feladat",
     "hint": "Segítség",
@@ -241,10 +242,11 @@ class Writer:
         )
         if name == "exercise" and rung:
             label = f"{label}, {rung}"
-        if name == "exercise" and params.get("follows"):
-            label = f"{label}, folytatás: {params['follows']}"
-        if name in ("solution", "hint", "explain") and params.get("for"):
-            label = f"{label}: {params['for']}"
+        called = self.data.get("names", {})  # an id such as "gy-port" says nothing to a reader
+        if name == "exercise" and params.get("follows") in called:
+            label = f"{label}, folytatás: {called[params['follows']]}"
+        if name in ("solution", "hint", "explain", "trace") and params.get("for") in called:
+            label = f"{label}: {called[params['for']]}"
         if name == "prereq" and params.get("chapter"):
             label = f"{label}: {params['chapter']}"
         head = self.para()
@@ -264,6 +266,8 @@ class Writer:
                 rr = src.add_run(f"{ref.get('path')}, {ref.get('start')}–{ref.get('end')}. sor")
                 rr.font.size, rr.font.color.rgb = Pt(9), GREY
         self.blocks(n.get("children", []))
+        if name == "trace":  # to be filled in by hand
+            self.empty_table([w.strip() for w in params.get("watch", "").split(",")])
         if name in INTERACTIVE:
             note = self.para()
             rn = note.add_run("Interaktív elem: a webes olvasóban kipróbálható.")
@@ -271,6 +275,14 @@ class Writer:
         if name == "claim":
             self.claim_source(params.get("id", ""))
         self.box = outer
+
+    def empty_table(self, names: list[str], rows: int = 6) -> None:
+        t = self.doc.add_table(rows=rows + 1, cols=len(names) + 1, style="Table Grid")
+        for cell, text in zip(t.rows[0].cells, ["", *names], strict=True):
+            cell.paragraphs[0].add_run(text).bold = True
+        for k in range(1, rows + 1):
+            t.rows[k].cells[0].text = f"{k}."
+        self.doc.add_paragraph()
 
     def figure(self, params: dict[str, str]) -> None:
         src = params.get("src", "")

@@ -13,19 +13,20 @@ from __future__ import annotations
 
 import re
 import secrets
+import textwrap
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from stacklab import assess, backup, challenges, planning, registry, situations
+from stacklab import assess, backup, challenges, planning, puzzle, registry, situations
 from stacklab.config import Config
-from stacklab.lab import checks, errors, folder, sandbox, trace
+from stacklab.lab import checks, errors, folder, sandbox, table, trace
 from stacklab.profiles import MAX_IMPORT, SUFFIX, ProfileError, Profiles
 from stacklab.search import Search
 from stacklab.server.coach import Coach
@@ -95,6 +96,20 @@ class LessonIn(BaseModel):
     chapter: str = Field(max_length=20)
     item: str = Field(max_length=80)
     text: str = Field(max_length=NOTE_MAX)
+
+
+class PieceIn(BaseModel):
+    text: str = Field(max_length=MAX_CODE)
+    depth: int = Field(ge=0, le=12)
+
+
+class PuzzleIn(BaseModel):
+    placed: list[PieceIn] = Field(max_length=60)
+    data: str | None = Field(default=None, max_length=200)
+
+
+class TableIn(BaseModel):
+    rows: list[list[Annotated[str, Field(max_length=200)]]] = Field(max_length=40)
 
 
 class SaveCodeIn(BaseModel):
@@ -547,6 +562,26 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         me(request).add_event(cid, exercise, "check", {"passed": result["passed"], "failed": failed_checks(result)})
         return result
 
+    @app.get("/api/puzzle/{cid}/{exercise}")
+    def puzzle_pieces(cid: str, exercise: str) -> dict[str, Any]:
+        return _there(library.puzzle(cid, exercise))[1]
+
+    @app.post("/api/puzzle/{cid}/{exercise}")
+    def puzzle_check(cid: str, exercise: str, body: PuzzleIn) -> dict[str, Any]:
+        """The checks of the task on what was put together. It is help, so it does not count as an attempt."""
+        reference, made = _there(library.puzzle(cid, exercise))
+        parts = [textwrap.indent(x.text, "    " * x.depth) for x in body.placed]
+        program = "\n".join(t for t in (made["before"], *parts, made["after"]) if t) + "\n"
+        result = checks.run_checks(
+            _there(library.check_source(cid, exercise)), program, data=data_files(cid, body.data)
+        )
+        return {"result": result, "right": puzzle.right_so_far(reference, made["before"], parts)}
+
+    @app.post("/api/table/{cid}/{tid}")
+    def table_check(cid: str, tid: str, body: TableIn) -> dict[str, Any]:
+        """The values a learner expects, against a real run of the example. The right ones are not told."""
+        return table.judge(_there(library.trace_table(cid, tid))[1], body.rows)
+
     @app.post("/api/folder/{cid}/{exercise}")
     def folder_start(cid: str, exercise: str, body: CodeIn) -> dict[str, str]:
         """Make the starting folder of an exercise where the learner asked for it (ADR 0029)."""
@@ -808,6 +843,12 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
             return HTMLResponse(index)  # client-side routes
 
     return app
+
+
+def _there[T](found: T | None) -> T:
+    if found is None:
+        raise HTTPException(404, "no such task")
+    return found
 
 
 def answer[T](action: Callable[[], T]) -> T:

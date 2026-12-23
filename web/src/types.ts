@@ -79,6 +79,7 @@ export interface Chapter {
   check_inputs?: Record<string, string>;
   /** Tasks for which the learner can write test cases before the code. */
   trials: Record<string, TrialShape>;
+  puzzles: string[];
   qa: { checked?: string; current?: boolean; dimensions: Record<string, QaDimension> } | null;
   verification?: Verification;
   registry: { hu: string; en: string; prerequisites: string[] };
@@ -253,6 +254,11 @@ export interface TraceResult {
   error: { type: string; message: string; line: number | null } | null;
   explanation?: Explanation | null;
 }
+
+/** The sample solution in mixed pieces; `before` and `after` are what the starting code already has. */
+export interface PuzzleData { before: string; after: string; pieces: string[]; trap: boolean }
+
+export interface TableResult { cells: boolean[][]; count: "" | "few" | "many"; done: boolean }
 
 export interface CheckResult {
   loaded: boolean;

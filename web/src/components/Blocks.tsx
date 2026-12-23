@@ -10,6 +10,7 @@ import { Terminal } from "./Terminal";
 import { Exercise } from "./Exercise";
 import { Flow } from "./Flow";
 import { Prediction, Quiz } from "./Quiz";
+import { TraceTable } from "./TraceTable";
 import { Viz } from "../viz/Viz";
 import { Walkthrough } from "./Walkthrough";
 
@@ -210,6 +211,8 @@ function Directive({ n }: { n: AstNode }) {
       return <Prediction n={n} />;
     case "viz":
       return <Viz n={n} />;
+    case "trace":
+      return <TraceTable n={n} />;
     case "walkthrough":
       return <Walkthrough n={n} />;
     case "code-ref":

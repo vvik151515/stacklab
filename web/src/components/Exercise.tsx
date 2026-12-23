@@ -13,7 +13,8 @@ import { drawable, Flow } from "./Flow";
 import { FolderTask } from "./FolderTask";
 import { LessonBox } from "./Mistakes";
 import { ErrorExplanation, RunOutput } from "./Output";
-import { ProjectPlan, ProjectReview, Stuck, usePlan } from "./ProjectPlan";
+import { ProjectPlan, ProjectReview, Stuck, Understood, usePlan } from "./ProjectPlan";
+import { Puzzle } from "./Puzzle";
 import { StdinBox, usesInput } from "./Stdin";
 import { Tracer } from "./Tracer";
 import { useWide, WideButton } from "./Wide";
@@ -62,7 +63,10 @@ export function Exercise({ n }: { n: AstNode }) {
   const planItem = thread ? `plan-${thread.id}` : planned && checkable ? `plan-${id}` : null;
   const shape = chapter.trials[id];
   const [wide, setWide] = useWide();
-  const plan = usePlan(planItem, shape);
+  // a smaller task needs no plan, but one can still ask whether the task was understood (ADR 0033)
+  const casesItem = planItem ?? (shape && p.ladder !== "try" && p.kind !== "debug" && !inFolder ? `plan-${id}` : null);
+  const plan = usePlan(casesItem, shape);
+  const puzzled = chapter.puzzles.includes(id);
   const [own, setOwnRuns] = useState<TrialRun[] | null>(null);
   const [unplanned, setUnplanned] = useState(chapter.progress.code[saveId] !== undefined);
   const timer = useRef<number>(0);
@@ -88,7 +92,7 @@ export function Exercise({ n }: { n: AstNode }) {
   const restart = async () => {
     if (!window.confirm("Elölről kezded ezt a feladatot? A megírt kódod, a próbálkozásaid és a kért segítségek törlődnek; előtte mentés készül.")) return;
     window.clearTimeout(timer.current);
-    await api.reset({ scope: "item", chapter: chapter.id, items: [...new Set([id, saveId, `ujra-${id}`, ...(planItem ? [planItem] : [])])] });
+    await api.reset({ scope: "item", chapter: chapter.id, items: [...new Set([id, saveId, `ujra-${id}`, ...(casesItem ? [casesItem] : [])])] });
     location.hash = `feladat-${id}`;
     location.reload();
   };
@@ -206,6 +210,7 @@ export function Exercise({ n }: { n: AstNode }) {
         </p>
       )}
       {planItem && <ProjectPlan plan={plan} continues={Boolean(thread)} skipped={unplanned} onSkip={() => setUnplanned(true)} id={id} shape={shape} onSteps={addSteps} />}
+      {casesItem && !planItem && shape && reached && <Understood id={id} plan={plan} shape={shape} />}
       {inFolder && hasCode && (!planItem || unplanned || plan.ready) && (
         <>
           <FolderTask chapter={chapter.id} id={id} start={Boolean(p.start)} path={code} onPath={setCode} onCheck={check} busy={busy} error={refused} />
@@ -223,7 +228,7 @@ export function Exercise({ n }: { n: AstNode }) {
             )}
             <button className={checkable ? "btn" : "btn primary"} onClick={tryRun} disabled={busy}><IconPlay /> Futtatás</button>
             <button className="btn" onClick={follow} disabled={busy}><IconStep /> {trace ? "Lépések bezárása" : "Lépésenként"}</button>
-            {planItem && plan.text.cases.length > 0 && <button className="btn" onClick={ownCases} disabled={busy}>Saját próbáim</button>}
+            {casesItem && plan.text.cases.length > 0 && <button className="btn" onClick={ownCases} disabled={busy}>Saját próbáim</button>}
             {starter !== undefined && code !== starter && (
               <button className="btn quiet" onClick={() => setCode(starter)}><IconReset /> Kiinduló kód</button>
             )}
@@ -247,7 +252,11 @@ export function Exercise({ n }: { n: AstNode }) {
               <Blocks nodes={h.children ?? []} />
             </div>
           ))}
+          {puzzled && shown > hints.length && !revealed && <Puzzle id={id} data={p.data} />}
           <div className="btn-row" style={{ margin: "0.5rem 0" }}>
+            {puzzled && shown === hints.length && !progress?.solved && !revealed && (
+              <button className="btn quiet" onClick={nextHint} disabled={attempts === 0} title={attempts === 0 ? "Előbb próbáld meg magad" : undefined}>Adj darabokat, összerakom</button>
+            )}
             {shown < hints.length && (
               <button className="btn quiet" onClick={nextHint}>
                 {shown === 0 ? "Kérek egy kis segítséget" : "Kérek még segítséget"} ({shown + 1}/{hints.length})

@@ -7,12 +7,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from stacklab import planning, registry, review
+from stacklab import planning, puzzle, registry, review
 from stacklab.config import Config
 from stacklab.core import coderef, constructs, loader, syllabus
 from stacklab.core.names import names
 from stacklab.core.parse import Node, parse_chapter
 from stacklab.core.validate import load_claims, load_glossary
+from stacklab.lab import table
 from stacklab.lab.checks import is_sample, stdin_of
 
 ASSET_SUFFIXES = {".svg", ".png", ".jpg", ".jpeg", ".webp", ".json", ".csv", ".txt"}
@@ -162,6 +163,9 @@ class Library:
             "body": parsed.body.to_dict(),
             "names": names(nodes),
             "trials": self._trials(cid, src, nodes),
+            "puzzles": [
+                p["id"] for n in nodes if (p := n.attrs.get("params") or {}) and self._puzzle(cid, src, nodes, n)
+            ],
             "glossary": {t: _jsonable(glossary[t]) for t in sorted(used) if t in glossary},
             "claims": {k: _jsonable(v) for k, v in claims.items()},
             "code_refs": self._code_refs(nodes),
@@ -224,6 +228,40 @@ class Library:
         if shape is None:
             return None
         return shape, self._programs(cid, src, nodes, p)[0], planning.wrong_programs(src.dir / "checks", p["check"])
+
+    def _puzzle(
+        self, cid: str, src: loader.ChapterSource, nodes: list[Node], n: Node
+    ) -> tuple[str, dict[str, Any]] | None:
+        """The sample solution of a programming task, and the same in mixed pieces."""
+        p = n.attrs.get("params") or {}
+        if n.type != "directive" or n.attrs["name"] != "exercise" or p.get("kind") not in ("program", "modify"):
+            return None
+        if not p.get("check") or p.get("place") == "folder":
+            return None
+        reference, starter = self._programs(cid, src, nodes, p)
+        wrong = planning.wrong_programs(src.dir / "checks", p["check"])
+        made = puzzle.make(reference, starter, wrong, p["id"])
+        return (reference, made) if made else None
+
+    def puzzle(self, cid: str, exercise: str) -> tuple[str, dict[str, Any]] | None:
+        found = self._found(cid, exercise)
+        return self._puzzle(cid, *found) if found else None
+
+    def trace_table(self, cid: str, tid: str) -> tuple[table.Table, list[list[str | None]]] | None:
+        """A table to fill in, with the right values from a real run of its example."""
+        found = self._found(cid, tid)
+        if found is None or found[2].attrs.get("name") != "trace":
+            return None
+        src, nodes, n = found
+        return table.of(n, nodes, src.dir)
+
+    def _found(self, cid: str, item: str) -> tuple[loader.ChapterSource, list[Node], Node] | None:
+        src = self.sources().get(cid)
+        if src is None:
+            return None
+        nodes = parse_chapter(src.file.read_text(encoding="utf-8")).body.walk()
+        n = next((n for n in nodes if n.type == "directive" and n.attrs["params"].get("id") == item), None)
+        return (src, nodes, n) if n else None
 
     def _code_refs(self, nodes: list[Node]) -> dict[str, Any]:
         out: dict[str, Any] = {}

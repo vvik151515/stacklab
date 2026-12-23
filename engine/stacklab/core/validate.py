@@ -14,6 +14,7 @@ from stacklab.core import coderef, knobs, standard, syllabus
 from stacklab.core.loader import ChapterSource
 from stacklab.core.names import EXAMPLE_LINK, TASK_LINK, names
 from stacklab.core.parse import DIRECTIVES, NEEDS_FOR, NO_ID, Node, ParsedChapter, parse_chapter
+from stacklab.lab import table
 
 CASE_ID_RE = re.compile(r"^C\d{3}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -96,6 +97,7 @@ def validate_chapter(
     _check_chapter_references(parsed.body, ctx.registry, add)
     _check_item_references(parsed.body, add)
     _check_outputs(nodes, add)
+    _check_trace_tables(nodes, add)
     for unused in sorted(set(claims or {}) - used_claims):
         add("warning", None, f"claims.yaml entry {unused!r} is not used in the chapter")
     _check_standard(parsed, chapter, chapter_dir, ctx, glossary, claims, add)
@@ -137,6 +139,21 @@ def _check_outputs(nodes: list[Node], add: Any) -> None:
                         knobs.with_value(n.text or "", knob.name, knob.samples()[0])
                 except (ValueError, SyntaxError) as exc:
                     add("error", n.line, f"vary=: {exc}")
+
+
+def _check_trace_tables(nodes: list[Node], add: Any) -> None:
+    """``:::trace for=ex2 watch="i, osszeg" line=5``; whether the values can be asked is checked by `qa run`."""
+    code = {n.attrs["params"].get("id"): n.text or "" for n in nodes if n.type == "code"}
+    for n in nodes:
+        if n.type == "directive" and n.attrs["name"] == "trace":
+            target = n.attrs["params"].get("for")
+            if target not in example_ids(nodes):
+                add("error", n.line, f":::trace for={target}: no python example with that id")
+                continue
+            try:
+                table.parse(n.attrs["params"], code[target])
+            except ValueError as exc:
+                add("error", n.line, f":::trace {exc}")
 
 
 def _check_standard(

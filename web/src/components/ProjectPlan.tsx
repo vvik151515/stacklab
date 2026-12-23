@@ -117,7 +117,7 @@ const VERDICT: Record<CaseResult["verdict"], string> = {
 };
 
 /** Test cases of one's own. Whoever can say the output for a new input has understood the task. */
-function Cases({ id, shape, cases, set }: { id: string; shape: TrialShape; cases: OwnCase[]; set: (c: OwnCase[]) => void }) {
+function Cases({ id, shape, cases, set, alone = false }: { id: string; shape: TrialShape; cases: OwnCase[]; set: (c: OwnCase[]) => void; alone?: boolean }) {
   const { chapter } = useChapter();
   const names = Object.keys(shape.values);
   const call = shape.call?.[0];
@@ -138,7 +138,7 @@ function Cases({ id, shape, cases, set }: { id: string; shape: TrialShape; cases
   };
   return (
     <div className="plan-cases">
-      <b>2. Találj ki próbaeseteket.</b>
+      {!alone && <b>2. Találj ki próbaeseteket.</b>}
       <span className="small muted">{call ? "Írj egy hívást, és mellé azt az értéket, amelyet vissza kell adnia." : `${shape.stdin ? "Írj egy bemenetet" : "Adj más értékeket a változóknak"}, és mellé azt, amit a programnak erre ki kell írnia.`} Kód még nem kell hozzá, papíron is kiszámolhatod. Legyen köztük olyan is, amelynél könnyű tévedni.</span>
       {cases.length > 0 && (
         <ul className="trials">
@@ -172,6 +172,17 @@ const worth = (r: CaseResult) =>
   r.mistakes === 0 ? "" : r.catches === 0 ? " A gyakori hibák egyikét sem venné észre. Hol vált át a szabály? Egy ottani érték többet mond." : ` Ez az eset ${r.mistakes} gyakori hibából ${r.catches} hibát leleplezne.`;
 
 export const caseText = (c: OwnCase): string => c.call || c.stdin.trim() || Object.entries(c.values).filter(([, v]) => v !== "").map(([k, v]) => `${k} = ${v}`).join("\n") || "(üres sor)";
+
+/** Before a smaller task: one's own example with its result, checked without any code (ADR 0033). */
+export function Understood({ id, plan, shape }: { id: string; plan: Plan; shape: TrialShape }) {
+  const n = plan.text.cases.length;
+  return (
+    <details className="plan">
+      <summary>Jól értem a feladatot?{n > 0 && ` (${n} saját példa)`}</summary>
+      <Cases id={id} shape={shape} cases={plan.text.cases} set={(c) => plan.set("cases", c)} alone />
+    </details>
+  );
+}
 
 /** First moves for an empty page. The same ones each time: this is what the learner takes along. */
 export function Stuck() {

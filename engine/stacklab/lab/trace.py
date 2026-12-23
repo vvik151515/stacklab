@@ -36,7 +36,7 @@ def views(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
         keep = ("line", "function", "stack", "kind", "test", "skip")
         rows: list[dict[str, Any]] = list(s.get("rows", []))
         view: dict[str, Any] = {k: s[k] for k in keep if k in s} | {"phase": phase, "rows": rows}
-        view |= {k: after[k] for k in ("locals", "globals", "stdout_len") if k in after}
+        view |= {k: after[k] for k in ("locals", "globals", "stdout_len", "memory") if k in after}
         # the state before the line: what a changed name stood for
         now = after["locals"]
         view["before"] = {k: v["repr"] for k, v in s["locals"].items() if k in now and now[k]["repr"] != v["repr"]}

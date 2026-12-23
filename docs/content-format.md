@@ -199,6 +199,11 @@ Every Python example, solution and recorded run that decides or repeats has a
 **Folyamatábra** button (up to 45 lines). `flow=open` shows the flowchart from
 the start.
 
+In the step view a program with a list, tuple, dictionary or set also has a
+**Memória** button: names on the left, objects on the right, an arrow from each
+name to its object. `memory=open` shows it from the start. Use it where the
+question is which name stands for which object.
+
 A `plan` block is an algorithm in Hungarian. The reader shows it next to its
 flowchart:
 

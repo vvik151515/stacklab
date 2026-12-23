@@ -218,6 +218,8 @@ export interface TraceView {
   before: Record<string, string>;
   globals?: Record<string, TraceValue>;
   stdout_len: number;
+  /** Which picture of `memory` belongs to it. */
+  memory?: number | null;
   rows: CalcRow[];
   test?: boolean;
   skip?: [number, number];
@@ -227,8 +229,25 @@ export interface TraceView {
   exception?: string;
 }
 
+/** A value written where it stands, or an arrow to an object. */
+export type MemoryCell = { text: string } | { to: number };
+
+export interface MemoryObject {
+  type: string;
+  kind: string;
+  size: number;
+  cells: [string | null, MemoryCell][];
+}
+
+export interface MemoryPicture {
+  frames: { name: string; names: [string, MemoryCell][] }[];
+  objects: MemoryObject[];
+  left_out: boolean;
+}
+
 export interface TraceResult {
   views: TraceView[];
+  memory?: MemoryPicture[];
   stdout: string;
   truncated: boolean;
   error: { type: string; message: string; line: number | null } | null;

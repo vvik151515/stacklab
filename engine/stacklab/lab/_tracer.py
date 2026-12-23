@@ -8,12 +8,17 @@ import re
 import sys
 import types
 from collections.abc import Iterator
+from itertools import islice
 from typing import Any
 
 MAX_STEPS = 500
 MAX_REPR = 120
 MAX_INLINE = 40  # a longer value is not written into the expression, the source text stays
 MAX_CALC = 60  # recorded parts of one line
+MAX_CELLS = 12  # drawn elements of one object
+MAX_OBJECTS = 12  # drawn objects of one step
+MAX_CELL = 36  # characters of a value written into the picture
+BOXES = (list, tuple, dict, set, frozenset)  # what an arrow points to
 FILE = "learner.py"
 OPERATIONS = (ast.Call, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.IfExp, ast.Subscript, ast.JoinedStr)
 AUGMENTED = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.Div: "/", ast.FloorDiv: "//", ast.Mod: "%", ast.Pow: "**"}
@@ -48,6 +53,50 @@ def mark_shared(values: list[tuple[str, object]], shown: list[dict[str, Any]]) -
             same = sorted({n for n, v in values if v is value and n != name})
             if same:
                 out["same"] = same
+
+
+def fixed(value: Any) -> bool:
+    """A short tuple of numbers and texts: nothing in it can change, so it is written out like a number."""
+    if type(value) is not tuple or len(value) > MAX_CELLS:
+        return False
+    return all(not issubclass(type(v), BOXES) or fixed(v) for v in value)
+
+
+def picture(frames: list[tuple[str, list[tuple[str, object]]]]) -> dict[str, Any] | None:
+    """Names, objects and the arrows between them; None if there is nothing an arrow could point to.
+
+    Numbers, texts and tuples of them cannot change, so sharing one has no visible effect: they are written out.
+    The methods of the built-in type are called: a class of the learner must not notice that it is being drawn.
+    """
+    objects: list[dict[str, Any]] = []
+    places: dict[int, int] = {}
+    left_out = False
+
+    def cell(value: object) -> dict[str, Any]:
+        nonlocal left_out
+        if issubclass(type(value), BOXES) and not fixed(value):
+            if id(value) in places:
+                return {"to": places[id(value)]}
+            if len(places) < MAX_OBJECTS:
+                return {"to": add(value)}
+            left_out = True
+        text = show(value)["repr"]
+        return {"text": text if len(text) <= MAX_CELL else text[: MAX_CELL - 1] + "…"}
+
+    def add(value: Any) -> int:
+        at = places[id(value)] = len(objects)
+        base: Any = next(b for b in BOXES if issubclass(type(value), b))
+        drawn: dict[str, Any] = {"type": type(value).__name__, "kind": base.__name__, "size": base.__len__(value)}
+        objects.append(drawn)
+        first = list(islice(base.items(value) if base is dict else base.__iter__(value), MAX_CELLS))
+        if base is dict:
+            drawn["cells"] = [[show(k)["repr"], cell(v)] for k, v in first]
+        else:
+            drawn["cells"] = [[None if base in (set, frozenset) else str(i), cell(v)] for i, v in enumerate(first)]
+        return at
+
+    drawn_frames = [{"name": name, "names": [[k, cell(v)] for k, v in values]} for name, values in frames]
+    return {"frames": drawn_frames, "objects": objects, "left_out": left_out} if objects else None
 
 
 class Watcher:
@@ -193,7 +242,7 @@ class Watcher:
                 out.append({"expr": text, "value": None if prints else value["repr"]})
             wide = (start, end) if simple else self._widen(start, end)
             done = [d for d in done if not (wide[0] <= d[0] and d[1] <= wide[1])]
-            done.append((*wide, value["repr"] if inline and k not in self.quiet else text))
+            done.append((*wide, value["repr"] if inline and k not in self.quiet and not self._same(k, value) else text))
         seen = {k for k, _ in calc}
         root = self.roots.get(line)
         if root is None:
@@ -213,6 +262,12 @@ class Watcher:
             if stuck:
                 out.append({"expr": self._text(*self.span(self.parts[stuck[0]]), done), "failed": True})
         return out
+
+    def _same(self, k: int, value: dict[str, Any]) -> bool:
+        """``a is b`` asks about the object. Two lists written out look equal, so the names stay."""
+        above = self.parts[self.parents[k]] if self.parents[k] != -1 else None
+        asks = isinstance(above, ast.Compare) and any(isinstance(op, ast.Is | ast.IsNot) for op in above.ops)
+        return asks and value["type"] in [b.__name__ for b in BOXES]
 
     def _under(self, k: int, root: int) -> bool:
         while k != -1 and k != root:
@@ -262,6 +317,7 @@ def main() -> None:
     watcher = Watcher(source)
     running: dict[int, dict[str, Any]] = {}  # frame -> its step that runs now
     frames: dict[int, int] = {}  # frame -> its number; a frame that ended gives its number up
+    pictures: dict[str, int] = {}  # drawn memory -> its number
 
     def watch(k: int, value: Any) -> Any:
         step = running.get(id(sys._getframe(1)))
@@ -278,6 +334,18 @@ def main() -> None:
                 names.append("<modul>" if frame.f_code.co_name == "<module>" else frame.f_code.co_name)
             frame = frame.f_back
         return list(reversed(names))
+
+    def memory_of(frame: types.FrameType | None) -> int | None:
+        """The picture is the same for many steps, so every one of them is stored once."""
+        chain: list[tuple[str, list[tuple[str, object]]]] = []
+        while frame is not None:
+            if frame.f_code.co_filename == FILE:
+                name = "<modul>" if frame.f_code.co_name == "<module>" else frame.f_code.co_name
+                values = [(k, v) for k, v in frame.f_locals.items() if visible(k, v)]
+                chain.append((name, [(k, v) for k, v in values if not isinstance(v, (types.FunctionType, type))]))
+            frame = frame.f_back
+        drawn = picture(chain[::-1])
+        return None if drawn is None else pictures.setdefault(json.dumps(drawn, ensure_ascii=False), len(pictures))
 
     def record(frame: types.FrameType, event: str, extra: dict[str, Any] | None = None) -> None:
         if len(steps) >= MAX_STEPS:
@@ -300,6 +368,7 @@ def main() -> None:
             "stack": stack_of(frame),
             "locals": {k: s for (k, _), s in zip(own, shown, strict=False)},
             "stdout_len": len(out.getvalue()),
+            "memory": memory_of(frame),
         }
         if frame.f_code.co_name != "<module>":
             step["globals"] = {k: s for (k, _), s in zip(outer, shown[len(own) :], strict=True)}
@@ -362,6 +431,7 @@ def main() -> None:
         watcher.about(step)
         del step["head"], step["test_line"]
     result["stdout"] = out.getvalue()
+    result["memory"] = [json.loads(p) for p in pictures]
     sys.stdout.write(json.dumps(result, ensure_ascii=False))
 
 

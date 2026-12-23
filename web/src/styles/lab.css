@@ -106,6 +106,7 @@
 .stack span:last-child { border-color: var(--petrol); color: var(--petrol); }
 .stdout-box { font-family: var(--font-code); white-space: pre-wrap; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius-s); padding: 0.4rem 0.55rem; min-height: 2rem; font-size: 0.8rem; }
 .scrub { display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.6rem; border-top: 1px solid var(--rule); background: var(--ground); }
+.scrub .btn[aria-pressed="true"] { background: var(--petrol-soft); color: var(--petrol); }
 .scrub input[type="range"] { flex: 1; accent-color: var(--petrol); }
 .scrub .pos { font-variant-numeric: tabular-nums; font-size: 0.78rem; color: var(--graphite); min-width: 5.5rem; text-align: right; }
 .event-note { font-size: 0.78rem; color: var(--graphite); margin-bottom: 0.6rem; }

@@ -367,9 +367,10 @@ def _glossary(rep: StandardReport, meta: dict[str, Any], nodes: list[Node], glos
 
 def _figures(rep: StandardReport, nodes: list[Node], chapter_dir: Path) -> None:
     figs = _directives(nodes, "figure")
-    drawn = [n for n in nodes if n.type == "code" and (n.attrs["lang"] == "plan" or n.attrs["params"].get("flow"))]
+    code = [n for n in nodes if n.type == "code"]
+    drawn = [n for n in code if n.attrs["lang"] == "plan" or {"flow", "memory"} & n.attrs["params"].keys()]
     if not figs and not drawn and not _directives(nodes, "viz"):
-        rep.need("figures", "no :::figure, :::viz, plan block or flow=open example")
+        rep.need("figures", "no :::figure, :::viz, plan block, flow=open or memory=open example")
     for f in figs:
         p = f.attrs["params"]
         if not p.get("alt", "").strip():

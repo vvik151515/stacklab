@@ -120,7 +120,7 @@ export function CodeCell({ node }: { node: AstNode }) {
         </span>
       </div>
       {trace ? (
-        <Tracer code={code} trace={trace} flow={drawn} />
+        <Tracer code={code} trace={trace} flow={drawn} memory={p.memory === "open"} />
       ) : editing ? (
         <Editor value={code} onChange={change} onRun={doRun} label={`${shown}, kód`} minLines={Math.min(original.split("\n").length, 12)} />
       ) : trying === null && (

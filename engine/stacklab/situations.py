@@ -329,11 +329,12 @@ def problems(
     seeds: int = 4,
     folder: str = FOLDER,
     extra: Callable[[dict[str, Any]], list[str]] = lambda v: [],
+    only: str = "",
 ) -> list[str]:
     """Everything that would make a situation unfair, for the first ``seeds`` variants of each."""
     out: list[str] = []
     syl = syllabus.load(content_root, reg)
-    files = [f for root in pack_roots.values() for f in sorted((root / folder).glob("*.py"))]
+    files = files_of(pack_roots, folder, only)
     with ThreadPoolExecutor(max_workers=4) as pool:  # each variant is a process of its own; the loop reads the cache
         list(pool.map(lambda job: _quietly(*job), [(f, s) for f in files for s in range(seeds)]))
     for file in files:
@@ -352,6 +353,12 @@ def problems(
             if len(tasks) < (seeds if v["kind"] != "read" else seeds // 2):
                 out.append(f"{file.name}: {seeds} seeds give only {len(tasks)} different variants")
     return list(dict.fromkeys(out))
+
+
+def files_of(pack_roots: dict[str, Path], folder: str = FOLDER, only: str = "") -> list[Path]:
+    """The situation files, or with ``only`` those of one chapter: P1 is ``p1_*.py``, not ``p10_*.py``."""
+    pattern = f"{only.lower()}_*.py" if only else "*.py"
+    return [f for root in pack_roots.values() for f in sorted((root / folder).glob(pattern))]
 
 
 def _quietly(file: Path, seed: int) -> None:
@@ -377,14 +384,14 @@ def _variant_problems(
             out.append(f"objective {o} does not exist")
     if not any(o.startswith(f"{cid}.") for o in v["objectives"]):
         out.append(f"no objective of its own chapter {cid}")
-    # a debugging task may start from a program that does not run, but it must be readable Python
     for name, program in [("solution", v["solution"]), ("starter", v["starter"])] + [
         (f"mistake {k + 1}", m["program"]) for k, m in enumerate(v["mistakes"])
     ]:
         try:
             foreign = sorted(constructs.used(program) - taught)
         except SyntaxError as exc:
-            out.append(f"the {name} is not valid Python: {exc}")
+            if name != "starter" or v["kind"] != "debug":  # finding a missing bracket is a debugging task too
+                out.append(f"the {name} is not valid Python: {exc}")
             continue
         if foreign:
             out.append(f"the {name} uses what {cid} has not taught yet: {', '.join(foreign)}")

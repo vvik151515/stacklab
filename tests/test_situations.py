@@ -157,6 +157,45 @@ def test_an_unfair_situation_is_reported(pack: Path) -> None:
     )
 
 
+def test_one_chapter_can_be_checked_alone(tmp_path: Path) -> None:
+    (tmp_path / "situations").mkdir()
+    for name in ("p1_a.py", "p10_b.py", "p2_c.py"):
+        (tmp_path / "situations" / name).write_text(SUM, encoding="utf-8")
+    names = [f.name for f in situations.files_of({"P": tmp_path}, only="P1")]
+    assert names == ["p1_a.py"]
+    assert len(situations.files_of({"P": tmp_path})) == 3
+
+
+BROKEN = """
+TITLE = "Hiányzó zárójel"
+KIND = "debug"
+CHAPTER, OBJECTIVES = "P1", "P1.o5"
+TASK = "Javítsd ki a programot, hogy kiírja a $a és a $b összegét."
+STARTER = "print($a + $b"
+SOLUTION = "print($a + $b)"
+WHY = "A nyitó zárójelnek nem volt párja, ezért a program el sem indult."
+MISTAKES = [("Kivonás lett belőle.", "print($a - $b)"), ("Csak az egyik számot írja ki.", "print($a)")]
+
+
+def make(rng):
+    return {"a": rng.randint(2, 90), "b": rng.randint(2, 90)}
+def cases(rng, v):
+    return [{}]
+"""
+
+
+def test_a_program_to_repair_may_fail_to_start(tmp_path: Path) -> None:
+    """A missing bracket is a mistake to find too; any other kind of task still starts from valid Python."""
+    (tmp_path / "situations").mkdir()
+    file = tmp_path / "situations" / "p1_zarojel.py"
+    reg = registry.load(ROOT / "content")
+    file.write_text(BROKEN, encoding="utf-8")
+    assert not [p for p in situations.problems(reg, {"P": tmp_path}, ROOT / "content", seeds=1) if "starter" in p]
+    file.write_text(BROKEN.replace('KIND = "debug"', 'KIND = "program"'), encoding="utf-8")
+    found = situations.problems(reg, {"P": tmp_path}, ROOT / "content", seeds=1)
+    assert any("the starter is not valid Python" in p for p in found)
+
+
 def _event(item: str, kind: str, ts: str, chapter: str = "P1", **payload: Any) -> dict[str, Any]:
     return {"chapter": chapter, "item": item, "kind": kind, "payload": payload, "ts": ts}
 

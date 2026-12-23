@@ -226,5 +226,7 @@ def _unfair(v: dict[str, Any]) -> list[str]:
     return out
 
 
-def problems(reg: registry.Registry, pack_roots: dict[str, Path], content_root: Path, seeds: int = 4) -> list[str]:
-    return situations.problems(reg, pack_roots, content_root, seeds, FOLDER, _unfair)
+def problems(
+    reg: registry.Registry, pack_roots: dict[str, Path], content_root: Path, seeds: int = 4, only: str = ""
+) -> list[str]:
+    return situations.problems(reg, pack_roots, content_root, seeds, FOLDER, _unfair, only)

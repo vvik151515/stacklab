@@ -73,10 +73,10 @@ def _situations(args: argparse.Namespace) -> int:
     reg = registry.load(root / "content", roots)
     bad = 0
     for module in (situations, challenges):
-        found = module.problems(reg, roots, root / "content", args.seeds)
+        found = module.problems(reg, roots, root / "content", args.seeds, only=args.only)
         for p in found:
             print(f"error: {p}")
-        total = sum(1 for r in roots.values() for _ in (r / module.FOLDER).glob("*.py"))
+        total = len(situations.files_of(roots, module.FOLDER, args.only))
         print(f"{module.FOLDER}: {total} checked with {args.seeds} variant(s) each, {len(found)} problem(s)")
         bad += len(found)
     return 1 if bad else 0
@@ -595,6 +595,7 @@ def main(argv: list[str] | None = None) -> int:
 
     situations = sub.add_parser("situations", help="check the new-situation tasks: solution, known mistakes, fairness")
     situations.add_argument("action", choices=["check"])
+    situations.add_argument("--only", default="", metavar="CHAPTER", help="only the files of this chapter, e.g. P3")
     situations.add_argument("--seeds", type=int, default=4, help="variants to check of each situation (default: 4)")
 
     sub.add_parser("no-stub", help="fail if engine code contains placeholders")

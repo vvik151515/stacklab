@@ -108,6 +108,16 @@ Ahol a téma megkívánja, a példa értékei csúszkával vagy listából átá
 és a magyarázat jelzi, ha az eredeti értékekről szól. A követőtáblát a tanuló tölti
 ki, a helyes értékek a futásból jönnek.
 
+### Fájlok a program mellett
+
+A 20. fejezettől a példák mellett ott vannak a fájlok is, amelyekkel a program
+dolgozik. A tartalmuk átírható, a futás után pedig látszik, melyik fájl jött
+létre vagy változott meg. Minden futás külön, ideiglenes mappában történik, így
+a tanuló saját fájljaihoz nem nyúl
+([ADR 0035](docs/adr/0035-files-next-to-the-program.md)).
+
+![Egy példa a bemeneti fájllal, és amit a futás a mappában megváltoztatott](docs/img/fajlok.png)
+
 ### Terv a kód előtt
 
 A fejezetek a feladat szövegétől indulva mutatják meg, hogyan lesz belőle
@@ -120,7 +130,7 @@ végigvezethetők, mielőtt kód születne
 
 ### Kipróbálható ábrák
 
-A 9–19. fejezetben minden témának saját, kipróbálható ábrája van: kapcsolható
+A 9–20. fejezetben minden témának saját, kipróbálható ábrája van: kapcsolható
 bitek, bájtokra bontott szöveg, a Git három helye, tesztesetek rejtett hibás
 programok ellen, egy kérés összevetése a kapott kóddal. A tanuló dönt, az ábra
 pedig az ő válaszából számol tovább, akkor is, ha az rossz. Az ábrák modelljeit
@@ -302,12 +312,14 @@ A profilok elkülönítik a tanulókat, de jelszó nem védi őket
 
 ### Tananyag
 
-A tanulási út első tizenkilenc fejezete elkészült, és gépileg ellenőrzött: a
+A tanulási út első húsz fejezete elkészült, és gépileg ellenőrzött: a
 Python alapjai, az adatszerkezetek, az, hogyan tárol a gép számot és
 szöveget, egy megszámolt szópárokból álló, saját nyelvi modell, és a saját
 fejlesztői munkahely első része: szerkesztő és terminál, hivatalos leírások,
 műszaki angol, Git, saját tesztek,
 hibakeresés, AI által írt kód ellenőrzése, két régi program továbbfejlesztése.
+A 20. fejezettel elkezdődött az ötödik szakasz, amelyben a programok valódi
+fájlokkal dolgoznak.
 
 | # | Fejezet | Példák (lefuttatva) | Ellenőrzött feladatok |
 | --- | --- | --- | --- |
@@ -330,6 +342,7 @@ hibakeresés, AI által írt kód ellenőrzése, két régi program továbbfejle
 | 17 | Hibakeresés I: előidézés, szűkítés, nyomkövetés | 8 | 16 |
 | 18 | AI által írt kód ellenőrzése I: egyetlen függvény | 7 | 14 |
 | 19 | Projektszakasz: két régi program saját repóban | 12 | 14 |
+| 20 | Fájlok és szövegfeldolgozás | 27 | 20 |
 
 A feladatok száma a rövid próbákat, a vizsgafeladatot és a fejezetzáró
 programokat is tartalmazza.
@@ -356,8 +369,8 @@ A fejezetenkénti készültséget a generált
 
 ## Fejlesztés alatt (v0.5)
 
-- **A tanulási út folytatása:** az ötödik szakasz: fájlok, kivételek, dátumok,
-  naplófeldolgozás, idegen kód olvasása (20–29. fejezet).
+- **A tanulási út folytatása:** az ötödik szakasz további része: kivételek,
+  dátumok, naplófeldolgozás, idegen kód olvasása (21–29. fejezet).
 
 ## Tervezett
 
@@ -544,4 +557,5 @@ nem kell AI-modell
 
 A projekt korai fejlesztési szakaszban van. A legutóbbi kiadás a
 **v0.4.2** (az átdolgozott 1–19. fejezet); a munka a **v0.5**-ön
-folyik. A repó privát, licenc még nincs választva.
+folyik. A 20. fejezet már a fő ágon van, a következő kiadással kerül a
+tanuláshoz használt példányba. A repó privát, licenc még nincs választva.

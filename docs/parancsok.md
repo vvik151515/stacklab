@@ -2,7 +2,7 @@
 
 A `stacklab` parancs a repó mappájából indul (`uv run stacklab ...`). Bármelyik
 más mappából a `scripts\stacklab.ps1 ...` indítóval. A kimenetek ennek a
-repónak a futtatásaiból valók; most az 1–19. fejezet van benne. Ha egy privát csomag is be van kötve a helyi konfigurációval, a
+repónak a futtatásaiból valók; most az 1–20. fejezet van benne. Ha egy privát csomag is be van kötve a helyi konfigurációval, a
 fejezetszámok eggyel nagyobbak.
 
 ## Tanulóalkalmazás
@@ -151,7 +151,7 @@ A tartalomformátum és a fejezetszabvány ellenőrzése:
 
 ```console
 > uv run stacklab content check
-content: 19 chapter(s) checked, 0 error(s), 0 warning(s)
+content: 20 chapter(s) checked, 0 error(s), 0 warning(s)
 ```
 
 A QA-futtatás elkülönítve lefuttatja a fejezet példáit, összeveti a
@@ -224,7 +224,7 @@ ismert hibát kiszűrnek-e az esetek:
 
 ```console
 > uv run stacklab situations check
-situations: 142 checked with 4 variant(s) each, 0 problem(s)
+situations: 150 checked with 4 variant(s) each, 0 problem(s)
 challenges: 8 checked with 4 variant(s) each, 0 problem(s)
 ```
 

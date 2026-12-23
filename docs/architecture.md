@@ -27,7 +27,7 @@ designed, with its milestone in the [roadmap](roadmap.md).
 | Search in the chapters and notes (SQLite FTS5, in memory) | `engine/stacklab/search.py` | built (v0.4) |
 | Verification pipeline (QA runs, claims, evidence, review sheets) | `engine/stacklab/qa/`, `engine/stacklab/review.py` | built |
 | Exporters | `engine/stacklab/export/` | Word built, PDF through the browser; slides planned (v1.0) |
-| Code runner, tracer, exercise checks | `engine/stacklab/lab/` | built |
+| Code runner, tracer, exercise checks, files next to a program | `engine/stacklab/lab/`, `core/files.py` | built |
 | Comprehension measurement | `engine/stacklab/assess.py` | built (v0.3) |
 | Spaced review | `engine/stacklab/recall.py` | built (v0.4) |
 | New situations, next steps | `engine/stacklab/situations.py`, `advice.py`, `server/coach.py` | built (v0.4) |

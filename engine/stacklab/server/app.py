@@ -33,7 +33,7 @@ from stacklab.server.coach import Coach
 from stacklab.server.content import Library
 from stacklab.shelf import DOCS, PAGES, SOURCE, Shelf, ShelfError
 from stacklab.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, QUOTE_MAX, Store
-from stacklab.viz import bits, encoding, jsonscan, sampling, tokenizer
+from stacklab.viz import bits, encoding, jsonscan, nextword, sampling, tokenizer
 
 TOKEN_HEADER = "x-stacklab-token"  # noqa: S105 - a header name, not a secret
 TOKEN_PLACEHOLDER = "__STACKLAB_TOKEN__"  # noqa: S105 - replaced by the per-start token
@@ -180,6 +180,12 @@ class EncodingIn(BaseModel):
     text: str = Field(max_length=60)
     write: Codec = "utf-8"
     read: Codec | None = None
+
+
+class NextWordIn(BaseModel):
+    text: str = Field(max_length=1000)
+    path: list[Annotated[str, Field(max_length=60)]] = Field(default=[], max_length=40)
+    context: int = Field(default=1, ge=1, le=3)
 
 
 class JsonScanIn(BaseModel):
@@ -635,6 +641,10 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     @app.post("/api/viz/encoding")
     def viz_encoding(body: EncodingIn) -> dict[str, Any]:
         return encoding.show(body.text, body.write, body.read)
+
+    @app.post("/api/viz/nextword")
+    def viz_nextword(body: NextWordIn) -> dict[str, Any]:
+        return nextword.show(body.text, body.path, body.context)
 
     @app.post("/api/events")
     def event(request: Request, body: EventIn) -> dict[str, str]:

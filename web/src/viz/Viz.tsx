@@ -6,6 +6,7 @@ import { Bpe } from "./Bpe";
 import { JsonScan } from "./JsonScan";
 import { Bits } from "./Bits";
 import { Encoding } from "./Encoding";
+import { NextWord } from "./NextWord";
 
 export interface VizProps { data: Record<string, unknown>; id: string }
 
@@ -15,6 +16,7 @@ const KINDS: Record<string, { title: string; C: (p: VizProps) => React.ReactNode
   jsonscan: { title: "Így olvassa a JSON-értelmező a szöveget", C: JsonScan },
   bits: { title: "Kapcsolgasd a biteket", C: Bits },
   encoding: { title: "Szövegből bájt", C: Encoding },
+  nextword: { title: "Te választod a következő szót", C: NextWord },
 };
 
 /** A visualisation reads its settings from a ```json block; the rest of the directive is its written description. */

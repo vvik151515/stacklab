@@ -114,3 +114,37 @@ def test_what_the_screen_does_not_show_is_marked() -> None:
 
     marks = {c["code"]: c["hidden"] for c in encoding.show("e\u0301 \u00a0\u200b")["chars"]}
     assert marks == {"U+0065": False, "U+0301": True, "U+0020": False, "U+00A0": True, "U+200B": True}
+
+
+LOG = "A mentés sikeresen lefutott.\nA mentés hibával leállt.\nA webszerver sikeresen elindult"
+
+
+def test_two_true_sentences_give_a_false_one() -> None:
+    from stacklab.viz import nextword
+
+    after = nextword.show(LOG, ["a", "mentés", "sikeresen"])
+    assert [(o["word"], o["share"], o["from"]) for o in after["options"]] == [
+        ("lefutott", 0.5, [1]),
+        ("elindult", 0.5, [3]),
+    ]
+    made_up = nextword.show(LOG, ["a", "mentés", "sikeresen", "elindult", "."])
+    assert [s["from"] for s in made_up["steps"]] == [[1, 2, 3], [1, 2], [1], [3], [3]]
+    assert (made_up["done"], made_up["same"]) == (True, [])
+    assert nextword.show(LOG, ["a", "mentés", "hibával", "leállt", "."])["same"] == [2]
+
+
+def test_a_longer_context_keeps_to_one_sentence() -> None:
+    from stacklab.viz import nextword
+
+    after = nextword.show(LOG, ["a", "mentés", "sikeresen"], context=2)
+    assert [o["word"] for o in after["options"]] == ["lefutott"]
+    cut = nextword.show(LOG, ["a", "mentés", "sikeresen", "elindult"], context=2)
+    assert [s["word"] for s in cut["steps"]] == ["a", "mentés", "sikeresen"]  # that pair was never seen
+
+
+def test_a_circle_of_words_stops_at_the_limit() -> None:
+    from stacklab.viz import nextword
+
+    round_and_round = nextword.show("és az és az", ["és", "az"] * 20)
+    assert (len(round_and_round["steps"]), round_and_round["full"]) == (nextword.MAX_WORDS, True)
+    assert nextword.show("", [])["options"] == []

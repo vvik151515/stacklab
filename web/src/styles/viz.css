@@ -97,3 +97,25 @@ span.bit { min-height: 2rem; border-style: dashed; }
 .enc-sum { margin: 0.7rem 0 0.3rem; font-size: 0.86rem; color: var(--graphite); }
 .enc-read { font-family: var(--font-read); font-size: 1.25rem; margin-right: 0.5rem; }
 .viz-controls select { font: inherit; width: 100%; min-width: 0; padding: 0.3rem 0.4rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); color: var(--ink); }
+
+/* the learner writes a sentence word by word; under each word the sentences it was seen in */
+.nw-lines { margin: 0 0 0.9rem; padding: 0.5rem 0.8rem 0.5rem 2.2rem; border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--sheet); columns: 2 16rem; font: 0.86rem/1.6 var(--font-ui); }
+.nw-lines li.same { color: var(--green); font-weight: 700; }
+.viz-controls > .btn-row { grid-column: 1 / -1; }
+.nw-path { display: flex; flex-wrap: wrap; gap: 0.35rem; min-height: 3.4rem; align-items: start; margin-bottom: 0.8rem; }
+.nw-start { align-self: center; color: var(--graphite); font: 0.95rem/1.4 var(--font-ui); }
+.nw-word { display: grid; justify-items: center; padding: 0.25rem 0.55rem; border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--sheet); }
+.nw-word.seen { border-color: var(--petrol); box-shadow: inset 0 -3px 0 var(--petrol); }
+.nw-word b { font: 700 1.05rem/1.4 var(--font-read); }
+.nw-word small { font: 0.7rem/1.4 var(--font-ui); color: var(--graphite); }
+.nw-options { display: grid; gap: 0.35rem; }
+.nw-options button { display: grid; grid-template-columns: minmax(6rem, 10rem) 1fr minmax(12rem, auto); align-items: center; gap: 0.7rem; padding: 0.35rem 0.6rem; border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--sheet); color: var(--ink); font: 0.86rem/1.4 var(--font-ui); text-align: left; cursor: pointer; }
+.nw-options button:hover { border-color: var(--petrol); }
+.nw-name { font: 700 1rem/1.4 var(--font-read); }
+.nw-bar { height: 0.6rem; border-radius: 0.3rem; background: var(--sheet-2); overflow: hidden; }
+.nw-bar span { display: block; height: 100%; background: var(--petrol); }
+.nw-share { color: var(--graphite); font-variant-numeric: tabular-nums; }
+.viz-controls summary { cursor: pointer; }
+.viz-controls textarea { width: 100%; margin: 0.4rem 0; }
+@media (max-width: 40rem) { .nw-options button { grid-template-columns: 1fr; gap: 0.2rem; } }
+@media print { .nw-options button { break-inside: avoid; } }

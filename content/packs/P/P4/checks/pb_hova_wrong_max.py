@@ -1,0 +1,5 @@
+szamlalo_nullazasa = "előtte"
+kesesi_nap_bekerese = "benne"
+atlag_kiszamitasa = "benne"
+legnagyobb_frissitese = "utána"
+ures_sor_vizsgalata = "előtte"

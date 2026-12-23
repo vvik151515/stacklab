@@ -32,3 +32,12 @@
 - program: gy-probalkozas
   change: "proba -> -proba"
   why: a kérdés szövege a hibás programmal együtt adott
+- program: pb-hideg
+  change: "fok < legkisebb -> fok <= legkisebb"
+  why: egyenlő értéknél a legkisebb nem változik
+- program: pb-hideg
+  change: "input('Fok (üres: vége): ').strip() -> input('Fok (üres: vége): ')"
+  why: a kiinduló kód része, a feladat nem beszél róla
+- program: gy-leghosszabb
+  change: "darab -> -darab"
+  why: az üres szöveg vizsgálatánál a nulla előjele nem számít; a kiírt darabszámot külön ellenőrzés nézi

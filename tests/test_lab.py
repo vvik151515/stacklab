@@ -99,6 +99,18 @@ def test_checks_pass_fail_and_explain() -> None:
     assert broken["explanation"]["title"] == "Szintaktikai hiba"
 
 
+def test_a_name_the_task_asks_for_is_missed_in_plain_words() -> None:
+    """The learner used to get ``AttributeError: module 'solution' has no attribute 'kategoria'``."""
+    out = checks.run_checks(
+        "def check_a(solution, stdout):\n    'a'\n    assert solution.kategoria == 1\n"
+        "def check_b(solution, stdout):\n    'b'\n    [].kategoria\n",
+        "Kategoria = 1\n",
+    )
+    own, other = (c["message"] for c in out["checks"])
+    assert own == "nincs ilyen nevű változó vagy függvény a programban: kategoria"
+    assert other == "AttributeError: 'list' object has no attribute 'kategoria'"
+
+
 def test_checks_run_in_the_order_of_the_file() -> None:
     """They follow the steps of the task; alphabetical order mixed them up."""
     first = 'def check_steps(solution, stdout):\n    """1. lépés"""\n'

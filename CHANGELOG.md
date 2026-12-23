@@ -40,6 +40,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - The explanations of chapters 20 and 21 are as detailed as those of the best earlier chapters. The chapter standard says that depth does not shrink as the course goes on.
 
 ### Fixed
+- When the learner's program lacks a variable or function the task asks for, the check names it in plain words. It used to show Python's own message about a module called `solution`.
 - The three web steps of the local gate ran nothing and reported success: `npm.ps1` lost the name of the task. They run now, and the gate fails when no web test ran.
 - In the large view of an exercise, the result of a check and the buttons were cut off when they did not fit into the window, and could not be scrolled to. The editor also ran over the right edge.
 - The next release would not have started from the stable copy: the program looked for a file that has become a folder.

@@ -332,3 +332,19 @@ ul.tm-goals { margin: 0; padding-left: 1.1rem; line-height: 1.6; }
 .ec-controls .btn[aria-pressed="true"] { background: var(--petrol-soft); color: var(--petrol); border-color: var(--petrol); }
 .ec-places { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.6rem; }
 @media (max-width: 40rem) { .ec { grid-template-columns: 1fr; } }
+
+/* clocks: one moment on the clocks of several places */
+.ck { display: grid; gap: 0.9rem; }
+.ck-places { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.7rem; }
+.ck-places > div { display: grid; gap: 0.15rem; align-content: start; padding: 0.7rem 0.9rem; background: var(--sheet); border: 1px solid var(--rule); border-top: 4px solid var(--rule-strong); border-radius: var(--radius-s); font-size: 0.88rem; }
+.ck-places > div:first-child { border-top-color: var(--petrol); }
+.ck-places > div.again { border-color: var(--amber); }
+.ck-time { font: 600 2rem/1.15 var(--font-code); font-variant-numeric: tabular-nums; }
+.viz .ck-places code { justify-self: start; }
+.ck-places small { font-weight: 700; }
+.ck-measure p { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.ck-measure .bad { color: var(--red); }
+.ck-controls { grid-template-columns: 1fr; }
+.ck-controls label { display: grid; gap: 0.3rem; }
+.ck-controls input[type="range"] { width: 100%; }
+.ck-controls .btn[aria-pressed="true"] { background: var(--petrol-soft); color: var(--petrol); border-color: var(--petrol); }

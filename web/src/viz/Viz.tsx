@@ -19,6 +19,7 @@ import { Commits } from "./Commits";
 import { Review } from "./Review";
 import { ExcClimb } from "./ExcClimb";
 import { FileCursor } from "./FileCursor";
+import { Clocks } from "./Clocks";
 
 export interface VizProps { data: Record<string, unknown>; id: string }
 
@@ -39,6 +40,7 @@ const KINDS: Record<string, { title: string; C: (p: VizProps) => React.ReactNode
   probe: { title: "Melyik lépés rontotta el?", C: Probe },
   review: { title: "Melyik mondathoz melyik sor tartozik?", C: Review },
   excclimb: { title: "Meddig jut a hiba?", C: ExcClimb },
+  clocks: { title: "Egy pillanat, több óra", C: Clocks },
   filecursor: { title: "Hol tart a fájl?", C: FileCursor },
   commits: { title: "Milyen commitokra bontanád?", C: Commits },
 };

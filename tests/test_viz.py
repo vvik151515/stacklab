@@ -605,3 +605,30 @@ console.log(JSON.stringify(all));
         assert ran == {i for i, line in enumerate(case["lines"], 1) if line["state"] != "skipped"}, case
         assert (case["climb"] == []) == (case["fault"] == "none")
     assert {g for case in cases for g in case["goals"]} == {"row", "file", "hidden", "honest"}
+
+
+def test_the_clocks_are_changed_twice_a_year() -> None:
+    """In the EU at 01:00 UTC, on the last Sunday of March and of October; in New York on other days."""
+    from stacklab.viz import clocks
+
+    spring = clocks.frames("2026-03-29T00:30:00", 30, 3, ["Europe/Budapest", "America/New_York"])["frames"]
+    assert [f[0]["time"] for f in spring] == ["01:30", "03:00", "03:30"]  # the clock never shows 02:30
+    assert [f[0]["offset"] - f[1]["offset"] for f in spring] == [300, 360, 360]
+    assert [f[0]["wall"] for f in spring] == [0, 90, 120]  # only 30 and 60 minutes have passed
+    autumn = clocks.frames("2026-10-25T00:30:00", 60, 2, ["Europe/Budapest", "Asia/Tokyo"])["frames"]
+    assert [(f[0]["text"], f[0]["again"]) for f in autumn] == [
+        ("2026-10-25 02:30:00+02:00", False),
+        ("2026-10-25 02:30:00+01:00", True),
+    ]
+    assert (autumn[0][1]["time"], autumn[0][1]["day"]) == ("09:30", "vasárnap")
+
+
+@pytest.mark.parametrize(
+    ("start", "every", "count", "zones"),
+    [("tegnap", 30, 5, ["UTC"]), ("2026-01-01", 30, 5, ["Budapest"]), ("2026-01-01", 30, 500, ["UTC"])],
+)
+def test_the_clocks_refuse_what_they_cannot_show(start: str, every: int, count: int, zones: list[str]) -> None:
+    from stacklab.viz import clocks
+
+    with pytest.raises(ValueError):
+        clocks.frames(start, every, count, zones)

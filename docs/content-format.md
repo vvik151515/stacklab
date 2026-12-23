@@ -384,7 +384,7 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   `solution for=` block gives the detailed reasoning.
 - `prediction id= for=<example>`: the learner writes what the example
   prints, then runs it. `lines=N` compares only the first N lines.
-- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar|numberline|parts|gitboard|caselab|probe|review|commits|filecursor|excclimb`:
+- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar|numberline|parts|gitboard|caselab|probe|review|commits|filecursor|excclimb|clocks`:
   the parameters are a
   ```` ```json ```` block inside the directive; the rest of the body is
   the caption. The data is computed by `stacklab.viz` on the server, so the
@@ -429,6 +429,10 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   and which `except` line stands at each level, and sees which lines ran, where the
   exception was raised and where it stopped. It has `goals` (`text`, with `met`:
   `row`, `file`, `hidden` or `honest`). The tests run all the programs it can make.
+  `clocks` moves one moment over the clocks of several `places` (`name`, `zone`):
+  `days` (`label`, `start` in UTC), `every` (minutes between two steps), `count` and
+  `goals` (`text`, with `met`: `again`, `dates`, `closer` or `differs`). The values
+  come from Python's `zoneinfo`; the tests reach every goal.
   `commits` lets the reader put a piece of work together from six `pieces` with
   fixed ids (`net`, `shape`, `featureTest`, `feature`, `fixTest`, `fix`; each with
   `kind`, `title`, `text`, the test pieces also with `cases`). `code` lists the

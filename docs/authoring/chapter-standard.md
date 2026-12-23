@@ -1,135 +1,132 @@
-# Chapter standard (standard 2)
+# Fejezetszabvány (2. szabvány)
 
-Every chapter in every pack follows this standard. It turns the owner's
-requirements ([requirements](../engineering/requirements.md), "Chapter content") into
-elements that `stacklab content check` can verify. The decision is recorded
-in [ADR 0009](../adr/0009-chapter-standard.md) (standard 1) and
-[ADR 0012](../adr/0012-pedagogy-and-learning-path.md) (standard 2, which adds
-elements 19–23). The syntax of each element is in the
-[content format](content-format.md). QA requires standard 2.
+Minden csomag minden fejezete ezt a szabványt követi. A tulajdonos követelményeit
+([követelmények](../engineering/requirements.md#mi-legyen-egy-fejezetben)) olyan elemekre
+bontja, amelyeket a `stacklab content check` ellenőrizni tud. A döntés az
+[ADR 0009](../adr/0009-chapter-standard.md) (1. szabvány) és az
+[ADR 0012](../adr/0012-pedagogy-and-learning-path.md) (2. szabvány, a 19–23. elemmel). Hogy
+egy elemet hogyan kell leírni, azt a [tartalomformátum](content-format.md) mondja meg. A QA
+a 2. szabványt követeli meg.
 
-The standard sets no length limit. A chapter is long enough when a beginner
-can understand the topic from it and apply it alone. That is judged by
-review and by learner results, not by the validator. The validator checks
-that every element is present and complete.
+A szabvány nem szab hosszkorlátot. Egy fejezet akkor elég hosszú, ha egy kezdő megérti
+belőle a témát, és önállóan alkalmazni tudja. Ezt az átnézés és a tanulók eredménye dönti
+el, nem az ellenőrző program. A program azt nézi, hogy minden elem megvan-e, és teljes-e.
 
-## Elements
+## Az elemek
 
-| # | Element | How it is written | Machine check | Registry dimension |
+| # | Elem | Hogyan írjuk le | Mit ellenőriz a gép | Dimenzió a nyilvántartásban |
 | --- | --- | --- | --- | --- |
-| 1 | Learning objectives | front matter `objectives`: id, text, competency | at least 2; competency is known and in the registry entry | `theory` |
-| 2 | Prerequisites taught in place | `:::prereq chapter=<id>` with a recap, one for each registry prerequisite | every prerequisite has a recap with text | `prerequisites` |
-| 3 | Textbook-level theory | headings and prose; claims marked `:::claim` | at least 3 sections (`##`); at least one claim | `theory` |
-| 4 | Terms in Hungarian and English | front matter `terms`; glossary entry with `hu`, `en`, `definition` | every listed term is in the glossary, complete, and used as `[[term]]` | `glossary` |
-| 5 | Figures | `:::figure id src alt` (static), `:::viz` (interactive), a ` ```plan ` block or `flow=open` on an example (flowchart) | at least one; the file of a figure exists; `alt` text present | `figures` |
-| 6 | Graded, runnable examples | ` ```python id=… level=… ` or ` ```terminal … ` | at least 3 runnable examples, at least 2 levels, levels never decrease | `code_examples` |
-| 7 | Explanation of the code | `:::explain for=<example id>` with items `L3:` or `L3-5:` | every runnable example has one; the first use of every construct the chapter introduces is explained; an item is a whole sentence of at least three words, and lines that belong together share one item ([ADR 0030](../adr/0030-checks-that-see-what-the-learner-sees.md), [ADR 0032](../adr/0032-show-what-really-happens.md)) | `line_explanations` |
-| 8 | Programming, changing and debugging | `:::exercise id kind=program\|modify\|debug\|predict\|parsons\|design` | at least one `program` and one `debug`; each has a hint and a solution; the starting program of a `modify` task works. Advice: one `modify` | `exercises` |
-| 9 | Real sysadmin and enterprise examples | `:::practice id kind=sysadmin\|enterprise` | at least one | `practice_examples` |
-| 10 | Analysis of the agent project and StackLab | `:::case` and `:::code-ref` | if the registry entry lists `cases`: at least one; U and T chapters: at least one `code-ref` | `case_analysis` |
-| 11 | Alternatives, with trade-offs | `:::alternatives id` containing a table; a second solution as ` ```python solves=<id> alt="<name>" ` | a table has rows; QA runs every second solution. Advice: one of each | `alternatives` |
-| 12 | Typical errors and misconceptions | `:::misconception id` | at least two | `misconceptions` |
-| 13 | Self-check questions | `:::check id`; `kind=choose`: which tool fits this need? | at least five, each with a solution. Advice: two `kind=choose` | `quiz_exam` |
-| 14 | Exam tasks | `:::exam id check=…` | at least one, with a solution; a `check`, unless it is answered in words (`kind=design\|analysis`) | `quiz_exam` |
-| 15 | Detailed solutions | `:::solution for=<id>` | every exercise, check and exam has one; at least 2 lines of text | `solutions` |
-| 16 | Projects that build on earlier chapters | `:::project id builds_on="P1 P2"` | where present: `builds_on` are earlier chapters (registry target) | `projects` |
-| 17 | Summary | `:::summary` | present | `theory` |
-| 18 | Usable without an AI assistant | hints and solutions in the chapter; sources stored offline | no instruction to ask an AI; every claim has AI-independent evidence, and `external-doc` evidence carries an excerpt and its hash | `self_study`, `source_verification` |
-| 19 | Only what was taught before | Python blocks; the plan in `content/syllabus.yaml` | every construct the code uses is introduced by this chapter or one of its prerequisites (read with `ast`) | `prerequisites` |
-| 20 | Every new concept explained | `:::concept id covers="…"` with **Milyen problémát old meg?**, **Hogyan működik?**, **Mire használjuk?**, **Miről ismered fel?**, **Mire figyelj?** | at least 2; the first two parts, and at least one of the others; a concept that covers a construct says how to recognise it; every construct the chapter introduces is covered | `theory` |
-| 21 | The thinking from problem to program | `:::worked id` with **A feladat**, **Terv**, **Megvalósítás**, **Ellenőrzés** | at least one, all four parts, before the first exercise (tries do not count) | `ladder` |
-| 22 | Explanation, then guided, then independent practice | `ladder=guided\|independent\|transfer` on every exercise; `ladder=try` for a short task between explanations ([ADR 0022](../adr/0022-short-tries-between-explanations.md)) | the three rungs present, in that order; at most two concepts in a row with nothing to do in between (a try, an exercise, a prediction, or an example with `vary=`); a guided exercise has numbered steps or starter code; an example comes before the first task that is answered with a program | `ladder` |
-| 23 | A program that grows | `:::project thread=<id> builds_on=<previous>`; `projects/<id>.py` | for chapters in a registry thread: the project builds on the previous thread chapter, the program file exists, the project has a `check`, at least two hints and a solution (ADR 0018); the project chapter of a stage (`project` in the registry) also has an independent program: a `:::project` with `check` and without `thread` | `projects` |
-| 24 | What each item measures | `objective="o1 o2"` on `:::check`, `:::exercise`, `:::exam` (optional on `:::prediction`) | standard 2: every check, exercise and exam names known objective ids, and every objective is measured by at least one item; mastery is estimated per objective ([ADR 0011](../adr/0011-adaptive-learning.md)); every objective has two different situations, and can be mastered also after a failure ([ADR 0024](../adr/0024-every-objective-can-be-reached.md)); an objective that promises a way of working has `own_work: true` and a `place=folder` task that is not guided ([ADR 0030](../adr/0030-checks-that-see-what-the-learner-sees.md)); an objective with a reading situation says `writes: true` or `writes: false` ([ADR 0036](../adr/0036-reading-is-not-writing.md)) | `quiz_exam`, `exercises` |
-| 25 | Graded hints | `:::hint for=<id> level=1`, `level=2`, … | standard 2: every exercise has at least two hints (a try at least one), numbered 1, 2, … in order, from a direction to a concrete step | `exercises` |
-| 26 | A requirement that changes | `follows=<id>` on an exercise that continues the learner's own solution, or `place=folder` | QA requires that the solution of the earlier task does not pass. Advice: one per chapter | `exercises` |
+| 1 | Tanulási célok | a fejléc `objectives` része: azonosító, szöveg, kompetencia | legalább 2; a kompetencia ismert, és a nyilvántartásban is szerepel | `theory` |
+| 2 | Az előfeltételek helyben tanítva | `:::prereq chapter=<id>` összefoglalóval, minden nyilvántartott előfeltételhez egy | minden előfeltételhez van szöveges összefoglaló | `prerequisites` |
+| 3 | Tankönyvi mélységű elmélet | címek és folyó szöveg; az állítások `:::claim` jelöléssel | legalább 3 rész (`##`); legalább egy állítás | `theory` |
+| 4 | Szakkifejezések magyarul és angolul | a fejléc `terms` része; szójegyzék-bejegyzés `hu`, `en`, `definition` mezővel | minden felsorolt kifejezés a szójegyzékben van, teljes, és `[[kifejezés]]` alakban szerepel | `glossary` |
+| 5 | Ábrák | `:::figure id src alt` (álló), `:::viz` (interaktív), ` ```plan ` blokk vagy `flow=open` egy példán (folyamatábra) | legalább egy; az ábra fájlja létezik; van `alt` szövege | `figures` |
+| 6 | Fokozatosan nehezedő, futtatható példák | ` ```python id=… level=… ` vagy ` ```terminal … ` | legalább 3 futtatható példa, legalább 2 szint, a szintek nem csökkennek | `code_examples` |
+| 7 | A kód magyarázata | `:::explain for=<példa azonosítója>`, `L3:` vagy `L3-5:` kezdetű tételekkel | minden futtatható példához van; a fejezetben bevezetett minden elem első használata meg van magyarázva; egy tétel legalább három szavas, teljes mondat, az összetartozó sorok pedig közös tételt kapnak ([ADR 0030](../adr/0030-checks-that-see-what-the-learner-sees.md), [ADR 0032](../adr/0032-show-what-really-happens.md)) | `line_explanations` |
+| 8 | Programozás, módosítás, hibakeresés | `:::exercise id kind=program\|modify\|debug\|predict\|parsons\|design` | legalább egy `program` és egy `debug`; mindegyikhez van segítség és megoldás; a `modify` feladat kiinduló programja működik. Ajánlás: egy `modify` | `exercises` |
+| 9 | Valódi rendszergazdai és vállalati példák | `:::practice id kind=sysadmin\|enterprise` | legalább egy | `practice_examples` |
+| 10 | Az ügynökprojekt és a StackLab elemzése | `:::case` és `:::code-ref` | ha a nyilvántartás `cases` mezőt ad: legalább egy; az U és a T csomagban legalább egy `code-ref` | `case_analysis` |
+| 11 | Más megoldások, előnyeikkel és hátrányaikkal | `:::alternatives id` táblázattal; második megoldás: ` ```python solves=<id> alt="<név>" ` | a táblázatnak vannak sorai; a QA minden második megoldást lefuttat. Ajánlás: mindkettőből egy | `alternatives` |
+| 12 | Tipikus hibák és tévhitek | `:::misconception id` | legalább kettő | `misconceptions` |
+| 13 | Önellenőrző kérdések | `:::check id`; `kind=choose`: melyik eszköz illik erre az igényre? | legalább öt, mindegyikhez megoldás. Ajánlás: két `kind=choose` | `quiz_exam` |
+| 14 | Vizsgafeladatok | `:::exam id check=…` | legalább egy, megoldással; `check` kell hozzá, kivéve, ha szavakkal kell felelni (`kind=design\|analysis`) | `quiz_exam` |
+| 15 | Részletes megoldások | `:::solution for=<id>` | minden feladathoz, kérdéshez és vizsgafeladathoz van; legalább 2 sor szöveg | `solutions` |
+| 16 | Korábbi fejezetekre épülő projektek | `:::project id builds_on="P1 P2"` | ahol van: a `builds_on` korábbi fejezeteket nevez meg | `projects` |
+| 17 | Összefoglaló | `:::summary` | megvan | `theory` |
+| 18 | AI-asszisztens nélkül is használható | segítségek és megoldások a fejezetben; a források helyben tárolva | semmi nem küldi a tanulót AI-hoz; minden állításnak van AI-tól független bizonyítéka, az `external-doc` pedig idézetet és hash-t is tartalmaz | `self_study`, `source_verification` |
+| 19 | Csak az, amit már tanítottunk | Python-blokkok; a terv a `content/syllabus.yaml` fájlban | a kód minden elemét ez a fejezet vagy egy előfeltétele vezeti be (az `ast` olvassa ki) | `prerequisites` |
+| 20 | Minden új fogalom megmagyarázva | `:::concept id covers="…"`, benne **Milyen problémát old meg?**, **Hogyan működik?**, **Mire használjuk?**, **Miről ismered fel?**, **Mire figyelj?** | legalább 2; az első két rész, és a többiből legalább egy; ha egy fogalom nyelvi elemet fed le, azt is megmondja, miről ismerhető fel; a fejezetben bevezetett minden elem le van fedve | `theory` |
+| 21 | A gondolkodás a feladattól a programig | `:::worked id`, benne **A feladat**, **Terv**, **Megvalósítás**, **Ellenőrzés** | legalább egy, mind a négy résszel, az első feladat előtt (a próbák nem számítanak) | `ladder` |
+| 22 | Magyarázat, vezetett, majd önálló gyakorlás | `ladder=guided\|independent\|transfer` minden feladaton; `ladder=try` a magyarázatok közötti rövid próbán ([ADR 0022](../adr/0022-short-tries-between-explanations.md)) | a három fok megvan, ebben a sorrendben; legfeljebb két fogalom követi egymást úgy, hogy közben nincs mit csinálni (próba, feladat, jóslás vagy `vary=` jelölésű példa); a vezetett feladatnak számozott lépései vagy kiinduló kódja van; az első programmal megoldandó feladat előtt van példa | `ladder` |
+| 23 | Egy növekvő program | `:::project thread=<id> builds_on=<előző>`; `projects/<id>.py` | a nyilvántartásban végigvonuló programhoz tartozó fejezeteknél: a projekt az előző ilyen fejezetre épül, a programfájl létezik, van `check`, legalább két segítség és megoldás (ADR 0018); egy szakasz projektfejezetében (`project` a nyilvántartásban) önálló program is van: `:::project`, amelynek van `check` és nincs `thread` mezője | `projects` |
+| 24 | Mit mér egy feladat | `objective="o1 o2"` a `:::check`, `:::exercise` és `:::exam` elemen (a `:::prediction` elemen nem kötelező) | 2. szabvány: minden kérdés, feladat és vizsgafeladat ismert célt nevez meg, és minden célt legalább egy mér; az elsajátítás becslése célonként történik ([ADR 0011](../adr/0011-adaptive-learning.md)); minden célhoz két különböző helyzet tartozik, és kudarc után is elérhető ([ADR 0024](../adr/0024-every-objective-can-be-reached.md)); a munkamódszert ígérő célnak `own_work: true` jelölése és egy nem vezetett, `place=folder` feladata van ([ADR 0030](../adr/0030-checks-that-see-what-the-learner-sees.md)); az olvasós helyzettel is mért cél megmondja, hogy `writes: true` vagy `writes: false` ([ADR 0036](../adr/0036-reading-is-not-writing.md)) | `quiz_exam`, `exercises` |
+| 25 | Fokozatos segítség | `:::hint for=<id> level=1`, `level=2`, … | 2. szabvány: minden feladathoz legalább két segítség (próbához legalább egy), 1, 2, … sorszámmal, az iránymutatástól a konkrét lépésig | `exercises` |
+| 26 | Egy változó követelmény | `follows=<id>` a tanuló saját megoldását folytató feladaton, vagy `place=folder` | a QA megköveteli, hogy a korábbi feladat megoldása itt ne legyen elég. Ajánlás: fejezetenként egy | `exercises` |
+| 27 | Egy működő program megítélése | `:::compare id of="ex1 ex2" names="… \| …"` ([tartalomformátum](content-format.md#két-működő-program)) | mindkét példa működik, és ugyanazt írja ki; az öt szempontból legalább három, mindegyik ítélettel és indokkal. Ajánlás: egy minden olyan fejezetben, amely a 20.-ra épül, és legalább öt megírandó program van benne ([ADR 0037](../adr/0037-judging-a-program-that-works.md)) | `alternatives` |
+| 28 | A korábbi tudás visszatér | `recalls="P7.o5"` egy feladaton vagy vizsgafeladaton | a cél egy korábbi fejezetben létezik; a szöveg nem nevezi meg a fejezetet, egy segítség igen. Ajánlás: két ilyen feladat minden fejezetben, amely a 20.-ra épül ([ADR 0038](../adr/0038-introduced-is-not-learned.md)) | `exercises` |
 
-| 27 | A working program is judged | `:::compare id of="ex1 ex2" names="… \| …"` ([content format](content-format.md#two-working-programs)) | both examples work and give the same output; at least three of the five viewpoints, each with a verdict and a reason. Advice: one in every chapter that builds on chapter 20 and has at least five written programs ([ADR 0037](../adr/0037-judging-a-program-that-works.md)) | `alternatives` |
-| 28 | Earlier knowledge comes back | `recalls="P7.o5"` on an exercise or exam | the objective exists in an earlier chapter; the text does not name the chapter, a hint does. Advice: two such tasks in every chapter that builds on chapter 20 ([ADR 0038](../adr/0038-introduced-is-not-learned.md)) | `exercises` |
+A 8., 11., 13., 20., 22., 24. és 26. elemet az
+[ADR 0031](../adr/0031-from-following-to-planning.md) bővítette, az
+[ADR 0032](../adr/0032-show-what-really-happens.md) pedig rugalmassá tette. Az *ajánlás*
+figyelmeztetésként jelenik meg: a téma dönt, és semmit nem találunk ki csak azért, hogy
+teljesüljön. A `core/standard.py` fájlban a `NOT_REWORKED` sorolja fel azokat a
+fejezeteket, amelyek még a korábbi szabályokat követik.
 
-Elements 8, 11, 13, 20, 22, 24 and 26 were extended by
-[ADR 0031](../adr/0031-from-following-to-planning.md) and made flexible by
-[ADR 0032](../adr/0032-show-what-really-happens.md). *Advice* is printed as a
-warning: the topic decides, and nothing is invented to satisfy it. `NOT_REWORKED` in
-`core/standard.py` lists the chapters that still follow the earlier rules.
+## A minőség az első
 
-## Quality comes first
+A mélység, az érthetőség és a pontosság előbbre való a sebességnél, a fejezetek számánál
+és minden határidőnél ([ADR 0037](../adr/0037-judging-a-program-that-works.md)).
 
-Depth, clarity and accuracy come before speed, the number of chapters and any
-date ([ADR 0037](../adr/0037-judging-a-program-that-works.md)).
+- **Egy új fejezet mércéje a legjobban sikerült, átdolgozott fejezet.** Írás előtt egyet
+  újra el kell olvasni: P7 (szótárak), P3 (döntések), F1 (memória) vagy F2 (bitek és
+  ábrák).
+- **A magyarázatok nem lesznek soványabbak a tananyag haladtával.** A feladatokhoz adott
+  segítség csökken. A nehezebb téma több magyarázatot, több ábrát és több gyakorlást kap,
+  mint a könnyű.
+- **Minden új fogalom négy kérdésre felel:** hogyan működik, miért van rá szükség, mire jó a
+  gyakorlatban, és hogyan kapcsolódik ahhoz, amit a tanuló már tud. A korábbi fejezetet meg
+  kell nevezni, hivatkozással.
+- **A szám figyelmeztet, az olvasó dönt.** Ha egy fogalomhoz a legjobb fejezetekhez képest
+  kevés szó, példa vagy feladat tartozik, azt újra el kell olvasni. Az ellenőrző
+  programban ez nem szabály, mert szavakat hozzá lehet írni úgy is, hogy semmit nem
+  magyaráznak meg.
+- **A bemutatott fogalom még nem elsajátított tudás.** Fejezet tervezése előtt a
+  `stacklab content returns` felsorolja, mit nem használt még egyetlen későbbi feladat sem.
+  Ami a témához illik, azt vissza kell hozni egy olyan feladatban, amely nem nevezi meg a
+  módszert.
+- **A hibaüzenetet előbb elolvassuk, aztán magyarázzuk.** Először azt kell megkérdezni, mi
+  történt, hol, és milyen értékkel. A magyarázat azután jön, hogy a tanulónak volt
+  lehetősége elmondani.
 
-- **A new chapter is measured against the best reworked ones.** Read one of
-  them again before writing: P7 (dictionaries), P3 (decisions), F1 (memory) or
-  F2 (bits and figures).
-- **Explanations do not get thinner as the course goes on.** What fades is the
-  help in the tasks. A harder topic gets more explanation, more pictures and
-  more practice than an easy one.
-- **Every new concept answers four questions:** how it works, why it is needed,
-  what it is good for in practice, and how it connects to what the learner
-  already knows. Name the earlier chapter and link it.
-- **A number warns, a reader decides.** Few words, examples or tasks for a
-  concept compared with the best chapters is a reason to read it again. It is
-  not a rule in the validator, because words can be added without explaining
-  anything.
-- **Introduced is not learned.** Before planning a chapter run
-  `stacklab content returns`: it lists what no later task has used yet. Bring
-  back what fits the topic, in a task that does not name the method.
-- **An error message is read before it is explained.** Ask first what happened,
-  where, and with what value. The explanation comes after the learner has had a
-  chance to say it.
+## A követéstől a tervezésig
 
-## From following to planning
+Egy fejezet hat lépésen vezet végig ([ADR 0031](../adr/0031-from-following-to-planning.md)).
+Tervezéskor ezek adják a vázát:
 
-A chapter leads through six steps ([ADR 0031](../adr/0031-from-following-to-planning.md)).
-They are the backbone when a chapter is planned:
-
-| Step | What the learner does | Element |
+| Lépés | Mit csinál a tanuló | Elem |
 | --- | --- | --- |
-| Understand | says what a program does before running it | `kind=predict` tries, predictions |
-| Change | makes a working program do something else | `kind=modify` |
-| Repair | finds the cause behind a symptom | `kind=debug` |
-| Write | plans and builds, first with steps, then alone | `ladder=guided`, `independent` |
-| Choose | recognises the tool from the need | **Miről ismered fel?**, `kind=choose`, situations |
-| Cope with a change | keeps what is good and changes the rest | `follows=`, growing programs |
+| Megért | futtatás előtt megmondja, mit csinál egy program | `kind=predict` próbák, jóslások |
+| Módosít | egy működő programot másra tanít meg | `kind=modify` |
+| Javít | egy tünet mögött megkeresi az okot | `kind=debug` |
+| Megír | tervez és épít, először lépésekkel, aztán egyedül | `ladder=guided`, `independent` |
+| Választ | az igényből felismeri az eszközt | **Miről ismered fel?**, `kind=choose`, helyzetek |
+| Kezeli a változást | megtartja, ami jó, és átírja a többit | `follows=`, növekvő programok |
 
-Rules for the text:
+A szöveg szabályai:
 
-- **The topic chooses the method.** A decision asks for a value that can be
-  changed (`vary=`) and a flowchart, a loop for a table of rounds, a reference
-  for a picture of memory, a protocol for a request and its answer. Take the
-  one that shows what is hard here, not all of them.
-- **A compact form comes from its longer one.** At its first use show the steps
-  it stands for, the order in which Python does them, and when the longer form
-  is better.
-- **Show how one gets there.** A worked example starts with the question "what
-  do I do when I have no idea?": one concrete case by hand, then its steps,
-  then the code, and what was tried first if that teaches something.
-- **Help fades.** Early tasks give steps, later ones a direction, the last ones
-  only what is needed. The explanation of a new idea does not get shorter for
-  that.
-- **Depth is open to those who want it.** What is not needed for the tasks goes
-  into its own small section, and says so.
-- **The problem comes first.** Show what is hard without the tool, then the
-  tool. A name comes after the thing it names.
-- **What happens inside.** For every tool, say in what order Python does what,
-  on values that can be followed by eye.
-- **A try sits right after the idea it practises** and has one goal: the
-  mistake a beginner is likely to make there. It takes a minute or two.
-- **An explanation of a line gives its role and its reason**, not its
-  translation. "Kiírja az eredményt" is not one.
-- **A solution starts with the thinking**: what the task gives, what it asks,
-  which part decides the method, and only then the code. It also shows how one
-  would notice a mistake.
-- **Compare solutions by a reason**: easier to read, easier to change, works
-  with more inputs. "Shorter" is not a reason by itself.
-- **Two situations of an objective differ in the problem**: another goal,
-  another form of data, or another kind of work (write, repair, read).
+- **A módszert a téma választja.** Egy döntéshez változtatható érték (`vary=`) és
+  folyamatábra illik, egy ciklushoz körönkénti táblázat, egy hivatkozáshoz memóriarajz, egy
+  protokollhoz egy kérés és a válasza. Azt kell választani, amelyik azt mutatja meg, ami itt
+  nehéz, nem mindet egyszerre.
+- **A tömör alak a hosszabból születik.** Az első használatnál látszódjon, mely lépéseket
+  helyettesíti, milyen sorrendben hajtja végre őket a Python, és mikor jobb a hosszabb.
+- **Az odáig vezető út is látszik.** Egy kidolgozott példa azzal a kérdéssel kezdődik, hogy
+  „mit tegyek, ha ötletem sincs?”: egy konkrét eset kézzel, aztán a lépései, aztán a kód, és
+  ha tanulságos, az is, mivel próbálkoztunk előbb.
+- **A segítség csökken.** Az első feladatok lépéseket adnak, a későbbiek irányt, az utolsók
+  csak a követelményt. Egy új gondolat magyarázata ettől nem lesz rövidebb.
+- **A mélység nyitva áll annak, aki kéri.** Ami a feladatokhoz nem kell, külön kis részbe
+  kerül, és ezt ki is mondja.
+- **A probléma jön előbb.** Először azt mutatjuk meg, mi nehéz az eszköz nélkül, utána az
+  eszközt. A név a megnevezett dolog után következik.
+- **Mi történik belül.** Minden eszköznél le kell írni, mit milyen sorrendben csinál a
+  Python, szemmel követhető értékeken.
+- **A próba közvetlenül a gyakorolt gondolat után áll**, és egyetlen célja van: az a hiba,
+  amelyet egy kezdő ott valószínűleg elkövet. Egy-két percet vesz igénybe.
+- **Egy sor magyarázata a szerepét és az okát adja meg**, nem a fordítását. A „kiírja az
+  eredményt” nem magyarázat.
+- **A megoldás a gondolkodással kezdődik**: mit ad a feladat, mit kér, melyik része dönti el
+  a módszert, és csak utána jön a kód. Azt is megmutatja, miből vennénk észre egy hibát.
+- **A megoldásokat indok alapján vetjük össze**: könnyebb olvasni, könnyebb módosítani, több
+  bemenettel működik. A „rövidebb” önmagában nem indok.
+- **Egy cél két helyzete a problémában különbözik**: más cél, más alakú adat vagy másfajta
+  munka (írás, javítás, olvasás).
 
-## Evidence in `claims.yaml` (standard 1)
+## Bizonyíték a `claims.yaml` fájlban (1. szabvány)
 
-The evidence types come from [ADR 0006](../adr/0006-evidence-model.md). Each
-claim needs at least one AI-independent entry: `external-doc`,
-`external-data`, `hand`, `run` or `code`.
+A bizonyítékok fajtáit az [ADR 0006](../adr/0006-evidence-model.md) adja meg. Minden
+állításhoz kell legalább egy AI-tól független: `external-doc`, `external-data`, `hand`,
+`run` vagy `code`.
 
 ```yaml
 claims:
@@ -140,165 +137,158 @@ claims:
         source: Python Language Reference, 3.2 The standard type hierarchy
         url: https://docs.python.org/3.12/reference/datamodel.html
         excerpt: "These represent numbers in an unlimited range, subject to available (virtual) memory only."
-        excerpt_sha256: <hash of the excerpt>
+        excerpt_sha256: <az idézet hash-e>
         checked: 2026-12-21
         version: "3.12"
 ```
 
-- **`external-doc`** stores the exact excerpt and its hash. The learner can
-  check the source offline, and a change at the source can be detected
-  later.
-- **`run`** names the runnable example (`example: ex1`). The QA pipeline runs
-  that example.
-- **`offline`** (optional, on `external-doc`) names a copy of the source that
-  ships with Python itself: `pydoc:<topic>` for a Language Reference topic
-  (what `help("<topic>")` shows) or `builtin:<name>` for the docstring of a
-  built-in or of its method, such as `builtin:str.find` (`help(<name>)`).
-  `stacklab qa run` then checks that the excerpt
-  occurs in that text, whitespace aside. The learner can check the same
-  source without a network connection.
+- **`external-doc`**: a szó szerinti idézetet és a hash-ét tárolja. A tanuló internet nélkül
+  is megnézheti, és később az is kiderül, ha a forrás megváltozott.
+- **`run`**: egy futtatható példát nevez meg (`example: ex1`), amelyet a QA lefuttat.
+- **`offline`** (nem kötelező, az `external-doc` mellett): a forrás olyan példánya, amely a
+  Pythonnal együtt érkezik. `pydoc:<téma>` a nyelvi leírás egy témája (amit a
+  `help("<téma>")` mutat), `builtin:<név>` pedig egy beépített elem vagy metódusának
+  leírása, például `builtin:str.find` (`help(<név>)`). A `stacklab qa run` ilyenkor azt is
+  ellenőrzi, hogy az idézet a szóközöktől eltekintve szerepel-e abban a szövegben. A tanuló
+  ugyanazt a forrást internet nélkül is megnézheti.
 
   ```yaml
   - type: external-doc
     source: Python Language Reference 3.12, 6.7 Binary arithmetic operations
     url: https://docs.python.org/3.12/reference/expressions.html#binary-arithmetic-operations
     excerpt: "Division of integers yields a float, while floor division of integers results in an integer;"
-    excerpt_sha256: <hash of the excerpt>
+    excerpt_sha256: <az idézet hash-e>
     checked: 2026-12-22
     offline: pydoc:binary
   ```
 
-## The learning path and the syllabus (standard 2)
+## A tanulási út és a tanterv (2. szabvány)
 
-- **Numbers.** A chapter's number is its position in the registry's
-  `stages`. Prerequisites always come earlier. The development order does
-  not change the numbers.
-- **Beginner first.** The first chapters assume no programming knowledge.
-  A chapter may use a construct only after a chapter it depends on has
-  taught it, and `stacklab content check` names the chapter that teaches it.
-- **Practical examples.** Examples and exercises come from log analysis,
-  server and resource monitoring, file processing, automation and API
-  calls wherever the topic allows.
-- **Programs that grow.** Nine threads run through the learning path, from
-  the server monitor to a small language model with fixed numbers
-  ([ADR 0020](../adr/0020-growing-programs-for-every-topic.md)). Each chapter's project starts
-  from the previous version of the same program.
-- **Independent programs.** The project chapter of a stage closes it
-  with a program that has no starting code, no named parts and no similar
-  example in the chapter. The learner gets the requirements, plans, and
-  builds it from what the stage taught.
-- **Transfer.** Every chapter ends its ladder with a problem it has not
-  shown, so the learner practises solving new problems, not just repeating
-  examples.
+- **Sorszámok.** Egy fejezet sorszáma a nyilvántartás `stages` részében elfoglalt helye. Az
+  előfeltételek mindig előbb jönnek. A fejlesztés sorrendje nem változtatja meg a számokat.
+- **Kezdőtől indul.** Az első fejezetek semmilyen programozási tudást nem feltételeznek. Egy
+  fejezet csak olyan elemet használhat, amelyet egy előfeltétele már tanított; a
+  `stacklab content check` meg is mondja, melyik.
+- **Gyakorlati példák.** Ahol a téma engedi, a példák és a feladatok naplók elemzéséről,
+  szerverek és erőforrások figyeléséről, fájlok feldolgozásáról, automatizálásról és
+  API-hívásokról szólnak.
+- **Növekvő programok.** A tanulási úton kilenc program vonul végig, a szervermonitortól egy
+  rögzített számokkal dolgozó kis nyelvi modellig
+  ([ADR 0020](../adr/0020-growing-programs-for-every-topic.md)). Minden fejezet projektje
+  ugyanannak a programnak az előző változatából indul.
+- **Önálló programok.** Egy szakaszt a projektfejezete zár le egy olyan programmal, amelyhez
+  nincs kiinduló kód, nincsenek megnevezett részek, és a fejezetben sincs hozzá hasonló
+  példa. A tanuló a követelményeket kapja meg, terveket készít, és abból építkezik, amit a
+  szakasz tanított.
+- **Új helyzetben való használat.** Minden fejezet olyan feladattal zárja a gyakorlósort,
+  amelyet nem mutatott meg, így a tanuló új problémák megoldását gyakorolja, nem csak a
+  példák ismétlését.
 
-### Comparing with the live page
+### Összevetés az élő oldallal
 
-`stacklab sources check` opens every cited page and looks for the excerpt in
-the section its link names. Run it when a chapter gets new claims and before
-a release. The result goes to `qa/sources.json`, and the review sheet shows
-it. It proves that the words are there. Whether they support the claim has to
-be read: quote the part that carries the statement, not a fragment near it,
-and give each part of a compound claim its own excerpt.
+A `stacklab sources check` megnyitja az összes idézett oldalt, és a hivatkozásban megnevezett
+részben megkeresi az idézetet. Akkor kell futtatni, amikor egy fejezet új állításokat kap, és
+kiadás előtt. Az eredmény a `qa/sources.json` fájlba kerül, és az átnézési lap is mutatja. Ez
+azt bizonyítja, hogy a szavak ott vannak. Hogy alá is támasztják-e az állítást, azt el kell
+olvasni: azt a részt kell idézni, amelyik az állítást hordozza, nem egy mellette lévő
+töredéket, és egy összetett állítás minden részéhez saját idézet kell.
 
-## Checks that can be trusted
+## Megbízható ellenőrzők
 
-From [ADR 0021](../adr/0021-checks-and-measurement-that-can-be-trusted.md) and
-[ADR 0030](../adr/0030-checks-that-see-what-the-learner-sees.md).
-`stacklab qa run` verifies the first three:
+Az [ADR 0021](../adr/0021-checks-and-measurement-that-can-be-trusted.md) és az
+[ADR 0030](../adr/0030-checks-that-see-what-the-learner-sees.md) szerint. Az első hármat a
+`stacklab qa run` igazolja:
 
-- **Both sides of every limit.** A check tries the value at the limit and the
-  one next to it, for every resource the task names.
-- **Every beginner's mistake is noticed.** QA spoils the reference solution in
-  one place at a time (a limit, an operator, an early `round`, a missing
-  `strip`, a wrong sign) and requires that a check fails. If a change does not
-  matter, `checks/mutants.yaml` says why.
-- **Right programs written another way pass.** Add a `checks/<check>_ok_*.py`
-  when the task leaves a choice. Change the starting data with `run_with`,
-  not by replacing text in the program. QA adds comments and other spacing by
-  itself; look at what the program does, not at how it is written.
-- **Wrong programs fail.** Add a `checks/<check>_wrong_*.py` for each typical
-  mistake, also for a fixed output that fits the shown example. Go through the
-  task sentence by sentence: each thing it asks for needs a program that lacks
-  exactly that.
-- **The task says what the check asks for.** Names, labels, the order of
-  special cases, and what happens at 0, at an empty line and with extra
-  spaces are written in the task.
+- **Minden határ mindkét oldala.** Az ellenőrző a határértéket és a mellette lévőt is
+  kipróbálja, a feladatban megnevezett minden erőforrásnál.
+- **Minden kezdő hiba kiderül.** A QA a mintamegoldást egyszerre egy helyen rontja el (egy
+  határ, egy műveleti jel, egy túl korai `round`, egy hiányzó `strip`, egy rossz előjel), és
+  megköveteli, hogy valamelyik ellenőrzés elbukjon. Ha egy változtatás nem számít, a
+  `checks/mutants.yaml` megmondja, miért.
+- **A másképp megírt jó program is átmegy.** Ha a feladat választást hagy, kell hozzá egy
+  `checks/<ellenőrző>_ok_*.py`. A kiinduló adatot a `run_with` cserélje le, ne a program
+  szövegének átírása. Megjegyzéseket és más tördelést a QA magától is kipróbál; azt kell
+  nézni, mit csinál a program, nem azt, hogyan írták meg.
+- **A hibás program elbukik.** Minden tipikus hibához kell egy
+  `checks/<ellenőrző>_wrong_*.py`, a bemutatott példára illő, rögzített kimenethez is. A
+  feladaton mondatonként kell végigmenni: mindenhez, amit kér, tartozzon egy olyan program,
+  amelyből pontosan az hiányzik.
+- **A feladat kimondja, amit az ellenőrző kér.** A nevek, a feliratok, a különleges esetek
+  sorrendje, és hogy mi történik nullánál, üres sornál és felesleges szóközöknél, mind ott áll
+  a feladatban.
 
-Before a chapter is ready, read it once more for what no check can see.
+Mielőtt egy fejezet kész, még egyszer el kell olvasni azért, amit egyetlen ellenőrző sem lát.
 
-First, does it teach?
+Először: tanít-e?
 
-- cover the code, and read only the explanations: do they say why a line is
-  there and what would happen without it?
-- for each new idea: does the learner know the problem before the tool, and can
-  they tell from an unknown task that this tool is needed?
-- which task would a learner solve by copying the last example? It needs a
-  change that makes them decide something;
-- what does each objective promise, and which task shows exactly that?
+- a kódot letakarva, csak a magyarázatokat olvasva: megmondják-e, miért van ott egy sor, és
+  mi történne nélküle?
+- minden új gondolatnál: ismeri-e a tanuló a problémát az eszköz előtt, és egy ismeretlen
+  feladatból rájön-e, hogy erre az eszközre van szükség?
+- melyik feladatot oldaná meg a tanuló az utolsó példa másolásával? Olyan változtatás kell
+  bele, amely miatt döntenie kell valamiről;
+- mit ígér az egyes cél, és melyik feladat mutatja meg pontosan azt?
 
-Then, is it true?
+Utána: igaz-e?
 
-- the operation in the text is the one in the code (multiply or divide);
-- a rule in a sentence has no exception that a beginner meets soon
-  ("every", "always", "never", "exactly one", "only"); if it is true only for
-  what was taught so far, say so;
-- a field is found by its place, not by a word that may also be in the text;
-- an impossible input (size 0, a full disk) has its own case or is marked
-  *(egyszerűsítés)*;
-- the question has exactly one right answer, and its explanation does not
-  refer to the place of an option, because options are shuffled.
+- a szövegben lévő művelet az, amelyik a kódban van (szorzás vagy osztás);
+- egy szabálynak nincs olyan kivétele, amellyel egy kezdő hamar találkozik („minden”,
+  „mindig”, „soha”, „pontosan egy”, „csak”); ha csak az eddig tanultakra igaz, azt ki kell
+  mondani;
+- egy mezőt a helye azonosít, nem egy olyan szó, amely a szövegben is előfordulhat;
+- egy lehetetlen bemenetnek (0 méret, betelt lemez) saját esete van, vagy *(egyszerűsítés)*
+  jelölést kap;
+- a kérdésnek pontosan egy jó válasza van, és a magyarázat nem hivatkozik egy válasz helyére,
+  mert a válaszok sorrendje változik.
 
-## New situations
+## Új helyzetek
 
-A chapter with programming exercises needs at least three situations in the
-pack's `situations/` folder ([ADR 0017](../adr/0017-new-situations.md)), and every
-objective needs two that differ in the problem, not only in the numbers
-([ADR 0031](../adr/0031-from-following-to-planning.md)). Take a
-context the chapter does not use, and write the mistakes a learner is likely
-to make. The format is in [content-format.md](content-format.md).
+A programozási feladatokat tartalmazó fejezethez legalább három helyzet kell a csomag
+`situations/` mappájában ([ADR 0017](../adr/0017-new-situations.md)), és minden célhoz kettő,
+amelyek a problémában különböznek, nem csak a számokban
+([ADR 0031](../adr/0031-from-following-to-planning.md)). Olyan környezetet kell választani,
+amelyet a fejezet nem használ, és le kell írni azokat a hibákat, amelyeket egy tanuló
+valószínűleg elkövet. A formátum a [tartalomformátumban](content-format.md) van.
 
-When a stage closes, it also gets at least one challenge that combines its
-chapters with earlier ones
-([ADR 0025](../adr/0025-problems-that-do-not-name-their-method.md)). A pair with
-the same input and different questions is worth more than two unrelated
-stories.
+Amikor egy szakasz lezárul, legalább egy összetett feladatot is kap, amely a fejezeteit
+korábbiakkal köti össze ([ADR 0025](../adr/0025-problems-that-do-not-name-their-method.md)).
+Két feladat ugyanazzal a bemenettel és más kérdéssel többet ér két, egymástól független
+történetnél.
 
-## Exemptions
+## Kivételek
 
-An element that does not apply is listed in the front matter with a reason:
+Ha egy elem nem értelmezhető, a fejlécben kell felsorolni, indokkal:
 
 ```yaml
 exempt:
-  figures: "A purely textual topic; the comparison table carries the structure."
+  figures: "Tisztán szöveges téma; a szerkezetet az összehasonlító táblázat hordozza."
 ```
 
-`stacklab content check` reports every exemption. The independent review
-judges whether it is justified. An exemption needs a reason.
+A `stacklab content check` minden kivételt kiír. Hogy indokolt-e, azt a független átnézés
+ítéli meg. Indok nélkül nincs kivétel.
 
-## Review
+## Átnézés
 
-Four kinds of verification are kept apart ([ADR 0013](../adr/0013-review-records.md),
+Négyféle ellenőrzést tartunk külön ([ADR 0013](../adr/0013-review-records.md),
 [ADR 0014](../adr/0014-four-kinds-of-verification.md)):
 
-1. **Automatic checks:** `stacklab qa run`.
-2. **Source-backed checks:** the claims and their evidence (`source_verification`).
-3. **Independent expert review:** `stacklab review record <chapter> --kind independent
-   --by external-expert|peer --verdict approved|changes-requested` records a
-   verdict against the current content hash. Only someone who knows the subject
-   and did not write the chapter can give one. It is visible in the registry
-   (`independent_review`), but no gate waits for it.
-4. **Learner feedback:** given in the app, per section. It stays in the learner
-   database, never in the repository, and is never approval.
+1. **Gépi ellenőrzés:** `stacklab qa run`.
+2. **Forrásokra épülő ellenőrzés:** az állítások és a bizonyítékaik (`source_verification`).
+3. **Független szakmai átnézés:** a `stacklab review record <fejezet> --kind independent
+   --by external-expert|peer --verdict approved|changes-requested` a jelenlegi tartalom
+   hash-éhez rögzíti az ítéletet. Csak olyan ember adhatja, aki ért a témához, és nem ő írta a
+   fejezetet. A nyilvántartásban látszik (`independent_review`), de egyik kapu sem vár rá.
+4. **A tanuló visszajelzése:** az alkalmazásban, részenként. A tanulói adatbázisban marad, a
+   repóba nem kerül, és soha nem számít jóváhagyásnak.
 
-`stacklab review sheet <chapter>` writes `REVIEW.md` with the four parts. Write
-chapter-specific points outside the generated markers. The gate fails if a
-sheet is out of date.
+A `stacklab review sheet <fejezet>` a négy résszel elkészíti a `REVIEW.md` lapot. Ami csak
+arra a fejezetre vonatkozik, a generált jelölőkön kívülre kell írni. Ha egy lap elavult, a
+kapu elbukik.
 
-Mark a statement that no run or source proves with *(következtetés)* after
-its sentence, and a deliberate simplification with *(egyszerűsítés)*, so the
-sheet can list it.
+Az olyan állítás után, amelyet sem futtatás, sem forrás nem bizonyít, *(következtetés)* áll,
+a szándékos egyszerűsítés után pedig *(egyszerűsítés)*, így a lap fel tudja sorolni őket.
 
-## The template
+## A sablon
 
-`content/templates/chapter.md` contains every element in order. A new
-chapter starts as a copy of it.
+A `content/templates/chapter.md` minden elemet tartalmaz, sorrendben. Egy új fejezet ennek a
+másolatából indul.

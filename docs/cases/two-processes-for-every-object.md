@@ -1,29 +1,33 @@
-# Two processes for every object
+# Két folyamat minden objektumhoz
 
-**Symptom.** Before a push, a scanner reads every version of every file in the Git
-history and looks for private data. As the repository grew, a push took minutes.
+[English](two-processes-for-every-object.en.md)
 
-**First, measuring.** The obvious suspect was the list of regular expressions. The
-measurement said otherwise: the rules needed almost no time. The scanner started
-two `git cat-file` processes for each object, and starting a process is expensive
-on Windows.
+**Tünet.** Feltöltés előtt egy kereső a Git-előzmény minden fájljának minden változatát
+elolvassa, és privát adatot keres bennük. Ahogy a repó nőtt, egy feltöltés már percekig
+tartott.
 
-| | Entries | Time |
+**Először: mérés.** A kézenfekvő gyanúsított a reguláris kifejezések listája volt. A
+mérés mást mutatott: a szabályok szinte semmi időt nem vittek el. A kereső viszont
+objektumonként két `git cat-file` folyamatot indított, és Windowson a
+folyamatindítás drága.
+
+| | Bejegyzés | Idő |
 | --- | --- | --- |
-| Two processes per object | 862 | 148.5 s |
-| One `git cat-file --batch` for all | 862 | 0.6 s |
+| Két folyamat objektumonként | 862 | 148,5 s |
+| Egyetlen `git cat-file --batch` mindenre | 862 | 0,6 s |
 
-**The risk.** This is a security check. A faster version that misses something
-would be worse than a slow one, and "0 findings" proves nothing: that is also what
-a scanner reports if it reads nothing.
+**A kockázat.** Ez biztonsági ellenőrzés. Egy gyorsabb változat, amely valamit nem vesz
+észre, rosszabb a lassúnál. A „0 találat” pedig semmit nem bizonyít: ezt írja ki az a
+kereső is, amelyik semmit nem olvas el.
 
-**The proof.** The old and the new version ran on the same history, and their
-entries were compared one by one: the same 862, with the same contents. Only then
-was the old one removed.
+**A bizonyíték.** A régi és az új változat ugyanazon az előzményen futott le, és a
+bejegyzéseiket egyenként vetettük össze: ugyanaz a 862, ugyanazzal a tartalommal. A
+régi csak ezután került ki.
 
-**What it says beyond this project.** Measure before optimising, and compare the
-whole result after replacing a part whose failure would be silent.
+**Ami ebből máshol is igaz.** Optimalizálás előtt mérni kell. Ha pedig olyan részt
+cserélünk le, amelynek a hibája csendben maradna, a teljes eredményt össze kell
+hasonlítani.
 
-*Code: [`scan.py`](../../engine/stacklab/privacy/scan.py), test:
-`test_history_entries_are_exact` in
-[`test_privacy_scan.py`](../../tests/guards/test_privacy_scan.py)*
+*Kód: [`scan.py`](../../engine/stacklab/privacy/scan.py), teszt:
+`test_history_entries_are_exact`, a
+[`test_privacy_scan.py`](../../tests/guards/test_privacy_scan.py) fájlban*

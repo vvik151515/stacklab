@@ -39,7 +39,7 @@ ALLOWED_TOP_LEVEL = frozenset(
         "CHANGELOG.md",
         "NOTICE.md",
         "README.md",
-        "README.hu.md",
+        "README.en.md",
         "StackLab.cmd",  # double-click launcher for learners (C029)
         "pyproject.toml",
         "uv.lock",

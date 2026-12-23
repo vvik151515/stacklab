@@ -1,32 +1,34 @@
-# The right verdict for the wrong reason
+# Jó ítélet, rossz indoklás
 
-**Symptom.** An exercise asks for the number, the total and the largest of some
-disk sizes. One of the known wrong solutions stores every size as "the largest",
-without comparing. The check refused it, as it should, and explained:
+[English](the-right-verdict-for-the-wrong-reason.en.md)
+
+**Tünet.** Egy feladat néhány lemezméret darabszámát, összegét és legnagyobb értékét
+kéri. Az egyik ismert hibás megoldás összehasonlítás nélkül minden méretet eltárol
+„legnagyobbként”. Az ellenőrzés elutasította, ahogy kellett, és ezt írta mellé:
 
 ```text
 (darab, osszeg, legnagyobb) = (3, 1350, 600) kellene, de (3, 1350, 250) lett;
 a gyűjtőváltozók a ciklus előtt kapjanak kezdőértéket
 ```
 
-The last part says that the variables need a starting value before the loop. They
-had one. The missing part was the comparison.
+Csakhogy a változók kaptak kezdőértéket a ciklus előtt. Az összehasonlítás
+hiányzott.
 
-**How it came out.** Not from a test: the message was read while a screenshot was
-being made.
+**Hogyan derült ki.** Nem tesztből: valaki elolvasta az üzenetet, miközben
+képernyőkép készült.
 
-**Cause.** The pipeline tried every known wrong solution, and asked only one
-question: is it refused? One assertion compared three values at once, so it had a
-single explanation for three different mistakes.
+**Ok.** Az ellenőrző folyamat minden ismert hibás megoldást kipróbált, de csak egyet
+kérdezett: elutasítja-e a feladat? Egyetlen állítás hasonlított össze három
+értéket, ezért három különböző hibához egyetlen magyarázat tartozott.
 
-**The fix.** The check looks at the total and at the largest value separately, and
-each has its own explanation. A test pins which explanation belongs to which wrong
-solution.
+**A javítás.** Az ellenőrzés külön nézi az összeget és külön a legnagyobb értéket,
+mindkettőhöz saját magyarázattal. Egy teszt rögzíti, melyik hibás megoldáshoz
+melyik magyarázat tartozik.
 
-**What it says beyond this project.** A failing test is only half of the feedback.
-A message that sends somebody after the wrong cause is worse than a bare "wrong",
-because they believe it.
+**Ami ebből máshol is igaz.** A bukó teszt a visszajelzésnek csak a fele. Az az üzenet,
+amely rossz ok keresésére küld valakit, rosszabb egy puszta „hibásnál”, mert az
+olvasó hisz neki.
 
-*Fix: `27af816`, test:
-`test_p4_totals_check_names_the_cause_of_each_known_wrong_solution` in
-[`test_content.py`](../../tests/test_content.py)*
+*Javítás: `27af816`, teszt:
+`test_p4_totals_check_names_the_cause_of_each_known_wrong_solution`, a
+[`test_content.py`](../../tests/test_content.py) fájlban*

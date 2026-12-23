@@ -1,15 +1,15 @@
-# Code tour: what happens when you press Check
+# Kódséta: mi történik az Ellenőrzés gomb megnyomása után
 
-[Magyarul](code-tour.hu.md)
+[English](code-tour.en.md)
 
-This page follows one click through the program, from the browser to the stored
-result. It touches every important part once. It is best read with the files
-open.
+Ez az oldal egyetlen kattintást követ végig a programon, a böngészőtől a tárolt
+eredményig. Közben minden fontos részt egyszer érint. Érdemes a fájlokat is
+megnyitni mellé.
 
-The task is exercise `gy-port` of chapter 3: a program asks for a port number and
-prints its category. RFC 6335 sets the limits: 0–1023 system port, 1024–49151
-registered port, 49152–65535 dynamic port. The learner has written this, and
-presses *Ellenőrzés* (Check):
+A feladat a 3. fejezet `gy-port` feladata: a program bekér egy portszámot, és
+kiírja a kategóriáját. A határokat az RFC 6335 adja meg: 0–1023 rendszerport,
+1024–49151 regisztrált port, 49152–65535 dinamikus port. A tanuló ezt írta, és
+megnyomja az *Ellenőrzés* gombot:
 
 ```text
 port_sz = input("Port: ").strip()
@@ -22,15 +22,15 @@ elif int(port_sz) < 49151:
 …
 ```
 
-It works for 443, 8080 and 50000. It is still wrong: `<` stands where `<=` should,
-so 1023 and 49151 fall into the next category.
+A 443-ra, a 8080-ra és az 50000-re jól működik. Mégis hibás: `<` áll ott, ahol
+`<=` kellene, ezért az 1023 és a 49151 a következő kategóriába kerül.
 
-## 1. The exercise is text
+## 1. A feladat szöveg
 
 **[`parse.py`, `parse_chapter`](../../engine/stacklab/core/parse.py)**
 
-The exercise is not in the program. It is a few lines in
-[`content/packs/P/P3/chapter.md`](../../content/packs/P/P3/chapter.md):
+A feladat nincs benne a programban. Néhány sor a
+[`content/packs/P/P3/chapter.md`](../../content/packs/P/P3/chapter.md) fájlban:
 
 ```text
 :::exercise id=gy-port objective="o2 o5" kind=program ladder=transfer check=gy_port
@@ -38,47 +38,48 @@ The exercise is not in the program. It is a few lines in
 :::
 ```
 
-`parse_chapter` turns the whole file into a tree of nodes. The page draws that
-tree, the Word export writes it, the search reads it. `objective=` says what the
-exercise measures, `check=` names the file that will judge the solution.
+A `parse_chapter` az egész fájlból egy csomópontokból álló fát készít. Ezt a fát
+rajzolja ki az oldal, ezt írja Wordbe az exportáló, és ebben keres a kereső. Az
+`objective=` megmondja, mit mér a feladat, a `check=` pedig azt, melyik fájl
+bírálja el a megoldást.
 
-**Why this way.** The course has to be readable and correctable without touching
-the program, and a new course must not need new code
-([ADR 0003](../adr/0003-content-as-data.md)). The price is a format of our own,
-with a parser and a validator to maintain.
+**Miért így.** A tananyagnak a program módosítása nélkül is olvashatónak és
+javíthatónak kell lennie, egy új tananyaghoz pedig ne kelljen új kód
+([ADR 0003](../adr/0003-content-as-data.md)). Az ára egy saját formátum, amelynek
+az értelmezőjét és az ellenőrzőjét karban kell tartani.
 
-## 2. The page sends the code
+## 2. Az oldal elküldi a kódot
 
 **[`api.ts`, `call`](../../web/src/api.ts)**
 
-Every request of the page goes through one function. It adds two headers: the
-session token, and which learner the page works for.
+Az oldal minden kérése egyetlen függvényen megy át. Ez két fejlécet tesz hozzá: a
+munkamenet tokenjét, és azt, melyik tanulónak dolgozik az oldal.
 
-The learner is not remembered on the server. Each page names its own, so two
-browser tabs can serve two learners at once.
+A szerver nem jegyzi meg, ki a tanuló. Minden oldal maga mondja meg, ezért két
+böngészőlap egyszerre két tanulót is kiszolgálhat.
 
-## 3. The guard at the door
+## 3. Az őr az ajtóban
 
 **[`guard.py`, `refusal`](../../engine/stacklab/server/guard.py)**
 
-This server runs any program it is given. That is its job, and it is also the
-largest risk in the project: a web page opened in another tab could send it a
-program too. Two questions stand before every request:
+Ez a szerver bármilyen programot lefuttat, amit kap. Ez a dolga, és ez a projekt
+legnagyobb kockázata is: egy másik lapon megnyitott weboldal is küldhetne neki
+programot. Ezért minden kérés előtt két kérdés áll:
 
 ```python
     if request.headers.get("host") not in hosts:
         return "unexpected Host header"
 ```
 
-- **Did the request come to this address?** An attacker can point their own domain
-  name at `127.0.0.1` (DNS rebinding). The browser then reaches this server, but
-  the `Host` header still holds the attacker's name.
-- **Does it carry the token?** The server makes a new one at each start and writes
-  it into the page it sends. Another site can send a request, but cannot read that
-  page. The comparison is `secrets.compare_digest`, which takes the same time
-  wherever the first difference is.
+- **Erre a címre érkezett a kérés?** Egy támadó a saját domainnevét is
+  ráirányíthatja a `127.0.0.1` címre (DNS rebinding). A böngésző ekkor ezt a
+  szervert éri el, a `Host` fejlécben viszont a támadó neve marad.
+- **Benne van a token?** A szerver minden induláskor újat készít, és beleírja az
+  oldalba, amelyet kiküld. Egy másik webhely tud ugyan kérést küldeni, de ezt az
+  oldalt nem tudja elolvasni. Az összehasonlítást a `secrets.compare_digest`
+  végzi, amely ugyanannyi ideig tart, bárhol van az első eltérés.
 
-## 4. The route
+## 4. Az útvonal
 
 **[`practice.py`, `check`](../../engine/stacklab/server/routes/practice.py)**
 
@@ -87,39 +88,39 @@ program too. Two questions stand before every request:
 def check(ctx: Ctx, me: Me, cid: str, exercise: str, body: CodeIn) -> dict[str, Any]:
 ```
 
-The signature lists what the route works with. `Ctx` is the course, `Me` is the
-database of the learner named in the header, `CodeIn` is the body, with a limit on
-its length. FastAPI builds all three before the function starts, and refuses the
-request if one of them cannot be built. They are defined in
-[`context.py`, `Context`](../../engine/stacklab/server/context.py).
+A függvény fejléce felsorolja, mivel dolgozik. A `Ctx` a tananyag, a `Me` a
+fejlécben megnevezett tanuló adatbázisa, a `CodeIn` a kérés törzse, korlátozott
+hosszal. Mindhármat a FastAPI állítja elő, mielőtt a függvény elindulna, és ha
+valamelyik nem áll elő, elutasítja a kérést. A leírásuk a
+[`context.py`, `Context`](../../engine/stacklab/server/context.py) fájlban van.
 
-The function itself is short: find the check, run it, write down the result,
-answer. Until v0.4.3 all 75 endpoints were inside one function of 700 lines. The
-division by topic was checked by comparing the description of the API before and
-after: it did not change by a character.
+Maga a függvény rövid: megkeresi az ellenőrzőt, lefuttatja, feljegyzi az
+eredményt, válaszol. A v0.4.3-ig mind a 75 végpont egyetlen, 700 soros
+függvényben volt. A témák szerinti szétbontást az API leírásának
+összehasonlítása igazolta: előtte és utána betűre ugyanaz.
 
-## 5. A process of its own
+## 5. Külön folyamat
 
-**[`sandbox.py`, `run_files`](../../engine/stacklab/lab/sandbox.py)** and
+**[`sandbox.py`, `run_files`](../../engine/stacklab/lab/sandbox.py)** és
 **[`checks.py`, `run_checks`](../../engine/stacklab/lab/checks.py)**
 
-The learner's code never runs inside the server. An endless loop or a `sys.exit()`
-would take the server with it. `run_files` makes an empty temporary folder, puts
-the files into it, and starts a new Python:
+A tanuló kódja soha nem fut a szerveren belül. Egy végtelen ciklus vagy egy
+`sys.exit()` magával vinné a szervert is. A `run_files` készít egy üres,
+ideiglenes mappát, beleteszi a fájlokat, és új Pythont indít:
 
 ```python
                 [sys.executable, "-I", "-X", "utf8", entry, *args],
 ```
 
-`-I` means isolated: the new process does not see the engine, the installed
-packages of the user, or the current folder. It gets a time limit, and when the
-time is over it is stopped.
+A `-I` elszigetelt futást jelent: az új folyamat nem látja a motort, a felhasználó
+telepített csomagjait és az aktuális mappát. Időkorlátot is kap, és ha letelik,
+a szerver leállítja.
 
-Four files go into the folder: the learner's `solution.py`, the exercise's
-[`checks.py`](../../content/packs/P/P3/checks/gy_port.py), a small program that
-runs the one against the other, and the data files, if the exercise has any. The
-check tries the limits of every range, and the text it raises is what the learner
-reads:
+A mappába négyféle fájl kerül: a tanuló `solution.py` fájlja, a feladat
+[`checks.py`](../../content/packs/P/P3/checks/gy_port.py) ellenőrzője, egy kis
+program, amely az egyiket a másikon lefuttatja, és ha a feladathoz tartozik,
+az adatfájlok. Az ellenőrző minden tartomány határát kipróbálja, és a tanuló azt a
+szöveget olvassa, amelyet ez a fájl ír:
 
 ```text
 ✓ 443: rendszerport
@@ -128,71 +129,73 @@ reads:
 ✓ nem szám (https, -1, üres): érvénytelen, és nincs hibaüzenet
 ```
 
-It names the input and the difference. It does not say "use `<=`".
+Megnevezi a bemenetet és az eltérést. Azt nem mondja meg, hogy „írj `<=` jelet”.
 
-**What it does not protect from.** The code runs with the learner's rights, so it
-could delete their files. That is acceptable while people run their own code on
-their own machine. A shared server would need a container for each run.
+**Mitől nem véd.** A kód a tanuló jogaival fut, tehát akár a fájljait is
+törölhetné. Ez addig elfogadható, amíg mindenki a saját kódját futtatja a saját
+gépén. Egy közös szerveren minden futáshoz konténer kellene.
 
-## 6. What the result is worth
+## 6. Mennyit ér az eredmény
 
-**[`store.py`, `add_event`](../../engine/stacklab/storage/store.py)** and
+**[`store.py`, `add_event`](../../engine/stacklab/storage/store.py)** és
 **[`assess.py`, `bkt`](../../engine/stacklab/learning/assess.py)**
 
-The route adds one row to the learner's `events` table: which exercise, passed or
-not, which checks failed. Nothing else is stored about the knowledge itself.
+Az útvonal egyetlen sort ír a tanuló `events` táblájába: melyik feladat, sikerült-e,
+melyik ellenőrzés bukott el. Magáról a tudásról semmi mást nem tárol.
 
-The estimate is computed from the events when a page asks for it. The method is
-Bayesian Knowledge Tracing: a probability that the learner has the skill, which
-every answer moves.
+A becslést akkor számolja ki az eseményekből, amikor egy oldal kéri. A módszer
+neve Bayes-féle tudáskövetés (Bayesian Knowledge Tracing): egy valószínűség arra,
+hogy a tanuló tudja az adott dolgot, és ezt minden válasz elmozdítja.
 
 ```python
         if correct:
             post = p * (1 - P_SLIP) / (p * (1 - P_SLIP) + (1 - p) * guess)
 ```
 
-It starts at 0.2. After one right program it is 0.845, just below the 0.85 that
-counts as mastered. After a right answer to a question with four options it is
-only 0.553, because one in four guesses is right.
+A kiinduló érték 0,2. Egy jó program után 0,845, épp az elsajátítotthoz szükséges
+0,85 alatt. Egy négy válaszlehetőséges kérdésre adott jó válasz után csak 0,553,
+mert négyből egy tipp is eltalálja.
 
-**Why not a language model.** The number has to be explainable to the person it is
-about, has to come out the same tomorrow, and has to work without the internet
+**Miért nem nyelvi modell.** A számot meg kell tudni magyarázni annak, akiről szól;
+holnap is ugyanannak kell kijönnie; és internet nélkül is működnie kell
 ([ADR 0011](../adr/0011-adaptive-learning.md)).
 
-**What it cannot tell.** The parameters come from the literature, not from
-measurements of this course. So the estimate alone never makes an objective
-mastered: a problem that no chapter has shown must also have been solved.
+**Mit nem tud megmondani.** A paraméterek a szakirodalomból valók, nem ennek a
+tananyagnak a méréseiből. Ezért a becslés magában soha nem elég: egy cél akkor
+számít elsajátítottnak, ha a tanuló olyan feladatot is megoldott hozzá, amelyet
+egyik fejezet sem mutatott meg.
 
-## 7. Who checks the check?
+## 7. Ki ellenőrzi az ellenőrzőt?
 
 **[`mutants.py`, `variants`](../../engine/stacklab/qa/mutants.py)**
 
-A check that accepts everything also reports "passed". Before a chapter counts as
-verified, its reference solutions are broken on purpose, one place at a time, and
-the check has to notice. For this exercise:
+Az az ellenőrző is azt írja ki, hogy „sikerült”, amelyik mindent elfogad. Mielőtt
+egy fejezet ellenőrzöttnek számít, a rendszer szándékosan elrontja a
+mintamegoldásait, egyszerre egy helyen, és az ellenőrzőnek ezt észre kell vennie.
+Ennél a feladatnál:
 
-| The change | Noticed |
+| A változtatás | Észrevette |
 | --- | --- |
-| `not port_sz.isdecimal()` → `port_sz.isdecimal()` | yes |
-| `int(port_sz) <= 1023` → `int(port_sz) < 1023` | yes |
-| `int(port_sz) <= 49151` → `int(port_sz) < 49151` | yes |
-| `int(port_sz) <= 65535` → `int(port_sz) < 65535` | yes |
-| `kategoria` → `-kategoria` | yes |
-| `input("Port: ").strip()` → `input("Port: ")` | no |
+| `not port_sz.isdecimal()` → `port_sz.isdecimal()` | igen |
+| `int(port_sz) <= 1023` → `int(port_sz) < 1023` | igen |
+| `int(port_sz) <= 49151` → `int(port_sz) < 49151` | igen |
+| `int(port_sz) <= 65535` → `int(port_sz) < 65535` | igen |
+| `kategoria` → `-kategoria` | igen |
+| `input("Port: ").strip()` → `input("Port: ")` | nem |
 
-The last one is allowed: the line is given in the exercise, which says nothing
-about spaces. Such an exception has to be written down with its reason in
-[`mutants.yaml`](../../content/packs/P/P3/checks/mutants.yaml), and the check
-fails if an exception is no longer needed.
+Az utolsó megengedett: ezt a sort a feladat adja meg, és a szóközökről nem mond
+semmit. Az ilyen kivételt az indokával együtt le kell írni a
+[`mutants.yaml`](../../content/packs/P/P3/checks/mutants.yaml) fájlba, és az
+ellenőrzés akkor is elbukik, ha egy kivételre már nincs szükség.
 
-The second row is exactly the mistake the learner made above.
+A második sor pontosan az a hiba, amelyet a tanuló fent elkövetett.
 
-## If you want to see more
+## Ha többet szeretnél látni
 
-| Question | Where to look |
+| Kérdés | Hol nézd meg |
 | --- | --- |
-| How does the step-by-step view know what happened inside one line? | [`_tracer.py`, `Watcher`](../../engine/stacklab/lab/_tracer.py) puts a call around the parts of the line before it runs |
-| How is it known that an example uses only what was taught? | [`constructs.py`, `used`](../../engine/stacklab/core/constructs.py) reads the syntax tree |
-| Can every objective be reached after a failure too? | [`measurable.py`, `problems`](../../engine/stacklab/qa/measurable.py) sends two made-up learners through the chapter |
-| What stops the parts from growing together? | [`test_architecture.py`, `MUST_NOT_USE`](../../tests/test_architecture.py) |
-| What went wrong along the way? | [the cases](../cases/README.md) |
+| Honnan tudja a lépésenkénti nézet, mi történt egy soron belül? | [`_tracer.py`, `Watcher`](../../engine/stacklab/lab/_tracer.py): futás előtt egy hívást tesz a sor részei köré |
+| Honnan tudható, hogy egy példa csak tanított elemet használ? | [`constructs.py`, `used`](../../engine/stacklab/core/constructs.py): a szintaxisfát olvassa |
+| Elérhető minden tanulási cél hibázás után is? | [`measurable.py`, `problems`](../../engine/stacklab/qa/measurable.py): két kitalált tanuló végigmegy a fejezeten |
+| Mi akadályozza meg, hogy a részek összenőjenek? | [`test_architecture.py`, `MUST_NOT_USE`](../../tests/test_architecture.py) |
+| Mi romlott el útközben? | [az esetek](../cases/README.md) |

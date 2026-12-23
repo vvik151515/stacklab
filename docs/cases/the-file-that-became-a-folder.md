@@ -1,33 +1,32 @@
-# The file that became a folder
+# A fájl, amelyből mappa lett
 
-**Situation.** The learner uses a stable copy of the program, at the newest
-release. Very old releases had another package name, so the program has to find out
-which one a copy contains:
+[English](the-file-that-became-a-folder.en.md)
+
+**Helyzet.** A tanuló a program stabil példányát használja, a legújabb kiadást. A nagyon
+régi kiadásokban más volt a csomag neve, ezért a programnak ki kell derítenie, melyik
+van egy példányban:
 
 ```python
 return "stacklab" if (repo / "engine" / "stacklab" / "cli.py").is_file() else "tanoda"
 ```
 
-**What happened.** A refactoring turned `cli.py` into a folder with several
-modules. All tests passed. The next release would still not have started on the
-learner's machine: without `cli.py`, the program would have looked for the old
-package.
+**Mi történt.** Egy átszervezés a `cli.py` fájlból több modulból álló mappát csinált.
+Minden teszt sikeres volt. A következő kiadás mégsem indult volna el a tanuló gépén:
+`cli.py` nélkül a program a régi csomagot kereste volna.
 
-**Why the tests were green.** The test for this function made its own small folder,
-and put an empty `cli.py` into it. It repeated the assumption of the code. When the
-assumption stopped being true, both stayed in agreement with each other, and
-neither with the repository.
+**Miért voltak zöldek a tesztek.** A függvény tesztje saját kis mappát készített, és egy
+üres `cli.py` fájlt tett bele. Ezzel megismételte a kód feltevését. Amikor a feltevés
+már nem volt igaz, a teszt és a kód továbbra is egyezett egymással, a repóval viszont
+egyik sem.
 
-**How it came out.** The code was read again for another reason, before the
-release.
+**Hogyan derült ki.** A kiadás előtt, amikor más miatt újra kellett olvasni a kódot.
 
-**The fix.** The function looks for what it wants to know, the package folder. A
-second test asks the question about the real repository.
+**A javítás.** A függvény azt nézi, amit tudni akar: a csomag mappáját. Egy második teszt
+a valódi repóról teszi fel ugyanezt a kérdést.
 
-**What it says beyond this project.** After a rename, search the *strings* of the
-code too, not only its imports. And if the test data copies the assumption of the
-code, the test cannot notice when it goes wrong. At least one test should touch the
-real thing.
+**Ami ebből máshol is igaz.** Átnevezés után a kód *szövegeiben* is keresni kell, nem csak
+az importokban. Ha pedig a tesztadat a kód feltevését másolja, a teszt nem veheti
+észre, amikor az elromlik. Legalább egy tesztnek a valódi dologhoz kell nyúlnia.
 
-*Fix: `61829fe`, test: `test_the_package_of_a_copy_is_told_by_its_folder` in
-[`test_copies.py`](../../tests/test_copies.py)*
+*Javítás: `61829fe`, teszt: `test_the_package_of_a_copy_is_told_by_its_folder`, a
+[`test_copies.py`](../../tests/test_copies.py) fájlban*

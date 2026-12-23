@@ -1,162 +1,162 @@
-# Architecture
+# Architektúra
 
-StackLab is one program on one computer: a Python engine, a local web server and
-a page in the browser. The course is not part of the program. It is data, which
-the engine reads, checks and runs.
+[English](architecture.en.md)
+
+A StackLab egyetlen program egyetlen gépen: egy Python-motor, egy helyi webszerver és
+egy oldal a böngészőben. A tananyag nem része a programnak. Adat, amelyet a motor
+beolvas, ellenőriz és futtat.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../img/architecture-dark.svg">
-  <img src="../img/architecture-light.svg" alt="Chapters are text files; the engine checks them; the local server serves the browser, runs the learner's code in a separate process, and stores progress outside the repository">
+  <source media="(prefers-color-scheme: dark)" srcset="../img/architecture-hu-dark.svg">
+  <img src="../img/architecture-hu-light.svg" alt="A fejezetek szövegfájlok; a motor ellenőrzi őket; a helyi szerver kiszolgálja a böngészőt, külön folyamatban futtatja a tanuló kódját, a haladást pedig a repón kívül tárolja">
 </picture>
 
-This page describes the parts and the rules between them. To see them at work,
-follow one click through the code in the [code tour](code-tour.md).
+Ez az oldal a részeket és a köztük lévő szabályokat írja le. Működés közben a
+[kódsétán](code-tour.md) látod őket, egyetlen kattintást követve.
 
-## Where things are
+## Mi hol van
 
 ```
-<any folder>/
-├── stacklab/               the repository: engine, web part, public course, docs, tests
-├── private/                private course packs, development notes
-├── userdata/               one folder per learner, backups, the stable copy
-└── config.local.toml       paths to the two folders above
+<egy mappa>/
+├── stacklab/               a repó: motor, webes rész, nyilvános tananyag, dokumentáció, tesztek
+├── private/                privát tananyagcsomagok, fejlesztési jegyzetek
+├── userdata/               tanulónként egy mappa, mentések, a stabil példány
+└── config.local.toml       a fenti két mappa helye
 ```
 
-Only the first of them is in Git. Private packs and learner data are kept apart
-by their place, not by an ignore list: the loader refuses a configured path that
-points into the repository ([ADR 0004](../adr/0004-privacy-zones.md)).
+Csak az első van Gitben. A privát csomagokat és a tanulói adatokat a helyük
+választja el, nem egy kivétellista: a betöltő visszautasít minden beállított
+útvonalat, amely a repóba mutat ([ADR 0004](../adr/0004-privacy-zones.md)).
 
-## The engine
+## A motor
 
-`engine/stacklab/` is divided by task. The right-hand column is a rule, not a
-description: [`tests/test_architecture.py`](../../tests/test_architecture.py)
-reads every import, and fails when a package uses one that is built on it.
+Az `engine/stacklab/` feladatok szerint tagolódik. A jobb oldali oszlop szabály, nem
+leírás: a [`tests/test_architecture.py`](../../tests/test_architecture.py) minden
+importot elolvas, és elbukik, ha egy csomag olyat használ, amely őrá épül.
 
-| Package | What it does | What it must not know about |
+| Csomag | Mit csinál | Miről nem tudhat |
 | --- | --- | --- |
-| `core` | reads a chapter into a tree, and checks it against the format and the chapter standard | learners, storage, server |
-| `lab` | runs, steps through and checks a program in a separate process | learners, storage, server |
-| `viz` | computes the data of the interactive figures | everything else |
-| `learning` | estimates what the learner knows, chooses reviews and new situations | storage, server |
-| `storage` | profiles, the database, backups, the copies of the program | learning, server |
-| `export` | writes a chapter as a Word document | learning, storage, server |
-| `qa` | verifies the course: examples, checks, sources, objectives | the command line |
-| `server` | the API and the page, on `127.0.0.1` | the command line |
-| `cli` | the `stacklab` command | – |
-| `privacy`, `gh` | the guards before a commit and a push | |
+| `core` | fává alakítja a fejezetet, és ellenőrzi a formátum és a fejezetszabvány szerint | tanulók, tárolás, szerver |
+| `lab` | külön folyamatban futtat, léptet és ellenőriz egy programot | tanulók, tárolás, szerver |
+| `viz` | kiszámolja az interaktív ábrák adatait | minden más |
+| `learning` | megbecsüli, mit tud a tanuló, ismétlést és új helyzetet választ | tárolás, szerver |
+| `storage` | profilok, adatbázis, mentések, a program példányai | becslés, szerver |
+| `export` | Word-dokumentumot ír a fejezetből | becslés, tárolás, szerver |
+| `qa` | ellenőrzi a tananyagot: példák, feladatok, források, célok | parancssor |
+| `server` | az API és az oldal, a `127.0.0.1` címen | parancssor |
+| `cli` | a `stacklab` parancs | – |
+| `privacy`, `gh` | az őrök commit és feltöltés előtt | |
 
-`learning` gets events and returns numbers. It does not know where the events
-come from, so every number shown to the learner can be computed again in a test
-from a list of events.
+A `learning` eseményeket kap, és számokat ad vissza. Nem tudja, honnan jönnek az
+események, ezért minden szám, amelyet a tanuló lát, egy tesztben is újraszámolható
+egy eseménylistából.
 
-The programs that run inside the learner's process (`lab/_harness.py`,
-`_tracer.py`, `_folder.py`, `_situation.py`) import nothing from the engine: that
-process cannot see it.
+A tanuló folyamatában futó programok (`lab/_harness.py`, `_tracer.py`, `_folder.py`,
+`_situation.py`) semmit nem importálnak a motorból: az a folyamat nem látja.
 
-## From a text file to the page
+## A szövegfájltól az oldalig
 
-1. A chapter is a folder with a `chapter.md`, the sources of its claims, and the
-   checks of its exercises ([content format](../authoring/content-format.md)).
-2. `core/parse.py` turns the Markdown and its directives into a tree that can be
-   written as JSON. It never stops at a mistake; it notes what it saw.
-3. `core/validate.py` and `core/standard.py` judge the tree: is the format right,
-   and does the chapter have everything the
-   [chapter standard](../authoring/chapter-standard.md) asks for?
-4. The page, the Word export and the search are all made from the same tree. A
-   test compares the Word file with it, text by text.
+1. Egy fejezet egy mappa: benne a `chapter.md`, az állításainak forrásai és a
+   feladatok ellenőrzői ([tartalomformátum](../authoring/content-format.md)).
+2. A `core/parse.py` a Markdownból és a direktívákból fát készít, amely JSON-ként is
+   leírható. Hibánál soha nem áll meg, csak feljegyzi, mit látott.
+3. A `core/validate.py` és a `core/standard.py` megítéli a fát: jó-e a formátum, és
+   megvan-e a fejezetben minden, amit a
+   [fejezetszabvány](../authoring/chapter-standard.md) kér.
+4. Az oldal, a Word-export és a kereső ugyanabból a fából készül. Egy teszt
+   szövegenként összeveti vele a Word-fájlt.
 
-The engine contains no topic. Another course is another folder
+A motorban nincs tananyag. Egy másik tananyag egy másik mappa
 ([ADR 0003](../adr/0003-content-as-data.md)).
 
-## Running the learner's code
+## A tanuló kódjának futtatása
 
-Every run is a new `python -I` process in an empty temporary folder, with a
-minimal environment, a time limit and a limit on the output
-(`lab/sandbox.py`). Three things are built on it:
+Minden futás új `python -I` folyamat egy üres, ideiglenes mappában, szűkített
+környezettel, időkorláttal és a kimenet korlátjával (`lab/sandbox.py`). Erre három
+dolog épül:
 
-- **checks**: the learner's program is loaded next to the exercise's own check
-  file, which tries it with other inputs and says what broke;
-- **the step-by-step view**: the program runs once under `sys.settrace`, every
-  step is recorded, and the page plays the recording. Stepping back is exact
-  because nothing is run again
+- **ellenőrzés**: a tanuló programja a feladat saját ellenőrzőfájlja mellé töltődik
+  be, az pedig más bemenetekkel is kipróbálja, és megmondja, mi romlott el;
+- **lépésenkénti nézet**: a program egyszer fut le `sys.settrace` alatt, minden lépés
+  felvételre kerül, az oldal pedig a felvételt játssza le. A visszalépés azért
+  pontos, mert semmi nem fut újra
   ([ADR 0032](../adr/0032-show-what-really-happens.md));
-- **work in the learner's own folder**: the check runs on a copy of the folder
+- **munka a tanuló saját mappájában**: az ellenőrzés a mappa másolatán fut
   ([ADR 0029](../adr/0029-work-in-the-learners-own-folder.md)).
 
-This keeps runs apart from each other and stops endless loops. It is not a
-defence against hostile code: see [Limits](#limits).
+Ez elválasztja egymástól a futásokat, és leállítja a végtelen ciklust. Szándékosan
+ártó kód ellen nem véd: lásd [Korlátok](#korlátok).
 
-## The server
+## A szerver
 
-`server/app.py` puts four parts together:
+A `server/app.py` négy részt rak össze:
 
-- `guard.py` decides who may talk to the server. It runs the learner's code, so
-  a web page from somewhere else must not reach it. The `Host` header has to be
-  the local address, and every API call has to carry a token that is new at each
-  start and stands only in the page that this server sent.
-- `context.py` holds what the routes share, and lets a route name what it needs
-  in its signature: the course, the learner's database, the learner's
-  measurement.
-- `routes/` has one file per topic.
-- `serve_page` sends the built page. A missing part of the page is a 404, so a
-  tab left open over an update notices and loads itself again.
+- A `guard.py` dönti el, ki beszélhet a szerverrel. A szerver a tanuló kódját
+  futtatja, ezért máshonnan származó weboldal nem érheti el. A `Host` fejlécben a
+  helyi címnek kell állnia, és minden API-híváshoz token kell. A token minden
+  indításkor új, és csak azon az oldalon szerepel, amelyet ez a szerver küldött ki.
+- A `context.py` tartja a végpontok közös részeit. Egy végpont a paramétereiben
+  nevezi meg, mire van szüksége: a tananyagra, a tanuló adatbázisára, a tanuló
+  mérésére.
+- A `routes/` mappában témánként egy fájl van.
+- A `serve_page` küldi ki az elkészített oldalt. Az oldal hiányzó részére 404 a
+  válasz, így egy frissítés közben nyitva hagyott lap észreveszi, és újratölti magát.
 
-## Learner data
+## A tanuló adatai
 
-Each learner has a folder with one SQLite database, written in plain SQL
-(`storage/store.py`). Its centre is a log of events: an answer, a check, a hint,
-an opened solution. Events are only added; starting over removes them, after a
-backup. The estimates are computed from
-the log when they are needed, so a better rule can be applied to old events too
+Minden tanulónak saját mappája van, benne egy SQLite-adatbázissal, egyszerű SQL-lel
+írva (`storage/store.py`). A közepe egy eseménynapló: válasz, ellenőrzés, segítség,
+megnyitott megoldás. Az eseményekhez csak hozzáírunk; az újrakezdés törli őket, de
+előtte mentés készül. A becslések akkor számolódnak ki a naplóból, amikor szükség van
+rájuk, ezért egy jobb szabály a régi eseményekre is alkalmazható
 ([ADR 0011](../adr/0011-adaptive-learning.md)).
 
-A backup is made once a day, and before every restore and every reset. A profile
-can be carried to another computer as one file
+Naponta egyszer mentés készül, és minden visszaállítás és újrakezdés előtt is. Egy
+profil egyetlen fájlként átvihető egy másik gépre
 ([ADR 0016](../adr/0016-learner-profiles.md)).
 
-## Verifying the course
+## A tananyag ellenőrzése
 
-`stacklab qa run <chapter>` runs the examples, compares the outputs, tries the
-checks with right and wrong solutions, and confirms the sources. The result is
-kept next to the chapter in `qa/status.json`, together with a hash of the text.
-When the text changes, the hash no longer matches, and the result counts as
-stale. A result can therefore never be read as a statement about another version.
+A `stacklab qa run <fejezet>` lefuttatja a példákat, összeveti a kimeneteket, jó és rossz
+megoldásokkal is kipróbálja az ellenőrzőket, és igazolja a forrásokat. Az eredmény a
+fejezet mellé kerül, a `qa/status.json` fájlba, a szöveg hash-ével együtt. Ha a szöveg
+változik, a hash már nem egyezik, és az eredmény elavultnak számít. Egy eredmény így
+soha nem olvasható úgy, mintha egy másik változatról szólna.
 
-The [registry](../../content/registry.yaml) lists every planned chapter with its
-prerequisites. Together with the recorded results it gives the
-[curriculum status](../project/curriculum-status.md) and the milestone gates.
+A [nyilvántartás](../../content/registry.yaml) felsorol minden tervezett fejezetet az
+előfeltételeivel. A rögzített eredményekkel együtt ebből készül a
+[tananyag állapota](../project/curriculum-status.md) és a mérföldkövek ellenőrzése.
 
-## The web part
+## A webes rész
 
-`web/` is written in React and TypeScript, and is needed only for building: the
-finished page is a few static files. It draws the tree of the chapter, and leaves
-running, checking and measuring to the server.
+A `web/` React és TypeScript, és csak a felület elkészítéséhez kell: a kész oldal néhány
+statikus fájl. Kirajzolja a fejezet fáját, a futtatást, az ellenőrzést és a mérést
+viszont a szerverre hagyja.
 
-Each page is fetched when it is first opened, and so is the code editor
-([ADR 0040](../adr/0040-quality-tools-for-the-web-part.md)). Some figures compute
-in the browser; their models are run by Python tests and compared with the real
-tool ([ADR 0034](../adr/0034-a-figure-made-for-its-topic.md)). The colours, type
-and layout are described in the [design system](design-system.md).
+Minden oldal akkor töltődik be, amikor először megnyitják, és a kódszerkesztő is
+([ADR 0040](../adr/0040-quality-tools-for-the-web-part.md)). Néhány ábra a böngészőben
+számol; ezek modelljeit Python-tesztek futtatják, és a valódi eszközzel vetik össze
+([ADR 0034](../adr/0034-a-figure-made-for-its-topic.md)). A színeket, a betűket és az
+elrendezést a [felület szabályai](design-system.md) írják le.
 
-## Copies of the program
+## A program példányai
 
-The learner does not learn from the checkout that is being developed.
-`StackLab.cmd` starts the **stable copy** if there is one: a clone at the newest
-release tag. An update that fails leaves the earlier version in place. A **practice copy**
-(`stacklab lab`) is a clone with its own learner data, for experiments. Neither
-can push ([ADR 0007](../adr/0007-tanoda-as-case-study.md)).
+A tanuló nem abból a példányból tanul, amelyet éppen fejlesztünk. A `StackLab.cmd` a
+**stabil példányt** indítja, ha van ilyen: ez egy klón a legújabb kiadás címkéjén. Ha egy
+frissítés nem sikerül, a korábbi változat marad a helyén. A **gyakorlómásolat**
+(`stacklab lab`) saját tanulói adatokkal rendelkező klón, kísérletezéshez. Egyikből sem
+lehet feltölteni ([ADR 0007](../adr/0007-tanoda-as-case-study.md)).
 
-## Limits
+## Korlátok
 
-- **The learner's code runs with the learner's rights.** The separate process
-  protects from accidents, not from intent. For one person who runs their own
-  code on their own machine this is a reasonable risk. A server for several
-  people would need containers.
-- **A profile has no password.** It keeps the progress of two people apart, and
-  hides nothing.
-- **The estimates have never been calibrated.** They use fixed parameters from
-  the literature. There are no records of enough learners to fit them to.
-- **Windows is the only system it has been tried on.** The engine is plain
-  Python, but the terminal exercises use Windows PowerShell.
-- **All course text is read into memory** for the search. That is fast for 23
-  chapters, and has not been measured with 186.
+- **A tanuló kódja a tanuló jogaival fut.** A külön folyamat a balesettől véd, a
+  szándéktól nem. Aki a saját kódját a saját gépén futtatja, annak ez vállalható
+  kockázat. Több embert kiszolgáló szerverhez konténerek kellenének.
+- **A profilnak nincs jelszava.** Két ember haladását elválasztja egymástól, de semmit
+  nem rejt el.
+- **A becslések nincsenek kalibrálva.** A szakirodalomból vett, rögzített
+  paraméterekkel számolnak. Nincs elég tanulótól adat, amelyhez igazítani lehetne őket.
+- **Csak Windowson próbáltuk ki.** A motor tiszta Python, a terminálos feladatok viszont
+  a Windows PowerShellt használják.
+- **A tananyag teljes szövege a memóriában van** a kereséshez. Ez 23 fejezetnél gyors,
+  186-tal még nem mértük.

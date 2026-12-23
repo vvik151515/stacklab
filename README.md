@@ -8,104 +8,104 @@
 <h1 align="center">StackLab</h1>
 
 <p align="center">
-  An interactive programming course, from the first lines of Python to understanding complex systems.<br>
-  It runs on your own machine, and checks its examples, exercises and sources automatically.
+  Interaktív programozótananyag az első Python-soroktól az összetett rendszerek megértéséig.<br>
+  A saját gépeden fut, a példáit, a feladatait és a forrásait pedig automatikusan ellenőrzi.
 </p>
 
 <p align="center">
-  <a href="README.hu.md">Magyar</a> ·
-  <a href="#the-story">The story</a> ·
-  <a href="#how-it-stays-reliable">How it works</a> ·
-  <a href="#try-it">Try it</a> ·
-  <a href="docs/README.md">Documentation</a>
+  <a href="README.en.md">English</a> ·
+  <a href="#a-projekt-története">A projekt története</a> ·
+  <a href="#hogyan-marad-megbízható">Hogyan működik</a> ·
+  <a href="#kipróbálás">Kipróbálás</a> ·
+  <a href="docs/README.md">Dokumentáció</a>
 </p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/demo-dark.gif">
-  <img src="docs/img/demo-light.gif" alt="A short recording. An example runs line by line: next to the code you see which condition was true, and the flowchart shows the path taken. Then a wrong solution is checked, corrected, and checked again.">
+  <img src="docs/img/demo-light.gif" alt="Rövid felvétel. Egy példa soronként fut le: a kód mellett látszik, melyik feltétel lett igaz, a folyamatábra pedig a bejárt utat mutatja. Utána egy hibás megoldás ellenőrzése, javítása és a sikeres ellenőrzés következik.">
 </picture>
 
-*From chapter 3: an example line by line, then an exercise whose solution goes wrong at the limits of the ranges. The course and its interface are in Hungarian; the code and the developer documentation are in English.*
+*A 3. fejezetből: egy példa soronként, majd egy feladat, amelynek a megoldása a tartományok határán hibázik.*
 
-## The story
+## A projekt története
 
-The idea of StackLab came while I was building a modular AI agent of my own that runs locally. As that project grew more complex, it became more and more important to me to understand the technologies behind it, its software architecture and the decisions made along the way.
+A StackLab ötlete egy saját, helyben futó, moduláris AI-ügynök fejlesztése közben született. Ahogy az a projekt egyre összetettebb lett, egyre fontosabbá vált számomra, hogy mélyebben értsem a mögötte álló technológiákat, a szoftverarchitektúrát és a fejlesztési döntéseket.
 
-Building on my experience as a system administrator, I wanted to create an interactive learning environment that starts from the basics of programming and leads, through real IT problems, to understanding complex systems. That is why the exercises are about port numbers, log files, backups and disks filling up, and why a server monitor grows along the way, able to do more with every chapter.
+Rendszergazdai tapasztalatomra építve olyan interaktív tanulási környezetet szerettem volna létrehozni, amely a programozás alapjaitól indul, és valódi informatikai problémákon át vezet el az összetett rendszerek megértéséig. A feladatok ezért portszámokról, naplófájlokról, mentésekről és betelő lemezekről szólnak, és ezért készül közben egy szervermonitor, amely fejezetről fejezetre többet tud.
 
-During development StackLab became a case study itself. The way it works, its architecture, its mistakes and its design decisions appear in the course too.
+A fejlesztés során maga a StackLab is esettanulmánnyá vált. A működése, az architektúrája, a hibái és a fejlesztési döntései a tananyagban is megjelennek.
 
-My long-term goal is to maintain and develop both systems on my own, and to be able to judge professionally what an AI has written.
+Hosszú távú célom, hogy mindkét rendszert önállóan tartsam karban és fejlesszem tovább, és hogy szakmailag meg tudjam ítélni az AI által készített megoldásokat.
 
-## What it does
+## Mit tud
 
-**It shows what happens inside a program.** Every example can be edited, run and stepped through line by line. You see which condition was true, what Python worked out within a line, and which branch was skipped.
+**Megmutatja, mi történik a programban.** Minden példa átírható, futtatható és soronként léptethető. Látszik, melyik feltétel lett igaz, mit számolt ki a Python egy soron belül, és melyik ág maradt ki.
 
-**It says what is wrong.** A solution is also tried with other inputs, and the check names the one that failed and how.
+**Megmondja, mi a hiba.** Az ellenőrzés más bemenetekkel is kipróbálja a megoldást, és megnevezi, melyiknél mi romlott el.
 
 <table>
   <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/understanding-dark.png"><img src="docs/img/understanding-light.png" alt="The state of one objective: theory 77 percent, familiar exercises 85 percent, no new situation yet, and below them what is still missing"></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/clocks-dark.png"><img src="docs/img/clocks-light.png" alt="The clocks of three cities on the night the clocks go back: one hour more has passed than the wall clock shows"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/understanding-dark.png"><img src="docs/img/understanding-light.png" alt="Egy tanulási cél állapota: megértés 77, ismert feladat 85 százalék, új helyzet még nincs, alatta az, ami az elsajátításhoz hiányzik"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/clocks-dark.png"><img src="docs/img/clocks-light.png" alt="Három város órája az őszi óraátállítás éjszakáján: valójában egy órával több telt el, mint amennyit a falióra mutat"></picture></td>
   </tr>
   <tr>
-    <td><b>It measures understanding.</b> Theory, familiar exercises and new situations are estimated separately for every objective, and it says what is still missing.</td>
-    <td><b>Figures you can operate.</b> Here, the night the clocks go back: the wall clock shows one hour less than has really passed.</td>
+    <td><b>Méri a megértést.</b> Tanulási célonként külön becsli az elméletet, az ismert feladatokat és az új helyzeteket, és megmondja, mi hiányzik még.</td>
+    <td><b>Kipróbálható ábrák.</b> Itt az őszi óraátállítás éjszakája: a falióra egy órával kevesebbet mutat, mint amennyi eltelt.</td>
   </tr>
 </table>
 
-- **It brings back what you would forget.** Spaced review, and a collection of your own mistakes.
-- **It teaches planning too.** In the larger exercises the test cases and the steps come first, and only then the code.
+- **Visszahozza, amit elfelejtenél.** Időzített ismétlés, és a saját hibáid gyűjteménye.
+- **Tervezni is tanít.** A nagyobb feladatoknál előbb a próbaesetek és a lépések készülnek el, és csak utána a kód.
 
-All features with pictures: [Features](docs/guide/features.md) (in Hungarian)
+Az összes funkció képekkel: [Funkciók](docs/guide/features.md)
 
-## How it stays reliable
+## Hogyan marad megbízható
 
-Course material can break without anyone noticing: an output goes stale, or an exercise accepts a wrong solution. So StackLab tests the chapters as well as the code.
+Egy tananyag úgy is elromolhat, hogy senki nem veszi észre: elavul egy kimenet, vagy egy feladat elfogadja a hibás megoldást is. A StackLab ezért a fejezeteket is teszteli, nem csak a kódot.
 
-| Question | How it is answered | Code |
+| Kérdés | Hogyan derül ki | Kód |
 | --- | --- | --- |
-| Does the program really print this? | Every example is run, and its output must match the text. | [`qa/runner.py`](engine/stacklab/qa/runner.py) |
-| Does it only use what was taught before? | The syntax tree of the code is compared with the syllabus. | [`core/constructs.py`](engine/stacklab/core/constructs.py) |
-| Does an exercise notice a wrong solution? | The reference solution is broken on purpose, and the check must fail. | [`qa/mutants.py`](engine/stacklab/qa/mutants.py) |
-| Is the statement true? | Key statements have a source, and the quote is looked up on the live page too. | [`qa/sources.py`](engine/stacklab/qa/sources.py) |
-| Can every objective be reached? | Two made-up learners play through each chapter: one knows everything, the other gets everything wrong at first. | [`qa/measurable.py`](engine/stacklab/qa/measurable.py) |
+| Tényleg ezt írja ki a program? | Minden példa lefut, és a kimenetnek egyeznie kell a leírttal. | [`qa/runner.py`](engine/stacklab/qa/runner.py) |
+| Csak már tanított elemet használ? | A kód szintaxisfáját összeveti a tantervvel. | [`core/constructs.py`](engine/stacklab/core/constructs.py) |
+| Észreveszi a feladat a rossz megoldást? | Szándékosan elrontja a mintamegoldást, és elvárja, hogy az ellenőrzés elbukjon rajta. | [`qa/mutants.py`](engine/stacklab/qa/mutants.py) |
+| Igaz, amit állít? | A kiemelt állításokhoz forrás tartozik, az idézetet az élő oldalon is megkeresi. | [`qa/sources.py`](engine/stacklab/qa/sources.py) |
+| Elérhető minden tanulási cél? | Két kitalált tanuló végigjátssza a fejezetet: az egyik mindent tud, a másik elsőre mindent elront. | [`qa/measurable.py`](engine/stacklab/qa/measurable.py) |
 
-## Architecture
+## Felépítés
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/architecture-dark.svg">
-  <img src="docs/img/architecture-light.svg" alt="Chapters are text files; the engine checks them; the local server serves the browser, runs the learner's code in a separate process, and stores progress outside the repository">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/architecture-hu-dark.svg">
+  <img src="docs/img/architecture-hu-light.svg" alt="A fejezetek szövegfájlok; a motor ellenőrzi őket, a helyi szerver kiszolgálja a böngészőt, külön folyamatban futtatja a tanuló kódját, és a repón kívül tárolja a haladását">
 </picture>
 
-Python 3.12, FastAPI and SQLite behind it, React and TypeScript in the browser.
+Python 3.12, FastAPI és SQLite a háttérben, React és TypeScript a böngészőben.
 
-- **The course is data.** Chapters are Markdown and YAML files; the engine reads, checks and runs them ([decision](docs/adr/0003-content-as-data.md)).
-- **No AI at run time.** Understanding is estimated with a classic, explainable method, without a model ([decision](docs/adr/0010-general-purpose-and-ai-free.md)).
-- **Only on your machine.** The server listens on `127.0.0.1`, and other websites cannot reach the code runner ([architecture](docs/engineering/architecture.md)).
+- **A tananyag adat.** A fejezetek Markdown- és YAML-fájlok; a motor beolvassa, ellenőrzi és futtatja őket ([döntés](docs/adr/0003-content-as-data.md)).
+- **Futás közben nincs AI.** A megértést klasszikus, megmagyarázható módszer becsli, modell nélkül ([döntés](docs/adr/0010-general-purpose-and-ai-free.md)).
+- **Csak a saját gépen.** A szerver a `127.0.0.1` címen figyel, és más weboldal nem érheti el a kódfuttatót ([architektúra](docs/engineering/architecture.md)).
 
-## How it is made
+## Hogyan készül
 
-StackLab is built with AI-assisted development. I set the concept, the requirements, the priorities and the direction. An AI coding assistant writes a large part of the code and of the course material.
+A StackLab AI-támogatott fejlesztéssel készül. A koncepciót, a követelményeket, a prioritásokat és a fejlesztés irányát én határozom meg. A programkód és a tananyag jelentős részét AI-kódolóasszisztens készíti.
 
-I try the finished parts as a learner, and the next requirements often come from that. Some examples that are part of the system today:
+Az elkészült részeket tanulóként próbálom ki, és a következő követelmények gyakran ebből születnek. Néhány példa, amely ma a rendszer része:
 
-- the program must not need AI at run time ([decision](docs/adr/0010-general-purpose-and-ai-free.md));
-- understanding is measured part by part, theory and practice apart ([decision](docs/adr/0011-adaptive-learning.md));
-- the step-by-step view shows what a line did, not the state before it ([case](docs/cases/the-value-from-before-the-line.md));
-- only positive proof counts when the visibility of the repository is checked ([case](docs/cases/a-404-is-not-proof.md)).
+- a program ne igényeljen futás közben AI-t ([döntés](docs/adr/0010-general-purpose-and-ai-free.md));
+- a megértést részenként mérje, külön az elméletet és a gyakorlatot ([döntés](docs/adr/0011-adaptive-learning.md));
+- a lépésenkénti nézet azt mutassa, mit tett egy sor, ne az előtte lévő állapotot ([eset](docs/cases/the-value-from-before-the-line.md));
+- a repó láthatóságát csak pozitív bizonyíték igazolja ([eset](docs/cases/a-404-is-not-proof.md)).
 
-Automated tests accompany the changes, and the course material is checked against its sources. Every bug fix has a test, and the more instructive ones have a [write-up](docs/cases/README.md).
+A változtatásokat automatizált tesztek kísérik, a tananyag állításait a program a forrásaikkal is összeveti. Minden hibajavításhoz teszt tartozik, a tanulságosabbakról pedig [külön leírás](docs/cases/README.md) készül.
 
-## Status
+## Állapot
 
-The first 23 chapters are ready: Python basics, data representation, a developer's workplace, testing, debugging, files, exceptions, data formats. That is 439 examples that are run and 462 exercises that are checked. The whole path has 186 chapters; what comes next is in the [roadmap](docs/project/roadmap.md).
+Az első 23 fejezet kész: Python-alapok, adatábrázolás, fejlesztői munkahely, tesztelés, hibakeresés, fájlok, kivételek, adatformátumok. Ez 439 lefuttatott példa és 462 ellenőrzött feladat. A teljes tanulási út 186 fejezet; a folytatás az [ütemtervben](docs/project/roadmap.md) van.
 
-The [curriculum status](docs/project/curriculum-status.md) lists every chapter, and what has and has not been checked in it.
+A tananyag és a felület magyar nyelvű. Az [állapotoldal](docs/project/curriculum-status.md) felsorolja a fejezeteket, és azt is, hogy bennük mi van már ellenőrizve és mi nincs.
 
-## Try it
+## Kipróbálás
 
-You need Windows 10 or 11, [uv](https://docs.astral.sh/uv/), Git, and Node.js 24 for the first start.
+Windows 10 vagy 11, [uv](https://docs.astral.sh/uv/), Git, és az első indításhoz Node.js 24 kell hozzá.
 
 ```powershell
 git clone https://github.com/vvik151515/stacklab.git
@@ -113,18 +113,18 @@ cd stacklab
 .\StackLab.cmd
 ```
 
-The first start downloads the packages, builds the web page and opens it in the browser. After that it works without the internet. Details: [Installation and data](docs/guide/installation.md) (in Hungarian).
+Az első indítás letölti a csomagokat, elkészíti a webes felületet, és megnyitja a böngészőben. Utána internet nélkül is működik. Részletek: [Telepítés és adatok](docs/guide/installation.md).
 
-## Where to go next
+## Merre tovább
 
-| If you are interested in | Start here |
+| Ha ez érdekel | Itt kezdd |
 | --- | --- |
-| how the code works | [Code tour: one click followed through the program](docs/engineering/code-tour.md) |
-| why it was made this way | [Decisions](docs/adr/README.md) |
-| what went wrong, and what came of it | [Cases](docs/cases/README.md) |
-| how a chapter is made | [Chapter standard](docs/authoring/chapter-standard.md) |
+| hogyan működik a kód | [Kódséta: egy kattintás útja a programban](docs/engineering/code-tour.md) |
+| miért így készült | [Döntések](docs/adr/README.md) |
+| milyen hibák voltak, és mi lett belőlük | [Esetek](docs/cases/README.md) |
+| hogyan készül egy fejezet | [Fejezetszabvány](docs/authoring/chapter-standard.md) |
 
-## Licence
+## Licenc
 
-No licence has been chosen yet. Until then, all rights are reserved. The fonts and packages it uses are listed in the
-[notices](NOTICE.md).
+A licencről még nincs döntés. Addig minden jog fenntartva. A felhasznált betűtípusok és csomagok
+[külön jegyzékben](NOTICE.md) vannak.

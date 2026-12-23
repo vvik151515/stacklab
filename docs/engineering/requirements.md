@@ -1,136 +1,131 @@
-# Requirements
+# Követelmények
 
-Recorded at project start (2026-12-21). Later changes are made through ADRs
-and recorded in the changelog.
+A projekt indulásakor rögzítve (2026-12-21). A későbbi változásokról ADR készül, és a
+változásnaplóba is bekerülnek.
 
-## Goal
+## Cél
 
-A general-purpose, local learning environment that teaches programming, AI
-and platform engineering from the basics. The learner should be able to
-understand, design, build, verify, test, operate and extend systems like
-the ones in the course, including systems built with AI help. The
-competencies are general industry knowledge, not the profile of one job or
-employer ([ADR 0010](../adr/0010-general-purpose-and-ai-free.md)).
+Általános célú, helyben futó tanulási környezet, amely az alapoktól tanít programozást,
+AI-t és platformüzemeltetést. A tanuló a végén értse, tervezze, építse, ellenőrizze,
+tesztelje, üzemeltesse és bővítse a tananyagban szereplőkhöz hasonló rendszereket, azokat
+is, amelyek AI segítségével készültek. A kompetenciák általános iparági tudást jelentenek,
+nem egy állás vagy munkáltató profilját
+([ADR 0010](../adr/0010-general-purpose-and-ai-free.md)).
 
-The engine must be course-agnostic: other languages, university subjects or
-company training are new content packs.
+A motor nem kötődhet egy tananyaghoz: egy másik nyelv, egyetemi tárgy vagy céges képzés
+új tartalomcsomag.
 
-## Why
+## Miért
 
-- Chapter 1 of the first course started as a Word document. Review found
-  four technical errors in it:
-  - a length limit counted characters instead of units;
-  - two code paths mixed temperature and seed;
-  - a branch described as reachable could never run;
-  - an exercise solution did not reproduce the table it referenced.
+- Az első tananyag 1. fejezete Word-dokumentumként indult. Az átnézés négy szakmai hibát
+  talált benne:
+  - egy hosszkorlát karaktereket számolt az egységek helyett;
+  - két kódút összekeverte a hőmérsékletet és a véletlenmagot;
+  - egy elérhetőnek leírt ág soha nem futhatott le;
+  - egy feladat megoldása nem azt a táblázatot adta, amelyre hivatkozott.
 
-  Content therefore has to be verified by running it and by checking it
-  against sources.
-- The step from basics to the first real exercises was too large. Exercises
-  therefore come in graded ladders.
+  A tananyagot ezért futtatással és forrásokkal is ellenőrizni kell.
+- Az alapoktól az első valódi feladatokig túl nagy volt a lépés. A feladatok ezért
+  fokozatosan nehezednek.
 
-## Functional areas
+## Funkcionális területek
 
-| Module | Scope |
+| Modul | Mire terjed ki |
 | --- | --- |
-| M01 | Content manager and interactive textbook: courses, chapters, prerequisites, glossary (HU/EN), notes, highlights, search, versions, Word/PDF/slides export |
-| M02 | Programming foundations and code lab: real Python execution, step forward and back, variable and call-stack views, Hungarian error explanations, auto-checked exercises, graded hints, Parsons problems |
-| M03 | Visualizations: execution, memory, HTTP, databases, networking, tokenization, agent decisions |
-| M04 | Agent lab: real code excerpts, the full path of one request, decision history, prediction stops, "what if" comparisons |
-| M05 | AI lab: sampling, context, KV cache, quantization, hardware, RAG. Measurement and simulation are kept apart. |
-| M06 | Operations and platform lab: Linux, networking, Docker, CI/CD, Kubernetes, IaC, cloud, AI gateway, FinOps |
-| M07 | Troubleshooting scenarios with hypothesis tracking and graded reasoning |
-| M08 | Reviewing AI-generated code |
-| M09 | Assessment and progress. "Read", "understood" and "proven" are tracked separately, and so is the level of help used. Theory and practice are assessed separately. Comprehension is measured per section from v0.3 ([ADR 0011](../adr/0011-adaptive-learning.md)). |
-| M10 | Professional communication (HU/EN): technical interviews, STAR stories, system design, portfolio export |
-| M11 | Content verification and QA |
-| M12 | UI and UX |
-| M13 | Version control, CI/CD and project documentation |
-| M14 | StackLab as a second case study: code references, casebook of real problems and decisions, bug replays, a separate practice copy, feature tasks ([ADR 0007](../adr/0007-tanoda-as-case-study.md)) |
-| M15 | Adaptive learning with classical algorithms: prerequisite gaps, recurring errors, alternative explanations, targeted exercises, spaced reviews, a personal learning path and a competency map ([ADR 0011](../adr/0011-adaptive-learning.md)) |
+| M01 | Tartalomkezelő és interaktív tankönyv: tananyagok, fejezetek, előfeltételek, szójegyzék (magyar és angol), jegyzetek, kiemelések, keresés, változatok, Word-, PDF- és diaexport |
+| M02 | Programozási alapok és kódlabor: valódi Python-futtatás, léptetés előre és vissza, változók és hívási verem, magyar hibamagyarázatok, automatikusan ellenőrzött feladatok, fokozatos segítség, Parsons-feladatok |
+| M03 | Ábrák: végrehajtás, memória, HTTP, adatbázisok, hálózat, tokenizálás, ügynökök döntései |
+| M04 | Ügynöklabor: valódi kódrészletek, egy kérés teljes útja, döntési előzmények, megállások jóslathoz, „mi lenne, ha” összevetések |
+| M05 | AI-labor: mintavételezés, kontextus, KV-gyorsítótár, kvantálás, hardver, RAG. A mérés és a szimuláció külön kezelve. |
+| M06 | Üzemeltetési és platformlabor: Linux, hálózat, Docker, CI/CD, Kubernetes, IaC, felhő, AI-átjáró, FinOps |
+| M07 | Hibaelhárítási helyzetek, a feltevések követésével és fokozatos érveléssel |
+| M08 | AI által írt kód átnézése |
+| M09 | Értékelés és haladás. Külön követi, mi az, amit a tanuló elolvasott, megértett és bizonyított, és azt is, mennyi segítséggel. Az elmélet és a gyakorlat értékelése külön történik. A megértést a v0.3-tól részenként méri ([ADR 0011](../adr/0011-adaptive-learning.md)). |
+| M10 | Szakmai kommunikáció (magyar és angol): technikai interjú, STAR-történetek, rendszertervezés, portfólióexport |
+| M11 | A tananyag ellenőrzése és minőségbiztosítása |
+| M12 | Felület és használhatóság |
+| M13 | Verziókezelés, CI/CD és projektdokumentáció |
+| M14 | A StackLab mint második esettanulmány: kódhivatkozások, valódi problémák és döntések naplója, hibák visszajátszása, külön gyakorlómásolat, fejlesztési feladatok ([ADR 0007](../adr/0007-tanoda-as-case-study.md)) |
+| M15 | Alkalmazkodó tanulás klasszikus algoritmusokkal: hiányzó előfeltételek, visszatérő hibák, másik magyarázat, célzott feladatok, időzített ismétlés, személyes tanulási út és kompetenciatérkép ([ADR 0011](../adr/0011-adaptive-learning.md)) |
 
-## Constraints
+## Korlátok
 
-- **Sources.** The case-study project's source code and evaluation data are
-  read-only, and its user data is never accessed. No AI model is started.
-- **No AI at run time.** StackLab needs no AI model, model download, training,
-  external AI service or GPU, and runs offline on an ordinary computer
+- **Források.** Az esettanulmány-projekt forráskódja és mérési adatai csak olvashatók, a
+  felhasználói adataihoz nem nyúlunk. AI-modell nem indul el.
+- **Futás közben nincs AI.** A StackLabnak nem kell AI-modell, modellletöltés, tanítás,
+  külső AI-szolgáltatás vagy GPU, és egy hétköznapi gépen internet nélkül is fut
   ([ADR 0010](../adr/0010-general-purpose-and-ai-free.md)).
-- **Anonymity.** No employer, job advertisement, name of the private project or
-  other personal circumstance appears in code, documentation, content,
-  interfaces, exports or Git history. The professional origin and purpose of
-  the project may be told
+- **Anonimitás.** Munkáltató, álláshirdetés, a privát projekt neve vagy más személyes
+  körülmény nem szerepel a kódban, a dokumentációban, a tananyagban, a felületeken, az
+  exportokban és a Git-előzményben. A projekt szakmai eredete és célja elmondható
   ([ADR 0039](../adr/0039-the-projects-own-story-is-public.md)).
-- **Measurement data** is used from copies only.
-- **Network.** The server binds to `127.0.0.1`. After a one-time install,
-  normal learning works offline.
-- **Owner's decisions.** Paid services or cloud resources, repository
-  visibility and the license are decided separately by the owner.
-- **Repository contents.** Only shareable material goes into the repository.
-  These stay out of it:
-  - personal data, credentials and local configuration;
-  - notes, practice history and personal databases;
-  - raw model calls;
-  - private source code.
-- **History.** Git history reflects the real course of the work.
-- **Definition of done.** A module is done only when it works end to end, is
-  tested, and its verification is documented.
-- **Docker.** Docker may be used, but every core learning function also works
-  without it.
+- **Mérési adat** csak másolatból használható.
+- **Hálózat.** A szerver a `127.0.0.1` címen figyel. Az egyszeri telepítés után a
+  szokásos tanulás internet nélkül működik.
+- **A tulajdonos döntései.** Fizetős szolgáltatásról vagy felhőerőforrásról, a repó
+  láthatóságáról és a licencről a tulajdonos külön dönt.
+- **Mi kerülhet a repóba.** Csak megosztható anyag. Nem kerülhet bele:
+  - személyes adat, hitelesítő adat és helyi beállítás;
+  - jegyzet, gyakorlási előzmény és személyes adatbázis;
+  - nyers modellhívás;
+  - privát forráskód.
+- **Előzmények.** A Git-előzmény a munka valódi menetét tükrözi.
+- **Mikor kész valami.** Egy modul akkor kész, ha elejétől a végéig működik, tesztek
+  tartoznak hozzá, és az ellenőrzése le van írva.
+- **Docker.** Használható, de minden alapvető tanulási funkció nélküle is működik.
 
-## Chapter content
+## Mi legyen egy fejezetben
 
-Every unit is a fully written, self-contained chapter. The Word edition of
-chapter 1 is a starting point, not the result. Each topic has:
+Minden egység teljesen megírt, önmagában is megálló fejezet. Az 1. fejezet Word-változata
+kiindulópont, nem a végeredmény. Minden témához tartozik:
 
-- textbook-level theory from the basics;
-- the prerequisites, taught where they are needed;
-- terms in Hungarian and English, explained in plain language;
-- figures and flow charts, with interactive animations where they help;
-- graded, runnable code examples, explained line by line;
-- programming and debugging exercises to do alone;
-- real sysadmin and enterprise examples;
-- analysis of the agent project's and StackLab's own solutions;
-- alternatives, with their advantages and drawbacks;
-- typical errors and misconceptions;
-- self-check questions, practice and exam tasks, with detailed solutions;
-- projects that build on earlier chapters.
+- tankönyvi mélységű elmélet az alapoktól;
+- az előfeltételek, ott tanítva, ahol szükség van rájuk;
+- a szakkifejezések magyarul és angolul, közérthetően megmagyarázva;
+- ábrák és folyamatábrák, ahol segítenek, interaktív animációval;
+- fokozatosan nehezedő, futtatható példák, soronkénti magyarázattal;
+- önállóan megoldandó programozási és hibakeresési feladatok;
+- valódi rendszergazdai és vállalati példák;
+- az ügynökprojekt és a StackLab saját megoldásainak elemzése;
+- más megoldások, előnyeikkel és hátrányaikkal;
+- gyakori hibák és félreértések;
+- önellenőrző kérdések, gyakorló- és vizsgafeladatok, részletes megoldással;
+- korábbi fejezetekre épülő projektek.
 
-Technical claims are checked against official documentation, standards,
-reliable literature or reproducible experiments. Runnable examples are
-checked by actually running them.
+A szakmai állításokat hivatalos dokumentációval, szabvánnyal, megbízható szakirodalommal
+vagy megismételhető kísérlettel vetjük össze. A futtatható példákat ténylegesen
+lefuttatjuk.
 
-Length follows what a beginner needs to understand and apply the topic.
-There is no page limit in either direction.
+A hosszt az szabja meg, mire van szüksége egy kezdőnek ahhoz, hogy értse és alkalmazza a
+témát. Oldalszámkorlát egyik irányban sincs.
 
-The material must be learnable without any AI assistant. At the end, the
-learner can design, build, test, operate and extend similar systems.
+A tananyagnak AI-asszisztens nélkül is megtanulhatónak kell lennie. A végén a tanuló
+hasonló rendszereket tud tervezni, építeni, tesztelni, üzemeltetni és bővíteni.
 
-[Chapter standard 1](../authoring/chapter-standard.md) turns these requirements into
-checks ([ADR 0009](../adr/0009-chapter-standard.md)).
+Az [1. fejezetszabvány](../authoring/chapter-standard.md) ezekből a követelményekből
+ellenőrzéseket készít ([ADR 0009](../adr/0009-chapter-standard.md)).
 
-## Added during review
+## Ami az átnézés közben került hozzá
 
-- Repository visibility is checked with an authenticated API request. A 404
-  is not accepted as proof, and when the result is uncertain, the push is
-  refused.
-- The development workflow must work without paid GitHub features.
-- "Verified" needs at least one AI-independent piece of evidence. Two AI
-  answers that agree are not enough.
-- A curriculum registry lists every planned chapter from day one. v1.0
-  requires the complete curriculum to be finished and verified.
-- Learning starts with v0.3, while development continues.
-- Milestone gates require only the features that exist by that milestone.
-- StackLab teaches itself as a second case study, alongside the agent project.
-  The examples are linked from each topic. Real problems, failed attempts
-  and fixes become debugging exercises. A separate copy of StackLab is
-  available for experiments, and the learning instance keeps working.
-- New packs: computing foundations (F), web frontend (W), security and
-  reliability (S) and capstone projects (X).
-- Interactive figures, animations and simulations wherever they help
-  understanding. They are built in, so they work offline.
-- Claims are checked again whenever content changes, not only when it is
-  first written.
-- An offline reference shelf of freely licensed sources, faded worked
-  examples, and item analysis of questions
+- A repó láthatóságát bejelentkezett API-kérés ellenőrzi. A 404 nem bizonyíték, és ha az
+  eredmény bizonytalan, a feltöltés elmarad.
+- A fejlesztési folyamatnak fizetős GitHub-funkciók nélkül is működnie kell.
+- Az „ellenőrzött” állapothoz legalább egy AI-tól független bizonyíték kell. Két egyező
+  AI-válasz nem elég.
+- Egy nyilvántartás az első naptól minden tervezett fejezetet felsorol. A v1.0 feltétele a
+  teljes, ellenőrzött tananyag.
+- A tanulás a v0.3-mal kezdődik, a fejlesztés közben is folytatódik.
+- Egy mérföldkő csak azokat a funkciókat kéri számon, amelyek addigra megvannak.
+- A StackLab az ügynökprojekt mellett második esettanulmányként önmagát is tanítja. A
+  példák az egyes témákhoz kapcsolódnak. A valódi problémákból, sikertelen
+  próbálkozásokból és javításokból hibakeresési feladatok lesznek. Kísérletezéshez külön
+  másolat készíthető, a tanuláshoz használt példány közben működik tovább.
+- Új csomagok: számítástechnikai alapok (F), webes felület (W), biztonság és
+  megbízhatóság (S), záróprojektek (X).
+- Interaktív ábrák, animációk és szimulációk mindenhol, ahol segítik a megértést. A
+  program részei, ezért internet nélkül is működnek.
+- Az állításokat a tartalom minden változásakor újra ellenőrizzük, nem csak
+  megírásukkor.
+- Internet nélkül is olvasható, szabadon felhasználható források, fokozatosan elhagyott
+  segítségű kidolgozott példák, és a kérdések elemzése
   ([ADR 0011](../adr/0011-adaptive-learning.md)).

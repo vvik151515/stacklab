@@ -1,21 +1,21 @@
 ---
-name: Feature / work unit
-about: A planned function of a module
+name: Funkció vagy munkaegység
+about: Egy modul tervezett funkciója
 labels: feature
 ---
 
-## Module and goal
+## Modul és cél
 
-<!-- e.g. M02 – step-back execution. One sentence on the goal. -->
+<!-- Például: M02 – visszaléptetés. A cél egy mondatban. -->
 
-## Acceptance criteria
+## Mikor kész
 
 - [ ] …
 
-## Verification
+## Hogyan ellenőrizzük
 
-<!-- How we will know it works: tests, E2E, evidence. -->
+<!-- Miből fogjuk tudni, hogy működik: teszt, kipróbálás, bizonyíték. -->
 
-## Dependencies
+## Mi kell hozzá
 
-<!-- Other issues or modules this needs. -->
+<!-- Más issue vagy modul, amelyre épül. -->

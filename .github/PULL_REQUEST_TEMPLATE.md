@@ -1,19 +1,20 @@
-## Summary
+## Összefoglaló
 
-<!-- What changes and why. Closes #… -->
+<!-- Mi változik, és miért. Closes #… -->
 
-## Testing
+## Ellenőrzés
 
-- [ ] `scripts\check.ps1` passes
-- [ ] New or changed behaviour is covered by tests
-- [ ] Content changes: QA report updated, evidence recorded (ADR 0006)
+- [ ] a `scripts\check.ps1` sikeres
+- [ ] az új vagy megváltozott működéshez teszt tartozik
+- [ ] tananyag módosításakor a QA-jelentés friss, a bizonyíték rögzítve (ADR 0006)
 
-## Privacy
+## Adatvédelem
 
-- [ ] No private material (private packs, learner data, local config, raw model calls, private source)
-- [ ] Any `privacy-scan: allow` exemption is listed here with its reason
+- [ ] nincs benne privát anyag (privát csomag, tanulói adat, helyi beállítás, nyers modellhívás, privát forráskód)
+- [ ] minden `privacy-scan: allow` kivétel itt is szerepel, az indokával
 
-## Docs
+## Dokumentáció
 
-- [ ] CHANGELOG updated; roadmap updated if a milestone's status changed
-- [ ] ADR added for a significant decision
+- [ ] a változásnapló friss; ha egy mérföldkő állapota változott, az ütemterv is
+- [ ] a jelentős döntésről ADR készült
+- [ ] ha egy oldalnak angol változata is van (`*.en.md`), az is módosult

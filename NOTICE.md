@@ -1,24 +1,31 @@
-# Notices
+# Mások munkái a StackLabban
 
-StackLab itself has no licence yet; until one is chosen, all rights are reserved.
-The parts below belong to others and keep their own licence.
+A StackLabnak még nincs licence; amíg nem születik döntés, minden jog fenntartva. Az
+alábbi részek másoké, és a saját licencük érvényes rájuk.
 
-## Built into the web page
+## Ami a webes felületbe épül
 
-The fonts Archivo, Literata and JetBrains Mono (SIL Open Font License 1.1), and
-React, CodeMirror and the small packages they need (MIT).
+Az Archivo, a Literata és a JetBrains Mono betűtípus (SIL Open Font License 1.1), valamint
+a React, a CodeMirror és a hozzájuk szükséges kis csomagok (MIT).
 
-The build collects the full licence texts, with the exact versions, in
-`web/dist/licenses.md`. The download of a release contains that file.
+A teljes licencszövegeket a pontos verziókkal együtt a build gyűjti össze a
+`web/dist/licenses.md` fájlba. A kiadások letölthető csomagjában ez a fájl is benne van.
 
-## Installed next to it
+## Ami mellé települ
 
-The Python packages in `uv.lock` are not part of this repository. `uv` downloads
-them from PyPI at the first start, each with its own licence.
+Az `uv.lock` fájlban felsorolt Python-csomagok nem részei ennek a repónak. Az első
+indításkor az `uv` tölti le őket a PyPI-ról, mindegyiket a saját licencével.
 
-## Quoted in the course
+## Amit a tananyag idéz
 
-The key statements of the chapters quote a sentence or two from their source, most
-often from the documentation of Python. Each quote stands next to the address it
-comes from, in the chapter and in its `claims.yaml`. The quotes remain the property
-of their authors.
+A fejezetek kiemelt állításai egy-két mondatot idéznek a forrásukból, leggyakrabban a
+Python dokumentációjából. Minden idézet mellett ott áll a forrás címe, a fejezetben és a
+`claims.yaml` fájlban is. Az idézetek a szerzőik tulajdonában maradnak.
+
+## In English
+
+StackLab has no licence yet; all rights are reserved until one is chosen. The web page
+contains the fonts Archivo, Literata and JetBrains Mono (SIL Open Font License 1.1), and
+React, CodeMirror and the packages they need (MIT). The full licence texts are in
+`web/dist/licenses.md`, made by the build. Python packages are installed from PyPI under
+their own licences. Quotes in the course name their source and belong to their authors.

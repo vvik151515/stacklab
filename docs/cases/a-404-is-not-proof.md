@@ -1,26 +1,28 @@
-# A 404 is not proof
+# A 404 nem bizonyíték
 
-**Situation.** While the repository is private, a push must not go out if it has
-become public by accident. So a check runs before every push.
+[English](a-404-is-not-proof.en.md)
 
-**The first plan.** Ask GitHub for the repository without signing in. If the
-answer is 404, strangers cannot see it, so it is private.
+**Helyzet.** Amíg a repó privát, nem mehet ki belőle feltöltés, ha tévedésből
+nyilvánossá vált. Ezért minden feltöltés előtt lefut egy ellenőrzés.
 
-**What is wrong with it.** The maintainer noticed it when reading the plan, before
-any code existed. A 404 has other causes too: the name was mistyped, the
-repository was deleted or renamed, the request went to the wrong account. In each
-of these cases the check would have said "private" about something it had never
-seen.
+**Az első terv.** Kérdezzük meg a GitHubot bejelentkezés nélkül. Ha 404 a válasz,
+akkor idegen nem láthatja a repót, tehát privát.
 
-**The decision.** The check asks with the owner's own credentials, and lets the
-push through only on positive proof: status 200, the expected name and owner,
-`private: true`, `visibility: "private"`, and the repository's recorded id. The id
-matters because a deleted repository can be created again under the same name.
-Every other answer blocks the push, and so does no answer.
+**Mi a baj vele.** A projekt tulajdonosa vette észre a terv olvasásakor, mielőtt egy
+sor kód is elkészült volna. A 404-nek más oka is lehet: elgépelt név, törölt vagy
+átnevezett repó, rossz fiókhoz küldött kérés. Az ellenőrzés mindegyiknél azt
+mondta volna, hogy „privát”, olyasmiről, amit soha nem látott.
 
-**What it says beyond this project.** The absence of something is weak evidence.
-A guard has to be built so that uncertainty stops it (fail closed). The other way
-round, it works in every case except the one it was made for.
+**A döntés.** Az ellenőrzés a tulajdonos saját azonosítójával kérdez, és csak pozitív
+bizonyítékra engedi tovább a feltöltést: 200-as állapotkód, a várt név és
+tulajdonos, `private: true`, `visibility: "private"`, és a repó feljegyzett
+azonosítója. Az azonosító azért kell, mert egy törölt repót ugyanazon a néven újra
+létre lehet hozni. Minden más válasz megállítja a feltöltést, és az is, ha nem jön
+válasz.
 
-*Code: [`repo_check.py`](../../engine/stacklab/gh/repo_check.py), tests:
+**Ami ebből máshol is igaz.** Valaminek a hiánya gyenge bizonyíték. Az őrt úgy kell
+megírni, hogy a bizonytalanság megállítsa (fail closed). Fordítva minden esetben
+jól működne, kivéve azt az egyet, amelyre készült.
+
+*Kód: [`repo_check.py`](../../engine/stacklab/gh/repo_check.py), tesztek:
 [`test_repo_check.py`](../../tests/guards/test_repo_check.py)*

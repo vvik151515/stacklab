@@ -1,6 +1,6 @@
 # Cases
 
-Seven problems from the development of StackLab, with their causes and what was
+Eight problems from the development of StackLab, with their causes and what was
 changed so that they do not come back. They were chosen because each one says
 something that is true outside this project too.
 
@@ -10,6 +10,7 @@ something that is true outside this project too.
 | [The value from before the line](the-value-from-before-the-line.md) | a correct display that answers another question | the maintainer, learning with it |
 | [The right verdict for the wrong reason](the-right-verdict-for-the-wrong-reason.md) | testing a test | a screenshot |
 | [The code was right, the sentence was not](the-code-was-right-the-sentence-was-not.md) | what running the code cannot show | an outside review |
+| [The check that ran nothing](the-check-that-ran-nothing.md) | a gate that is green because it is empty | a count that was 0 |
 | [Reading a program is not writing one](reading-is-not-writing.md) | measuring the wrong thing | an outside review |
 | [Two processes for every object](two-processes-for-every-object.md) | performance: measure first | a push that took minutes |
 | [The file that became a folder](the-file-that-became-a-folder.md) | refactoring, and tests that repeat the assumption | reading the code again |

@@ -19,7 +19,7 @@ the development is in English.
 - [Architecture](engineering/architecture.md): the parts, the rules between them,
   and the limits
 - [Decisions](adr/README.md): why it was made this way, with the alternatives
-- [Cases](cases/README.md): seven problems, their causes, and what came of them
+- [Cases](cases/README.md): eight problems, their causes, and what came of them
 - [Development guide](engineering/development.md): setup, checks, commits,
   releases
 - [Requirements](engineering/requirements.md) and

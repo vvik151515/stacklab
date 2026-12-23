@@ -7,7 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ### Added
 - A README in English next to the full Hungarian one, with a short recording of the application.
-- A code tour: one press of *Check* followed from the browser to the stored result, in English and in Hungarian. Seven problems from the development are written up for readers in `docs/cases/`.
+- A code tour: one press of *Check* followed from the browser to the stored result, in English and in Hungarian. Eight problems from the development are written up for readers in `docs/cases/`.
 - Indexes for the documentation, the decisions and the course folder; pages of their own for the features and for the installation.
 - `StackLab.cmd` is enough for the first start: it builds the web page when it is missing or older than its source. `stacklab package` writes the download of a release, with the page built in, so whoever only learns needs neither Git nor Node.js.
 - Chapter 23, JSON, CSV and configuration files: what a format keeps and what it loses, the way to a value inside nested data, malformed files as opposed to wrong contents, settings with defaults and with a word about every unknown name, and choosing a format. It has 31 examples, 26 tasks and fourteen new situations. The monitor reads all its settings from one TOML file, and writes its report as JSON too.
@@ -39,6 +39,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - The explanations of chapters 20 and 21 are as detailed as those of the best earlier chapters. The chapter standard says that depth does not shrink as the course goes on.
 
 ### Fixed
+- The three web steps of the local gate ran nothing and reported success: `npm.ps1` lost the name of the task. They run now, and the gate fails when no web test ran.
 - In the large view of an exercise, the result of a check and the buttons were cut off when they did not fit into the window, and could not be scrolled to. The editor also ran over the right edge.
 - The next release would not have started from the stable copy: the program looked for a file that has become a folder.
 - The JSON figure can be used with the keyboard too; until now only the mouse could go through its characters.

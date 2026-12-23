@@ -56,7 +56,7 @@ export function TraceTable({ n }: { n: AstNode }) {
       <Blocks nodes={n.children ?? []} />
       <div className="table-scroll">
         <table>
-          <thead><tr><th scope="col"><span className="small">hányadszor</span></th>{names.map((w) => <th key={w} scope="col"><code>{w}</code></th>)}<th aria-hidden="true" /></tr></thead>
+          <thead><tr><th scope="col"><span className="small">hányadszor</span></th>{names.map((w) => <th key={w} scope="col"><code>{w}</code></th>)}<td /></tr></thead>
           <tbody>
             {rows.map((r, i) => (
               <tr key={i}>

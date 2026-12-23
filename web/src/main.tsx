@@ -17,6 +17,9 @@ import "./styles/memory.css";
 import "./styles/viz.css";
 import "./styles/print.css";
 import { App } from "./App";
+import { reloadAfterUpdate } from "./later";
+
+reloadAfterUpdate();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -41,6 +41,7 @@ export function Lab({ code, vary, stdin, files, flow, onCode }: { code: string; 
         {knobs.map((k) => {
           const value = valueIn(shown, k.name);
           return (
+            // biome-ignore lint/a11y/noLabelWithoutControl: the control is in both branches
             <label key={k.name}>
               <code>{k.name}</code>
               {k.options ? (

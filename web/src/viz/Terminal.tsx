@@ -54,6 +54,7 @@ export function Terminal({ data, id }: VizProps) {
   const [error, setError] = useState("");
   const log = useRef<HTMLDivElement>(null);
   const tree = entries.at(-1)?.r ?? start;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: every new answer scrolls to the end
   useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [entries]);
 
   const enter = async () => {

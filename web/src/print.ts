@@ -17,7 +17,7 @@ export function usePrint(title: string) {
         undo.push(() => { d.open = false; });
       }
     };
-    const after = () => { undo.forEach((f) => f()); undo = []; };
+    const after = () => { for (const f of undo) f(); undo = []; };
     window.addEventListener("beforeprint", before);
     window.addEventListener("afterprint", after);
     return () => { after(); window.removeEventListener("beforeprint", before); window.removeEventListener("afterprint", after); };

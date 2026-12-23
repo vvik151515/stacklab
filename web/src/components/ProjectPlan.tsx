@@ -65,6 +65,7 @@ export function ProjectPlan({ id, plan, shape, continues, skipped, onSkip, onSte
           <textarea rows={3} maxLength={4000} value={t.tests} onChange={(e) => plan.set("tests", e.target.value)} />
         </label>
       )}
+      {/* biome-ignore lint/a11y/noLabelWithoutControl: the text area is further inside */}
       <label>
         <b>3. Milyen lépésekből áll?</b>
         <span className="small muted">

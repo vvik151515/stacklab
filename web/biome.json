@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": { "includes": ["src/**", "test/**", "*.ts"] },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "a11y": {
+        "noAutofocus": "off",
+        "noNoninteractiveTabindex": "off",
+        "useButtonType": "off",
+        "useFocusableInteractive": "off",
+        "useSemanticElements": "off"
+      },
+      "complexity": { "noCommaOperator": "off", "noImportantStyles": "off" },
+      "style": { "noDescendingSpecificity": "off", "noNonNullAssertion": "off" },
+      "suspicious": { "noArrayIndexKey": "off", "noControlCharactersInRegex": "off" }
+    }
+  }
+}

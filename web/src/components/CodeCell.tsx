@@ -34,7 +34,7 @@ export function explainLines(node: AstNode | undefined): ExplainLine[] {
 
 export function Level({ n }: { n: number }) {
   return (
-    <span className="level" aria-label={`${n}. szint`} title={`${n}. nehézségi szint`}>
+    <span className="level" role="img" aria-label={`${n}. szint`} title={`${n}. nehézségi szint`}>
       {[1, 2, 3].map((k) => <i key={k} className={k <= n ? "on" : ""} />)}
     </span>
   );

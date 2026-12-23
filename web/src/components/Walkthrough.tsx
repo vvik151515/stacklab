@@ -64,6 +64,7 @@ function RequestWalk({ n, large }: { n: AstNode; large: boolean }) {
       <div className="viz-canvas">
         <ol className="flow" style={{ listStyle: "none", padding: 0, margin: 0 }}>
           {steps.map((s, k) => (
+            // biome-ignore lint/a11y/useKeyWithClickEvents: the arrow keys step through them
             <li
               key={k}
               className={["flow-step", k === at ? "active" : "", k < at ? "done" : "", s.fail && k <= at ? "fail" : ""].join(" ")}

@@ -1,0 +1,432 @@
+{
+ "stdout": "FIGYELEM\nC:\nD:\n",
+ "error": null,
+ "truncated": false,
+ "memory": [
+  {
+   "frames": [
+    {
+     "name": "<modul>",
+     "names": [
+      [
+       "foglalt",
+       {
+        "text": "85"
+       }
+      ],
+      [
+       "lemezek",
+       {
+        "to": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "objects": [
+    {
+     "type": "list",
+     "kind": "list",
+     "size": 2,
+     "cells": [
+      [
+       "0",
+       {
+        "text": "'C:'"
+       }
+      ],
+      [
+       "1",
+       {
+        "text": "'D:'"
+       }
+      ]
+     ]
+    }
+   ],
+   "left_out": false
+  },
+  {
+   "frames": [
+    {
+     "name": "<modul>",
+     "names": [
+      [
+       "foglalt",
+       {
+        "text": "85"
+       }
+      ],
+      [
+       "lemezek",
+       {
+        "to": 0
+       }
+      ],
+      [
+       "lemez",
+       {
+        "text": "'C:'"
+       }
+      ]
+     ]
+    }
+   ],
+   "objects": [
+    {
+     "type": "list",
+     "kind": "list",
+     "size": 2,
+     "cells": [
+      [
+       "0",
+       {
+        "text": "'C:'"
+       }
+      ],
+      [
+       "1",
+       {
+        "text": "'D:'"
+       }
+      ]
+     ]
+    }
+   ],
+   "left_out": false
+  },
+  {
+   "frames": [
+    {
+     "name": "<modul>",
+     "names": [
+      [
+       "foglalt",
+       {
+        "text": "85"
+       }
+      ],
+      [
+       "lemezek",
+       {
+        "to": 0
+       }
+      ],
+      [
+       "lemez",
+       {
+        "text": "'D:'"
+       }
+      ]
+     ]
+    }
+   ],
+   "objects": [
+    {
+     "type": "list",
+     "kind": "list",
+     "size": 2,
+     "cells": [
+      [
+       "0",
+       {
+        "text": "'C:'"
+       }
+      ],
+      [
+       "1",
+       {
+        "text": "'D:'"
+       }
+      ]
+     ]
+    }
+   ],
+   "left_out": false
+  }
+ ],
+ "views": [
+  {
+   "line": 1,
+   "function": "<modul>",
+   "stack": [
+    "<modul>"
+   ],
+   "kind": "assign",
+   "phase": "whole",
+   "rows": [],
+   "locals": {
+    "foglalt": {
+     "type": "int",
+     "repr": "85"
+    }
+   },
+   "stdout_len": 0,
+   "memory": null,
+   "before": {}
+  },
+  {
+   "line": 2,
+   "function": "<modul>",
+   "stack": [
+    "<modul>"
+   ],
+   "kind": "assign",
+   "phase": "whole",
+   "rows": [],
+   "locals": {
+    "foglalt": {
+     "type": "int",
+     "repr": "85"
+    },
+    "lemezek": {
+     "type": "list",
+     "repr": "['C:', 'D:']"
+    }
+   },
+   "stdout_len": 0,
+   "memory": 0,
+   "before": {}
+  },
+  {
+   "line": 3,
+   "function": "<modul>",
+   "stack": [
+    "<modul>"
+   ],
+   "kind": "if",
+   "test": false,
+   "skip": [
+    4,
+    4
+   ],
+   "phase": "whole",
+   "rows": [
+    {
+     "expr": "85 >= 90",
+     "value": "False"
+    }
+   ],
+   "locals": {
+    "foglalt": {
+     "type": "int",
+     "repr": "85"
+    },
+    "lemezek": {
+     "type": "list",
+     "repr": "['C:', 'D:']"
+    }
+   },
+   "stdout_len": 0,
+   "memory": 0,
+   "before": {}
+  },
+  {
+   "line": 5,
+   "function": "<modul>",
+   "stack": [
+    "<modul>"
+   ],
+   "kind": "if",
+   "test": true,
+   "phase": "whole",
+   "rows": [
+    {
+     "expr": "85 >= 80",
+     "value": "True"
+    }
+   ],
+   "locals": {
+    "foglalt": {
+     "type": "int",
+     "repr": "85"
+    },
+    "lemezek": {
+     "type": "list",
+     "repr": "['C:', 'D:']"
+    }
+   },
+   "stdout_len": 0,
+   "memory": 0,
+   "before": {}
+  },
+  {
+   "line": 6,
+   "function": "<modul>",
+   "stack": [
+    "<modul>"
+   ],
+   "kind": "expr",
+   "phase": "whole",
+   "rows": [
+    {
+     "expr": "print(\"FIGYELEM\")",
+     "value": null
+    }
+   ],
+   "locals": {
+    "foglalt": {
+     "type": "int",
+     "repr": "85"
+    },
+    "lemezek": {
+     "type": "list",
+     "repr": "['C:', 'D:']"
+    }
+   },
+   "stdout_len": 9,
+   "memory": 0,
+   "before": {}
+  },
+  {
+   "line": 7,
+   "function": "<modul>",
+   "stack": [
+    "<modul>"
+   ],
+   "kind": "for",
+   "phase": "whole",
+   "rows": [],
+   "locals": {
+    "foglalt": {
+     "type": "int",
+     "repr": "85"
+    },
+    "lemezek": {
+     "type": "list",
+     "repr": "['C:', 'D:']"
+    },
+    "lemez": {
+     "type": "str",
+     "repr": "'C:'"
+    }
+   },
+   "stdout_len": 9,
+   "memory": 1,
+   "before": {},
+   "loop": "next"
+  },
+  {
+   "line": 8,
+   "function": "<modul>",
+   "stack": [
+    "<modul>"
+   ],
+   "kind": "expr",
+   "phase": "whole",
+   "rows": [
+    {
+     "expr": "print('C:')",
+     "value": null
+    }
+   ],
+   "locals": {
+    "foglalt": {
+     "type": "int",
+     "repr": "85"
+    },
+    "lemezek": {
+     "type": "list",
+     "repr": "['C:', 'D:']"
+    },
+    "lemez": {
+     "type": "str",
+     "repr": "'C:'"
+    }
+   },
+   "stdout_len": 12,
+   "memory": 1,
+   "before": {}
+  },
+  {
+   "line": 7,
+   "function": "<modul>",
+   "stack": [
+    "<modul>"
+   ],
+   "kind": "for",
+   "phase": "whole",
+   "rows": [],
+   "locals": {
+    "foglalt": {
+     "type": "int",
+     "repr": "85"
+    },
+    "lemezek": {
+     "type": "list",
+     "repr": "['C:', 'D:']"
+    },
+    "lemez": {
+     "type": "str",
+     "repr": "'D:'"
+    }
+   },
+   "stdout_len": 12,
+   "memory": 2,
+   "before": {
+    "lemez": "'C:'"
+   },
+   "loop": "next"
+  },
+  {
+   "line": 8,
+   "function": "<modul>",
+   "stack": [
+    "<modul>"
+   ],
+   "kind": "expr",
+   "phase": "whole",
+   "rows": [
+    {
+     "expr": "print('D:')",
+     "value": null
+    }
+   ],
+   "locals": {
+    "foglalt": {
+     "type": "int",
+     "repr": "85"
+    },
+    "lemezek": {
+     "type": "list",
+     "repr": "['C:', 'D:']"
+    },
+    "lemez": {
+     "type": "str",
+     "repr": "'D:'"
+    }
+   },
+   "stdout_len": 15,
+   "memory": 2,
+   "before": {}
+  },
+  {
+   "line": 7,
+   "function": "<modul>",
+   "stack": [
+    "<modul>"
+   ],
+   "kind": "for",
+   "phase": "whole",
+   "rows": [],
+   "locals": {
+    "foglalt": {
+     "type": "int",
+     "repr": "85"
+    },
+    "lemezek": {
+     "type": "list",
+     "repr": "['C:', 'D:']"
+    },
+    "lemez": {
+     "type": "str",
+     "repr": "'D:'"
+    }
+   },
+   "stdout_len": 15,
+   "memory": 2,
+   "before": {},
+   "loop": "done"
+  }
+ ]
+}

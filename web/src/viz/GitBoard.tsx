@@ -27,6 +27,7 @@ export function GitBoard({ data, id }: VizProps) {
   const [line, setLine] = useState("");
   const [error, setError] = useState("");
   const box = useRef<HTMLDivElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: every new line scrolls to the end
   useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [log]);
   const head = now.commits.at(-1)?.files ?? {};
 

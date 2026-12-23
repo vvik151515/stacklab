@@ -1,0 +1,420 @@
+{
+ "meta": {
+  "id": "X1",
+  "title": "Próbafejezet",
+  "standard": 2,
+  "objectives": [
+   {
+    "id": "o1",
+    "text": "Kiírja egy művelet eredményét."
+   }
+  ]
+ },
+ "body": {
+  "type": "document",
+  "children": [
+   {
+    "type": "heading",
+    "attrs": {
+     "level": 1
+    },
+    "children": [
+     {
+      "type": "text",
+      "text": "Próbafejezet"
+     }
+    ],
+    "line": 10
+   },
+   {
+    "type": "heading",
+    "attrs": {
+     "level": 2
+    },
+    "children": [
+     {
+      "type": "text",
+      "text": "Az első program"
+     }
+    ],
+    "line": 12
+   },
+   {
+    "type": "paragraph",
+    "children": [
+     {
+      "type": "text",
+      "text": "Ez "
+     },
+     {
+      "type": "strong",
+      "children": [
+       {
+        "type": "text",
+        "text": "fontos"
+       }
+      ]
+     },
+     {
+      "type": "text",
+      "text": ", ez pedig "
+     },
+     {
+      "type": "inline_code",
+      "text": "kod"
+     },
+     {
+      "type": "text",
+      "text": ". Egy "
+     },
+     {
+      "type": "link",
+      "attrs": {
+       "href": "https://docs.python.org/3/"
+      },
+      "children": [
+       {
+        "type": "text",
+        "text": "külső oldal"
+       }
+      ]
+     },
+     {
+      "type": "text",
+      "text": ", és egy"
+     },
+     {
+      "type": "softbreak"
+     },
+     {
+      "type": "link",
+      "attrs": {
+       "href": "example:ex1"
+      },
+      "children": [
+       {
+        "type": "text",
+        "text": "másik példa"
+       }
+      ]
+     },
+     {
+      "type": "text",
+      "text": ". A szöveg "
+     },
+     {
+      "type": "raw_html",
+      "text": "<script>"
+     },
+     {
+      "type": "text",
+      "text": "nem fut le"
+     },
+     {
+      "type": "raw_html",
+      "text": "</script>"
+     },
+     {
+      "type": "text",
+      "text": "."
+     }
+    ],
+    "line": 14
+   },
+   {
+    "type": "bullet_list",
+    "children": [
+     {
+      "type": "list_item",
+      "children": [
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "text",
+          "text": "egy"
+         }
+        ],
+        "line": 17
+       }
+      ],
+      "line": 17
+     },
+     {
+      "type": "list_item",
+      "children": [
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "text",
+          "text": "kettő"
+         }
+        ],
+        "line": 18
+       }
+      ],
+      "line": 18
+     }
+    ],
+    "line": 17
+   },
+   {
+    "type": "table",
+    "children": [
+     {
+      "type": "table_head",
+      "children": [
+       {
+        "type": "table_row",
+        "children": [
+         {
+          "type": "table_cell",
+          "attrs": {
+           "header": true
+          },
+          "children": [
+           {
+            "type": "text",
+            "text": "Név"
+           }
+          ]
+         },
+         {
+          "type": "table_cell",
+          "attrs": {
+           "header": true,
+           "align": "right"
+          },
+          "children": [
+           {
+            "type": "text",
+            "text": "Érték"
+           }
+          ]
+         }
+        ],
+        "line": 20
+       }
+      ],
+      "line": 20
+     },
+     {
+      "type": "table_body",
+      "children": [
+       {
+        "type": "table_row",
+        "children": [
+         {
+          "type": "table_cell",
+          "attrs": {
+           "header": false
+          },
+          "children": [
+           {
+            "type": "text",
+            "text": "lemez"
+           }
+          ]
+         },
+         {
+          "type": "table_cell",
+          "attrs": {
+           "header": false,
+           "align": "right"
+          },
+          "children": [
+           {
+            "type": "text",
+            "text": "85"
+           }
+          ]
+         }
+        ],
+        "line": 22
+       }
+      ],
+      "line": 22
+     }
+    ],
+    "line": 20
+   },
+   {
+    "type": "code",
+    "attrs": {
+     "lang": "python",
+     "params": {
+      "id": "ex1",
+      "level": "1"
+     }
+    },
+    "text": "print(7 * 6)\n",
+    "line": 24
+   },
+   {
+    "type": "code",
+    "attrs": {
+     "lang": "output",
+     "params": {
+      "for": "ex1"
+     }
+    },
+    "text": "42\n",
+    "line": 28
+   },
+   {
+    "type": "directive",
+    "attrs": {
+     "name": "explain",
+     "params": {
+      "for": "ex1"
+     }
+    },
+    "children": [
+     {
+      "type": "bullet_list",
+      "children": [
+       {
+        "type": "list_item",
+        "children": [
+         {
+          "type": "paragraph",
+          "children": [
+           {
+            "type": "text",
+            "text": "L1: Összeszorozza a két számot, és kiírja az eredményt."
+           }
+          ],
+          "line": 33
+         }
+        ],
+        "line": 33
+       }
+      ],
+      "line": 33
+     }
+    ],
+    "line": 32
+   },
+   {
+    "type": "heading",
+    "attrs": {
+     "level": 2
+    },
+    "children": [
+     {
+      "type": "text",
+      "text": "Kérdés"
+     }
+    ],
+    "line": 36
+   },
+   {
+    "type": "directive",
+    "attrs": {
+     "name": "check",
+     "params": {
+      "id": "q1",
+      "objective": "o1"
+     }
+    },
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "text": "Mit ír ki a "
+       },
+       {
+        "type": "inline_code",
+        "text": "print(7 * 6)"
+       },
+       {
+        "type": "text",
+        "text": "?"
+       }
+      ],
+      "line": 39
+     },
+     {
+      "type": "bullet_list",
+      "children": [
+       {
+        "type": "list_item",
+        "children": [
+         {
+          "type": "paragraph",
+          "children": [
+           {
+            "type": "text",
+            "text": "[ ] 13"
+           },
+           {
+            "type": "softbreak"
+           },
+           {
+            "type": "text",
+            "text": "Ez az összegük."
+           }
+          ],
+          "line": 41
+         }
+        ],
+        "line": 41
+       },
+       {
+        "type": "list_item",
+        "children": [
+         {
+          "type": "paragraph",
+          "children": [
+           {
+            "type": "text",
+            "text": "[x] 42"
+           },
+           {
+            "type": "softbreak"
+           },
+           {
+            "type": "text",
+            "text": "A csillag szorzást jelent."
+           }
+          ],
+          "line": 43
+         }
+        ],
+        "line": 43
+       },
+       {
+        "type": "list_item",
+        "children": [
+         {
+          "type": "paragraph",
+          "children": [
+           {
+            "type": "text",
+            "text": "[ ] 76"
+           },
+           {
+            "type": "softbreak"
+           },
+           {
+            "type": "text",
+            "text": "A két szám nem egymás mellé kerül."
+           }
+          ],
+          "line": 45
+         }
+        ],
+        "line": 45
+       }
+      ],
+      "line": 41
+     }
+    ],
+    "line": 38
+   }
+  ]
+ }
+}

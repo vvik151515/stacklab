@@ -43,6 +43,7 @@ export function SectionFeedback({ section, title, entry, save, whole = false }: 
   const [note, setNote] = useState(entry?.note ?? "");
   const [status, setStatus] = useState("");
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new save is what replaces the draft, not a new object
   useEffect(() => {
     setDifficulty(entry?.difficulty ?? null);
     setProblems(entry?.problems ?? []);

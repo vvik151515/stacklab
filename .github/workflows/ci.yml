@@ -68,3 +68,28 @@ jobs:
           uv run --frozen stacklab situations check --seeds 8
           uv run --frozen stacklab review sheet --check
           uv run --frozen stacklab no-stub
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - name: Install dependencies (locked)
+        run: npm ci
+
+      - name: Type check, lint and tests
+        run: |
+          npm run typecheck
+          npm run lint
+          npm run test
+
+      - name: Build
+        run: npm run build

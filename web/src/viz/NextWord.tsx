@@ -32,7 +32,11 @@ export function NextWord({ data }: VizProps) {
   const most = () => add(r.options.reduce((a, b) => (b.count > a.count ? b : a)).word);
   const draw = () => {
     let at = Math.random();
-    add((r.options.find((o) => (at -= o.share) < 0) ?? r.options[r.options.length - 1]).word);
+    const drawn = r.options.find((o) => {
+      at -= o.share;
+      return at < 0;
+    });
+    add((drawn ?? r.options[r.options.length - 1]).word);
   };
   const over = r.done || r.full;
 

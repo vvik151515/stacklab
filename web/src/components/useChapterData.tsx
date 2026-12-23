@@ -5,7 +5,7 @@ import type { AstNode, Chapter, ItemProgress } from "../types";
 
 export function collect(n: AstNode, pred: (n: AstNode) => boolean, out: AstNode[] = []): AstNode[] {
   if (pred(n)) out.push(n);
-  (n.children ?? []).forEach((c) => collect(c, pred, out));
+  for (const c of n.children ?? []) collect(c, pred, out);
   return out;
 }
 

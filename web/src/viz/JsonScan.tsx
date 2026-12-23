@@ -29,6 +29,12 @@ export function JsonScan({ data }: VizProps) {
   const { data: r } = useViz<Result>("jsonscan", { text });
   const errPos = r && !r.verdict.ok ? r.verdict.pos : -1;
   const cur = cursor !== null && r ? r.chars[cursor] : null;
+  const onKey = (e: React.KeyboardEvent) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step || !r) return;
+    e.preventDefault();
+    setCursor((c) => (c === null ? 0 : Math.min(r.chars.length - 1, Math.max(0, c + step))));
+  };
 
   return (
     <>
@@ -42,8 +48,9 @@ export function JsonScan({ data }: VizProps) {
           </div>
         )}
         {r && (
-          <div className="scan" onMouseLeave={() => setCursor(null)}>
+          <div className="scan" role="slider" tabIndex={0} aria-label="Karakter" aria-valuemin={0} aria-valuemax={r.chars.length - 1} aria-valuenow={cursor ?? 0} aria-valuetext={cur ? `${cur.ch}: ${ROLE[cur.role]}` : undefined} onKeyDown={onKey} onMouseLeave={() => setCursor(null)}>
             {r.chars.map((c) => (
+              // biome-ignore lint/a11y/noStaticElementInteractions: the arrow keys reach every character as well
               <span
                 key={c.i}
                 className={[c.role !== "outside" ? "in-str" : "", c.i === errPos ? "bad" : "", c.i === cursor ? "cursor" : "", c.typographic ? "typo" : ""].join(" ")}
@@ -59,7 +66,7 @@ export function JsonScan({ data }: VizProps) {
           {cur ? (
             <><code>{cur.ch === " " ? "␠" : cur.ch}</code> {article(cur.i)} {cur.i}. helyen: {ROLE[cur.role]}{cur.typographic && <>; ez a {cur.typographic}, a JSON számára közönséges betű</>}.</>
           ) : (
-            <span className="muted">Vidd az egeret egy karakterre: megmutatja, hol tart az értelmező. Zöld: string belseje; kék: a stringet nyitó és záró " jel.</span>
+            <span className="muted">Vidd az egeret egy karakterre, vagy lépkedj a nyilakkal: megmutatja, hol tart az értelmező. Zöld: string belseje; kék: a stringet nyitó és záró " jel.</span>
           )}
         </p>
         {r && (

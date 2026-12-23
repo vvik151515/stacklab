@@ -29,3 +29,13 @@ def test_workflow_matches_local_gate() -> None:
     runs = [line for s in wf["jobs"]["checks"]["steps"] for line in str(s.get("run", "")).splitlines()]
     assert len(local) >= 8
     assert local <= _signatures(runs), local - _signatures(runs)
+
+
+def test_the_web_job_runs_what_the_local_gate_runs() -> None:
+    gate = (REPO / "scripts" / "check.ps1").read_text(encoding="utf-8")
+    listed = re.search(r"foreach \(\$task in ([^)]*)\)", gate)
+    assert listed
+    wf = yaml.safe_load((REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    runs = "\n".join(str(s.get("run", "")) for s in wf["jobs"]["web"]["steps"]).split("\n")
+    for task in re.findall(r"'(\w+)'", listed[1]):
+        assert f"npm run {task}" in runs

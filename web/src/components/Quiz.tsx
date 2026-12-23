@@ -57,7 +57,7 @@ export function Quiz({ n, review }: { n: AstNode; review?: { answer: (choice: nu
     });
   };
   const correct = options.every((o, k) => o.right === chosen.has(k));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new order for a new question only
   const order = useMemo(() => shuffled(options.length), [n]);
   const submit = () => {
     setDone(true);

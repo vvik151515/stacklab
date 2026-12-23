@@ -47,6 +47,8 @@ def serve_page(app: FastAPI, dist: Path, token: str) -> None:
         target = (dist / rel).resolve()
         if rel and target.is_relative_to(dist) and target.is_file():
             return FileResponse(target)
+        if rel.startswith("assets/"):
+            raise HTTPException(404, "no such file")  # a page from before an update: it has to load again
         # read on every request: a rebuild renames the hashed assets the page links to
         index = (dist / "index.html").read_text(encoding="utf-8").replace(TOKEN_PLACEHOLDER, token)
         return HTMLResponse(index)

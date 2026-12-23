@@ -41,8 +41,9 @@ def test_the_page_gets_the_chapter_and_the_objective() -> None:
     (row,) = returning.shown(parse_chapter(_task("P7.o5")).body.walk(), REG, PACKS)["gy"]
     assert (row["chapter"], row["number"]) == ("P7", 7) and row["objective"].startswith("Halmazzal")
     library = Library.load(ROOT, load_config(ROOT))
-    chapter = library.chapter("P7")
-    assert chapter is not None and chapter["recalls"] == {}
+    first, later = library.chapter("P1"), library.chapter("P7")
+    assert first is not None and first["recalls"] == {}  # there is nothing before the first chapter
+    assert later is not None and [r["number"] for r in later["recalls"]["gy-egyforma"]] == [6]
 
 
 def test_what_no_later_task_uses_comes_first(tmp_path: Path) -> None:

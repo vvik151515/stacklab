@@ -8,7 +8,7 @@ from pathlib import Path
 
 from stacklab.core import files
 from stacklab.core.parse import parse_chapter
-from stacklab.lab import checks, errors, trace
+from stacklab.lab import checks, errors, sandbox, trace
 
 
 def test_trace_records_lines_calls_and_returns() -> None:
@@ -321,8 +321,8 @@ def test_watching_a_program_does_not_change_it() -> None:
     def differs(program: tuple[str, str, str, dict[str, str | bytes], str, str | None]) -> str | None:
         name, code, stdin, near, shown, expect = program
         t = trace.trace(code, stdin=stdin, files=near)
-        if t["truncated"]:
-            return None
+        if t["truncated"]:  # the recording ends early: what the program printed until then is still the same
+            return None if shown.startswith(t["stdout"].rstrip()) else f"{name}: cut, {t['stdout'][-80:]!r}"
         error = (t["error"] or {}).get("type")
         if error == "SystemExit":  # what the reader sees is the text alone
             error = t["error"]["message"].partition(":")[0]
@@ -347,3 +347,77 @@ def test_a_condition_is_one_step_even_when_both_sides_are_asked() -> None:
         {"expr": "2 == 2", "value": "True"},
         {"expr": "False or True", "value": "True"},
     ]
+
+
+def decision(code: str) -> tuple[object, object]:
+    view = next(v for v in trace.trace(code)["views"] if v.get("kind") in ("if", "while"))
+    return view.get("test"), view.get("skip")
+
+
+def test_a_condition_is_judged_as_a_whole() -> None:
+    """A list was not watched, only the zero in it, so a branch that ran was shown as skipped (C080)."""
+    rest = ':\n    print("igaz")\nelse:\n    print("hamis")'
+    for condition, answer in (
+        ("[x]", True),
+        ("(x, x)", True),
+        ("{x: x}", True),
+        ("{x}", True),
+        ("[]", False),
+        ("[n for n in [x]]", True),
+        ("(n := x)", False),
+        ("not [x]", False),
+        ("x or [x]", True),
+        ("[x] and x", False),
+        ("(5 if x else [x])", True),
+        ("lambda: x", True),
+    ):
+        assert decision(f"x = 0\nif {condition}{rest}") == (answer, [4, 5] if answer else [3, 3]), condition
+
+
+def test_a_list_added_to_a_list_is_shown_as_a_list() -> None:
+    """It said ``[1] + 5 = [1, 5]``, which is an error in Python (C080)."""
+    rows = trace.trace("a = [1]\nn = 5\na += [n]\n")["views"][2]["rows"]
+    assert rows == [{"expr": "[1] + [5]", "value": "[1, 5]"}]
+
+
+def test_the_failed_part_is_found_anywhere_in_the_line() -> None:
+    rows = trace.trace("a = 0\nx = [a + 1, 5 / a]\n")["views"][1]["rows"]
+    assert rows == [{"expr": "0 + 1", "value": "1"}, {"expr": "5 / 0", "failed": True}]
+    rows = trace.trace("s = ''\nn = int(s and s.strip())\n")["views"][1]["rows"]
+    assert rows[0] == {"expr": "'' and s.strip()", "value": "''"}
+    assert rows[-1] == {"expr": "int('')", "failed": True}
+
+
+def test_an_object_is_asked_as_often_as_without_watching() -> None:
+    """``__bool__``, ``__repr__`` and methods may do something: being watched must not repeat or break it (C080)."""
+    jel = """class Jel:
+    def __init__(self, nev, jo):
+        self.nev = nev
+        self.jo = jo
+    def __bool__(self):
+        print("kérdés", self.nev)
+        return self.jo
+    def __repr__(self):
+        print("kiírás", self.nev)
+        return self.nev
+    def __titok(self):
+        return self.jo
+    def titok(self):
+        return self.__titok()
+i, h = Jel("i", True), Jel("h", False)
+"""
+    expressions = ("i", "h", "not h", "i and h", "h and i", "h or i", "not (h and i)", "(h or h) and i", "i.titok()")
+    expressions += ("(h and i) or i", "i if h else h", "not (i if (h or i) else h)", "h or (i and not h)", "[h] and h")
+    programs = [f"{jel}if {e}:\n    print(1)\nelse:\n    print(0)\n" for e in expressions]
+    programs += [f"{jel}while {e}:\n    print(1)\n    break\n" for e in expressions]
+    programs += [f"{jel}x = {e}\nprint(type(x))\nprint(x)\n" for e in expressions]
+
+    def outputs(code: str) -> tuple[str, str]:
+        t = trace.trace(code)
+        assert t["error"] is None, code
+        assert "__repr__" not in {v["function"] for v in t["views"]} or "print(x)" in code
+        return t["stdout"], sandbox.run_code(code, 5).stdout
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for code, (watched, alone) in zip(programs, pool.map(outputs, programs), strict=True):
+            assert watched == alone, code

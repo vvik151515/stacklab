@@ -1,6 +1,7 @@
 # Runs inside the sandbox: executes learner.py under sys.settrace and prints
 # one JSON document with every step. Kept free of stacklab imports on purpose.
 import ast
+import builtins
 import io
 import json
 import keyword
@@ -19,6 +20,8 @@ MAX_CELLS = 12  # drawn elements of one object
 MAX_OBJECTS = 12  # drawn objects of one step
 MAX_CELL = 36  # characters of a value written into the picture
 BOXES = (list, tuple, dict, set, frozenset)  # what an arrow points to
+PLAIN = (*BOXES, bool, int, float, complex, str, bytes, range, type(None))  # asking these for truth runs no program
+WATCH, TRUTH = "__watch__", "__truth__"  # a name that ends in __ stays the same inside a class
 FILE = "learner.py"
 OPERATIONS = (ast.Call, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.IfExp, ast.Subscript, ast.JoinedStr)
 AUGMENTED = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.Div: "/", ast.FloorDiv: "//", ast.Mod: "%", ast.Pow: "**"}
@@ -33,10 +36,13 @@ def show(value: object) -> dict[str, Any]:
         return {"type": "function", "repr": f"<függvény {value.__name__}>"}
     if isinstance(value, type):
         return {"type": "class", "repr": f"<osztály {value.__name__}>"}
+    printed, sys.stdout = sys.stdout, io.StringIO()  # what a __repr__ prints for us is not the program's output
     try:
         text = repr(value)
     except Exception as exc:  # a broken __repr__ must not stop the trace
         text = f"<repr hiba: {type(exc).__name__}>"
+    finally:
+        sys.stdout = printed
     if len(text) > MAX_REPR:
         text = text[: MAX_REPR - 1] + "…"
     return {"type": type(value).__name__, "repr": text}
@@ -104,6 +110,11 @@ class Watcher:
 
     Each part is wrapped in a call that hands its value on unchanged, so the order of the evaluation and the parts
     that are left out are the real ones. The inside of a lambda or a comprehension is not split: it runs many times.
+
+    A watched program does what it does alone (casebook C080). An object may run code when it is asked whether it
+    is true, so it is asked as often as without us: nothing is wrapped around an ``and``, an ``or`` and a
+    conditional expression, whose value is one of their parts, and the condition of an ``if`` goes on as a plain
+    ``True`` or ``False``.
     """
 
     def __init__(self, source: str) -> None:
@@ -114,10 +125,12 @@ class Watcher:
         self.lines = source.splitlines()
         self.parts: list[ast.expr] = []
         self.quiet: set[int] = set()  # values as written: no calculation to show
+        self.hands_on: dict[int, bool] = {}  # a part whose value can become that of the whole -> is it the last one
         self.parents: dict[int, int] = {}
         self.heads: dict[int, ast.stmt] = {}  # line -> the statement whose own lines it is on
         self.short: set[int] = set()  # lines with a whole loop on them
         self.roots: dict[int, int] = {}  # line of a statement -> the part that is its whole expression
+        self.own: dict[int, range] = {}  # line of a statement -> all of its parts
 
     def at(self, line: int, col: int) -> int:
         """Python counts columns in bytes; the source is text."""
@@ -126,8 +139,9 @@ class Watcher:
     def span(self, node: ast.expr) -> tuple[int, int]:
         return self.at(node.lineno, node.col_offset), self.at(node.end_lineno or 0, node.end_col_offset or 0)
 
-    def wrap(self, node: Any, parent: int = -1, quiet: bool = False) -> Any:
-        if isinstance(node, ast.keyword | ast.Starred | ast.FormattedValue | ast.NamedExpr):
+    def wrap(self, node: Any, parent: int = -1, needed: bool = False, asked: bool = False) -> Any:
+        """``needed``: watched whatever it is. ``asked``: an ``if`` or a ``while`` decides by its truth."""
+        if isinstance(node, ast.keyword | ast.Starred | ast.FormattedValue):
             node.value = self.wrap(node.value, parent)
             return node
         named = isinstance(node, ast.Name | ast.Attribute) and isinstance(node.ctx, ast.Load)
@@ -135,23 +149,23 @@ class Watcher:
             isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub) and isinstance(node.operand, ast.Constant)
         )
         k = parent
-        watched = named or (quiet if literal else isinstance(node, OPERATIONS))
-        if watched:
+        calculates = named or (isinstance(node, OPERATIONS) and not literal)
+        if calculates or needed:
             k = len(self.parts)
             self.parts.append(node)
             self.parents[k] = parent
-            if literal:
+            if not calculates:
                 self.quiet.add(k)
         if not literal and not named:
-            self.inside(node, k)
-        if not watched:
+            self.inside(node, k, asked)
+        if not (calculates or needed) or isinstance(node, ast.BoolOp | ast.IfExp):
             return node
-        call = ast.Call(ast.Name("__watch", ast.Load()), [ast.Constant(k), node], [])
+        call = ast.Call(ast.Name(TRUTH if asked else WATCH, ast.Load()), [ast.Constant(k), node], [])
         for new in (call, call.func, call.args[0]):
             ast.copy_location(new, node)
         return call
 
-    def inside(self, node: Any, k: int) -> None:
+    def inside(self, node: Any, k: int, asked: bool) -> None:
         if isinstance(node, ast.Call):
             if isinstance(node.func, ast.Attribute):
                 node.func.value = self.wrap(node.func.value, k)
@@ -160,14 +174,14 @@ class Watcher:
         elif isinstance(node, ast.BinOp):
             node.left, node.right = self.wrap(node.left, k), self.wrap(node.right, k)
         elif isinstance(node, ast.UnaryOp):
-            node.operand = self.wrap(node.operand, k)
+            node.operand = self.wrap(node.operand, k, asked=asked and isinstance(node.op, ast.Not))
         elif isinstance(node, ast.BoolOp):
-            node.values = [self.wrap(v, k, quiet=True) for v in node.values]
+            node.values = [self._handed_on(v, k, v is node.values[-1], asked) for v in node.values]
         elif isinstance(node, ast.Compare):
             node.left, node.comparators = self.wrap(node.left, k), [self.wrap(c, k) for c in node.comparators]
         elif isinstance(node, ast.IfExp):
             node.test = self.wrap(node.test, k)
-            node.body, node.orelse = self.wrap(node.body, k, quiet=True), self.wrap(node.orelse, k, quiet=True)
+            node.body, node.orelse = (self._handed_on(v, k, True, asked) for v in (node.body, node.orelse))
         elif isinstance(node, ast.Subscript):
             node.value, node.slice = self.wrap(node.value, k), self.wrap(node.slice, k)
         elif isinstance(node, ast.Slice):
@@ -181,6 +195,12 @@ class Watcher:
         elif isinstance(node, ast.Dict):
             node.keys = [self.wrap(e, k) if e is not None else None for e in node.keys]
             node.values = [self.wrap(e, k) for e in node.values]
+        elif isinstance(node, ast.NamedExpr):
+            node.value = self.wrap(node.value, k)
+
+    def _handed_on(self, node: ast.expr, whole: int, last: bool, asked: bool) -> Any:
+        self.hands_on[len(self.parts)] = last
+        return self.wrap(node, whole, needed=True, asked=asked)
 
     def program(self) -> ast.Module:
         tree = ast.parse(self.source, FILE)
@@ -195,8 +215,12 @@ class Watcher:
                 self.heads[line] = stmt
             if isinstance(expr, ast.expr) and not (isinstance(stmt, ast.Expr) and isinstance(expr, ast.Constant)):
                 first = len(self.parts)
-                setattr(stmt, field, self.wrap(expr, quiet=isinstance(stmt, ast.If | ast.While | ast.AugAssign)))
-                if len(self.parts) > first:
+                decides = isinstance(stmt, ast.If | ast.While)
+                whole = decides or isinstance(stmt, ast.AugAssign)
+                setattr(stmt, field, self.wrap(expr, needed=whole, asked=decides))
+                self.own[stmt.lineno] = range(first, len(self.parts))
+                self.roots.pop(stmt.lineno, None)
+                if whole:
                     self.roots[stmt.lineno] = first
         return tree
 
@@ -224,6 +248,25 @@ class Watcher:
                 return start, end  # the brackets of a call
             start, end = len(before) - 1, end + len(after) - len(tail) + 1
 
+    def complete(self, calc: list[tuple[int, dict[str, Any]]], cut: bool) -> list[tuple[int, dict[str, Any]]]:
+        """The recorded values with those of the ``and``, ``or`` and conditional expressions, at their place."""
+        out = []
+        for n, (k, value) in enumerate(calc):
+            out.append((k, value))
+            while k in self.hands_on and self._ends(k, value, calc[n + 1 :], cut):
+                k = self.parents[k]
+                out.append((k, value))
+        return out
+
+    def _ends(self, k: int, value: dict[str, Any], later: list[tuple[int, dict[str, Any]]], cut: bool) -> bool:
+        """Is the ``and`` or ``or`` finished with this part, or does Python look at the next one?"""
+        whole = self.parts[self.parents[k]]
+        if self.hands_on[k]:
+            return True
+        if isinstance(whole, ast.BoolOp) and "truth" in value:
+            return bool(value["truth"]) == isinstance(whole.op, ast.Or)
+        return not self._under(later[0][0], self.parents[k]) if later else not cut
+
     def _below(self, k: int) -> Iterator[int]:
         return (j for j, p in self.parents.items() if p == k)
 
@@ -247,10 +290,8 @@ class Watcher:
             done = [d for d in done if not (wide[0] <= d[0] and d[1] <= wide[1])]
             done.append((*wide, value["repr"] if inline and k not in self.quiet and not self._same(k, value) else text))
         seen = {k for k, _ in calc}
-        root = self.roots.get(line)
-        if root is None:
-            return out
-        for k in [j for j in range(root, len(self.parts)) if self._under(j, root)]:
+        own = self.own.get(line, range(0))
+        for k in own:
             node = self.parts[k]
             if k in seen and isinstance(node, ast.BoolOp | ast.IfExp):
                 why = "if" if isinstance(node, ast.IfExp) else "and" if isinstance(node.op, ast.And) else "or"
@@ -260,8 +301,8 @@ class Watcher:
                     if not self._touched(j, seen)
                 ]
         if failed:
-            stuck = [k for k in range(root, len(self.parts)) if self._under(k, root) and k not in seen]
-            stuck = [k for k in stuck if k not in self.quiet and all(j in seen for j in self._below(k))]
+            stuck = [k for k in own if k not in seen and k not in self.quiet]
+            stuck = [k for k in stuck if all(j in seen for j in self._below(k))]
             if stuck:
                 out.append({"expr": self._text(*self.span(self.parts[stuck[0]]), done), "failed": True})
         return out
@@ -284,21 +325,18 @@ class Watcher:
         if stmt is None:
             return
         step["kind"] = type(stmt).__name__.lower()
-        rows = self.rows(calc, stmt.lineno, bool(step.pop("failed", False)))
+        failed = bool(step.pop("failed", False))
+        calc = self.complete(calc, failed or len(calc) >= MAX_CALC or bool(step.pop("unfinished", False)))
+        rows = self.rows(calc, stmt.lineno, failed)
         if rows:
             step["rows"] = rows
-        if isinstance(stmt, ast.If | ast.While):
-            root = self.roots.get(stmt.lineno)
-            tested = [v["repr"] for k, v in calc if k == root]
-            constant = stmt.test.value if isinstance(stmt.test, ast.Constant) else None
-            if tested or constant is not None:
-                truth = step.pop("truth", None)
-                step["test"] = bool(constant) if truth is None else truth
-                body, other = stmt.body, stmt.orelse
-                if not step["test"] and body[0].lineno > stmt.lineno:
-                    step["skip"] = [body[0].lineno, body[-1].end_lineno]
-                elif step["test"] and other and isinstance(stmt, ast.If):
-                    step["skip"] = [(body[-1].end_lineno or 0) + 1, other[-1].end_lineno]
+        if isinstance(stmt, ast.If | ast.While) and "truth" in step:
+            step["test"] = step["truth"]
+            body, other = stmt.body, stmt.orelse
+            if not step["test"] and body[0].lineno > stmt.lineno:
+                step["skip"] = [body[0].lineno, body[-1].end_lineno]
+            elif step["test"] and other and isinstance(stmt, ast.If):
+                step["skip"] = [(body[-1].end_lineno or 0) + 1, other[-1].end_lineno]
         step.pop("truth", None)
         if isinstance(stmt, ast.For):
             step["body"] = [stmt.body[0].lineno, stmt.body[-1].end_lineno]
@@ -322,13 +360,33 @@ def main() -> None:
     frames: dict[int, int] = {}  # frame -> its number; a frame that ended gives its number up
     pictures: dict[str, int] = {}  # drawn memory -> its number
 
+    aside = [False]  # looking at an object may run its methods: those are not steps of the program
+
+    def note(k: int, value: Any) -> tuple[dict[str, Any] | None, dict[str, Any]]:
+        """Records the value of a part. Returns the step it belongs to, and what is shown of the value."""
+        step = running.get(id(sys._getframe(2)))
+        if step is None or len(step["calc"]) >= MAX_CALC:
+            return step, {}
+        aside[0] = True
+        try:
+            shown = show(value)
+        finally:
+            aside[0] = False
+        if type(value) in PLAIN:
+            shown["truth"] = bool(value)
+        step["calc"].append((k, shown))
+        return step, shown
+
     def watch(k: int, value: Any) -> Any:
-        step = running.get(id(sys._getframe(1)))
-        if step is not None and len(step["calc"]) < MAX_CALC:
-            step["calc"].append((k, show(value)))
-            if k == watcher.roots.get(step["head"]) and step["test_line"]:
-                step["truth"] = bool(value)
+        note(k, value)
         return value
+
+    def truth(k: int, value: Any) -> bool:
+        step, shown = note(k, value)
+        answer = bool(value)
+        if step is not None:
+            step["truth"] = shown["truth"] = answer  # the last one asked decides
+        return answer
 
     def stack_of(frame: types.FrameType | None) -> list[str]:
         names: list[str] = []
@@ -401,7 +459,7 @@ def main() -> None:
         return frame.f_lineno not in watcher.short
 
     def tracer(frame: types.FrameType, event: str, arg: Any) -> Any:
-        if frame.f_code.co_filename != FILE:
+        if frame.f_code.co_filename != FILE or aside[0]:
             return None
         if event == "line" and not same_statement(frame):
             record(frame, "line")
@@ -418,9 +476,11 @@ def main() -> None:
     else:
         real_stdout = sys.stdout
         sys.stdout = out
+        setattr(builtins, WATCH, watch)
+        setattr(builtins, TRUTH, truth)
         sys.settrace(tracer)
         try:
-            exec(code, {"__name__": "__main__", "__watch": watch})  # noqa: S102 - running the learner's code is the point
+            exec(code, {"__name__": "__main__"})  # noqa: S102 - running the learner's code is the point
         except StepLimit:
             pass
         except BaseException as exc:
@@ -434,6 +494,8 @@ def main() -> None:
         finally:
             sys.settrace(None)
             sys.stdout = real_stdout
+    for step in running.values() if result["truncated"] else ():
+        step["unfinished"] = True
     for step in steps:
         watcher.about(step)
         del step["head"], step["test_line"]

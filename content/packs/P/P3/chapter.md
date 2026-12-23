@@ -35,7 +35,7 @@ A [2. fejezetből](chapter:P2) ezekre lesz szükség:
 
 - A `type` megmondja egy érték típusát; az `int`, a `float` és a `str` át is alakít. A nem átalakítható szövegre `ValueError` jön.
 - Az `input` a begépelt sort mindig szövegként adja: `meret = int(input("Méret: "))`.
-- Az index 0-tól indul, a `s[i:j]` szelet az `i`-től a `j` előttiig tart, a `len` a hossz.
+- Az index 0-tól indul, az `s[i:j]` szelet az `i`-től a `j` előttiig tart, a `len` a hossz.
 - A szövegmetódusok új szöveget adnak (`strip`, `lower`, `upper`, `replace`). A `find` a találat indexét adja, vagy −1-et, ha nincs találat. Az `isdecimal` megmondja, hogy a szöveg csak számjegyekből áll-e.
 - Az f-string formáz: `f"{szazalek:.1f}%"`, igazítás `:<12`, két jegyre kiegészítés `:02d`.
 - Az `abs` az előjel nélküli érték.
@@ -110,7 +110,7 @@ print("web01" == "WEB01".lower())
 ```
 
 :::prediction id=pred-hasonlit objective=o1 for=ex2 lines=1
-Mielőtt futtatod: mit ír ki az első sor? Gondolj arra, amit az [1. fejezetben](chapter:P1) a tört számok pontosságáról láttál (a 43,199999999997544 másodperces SLA-példa).
+Mielőtt futtatod: mit ír ki az első sor? Gondolj arra, amit az [1. fejezetben](chapter:P1) a tört számok pontosságáról láttál (a havi kiesés, amely 43,2 perc helyett 43,199999999997544 lett).
 :::
 
 ```output for=ex2
@@ -259,7 +259,7 @@ Hogy meddig tart egy ág, azt a behúzás mutatja. A szokás négy szóköz, és
 Az `if` utasítás a feltételeket sorban értékeli ki, és legfeljebb egy ág kódját hajtja végre: az első igaz feltételét. Ha egyik sem igaz, az `else` ága fut le; ha `else` sincs, egyik ág sem.
 :::
 
-Ha a behúzás teljesen elmarad, a program el sem indul:
+Mi történik, ha a behúzás teljesen elmarad? Futtasd le, és olvasd el az üzenetet. Hányadik sort nevezi meg, és hányadik sorban kell javítani?
 
 ```python id=ex4 level=2 expect=error
 szazalek = 85.0
@@ -273,7 +273,7 @@ IndentationError: expected an indented block after 'if' statement on line 2
 
 :::explain for=ex4
 - L1-2: A kettőspont ígéret: utána legalább egy behúzott sornak kell jönnie.
-- L3: A `print` a sor elején áll, ezért a Python nem tudja, mi tartozik az `if`-hez. Az üzenet a helyet is megmondja: a 2. sor `if` utasítása után várt behúzott blokkot. A javítás négy szóköz a `print` elé.
+- L3: A `print` a sor elején áll, ezért a Python nem tudja, mi tartozik az `if`-hez. Két sorszám is szerepel az üzenetben. A `line 3` az a hely, ahol a Python elakadt, a `line 2` pedig az `if`, amely után behúzott blokkot várt. Javítani a 3. sort kell: négy szóköz a `print` elé. A program el sem indult, mert ez szintaktikai hiba, ahogy a hiányzó zárójel is az volt.
 :::
 
 :::exercise id=pb-ut objective=o2 kind=predict ladder=try check=pb_ut
@@ -717,7 +717,7 @@ Rövid név: web01
 :::concept id=fo-in covers="in" title="Tartalmazás: in és not in"
 **Milyen problémát old meg?** Szövegek feldolgozásánál gyakran csak az számít, hogy valami előfordul-e. A `find` erre is jó, de helyet ad, amelyet még össze kell hasonlítani −1-gyel. Az `in` közvetlenül a kérdésre válaszol.
 
-**Hogyan működik?** Szövegeknél az `x in y` akkor igaz, ha az `x` megszakítás nélkül szerepel az `y`-ban. Ugyanaz, mint a `y.find(x) != -1`. Listákra ([6. fejezet](chapter:P6)) és szótárakra ([7. fejezet](chapter:P7)) is működik majd.
+**Hogyan működik?** Szövegeknél az `x in y` akkor igaz, ha az `x` megszakítás nélkül szerepel az `y`-ban. Ugyanaz, mint az `y.find(x) != -1`. Listákra ([6. fejezet](chapter:P6)) és szótárakra ([7. fejezet](chapter:P7)) is működik majd.
 
 **Mire használjuk?** Naplósorok szűrésére (`"ERROR" in sor`), formátumok előzetes ellenőrzésére (van-e pont a gépnévben), és tiltásokra (a jelszóban ne legyen benne a felhasználónév).
 
@@ -727,7 +727,7 @@ Rövid név: web01
 :::
 
 :::claim id=c-in
-Szövegeknél az `x in y` pontosan akkor igaz, ha az `x` részszövege az `y`-nak; ezzel egyenértékű a `y.find(x) != -1`. Az üres szöveg minden szövegnek részszövege.
+Szövegeknél az `x in y` pontosan akkor igaz, ha az `x` részszövege az `y`-nak; ezzel egyenértékű az `y.find(x) != -1`. Az üres szöveg minden szövegnek részszövege.
 :::
 
 :::exercise id=pb-szuro objective="o3 o4" kind=modify ladder=try check=pb_szuro
@@ -1063,6 +1063,117 @@ Hasonlítsd össze az első két sort. Ha a hiba súlyos, számít-e, hogy munka
 Az első két sor eredménye azonos, tehát súlyos hibánál a munkaidő nem számít. Egyetlen `if sulyos:` elintézi mindkettőt. Utána már csak nem súlyos hiba marad, és azoknál a munkaidő dönt. A négy sorból három ág lett.
 
 Négy ággal is jó a program (`if sulyos and munkaido:` és így tovább), csak hosszabb, és minden új feltétel megduplázza az ágakat. A táblázat arra való, hogy az ilyen összevonásokat kódolás előtt észrevedd. Próbáld ki mind a négy párosítást.
+:::
+
+### Amikor megváltozik a szabály
+
+Egy küszöb ritkán marad örökké ugyanaz. Az alábbi két program ma minden foglaltságra ugyanazt írja ki. Az első láncot használ, a másodikban három külön `if` áll, és mindegyik kimondja a saját sávját:
+
+```python id=ex19 level=3 vary="szazalek:60:100:1"
+szazalek = 87
+if szazalek >= 90:
+    allapot = "KRITIKUS"
+elif szazalek >= 80:
+    allapot = "FIGYELEM"
+else:
+    allapot = "OK"
+print(allapot)
+```
+
+```output for=ex19
+FIGYELEM
+```
+
+:::explain for=ex19
+- L2-3: A 90 az egész programban egyszer szerepel.
+- L4-5: Az `elif` miatt itt már csak 90 alatti szám lehet, ezért a felső határt nem kell kiírni.
+- L6-7: Az alsó sávot sem kell megnevezni: ami eddig nem akadt fenn, az mind ide jut.
+:::
+
+```python id=ex20 level=3 vary="szazalek:60:100:1"
+szazalek = 87
+if szazalek >= 90:
+    allapot = "KRITIKUS"
+if 80 <= szazalek < 90:
+    allapot = "FIGYELEM"
+if szazalek < 80:
+    allapot = "OK"
+print(allapot)
+```
+
+```output for=ex20
+FIGYELEM
+```
+
+:::explain for=ex20
+- L2-3: Az első sáv. A 90 itt az alsó határ.
+- L4-5: A második sáv. A 90 újra megjelenik, most felső határként. Ezt a kérdést a Python akkor is felteszi, ha az előző már igaz volt.
+- L6-7: A 80 is kétszer szerepel: egyszer a sáv aljaként, egyszer az alatta lévő sáv tetejeként.
+:::
+
+Most megváltozik a kérés: a kritikus szint 90 helyett **85** legyen. Végezd el a cserét mindkét programban úgy, ahogy sietve tennéd: csak az első 90-et írd át. Mielőtt futtatod, tippeld meg, mit ír ki a két program 87-re.
+
+A lánc azt írja, hogy `KRITIKUS`, és kész. A másik továbbra is azt, hogy `FIGYELEM`. Kövesd végig a 87-et:
+
+| Sor a második programban | Válasz | `allapot` utána |
+| --- | --- | --- |
+| `if szazalek >= 85:` | `True` | `"KRITIKUS"` |
+| `if 80 <= szazalek < 90:` | `True` | `"FIGYELEM"`, felülírta az előzőt |
+| `if szazalek < 80:` | `False` | `"FIGYELEM"` |
+
+Hibaüzenet nem jön, a program csendben téved, és csak 85 és 89 között. A láncnál ez nem fordulhatott elő, mert ott a 90 egyetlen helyen állt, és az első igaz ág után a többi kérdés el sem hangzik.
+
+Ebből nem az következik, hogy a lánc mindig jobb. Képzeld el a másik fajta kérést: *„ha a gépen adatbázis fut, a foglaltságtól függetlenül írja ki azt is, hogy `ADATBÁZIS`”*. Ez az új szabály nem a régiek helyett, hanem **mellettük** igaz. Ha `elif`-ként fűznéd a lánc végére, soha nem futna le, mert az `else` már mindent elkapott, elé téve pedig elnyelné az állapotot. Ide külön `if` való.
+
+Amikor tehát új szabály érkezik, előbb ezt kérdezd meg: **a régiek helyett érvényes, vagy mellettük?** Ha helyettük, új ág lesz a láncban, a megfelelő helyen. Ha mellettük, külön `if`.
+
+:::exercise id=pb-ujszabaly objective="o2 o5" kind=modify ladder=try check=pb_ujszabaly
+**Két új szabály egyszerre.** A figyelőprogramhoz két kérés érkezett:
+
+- 95%-tól az állapot ne `KRITIKUS`, hanem `MEGTELT` legyen;
+- ha a gép éles rendszer (`eles` értéke `True`), és az állapot nem `OK`, az állapot után egy második sorban ez is jelenjen meg: `Hívd az ügyeletest!`
+
+Írd át a programot. Mindkét kérésnél döntsd el előbb: a régi szabályok helyett érvényes, vagy mellettük? Az ellenőrzés más foglaltságokkal, éles és nem éles géppel is lefuttatja.
+:::
+
+```python starter=pb-ujszabaly
+szazalek = 96
+eles = True
+if szazalek >= 90:
+    allapot = "KRITIKUS"
+elif szazalek >= 80:
+    allapot = "FIGYELEM"
+else:
+    allapot = "OK"
+print(allapot)
+```
+
+```python solves=pb-ujszabaly
+szazalek = 96
+eles = True
+if szazalek >= 95:
+    allapot = "MEGTELT"
+elif szazalek >= 90:
+    allapot = "KRITIKUS"
+elif szazalek >= 80:
+    allapot = "FIGYELEM"
+else:
+    allapot = "OK"
+print(allapot)
+if eles and allapot != "OK":
+    print("Hívd az ügyeletest!")
+```
+
+:::hint for=pb-ujszabaly level=1
+Lehet-e egy lemez egyszerre `MEGTELT` és `KRITIKUS`? És lehet-e egyszerre `KRITIKUS` az állapot, és szükség az ügyeletesre? A két válasz két különböző szerkezetet kíván.
+:::
+
+:::solution for=pb-ujszabaly
+Az első kérés a meglévő állapotok **helyett** ad újat: 95 fölött már nem `KRITIKUS` az eredmény. Ezért új ág lesz, és a legszigorúbb feltételként a lánc elejére kerül. Ha a 90-es ág után állna, soha nem futna le.
+
+A második **mellettük** igaz: az állapot is megjelenik, és az üzenet is. Ezért a lánc után egy külön `if` jön, amely a kész állapotot kérdezi. Az `allapot != "OK"` azért jobb, mint a három rossz állapot felsorolása, mert egy holnap érkező ötödik állapotnál sem kell hozzányúlni.
+
+A próbák: 94, 95 és 96 az új határhoz, 79 és 80 éles géppel az üzenethez, és egy nem éles gép magas foglaltsággal.
 :::
 
 ## A gyakorlatban
@@ -1456,6 +1567,47 @@ A méret két kérdés egymás után: szám-e, és ha igen, jó tartományba esi
 A végződésnél az `in` csapda volna: a `mentes.zip.txt` nevében benne van a `.zip`, mégsem arra végződik.
 
 **A két megoldás összevetése.** A mintamegoldás előbb megválaszolja a kérdéseket, és csak utána ír ki. Így a szabályok egymás alatt olvashatók, és a válaszokkal mást is lehet kezdeni. Cserébe egy új szabályt két helyre kell beírni: külön `if`-nek, és a végső feltételbe is. Ha az egyik kimarad, a program hibát jelez, és közben azt írja, hogy feltölthető. A másik megoldás egy jelzőt visz végig: `True`-ról indul, és minden hiba hamisra állítja. Itt egy új szabály egyetlen helyre kerül, ezért sok szabálynál ez a biztonságosabb.
+:::
+
+:::exercise id=gy-mentesnap objective="o2 o4" kind=program ladder=independent recalls="P1.o2" check=gy_mentesnap
+**Melyik mentés készül ma?** Egy mentőrendszer a telepítés napjától számolja a napokat; a telepítés napja az 1. Hetente egyszer, a 7., a 14., a 21. napon és így tovább, **teljes** mentés készül, a többi napon csak a változások. A program kérje be a nap sorszámát, és írja ki, mi a teendő:
+
+- a teljes mentés napján: `Teljes mentés.`
+- más napon a hátralévő napok számával: `Változások mentése, 3 nap a teljes mentésig.`
+- ha a bemenet nem egész szám, vagy 0: `Hibás sorszám.`
+
+A rendszer évekig fut, tehát a 2100. napra is jól kell felelnie. Számold ki kézzel a 11. napot, mielőtt programot írsz.
+:::
+
+```python starter=gy-mentesnap
+nap_sz = input("Hányadik nap? ").strip()
+```
+
+```python solves=gy-mentesnap
+nap_sz = input("Hányadik nap? ").strip()
+if not nap_sz.isdecimal() or int(nap_sz) == 0:
+    print("Hibás sorszám.")
+elif int(nap_sz) % 7 == 0:
+    print("Teljes mentés.")
+else:
+    hatra = 7 - int(nap_sz) % 7
+    print(f"Változások mentése, {hatra} nap a teljes mentésig.")
+```
+
+:::hint for=gy-mentesnap level=1
+Írd fel egymás alá a 7-et, a 14-et, a 21-et, és melléjük a 11-et. Mi igaz az első háromra, ami a 11-re nem? Oszd el mindegyiket héttel. Ha nem jut eszébe a művelet, amely ezt megmondja, az [1. fejezet](chapter:P1) percekből órát számoló példáiban megtalálod.
+:::
+
+:::hint for=gy-mentesnap level=2
+A `% 7` maradéka 0 a teljes mentés napján. A 11. napon a maradék 4, vagyis ennyi nap telt el az utolsó óta; a hátralévő napok száma ennek a hétre kiegészítő párja. A 0-t külön kell kizárni, mert annak is 0 a maradéka.
+:::
+
+:::solution for=gy-mentesnap
+A felsorolás (7, 14, 21, „és így tovább”) szabályt rejt: ezek a héttel osztható számok. A 11 kézzel: 11-ben egyszer van meg a 7, marad 4. Négy nap telt el a teljes mentés óta, tehát három van hátra. A művelet a maradék, és ugyanaz a szám két kérdésre is felel: nulla-e, és ha nem, mennyi hiányzik hétig.
+
+Az ellenőrzés elöl áll, mert az `int` csak számjegyekre biztonságos. A 0 külön eset: `0 % 7` is 0, ezért a program nélküle teljes mentést jelentene egy olyan napra, amely nem létezik. Ezt a hibát csak az találja meg, aki kipróbálja a 0-t.
+
+Tipikus hibák: `nap == 7 or nap == 14 or nap == 21` (a 28. napon elromlik); a maradék kiírása a hátralévő napok helyett (a 11. napon 4 jelenik meg 3 helyett, a 8. napon 1 a 6 helyett). Próbának jó a 6, 7 és 8, a 28, a 0 és egy szöveg.
 :::
 
 :::exercise id=gy-port objective="o2 o5" kind=program ladder=transfer check=gy_port
@@ -1912,6 +2064,7 @@ Az összesített állapot táblázata kilenc sor (három állapot a lemezre, há
 - Az üres szöveg és a nulla hamis: `if not nev:`. Az `in` megmondja, hogy szerepel-e valami egy szövegben, de azt nem, hogy hol.
 - Az `a if feltétel else b` egy érték kiválasztása egy sorban. A Python a feltétellel kezdi, és csak a kiválasztott oldalt számolja ki. Ha az ágakban tenni is kell valamit, marad az `if` utasítás.
 - A szabály szövegétől a programig: dönts el egy esetet fejben, keresd meg a határt jelző szavakat, döntsd el, hány eset lehet igaz egyszerre, írd le a lépéseket magyarul, és csak utána Pythonul. Bonyolult szabálynál rajzolj döntési táblázatot.
+- Ha új szabály érkezik, kérdezd meg: a régiek helyett érvényes, vagy mellettük? Az első új ág a láncban, a második külön `if`.
 - A próbaadatot a kód előtt válaszd ki: a határ, a két szomszédja, és ami kilóg a sorból. Jó próba az, amelyre a hibás program mást ad, mint a helyes.
 - Következik a [4. fejezet](chapter:P4): ismétlés. A program addig kérdez, amíg érvényes adatot nem kap, és egymás után több szervert vagy naplósort dolgoz fel.
 :::

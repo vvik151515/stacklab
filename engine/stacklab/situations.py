@@ -375,6 +375,11 @@ def _variant_problems(
     if cid not in by_id:
         return [f"unknown chapter {cid}"]
     taught = syl.available(cid, reg)
+    quotes = "\n".join(line for line in v["task"].splitlines() if line.startswith(">"))
+    for new in v["described"]:
+        if new.partition(":")[2] not in quotes:
+            out.append(f"{new} is said to be described, but no quoted line of the task names it")
+    taught = taught | set(v["described"])
     usable = {cid, *reg.ancestors(cid)}
     for o in v["objectives"]:
         chapter, _, oid = o.partition(".")

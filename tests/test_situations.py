@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -392,3 +393,20 @@ def test_a_called_function_is_judged_by_its_value_not_by_what_is_printed(tmp_pat
     assert not silent["passed"]
     assert "hiányzik belőle a `return`" in silent["mistake"]
     assert situations.check(twice, 1, "def dupla(x):\n    return x * x\n")["mistake"] == "Négyzet duplázás helyett."
+
+
+def test_a_new_operation_may_be_used_only_when_the_task_describes_it(pack: Path) -> None:
+    """Learning a function from its description cannot be practised on functions the chapters already taught."""
+    reg = registry.load(ROOT / "content")
+    file = pack / "situations" / "sum.py"
+    new = SUM.replace('print("Összeg:", a + b)', 'print("Összeg:".center(20), a + b)')
+
+    def found(text: str) -> str:
+        file.write_text(text, encoding="utf-8")
+        return "\n".join(situations.problems(reg, {"P": pack}, ROOT / "content", seeds=1))
+
+    assert "has not taught yet: meth:center" in found(new)
+    named = new.replace('CHAPTER = "P1"', 'CHAPTER = "P1"\nDESCRIBED = "meth:center"')
+    assert "no quoted line of the task names it" in found(named)
+    quoted = named.replace("és $b.", "és $b.\\n\\n> str.center(width)")
+    assert not re.search("center", found(quoted))

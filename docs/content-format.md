@@ -362,6 +362,10 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   for a second row and the result. `encoding` takes a text apart into
   characters, code points and bytes: `samples` (`{"label": …, "text": …}`),
   `write`, `read` (another code page reads the same bytes), `bits`, `names`.
+  `signature` shows which value of a typed call goes to which parameter:
+  `samples` (`{"header": …, "call": …}`) and `goals` (`text`, with `got` for
+  the expected values or `says` for a word of the problem). `grammar` measures a
+  text against ABNF rules: `rules` (a list, the last one is the goal) and `samples`.
 - `walkthrough id= kind=request title=`: the steps are an ordered list;
   each item starts with a bold title, and a `✗` in the title marks a
   failure path. `kind=trace for=<example>` records a real run instead.

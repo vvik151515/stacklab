@@ -1,0 +1,5 @@
+van_szabad_hely = "igaz-hamis"
+jegy_ara = "szám"
+jegy_felirata = "szöveg"
+szomszedos_helyek = "szám"
+osszesito_kiirasa = "semmi"

@@ -23,3 +23,6 @@
 - program: pj-monitor
   change: "ok_db + figyelem_db -> ok_db - figyelem_db"
   why: a szerverek összesített számát a feladat nem kéri
+- program: pb-belepo
+  part: main
+  why: a kipróbáló ciklust a feladat csak ajánlja, a függvényt minden határnál közvetlenül hívjuk

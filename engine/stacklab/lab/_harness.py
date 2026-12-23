@@ -272,6 +272,8 @@ if result["loaded"]:
             entry["message"] = str(exc)
         except BaseException as exc:
             entry["message"] = f"{type(exc).__name__}: {exc}"
+            if isinstance(exc, AttributeError) and exc.obj is solution:
+                entry["message"] = f"nincs ilyen nevű változó vagy függvény a programban: {exc.name}"
         result["checks"].append(entry)
 sys.stdout = sys.__stdout__
 print(json.dumps(result, ensure_ascii=False))

@@ -2,11 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { CodeLines } from "../highlight";
 import { type Knob, knobsOf, valueIn, withValue } from "../knobs";
-import { lineMarks } from "../labels";
+import { decisions, lineMarks } from "../labels";
 import type { TraceResult } from "../types";
+import { Flow } from "./Flow";
 
 /** Change a value and see at once what runs, what is passed over and what comes out. The saved code stays as it was. */
-export function Lab({ code, vary, stdin, onCode }: { code: string; vary: string; stdin: string; onCode: (code: string | null) => void }) {
+export function Lab({ code, vary, stdin, flow, onCode }: { code: string; vary: string; stdin: string; flow: boolean; onCode: (code: string | null) => void }) {
   const knobs = useMemo(() => knobsOf(vary), [vary]);
   const [live, setLive] = useState<string | null>(null);
   const [trace, setTrace] = useState<TraceResult | null>(null);
@@ -29,6 +30,9 @@ export function Lab({ code, vary, stdin, onCode }: { code: string; vary: string;
     onCode(next);
   };
   const stop = () => { asked.current++; setLive(null); setTrace(null); onCode(null); };
+
+  const marks = useMemo(() => (trace ? lineMarks(trace.views, trace.views.length) : undefined), [trace]);
+  const story = useMemo(() => (trace && live ? decisions(trace.views, live) : []), [trace, live]);
 
   return (
     <div className="lab">
@@ -54,12 +58,21 @@ export function Lab({ code, vary, stdin, onCode }: { code: string; vary: string;
       </div>
       {live !== null && (
         <>
-          <CodeLines code={live} marks={trace ? lineMarks(trace.views, trace.views.length) : undefined} errLine={trace?.error?.line} />
+          <CodeLines code={live} marks={marks} errLine={trace?.error?.line} />
+          {flow && <Flow source={live} marks={marks} />}
           <div className="output" aria-live="polite">
             <div className="small muted">Kimenet ezekkel az értékekkel</div>
             <pre>{trace ? trace.stdout || (trace.error ? "" : "(a program nem írt ki semmit)") : "…"}</pre>
             {trace?.error && <div className="verdict bad">{trace.error.type}: {trace.error.message}</div>}
           </div>
+          {story.length > 0 && (
+            <div className="story" aria-live="polite">
+              <b>Mi történt ezekkel az értékekkel?</b>
+              <ol>
+                {story.map((d, k) => <li key={k}><span className="lines">{d.line}. sor</span><span><code>{d.text}</code> {d.test ? "igaz" : "hamis"}. {d.note.replace(/^A feltétel (igaz|hamis)[:.]\s*/, "").replace(/^./, (c) => c.toUpperCase())}</span></li>)}
+              </ol>
+            </div>
+          )}
         </>
       )}
     </div>

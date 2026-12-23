@@ -3,17 +3,20 @@ import { capital } from "../labels";
 import { api } from "../api";
 import { article, earlierWork, params, useChapter } from "../chapter";
 import { IconCheck, IconPlay, IconReset, IconStep } from "../icons";
-import type { AstNode, CheckResult, RunResult, TraceResult } from "../types";
+import type { AstNode, CheckResult, RunResult, TraceResult, TrialRun } from "../types";
 import { CodeLines } from "../highlight";
 import { Blocks } from "./Blocks";
+import { OwnTrials } from "./Challenges";
 import { Level } from "./CodeCell";
 import { Editor } from "./Editor";
+import { drawable, Flow } from "./Flow";
 import { FolderTask } from "./FolderTask";
 import { LessonBox } from "./Mistakes";
 import { ErrorExplanation, RunOutput } from "./Output";
-import { ProjectPlan, ProjectReview, usePlan } from "./ProjectPlan";
+import { ProjectPlan, ProjectReview, Stuck, usePlan } from "./ProjectPlan";
 import { StdinBox, usesInput } from "./Stdin";
 import { Tracer } from "./Tracer";
+import { useWide, WideButton } from "./Wide";
 
 const KIND: Record<string, string> = { program: "program", modify: "átírás", fix: "javítás", read: "kódolvasás", design: "tervezés", debug: "hibakeresés", predict: "jóslás", parsons: "sorrendbe rakás" };
 /** The practice ladder (ADR 0012): guided, then independent, then a problem the chapter has not shown. */
@@ -34,7 +37,7 @@ export function Exercise({ n }: { n: AstNode }) {
   // a project in a program thread continues the program from the previous chapter
   const thread = name === "project" && p.thread && chapter.path.thread?.id === p.thread ? chapter.path.thread : null;
   const saveId = thread ? thread.item : id;
-  const { reached, own, code: carried } = earlierWork(ctx, p.follows);
+  const { reached, own: ownBefore, code: carried } = earlierWork(ctx, p.follows);
   const starter = thread ? thread.own_start ?? thread.start ?? index.starters[id] ?? "" : carried ?? index.starters[id];
   const hints = index.hints[id] ?? [];
   const solution = index.solutions[id];
@@ -57,7 +60,10 @@ export function Exercise({ n }: { n: AstNode }) {
   // a project, an exam and a problem of a new kind start with a plan (ADR 0018, ADR 0031)
   const planned = name === "project" || ((name === "exam" || p.ladder === "transfer") && !inFolder && !p.follows);
   const planItem = thread ? `plan-${thread.id}` : planned && checkable ? `plan-${id}` : null;
-  const plan = usePlan(planItem);
+  const shape = chapter.trials[id];
+  const [wide, setWide] = useWide();
+  const plan = usePlan(planItem, shape);
+  const [own, setOwnRuns] = useState<TrialRun[] | null>(null);
   const [unplanned, setUnplanned] = useState(chapter.progress.code[saveId] !== undefined);
   const timer = useRef<number>(0);
   const saved = useRef(chapter.progress.code[saveId] ?? starter ?? "");
@@ -90,6 +96,7 @@ export function Exercise({ n }: { n: AstNode }) {
   const check = async () => {
     setBusy(true);
     setTrace(null);
+    setOwnRuns(null);
     setRun(null);
     setRefused("");
     try {
@@ -107,6 +114,7 @@ export function Exercise({ n }: { n: AstNode }) {
   };
   const tryRun = async () => {
     setBusy(true);
+    setOwnRuns(null);
     setTrace(null);
     setResult(null);
     try {
@@ -122,11 +130,28 @@ export function Exercise({ n }: { n: AstNode }) {
     setBusy(true);
     setRun(null);
     setResult(null);
+    setOwnRuns(null);
     try {
       setTrace({ code, result: await api.trace(code, stdin, { chapter: chapter.id, data: p.data }) });
     } finally {
       setBusy(false);
     }
+  };
+  const ownCases = async () => {
+    setBusy(true);
+    setRun(null);
+    setResult(null);
+    setTrace(null);
+    try {
+      setOwnRuns(await api.planRun(chapter.id, id, code, plan.text.cases));
+    } finally {
+      setBusy(false);
+    }
+  };
+  /** The steps of the plan become comments under what is there already; the code goes below each of them. */
+  const addSteps = (comments: string) => {
+    setUnplanned(true);
+    if (!code.includes(comments)) setCode(`${code.trimEnd()}${code.trim() ? "\n\n" : ""}${comments}\n`);
   };
   const nextHint = () => {
     const level = shown + 1;
@@ -144,7 +169,7 @@ export function Exercise({ n }: { n: AstNode }) {
   const status = progress?.solved ? "Megoldva" : attempts ? `${attempts} próbálkozás` : "";
   const title = capital(chapter.names[id] ?? "feladat");
   return (
-    <section className={p.ladder === "try" ? "task try" : "task"} id={`feladat-${id}`} aria-label={title}>
+    <section className={`task ${p.ladder === "try" ? "try" : ""} ${wide ? "wide" : ""}`} id={`feladat-${id}`} aria-label={title}>
       {thread && <span id={`projekt-${thread.id}`} />}
       <div className="task-head">
         <h4>{title}</h4>
@@ -152,6 +177,7 @@ export function Exercise({ n }: { n: AstNode }) {
           {p.ladder && LADDER[p.ladder] && <span className={`rung rung-${p.ladder}`} title={LADDER[p.ladder].tip}>{LADDER[p.ladder].label}</span>}
           {p.kind && <span className="tag">{KIND[p.kind] ?? p.kind}</span>}
           {p.level && <Level n={Number(p.level)} />}
+          {hasCode && !inFolder && <WideButton wide={wide} onToggle={setWide} />}
           {touched && <button className="btn quiet small" onClick={restart}><IconReset /> Elölről</button>}
           {status && <span className={`status ${progress?.solved ? "solved" : ""}`}>{status}</span>}
         </span>
@@ -174,12 +200,12 @@ export function Exercise({ n }: { n: AstNode }) {
         <p className="thread-start small">
           {!reached
             ? <>Ez a feladat a <a href={`#feladat-${p.follows}`}>{chapter.names[p.follows]}</a> megoldására épül. Előbb azt oldd meg, és itt a saját kódodból folytathatod.</>
-            : own
+            : ownBefore
               ? <>Kiindulás: a saját megoldásod, <a href={`#feladat-${p.follows}`}>{chapter.names[p.follows]}</a>.</>
               : <>Kiindulás: a mintamegoldás, <a href={`#feladat-${p.follows}`}>{chapter.names[p.follows]}</a>.</>}
         </p>
       )}
-      {planItem && <ProjectPlan plan={plan} continues={Boolean(thread)} skipped={unplanned} onSkip={() => setUnplanned(true)} />}
+      {planItem && <ProjectPlan plan={plan} continues={Boolean(thread)} skipped={unplanned} onSkip={() => setUnplanned(true)} id={id} shape={shape} onSteps={addSteps} />}
       {inFolder && hasCode && (!planItem || unplanned || plan.ready) && (
         <>
           <FolderTask chapter={chapter.id} id={id} start={Boolean(p.start)} path={code} onPath={setCode} onCheck={check} busy={busy} error={refused} />
@@ -197,11 +223,13 @@ export function Exercise({ n }: { n: AstNode }) {
             )}
             <button className={checkable ? "btn" : "btn primary"} onClick={tryRun} disabled={busy}><IconPlay /> Futtatás</button>
             <button className="btn" onClick={follow} disabled={busy}><IconStep /> {trace ? "Lépések bezárása" : "Lépésenként"}</button>
+            {planItem && plan.text.cases.length > 0 && <button className="btn" onClick={ownCases} disabled={busy}>Saját próbáim</button>}
             {starter !== undefined && code !== starter && (
               <button className="btn quiet" onClick={() => setCode(starter)}><IconReset /> Kiinduló kód</button>
             )}
           </div>
           {run && <RunOutput result={run} />}
+          {own && <OwnTrials rows={own} />}
           {trace && <Tracer code={trace.code} trace={trace.result} />}
           {result && <CheckList r={result} />}
           {planItem && (result?.passed || progress?.solved) && <ProjectReview plan={plan} />}
@@ -212,6 +240,7 @@ export function Exercise({ n }: { n: AstNode }) {
       )}
       {reached && (hints.length > 0 || solution) && (
         <div className="hints">
+          {p.ladder === "independent" && !progress?.solved && <Stuck />}
           {hints.slice(0, shown).map((h, k) => (
             <div className="hint" key={k}>
               <span className="hint-level">{k + 1}. segítség</span>
@@ -260,6 +289,7 @@ function Shown({ code, stdin, data, still }: { code: string; stdin: string; data
   const { chapter } = useChapter();
   const [trace, setTrace] = useState<TraceResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [drawn, setDrawn] = useState(false);
   const follow = async () => {
     if (trace) { setTrace(null); return; }
     setBusy(true);
@@ -268,7 +298,11 @@ function Shown({ code, stdin, data, still }: { code: string; stdin: string; data
   return (
     <div className="cell" style={{ margin: 0 }}>
       {trace ? <Tracer code={code} trace={trace} /> : <CodeLines code={code} />}
-      {!still && <div className="cell-foot"><button className="btn quiet" onClick={follow} disabled={busy}><IconStep /> {trace ? "Vissza a kódhoz" : "Lépésenként"}</button></div>}
+      {drawn && !trace && <Flow source={code} />}
+      <div className="cell-foot">
+        {!still && <button className="btn quiet" onClick={follow} disabled={busy}><IconStep /> {trace ? "Vissza a kódhoz" : "Lépésenként"}</button>}
+        {!trace && drawable(code) && <button className="btn quiet" aria-pressed={drawn} onClick={() => setDrawn(!drawn)}>Folyamatábra</button>}
+      </div>
     </div>
   );
 }

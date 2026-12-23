@@ -77,6 +77,8 @@ export interface Chapter {
   code_refs: Record<string, CodeRef>;
   checks: string[];
   check_inputs?: Record<string, string>;
+  /** Tasks for which the learner can write test cases before the code. */
+  trials: Record<string, TrialShape>;
   qa: { checked?: string; current?: boolean; dimensions: Record<string, QaDimension> } | null;
   verification?: Verification;
   registry: { hu: string; en: string; prerequisites: string[] };
@@ -353,6 +355,10 @@ export interface ChallengeView extends ChallengeRow {
   review: { code: string; why: AstNode; tools: string[]; own_tools: string[]; mistakes: { why: string; caught: boolean }[] } | null;
 }
 export interface TrialResult { verdict: "right" | "wrong" | "almost" | "undefined" | "example"; catches: number }
+/** What a test case of a chapter's task consists of: keyboard input, the starting values with their examples, or a call. */
+export interface TrialShape { stdin: boolean; values: Record<string, string | number>; call?: string[] }
+export interface OwnCase { stdin: string; values: Record<string, string>; call: string; expected: string; catches?: number }
+export interface CaseResult extends TrialResult { mistakes: number }
 export interface TrialRun { stdin: string; expected: string; passed: boolean; actual: string; error: { type: string; message: string; line: number | null } | null }
 export interface SituationResult {
   passed: boolean;

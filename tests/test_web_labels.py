@@ -11,6 +11,7 @@ import pytest
 
 from stacklab.assess import _walk
 from stacklab.core.parse import parse_chapter
+from stacklab.lab import trace
 
 ROOT = Path(__file__).resolve().parents[1]
 LABELS = (ROOT / "web" / "src" / "labels.ts").as_uri()
@@ -42,3 +43,43 @@ def test_the_jump_list_shows_no_answer() -> None:
     labels = json.loads(run.stdout)
     assert len(labels) == len(nodes) and all(": " in x for x in labels)
     assert [x for x in labels if "[x]" in x.lower() or "[ ]" in x] == []
+
+
+NESTED = """x = 95
+if x >= 90:
+    print("a")
+elif x >= 80:
+    print("b")
+else:
+    print("c")
+if x < 5:
+    if x < 2:
+        print("d")
+"""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is needed only to build the web page")
+def test_a_false_condition_and_one_never_examined_are_told_apart() -> None:
+    script = f"""
+import {{ decisions, lineMarks, skipNote, verdictOf }} from "{LABELS}";
+let s = ""; for await (const d of process.stdin) s += d;
+const {{ views, code }} = JSON.parse(s);
+const marks = lineMarks(views, views.length);
+console.log(JSON.stringify([
+  code.split("\\n").map((l, i) => [verdictOf(marks.get(i + 1), l), skipNote(marks.get(i + 1), l) ?? ""]),
+  decisions(views, code)]));
+"""
+    views = trace.trace(NESTED)["views"]
+    run = subprocess.run(
+        ["node", "--input-type=module", "-e", script],
+        input=json.dumps({"views": views, "code": NESTED}),
+        capture_output=True, text=True, encoding="utf-8", check=False,
+    )  # fmt: skip
+    assert run.returncode == 0, run.stderr
+    lines, story = json.loads(run.stdout)
+    assert [v for v, _ in lines[:10]] == ["", "igaz", "", "nem vizsgálta", "", "", "", "hamis", "nem vizsgálta", ""]
+    assert "a 2. sor feltétele már igaz volt" in lines[3][1]
+    assert lines[4][1] == "Kimaradt, mert a 2. sor feltétele igaz, és egy elágazásból csak egy ág fut le."
+    assert "a 8. sor feltétele hamis" in lines[8][1] and "nem vizsgálta meg" in lines[8][1]
+    assert [(d["line"], d["text"], d["test"]) for d in story] == [(2, "95 >= 90", True), (8, "95 < 5", False)]
+    assert "A többi feltételt már meg sem nézi" in story[0]["note"]

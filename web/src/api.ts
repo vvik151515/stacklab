@@ -1,4 +1,4 @@
-import type { Assessment, Backup, ChallengeList, ChallengeView, Chapter, CheckResult, Coaching, DocsStatus, Feedback, FeedbackIn, Hit, Knowledge, Library, Mistake, Note, NoteListed, ProfileInfo, ProfileList, ReviewPlan, ReviewResult, RunResult, SituationResult, SituationView, TraceResult, TrialResult, TrialRun } from "./types";
+import type { Assessment, Backup, CaseResult, ChallengeList, ChallengeView, Chapter, CheckResult, Coaching, DocsStatus, Feedback, FeedbackIn, Hit, Knowledge, Library, Mistake, Note, NoteListed, OwnCase, ProfileInfo, ProfileList, ReviewPlan, ReviewResult, RunResult, SituationResult, SituationView, TraceResult, TrialResult, TrialRun } from "./types";
 
 const token = document.querySelector<HTMLMetaElement>('meta[name="stacklab-token"]')?.content ?? "";
 
@@ -57,6 +57,8 @@ export const api = {
   library: () => call<Library>("library"),
   chapter: (id: string) => call<Chapter>(`chapters/${encodeURIComponent(id)}`),
   run: (code: string, opts: { chapter?: string; data?: string; stdin?: string } = {}) => post<RunResult>("run", { code, ...opts }),
+  planTrial: (cid: string, id: string, c: OwnCase) => post<CaseResult>(`plan/${cid}/${encodeURIComponent(id)}/trial`, { stdin: c.stdin, values: c.values, call: c.call, expected: c.expected }),
+  planRun: (cid: string, id: string, code: string, cases: OwnCase[]) => post<TrialRun[]>(`plan/${cid}/${encodeURIComponent(id)}/run`, { code, trials: cases.map(({ stdin, values, call, expected }) => ({ stdin, values, call, expected })) }),
   trace: (code: string, stdin = "", files: { chapter?: string; data?: string } = {}) => post<TraceResult>("trace", { code, stdin, ...files }),
   check: (chapter: string, exercise: string, code: string, data?: string) =>
     post<CheckResult>(`check/${encodeURIComponent(chapter)}/${encodeURIComponent(exercise)}`, { code, data }),

@@ -11,6 +11,7 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/reader.css";
 import "./styles/lab.css";
+import "./styles/flow.css";
 import "./styles/viz.css";
 import "./styles/print.css";
 import { App } from "./App";

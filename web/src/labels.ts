@@ -51,12 +51,16 @@ export function firstDifference(line: number, spaces: boolean): string {
 
 const linesOf = (a: number, b: number) => (a === b ? `${article(a)} ${a}. sor` : `${article(a)} ${a}–${b}. sor`);
 
+const CONDITION = /^\s*(if|elif|while)\b/;
+
 /** What happened at one step of a recorded run, in a sentence. Empty when the calculation says it all. */
-export function stepNote(v: Pick<TraceView, "kind" | "phase" | "test" | "skip" | "loop" | "calls" | "exception" | "value" | "function">): string {
+export function stepNote(v: Pick<TraceView, "kind" | "phase" | "test" | "skip" | "loop" | "calls" | "exception" | "value" | "function">, code = ""): string {
+  const passed = v.skip ? code.split("\n").slice(v.skip[0] - 1, v.skip[1]) : [];
+  const unasked = passed.some((l) => /^\s*elif\b/.test(l)) ? " A többi feltételt már meg sem nézi." : "";
   const left = v.skip ? ` Kimarad ${linesOf(v.skip[0], v.skip[1])}.` : "";
   if (v.exception) return `Itt elakadt a program: ${v.exception}`;
   if (v.phase === "into") return v.calls?.startsWith("<") ? "Ez a sor itt még nincs kész: előbb a benne lévő rész fut le." : `Ez a sor függvényt hív: a program most belép ebbe: ${v.calls}. Ha végzett, ide tér vissza.`;
-  if (v.kind === "if") return v.test ? `A feltétel igaz: a beljebb kezdődő sorok következnek.${left}` : `A feltétel hamis.${left}`;
+  if (v.kind === "if") return v.test ? `A feltétel igaz: a beljebb kezdődő sorok következnek.${left}${unasked}` : `A feltétel hamis.${left}`;
   if (v.kind === "while") return v.test ? "A feltétel igaz: jön még egy kör." : `A feltétel hamis: a ciklus véget ért.${left}`;
   if (v.kind === "for") return v.loop === "next" ? "A ciklus a következő elemre lép." : "Elfogytak az elemek: a ciklus véget ért.";
   if (v.kind === "functiondef") return "Elkészült a függvény, de a törzse még nem futott le. Akkor fog, amikor valami meghívja.";
@@ -72,12 +76,39 @@ export function skipReason(why: CalcRow["why"]): string {
   return "a feltétel a másik értéket választotta";
 }
 
+/** What a run did with a line. A condition that was false and one that was never looked at are not the same. */
+export interface Mark { state: "ran" | "skip"; test?: boolean; by?: number; byTest?: boolean }
+
 /** Which lines ran and which were passed over, up to a step. The latest event decides: a loop may skip and then run. */
-export function lineMarks(views: Pick<TraceView, "line" | "skip">[], upTo: number): Map<number, "ran" | "skip"> {
-  const out = new Map<number, "ran" | "skip">();
+export function lineMarks(views: Pick<TraceView, "line" | "skip" | "test">[], upTo: number): Map<number, Mark> {
+  const out = new Map<number, Mark>();
   for (const v of views.slice(0, upTo + 1)) {
-    if (v.skip) for (let n = v.skip[0]; n <= v.skip[1]; n++) out.set(n, "skip");
-    out.set(v.line, "ran");
+    if (v.skip) for (let n = v.skip[0]; n <= v.skip[1]; n++) out.set(n, { state: "skip", by: v.line, byTest: v.test });
+    out.set(v.line, { state: "ran", test: v.test });
   }
   return out;
+}
+
+/** The word shown at the end of a condition. */
+export function verdictOf(m: Mark | undefined, text: string): "igaz" | "hamis" | "nem vizsgálta" | "" {
+  if (!m || !CONDITION.test(text)) return "";
+  if (m.state === "skip") return "nem vizsgálta";
+  return m.test === undefined ? "" : m.test ? "igaz" : "hamis";
+}
+
+/** Why a line was passed over. */
+export function skipNote(m: Mark | undefined, text: string): string | undefined {
+  if (m?.state !== "skip") return undefined;
+  const from = `${article(m.by ?? 0)} ${m.by}. sor`;
+  if (!m.byTest) return CONDITION.test(text) ? `A program ezt a feltételt nem vizsgálta meg: ${from} feltétele hamis, ezért az alatta lévő rész kimaradt.` : `Kimaradt, mert ${from} feltétele hamis.`;
+  if (/^\s*elif\b/.test(text)) return `A program ezt a feltételt nem vizsgálta meg: ${from} feltétele már igaz volt, és egy elágazásból csak egy ág fut le.`;
+  return `Kimaradt, mert ${from} feltétele igaz, és egy elágazásból csak egy ág fut le.`;
+}
+
+/** The decisions of a run with their values: an explanation that follows the program, whatever values it got. */
+export function decisions(views: TraceView[], code: string, most = 6): { line: number; text: string; test: boolean; note: string }[] {
+  return views.filter((v) => v.test !== undefined).slice(0, most).map((v) => {
+    const whole = v.rows.filter((r) => r.skipped === undefined).at(-1)?.expr ?? "";
+    return { line: v.line, text: whole, test: Boolean(v.test), note: stepNote(v, code) };
+  });
 }

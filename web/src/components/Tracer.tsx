@@ -3,6 +3,7 @@ import { CodeLines } from "../highlight";
 import { IconBack, IconFirst, IconLast, IconStep } from "../icons";
 import { lineMarks, skipReason, stepNote } from "../labels";
 import type { CalcRow, TraceResult, TraceValue } from "../types";
+import { drawable, Flow } from "./Flow";
 import { ErrorExplanation } from "./Output";
 
 const KIND: Record<string, string> = { list: "lista", dict: "szótár", set: "halmaz" };
@@ -39,7 +40,8 @@ export function Calculation({ rows }: { rows: CalcRow[] }) {
 }
 
 /** Plays back a recorded run. Stepping back is replaying the recording, nothing is re-run. */
-export function Tracer({ code, trace }: { code: string; trace: TraceResult }) {
+export function Tracer({ code, trace, flow = false }: { code: string; trace: TraceResult; flow?: boolean }) {
+  const [drawn, setDrawn] = useState(flow);
   const [i, setI] = useState(0);
   const n = trace.views.length;
   const at = Math.min(i, n - 1);
@@ -69,7 +71,7 @@ export function Tracer({ code, trace }: { code: string; trace: TraceResult }) {
 
   const vars = Object.entries(view.locals);
   const globals = Object.entries(view.globals ?? {});
-  const note = stepNote(view);
+  const note = stepNote(view, code);
   return (
     <div onKeyDown={onKey}>
       <div className="tracer">
@@ -117,12 +119,14 @@ export function Tracer({ code, trace }: { code: string; trace: TraceResult }) {
           <div className="stdout-box">{trace.stdout.slice(0, view.stdout_len)}</div>
         </div>
       </div>
+      {drawn && <Flow source={code} marks={marks} current={view.line} />}
       <div className="scrub">
         <button className="btn quiet" onClick={() => go(0)} aria-label="Első lépés" disabled={at === 0}><IconFirst /></button>
         <button className="btn quiet" onClick={() => go(at - 1)} aria-label="Előző lépés" disabled={at === 0}><IconBack /></button>
         <input type="range" min={0} max={n - 1} value={at} onChange={(e) => go(Number(e.target.value))} aria-label="Lépés" />
         <button className="btn" onClick={() => go(at + 1)} aria-label="Következő lépés" disabled={at >= n - 1}><IconStep /> Lépés</button>
         <button className="btn quiet" onClick={() => go(n - 1)} aria-label="Utolsó lépés" disabled={at >= n - 1}><IconLast /></button>
+        {drawable(code) && <button className="btn quiet" aria-pressed={drawn} onClick={() => setDrawn(!drawn)}>Folyamatábra</button>}
         <span className="pos">{at + 1} / {n}{trace.truncated ? " (levágva)" : ""}</span>
       </div>
       {at === n - 1 && trace.explanation && <div style={{ padding: "0 0.8rem 0.8rem" }}><ErrorExplanation e={trace.explanation} /></div>}

@@ -1,66 +1,190 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { useChapter } from "../chapter";
+import { asComments } from "../flow";
+import type { CaseResult, OwnCase, TrialShape } from "../types";
+import { Flow } from "./Flow";
 
-type Field = "io" | "parts" | "tests" | "review";
-
-/** The same three questions every time: the habit is what the learner takes along. */
-const QUESTIONS: { key: Field; ask: string; tip: string }[] = [
-  { key: "io", ask: "Mit kap a program, és mit ír ki?", tip: "Írj le egy konkrét bemenetet és a hozzá tartozó kimenetet." },
-  { key: "parts", ask: "Milyen lépésekre bontod?", tip: "Soronként egy lépés vagy függvény: mi a dolga, mit kap, mit ad tovább." },
-  { key: "tests", ask: "Mivel próbálod ki?", tip: "Egy szokásos eset, egy határérték és egy hibás bemenet, mindegyikhez az eredmény, amit vársz." },
-];
+interface PlanText { io: string; parts: string; tests: string; review: string; cases: OwnCase[] }
 
 export interface Plan {
-  text: Record<Field, string>;
-  set: (key: Field, value: string) => void;
+  text: PlanText;
+  set: <K extends keyof PlanText>(key: K, value: PlanText[K]) => void;
   ready: boolean;
 }
 
-/** The learner's plan, kept next to the project's code. */
-export function usePlan(item: string | null): Plan {
+/** The learner's plan, kept next to the program's code. */
+export function usePlan(item: string | null, shape: TrialShape | undefined): Plan {
   const { chapter } = useChapter();
-  const [text, setText] = useState<Record<Field, string>>(() => {
-    const empty = { io: "", parts: "", tests: "", review: "" };
+  const [text, setText] = useState<PlanText>(() => {
+    const empty: PlanText = { io: "", parts: "", tests: "", review: "", cases: [] };
     try {
       return { ...empty, ...JSON.parse((item && chapter.progress.code[item]) || "{}") };
     } catch {
       return empty;
     }
   });
+  const whole = Boolean(text.io.trim() && text.parts.trim() && (shape ? text.cases.length > 0 || text.tests.trim() : text.tests.trim()));
   const timer = useRef<number>(0);
   const dirty = useRef(false);
-  const [wasReady] = useState(() => QUESTIONS.every((q) => text[q.key].trim()));
+  const [wasReady] = useState(whole);
   useEffect(() => {
     if (!item || !dirty.current) return;
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => void api.saveCode(chapter.id, item, JSON.stringify(text)).catch(() => undefined), 600);
   }, [text, item, chapter.id]);
-  const set = useCallback((key: Field, value: string) => {
+  const set = useCallback(<K extends keyof PlanText>(key: K, value: PlanText[K]) => {
     dirty.current = true;
     setText((t) => ({ ...t, [key]: value }));
   }, []);
-  return { text, set, ready: wasReady || QUESTIONS.every((q) => text[q.key].trim().length > 0) };
+  return { text, set, ready: wasReady || whole };
 }
 
-export function ProjectPlan({ plan, continues, skipped, onSkip }: { plan: Plan; continues: boolean; skipped: boolean; onSkip: () => void }) {
+interface Props { id: string; plan: Plan; shape: TrialShape | undefined; continues: boolean; skipped: boolean; onSkip: () => void; onSteps: (comments: string) => void }
+
+/** From the task to an algorithm, before any code: understand it, make test cases, then write the steps (ADR 0032). */
+export function ProjectPlan({ id, plan, shape, continues, skipped, onSkip, onSteps }: Props) {
   const [open, setOpen] = useState(!skipped && !plan.ready);
+  const t = plan.text;
   return (
     <details className="plan" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>A terved{plan.ready ? "" : " (még hiányos)"}</summary>
-      <p className="small muted">Először döntsd el, mit építesz, és csak utána írj kódot. Pár szó is elég; menet közben átírhatod.</p>
-      {QUESTIONS.map((q) => (
-        <label key={q.key}>
-          <b>{q.ask}</b>
-          <span className="small muted">{q.tip}{q.key === "parts" && continues && " Mi marad meg az eddigi programból?"}</span>
-          <textarea rows={3} maxLength={4000} value={plan.text[q.key]} onChange={(e) => plan.set(q.key, e.target.value)} />
+      <p className="small muted">Először döntsd el, mit csinál a program, és csak utána írj kódot. Pár szó is elég; menet közben átírhatod.</p>
+      <Stuck />
+      <label>
+        <b>1. Mit kérnek? Mondd el a saját szavaiddal.</b>
+        <span className="small muted">Mit kap a program, mit ír ki, és milyen szabály köti össze a kettőt? Van, amit a feladat nem mond ki?</span>
+        <textarea rows={3} maxLength={4000} value={t.io} onChange={(e) => plan.set("io", e.target.value)} />
+      </label>
+      {shape ? (
+        <Cases id={id} shape={shape} cases={t.cases} set={(c) => plan.set("cases", c)} />
+      ) : (
+        <label>
+          <b>2. Mivel próbálod ki?</b>
+          <span className="small muted">Egy szokásos eset, egy határérték és egy hibás bemenet, mindegyikhez az eredmény, amit vársz.</span>
+          <textarea rows={3} maxLength={4000} value={t.tests} onChange={(e) => plan.set("tests", e.target.value)} />
         </label>
-      ))}
+      )}
+      <label>
+        <b>3. Milyen lépésekből áll?</b>
+        <span className="small muted">
+          Soronként egy lépés, magyarul. Ami csak bizonyos esetben történik, az elé írd: „ha …:”, a párja: „különben:”. Ami ismétlődik, az elé: „minden …:” vagy „amíg …:”. Az alájuk tartozó lépéseket kezdd beljebb; a rajz azonnal követi.
+          {continues && " Mi marad meg az eddigi programból?"}
+        </span>
+        <span className="plan-steps">
+          <StepsBox value={t.parts} onChange={(v) => plan.set("parts", v)} />
+          {t.parts.trim() && <Flow source={t.parts} lang="plan" />}
+        </span>
+      </label>
+      {t.parts.trim() && <button className="btn quiet small" onClick={() => onSteps(asComments(t.parts))}>A lépéseim megjegyzésként a szerkesztőbe</button>}
       {!skipped && !plan.ready && (
         <p className="small muted">
-          Ha mindhárom kérdésre írtál valamit, megnyílik a szerkesztő. <button className="btn quiet small" onClick={onSkip}>Most terv nélkül kezdem</button>
+          Ha mindhárom részhez írtál valamit, megnyílik a szerkesztő. <button className="btn quiet small" onClick={onSkip}>Most terv nélkül kezdem</button>
         </p>
       )}
+    </details>
+  );
+}
+
+/** A text box in which Enter keeps the indentation and Tab makes it deeper, as in the code editor. */
+function StepsBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const box = useRef<HTMLTextAreaElement>(null);
+  const insert = (text: string) => {
+    const el = box.current!;
+    const at = el.selectionStart + text.length;
+    onChange(value.slice(0, el.selectionStart) + text + value.slice(el.selectionEnd));
+    requestAnimationFrame(() => el.setSelectionRange(at, at));
+  };
+  const onKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    const line = value.slice(0, e.currentTarget.selectionStart).split("\n").pop() ?? "";
+    if (e.key === "Enter") {
+      e.preventDefault();
+      insert(`\n${/^\s*/.exec(line)![0]}${line.trimEnd().endsWith(":") ? "    " : ""}`);
+    } else if (e.key === "Tab" && !e.shiftKey && !line.trim()) { // elsewhere Tab leaves the box, so the keyboard is never trapped
+      e.preventDefault();
+      insert("    ");
+    }
+  };
+  return <textarea ref={box} className="steps" rows={7} maxLength={4000} spellCheck={false} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={onKey} />;
+}
+
+const VERDICT: Record<CaseResult["verdict"], string> = {
+  right: "Jól gondolod: erre ennek kell kijönnie.",
+  almost: "A számok rendben vannak, a többi nem egészen. Nézd meg a feladatban, pontosan hogyan kell kinéznie; a szöveget egy visszaadott értéknél idézőjelbe tedd.",
+  wrong: "A feladat szerint erre nem ez a helyes kimenet. Olvasd el újra a szabályt, és számold végig kézzel.",
+  undefined: "Erről az esetről a feladat nem mond semmit. Adj meg egy olyat, amelyre van szabály.",
+  example: "Ezek a kiinduló kód értékei. Találj ki másikat.",
+};
+
+/** Test cases of one's own. Whoever can say the output for a new input has understood the task. */
+function Cases({ id, shape, cases, set }: { id: string; shape: TrialShape; cases: OwnCase[]; set: (c: OwnCase[]) => void }) {
+  const { chapter } = useChapter();
+  const names = Object.keys(shape.values);
+  const call = shape.call?.[0];
+  const empty: OwnCase = { stdin: "", call: "", values: Object.fromEntries(names.map((n) => [n, ""])), expected: "" };
+  const [now, setNow] = useState<OwnCase>(empty);
+  const [result, setResult] = useState<CaseResult | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const edit = (c: Partial<OwnCase>) => { setNow({ ...now, ...c }); setResult(null); setError(""); };
+  const send = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const r = await api.planTrial(chapter.id, id, now);
+      setResult(r);
+      if (r.verdict === "right") { set([...cases, { ...now, catches: r.catches }]); setNow(empty); }
+    } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+  };
+  return (
+    <div className="plan-cases">
+      <b>2. Találj ki próbaeseteket.</b>
+      <span className="small muted">{call ? "Írj egy hívást, és mellé azt az értéket, amelyet vissza kell adnia." : `${shape.stdin ? "Írj egy bemenetet" : "Adj más értékeket a változóknak"}, és mellé azt, amit a programnak erre ki kell írnia.`} Kód még nem kell hozzá, papíron is kiszámolhatod. Legyen köztük olyan is, amelynél könnyű tévedni.</span>
+      {cases.length > 0 && (
+        <ul className="trials">
+          {cases.map((c, k) => (
+            <li key={k}><pre>{caseText(c)}</pre><pre>{c.expected.trim()}</pre><button className="btn quiet small" aria-label={`${k + 1}. próbaeset törlése`} onClick={() => set(cases.filter((_, j) => j !== k))}>törlés</button></li>
+          ))}
+        </ul>
+      )}
+      <div className="trial-new">
+        {call ? (
+          <label><span className="small">Hívás</span><textarea rows={2} maxLength={1000} spellCheck={false} placeholder={`${call}(…)`} value={now.call} onChange={(e) => edit({ call: e.target.value })} /></label>
+        ) : shape.stdin ? (
+          <label><span className="small">Bemenet, soronként egy válasz</span><textarea rows={3} maxLength={4000} spellCheck={false} value={now.stdin} onChange={(e) => edit({ stdin: e.target.value })} /></label>
+        ) : (
+          <div className="case-values">
+            {names.map((n) => <label key={n}><code>{n}</code><input value={now.values[n] ?? ""} placeholder={`pl. ${shape.values[n]}`} onChange={(e) => edit({ values: { ...now.values, [n]: e.target.value } })} /></label>)}
+          </div>
+        )}
+        <label><span className="small">{call ? "Ezt kell visszaadnia" : "Ezt kell kiírnia"}</span><textarea rows={call ? 2 : 3} maxLength={4000} spellCheck={false} value={now.expected} onChange={(e) => edit({ expected: e.target.value })} /></label>
+      </div>
+      <button className="btn small" onClick={send} disabled={busy || !now.expected.trim()}>Jól gondolom?</button>
+      <div role="status">
+        {result && <p className={`diagnosis ${result.verdict === "right" ? "good" : ""}`}>{VERDICT[result.verdict]}{result.verdict === "right" && worth(result)}</p>}
+        {error && <p className="diagnosis">{error}</p>}
+      </div>
+    </div>
+  );
+}
+
+const worth = (r: CaseResult) =>
+  r.mistakes === 0 ? "" : r.catches === 0 ? " A gyakori hibák egyikét sem venné észre. Hol vált át a szabály? Egy ottani érték többet mond." : ` Ez az eset ${r.mistakes} gyakori hibából ${r.catches} hibát leleplezne.`;
+
+export const caseText = (c: OwnCase): string => c.call || c.stdin.trim() || Object.entries(c.values).filter(([, v]) => v !== "").map(([k, v]) => `${k} = ${v}`).join("\n") || "(üres sor)";
+
+/** First moves for an empty page. The same ones each time: this is what the learner takes along. */
+export function Stuck() {
+  return (
+    <details className="stuck">
+      <summary>Nem tudom, hogyan kezdjem</summary>
+      <ol>
+        <li>Válassz egyetlen konkrét esetet, és oldd meg kézzel, papíron. Írd le, mit csináltál egymás után: ezek a lépéseid.</li>
+        <li>Mi volt adott, és mi lett az eredmény? Az adottakból lesznek az első változók, az eredményt írja ki az utolsó sor.</li>
+        <li>Melyik lépés függött egy kérdéstől? Az lesz „ha”. Melyiket csináltad többször? Az lesz „minden” vagy „amíg”.</li>
+        <li>Írj előbb olyan programot, amely csak ezt az egy esetet oldja meg. Futtasd, és csak utána bővítsd a következővel.</li>
+        <li>Ha egy lépés túl nagy, tedd fel ugyanezeket a kérdéseket csak arra az egyre.</li>
+      </ol>
     </details>
   );
 }

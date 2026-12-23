@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { knobsOf, valueIn } from "../knobs";
 import { capital } from "../labels";
 import { api } from "../api";
 import { params, useChapter } from "../chapter";
@@ -8,9 +9,11 @@ import type { AstNode, RunResult, TraceResult } from "../types";
 import { Editor } from "./Editor";
 import { RunOutput } from "./Output";
 import { Inline } from "./Blocks";
+import { drawable, Flow } from "./Flow";
 import { Guess, GuessResult } from "./Guess";
 import { Lab } from "./Lab";
 import { Tracer } from "./Tracer";
+import { useWide, WideButton } from "./Wide";
 import { StdinBox, usesInput } from "./Stdin";
 
 interface ExplainLine { from: number; to: number; body: AstNode[] }
@@ -59,6 +62,8 @@ export function CodeCell({ node }: { node: AstNode }) {
   const given = index.inputs[id];
   const [stdin, setStdin] = useState(given ?? "");
   const needsInput = given !== undefined || usesInput(code);
+  const [wide, setWide] = useWide();
+  const [drawn, setDrawn] = useState(p.flow === "open");
   const [trying, setTrying] = useState<string | null>(null); // the code with the values of the experiment
 
   useEffect(() => {
@@ -96,7 +101,7 @@ export function CodeCell({ node }: { node: AstNode }) {
   };
 
   return (
-    <section className="cell" id={id ? `kod-${id}` : undefined} aria-label={shown}>
+    <section className={wide ? "cell wide" : "cell"} id={id ? `kod-${id}` : undefined} aria-label={shown}>
       <div className="cell-head">
         <span className="label">
           <b>{capital(shown)}</b>
@@ -105,6 +110,7 @@ export function CodeCell({ node }: { node: AstNode }) {
           {edited && <span className="tag">módosítva</span>}
         </span>
         <span className="btn-row">
+          <WideButton wide={wide} onToggle={setWide} />
           {!editing && <button className="btn quiet" onClick={() => setEditing(true)}>Szerkesztés</button>}
           {edited && (
             <button className="btn quiet" onClick={() => { change(original); setRun(null); setTrace(null); api.saveCode(chapter.id, id, original); }}>
@@ -114,13 +120,14 @@ export function CodeCell({ node }: { node: AstNode }) {
         </span>
       </div>
       {trace ? (
-        <Tracer code={code} trace={trace} />
+        <Tracer code={code} trace={trace} flow={drawn} />
       ) : editing ? (
         <Editor value={code} onChange={change} onRun={doRun} label={`${shown}, kód`} minLines={Math.min(original.split("\n").length, 12)} />
       ) : trying === null && (
         <CodeLines code={code} hot={hot} />
       )}
-      {p.vary && !edited && !trace && !editing && guess === null && <Lab code={original} vary={p.vary} stdin={stdin} onCode={(c) => { setTrying(c); setRun(null); setGuessed(null); }} />}
+      {p.vary && !edited && !trace && !editing && guess === null && <Lab code={original} vary={p.vary} stdin={stdin} flow={drawn} onCode={(c) => { setTrying(c); setRun(null); setGuessed(null); }} />}
+      {drawn && !trace && trying === null && guess === null && <Flow source={code} onLine={(l) => setHot(new Set(l === null ? [] : [l]))} />}
       {needsInput && !trace && <StdinBox value={stdin} onChange={setStdin} />}
       {guess !== null && <Guess id={id} value={guess} onChange={setGuess} error={predictsError} edited={edited} />}
       <div className="cell-foot">
@@ -137,6 +144,7 @@ export function CodeCell({ node }: { node: AstNode }) {
             </button>
           </>
         )}
+        {!trace && guess === null && drawable(code) && <button className="btn quiet" aria-pressed={drawn} onClick={() => setDrawn(!drawn)}>Folyamatábra</button>}
         {editing && <span className="small muted">Ctrl+Enter: futtatás</span>}
       </div>
       {expected !== undefined && !edited && <div className="print-only printed-output"><div className="small muted">{expectError ? "A hiba, amellyel leáll" : "Kimenet"}</div><pre>{expected}</pre></div>}
@@ -144,7 +152,8 @@ export function CodeCell({ node }: { node: AstNode }) {
       {run && <RunOutput result={run} expected={guessed !== null || edited || stdin !== (given ?? "") ? undefined : expected} expectError={guessed === null && predictsError} />}
       {explain.length > 0 && guess === null && (
         <details className="reveal" style={{ margin: 0, padding: "0.5rem 1rem 0.3rem" }} open={explain.length <= 6}>
-          <summary>Soronként</summary>
+          <summary>{edited || trying !== null ? "Soronként, az eredeti példához" : "Soronként"}</summary>
+          {(edited || trying !== null) && <p className="small muted">{edited ? "A kódot átírtad. Ez a magyarázat az eredetihez tartozik, a sorszámok is ahhoz igazodnak." : `Ez a magyarázat az eredeti értékhez tartozik: ${knobsOf(p.vary).map((k) => `${k.name} = ${valueIn(original, k.name)}`).join(", ")}. A most beállítottat fent, a kód alatt követheted.`}</p>}
           <ol className="explain-list reveal-body">
             {explain.map((e, k) => (
               <li

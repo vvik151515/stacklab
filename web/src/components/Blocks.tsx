@@ -8,6 +8,7 @@ import type { AstNode, Evidence } from "../types";
 import { CodeCell } from "./CodeCell";
 import { Terminal } from "./Terminal";
 import { Exercise } from "./Exercise";
+import { Flow } from "./Flow";
 import { Prediction, Quiz } from "./Quiz";
 import { Viz } from "../viz/Viz";
 import { Walkthrough } from "./Walkthrough";
@@ -101,6 +102,7 @@ function Block({ n }: { n: AstNode }) {
     case "code":
       if (n.attrs?.lang === "stdin") return null; // shown in the example's input box
       if (n.attrs?.lang === "terminal") return <Terminal node={n} />;
+      if (n.attrs?.lang === "plan") return <div className="plan-pair"><pre>{n.text}</pre><Flow source={n.text ?? ""} lang="plan" /></div>;
       return n.attrs?.lang === "python" && params(n).id ? <CodeCell node={n} /> : <StaticCode n={n} />;
     case "table":
       return <Table n={n} />;

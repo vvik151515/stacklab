@@ -410,3 +410,14 @@ def test_a_new_operation_may_be_used_only_when_the_task_describes_it(pack: Path)
     assert "no quoted line of the task names it" in found(named)
     quoted = named.replace("és $b.", "és $b.\\n\\n> str.center(width)")
     assert not re.search("center", found(quoted))
+
+
+def test_no_sample_line_of_a_task_runs_into_the_next_one_or_breaks_in_the_middle() -> None:
+    """Two sample lines under each other became one line on the page, and `$t1`_`lista.txt` was three pieces."""
+    folder = Path(__file__).parents[1] / "content" / "packs"
+    for file in sorted([*folder.glob("*/situations/*.py"), *folder.glob("*/challenges/*.py")]):
+        text = re.search(r'^TASK = r?"""\n(.*?)^"""', file.read_text(encoding="utf-8"), re.S | re.M)
+        assert text, file.name
+        prose = re.sub(r"^```.*?^```", "", text[1], flags=re.S | re.M)
+        assert not re.search(r"^`.*[^\s]\n`", prose, re.M), f"{file.name}: two sample lines become one"
+        assert not re.search(r"§_|_§", re.sub(r"`[^`\n]+`", "§", prose)), f"{file.name}: a name falls into pieces"

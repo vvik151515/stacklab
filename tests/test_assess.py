@@ -205,6 +205,57 @@ def test_own_work_after_seeing_the_solution_counts_days_later() -> None:
     assert "own-work" not in _own([*shown, {**again, "ts": "2026-12-26T10:00:00Z"}])["missing"]
 
 
+def test_the_same_folder_handed_in_again_shows_nothing_new() -> None:
+    """The solution copied on one day counted three days later, with a second press of the button (C082)."""
+
+    def passed(day: int, work: str) -> dict[str, Any]:
+        return {**_ev("gy2", "check", 1, passed=True, work=work), "ts": f"2026-12-{day}T10:00:00Z"}
+
+    shown = [_ev("gy1", "check", 1, passed=True), _ev("gy2", "reveal", 2), passed(22, "a")]
+    assert "own-work" in _own([*shown, passed(26, "a")])["missing"]
+    assert "own-work" in _own([*shown, passed(26, "a"), passed(27, "a")])["missing"]
+    assert "own-work" not in _own([*shown, passed(26, "a"), passed(27, "b")])["missing"]
+
+
+WRITES = """:::check id=k1 objective=o1
+Kérdés?
+
+- [x] igen
+- [ ] nem
+:::
+
+:::exercise id=gy1 objective=o1 check=gy1 ladder=guided
+Feladat.
+:::
+
+:::exercise id=gy2 objective=o1 check=gy2 ladder=independent
+Feladat.
+:::
+"""
+
+
+def test_reading_a_program_does_not_show_that_one_can_be_written() -> None:
+    """Three rounds of questions and one reading situation were enough for "you write into a file" (C082)."""
+    body = parse_chapter(WRITES).body.to_dict()
+    answers = [_ev("k1", kind, n, correct=True) for n, kind in enumerate(("pretest", "answer", "posttest"), 1)]
+    answers += [{**_ev("k1", "review", 4, correct=True), "ts": f"2026-12-{day}T10:00:00Z"} for day in (24, 26)]
+
+    def missing(events: list[dict[str, Any]], reads: bool, writes: bool = True) -> list[str]:
+        meta = {"objectives": [{"id": "o1", "text": "cél", "writes": writes}]}
+        chapter = {"id": "P8", "meta": meta, "body": body}
+        one = assess.Settled("P/x", ("P8.o1",), True, True, "2026-12-27T10:00:00Z", reads=reads)
+        row = assess.assessment(chapter, events, {}, [one], {"P8.o1": {"P/x"}})["objectives"][0]
+        return list(row["missing"])
+
+    assert missing(answers, reads=True, writes=False) == [], "an objective about reading only"
+    assert missing(answers, reads=True) == ["writing"]
+    assert missing(answers, reads=False) == [], "the situation asked for a program"
+    assert missing([*answers, _ev("gy1", "check", 5, passed=True)], reads=True) == ["writing"], "the steps were given"
+    assert missing([*answers, _ev("gy2", "check", 5, passed=True)], reads=True) == []
+    helped = [_ev("gy2", "reveal", 5), _ev("gy2", "check", 6, passed=True)]
+    assert "writing" in missing([*answers, *helped], reads=True)
+
+
 def test_a_project_is_measured_only_when_it_names_its_objectives() -> None:
     assert [i.id for i in assess.items(parse_chapter(OWN).body.to_dict())] == ["gy1", "gy2", "pj1"]
 
@@ -230,5 +281,11 @@ def test_forgetting_is_shown_and_can_be_made_up_for() -> None:
     first, failed = _solved("s1", "03-01"), _solved("s2", "03-20", correct=False)
     assert assess.lasting([first, failed], "P4.o1") == {"since": "2026-03-01", "done": False, "due": "2026-03-23"}
     assert assess.lasting([first, failed, _solved("s1", "03-23", new=False)], "P4.o1")["done"] is True  # type: ignore[index]
+    # an hour after the solution, or two days after it, only the solution was remembered (C082)
+    for day in ("03-20", "03-22"):
+        early = assess.lasting([first, failed, _solved("s2", day, new=False)], "P4.o1")
+        assert early == {"since": "2026-03-01", "done": False, "due": "2026-03-23"}
+    near = [first, _solved("s2", "03-14", correct=False), _solved("s2", "03-15", new=False)]
+    assert assess.lasting(near, "P4.o1") == {"since": "2026-03-01", "done": False, "due": "2026-03-17"}
     # a success with help from the solution starts no clock
     assert assess.lasting([_solved("s1", "03-01", correct=False)], "P4.o1") is None

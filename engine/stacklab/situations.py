@@ -54,6 +54,7 @@ class Situation:
     chapter: str
     objectives: tuple[str, ...]  # "P2.o3": the objective of the chapter that teaches it
     title: str
+    reads: bool = False  # the learner tells what a program prints; nothing is written
 
 
 def run_job(job: dict[str, Any], timeout: float) -> tuple[Any, sandbox.RunResult]:
@@ -86,7 +87,7 @@ def variant(file: Path, seed: int) -> dict[str, Any]:
 
 @lru_cache(maxsize=512)
 def _heading(file: Path, mtime: int) -> dict[str, str]:
-    """TITLE, CHAPTER and OBJECTIVES, read without running the file: a list of all situations must be cheap."""
+    """TITLE, CHAPTER, OBJECTIVES and KIND, read without running the file: a list of all situations must be cheap."""
     found: dict[str, str] = {}
     for node in ast.parse(file.read_text(encoding="utf-8")).body:
         if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
@@ -103,7 +104,14 @@ def find(pack_roots: dict[str, Path], folder: str = FOLDER) -> dict[str, Situati
         for file in sorted((root / folder).glob("*.py")):
             head = _heading(file, file.stat().st_mtime_ns)
             sid = file.stem.replace("_", "-")
-            out[sid] = Situation(sid, file, head["CHAPTER"], tuple(head["OBJECTIVES"].split()), head["TITLE"])
+            out[sid] = Situation(
+                sid,
+                file,
+                head["CHAPTER"],
+                tuple(head["OBJECTIVES"].split()),
+                head["TITLE"],
+                head.get("KIND") == "read",
+            )
     return out
 
 

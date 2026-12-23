@@ -5,7 +5,7 @@ title_en: "Decisions: conditions and Boolean expressions"
 standard: 2
 status: complete
 objectives:
-  - {id: o1, text: "Összehasonlítással igaz vagy hamis logikai értéket állítasz elő, és tudod, miért nem szabad két tört számot egyenlőségre vizsgálni, és miért más a szöveg és a szám összehasonlítása.", competency: python}
+  - {id: o1, text: "Összehasonlítással igaz vagy hamis logikai értéket állítasz elő, és tudod, miért nem szabad két tört számot egyenlőségre vizsgálni, és miért más a szöveg és a szám összehasonlítása.", competency: python, writes: true}
   - {id: o2, text: "Az if, elif és else utasítással a program a feltételektől függően más-más utat jár be, a feltételek sorrendjét a küszöbökhöz igazítod, és a szabály szövegéből eldöntöd, hogy egymást kizáró ágak vagy külön vizsgálatok kellenek.", competency: python}
   - {id: o3, text: "Az and, or és not operátorral összetett feltételt írsz, és a rövidzár-kiértékeléssel megelőzöd például a nullával osztást.", competency: python}
   - {id: o4, text: "Az in operátorral szövegrészt keresel, és a felhasználói bemenetet használat előtt ellenőrzöd (üres, nem szám, tartományon kívüli).", competency: python}

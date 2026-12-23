@@ -5,9 +5,9 @@ title_en: "Exceptions and error handling"
 standard: 2
 status: complete
 objectives:
-  - {id: o1, text: "Egy kivételnél megmondod, mely sorok futottak le, hol folytatódik a program, és mi maradt meg abból, ami előtte történt.", competency: debugging}
+  - {id: o1, text: "Egy kivételnél megmondod, mely sorok futottak le, hol folytatódik a program, és mi maradt meg abból, ami előtte történt.", competency: debugging, writes: false}
   - {id: o2, text: "Csak azt a kivételt kapod el, amelyre van értelmes válaszod, és a try blokkba csak azt teszed, ami elbukhat.", competency: python}
-  - {id: o3, text: "Eldöntöd, melyik szinten kell kezelni egy hibát: ott, ahol keletkezik, soronként, vagy a főprogramban.", competency: python}
+  - {id: o3, text: "Eldöntöd, melyik szinten kell kezelni egy hibát: ott, ahol keletkezik, soronként, vagy a főprogramban.", competency: python, writes: true}
   - {id: o4, text: "A függvényed a hibás adatot kivétellel és használható üzenettel jelzi, és ezt a próbáid is ellenőrzik.", competency: python}
   - {id: o5, text: "Úgy írsz eredményt, hogy egy sikertelen futás ne tegye tönkre a korábbit.", competency: python}
   - {id: o6, text: "A saját mappádban olyan programot írsz, amely várható bajnál üzenettel és hibát jelző kilépési kóddal áll le, a programozási hibát pedig nem rejti el.", competency: debugging, own_work: true}

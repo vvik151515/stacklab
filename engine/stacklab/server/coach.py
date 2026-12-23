@@ -40,7 +40,13 @@ class Coach:
     def settled(self) -> list[assess.Settled]:
         return [
             assess.Settled(
-                a.situation, self.known[a.situation].objectives, a.outcome == "solved", a.new, a.ts, a.repair
+                a.situation,
+                self.known[a.situation].objectives,
+                a.outcome == "solved",
+                a.new,
+                a.ts,
+                a.repair,
+                self.known[a.situation].reads,
             )
             for a in self.attempts
             if a.outcome != "open" and a.situation in self.known
@@ -397,6 +403,8 @@ class Coach:
         states = self.states()
         sure = {f"{c.id}.{o['id']}": float(o["transfer"]["p"]) for c in states for o in c.objectives}
         pool = [s for s in self.pool(states) if objective is None or objective in s.objectives]
+        if any(f"{c.id}.{o['id']}" == objective and "writing" in o["missing"] for c in states for o in c.objectives):
+            pool = [s for s in pool if not s.reads] or pool
         chosen = situations.choose(pool, self.attempts, sure, tuple(self.reg.path), self._waiting(states)[0])
         if chosen is None:
             return None

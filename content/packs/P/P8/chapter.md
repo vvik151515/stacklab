@@ -5,9 +5,9 @@ title_en: "Files and text processing"
 standard: 2
 status: complete
 objectives:
-  - {id: o1, text: "Szövegfájlt a kódolásával együtt nyitsz meg, soronként dolgozod fel, és tudod, hol tart benne az olvasás.", competency: python}
+  - {id: o1, text: "Szövegfájlt a kódolásával együtt nyitsz meg, soronként dolgozod fel, és tudod, hol tart benne az olvasás.", competency: python, writes: true}
   - {id: o2, text: "Egy sorból kiveszed az adatokat, a hibás sort pedig a sorszámával jelzed, és a program fut tovább.", competency: python}
-  - {id: o3, text: "Eredményt írsz fájlba, és előre megmondod, mi lesz a fájl korábbi tartalmával.", competency: python}
+  - {id: o3, text: "Eredményt írsz fájlba, és előre megmondod, mi lesz a fájl korábbi tartalmával.", competency: python, writes: true}
   - {id: o4, text: "Útvonalat állítasz össze, és egy mappa fájljai közül név vagy minta alapján választasz.", competency: python}
   - {id: o5, text: "Kimutatod, ha két fájl között csak a kódolás vagy a sorvége a különbség, és kezeled.", competency: linux-cli}
   - {id: o6, text: "Fájlfeldolgozó programot tervezel és írsz a saját mappádban: külön részben olvas, számol és ír, és az eredeti adathoz nem nyúl.", competency: python, own_work: true}

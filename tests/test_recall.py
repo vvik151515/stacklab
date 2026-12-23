@@ -221,3 +221,25 @@ def test_writing_again_is_offered_with_its_draft_and_moves_no_level(world: tuple
     assert store.progress("P4")["items"]["gy-osszeg"]["attempts"] == 1
     in_a_month = Coach(library, store).review(today=date.today() + timedelta(days=31))["rebuild"]
     assert (in_a_month["times"], in_a_month["draft"]) == (1, None)
+
+
+def test_an_objective_that_promises_writing_gets_a_writing_situation(world: tuple[Library, Store]) -> None:
+    """The reviewer's case: every question of chapter 5 right, and one program read (casebook C082)."""
+    library, store = world
+    for n, kind in enumerate(("pretest", "answer", "posttest")):
+        for i in Coach(library, store).chapter("P5")["items"]:
+            if i.kind == "check":
+                _add(store, "P5", i.id, kind, 9 - n, correct=True)
+    _add(store, "P5", "helyzet:p5-dobozolas:1", "start", 5)
+    _add(store, "P5", "helyzet:p5-dobozolas:1", "check", 5, passed=True)
+    rows = {o["id"]: o for o in Coach(library, store).chapter("P5")["assessment"]["objectives"]}
+    assert [rows[o]["missing"] for o in ("o2", "o5")] == [["writing"], ["writing"]]
+    # both situations of o5 are known by now, and the one met longer ago would be next: it asks for reading
+    _add(store, "P5", "helyzet:p5-licenc:1", "start", 4)
+    _add(store, "P5", "helyzet:p5-licenc:1", "reveal", 4)
+    known = Coach(library, store).known
+    drawn = Coach(library, store).draw("P5.o5")
+    assert drawn is not None and not known[drawn["situation"]].reads
+    _add(store, "P5", f"helyzet:{drawn['situation']}:{drawn['seed']}", "check", 0, passed=True)
+    rows = {o["id"]: o for o in Coach(library, store).chapter("P5")["assessment"]["objectives"]}
+    assert rows["o5"]["missing"] == [] and rows["o2"]["missing"] == ["writing"]

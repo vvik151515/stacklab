@@ -439,7 +439,7 @@ def test_an_exercise_in_the_learners_own_folder(tmp_path: Path) -> None:
     assert c.get("/api/chapters/D1/assets/start/kassza.py").status_code == 404
 
     wrong = c.post("/api/check/D1/gy-nemindul", json={"code": str(place)}).json()
-    assert wrong["passed"] is False
+    assert wrong["passed"] is False and "work" not in wrong
     (place / "kassza.py").write_text(
         'arak = [450, 690, 800]\nprint(f"Összesen: {sum(arak)} Ft")\n', encoding="utf-8", newline="\n"
     )

@@ -324,13 +324,12 @@ def test_watching_a_program_does_not_change_it() -> None:
         if t["truncated"]:  # the recording ends early: what the program printed until then is still the same
             return None if shown.startswith(t["stdout"].rstrip()) else f"{name}: cut, {t['stdout'][-80:]!r}"
         error = (t["error"] or {}).get("type")
+        said = shown.partition(":")[0].rstrip()
         if error == "SystemExit":  # what the reader sees is the text alone
             error = t["error"]["message"].partition(":")[0]
-        same = (
-            error == shown.partition(":")[0].rstrip()
-            if expect == "error"
-            else (error, t["stdout"].rstrip()) == (None, shown.rstrip())
-        )
+        else:  # Python puts the module before the name: json.decoder.JSONDecodeError
+            said = said.rpartition(".")[2]
+        same = error == said if expect == "error" else (error, t["stdout"].rstrip()) == (None, shown.rstrip())
         return None if same else f"{name}: {error} {t['stdout'][-80:]!r}"
 
     with ThreadPoolExecutor(max_workers=4) as pool:

@@ -1,5 +1,5 @@
 # Szervermonitor, 10. változat (D3): érti az időpontokat, és észreveszi, ha egy szerver elhallgatott.
-# A 23. fejezetben a beállítások JSON-fájlból jönnek.
+# A 23. fejezetben minden beállítás egyetlen TOML-fájlba kerül.
 
 import statistics
 from datetime import datetime, timedelta, timezone

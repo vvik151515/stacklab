@@ -326,7 +326,7 @@ print(round(osszes.total_seconds() / 60), "perc")
 
 A `sum` is nulláról indul, ezért a `sum([veg - kezdet for kezdet, veg in leallasok])` így áll meg: `unsupported operand type(s) for +: 'int' and 'datetime.timedelta'`. Az üzenetben ott a magyarázat: az `int` a `sum` saját nullája. Második értékként megadhatod, honnan induljon: `sum(…, timedelta())`.
 
-:::exercise id=pb-leallasok objective=o1 kind=program ladder=try check=pb_leallasok
+:::exercise id=pb-leallasok objective=o1 kind=program ladder=try check=pb_leallasok recalls="P4.o2"
 **A hét legrosszabb leállása.** Írj egy `osszegzes(leallasok)` függvényt. A lista (kezdet, vég) párokból áll. Két értéket adjon vissza: a leállások összes hosszát **percben**, egész számként, és a leghosszabb leállás **kezdetét**, `datetime` értékként. Üres listára a válasz `(0, None)`.
 :::
 
@@ -1886,7 +1886,7 @@ Végül egy próba, amely elrontja: ha az egyik zónát szándékosan rosszra í
 - L31: A `:<13` balra igazítja a fájlnevet, hogy az üzenetek egymás alatt legyenek.
 :::
 
-:::exercise id=gy-hivasok objective="o1 o2" kind=program ladder=guided check=gy_hivasok
+:::exercise id=gy-hivasok objective="o1 o2" kind=program ladder=guided check=gy_hivasok recalls="P6.o4"
 **Kivel beszéltél a legtöbbet?** A `hivasok.txt` soronként egy telefonhívás: név, kezdet, vég. A program írja ki minden névhez, hány percet beszéltetek összesen, a legtöbbel kezdve. Azonos időnél a név betűrendje dönt.
 
 ```text

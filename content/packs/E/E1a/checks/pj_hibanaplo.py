@@ -48,5 +48,5 @@ def check_test(folder):
     assert found, f"a naplóban megnevezett tesztfájl nincs a mappában: {wanted}"
     where, _, program = found[0].rpartition("/")
     run = folder.run(program, cwd=where or ".")
-    assert run.code == 0, f"a(z) {wanted} elbukik: {_last(run)}"
-    assert "assert" in folder.read(found[0]), f"a(z) {wanted} fájlban nincs egyetlen assert sem"
+    assert run.code == 0, f"ez a teszt elbukik: {wanted}; {_last(run)}"
+    assert "assert" in folder.read(found[0]), f"egyetlen assert sincs ebben a fájlban: {wanted}"

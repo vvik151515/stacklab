@@ -273,7 +273,7 @@ class Library:
             root = self.root if repo == "stacklab" else self.config.repos.get(repo)
             key = str(n.line)
             if root is None:
-                out[key] = {"error": f"a(z) {repo} forrás nincs beállítva a helyi konfigurációban"}
+                out[key] = {"error": f"ez a forrás nincs beállítva a helyi konfigurációban: {repo}"}
                 continue
             try:
                 snip = coderef.resolve(root, p.get("path", ""), p.get("symbol"), p.get("lines"))

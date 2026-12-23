@@ -16,7 +16,7 @@ def _after(out, start):
 
 def _expect(size, start, want):
     got = _after(_run(size, ""), start)
-    assert got == [want], f"a(z) {size!r} méretnél ez a sor kellene: {want!r}, de ez lett: {got}"
+    assert got == [want], f"erre a méretre: {size!r} ez a sor kellene: {want!r}, de ez lett: {got}"
 
 
 def check_bytes(solution, stdout):

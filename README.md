@@ -395,7 +395,7 @@ bizonyítékok és a feladat-ellenőrzések (rövidítve):
 
 ```console
 > uv run stacklab qa run P4
-qa P4: content_hash 219c9e92bc66
+qa P4: content_hash 8d4b650f3d3d
   examples: 16/16 passed
   …
 qa P4: OK

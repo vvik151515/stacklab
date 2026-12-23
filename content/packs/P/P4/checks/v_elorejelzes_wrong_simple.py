@@ -18,7 +18,7 @@ else:
         print("A foglaltság már most legalább 90%.")
     if foglalt >= meret:
         if not mar_most:
-            print(f"A 90%-ot a(z) {kuszob_nap}. napon éri el.")
-        print(f"A lemez a(z) {nap}. napon telik meg.")
+            print(f"A 90% elérése: {kuszob_nap}. nap")
+        print(f"A lemez megtelik: {nap}. nap")
     else:
         print("Tíz éven belül nem telik meg.")

@@ -99,3 +99,11 @@ console.log(JSON.stringify([toExample("2. példa"), toExample("5. példa"), toEx
     assert json.loads(run.stdout) == ["a 2. példához", "az 5. példához", "a példához"]
     for file in (ROOT / "web" / "src").rglob("*.tsx"):
         assert "a(z)" not in file.read_text(encoding="utf-8"), file.name
+
+
+def test_no_text_for_the_learner_leaves_the_article_open() -> None:
+    """Chapters, situations and check messages said "a(z) 11. napon" until v0.4.1."""
+    files = [*(ROOT / "content").rglob("*.md"), *(ROOT / "content").rglob("*.py"), *(ROOT / "content").rglob("*.yaml")]
+    files += (ROOT / "engine").rglob("*.py")
+    assert len(files) > 500
+    assert [f.name for f in files if "a(z)" in f.read_text(encoding="utf-8")] == []

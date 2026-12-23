@@ -9,7 +9,7 @@ def check_numbers(solution, stdout):
     for typed, ms in (("120", 120), ("0", 0), (" 7 ", 7)):
         out = run_program(f"{typed}\n")
         assert f"Válaszidő: {ms} ms" in out, f"{typed!r} bemenetre a Válaszidő: {ms} ms sor kell"
-        assert "Hibás" not in out, f"a(z) {typed!r} érvényes mérés, mégis hibásnak mondja"
+        assert "Hibás" not in out, f"{typed!r} érvényes mérés, mégis hibásnak mondja"
 
 
 def check_mistyped(solution, stdout):

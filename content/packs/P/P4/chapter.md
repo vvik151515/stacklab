@@ -57,7 +57,7 @@ while foglalt < 450:
     foglalt += 20
     nap += 1
     print(f"{nap}. nap: {foglalt} GB")
-print(f"A 450 GB-os küszöböt a(z) {nap}. napon éri el.")
+print(f"A 450 GB-os küszöb elérése: {nap}. nap")
 ```
 
 ```output for=ex1
@@ -66,7 +66,7 @@ print(f"A 450 GB-os küszöböt a(z) {nap}. napon éri el.")
 3. nap: 425 GB
 4. nap: 445 GB
 5. nap: 465 GB
-A 450 GB-os küszöböt a(z) 5. napon éri el.
+A 450 GB-os küszöb elérése: 5. nap
 ```
 
 :::explain for=ex1
@@ -1557,7 +1557,7 @@ Négy esetben más a válasz. Ha több is igaz, a felsorolásban előbb álló s
 - ha a foglaltság már most legalább 90%: `A foglaltság már most legalább 90%.` és alatta a 2. pont napja;
 - ha tíz éven (3650 napon) belül sem telik meg: `Tíz éven belül nem telik meg.`
 
-A két napot `A 90%-ot a(z) 11. napon éri el.` és `A lemez a(z) 16. napon telik meg.` alakban írja ki. Az 500 GB-os lemezre 365 GB foglalt hellyel és 2%-os napi növekedéssel a 90% a 11., a megtelés a 16. napon következik be. Ellenőrizd a programot legalább három bemenettel, köztük egy 0%-os növekedéssel.
+A két napot `A 90% elérése: 11. nap` és `A lemez megtelik: 16. nap` alakban írja ki. Az 500 GB-os lemezre 365 GB foglalt hellyel és 2%-os napi növekedéssel a 90% a 11., a megtelés a 16. napon következik be. Ellenőrizd a programot legalább három bemenettel, köztük egy 0%-os növekedéssel.
 :::
 
 :::solution for=v-elorejelzes
@@ -1584,8 +1584,8 @@ else:
         print("A foglaltság már most legalább 90%.")
     if foglalt >= meret:
         if not mar_most:
-            print(f"A 90%-ot a(z) {kuszob_nap}. napon éri el.")
-        print(f"A lemez a(z) {nap}. napon telik meg.")
+            print(f"A 90% elérése: {kuszob_nap}. nap")
+        print(f"A lemez megtelik: {nap}. nap")
     else:
         print("Tíz éven belül nem telik meg.")
 ```
@@ -1597,8 +1597,8 @@ else:
 ```
 
 ```output for=ex11
-Lemez mérete (GB): Foglalt hely (GB): Napi növekedés (%): A 90%-ot a(z) 11. napon éri el.
-A lemez a(z) 16. napon telik meg.
+Lemez mérete (GB): Foglalt hely (GB): Napi növekedés (%): A 90% elérése: 11. nap
+A lemez megtelik: 16. nap
 ```
 
 Értékelési szempontok: (1) a végtelen ciklus elkerülése: a nem pozitív növekedés külön ága és a napok felső korlátja; a már tele lemez az első vizsgálat; (2) halmozódó növekedés a ciklusban (`foglalt * (1 + novekedes / 100)`), nem egyszerű osztás; (3) a 90%-os nap egyszeri feljegyzése; (4) kipróbálás legalább három bemenettel, köztük a 0%-kal, egy már 90% fölötti és egy tele lemezzel.

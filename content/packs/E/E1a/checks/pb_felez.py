@@ -20,7 +20,7 @@ def check_result(solution, stdout):
     """jó oldalt ad, a széleken is"""
     for last, first_bad in [(1000, 618), (1000, 2), (1000, 1000), (2, 2), (3, 2), (3, 3), (17, 9)]:
         got, _ = _search(solution, last, first_bad)
-        _eq(got, first_bad, f"{last} oldalnál, ha a(z) {first_bad}. az első rossz: az érték")
+        _eq(got, first_bad, f"{last} oldalnál, ha az első rossz oldal száma {first_bad}: az érték")
 
 
 def check_few_calls(solution, stdout):

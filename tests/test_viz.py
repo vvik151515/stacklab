@@ -87,3 +87,30 @@ def test_a_mask_shows_the_result_of_the_real_operator() -> None:
     for op, want in (("&", 0b1000), ("|", 0b1110), ("^", 0b0110)):
         assert bits.read(0b1100, 4, 0b1010, op)["result"]["value"] == want
     assert "result" not in bits.read(12, 4)
+
+
+def test_a_text_is_taken_apart_and_read_with_another_table() -> None:
+    from stacklab.viz import encoding
+
+    r = encoding.show("Győr", "utf-8", "cp1252")
+    assert (r["length"], r["size"], r["chars"][2]["code"]) == (4, 5, "U+0151")
+    assert [(b["hex"], b["lead"]) for b in r["chars"][2]["bytes"]] == [("C5", 3), ("91", 2)]
+    assert (r["read"]["text"], r["read"]["same"], r["read"]["error"]) == ("GyÅ‘r", False, None)
+    assert encoding.show("Győr", "utf-8", "utf-8")["read"]["same"]
+
+
+def test_a_missing_letter_and_an_invalid_byte_are_told_apart() -> None:
+    from stacklab.viz import encoding
+
+    lost = encoding.show("ő", "cp1252", "cp1252")
+    assert (lost["chars"][0]["lost"], lost["read"]["text"]) == (True, "?")
+    broken = encoding.show("Győr", "cp1250", "utf-8")["read"]
+    assert "0xf5 in position 2" in broken["error"]
+    assert broken["text"] == "Gy\ufffdr"
+
+
+def test_what_the_screen_does_not_show_is_marked() -> None:
+    from stacklab.viz import encoding
+
+    marks = {c["code"]: c["hidden"] for c in encoding.show("e\u0301 \u00a0\u200b")["chars"]}
+    assert marks == {"U+0065": False, "U+0301": True, "U+0020": False, "U+00A0": True, "U+200B": True}

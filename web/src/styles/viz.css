@@ -7,7 +7,7 @@
 .source.recorded::before { background: var(--ochre); }
 .viz-canvas { padding: 1rem 1.1rem; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 16px 16px; }
 .viz-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.8rem 1.2rem; padding: 0.8rem 1.1rem; border-top: 1px solid var(--rule); background: var(--ground); font-size: 0.82rem; }
-.viz-controls label { display: grid; gap: 0.2rem; }
+.viz-controls label { display: grid; gap: 0.2rem; align-content: start; }
 .viz-controls .val { font-variant-numeric: tabular-nums; color: var(--petrol); font-weight: 700; }
 .viz-controls input[type="range"] { accent-color: var(--petrol); width: 100%; }
 .viz-caption { padding: 0.7rem 1.1rem 0.8rem; border-top: 1px solid var(--rule); font-family: var(--font-read); font-size: 0.93rem; line-height: 1.55; color: var(--ink); }
@@ -80,3 +80,20 @@ span.bit { min-height: 2rem; border-style: dashed; }
   .bits-row { grid-template-columns: 1fr 3rem; gap: 0.2rem 0.5rem; }
   .bits-name { grid-column: 1 / -1; text-align: left; }
 }
+
+/* --- a text as characters, code points and bytes -------------------------- */
+.enc-chars { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.enc-char { display: grid; justify-items: center; align-content: start; gap: 0.25rem; min-width: 3.4rem; padding: 0.4rem 0.45rem; border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--sheet); }
+.enc-char.hidden { border: 1px dashed var(--ochre); }
+.enc-ch { min-height: 1.9rem; display: grid; place-items: center; font-family: var(--font-read); font-size: 1.35rem; line-height: 1.2; }
+.hidden .enc-ch { font: 600 0.7rem/1.2 var(--font-ui); color: var(--ochre); }
+.enc-code { font-family: var(--font-code); font-size: 0.72rem; color: var(--graphite); }
+.enc-name { max-width: 7.5rem; font-size: 0.68rem; line-height: 1.25; color: var(--graphite); text-align: center; }
+.enc-bytes { display: flex; gap: 0.2rem; }
+.enc-byte { display: grid; justify-items: center; padding: 0.15rem 0.35rem; border-radius: var(--radius-s); background: var(--petrol-soft); color: var(--petrol); font: 700 0.85rem/1.3 var(--font-code); }
+.enc-byte.lost { background: var(--red-soft); color: var(--red); }
+.enc-byte small { font-size: 0.66rem; font-weight: 400; color: var(--ink); }
+.enc-byte small b { padding: 0 0.1em; border-radius: 2px; background: var(--ochre); color: var(--sheet); font-weight: 700; }
+.enc-sum { margin: 0.7rem 0 0.3rem; font-size: 0.86rem; color: var(--graphite); }
+.enc-read { font-family: var(--font-read); font-size: 1.25rem; margin-right: 0.5rem; }
+.viz-controls select { font: inherit; width: 100%; min-width: 0; padding: 0.3rem 0.4rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); color: var(--ink); }

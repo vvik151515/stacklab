@@ -32,7 +32,7 @@ from stacklab.server.coach import Coach
 from stacklab.server.content import Library
 from stacklab.shelf import DOCS, PAGES, SOURCE, Shelf, ShelfError
 from stacklab.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, QUOTE_MAX, Store
-from stacklab.viz import bits, jsonscan, sampling, tokenizer
+from stacklab.viz import bits, encoding, jsonscan, sampling, tokenizer
 
 TOKEN_HEADER = "x-stacklab-token"  # noqa: S105 - a header name, not a secret
 TOKEN_PLACEHOLDER = "__STACKLAB_TOKEN__"  # noqa: S105 - replaced by the per-start token
@@ -156,6 +156,15 @@ class BitsIn(BaseModel):
     width: Literal[4, 8, 16] = 8
     mask: int | None = Field(default=None, ge=0, lt=2**16)
     op: Literal["&", "|", "^"] = "&"
+
+
+Codec = Literal["utf-8", "cp1250", "cp1252", "cp852", "latin-1", "ascii"]
+
+
+class EncodingIn(BaseModel):
+    text: str = Field(max_length=60)
+    write: Codec = "utf-8"
+    read: Codec | None = None
 
 
 class JsonScanIn(BaseModel):
@@ -587,6 +596,10 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     @app.post("/api/viz/bits")
     def viz_bits(body: BitsIn) -> dict[str, Any]:
         return bits.read(body.value, body.width, body.mask, body.op)
+
+    @app.post("/api/viz/encoding")
+    def viz_encoding(body: EncodingIn) -> dict[str, Any]:
+        return encoding.show(body.text, body.write, body.read)
 
     @app.post("/api/events")
     def event(request: Request, body: EventIn) -> dict[str, str]:

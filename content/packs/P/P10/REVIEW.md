@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 23. JSON, CSV és konfigurációs fájlok (P10)
 
-A fejezet jelenlegi tartalom-hash-e: `da516ba53ae9`.
+A fejezet jelenlegi tartalom-hash-e: `60847b71d641`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T17:31:28Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T17:34:06Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 31/31 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

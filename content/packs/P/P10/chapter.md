@@ -269,7 +269,7 @@ Kövesd végig azt a részt, ahol a két vessző különválik. Előbb mindig d�
 A `Pál` után álló vesszőnél az `idezve` hamis, ezért a név elkészül. A `Fő` után álló vesszőnél igaz, ezért az a mezőbe kerül. Ugyanaz a jel, két különböző jelentéssel, és egyetlen igaz-hamis érték dönti el, melyik érvényes.
 :::
 
-Ez a kis függvény tizenöt sor, és **nem jó**. Adj neki egy olyan sort, amelyben megduplázott idézőjel van, például `'"A ""Kék"" ház",12'`, és nézd meg, mi hiányzik az eredményből. (A példát szerkesztheted és futtathatod.) Aztán gondold végig, mit kellene még tudnia: elég hozzá az az egy jel, amelyiknél éppen tart?
+Ez a kis függvény tizennégy sor, és **nem jó**. Adj neki egy olyan sort, amelyben megduplázott idézőjel van, például `'"A ""Kék"" ház",12'`, és nézd meg, mi hiányzik az eredményből. (A példát szerkesztheted és futtathatod.) Aztán gondold végig, mit kellene még tudnia: elég hozzá az az egy jel, amelyiknél éppen tart?
 
 Nem elég. Ha idézőjelhez ér, meg kell néznie a **következőt** is. Ha az is idézőjel, akkor egy idézőjelet kell a mezőbe írni; ha más, akkor a mező véget ért. A `csv` modul ezt is tudja, meg a mezőn belüli sorvégét is. Ezért használjuk azt, és nem a sajátunkat: nem azért, mert nem tudnánk megírni, hanem mert a ritka eseteket már kipróbálták helyettünk.
 
@@ -934,7 +934,7 @@ print(allapot)
 - L16: A fájlban négy indítás állt, most öt van.
 :::
 
-Ettől a tizenöt sortól egy program **emlékezni** kezd. Eddig minden futás tiszta lappal indult, most folytatja, ahol abbahagyta. Beolvasás, módosítás, kiírás: ezt a három lépést a legtöbb program valahol megteszi.
+Ettől a néhány sortól egy program **emlékezni** kezd. Eddig minden futás tiszta lappal indult, most folytatja, ahol abbahagyta. Beolvasás, módosítás, kiírás: ezt a három lépést a legtöbb program valahol megteszi.
 
 Ha a mentés félbeszakad, a fájl csonka marad. Az eszköz ellene a [21. fejezet](chapter:P9) óta megvan: írj egy `allapot.uj` fájlba, és ha kész, a `replace` tegye a régi helyére.
 
@@ -1393,7 +1393,7 @@ Egy `try` blokk `except (IndexError, TypeError, KeyError)` ággal is lefutna, de
 
 **Hogyan működik?** Az [[adatút]] lépésekből áll. Szótárnál a lépés egy kulcs, listánál egy sorszám. Ha minden elem kell, az adott lista helyére egy `for` ciklus kerül. Listánként egy ciklus.
 
-**Miről ismered fel?** A kérdésben egymásba ágyazott birtokos szerkezet van: *a második szerver első lemezének a mérete*. Olvasd hátulról, és megkapod az út lépéseit.
+**Miről ismered fel?** A kérdésben egymásba ágyazott birtokos szerkezet van: *a második szerver első lemezének a mérete*. Olvasd elölről, és megkapod az út lépéseit: `["szerverek"][1]`, `["lemezek"][0]`, `["gb"]`.
 
 **Mire figyelj?** Minden lépésnél tudd, mi van a kezedben. A `not str` végű üzenet kihagyott sorszámot jelent, a `'NoneType'` kezdetű azt, hogy egy szinttel feljebb nem volt adat. Egy `null` mellett a `get` alapértéke nem jön.
 :::
@@ -2857,7 +2857,7 @@ A két fájl csak a beolvasásig különbözik. Milyen közös szerkezetbe érde
 :::
 
 :::solution for=gy-ketbolt
-A program kulcsa az a döntés, hogy mindkét forrásból **ugyanolyan** szótár lesz: termék → ár. Onnantól az összehasonlítás nem tud arról, hogy az egyik Excelből jött, a másik nem. Ha jön egy harmadik bolt XML-lel, egy új beolvasó függvény kell hozzá, és semmi más.
+A program kulcsa az a döntés, hogy mindkét forrásból **ugyanolyan** szótár lesz: termék → ár. Onnantól az összehasonlítás nem tud arról, hogy az egyik Excelből jött, a másik nem. Ha jön egy harmadik bolt, megint más formátummal, egy új beolvasó függvény kell hozzá, és semmi más.
 
 A `set(a) ^ set(b)` azokat adja, amelyek pontosan az egyikben vannak benne. A `symmetric_difference` ugyanez névvel, és ugyanilyen jó az is, ha két különbséget raktál össze.
 :::

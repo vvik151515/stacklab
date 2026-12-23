@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 16. Első saját tesztek: assert, határértékek, regresszió (D2)
 
-A fejezet jelenlegi tartalom-hash-e: `5e68bd9ee875`.
+A fejezet jelenlegi tartalom-hash-e: `ae66d836d337`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T06:19:42Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T15:18:18Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
-- Futtatott példák: 10/10 adta a fejezetben leírt kimenetet.
+- Futtatott példák: 12/12 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 15; ismert hibás megoldás: 53, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 16; ismert hibás megoldás: 57, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 
@@ -42,7 +42,7 @@ Független átnéző az, aki ért a témához, és nem írta a fejezetet. Egy AI
 
 Amit az átnéző ellenőriz, mert a gép nem tudja eldönteni:
 
-- **Fogalmak (4):** szakmailag pontos-e mind a négy rész (probléma, működés, felhasználás, buktatók): `fo-assert`, `fo-hatar`, `fo-regresszio`, `fo-ertek`.
+- **Fogalmak (5):** szakmailag pontos-e mind a négy rész (probléma, működés, felhasználás, buktatók): `fo-assert`, `fo-hatar`, `fo-regresszio`, `fo-import`, `fo-ertek`.
 - **Ábrák (1):** helyes-e, és egyezik-e a szöveggel: `csoportok.svg`.
 - **A jelöletlen magyarázó szöveg:** pontos-e, nincs-e benne félrevezető egyszerűsítés.
 - **A gyakorlati példák:** életszerűek-e, és a számok reálisak-e.

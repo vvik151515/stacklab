@@ -1,0 +1,6 @@
+celja = "megvan"
+legkisebb_pelda = "megvan"
+mit_vart = "megvan"
+mit_kapott = "megvan"
+mit_zart_ki = "hiányzik"
+ok = "szövegként rendez"

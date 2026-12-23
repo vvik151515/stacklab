@@ -88,13 +88,71 @@ ValueError: not enough values to unpack (expected 2, got 1)
 
 **Hogyan működik?** A [[visszakövetés]] (*traceback*) a hívások láncát mutatja. **Alulról felfelé** olvasd. Az utolsó sor mondja meg, mi történt. Fölötte az a hely, ahol: fájl, sor, függvény. Afölött az, aki őt hívta, és így tovább a főprogramig. A Python azt írja elé: *most recent call last*, a legutóbbi hívás van legalul. A `^^^` jelek a soron belül mutatják, melyik résznél tart. A `<module>` a főprogram, a `<genexpr>` a zárójelek közti `… for … in …` kifejezés.
 
-**Mire használjuk?** Megmutatja, hol **vette észre** a gép a bajt. Innen indul a keresés visszafelé: honnan jött ez az érték?
+**Miről ismered fel?** A kimenet így kezdődik: `Traceback (most recent call last)`. Ne ijesszen meg a hossza: a legalsó sorral kezdd, és onnan menj felfelé, amíg a saját kódodhoz érsz.
 
 **Mire figyelj?** Az a sor, ahol a program megáll, gyakran teljesen jó. Itt is: a `split` helyesen dolgozik, csak olyan adatot kapott, amilyenre senki nem számított. Ha a legalsó hely nem a te fájlod, hanem egy könyvtáré, menj feljebb az első sorig, amelyet **te** írtál.
 :::
 
 :::claim id=c-visszakovetes
 A hibaüzenet utolsó sora előtti rész a hiba környezetét mutatja: a hívások láncát, a forráskód soraival.
+:::
+
+Az utolsó sor első szava a hiba fajtája. Nem kell fejből tudni mindet, de mindegyikhez tartozik egy jó első kérdés:
+
+| Hiba fajtája | Mit jelent? | Az első kérdés |
+| --- | --- | --- |
+| `NameError` | ilyen nevet nem ismer | Elírtam, vagy még nem kapott értéket ezen az ágon? |
+| `TypeError` | ilyen típussal ezt nem lehet | Mi van a változóban: szám, szöveg vagy `None`? |
+| `ValueError` | a típus jó, a tartalom nem | Pontosan milyen szöveget próbált átalakítani? |
+| `IndexError` | nincs ennyi elem | Hány elemű a lista, és honnan jött a sorszám? |
+| `KeyError` | nincs ilyen kulcs | Betűre pontosan ugyanaz a kulcs? Milyen kulcsok vannak? |
+| `AttributeError` | ennek nincs ilyen metódusa | Tényleg az a típus, amelynek gondolom? |
+| `ZeroDivisionError` | nullával osztana | Mikor lehet üres a lista, amelyiknek a hosszával osztok? |
+
+A kérdések közös része: **mi van most a változóban?** Az üzenet a gyanút adja, a választ a program értékei.
+
+:::exercise id=pb-nyom objective=o2 kind=predict ladder=try check=pb_nyom
+**Olvasd el alulról.** Egy bolt programja így állt le (a `^` jelek sorai nélkül):
+
+> `Traceback (most recent call last):`
+> `File "bolt.py", line 21, in <module>`
+> `    nyugta(["alma 3", "körte", "szilva 12"])`
+> `File "bolt.py", line 15, in nyugta`
+> `    osszeg += tetel(sor)`
+> `File "bolt.py", line 8, in tetel`
+> `    darab = int(sor.split()[1])`
+> `IndexError: list index out of range`
+:::
+
+```python starter=pb-nyom
+# Melyik függvényben állt meg a program?
+megallt = "?"
+
+# Melyik függvény hívta azt?
+hivta = "?"
+
+# Melyik listaelemnél történt? (a szöveg)
+adat = "?"
+
+# A "szilva 12" sor már sorra került? "igen" vagy "nem"
+szilva = "?"
+```
+
+```python solves=pb-nyom
+megallt = "tetel"
+hivta = "nyugta"
+adat = "körte"
+szilva = "nem"
+```
+
+:::hint for=pb-nyom level=1
+Az `IndexError` szerint a `split` eredményében nincs 1-es sorszámú elem. A három szöveg közül melyik esik egyetlen darabra?
+:::
+
+:::solution for=pb-nyom
+Alulról: a `tetel` függvény 8. sorában állt meg, őt a `nyugta` hívta a 15. sorból. Hogy melyik adatnál, azt a visszakövetés **nem** írja ki, ki kellett következtetni: `"körte".split()` egyelemű lista, nincs `[1]` eleme. A szilva már nem került sorra.
+
+Ha a lista ezer elemű volna, ránézésre nem menne. Ilyenkor a megállás elé kerül egy `print(f"{sor=}")`, és az utolsó kiírt sor a keresett adat.
 :::
 
 Két szót érdemes külön tartani. A [[tünet]] az, amit látsz: a program leáll az `atlag` közben. Az [[ok]] az, ami miatt történt: az egyik futó nem ért célba, és az ideje helyén ez áll: `DNF` (*did not finish*). A tünetet el lehet tüntetni úgy is, hogy az ok megmarad: például ha a rossz sort egyszerűen átugrod, elkészül egy átlag, amelyből hiányzik egy futó, és erről senki nem tud. Egy csendben rossz szám rosszabb, mint egy hibaüzenet.
@@ -158,11 +216,66 @@ A ciklus nem áll meg az első találatnál, hanem felülírja: így marad meg a
 A `[-1]` és a `[-2]` a sor végétől számol, ezért mindegy, hány vessző van az útvonalban. Fejben ugyanezt csinálod: lentről indulsz, átugrod a könyvtár sorait, és megállsz a saját kódodnál.
 :::
 
+:::exercise id=pb-tunet objective="o1 o4" kind=design ladder=try check=pb_tunet
+**Tünet vagy ok?** Egy színház jegyfoglalójáról hat mondat érkezett. Írd be mindegyikhez: `"tünet"` (amit látni), `"ok"` (ami miatt történik, és javítani lehet), vagy `"találgatás"` (sem nem látta senki, sem nem ellenőrizhető így).
+:::
+
+```python starter=pb-tunet
+# „A 12. sor 5. széket ketten is megkapták.”
+a = "?"
+
+# „Biztos túlterhelt a szerver.”
+b = "?"
+
+# „A program előbb nyomtat, és csak utána jegyzi fel, hogy a szék elkelt.”
+c = "?"
+
+# „A foglalás gomb után harminc másodpercig nem történik semmi.”
+d = "?"
+
+# „Valami gond van az adatbázissal.”
+e = "?"
+
+# „A székek listája 0-tól számoz, a jegy 1-től, és a kiírásnál elmaradt a + 1.”
+f = "?"
+```
+
+```python solves=pb-tunet
+a = "tünet"
+b = "találgatás"
+c = "ok"
+d = "tünet"
+e = "találgatás"
+f = "ok"
+```
+
+:::hint for=pb-tunet level=1
+Az okból tudni lehet, mit kell átírni. A tünetet egy képernyőképpel lehetne igazolni.
+:::
+
+:::solution for=pb-tunet
+Az `a` és a `d` megfigyelés: aki ott volt, látta. A `c` és az `f` megnevezi a program egy lépését, és azonnal látszik belőle a javítás.
+
+A `b` és az `e` magabiztosan hangzik, de nem következik belőle semmi. Ettől még igaz lehet: feltevés lesz belőle, ha hozzáteszed, mit kellene látni, ha így volna. „Ha a szerver túlterhelt, akkor éjjel gyors.” Ez már ellenőrizhető.
+:::
+
 ## Idézd elő, aztán kicsinyítsd
 
 Amíg nem tudod **bármikor** előidézni a hibát, addig azt sem fogod tudni, megjavítottad-e. Az első cél ezért nem a javítás, hanem egy olyan bemenet, amelynél mindig jelentkezik.
 
 A második cél az, hogy ez a bemenet kicsi legyen. Kétszáz futó adatai között bármi lehet a baj. Két futónál alig marad kérdés. A csökkentés szinte gépiesen megy: hagyj el valamit, nézd meg, megvan-e még a hiba. Ha megvan, az elhagyott rész nem számított.
+
+### Ha ötleted sincs, hol kezdd
+
+A legrosszabb pillanat az, amikor a kód jó, az eredmény rossz, és semmi nem jut eszedbe. Ilyenkor ne ötletet keress, hanem tedd fel sorban ezeket a kérdéseket. Mindegyikre van válasz, és mindegyik elvesz valamennyit a lehetőségekből:
+
+1. **Mit vártam, és mit kaptam?** Szó szerint, leírva. Meglepően sokszor itt derül ki, hogy a várakozás volt téves.
+2. **Működött már valaha?** Ha igen, mi változott azóta: a kód, az adat vagy a gép? Erre a [15. fejezet](chapter:O7a) `git diff` parancsa a leggyorsabb.
+3. **Mindig jelentkezik?** Ha nem: mi a közös azokban az esetekben, amikor igen?
+4. **Mi a legkisebb bemenet, amellyel még megvan?**
+5. **Melyik az utolsó pont, ahol az érték még biztosan jó?**
+
+Az ötödik kérdésnél már nem ötletre van szükség, csak egy kiíratásra. A fejezet hátralévő része a harmadik, a negyedik és az ötödik kérdés megválaszolásáról szól.
 
 ```python id=ex2 level=2
 def atlag(idok):
@@ -173,8 +286,10 @@ def atlag(idok):
     return osszeg // len(idok)
 
 def hibas(idok):
-    varhato = sum(int(ido[:2]) * 60 + int(ido[3:]) for ido in idok) / len(idok)
-    return atlag(idok) != varhato
+    mp = 0
+    for ido in idok:
+        mp += int(ido[:2]) * 60 + int(ido[3:])
+    return atlag(idok) != mp / len(idok)
 
 idok = ["24:10", "26:30", "25:05", "31:00", "28:45", "24:59"]
 print("eredeti:", len(idok), "adat, hibás:", hibas(idok))
@@ -195,12 +310,12 @@ legkisebb: ['31:00', '24:59'] 1679
 
 :::explain for=ex2
 - L1-6: A vizsgált függvény összead, majd oszt. Néha fél másodpercnyivel eltér a kézzel számolt átlagtól.
-- L8-10: Ahhoz, hogy a gép keresse a legkisebb példát, neki kell eldöntenie, hibás-e egy eredmény. Ezért az átlagot egy másik úton is kiszámoljuk, és a kettőt összehasonlítjuk.
-- L12-13: Hat adat, amelynél a hiba jelentkezik. Az első lépés mindig ez: tényleg előidézi-e?
-- L14-16: Sorban minden elemre megnézzük, milyen lenne a lista **nélküle**.
-- L17-18: Ha nélküle is hibás az eredmény, az az elem nem kellett a hibához, végleg elhagyjuk. Az `i` nem nő, mert a helyére a következő elem csúszott.
-- L19-20: Ha nélküle eltűnt a hiba, akkor az az elem fontos: marad, és továbblépünk.
-- L21: A végeredmény két futó. Ennyi adatnál a hibát már fejben is követni lehet.
+- L8-12: Ahhoz, hogy a gép keresse a legkisebb példát, neki kell eldöntenie, hibás-e egy eredmény. Ezért az átlagot egy másik úton is kiszámoljuk: a szöveg elejéből és végéből, és a `/` jellel osztva. Ha a kettő eltér, megvan a hiba.
+- L14-15: Hat adat, amelynél a hiba jelentkezik. Az első lépés mindig ez: tényleg előidézi-e?
+- L16-18: Sorban minden elemre megnézzük, milyen lenne a lista **nélküle**.
+- L19-20: Ha nélküle is hibás az eredmény, az az elem nem kellett a hibához, végleg elhagyjuk. Az `i` nem nő, mert a helyére a következő elem csúszott.
+- L21-22: Ha nélküle eltűnt a hiba, akkor az az elem fontos: marad, és továbblépünk.
+- L23: A végeredmény két futó. Ennyi adatnál a hibát már fejben is követni lehet.
 :::
 
 A hat adatból kettő maradt, és ezeket már kézzel is ki lehet számolni: 31:00 az 1860, 24:59 az 1499 másodperc, az összegük 3359, a fele 1679,5. A függvény 1679-et ad: a `//` elhagyja a törtrészt. A kis példa szinte rámutat az okra.
@@ -210,7 +325,7 @@ A hat adatból kettő maradt, és ezeket már kézzel is ki lehet számolni: 31:
 
 **Hogyan működik?** Az [[előidézés]] azt jelenti, hogy ismered azt a bemenetet és azokat a lépéseket, amelyek után a hiba **mindig** jelentkezik. A [[legkisebb példa]] az a bemenet, amelyből már semmit nem lehet elhagyni úgy, hogy a hiba megmaradjon. Közben minden elhagyott elem egy kizárt gyanúsított.
 
-**Mire használjuk?** Saját keresésnél, és akkor is, ha segítséget kérsz. A legkisebb példából gyakran magadtól is rájössz az okra, mielőtt elküldenéd. A végén ez lesz a regressziós teszted.
+**Miről ismered fel?** „Néha rossz.” „Nálam működik.” „Kétszáz sornál leáll.” Ezekből a mondatokból hiányzik az, hogy **mikor**. Akkor is ez kell, ha segítséget kérsz: a legkisebb példából gyakran magadtól rájössz az okra, mielőtt elküldenéd. A végén ez lesz a regressziós teszted.
 
 **Mire figyelj?** Figyeld, hogy **ugyanaz** a hiba maradjon meg, ne egy másik. Ha a csökkentés közben üres listáig jutsz, és nullával osztás miatt áll le a program, az már egy másik történet. Ezért van a fenti ciklusban a `nelkule and` rész.
 :::
@@ -303,7 +418,7 @@ Az eredményről tudjuk, hogy rossz, a bemenetről, hogy jó. A keresett hely ot
 
 **Hogyan működik?** A [[köztes érték]] az, ami két lépés között a változókban van. A legegyszerűbb módszer kiíratni. A második a lépésenkénti futtatás: a StackLabban a *Lépésenként* gomb, a saját gépeden a szerkesztő hibakeresője. Ott [[töréspont|töréspontot]] teszel egy sorra (kattintás a sorszám elé), F5-tel indítasz, és a program ott megáll. Minden változó értéke látszik, az F10 pedig egy sorral továbblép.
 
-**Mire használjuk?** Mielőtt megnéznéd az értéket, **mondd ki, mit vársz**. Ha egyezik, az a lépés tisztázva van. Ha nem, megvan a hely, ahonnan visszafelé kell menni.
+**Miről ismered fel?** Nincs hibaüzenet, csak rossz szám, és a számítás több lépésből áll. Mielőtt megnéznéd egy lépés értékét, **mondd ki, mit vársz**. Ha egyezik, az a lépés tisztázva van. Ha nem, megvan a hely, ahonnan visszafelé kell menni.
 
 **Mire figyelj?** A kiíratás is módosítás. A végén vedd ki mindet; a `git diff` megmutatja, maradt-e. És ne írass ki mindent: ötven sor kimenetben ugyanúgy keresgélni kell, mint a kódban.
 :::
@@ -366,11 +481,11 @@ while rossz - jo > 1:
         rossz = kozep
     else:
         jo = kozep
-print(f"a(z) {rossz}. adat: {meresek[rossz - 1]}, {probak} próba")
+print(f"{rossz}. adat: {meresek[rossz - 1]}, {probak} próba")
 ```
 
 ```output for=ex4
-a(z) 1875. adat: -999, 12 próba
+1875. adat: -999, 12 próba
 ```
 
 :::explain for=ex4
@@ -388,13 +503,54 @@ a(z) 1875. adat: -999, 12 próba
 
 **Hogyan működik?** A [[felezés]] során egyetlen próba kizárja a gyanúsítottak felét. Ehhez két biztos pont kell: egy, ahol még jó, és egy, ahol már rossz. A kettő között középen kérdezel, és az egyik végpontot odahúzod. Háromezer adathoz tizenkét kérdés elég, egymillióhoz húsz.
 
-**Mire használjuk?** Adatsornál (melyik sor?), több lépéses számításnál (a középső lépés után még jó?), beállításoknál (a felét visszaállítva is rossz?), és a Git előzményeinél (melyik commit?).
+**Miről ismered fel?** Hosszú a sor, és a két végéről tudsz valamit: az eleje még jó, a vége már rossz. Ez lehet adatsor (melyik elem?), számítás (a középső lépés után még jó?), beállítás (a felét visszaállítva is rossz?) vagy előzmény (melyik commit?).
 
 **Mire figyelj?** Csak akkor működik, ha a jó és a rossz között **egyetlen** váltás van. Ha két hibás adat van, az elsőt találod meg; javítás után kezdd újra. Ha a hiba véletlenszerűen jön, a felezés félrevisz.
 :::
 
 :::claim id=c-felezes
 Nagy rendszernél a felezés gyorsabb a sorban haladásnál: kettéosztod a rendszert, eldöntöd, melyik fele működik rendben, és ezt ismétled.
+:::
+
+:::exercise id=pb-utvonal objective=o3 kind=predict ladder=try check=pb_utvonal
+**Merre lép?** Tizenhat láda alma közül a sorban valahol megbújik egy romlott, és egy szaglóműszer annyit tud megmondani, van-e romlott az **első n ládában**. A [5. példa](example:ex4) módszerével keresel: `jo = 0`, `rossz = 16`. A romlott a 11. ládában van, de ezt csak mi tudjuk.
+:::
+
+```python starter=pb-utvonal
+# Melyik n értékekkel kérdezed meg a műszert, sorban?
+kerdesek = [8]
+
+# Hány kérdés kellene egy 64 ládás sorhoz?
+hatvannegy = "?"
+```
+
+```python solves=pb-utvonal
+kerdesek = [8, 12, 10, 11]
+hatvannegy = 6
+```
+
+:::hint for=pb-utvonal level=1
+Két számot jegyezz: `jo` és `rossz`. A kérdés mindig a kettő fele. Az első 8 ládában nincs romlott, tehát a `jo` lesz 8.
+:::
+
+:::solution for=pb-utvonal
+| `jo` | `rossz` | kérdés | van benne romlott? |
+| --- | --- | --- | --- |
+| 0 | 16 | 8 | nincs, `jo = 8` |
+| 8 | 16 | 12 | van, `rossz = 12` |
+| 8 | 12 | 10 | nincs, `jo = 10` |
+| 10 | 12 | 11 | van, `rossz = 11` |
+
+A kettő szomszédos, tehát a 11. a romlott. Tizenhatnál négy kérdés kellett, és minden duplázás csak **egyet** ad hozzá: 32-nél öt, 64-nél hat.
+:::
+
+Ugyanez a módszer egy számítás lépései között is működik. Itt nincs műszer: neked kell megmondanod minden értékről, hogy jó-e.
+
+:::viz id=v-nyomozas kind=probe
+```json
+{"title": "Melyik lépés rontotta el?", "items": [{"title": "Egy könyvesbolt napi bevételéből szállítási költséggel együtt számla készül. Ha egy könyvből összesen 5000 forint fölött fogyott, arra 10% kedvezmény jár; 10 000 forint alatt a szállítás 990 forint.", "input": "['Dűne;2;3490', 'Micimackó; 1;2990', 'Dűne;1;3490']", "want": "'Fizetendő: 12413 Ft'", "steps": [{"does": "sorok felvágása a pontosvesszőnél", "code": "[sor.split(\";\") for sor in x]", "value": "[['Dűne', '2', '3490'], ['Micimackó', ' 1', '2990'], ['Dűne', '1', '3490']]"}, {"does": "a darab és az ár számmá alakítása", "code": "[(cim, int(db), int(ar)) for cim, db, ar in x]", "value": "[('Dűne', 2, 3490), ('Micimackó', 1, 2990), ('Dűne', 1, 3490)]"}, {"does": "darab szorozva az árral", "code": "[(cim, db * ar) for cim, db, ar in x]", "value": "[('Dűne', 6980), ('Micimackó', 2990), ('Dűne', 3490)]"}, {"does": "összevonás könyvenként", "code": "dict(x)", "value": "{'Dűne': 3490, 'Micimackó': 2990}", "want": "{'Dűne': 10470, 'Micimackó': 2990}"}, {"does": "10% kedvezmény 5000 forint fölött", "code": "{cim: ar * 90 // 100 if ar > 5000 else ar for cim, ar in x.items()}", "value": "{'Dűne': 3490, 'Micimackó': 2990}"}, {"does": "végösszeg", "code": "sum(x.values())", "value": "6480"}, {"does": "szállítás hozzáadása 10 000 forint alatt", "code": "x + 990 if x < 10000 else x", "value": "7470"}, {"does": "kiírás", "code": "f\"Fizetendő: {x} Ft\"", "value": "'Fizetendő: 7470 Ft'"}], "fixed": "{cim: sum(ar for c, ar in x if c == cim) for cim, _ in x}", "why": "A dict(…) egy kulcshoz egy értéket tart meg: a második Dűne-sor felülírta az elsőt. A hiányzó 6980 forint miatt nincs kedvezmény, és szállítási költség is került a számlára. Egyetlen rossz lépésből így lett három furcsaság."}, {"title": "Három nap méréseiből a legmelegebb nap neve kell nagybetűvel. A 10 foknál hidegebb napok nem számítanak.", "input": "'kedd 14.5, szerda 9, csütörtök 21'", "want": "'CSÜTÖRTÖK'", "steps": [{"does": "felvágás a vesszőknél", "code": "x.split(\",\")", "value": "['kedd 14.5', ' szerda 9', ' csütörtök 21']"}, {"does": "a szélső szóközök levágása", "code": "[resz.strip() for resz in x]", "value": "['kedd 14.5', 'szerda 9', 'csütörtök 21']"}, {"does": "nap és érték szétválasztása", "code": "[resz.split() for resz in x]", "value": "[['kedd', '14.5'], ['szerda', '9'], ['csütörtök', '21']]"}, {"does": "az érték számmá alakítása", "code": "[(nap, float(fok)) for nap, fok in x]", "value": "[('kedd', 14.5), ('szerda', 9.0), ('csütörtök', 21.0)]"}, {"does": "a 10 foknál hidegebbek kihagyása", "code": "[par for par in x if par[1] >= 10]", "value": "[('kedd', 14.5), ('csütörtök', 21.0)]"}, {"does": "rendezés, a legmelegebb elöl", "code": "sorted(x, key=lambda par: par[1])", "value": "[('kedd', 14.5), ('csütörtök', 21.0)]", "want": "[('csütörtök', 21.0), ('kedd', 14.5)]"}, {"does": "az első nap neve", "code": "x[0][0]", "value": "'kedd'"}, {"does": "nagybetűsítés", "code": "x.upper()", "value": "'KEDD'"}], "fixed": "sorted(x, key=lambda par: par[1], reverse=True)", "why": "A rendezés növekvő sorrendet ad, ezért a leghidegebb nap került előre. A két utolsó lépés hibátlanul dolgozott, csak rossz listát kapott."}]}
+```
+Az eredmény rossz, a bemenet jó, és nyolc lépés van a kettő között. Kérdezz rá annyi lépésre, amennyire kell, és mindegyiknél döntsd el, jó-e még az érték. Az ábra kizárja, amit a válaszod kizár. Háromnál több kérdésre egyik esetnél sincs szükség.
 :::
 
 :::exercise id=pb-felez objective="o3" kind=program ladder=try check=pb_felez
@@ -472,7 +628,7 @@ Rendezés másodpercek szerint. Teszt: teszt_verseny.py, a két futóval.
 
 **Hogyan működik?** A [[hibanapló]] egy hibáról szól, öt résszel: **tünet** (mit látsz, pontosan), **előidézés** (mitől jelentkezik mindig), **feltevések** (mi okozhatja, melyik próba dönti el, mi lett az eredménye), **ok**, **javítás** (melyik teszt őrzi). A [[feltevés]] akkor jó, ha van olyan próba, amely **megcáfolhatja**. „Valami az adatokkal” nem az; „a vessző miatt háromfelé vágja” igen.
 
-**Mire használjuk?** Minden olyan hibánál, amelyet öt perc alatt nem találsz meg. A leírás közben gyakran magadtól észreveszed, mit hagytál ki.
+**Miről ismered fel?** Öt perce keresed, és még nincs meg. Vagy azon kapod magad, hogy olyasmit próbálsz, amit egyszer már kipróbáltál. A leírás közben gyakran magadtól észreveszed, mit hagytál ki.
 
 **Mire figyelj?** Egyszerre egy dolgot változtass, és próba után állítsd vissza. Ha egy próba cáfol, ne magyarázd meg, miért lehet mégis igazad: írd le, hogy elvetve, és menj tovább.
 :::
@@ -520,6 +676,61 @@ Ha mindkét feltevés ugyanazt jósolja, a próba eredménye egyiket sem zárja 
 A példában az első két lista mindkét feltevés szerint ugyanúgy rendeződik. Aki ezekkel próbálkozik, „igazolva” látja azt, amelyiket éppen hiszi.
 
 Ez a legfontosabb szokás az egész fejezetben: próba **előtt** mondd ki, mit jósol a feltevésed, és mi volna az az eredmény, amelytől elveted.
+:::
+
+### Ha segítséget kérsz
+
+A napló másra is jó: ebből lesz a jó kérdés, akár kollégának, akár egy fórumra írod. Aki válaszol, nem látja a gépedet, ezért öt dolgot kell megkapnia:
+
+| Rész | Rossz | Jó |
+| --- | --- | --- |
+| mit szeretnél | „nem megy a program” | „a futók listáját idő szerint szeretném rendezni” |
+| a legkisebb példa | a teljes, háromszáz soros fájl | négy sor, amely magában is lefut |
+| mit vártál | „hogy jó legyen” | `['9:58', '10:02']` |
+| mit kaptál | „hibát ír” | szó szerint bemásolva: `['10:02', '9:58']` |
+| mit zártál ki | „mindent próbáltam” | „két 10 perc fölötti idővel jó a sorrend” |
+
+A példából vedd ki, ami bizalmas: neveket, jelszavakat, útvonalakat. Ha kitalált adattal is jelentkezik a hiba, azt küldd el.
+
+:::exercise id=pb-kerdes objective="o1 o4" kind=design ladder=try check=pb_kerdes
+**Mi hiányzik belőle?** Valaki ezt írta egy fórumra:
+
+> Sziasztok! A születésnapokat szeretném időrendbe rakni, és sehogy sem jó. Itt a kód:
+> `print(sorted(["3.12", "11.2", "7.30"]))`
+> Ezt írja ki: `['11.2', '3.12', '7.30']`
+> Tudtok segíteni?
+
+Nézd végig az öt részt. Mindegyikhez írd be: `"megvan"` vagy `"hiányzik"`.
+:::
+
+```python starter=pb-kerdes
+celja = "?"
+legkisebb_pelda = "?"
+mit_vart = "?"
+mit_kapott = "?"
+mit_zart_ki = "?"
+
+# Mi az ok? "a sorted hibás" / "szövegként rendez" / "rossz a vesszők száma"
+ok = "?"
+```
+
+```python solves=pb-kerdes
+celja = "megvan"
+legkisebb_pelda = "megvan"
+mit_vart = "hiányzik"
+mit_kapott = "megvan"
+mit_zart_ki = "hiányzik"
+ok = "szövegként rendez"
+```
+
+:::hint for=pb-kerdes level=1
+Hasonlítsd össze a táblázat második oszlopával. Az okhoz: milyen típusú a lista három eleme?
+:::
+
+:::solution for=pb-kerdes
+Ez egy egészen jó kérdés: van célja, egysoros példája, és a kimenet is ott van. Hiányzik, hogy **mit várt** (`['3.12', '7.30', '11.2']`), és hogy mit zárt ki.
+
+Ha a várt sort is odaírta volna, valószínűleg maga is meglátja: csak a 11. hónap van rossz helyen, az egyetlen kétjegyű. A dátumok szövegek, és az `1` karakter megelőzi a `3`-at.
 :::
 
 ## A gyakorlatban
@@ -659,6 +870,39 @@ NAPLO = [
 print(rangsor(osszesit(NAPLO)))
 ```
 
+```python solves=gy-olvasonaplo alt="lépésenként, nevesített segédfüggvénnyel"
+def osszesit(sorok):
+    oldalak = {}
+    for sor in sorok:
+        nev, cim, darab = sor.split(";")
+        if nev not in oldalak:
+            oldalak[nev] = 0
+        oldalak[nev] += int(darab)
+    return oldalak
+
+
+def oldalszam(par):
+    return par[1]
+
+
+def rangsor(oldalak):
+    parok = sorted(oldalak.items(), key=oldalszam, reverse=True)
+    sorok = []
+    for nev, darab in parok:
+        sorok.append(f"{darab} oldal: {nev}")
+    return sorok
+
+
+NAPLO = [
+    "Zoli;Kincses sziget;240",
+    "Eta;A két torony;420",
+    "Zoli;Rumini;180",
+    "Eta;A gyűrű szövetsége;600",
+    "Zoli;Pöttyös Panni;120",
+]
+print(rangsor(osszesit(NAPLO)))
+```
+
 :::hint for=gy-olvasonaplo level=1
 Az első hiba két Zoli-sorral is előjön. A 120 pontosan az utolsó könyvének az oldalszáma: mit tesz az értékadás, ha a kulcs már létezik?
 :::
@@ -670,7 +914,77 @@ A második hiba két sorral is előjön: `"95 oldal"` és `"240 oldal"` szövegk
 :::solution for=gy-olvasonaplo
 Az első hiba: az értékadás felülír, gyűjteni kell. A második: a rendezés a kész **szövegeket** hasonlította össze.
 
+A hosszabb megoldás ugyanezt lassabban mondja el: külön lépés, amikor egy név először fordul elő, és külön függvény mondja meg, mi szerint rendezünk. Hibakereséskor ez előny, mert minden lépés után van hely egy kiíratásnak.
+
 Vedd észre, hogy az egyik hiba eltakarta a másikat. A `NAPLO` adataival a kiírt két szám 600 és 120: mindkettő három jegyű, ezért a rendezés jónak látszott. Az első javítás után 1020 és 540 a helyes összeg, és a rossz sorrend itt is megjelenik. Ezért javítunk egyszerre egyet, és ezért futtatunk utána mindent újra.
+:::
+
+:::exercise id=gy-keret objective=o1 kind=modify follows=pb-kicsi ladder=independent check=gy_keret
+**Véges türelemmel.** A [4. próba](task:pb-kicsi) megoldása jó, csak a valóságban egy próba percekig is tarthat. Két új kérés:
+
+- A függvény mondja meg, hányszor hívta meg a `hibas` függvényt. Az eredmény ezért egy pár: `(lista, próbák száma)`. Ha az eredeti lista sem hibás, `(None, 1)`.
+- Legyen egy elhagyható, harmadik adata, a `keret`: legfeljebb ennyi próbát tehet, az elsőt is beleszámítva. Ha elfogyott, adja vissza, ameddig eljutott. Keret nélkül addig megy, amíg lehet. A keret legalább 1.
+:::
+
+```python starter=gy-keret
+def legkisebb(elemek, hibas):
+    if not hibas(elemek):
+        return None
+    i = 0
+    while i < len(elemek):
+        nelkule = elemek[:i] + elemek[i + 1:]
+        if hibas(nelkule):
+            elemek = nelkule
+        else:
+            i += 1
+    return elemek
+
+
+def baj(lista):
+    return 8 in lista and 1 in lista
+
+
+print(legkisebb([5, 8, 3, 9, 1], baj))
+```
+
+```python solves=gy-keret
+def legkisebb(elemek, hibas, keret=None):
+    probak = 1
+    if not hibas(elemek):
+        return None, probak
+    i = 0
+    while i < len(elemek) and (keret is None or probak < keret):
+        nelkule = elemek[:i] + elemek[i + 1:]
+        probak += 1
+        if hibas(nelkule):
+            elemek = nelkule
+        else:
+            i += 1
+    return elemek, probak
+
+
+def baj(lista):
+    return 8 in lista and 1 in lista
+
+
+print(legkisebb([5, 8, 3, 9, 1], baj))
+print(legkisebb([5, 8, 3, 9, 1], baj, 3))
+```
+
+:::hint for=gy-keret level=1
+Hol hívja meg a függvény a `hibas`-t? Két helyen, tehát a számláló is két helyen változik.
+:::
+
+:::hint for=gy-keret level=2
+A ciklus feltétele két részből áll: van még elem, **és** (nincs keret, vagy még nem fogyott el).
+:::
+
+:::solution for=gy-keret
+A számláló 1-ről indul, mert az első hívás már az előidézés ellenőrzésénél megtörténik.
+
+A keretet a ciklus **feltétele** figyeli, ezért az utolsó megengedett próba eredménye még beleszámít. Ha a vizsgálat a ciklus végén állna, `keret = 1` esetén is lefutna egy próba.
+
+Az elért lista keret esetén nem feltétlenül a legkisebb, de **hibás**: minden pillanatban olyan listánk van, amelynél a hiba jelentkezik. Ezért bármikor abba lehet hagyni, és ettől jó módszer ez a gyakorlatban.
 :::
 
 :::exercise id=gy-allomas objective="o1 o3 o4" kind=debug ladder=independent check=gy_allomas place=folder start=allomas
@@ -699,18 +1013,76 @@ A javítás kihagyja a −999 értéket, és üres napra `None` értéket ad. K�
 A naplóban természetes elvetett feltevés például: „a napok határa csúszott el egy órával”. Próba: a többi nap átlaga kézzel számolva is jó, tehát nem.
 :::
 
+:::exercise id=gy-terv objective="o1 o4" kind=design ladder=independent check=gy_terv
+**Kétszer jött a meghívó.** Egy könyvklub programja hetente levelet küld a tagoknak. A bejelentés: *„Néhányan két példányt kapnak, a többiek egyet.”* A programot egy időzítő indítja minden hétfőn. Három feltevés van:
+
+- **A**: a program hétfőnként kétszer indul el;
+- **B**: ezek a tagok kétszer szerepelnek a listában, eltérő írásmóddal (`eva@example.com`, `Eva@example.com`);
+- **C**: a küldés hiba esetén újrapróbálkozik, és néha az első levél is odaért.
+
+Tervezd meg a keresést, még a kód megnyitása előtt. Ahol betű a válasz, `"A"`, `"B"` vagy `"C"`.
+:::
+
+```python starter=gy-terv
+# Melyik feltevést zárja ki már maga a bejelentés?
+kizarva = "?"
+
+# A lista kisbetűsítve 40 különböző címet ad, eredetileg 43 sor van benne. Melyiket erősíti ez?
+lista = "?"
+
+# Ha a C az igaz, a következő héten ugyanazok kapnak kettőt? "igen" / "nem feltétlenül"
+jovo_het = "?"
+
+# Melyik a legkisebb példa a B kipróbálásához?
+# "a teljes lista" / "ugyanaz a cím kétféle írással" / "két különböző cím"
+pelda = "?"
+
+# Kinek küldöd a próbát?  "a tagoknak" / "saját magadnak"
+cimzett = "?"
+```
+
+```python solves=gy-terv
+kizarva = "A"
+lista = "B"
+jovo_het = "nem feltétlenül"
+pelda = "ugyanaz a cím kétféle írással"
+cimzett = "saját magadnak"
+```
+
+:::hint for=gy-terv level=1
+Ha a program kétszer futna le, hányan kapnának két levelet?
+:::
+
+:::hint for=gy-terv level=2
+Mindegyik feltevésnél kérdezd meg: ha ez igaz, mit kellene látnom? Hol tér el a három jóslat?
+:::
+
+:::solution for=gy-terv
+Ha a program kétszer indulna, **mindenki** két levelet kapna. A bejelentés egyetlen szava, a „néhányan” kizárta az A feltevést, próba nélkül.
+
+A három fölösleges sor a B mellett szól. A C mást jósolna: hetente más és más tag járna így. Ha ezt is ki akarod zárni, nézd meg, két héten ugyanazok voltak-e.
+
+A próba két sorból áll, és a te címedre megy. Élő rendszeren keresni a hibát úgy, hogy közben mindenki kap még egy levelet, új bejelentéseket szül.
+:::
+
 :::exercise id=gy-szallito objective="o2 o3" kind=debug ladder=transfer check=gy_szallito
 **Öt lépés, egy rossz szám.** Egy étterem heti rendelését számolja ki egy ötlépéses program. A séf szerint a `RENDELES` adataira hagymából **6 zsák** kellene (egy zsák 5 kg), de a program mást ír. Találd meg a hibás lépést úgy, hogy a **középső** lépés eredményével kezded, és onnan felezel. Javítsd ki; a többi lépéshez ne nyúlj.
 :::
 
 ```python starter=gy-szallito
+from math import ceil
+
 RENDELES = ["gulyás:60", "hagymaleves:67", "gulyás:20", "rántott hús:80"]
 HAGYMA_GRAMM = {"gulyás": 150, "hagymaleves": 200}
 ZSAK_KG = 5
 
 
 def adagok(rendeles):
-    return [(sor.split(":")[0], int(sor.split(":")[1])) for sor in rendeles]
+    parok = []
+    for sor in rendeles:
+        etel, db = sor.split(":")
+        parok.append((etel, int(db)))
+    return parok
 
 
 def osszevon(parok):
@@ -729,24 +1101,34 @@ def kilok(gramm):
 
 
 def zsakok(kg):
-    return int(-(-kg // ZSAK_KG))
+    return ceil(kg / ZSAK_KG)
 
 
 def hagyma(rendeles):
-    return zsakok(kilok(grammok(osszevon(adagok(rendeles)))))
+    parok = adagok(rendeles)
+    ossz = osszevon(parok)
+    gramm = grammok(ossz)
+    kg = kilok(gramm)
+    return zsakok(kg)
 
 
 print(hagyma(RENDELES))
 ```
 
 ```python solves=gy-szallito
+from math import ceil
+
 RENDELES = ["gulyás:60", "hagymaleves:67", "gulyás:20", "rántott hús:80"]
 HAGYMA_GRAMM = {"gulyás": 150, "hagymaleves": 200}
 ZSAK_KG = 5
 
 
 def adagok(rendeles):
-    return [(sor.split(":")[0], int(sor.split(":")[1])) for sor in rendeles]
+    parok = []
+    for sor in rendeles:
+        etel, db = sor.split(":")
+        parok.append((etel, int(db)))
+    return parok
 
 
 def osszevon(parok):
@@ -765,11 +1147,15 @@ def kilok(gramm):
 
 
 def zsakok(kg):
-    return int(-(-kg // ZSAK_KG))
+    return ceil(kg / ZSAK_KG)
 
 
 def hagyma(rendeles):
-    return zsakok(kilok(grammok(osszevon(adagok(rendeles)))))
+    parok = adagok(rendeles)
+    ossz = osszevon(parok)
+    gramm = grammok(ossz)
+    kg = kilok(gramm)
+    return zsakok(kg)
 
 
 print(hagyma(RENDELES))
@@ -927,6 +1313,40 @@ Egyenként.
 Lehet, hogy mind a három kellett, de ezt is csak így tudod meg.
 :::
 
+:::check id=k-valaszt-modszer objective="o2 o3" kind=choose
+Egy program 5000 sort dolgoz fel, és az egyiknél leáll: `ValueError: could not convert string to float: ''`. A visszakövetés megadja a függvényt és a sort. Mi a leggyorsabb út a hibás **adathoz**?
+
+- [ ] Felezem az 5000 sort
+  Működne, tizenhárom futtatással. De van gyorsabb.
+- [x] A leálló sor elé kiíratom az éppen feldolgozott sort, és az utolsó kiírást nézem
+  Egy futtatás. A program maga vezet oda, mert pontosan a rossz adatnál áll meg.
+- [ ] Átolvasom az 5000 sort üres mezőt keresve
+  Fárasztó, és egy szóköz üresnek látszik, pedig nem az.
+:::
+
+:::solution for=k-valaszt-modszer
+Kiíratás a leállás előtt.
+
+A felezés akkor kell, ha a program **nem** mondja meg, hol a baj, csak a végeredmény rossz. Ha leáll, a megállás helye ingyen adott információ.
+:::
+
+:::check id=k-valaszt-ido objective="o1 o4" kind=choose
+Egy hiba hetente egyszer jelentkezik, és eddig senki nem tudta előidézni. Mit teszel a programmal ma?
+
+- [ ] Kijavítom a legvalószínűbb okot, és várok egy hetet
+  Ha egy hétig nem jön, abból nem tudod, javult-e, vagy csak szerencséd volt.
+- [x] Beleteszek egy naplózást, amely legközelebb leírja a bemenetet és a köztes értékeket
+  Nem javít semmit, de a következő alkalom után lesz mivel előidézni.
+- [ ] Lezárom, amíg valaki elő nem idézi
+  A bejelentő sem tudja megmondani, mit figyeljen.
+:::
+
+:::solution for=k-valaszt-ido
+Előbb adatot gyűjtesz.
+
+A naplózásról a [37. fejezet](chapter:P13b) szól majd részletesen. Addig is elég, ha a program a furcsa pillanatban kiírja a bemenetét egy fájlba.
+:::
+
 ## Vizsgafeladat
 
 :::exam id=v-klub objective="o1 o2 o4" check=v_klub
@@ -966,7 +1386,8 @@ def eredmeny(sorok):
     pontok = {}
     for sor in sorok:
         nev, film, pont = sor.split(";")
-        pontok[nev.strip().lower(), film.strip()] = int(pont)
+        kulcs = (nev.strip().lower(), film.strip())
+        pontok[kulcs] = int(pont)
     ossz = {}
     for (nev, film), pont in pontok.items():
         ossz[film] = ossz.get(film, 0) + pont
@@ -989,11 +1410,11 @@ print(eredmeny(["Anna;Macskafogó;5", "Péter;Liliomfi;4", "Anna;Macskafogó;2",
 
 :::explain for=ex6
 - L1-3: Szavazatok érkeznek, és rangsor lesz belőlük. A `pontok` kulcsa a név **és** a film együtt, az értéke a legutóbbi pont.
-- L4-6: Sorban haladunk, és sima értékadást használunk, ezért ugyanannak az embernek a későbbi szavazata felülírja a korábbit. A név egységes alakban kerül a kulcsba, hogy a „Péter” és a „péter” egy ember legyen.
-- L7-9: Itt viszont gyűjteni kell: egy filmhez több ember pontja adódik össze.
-- L10: Csökkenő pont, azon belül növekvő név szerint rendez: a mínusz csak a pontot fordítja meg.
-- L12-14: A három bejelentés legkisebb esete, mindegyik egy-egy állításban. Ha valamelyik hiba visszajönne, itt derülne ki.
-- L15: Az eredeti, teljes példa.
+- L4-7: Sorban haladunk, és sima értékadást használunk, ezért ugyanannak az embernek a későbbi szavazata felülírja a korábbit. A név egységes alakban kerül a kulcsba, hogy a „Péter” és a „péter” egy ember legyen.
+- L8-10: Itt viszont gyűjteni kell: egy filmhez több ember pontja adódik össze.
+- L11: Csökkenő pont, azon belül növekvő név szerint rendez: a mínusz csak a pontot fordítja meg.
+- L13-15: A három bejelentés legkisebb esete, mindegyik egy-egy állításban. Ha valamelyik hiba visszajönne, itt derülne ki.
+- L16: Az eredeti, teljes példa.
 :::
 
 ## A saját programod

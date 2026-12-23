@@ -173,13 +173,12 @@ function Meter({ side, label }: { side: MasterySide; label: string }) {
 }
 
 /** Did the knowledge stay? Only a success weeks after the first one can tell (ADR 0031). */
-function Lasting({ l }: { l: Assessment["objectives"][number]["lasting"] }) {
-  const text = !l ? "az első önállóan megoldott helyzet után mérhető"
-    : l.done ? "igen: hetekkel később is ment"
+function Lasting({ l }: { l: NonNullable<Assessment["objectives"][number]["lasting"]> }) {
+  const text = l.done ? "igen: hetekkel később is ment"
       : inDays(l.due!) === "ma" ? "most mérhető: kérj hozzá egy helyzetet"
         : `${inDays(l.due!)} mérhető, egy újabb helyzettel`;
   return (
-    <div className={`meter m-${l?.done ? "mastered" : "no-evidence"}`}>
+    <div className={`meter m-${l.done ? "mastered" : "no-evidence"}`}>
       <span className="meter-label">Tartós?</span>
       <span className="meter-text meter-wide">{text}</span>
     </div>
@@ -224,7 +223,7 @@ export function UnderstandingPanel({ cid, assessment, onOpen }: { cid: string; a
               <Meter side={o.theory} label="Megértés" />
               <Meter side={o.practice} label="Ismert feladat" />
               {o.transfer.items.length > 0 && <Meter side={o.transfer} label="Új helyzet" />}
-              {o.transfer.items.length > 0 && <Lasting l={o.lasting} />}
+              {o.lasting && <Lasting l={o.lasting} />}
               <Missing o={o} chapter={cid} />
             </li>
           ))}

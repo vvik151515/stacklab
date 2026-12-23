@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
-import { article, params, useChapter } from "../chapter";
+import { article, earlierWork, params, useChapter } from "../chapter";
 import { IconCheck, IconPlay, IconReset } from "../icons";
 import type { AstNode, CheckResult, RunResult } from "../types";
 import { CodeLines } from "../highlight";
@@ -24,17 +24,15 @@ const LADDER: Record<string, { label: string; tip: string }> = {
 
 /** An exercise: task, editor, automatic checks, a hint ladder and the worked solution. */
 export function Exercise({ n }: { n: AstNode }) {
-  const { chapter, index, record, item, updateItem } = useChapter();
+  const ctx = useChapter();
+  const { chapter, index, record, item, updateItem } = ctx;
   const p = params(n);
   const id = p.id ?? "";
   const name = String(n.attrs?.name);
   // a project in a program thread continues the program from the previous chapter
   const thread = name === "project" && p.thread && chapter.path.thread?.id === p.thread ? chapter.path.thread : null;
   const saveId = thread ? thread.item : id;
-  // a changed requirement continues the learner's own solution of an earlier task (ADR 0031)
-  const earlier = p.follows ? item(p.follows) : undefined;
-  const reached = !p.follows || Boolean(earlier?.solved || earlier?.revealed);
-  const carried = p.follows && reached ? (earlier?.solved && chapter.progress.code[p.follows]) || index.references[p.follows] : undefined;
+  const { reached, own, code: carried } = earlierWork(ctx, p.follows);
   const starter = thread ? thread.own_start ?? thread.start ?? index.starters[id] ?? "" : carried ?? index.starters[id];
   const hints = index.hints[id] ?? [];
   const solution = index.solutions[id];
@@ -162,7 +160,7 @@ export function Exercise({ n }: { n: AstNode }) {
         <p className="thread-start small">
           {!reached
             ? <>Ez a feladat a <a href={`#feladat-${p.follows}`}>korábbi megoldásodra</a> épül. Előbb azt oldd meg, és itt a saját kódodból folytathatod.</>
-            : earlier?.solved
+            : own
               ? <>Kiindulás: a saját megoldásod az <a href={`#feladat-${p.follows}`}>előző feladatból</a>.</>
               : <>Kiindulás: az <a href={`#feladat-${p.follows}`}>előző feladat</a> mintamegoldása.</>}
         </p>

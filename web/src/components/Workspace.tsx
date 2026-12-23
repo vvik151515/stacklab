@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { numbered } from "../labels";
 import { api } from "../api";
-import { ChapterContext, params, textOf, useChapter as useChapterCtx } from "../chapter";
+import { ChapterContext, earlierWork, params, textOf, useChapter as useChapterCtx } from "../chapter";
 import { IconCheck, IconPlay, IconReset, IconStep } from "../icons";
 import { navigate } from "../router";
 import type { AstNode, CheckResult, RunResult, TraceResult } from "../types";
@@ -52,9 +52,11 @@ export function Workspace({ id, item }: { id: string; item?: string }) {
 }
 
 function Bench({ item }: { item: Item }) {
-  const { chapter, index, record } = (useChapterCtx());
+  const ctx = useChapterCtx();
+  const { chapter, index, record } = ctx;
   const p = params(item.node);
-  const original = item.kind === "example" ? item.node.text ?? "" : index.starters[item.id] ?? "";
+  const earlier = earlierWork(ctx, p.follows);
+  const original = item.kind === "example" ? item.node.text ?? "" : earlier.code ?? index.starters[item.id] ?? "";
   const [code, setCode] = useState(chapter.progress.code[item.id] ?? original);
   const [run, setRun] = useState<RunResult | null>(null);
   const [trace, setTrace] = useState<TraceResult | null>(null);
@@ -89,6 +91,7 @@ function Bench({ item }: { item: Item }) {
     <div className="ws-grid">
       <section className="ws-pane ws-content" aria-label="Leírás">
         <h2>{item.kind === "exercise" ? "Feladat" : "Példa"} {item.id}</h2>
+        {!earlier.reached && <p className="small">Ez a feladat a {p.follows} megoldására épül. Előbb azt oldd meg, és itt a saját kódodból folytathatod.</p>}
         {item.kind === "exercise" ? <div className="article"><Blocks nodes={item.node.children ?? []} /></div> : (
           <>
             {explain.length > 0 ? (

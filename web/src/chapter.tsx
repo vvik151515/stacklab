@@ -33,6 +33,15 @@ export function useChapter(): ChapterCtx {
   return ctx;
 }
 
+/** A task with a changed requirement continues the learner's own solution of an earlier one (``follows=``, ADR 0031). */
+export function earlierWork({ chapter, index, item }: ChapterCtx, follows: string | undefined) {
+  if (!follows) return { reached: true, own: false, code: undefined };
+  const earlier = item(follows);
+  const own = Boolean(earlier?.solved);
+  const reached = own || Boolean(earlier?.revealed);
+  return { reached, own, code: reached ? (own && chapter.progress.code[follows]) || index.references[follows] : undefined };
+}
+
 export const params = (n: AstNode): Record<string, string> => (n.attrs?.params as Record<string, string>) ?? {};
 
 export { article, textOf };

@@ -1,0 +1,6 @@
+bemenet = "A"
+kimenet = "B"
+hatar = "A"
+tiltas = "B"
+pelda = "B"
+esetek = "egy sem"

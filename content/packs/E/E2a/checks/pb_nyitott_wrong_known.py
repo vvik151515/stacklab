@@ -1,0 +1,5 @@
+a = "eldől"
+b = "eldől"
+c = "eldől"
+d = "nyitott"
+oka = "d"

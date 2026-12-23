@@ -1,0 +1,5 @@
+a = "nyitott"
+b = "nyitott"
+c = "nyitott"
+d = "nyitott"
+oka = "c"

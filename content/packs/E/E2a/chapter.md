@@ -40,7 +40,9 @@ def szokoev(ev):
     return ev % 4 == 0 and ev % 100 != 0
 
 for ev, vart in [(2024, True), (2023, False), (1900, False), (2000, True)]:
-    print(ev, szokoev(ev), "rendben" if szokoev(ev) == vart else "HIBA")
+    kapott = szokoev(ev)
+    jel = "rendben" if kapott == vart else "HIBA"
+    print(ev, kapott, jel)
 ```
 
 ```output for=ex1
@@ -53,7 +55,7 @@ for ev, vart in [(2024, True), (2023, False), (1900, False), (2000, True)]:
 :::explain for=ex1
 - L1-2: A kapott függvény. A szökőévek szabálya három részből áll, ebben csak kettő van meg.
 - L4: A mi eseteink a szabályból jönnek, nem a kódból: egy szökőév, egy közönséges év és két századforduló.
-- L5: Mindet kiírjuk, nem állunk meg az első eltérésnél. A 2000-es sor `HIBA` jelzése mutatja meg a hiányzó harmadik részt.
+- L5-7: Minden évnél megjegyezzük, mit adott a függvény, és összevetjük azzal, ami a szabályból következik. Mindet kiírjuk, nem állunk meg az első eltérésnél. A 2000-es sor `HIBA` jelzése mutatja meg a hiányzó harmadik részt.
 :::
 
 A századfordulók közül minden negyedik mégis szökőév: 2000 az volt. A magyarázat meggyőző, a kód egyezik vele, és mindkettő ugyanazt hagyta ki. Három véletlenül választott évvel ezt valószínűleg nem veszed észre: 2001 és 2099 között nincs is olyan év, amelynél kiderülne.
@@ -65,7 +67,7 @@ A hiba nem figyelmetlenség. A modell olyan szöveget állít elő, amely **haso
 
 **Hogyan működik?** A nyelvi modell a kérés folytatásaként valószínű szöveget ír. A magyarázat **ugyanígy** készül, nem a kód elemzéséből: ezért lehet a magabiztos mondat és a hibás sor teljes összhangban. Jellegzetes fajtái: kimaradt határ vagy kivétel, csendben eldöntött kérdés, figyelmen kívül hagyott követelmény, nem létező függvény.
 
-**Mire használjuk?** Ha ismered a fajtáit, tudod, hol keresd. Ugyanott, ahol a tesztnél: a határokon, a kivételeknél, az üres bemenetnél.
+**Miről ismered fel?** Szép kód, magabiztos magyarázat, és egyetlen kipróbált példa. A hibát ott keresd, ahol a tesztnél is: a határokon, a kivételeknél, az üres bemenetnél. Ha ismeretlen függvénynévvel találkozol, annál is.
 
 **Mire figyelj?** A „minden esetre működik” mondat nem bizonyíték, csak szöveg. A saját rossz érzésed sem az. Bizonyíték az, amit le lehet futtatni.
 :::
@@ -144,9 +146,48 @@ A `None` jelentése fontos: „**ezek között** nem találtam”. Nem azt jelen
 
 **Hogyan működik?** A [[leírás]] öt kérdésre felel. Mi a bemenet, milyen típus, milyen határok között? Mi a kimenet, pontosan milyen alakban? Mi történik a határokon? Mi történik a különleges bemenetnél: üres, nulla, ismétlődő, fordított sorrend? Mit **nem** szabad: például módosítani a kapott listát. Végül két-három példa, amelyek között van kellemetlen is.
 
-**Mire használjuk?** Ez a kérés szövege, ez a teszted alapja, és később a dokumentáció. Ha a leírás kész, a tesztet még a kód **előtt** meg tudod írni, és akkor nem befolyásol az, amit a válaszban látsz.
+**Miről ismered fel?** Olyan mondatot írsz, amelyben ez áll: „értelmesen”, „szépen”, „ahogy szokás”. Ezek helyén a leírásban döntésnek kellene állnia. Ha a leírás kész, a tesztet még a kód **előtt** meg tudod írni, és akkor nem befolyásol az, amit a válaszban látsz.
 
 **Mire figyelj?** Külső szolgáltatásnak ne küldj jelszót, személyes adatot vagy olyan kódot, amelynek a kiadásáról nem te döntesz. A leíráshoz ezek szinte soha nem is kellenek: kitalált példa is megteszi.
+:::
+
+:::exercise id=pb-nyitott objective=o1 kind=design ladder=try check=pb_nyitott
+**Mi dől el, és mi marad nyitva?** A kérés: *„Írj `kerekit(ar)` függvényt. A bolt végösszegét 5 forintra kerekíti. Az ár egész szám, 0 vagy több.”* Mindegyik kérdéshez írd be: `"eldől"` vagy `"nyitott"`.
+:::
+
+```python starter=pb-nyitott
+# a) Lehet-e a bemenet 12,5?
+a = "?"
+
+# b) Lehet-e nulla?
+b = "?"
+
+# c) Mi legyen a 12 forintból: 10 vagy 15?
+c = "?"
+
+# d) Az eredmény szám legyen (15), vagy szöveg ("15 Ft")?
+d = "?"
+
+# Két válasz érkezett: 13-ra az egyik 10-et, a másik 15-öt ad. Melyik kérdés maradt nyitva? A betűje:
+oka = "?"
+```
+
+```python solves=pb-nyitott
+a = "eldől"
+b = "eldől"
+c = "nyitott"
+d = "nyitott"
+oka = "c"
+```
+
+:::hint for=pb-nyitott level=1
+Keresd meg a kérésben azt a szót, amelyik a kérdésre válaszol. Ha csak **sejted** a választ, az nyitott.
+:::
+
+:::solution for=pb-nyitott
+Az „egész szám, 0 vagy több” eldönti az első kettőt. A „kerekíti” szó viszont nem mondja meg, **merre**: a legközelebbihez vagy mindig lefelé. A kimenet alakjáról sincs szó.
+
+Aki a boltból tudja, hogyan kerekítenek a pénztárnál, könnyen eldöntöttnek hiszi a harmadikat. A kérést viszont olyasvalaki olvassa, aki nem járt ott. A jó leírás így folytatódna: *a legközelebbi 5-tel osztható egész számra; 12 → 10, 13 → 15*.
 :::
 
 Ha több választ kérsz ugyanarra, az eltérések megmutatják, hol volt hézag a kérésben.
@@ -226,9 +267,58 @@ páros darabnál: 30
 
 **Hogyan működik?** A [[kódátnézés]] rövid kérdéssor. Mit kap, és mit ad vissza **minden** ágon? Megváltoztat-e valamit a visszatérési értéken kívül? Ez a [[mellékhatás]]: a kapott lista módosítása, kiírás, fájl törlése. Ismerek-e minden nevet, amelyet használ? A leírás minden mondatához melyik sor tartozik? Ha egy mondathoz nem tartozik sor, az a követelmény kimaradt.
 
-**Mire használjuk?** AI kódjára, másik ember kódjára és a saját tegnapi kódodra ugyanígy.
+**Miről ismered fel?** Kaptál egy függvényt, és le tudnád futtatni. Állj meg előtte két percre. AI kódjára, másik ember kódjára és a saját tegnapi kódodra ugyanígy: a teszt csak azt nézi, amire rákérdezel, az olvasás azt is megtalálja, ami eszedbe sem jutott.
 
 **Mire figyelj?** Vigyél végig egy konkrét bemenetet, és mondd ki minden sor után, mi van a változókban. „Átfutottam, jónak látszik” nem átnézés. Amit nem értesz, azt ne vedd át: ha elromlik, neked kell megjavítani.
+:::
+
+:::viz id=v-atnezes kind=review
+```json
+{"title": "Melyik mondathoz melyik sor tartozik?", "items": [{"request": "Egy múzeum kérése: „Írj csoportjegy(letszam) függvényt, amely megadja a fizetendő összeget.” A részleteket öt mondat írja le.", "code": ["def csoportjegy(letszam):", "    if letszam == 0:", "        return None", "    fizet = letszam - letszam // 20", "    ar = 1800", "    if letszam > 10:", "        ar = ar * 0.8", "    return fizet * ar"], "needs": [{"text": "Egy jegy ára 1800 forint.", "lines": [5], "holds": true, "call": "csoportjegy(3)", "got": "5400", "want": "5400", "why": "A 8. sor ezzel az árral szoroz."}, {"text": "Legalább 10 főtől mindenki 20% kedvezményt kap.", "lines": [6, 7], "holds": false, "call": "csoportjegy(10)", "got": "18000", "want": "14400", "why": "A „legalább 10” a 10-et is jelenti, a > jel viszont kihagyja. Tizenegy főtől már jó, ezért könnyű nem észrevenni."}, {"text": "Minden huszadik ember ingyen mehet be.", "lines": [4], "holds": true, "call": "csoportjegy(40) == 38 * 1440", "got": "True", "want": "True", "why": "Az egész osztás megadja, hányszor van meg a 20 a létszámban: 40 főnél ketten nem fizetnek, 38-an igen."}, {"text": "Nulla vagy negatív létszámnál az eredmény None.", "lines": [2, 3], "holds": false, "call": "csoportjegy(-3)", "got": "-3600", "want": "None", "why": "A feltétel csak a nullát nézi. A negatív létszám továbbmegy, és negatív összeg lesz belőle."}, {"text": "Az összeg egész szám.", "lines": [], "holds": false, "call": "csoportjegy(11)", "got": "15840.0", "want": "15840", "why": "Egyetlen sor sem foglalkozik ezzel. A 0.8-cal szorzás törtszámot ad, akkor is, ha a tizedespont után nulla áll."}]}, {"request": "Egy hírportál kérése: „Írj rovidit(cim, hossz) függvényt, amely egy cikk címét rövidíti a listához.”", "code": ["def rovidit(cim, hossz):", "    if not cim:", "        return \"névtelen\"", "    if len(cim) <= hossz:", "        return cim", "    return cim[:hossz] + \"...\""], "needs": [{"text": "Üres cím helyett az eredmény a „névtelen” szó.", "lines": [2, 3], "holds": true, "call": "rovidit('', 10)", "got": "'névtelen'", "want": "'névtelen'", "why": "Az üres szöveg hamisnak számít, a not megfordítja."}, {"text": "Ha a cím legfeljebb hossz karakteres, változatlan marad.", "lines": [4, 5], "holds": true, "call": "rovidit('Eső jön', 7)", "got": "'Eső jön'", "want": "'Eső jön'", "why": "A <= a pontosan egyforma hosszút is átengedi, ahogy a „legfeljebb” kéri."}, {"text": "A levágott cím a három ponttal együtt sem hosszabb, mint hossz.", "lines": [6], "holds": false, "call": "rovidit('Macskafogó', 8)", "got": "'Macskafo...'", "want": "'Macsk...'", "why": "A szelet már maga is hossz karakter, a pontok pedig ráadásként kerülnek mögé: 8 helyett 11 karakter lett."}, {"text": "A három pont előtt ne legyen szóköz.", "lines": [], "holds": false, "call": "rovidit('Vihar és köd jön', 6)", "got": "'Vihar ...'", "want": "'Vih...'", "why": "Erről egyetlen sor sem szól. A 6. karakter éppen a szóköz, és ott marad a pontok előtt."}]}]}
+```
+Vedd sorra a kérés mondatait. Mindegyikhez keresd meg azt a sort, amelyik **dönt** róla, aztán mondd meg, pontosan azt teszi-e. Lesz olyan mondat, amelyhez nem tartozik sor: ezen a legkönnyebb átsiklani, mert a hiányzó sor nem látszik. A két kérés egymástól független.
+:::
+
+:::exercise id=pb-igert objective=o2 kind=predict ladder=try check=pb_igert
+**Mit ígér, és mit ad?** A kérés: *„Add meg a három legjobb **különböző** pontszámot, csökkenő sorrendben.”* A magyarázat szerint a függvény „kiválasztja a három legnagyobb értéket”. A kód:
+
+```python runnable=false
+def dobogo(pontok):
+    return sorted(pontok, reverse=True)[:3]
+```
+:::
+
+```python starter=pb-igert
+# Mit ad valójában a dobogo([90, 70, 90, 85]) hívás?
+valodi = "?"
+
+# Mit kellene adnia a kérés szerint?
+kert = "?"
+
+# Mit ad a dobogo([60]) hívás: listát, hibát vagy None-t? Írd be magát az eredményt, vagy a "hiba" szót.
+rovid = "?"
+
+# Megváltozik a hívó listája? "igen" vagy "nem"
+valtozik = "?"
+```
+
+```python solves=pb-igert
+valodi = [90, 90, 85]
+kert = [90, 85, 70]
+rovid = [60]
+valtozik = "nem"
+```
+
+:::hint for=pb-igert level=1
+Haladj belülről kifelé: előbb a rendezett lista, aztán a szelet. A `sorted` és a `sort` közül most melyik áll ott?
+:::
+
+:::solution for=pb-igert
+A rendezés után `[90, 90, 85, 70]` van, ennek az első három eleme `[90, 90, 85]`. A „különböző” szóhoz a kódban nem tartozik semmi.
+
+A magyarázat nem hazudik: tényleg a három legnagyobb értéket adja. Csak éppen nem ezt kértük. Ezért vesd össze a kódot a **kéréssel**, és ne a magyarázattal.
+
+A szelet rövidebb listánál sem hibázik, és a `sorted` új listát készít, ezért a hívóé érintetlen.
 :::
 
 :::claim id=c-helyben
@@ -315,13 +405,17 @@ def kapott(szamok):
     return sum(sorted(set(szamok))[-2:])
 
 def lassu(szamok):
-    parok = [szamok[i] + szamok[j] for i in range(len(szamok)) for j in range(i)]
-    return max(parok)
+    legnagyobb = szamok[0] + szamok[1]
+    for i in range(len(szamok)):
+        for j in range(i):
+            legnagyobb = max(legnagyobb, szamok[i] + szamok[j])
+    return legnagyobb
 
 random.seed(7)
 elteresek = []
 for proba in range(500):
-    szamok = [random.randint(0, 9) for _ in range(random.randint(2, 6))]
+    hossz = random.randint(2, 6)
+    szamok = [random.randint(0, 9) for _ in range(hossz)]
     if kapott(szamok) != lassu(szamok):
         elteresek.append(szamok)
 legkisebb = min(elteresek, key=len)
@@ -335,12 +429,12 @@ a legkisebb: [2, 2] kapott: 2 jó: 4
 ```
 
 :::explain for=ex5
-- L1-4: A kapott megoldás rendez, és összeadja az utolsó kettőt. A `set` közben kidobja az ismétlődőket; a magyarázat szerint ettől gyorsabb.
-- L6-8: A mi változatunk minden párt kipróbál, és a legnagyobb összeget választja. Lassú, de a leírás szó szerinti fordítása, ezért könnyű megbízni benne.
-- L10-11: A rögzített mag miatt minden futás ugyanazokat a számokat adja, így a talált hiba újra előidézhető. Az ellenpéldák listába gyűlnek.
-- L12-13: Ötszáz kis feladat, mindegyik kevés és kis számmal. Így sok az ismétlődés, amely a valódi adatokban is előfordul.
-- L14-15: Ha a gyors és a lassú változat mást mond, a bemenet ellenpélda.
-- L16-18: A legrövidebb ellenpélda a legbeszédesebb, mert fejben is ellenőrizhető. Azt is kiírjuk, milyen gyakori az eltérés.
+- L1-4: A kapott megoldás egyetlen sor, ezért belülről kifelé olvasd: `set`, `sorted`, az utolsó kettő, `sum`. A `[2, 2]` listából először `{2}` lesz, aztán `[2]`, és az összeg 2. A `set` kidobta az ismétlődőt; a magyarázat szerint ettől gyorsabb.
+- L6-11: A mi változatunk minden párt kipróbál, és megjegyzi a legnagyobb összeget. A belső ciklus csak `i`-ig megy, így egy pár egyszer kerül sorra, és senki sem alkot párt önmagával. Lassú, de a leírás szó szerinti fordítása, ezért könnyű megbízni benne.
+- L13-14: A rögzített mag miatt minden futás ugyanazokat a számokat adja, így a talált hiba újra előidézhető. Az ellenpéldák listába gyűlnek.
+- L15-17: Ötszáz kis feladat, mindegyik kevés és kis számmal. Így sok az ismétlődés, amely a valódi adatokban is előfordul.
+- L18-19: Ha a gyors és a lassú változat mást mond, a bemenet ellenpélda.
+- L20-22: A legrövidebb ellenpélda a legbeszédesebb, mert fejben is ellenőrizhető. Azt is kiírjuk, milyen gyakori az eltérés.
 :::
 
 :::figure id=f-forras src=forras.svg alt="Két ábra egymás mellett. Balra körkörös ellenőrzés: egyetlen kérésből az AI készíti a kódot és a tesztet is, a kettő egymást igazolja. Jobbra független ellenőrzés: a leírásból te készíted a tesztet, az AI a kódot, és a kettő egy összehasonlításnál találkozik."
@@ -352,7 +446,7 @@ Balra ugyanaz a félreértés kerül mindkét helyre, és a kettő egyetért. Jo
 
 **Hogyan működik?** Két független forrás kell ugyanarra a kérdésre. Lehet kézzel kiszámolt eset a leírásból, a hivatalos leírás példája, vagy egy lassú, egyszerű megoldás. Az utóbbi az [[összehasonlító próba]]: sok kis, véletlen bemenet mindkettőnek, és az eltérések közül a legkisebb az ellenpélda.
 
-**Mire használjuk?** Átvett kódnál, gyorsításnál, átírásnál: a régi változat is lehet a „lassú, de jó”.
+**Miről ismered fel?** „Szerintem jó.” „Szerintem nem.” Ha egy kódról így folyik a vita, egyetlen bemenet hiányzik a végéhez. Gyorsításnál és átírásnál is ez kell: ilyenkor a régi változat a „lassú, de jó”.
 
 **Mire figyelj?** Ha a két megoldás ugyanabból a forrásból való, nem független. Két AI egyetértése ezért gyenge érv: hasonló szövegekből tanultak. És ha ötszáz próbából nincs eltérés, nézd meg, hogy a bemenetek között **van-e** különleges: üres, egyelemű, ismétlődő.
 :::
@@ -372,13 +466,48 @@ A végén három lehetőség van, és mindháromhoz tartozik indok:
 
 **Hogyan működik?** A döntéshez egy rövid jegyzet elég: mi volt a kérés, mit próbáltál ki, mi lett az eredmény, hogyan döntöttél. Ha valaki megkérdezi, miért bízol ebben a függvényben, ezt mutatod meg.
 
-**Mire használjuk?** Minden átvett kódnál. A tesztkészlet közben megmarad, akkor is, ha a kódot eldobtad: a munkád egyik felét sem kell újrakezdeni.
+**Miről ismered fel?** A kapott kód már be van másolva a programba, de senki nem mondta ki, hogy maradhat. Ha valaki megkérdezné, miért bízol benne, nem tudnál mit mutatni.
 
 **Mire figyelj?** Az elvetés nem kudarc, gyakran a legolcsóbb megoldás. És a felelősség a tiéd: a programodban lévő hibáért te felelsz, bárki írta is a sort.
 :::
 
 :::claim id=c-atnezes
 A generált javaslatokat a felhasználónak kell átnéznie és ellenőriznie, mielőtt elfogadja őket.
+:::
+
+:::exercise id=pb-dontes objective=o4 kind=design ladder=try check=pb_dontes
+**Négy döntés.** Mindegyikhez írd be: `"elfogadom"`, `"javítom"`, `"elvetem"` vagy `"még nem"` (ha előbb tenned kell valamit).
+:::
+
+```python starter=pb-dontes
+# Minden mondathoz van sor és eset, minden esete jó, és el tudod magyarázni, hogyan működik.
+a = "?"
+
+# Hatból öt követelmény teljesül. A hatodiknál < helyett <= kell, a tesztedben ez az egy eset piros.
+b = "?"
+
+# Hetven sor. Hat követelményből kettő teljesül, és a felét nem érted.
+c = "?"
+
+# Az AI tíz tesztet is írt hozzá, mind zöld. Te még nem olvastad el sem a kódot, sem a teszteket.
+d = "?"
+```
+
+```python solves=pb-dontes
+a = "elfogadom"
+b = "javítom"
+c = "elvetem"
+d = "még nem"
+```
+
+:::hint for=pb-dontes level=1
+Melyiknél tudnál most bizonyítékot mutatni valakinek, aki rákérdez?
+:::
+
+:::solution for=pb-dontes
+Az `a` esetben minden mondathoz van bizonyíték. A `b` hibájának pontos helye van, a javítás egy karakter, és a piros eset mutatja, mikor kész.
+
+A `c` javítása hosszabb volna, mint az újraírás; a leírásod és a teszted megmarad. A `d` esetben még semmit nem tudsz: a zöld tesztek a kóddal egy forrásból jöttek. Ez nem gyanú, csak hiányzó munka.
 :::
 
 ## A gyakorlatban
@@ -499,7 +628,8 @@ print("rendben")
 def eros(jelszo, nev):
     if len(jelszo) < 12:
         return False
-    if jelszo.isdecimal() or not any(jel.isdecimal() for jel in jelszo):
+    van_szamjegy = any(jel.isdecimal() for jel in jelszo)
+    if not van_szamjegy or jelszo.isdecimal():
         return False
     return nev.lower() not in jelszo.lower()
 
@@ -535,6 +665,63 @@ A „van benne” az `any`. A „legalább 12” a 12-t is megengedi. A névnél
 A „van benne számjegy” feltételhez egyetlen sor sem tartozik, hiába állítja a magyarázat. A hossz és a név sora megvan, de mást ellenőriz, mint amit a leírás kér: kizárja a pontosan 12 karaktereset, és átengedi a kisbetűvel írt nevet.
 
 Az ilyen esethez jó szabály, hogy minden hibás eset **egyetlen** okból legyen hibás. Az `"anna1"` jelszó két okból is gyenge: rövid, és benne van a név. Ha a függvény elutasítja, nem derül ki, melyik feltételt vette észre.
+:::
+
+:::exercise id=gy-gondok objective="o1 o2" kind=modify follows=gy-jelszo ladder=independent check=gy_gondok
+**„Miért nem jó?”** A felhasználók panaszkodnak: a program csak annyit mond, hogy gyenge a jelszó, de azt nem, miért. Alakítsd át a jó `eros` függvényt `gondok(jelszo, nev)` függvénnyé. Szövegek listáját adja vissza, ebben a sorrendben, mindegyiket csak akkor, ha igaz:
+
+1. `"legalább 12 karakter kell"`
+2. `"legyen benne számjegy"`
+3. `"ne csak számjegyből álljon"`
+4. `"ne legyen benne a neved"`
+
+Az erős jelszóra üres lista a válasz. Egy jelszónak több baja is lehet: **mindet** sorold fel. A kérésben egy dolog nyitott: mi legyen üres jelszónál? Döntés: az első két szöveg.
+:::
+
+```python starter=gy-gondok
+def eros(jelszo, nev):
+    if len(jelszo) < 12:
+        return False
+    van_szamjegy = any(jel.isdecimal() for jel in jelszo)
+    if not van_szamjegy or jelszo.isdecimal():
+        return False
+    return nev.lower() not in jelszo.lower()
+
+
+print(eros("anna1", "Anna"))
+```
+
+```python solves=gy-gondok
+def gondok(jelszo, nev):
+    lista = []
+    if len(jelszo) < 12:
+        lista.append("legalább 12 karakter kell")
+    if not any(jel.isdecimal() for jel in jelszo):
+        lista.append("legyen benne számjegy")
+    if jelszo.isdecimal():
+        lista.append("ne csak számjegyből álljon")
+    if nev.lower() in jelszo.lower():
+        lista.append("ne legyen benne a neved")
+    return lista
+
+
+print(gondok("anna1", "Anna"))
+```
+
+:::hint for=gy-gondok level=1
+A `return False` az első bajnál kilép. Mi legyen helyette, hogy a többi feltétel is sorra kerüljön?
+:::
+
+:::hint for=gy-gondok level=2
+A régi függvény két feltételt egyetlen `if` alatt vizsgált. Most két különböző szöveg tartozik hozzájuk.
+:::
+
+:::solution for=gy-gondok
+Négy független kérdés, négy különálló `if`. Az `elif` itt hiba volna, mert az első baj után a többit már meg sem nézné.
+
+Az átalakítás közben kiderült valami a régi függvényről is: a „nincs benne számjegy” és a „csupa számjegy” egyetlen `or` mögött bújt meg. Amíg csak igen vagy nem volt a válasz, ez elég volt.
+
+A régi `eros` ezután egyetlen sor: `return gondok(jelszo, nev) == []`. Ha megtartod mindkettőt, így írd meg, ne másold le a feltételeket kétszer.
 :::
 
 :::exercise id=gy-harom objective="o3 o4" kind=program ladder=independent check=gy_harom
@@ -584,6 +771,33 @@ VALASZOK = {
 print(elfogad(VALASZOK))
 ```
 
+```python solves=gy-harom alt="külön függvény dönt egy válaszról"
+ESETEK = [(0, 500, 0), (1, 500, 500), (3, 500, 1500), (4, 500, 1500), (5, 500, 2000), (7, 500, 3000), (8, 500, 3000), (12, 490, 4410)]
+
+
+def megfelel(fizetendo):
+    for szal, ar, vart in ESETEK:
+        if fizetendo(szal, ar) != vart:
+            return False
+    return True
+
+
+def elfogad(valaszok):
+    jok = []
+    for nev, fizetendo in valaszok.items():
+        if megfelel(fizetendo):
+            jok.append(nev)
+    return sorted(jok)
+
+
+VALASZOK = {
+    "első": lambda szal, ar: szal * ar - (ar if szal >= 4 else 0),
+    "második": lambda szal, ar: (szal - szal // 4) * ar,
+    "harmadik": lambda szal, ar: szal * ar * 0.75,
+}
+print(elfogad(VALASZOK))
+```
+
 :::hint for=gy-harom level=1
 Számold ki kézzel, mennyit kell fizetni 3, 4, 5, 7 és 8 szálért. A várt értékeket ne a három válaszból vedd.
 :::
@@ -595,7 +809,58 @@ Az első válasz 4 és 7 szál között jó. A harmadik a 4 többszöröseinél 
 :::solution for=gy-harom
 Csak a második felel meg.
 
+A két megoldás ugyanazt dönti el. Az első minden választ végigszámol, és a két listát veti össze; a másodikban külön neve van a kérdésnek („megfelel?”), és az első eltérésnél már nem számol tovább. Ha később azt is ki kell írni, **melyik** esetnél bukott el, a második alakítható könnyebben.
+
 Vedd észre, milyen könnyű volna elfogadni a másik kettőt: négy szálra mindhárom ugyanazt az összeget adja, és éppen négyet próbálna ki először mindenki. Az 1 szál a harmadikat, a 8 szál az elsőt leplezi le.
+:::
+
+:::exercise id=gy-keres objective="o1 o4" kind=design ladder=independent check=gy_keres
+**Rakd össze a kérést.** Egy futóklubnak kell egy `ossz(percek)` függvény: a heti futások összideje olvasható alakban. Mielőtt bárkitől kódot kérsz, öt mondatpárból kell választanod: melyik kerüljön a kérésbe? `"A"` vagy `"B"`.
+:::
+
+```python starter=gy-keres
+# Bemenet.  A: „kap egy listát”   B: „egész percek listája, lehet üres is”
+bemenet = "?"
+
+# Kimenet.  A: „az összeg olvasható formában”   B: „szöveg "2 óra 5 perc" alakban, 60 perc alatt csak a perc”
+kimenet = "?"
+
+# Határ.    A: „pontosan 60 perc: "1 óra"”   B: „a kerek értékeket kezelje értelmesen”
+hatar = "?"
+
+# Tiltás.   A: „a kapott lista ne változzon”   B: „a kód legyen szép és gyors”
+tiltas = "?"
+
+# Példa.    A: „három sor a tagok valódi naplójából”   B: „három kitalált sor”
+pelda = "?"
+
+# Hány teszteset írható meg a jó kérésből még a kód előtt?  "egy sem" / "legalább négy"
+esetek = "?"
+```
+
+```python solves=gy-keres
+bemenet = "B"
+kimenet = "B"
+hatar = "A"
+tiltas = "A"
+pelda = "B"
+esetek = "legalább négy"
+```
+
+:::hint for=gy-keres level=1
+Melyik mondatról lehet eldönteni egy kész függvény kipróbálásával, hogy teljesült-e?
+:::
+
+:::hint for=gy-keres level=2
+A példánál nem a pontosság a kérdés, hanem az, hogy kié az adat.
+:::
+
+:::solution for=gy-keres
+A jó mondat ellenőrizhető: meg tudod mondani, melyik hívás mutatná meg, ha nem teljesül. Az „olvasható”, az „értelmesen” és a „szép” mindenkinek mást jelent.
+
+A valódi napló más emberek adata, és nincs is rá szükség: három kitalált szám ugyanannyit mond.
+
+A kérésből kapásból jön az üres lista, a 60 perc alatti, a pontosan 60 perces és egy vegyes eset, meg az, hogy a lista nem változik. Ha ezeket előre leírod, a választ egy perc alatt ellenőrzöd.
 :::
 
 :::exercise id=gy-atnezes objective="o1 o2 o3 o4" kind=debug ladder=independent check=gy_atnezes place=folder start=foglalas
@@ -808,6 +1073,40 @@ A harmadik.
 A jó indoklás akkor is megállna, ha a kódot egy kolléga írta volna. A kódot nézzük át, nem azt, aki vagy ami írta.
 :::
 
+:::check id=k-valaszt-bizonyit objective=o3 kind=choose
+Egy kapott függvény 30 000 címet rendez körzetekbe, a régi, lassú programod helyett. Hogyan győződsz meg róla, hogy jó?
+
+- [ ] Kézzel kiszámolok három címet
+  Kezdetnek jó, de a ritka eseteket nem találod el vele.
+- [ ] Megkérek egy másik AI-t, hogy nézze át
+  Ötletet adhat, bizonyítékot nem.
+- [x] Lefuttatom mindkét programot ugyanazokon a címeken, és megnézem, hol térnek el
+  Van független forrásod, a régi program. Az eltérések listája pontosan megmutatja, mit kell átnézni.
+:::
+
+:::solution for=k-valaszt-bizonyit
+A régi és az új összevetése.
+
+Nem minden eltérés az új hibája: előfordul, hogy a régi volt rossz, csak senki nem vette észre. Ezt is a leírás dönti el.
+:::
+
+:::check id=k-valaszt-mikor objective="o1 o4" kind=choose
+Három dolgot is AI-tól kérhetnél ma. Melyiknél a legkisebb a kockázat?
+
+- [ ] Egy parancs, amely törli a régi fájlokat a kiszolgálóról
+  Egyetlen félreértett szó, és nincs visszaút.
+- [x] Egy függvény, amely a neveket nagy kezdőbetűssé alakítja, és amelyhez öt perc alatt írsz tesztet
+  Könnyű ellenőrizni, és ha rossz, nem történt semmi.
+- [ ] Egy jelszókezelő rész, amelyet nem értesz, de sürgős
+  A hibája csendes, és csak akkor derül ki, amikor már baj van.
+:::
+
+:::solution for=k-valaszt-mikor
+Amelyiket ellenőrizni tudod, és amelynek a hibája olcsó.
+
+Két kérdés dönt: mennyi idő kideríteni, hogy jó-e, és mi történik, ha tévedtél. Ahol mindkettőre rossz a válasz, ott a segítség többe kerülhet, mint amennyit megspórol.
+:::
+
 ## Vizsgafeladat
 
 :::exam id=v-meroora objective="o2 o3 o4" check=v_meroora
@@ -835,7 +1134,13 @@ Két hiba van. Az `abs` a 9990 → 10 átfordulásnál 9980-at ad 20 helyett. A 
 ```python id=ex7 level=3
 def fogyasztas(allasok):
     """A szomszédos állások különbsége; a számláló 9999 után 0-ról indul."""
-    return [(uj - regi) % 10000 for regi, uj in zip(allasok, allasok[1:])]
+    kulonbsegek = []
+    for i in range(1, len(allasok)):
+        kulonbseg = allasok[i] - allasok[i - 1]
+        if kulonbseg < 0:
+            kulonbseg += 10000
+        kulonbsegek.append(kulonbseg)
+    return kulonbsegek
 
 def teszt(fogyasztas):
     esetek = [
@@ -861,19 +1166,24 @@ print("rendben")
 rendben
 ```
 
+Ugyanez egyetlen sorban: `return [(uj - regi) % 10000 for regi, uj in zip(allasok, allasok[1:])]`. A `zip` párba állítja a szomszédokat, a `% 10000` pedig a negatív különbséget is 0 és 9999 közé hozza. Rövidebb, de csak akkor válaszd, ha a fenti lépéseket látod benne.
+
 **A szöveges kérdés.** Az első hibára `[9990, 10]`: a válasz 9980, a helyes érték 20. A másodikra bármely két állás: a hívás után a lista egyetlen elemből áll. Döntés például: *elvetem, mert mindkét hiba az alapötletből következik (`abs` és `pop`), és a helyes változat rövidebb.* A javítás is elfogadható döntés, ha megnevezi a két hibát.
 
 **Értékelés.** A megoldás jó, ha a függvény az átfordulást és a rövid listákat is kezeli, és érintetlenül hagyja a bemenetet; a teszt pedig mind a hat hibás változatot megfogja, köztük azt is, amelyik 9999-cel számol 10000 helyett. A szöveges rész akkor teljes, ha az ellenpéldában a bemenet, a kapott és a várt érték is szerepel.
 :::
 
 :::explain for=ex7
-- L1-3: A helyes változat. A `zip` párba állítja minden állást a rákövetkezővel. A `% 10000` a negatív különbséget is a 0–9999 közé hozza: −9980-ból 20 lesz. Ezt a docstring is kimondja, mert a kódból nem magától értetődő.
-- L5-6: A teszt a kérésből készült: bemenet és várt eredmény párjai.
-- L7-9: Nulla és egy állásból nem lesz különbség, háromból kettő lesz.
-- L10: A nulla fogyasztás **nem** egy teljes kör.
-- L11-14: A számláló átfordulása. A `[9999, 0]` pont a határon van: itt derül ki a 9999 és a 10000 közti tévedés. Az utolsó a lehető legnagyobb fogyasztás.
-- L15-19: Minden esetnél két dolgot ellenőrzünk: az eredményt, és hogy a kapott lista nem változott meg. Az utóbbihoz a hívás **előtt** kell másolat.
-- L21-22: Futtatjuk a tesztet, és jelezzük, hogy lefutott.
+- L1-3: A helyes változat. A docstring kimondja az átfordulás szabályát, mert a kódból nem magától értetődő. Az eredmény új lista, a kapotthoz nem nyúlunk.
+- L4-5: Az 1. sorszámtól indulunk, mert az elsőnek nincs előzője. Nulla vagy egy állásnál a ciklus egyszer sem fut le, és az üres lista jön vissza.
+- L6-7: Ha a különbség negatív, a számláló közben átfordult: a teljes kör 10000 állásból áll.
+- L8-9: A különbségek az eredeti sorrendben gyűlnek.
+- L11-12: A teszt a kérésből készült: bemenet és várt eredmény párjai.
+- L13-15: Nulla és egy állásból nem lesz különbség, háromból kettő lesz.
+- L16: A nulla fogyasztás **nem** egy teljes kör.
+- L17-20: A számláló átfordulása. A `[9999, 0]` pont a határon van: itt derül ki a 9999 és a 10000 közti tévedés. Az utolsó a lehető legnagyobb fogyasztás.
+- L21-25: Minden esetnél két dolgot ellenőrzünk: az eredményt, és hogy a kapott lista nem változott meg. Az utóbbihoz a hívás **előtt** kell másolat.
+- L27-28: Futtatjuk a tesztet, és jelezzük, hogy lefutott.
 :::
 
 ## A saját programod

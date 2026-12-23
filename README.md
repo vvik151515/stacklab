@@ -343,11 +343,11 @@ adatot cserélnek: CSV-, JSON- és TOML-fájlokkal.
 | # | Fejezet | Példák (lefuttatva) | Ellenőrzött feladatok |
 | --- | --- | --- | --- |
 | 1 | Az első program: kifejezések, változók, kiírás | 16 | 16 |
-| 2 | Típusok, szövegek, bemenet és átalakítás | 16 | 16 |
-| 3 | Döntések: feltételek és logikai kifejezések | 18 | 19 |
-| 4 | Ismétlés: ciklusok | 16 | 17 |
-| 5 | Függvények | 16 | 14 |
-| 6 | Listák és tuple-ök | 20 | 22 |
+| 2 | Típusok, szövegek, bemenet és átalakítás | 17 | 16 |
+| 3 | Döntések: feltételek és logikai kifejezések | 20 | 21 |
+| 4 | Ismétlés: ciklusok | 17 | 19 |
+| 5 | Függvények | 18 | 16 |
+| 6 | Listák és tuple-ök | 20 | 24 |
 | 7 | Szótárak és halmazok | 26 | 23 |
 | 8 | Hogyan működik a számítógép | 21 | 24 |
 | 9 | Számrendszerek és adatábrázolás | 31 | 26 |
@@ -467,7 +467,7 @@ bizonyítékok és a feladat-ellenőrzések (rövidítve):
 
 ```console
 > uv run stacklab qa run P4
-qa P4: content_hash bc49f1bea864
+qa P4: content_hash caf3e89cf56e
   examples: 16/16 passed
   …
 qa P4: OK

@@ -94,9 +94,16 @@ A részletek ugyanabból a kevés szóból állnak. Ezeket érdemes megjegyezni,
 
 **Hogyan működik?** Négy kérdést teszel fel. **Milyen fajta?** A kettőspont előtti szó. **Ki panaszkodik?** A függvény vagy művelet neve az üzenetben. **Mit várt?** Az *expected*, *required*, *must be* után. **Mit kapott?** A *got*, *not* vagy az idézőjelek között. Nem mindig van meg mind a négy.
 
-**Mire használjuk?** Kétszer is: a hiba megértéséhez, és ahhoz, hogy jól keress rá. A keresőbe az állandó részt írd be (`list index out of range`), a saját neveidet ne.
+**Miről ismered fel?** Ha hibát látsz, ne a teljes üzenetet fordítsd: keresd meg ezt a négy választ. Ugyanez segít a keresésnél is. A keresőbe az állandó részt írd be (`list index out of range`), a saját neveidet ne, mert azokkal csak te találkoztál.
 
 **Mire figyelj?** Az üzenet azt mondja meg, **hol akadt el** a gép, és nem azt, hol követted el a hibát. A `print(ar)` sora lehet jó is, ha a változó nevét három sorral feljebb gépelted el. Két szakszó sokszor előkerül: az [[operandus]] egy művelet egyik oldala, a [[literál]] pedig a kódba közvetlenül beírt érték, például `12` vagy `"alma"`.
+:::
+
+:::viz id=v-uzenet kind=parts
+```json
+{"title": "Szedd részekre az üzenetet", "roles": ["fajta", "ki panaszkodik", "mit várt", "mit kapott"], "items": [{"parts": [["TypeError", "fajta"], [":"], ["divmod", "ki panaszkodik"], ["expected 2 arguments", "mit várt"], [","], ["got 3", "mit kapott"]], "why": "A divmod két argumentumot várt, és hármat kapott. Az expected és a got a két legjobb kapaszkodó."}, {"parts": [["ValueError", "fajta"], [": invalid literal for"], ["int()", "ki panaszkodik"], ["with base 10", "mit várt"], [":"], ["'12a'", "mit kapott"]], "why": "Az int tízes alapú számot várt. Hogy mit kapott, azt idézőjelben, a végén mutatja."}, {"parts": [["AttributeError", "fajta"], [":"], ["'list' object", "mit kapott"], ["has no attribute"], ["'uper'", "mit várt"]], "why": "Ezt a fajtát eddig nem láttad, mégis érthető: a pont után olyan nevet írtál, amely a listának nincs. A kapott adat egy lista, a várt pedig valami, aminek van uper nevű művelete. A függvény neve itt nem szerepel."}]}
+```
+Az első két üzenetet ismerős függvények írták. A harmadik fajtája új: a négy kérdés arra is működik.
 :::
 
 Mivel az üzenetek szabályosak, egy program is fel tudja bontani őket:
@@ -124,6 +131,45 @@ ValueError  | invalid literal for int() with base 10: '12a' | várt és kapott: 
 - L6-7: Soronként az **első** kettőspontnál vágunk: elöl a hiba fajtája áll, utána a részletek. A harmadik üzenetben több kettőspont is van, ezért nem jó a sima `split`.
 - L8: A *got* szó jelzi, hogy az üzenet a vártat hasonlítja össze a kapottal. A két szóköz miatt a *forgot* szó nem téveszti meg.
 - L9: A fajta 12 betű szélesen, utána a részletek.
+:::
+
+:::exercise id=pb-fajta objective=o1 kind=predict ladder=try check=pb_fajta
+**Rossz típus vagy rossz érték?** Mind az öt hívás hibát ad. Döntsd el futtatás nélkül: `"TypeError"` vagy `"ValueError"`.
+:::
+
+```python starter=pb-fajta
+# int("3,5")
+a = "?"
+
+# len(35)
+b = "?"
+
+# "ár: " + 35
+c = "?"
+
+# [10, 20].index(30)
+d = "?"
+
+# round("3.7")
+e = "?"
+```
+
+```python solves=pb-fajta
+a = "ValueError"
+b = "TypeError"
+c = "TypeError"
+d = "ValueError"
+e = "TypeError"
+```
+
+:::hint for=pb-fajta level=1
+Mindegyiknél ezt kérdezd: *ilyen fajta* adattal egyáltalán dolgozik ez a függvény? Ha nem, `TypeError`. Ha igen, csak ezzel az egy értékkel nem boldogul, `ValueError`.
+:::
+
+:::solution for=pb-fajta
+Az `int` szöveget is elfogad, csak éppen a `3,5` vesszővel nem szám: rossz **érték**. A `len` számmal soha nem működik, a `+` szöveg és szám között sem: rossz **típus**. Az `index` bármilyen elemet kereshet, a 30 egyszerűen nincs ott: `ValueError`.
+
+Az utolsó a legcsalókább. A `"3.7"` számnak látszik, de szöveg, és a `round` szöveget nem kerekít. Ha itt `ValueError` volna, a `round("3.8")` sem segítene; `TypeError` esetén viszont tudod, mit kell tenni: előbb számmá alakítani.
 :::
 
 :::exercise id=pb-hany objective="o1" kind=program ladder=try check=pb_hany
@@ -186,9 +232,16 @@ A teli kör beletartozik, az üres nem. A négy fordulat csak a határnál kül�
 
 **Hogyan működik?** Két kérdés dönti el. Melyik irány: *least, more, exceed, minimum* felfelé nyitott; *most, fewer, less, up to, maximum* lefelé. És a határ **benne van-e**: az *at least*, az *at most* és az *up to* esetén igen, a *more than*, a *less than* és a *below* esetén nem. Ha a szerző biztosra akar menni, kiírja: *inclusive* ([[inkluzív]], a határral együtt) vagy *exclusive* ([[exkluzív]], a határ nélkül).
 
-**Mire használjuk?** Minden leírásnál, amely számokat korlátoz: jelszóhossz, életkor, fájlméret, időkorlát. Fordítsd le `<=` vagy `<` jelre, és írd mellé a határértéket próbaesetnek.
+**Miről ismered fel?** Számot látsz egy leírásban, és mellette egy apró szót: jelszóhossz, életkor, fájlméret, időkorlát. Fordítsd le `<=` vagy `<` jelre, és írd mellé magát a határértéket próbaesetnek.
 
 **Mire figyelj?** A puszta *between 1 and 10* és az *until Friday* nem egyértelmű: az angol anyanyelvűek is vitatkoznak rajta. Ha fontos, nézz példát, próbáld ki, vagy kérdezz rá. A saját leírásodban pedig ne használd *inclusive* nélkül.
+:::
+
+:::viz id=v-hatar kind=numberline
+```json
+{"title": "Melyik számot engedi meg a mondat?", "first": 1, "last": 10, "items": [{"text": "You can invite at least 3 people.", "test": "n >= 3", "why": "At least: legalább. A 3 is jó, fölfelé nincs határ."}, {"text": "Orders of more than 3 items are free.", "test": "n > 3", "why": "More than: több mint. A 3 már nem elég."}, {"text": "Up to 5 files can be uploaded, but no fewer than 2.", "test": "2 <= n <= 5", "why": "Az up to 5 az ötöt, a no fewer than 2 a kettőt is megengedi. A no fewer than kettős tagadás: nem kevesebb, vagyis legalább."}, {"text": "Fewer than 8 seats are left, and the number is odd.", "test": "n < 8 and n % 2 == 1", "why": "Fewer than 8: hét az utolsó jó. Odd: páratlan, a párja az even."}, {"text": "The fee is not charged unless you stay longer than 6 days. Which days are free?", "test": "not n > 6", "why": "Unless: kivéve, ha. Hat napig nincs díj, a hetediktől van. A kódban a not n > 6 ugyanaz, mint az n <= 6."}]}
+```
+Öt mondat, a végére egyre nehezebbek. Az utolsó kettőben olyan szó is van, amelyről még nem volt szó: próbáld kitalálni, és nézd meg a magyarázatot.
 :::
 
 A Python `range` leírása jó példa az exkluzív határra: *The given end point is never part of the generated sequence.* A megadott végpont soha nincs benne:
@@ -268,8 +321,9 @@ Három mondat egy webáruház leírásából:
 ```python id=ex3 level=2
 def szallitas(osszeg, suly=1):
     """A szállítási díj forintban."""
-    ingyenes = osszeg >= 20_000 and not suly > 30
-    if ingyenes:
+    eleg_nagy = osszeg >= 20_000
+    tul_nehez = suly > 30
+    if eleg_nagy and not tul_nehez:
         return 0
     return 1490
 
@@ -286,11 +340,39 @@ print(szallitas(19_999))
 
 :::explain for=ex3
 - L1-2: *If omitted, it defaults to 1 kg*: az alapérték a fejlécbe kerül.
-- L3: Az *or more* miatt `>=`. Az *unless* a feltétel **tagadása**, `and not` alakban. Így ugyanabban a sorrendben olvasható, mint a mondat.
-- L4-6: Ha a szabály teljesül, a szállítás ingyenes. Az *otherwise* minden más esetet jelent, ezért ahhoz már nem kell feltétel.
-- L8: Pontosan a határon, alapértelmezett súllyal.
-- L9: A *more than 30* miatt a 30 kg még ingyenes, a 31 nem.
-- L10: Egy forinttal a határ alatt.
+- L3: A főmondat feltétele. Az *or more* miatt `>=`.
+- L4: A kivétel, külön névvel. A *more than* miatt `>`.
+- L5-6: Az *unless* a kivétel **tagadása**, `and not` alakban. Így a sor ugyanabban a sorrendben olvasható, mint a mondat.
+- L7: Az *otherwise* minden más esetet jelent, ezért ahhoz már nem kell feltétel.
+- L9: Pontosan a határon, alapértelmezett súllyal.
+- L10: A *more than 30* miatt a 30 kg még ingyenes, a 31 nem.
+- L11: Egy forinttal a határ alatt.
+:::
+
+Készen kapott programban ezt gyakran egyetlen sorban látod, és az `unless` tagadása más alakban is előfordul. Mind a kettő jó, de ezt ne hidd el: csak négyféle eset van, mindet megnézhetjük:
+
+```python id=ex8 level=2
+for osszeg in (20_000, 19_999):
+    for suly in (30, 31):
+        mondat_szerint = osszeg >= 20_000 and not suly > 30
+        atforditva = osszeg >= 20_000 and suly <= 30
+        elrontva = osszeg >= 20_000 and not suly >= 30
+        print(osszeg, suly, mondat_szerint, atforditva, elrontva)
+```
+
+```output for=ex8
+20000 30 True True False
+20000 31 False False False
+19999 30 False False False
+19999 31 False False False
+```
+
+:::explain for=ex8
+- L1-2: Két szempont, mindkettőnél a határ jó és rossz oldala. Összesen négy eset.
+- L3: Az `and not` alak: előbb kiszámolja a `suly > 30` értékét, azt fordítja meg a `not`, és csak utána jön az `and`.
+- L4: Ugyanez tagadás nélkül. A „nem több mint 30” ugyanaz, mint a „legfeljebb 30”: a `>` ellentéte a `<=`, és nem a `<`.
+- L5: A tipikus hiba. Itt a 30 kg is kivételnek számít, pedig a mondat szerint még ingyenes.
+- L6: Az első sorban látszik a különbség, a másik háromban nem. Aki nem próbálja ki a pontos határt, nem veszi észre.
 :::
 
 :::concept id=fo-feltetel title="A mondat feltételei"
@@ -298,9 +380,16 @@ print(szallitas(19_999))
 
 **Hogyan működik?** Három lépés: megkeresed a **főmondatot** (mi történik), a **feltételt** (mikor), és a **kivételt** (mikor mégsem). Az *if* és a *when* feltétel, az *only if* kizárólagos feltétel („csak akkor, ha”), az *unless* kivétel, az *otherwise* a maradék. A *regardless of* azt mondja: attól függetlenül, tehát az a szempont **nem** számít. Az *either … or* az egyik vagy a másik, a *both … and* mindkettő.
 
-**Mire használjuk?** Üzleti szabályoknál, kapcsolók leírásánál, licenceknél. Ha a mondat hosszú, írd le magyarul „ha … akkor … kivéve …” alakban, és csak utána kódold.
+**Miről ismered fel?** Üzleti szabályban, kapcsoló leírásában, licencben feltételes mondatot látsz. Ha hosszú, írd le magyarul „ha … akkor … kivéve …” alakban, és csak utána kódold.
 
 **Mire figyelj?** Az *unless* tagadás, tehát a *not unless* már két tagadás. És az *and* meg az *or* a hétköznapi mondatban csúszós: a *“free for students and pensioners”* a kódban `or`, hiszen senkinek nem kell egyszerre diáknak és nyugdíjasnak lennie.
+:::
+
+:::viz id=v-mondat kind=parts
+```json
+{"title": "Mi történik, mikor, és mikor mégsem?", "roles": ["mi történik", "feltétel", "kivétel", "alapérték"], "items": [{"parts": [["A reminder is sent", "mi történik"], ["if the book is late", "feltétel"], [","], ["unless the reader has already returned it", "kivétel"], ["."]], "why": "Kódban: if keso and not visszahozta. A mondat végén álló kivétel erősebb, mint a feltétel."}, {"parts": [["Unless a size is given", "kivétel"], [","], ["the picture is saved", "mi történik"], ["in 800 pixels", "alapérték"], ["."]], "why": "A kivétel elöl is állhat. A 800 képpont az, ami akkor érvényes, ha nem adsz meg méretet, vagyis az alapérték."}, {"parts": [["Only if both parents agree", "feltétel"], ["is the photo published", "mi történik"], [";"], ["the default is private", "alapérték"], ["."]], "why": "Az only if kizárólagos: ha nem egyeznek bele mindketten, nem jelenik meg. A both miatt a kódban and kell."}]}
+```
+Mindegyik mondatnál először a főmondatot keresd meg: **mi történik**. Ami marad, az mondja meg, mikor.
 :::
 
 :::exercise id=pb-belepo objective="o2" kind=program ladder=try check=pb_belepo
@@ -364,9 +453,79 @@ A másik nehézség a [[főnévlánc]]: *request timeout value*. Három főnév 
 
 **Hogyan működik?** Mondatonként egy kérdés: **melyik esetről** szól, és **mi történik** akkor? Az ige megmondja a cselekvést (*returns, raises, ignores, strips, splits*), az alanya a tárgyat. A főnévláncnál az **utolsó** szó a lényeg: a *file name extension* egy kiterjesztés, nem egy fájl.
 
-**Mire használjuk?** Ha az eseteket sorba írod, kész a próbaesetek listája. Ha egy eset hiányzik a leírásból (mi van üres bemenetnél?), megtaláltad, amit kísérlettel kell kideríteni.
+**Miről ismered fel?** Egy leírásban rövid, egymás utáni kijelentéseket látsz, cselekvő nélkül. Írd sorba az eseteket, és kész a próbaesetek listája. Ha egy eset hiányzik belőle (mi van üres bemenetnél?), megtaláltad, amit kísérlettel kell kideríteni.
 
 **Mire figyelj?** Van néhány hamis barát. Az *actual* tényleges, nem aktuális. Az *eventually* végül, nem esetleg. A *default* itt nem mulasztás, hanem alapérték. A *library* könyvtár, de programkönyvtár; a mappa neve *directory* vagy *folder*.
+:::
+
+:::exercise id=pb-eset objective=o3 kind=design ladder=try check=pb_eset
+**Mi történik ezzel az adattal?** Egy címjegyzék-program leírásából öt mondat. Mindegyikhez írd be: `"kihagyja"`, `"leáll hibával"`, `"mást tesz a helyére"` vagy `"nem nyúl hozzá"`.
+:::
+
+```python starter=pb-eset
+# Entries without a phone number are skipped.
+telefon_nelkul = "?"
+
+# If the name is missing, the e-mail address is used instead.
+nev_nelkul = "?"
+
+# An error is raised if the file is empty.
+ures_fajl = "?"
+
+# Notes are left unchanged.
+jegyzet = "?"
+
+# Duplicate entries are silently ignored.
+ismetlodo = "?"
+```
+
+```python solves=pb-eset
+telefon_nelkul = "kihagyja"
+nev_nelkul = "mást tesz a helyére"
+ures_fajl = "leáll hibával"
+jegyzet = "nem nyúl hozzá"
+ismetlodo = "kihagyja"
+```
+
+:::hint for=pb-eset level=1
+Mindegyik mondatban egyetlen szó dönt: *skipped, instead, raised, unchanged, ignored*. A fenti táblázatban mind szerepel.
+:::
+
+:::solution for=pb-eset
+A *skipped* és az *ignored* egyformán kihagyást jelent, hiba nélkül. A *silently* (csendben) azt hangsúlyozza, hogy üzenet sem lesz: ha a végén kevesebb a név, mint vártad, erre a mondatra gondolj.
+
+A *left unchanged* nem kihagyás: a jegyzet ott van az eredményben, csak ugyanolyan. A két eset könnyen összemosódik, pedig az egyiknél elvész az adat, a másiknál nem.
+:::
+
+:::exercise id=pb-lanc objective=o3 kind=design ladder=try check=pb_lanc
+**Jobbról balra.** Három főnévlánc valódi beállításokból. Mi az a dolog, **amiről** szó van? A felsorolt lehetőségek egyikét írd be.
+:::
+
+```python starter=pb-lanc
+# error log file size limit      "hiba" / "fájl" / "méret" / "korlát"
+elso = "?"
+
+# user session cookie            "felhasználó" / "munkamenet" / "süti"
+masodik = "?"
+
+# backup folder name             "mentés" / "mappa" / "név"
+harmadik = "?"
+```
+
+```python solves=pb-lanc
+elso = "korlát"
+masodik = "süti"
+harmadik = "név"
+```
+
+:::hint for=pb-lanc level=1
+Takard le a lánc elejét, és csak az utolsó szót olvasd. Utána lépkedj balra, és mindig kérdezd meg: minek a …?
+:::
+
+:::solution for=pb-lanc
+Az első egy **korlát**: a hibanapló-fájl méretének a felső határa. A második egy **süti**, amely a felhasználó munkamenetét azonosítja. A harmadik egy **név**: a mentési mappáé.
+
+Ezért várnak a beállítások más-más értéket: a korláthoz szám kell, a névhez szöveg. Aki a lánc elején áll meg, „hibanaplót” ír oda, ahová számot kellene.
 :::
 
 Mennyi szó kell ehhez? Számoljuk meg. A következő tíz sort a hivatalos leírásokból ismerős fordulatokból állítottuk össze:
@@ -389,12 +548,14 @@ Returns the number of characters in the string.
 szavak = [szo.strip(".,").lower() for szo in SZOVEG.split()]
 gyakorisag = Counter(szavak).most_common()
 print(len(szavak), "szó,", len(gyakorisag), "különböző")
-lefedve = 0
-for n, (szo, db) in enumerate(gyakorisag[:20], 1):
-    lefedve += db
-    if n % 5 == 0:
-        print(f"a leggyakoribb {n} szó: {100 * lefedve / len(szavak):.0f}%")
-print([szo for szo, _ in gyakorisag[:12]])
+
+for hany in (5, 10, 15, 20):
+    lefedve = 0
+    for szo, darab in gyakorisag[:hany]:
+        lefedve += darab
+    print(f"a leggyakoribb {hany} szó: {100 * lefedve / len(szavak):.0f}%")
+
+print([szo for szo, darab in gyakorisag[:12]])
 ```
 
 ```output for=ex4
@@ -409,11 +570,11 @@ a leggyakoribb 20 szó: 74%
 :::explain for=ex4
 - L1: A megszámoló szótár a [7. fejezetből](chapter:P7).
 - L3-14: Tíz sor, leírásokra jellemző fordulatokkal.
-- L15-16: A szavakat írásjelek nélkül, kisbetűvel számoljuk meg, különben a *The* és a *the* két szó lenne. A `most_common` a leggyakoribbal kezdi.
+- L15-16: A szavakat írásjelek nélkül, kisbetűvel számoljuk meg, különben a *The* és a *the* két szó lenne. A `most_common` párokat ad, a leggyakoribbal kezdve.
 - L17: Az összes szó és a különbözők száma.
-- L18-20: A húsz leggyakoribb szón megyünk végig, és közben összeadjuk, hány szót ismernénk már fel a szövegből.
-- L21-22: Ötösével kiírjuk, a szöveg hány százalékát fedik le.
-- L23: A tizenkét leggyakoribb szó: ezeket érdemes először megtanulni.
+- L19-22: Négy kérdés: ha csak az első 5, 10, 15 vagy 20 szót ismernéd, hány helyen ismernél fel valamit a szövegben? Ehhez összeadjuk a darabszámaikat.
+- L23: A részt elosztjuk az összes szóval, és egész százalékra kerekítve írjuk ki.
+- L25: A tizenkét leggyakoribb szó: ezeket érdemes először megtanulni.
 :::
 
 Húsz szó ismeretével a szöveg közel háromnegyedét felismered. Ez nem jelenti azt, hogy ennyi elég is: éppen a ritka szavakban van a lényeg (*unchanged*, *instead*). Azt viszont megmutatja, hogy a gyakoriakat gyorsan be lehet gyakorolni, és utána már csak a mondat egyetlen fontos szavára kell figyelni.
@@ -478,7 +639,7 @@ A Google fejlesztői stílusútmutatója az általános működés leírásához
 
 **Hogyan működik?** Három formát érdemes begyakorolni. **Üzenet:** mi történt, és mennyi: *3 files copied*. A többes szám *s* végződést kap, és nemcsak a sok, hanem a **nulla** is többes: *0 files*. **Név a kódban:** a függvény ige (`read_file`, `is_empty`), a változó főnév (`file_count`). **Hibajelentés:** a [[hibajelentés]] három része *Steps to reproduce* (hogyan idézhető elő), *Expected* (mit vártál), *Actual* (mi történt).
 
-**Mire használjuk?** A Gitben a változtatásaid leírásához, segítségkéréshez, nyílt projekteknél. A Git világában a leírás felszólító módú: *Fix the total*, és nem *Fixed the total*.
+**Miről ismered fel?** Más is olvasni fogja, amit írsz: egy kolléga, a program felhasználója, vagy fél év múlva te. A Gitben is ez vár, a következő fejezetben: ott a változtatás leírása felszólító módú, *Fix the total*, és nem *Fixed the total*.
 
 **Mire figyelj?** Magyar mondatot ne fordíts szóról szóra. Írj rövidebbet. A *does not work* semmit sem mond; a *prints 0 instead of 3* mindent.
 :::
@@ -490,7 +651,11 @@ A Git projekt azt kéri, hogy a változtatás leírása felszólító módban k�
 ```python id=ex6 level=3
 def darab(n, egy, tobb=None):
     """Szám és főnév, helyes számban: 1 file, 2 files."""
-    return f"{n} {egy if n == 1 else tobb or egy + 's'}"
+    if tobb is None:
+        tobb = egy + "s"
+    if n == 1:
+        return f"{n} {egy}"
+    return f"{n} {tobb}"
 
 for n in [0, 1, 2]:
     print(darab(n, "file"), "copied")
@@ -506,9 +671,10 @@ print(darab(3, "entry", "entries"), "skipped")
 
 :::explain for=ex6
 - L1-2: A `tobb` elhagyható, mert a legtöbb szó egyszerűen *s* végződést kap.
-- L3: Pontosan egynél egyes szám, különben a megadott többes alak, vagy *s* a végén.
-- L5-6: A három eset, amelyet mindig ki kell próbálni. Az angolban a nulla is többes számú.
-- L7: Az *entry* többes száma *entries*, ezt külön meg kell adni.
+- L3-4: Ha nem adtak meg többes alakot, itt készül el. Az alapérték azért `None`, mert függ az első szótól, és azt a fejlécben még nem ismerjük.
+- L5-7: Pontosan egynél egyes szám, minden másnál többes. A feltétel nem `n > 1`: akkor a nulla rossz ágra kerülne.
+- L9-10: A három eset, amelyet mindig ki kell próbálni. Az angolban a nulla is többes számú.
+- L11: Az *entry* többes száma *entries*, ezt külön meg kell adni.
 :::
 
 :::exercise id=pb-uzenet objective="o4" kind=program ladder=try check=pb_uzenet
@@ -552,6 +718,45 @@ Két külön kérdés: mi áll a szám helyén, és kell-e *s* a *message* vég�
 A mennyiséget és a végződést külön dönti el a program, így nem kell négyszer leírni a mondatot.
 
 A *more than 99* igaz állítás a 100-ra, a 99-re viszont nem, ezért a feltétel `> 99`.
+:::
+
+:::exercise id=pb-bejelent objective=o4 kind=design ladder=try check=pb_bejelent
+**Hibajelentés darabokból.** Egy számológép-alkalmazás hibájáról öt mondat készült. Melyik hová való? `"Steps to reproduce"`, `"Expected"`, `"Actual"` vagy `"nem kell bele"`.
+:::
+
+```python starter=pb-bejelent
+# The result is 0.30000000000000004.
+a = "?"
+
+# Type 0.1 + 0.2 and press Enter.
+b = "?"
+
+# I have been using this app for years and I am very disappointed.
+c = "?"
+
+# The result is 0.3.
+d = "?"
+
+# Open the app and choose the scientific view.
+e = "?"
+```
+
+```python solves=pb-bejelent
+a = "Actual"
+b = "Steps to reproduce"
+c = "nem kell bele"
+d = "Expected"
+e = "Steps to reproduce"
+```
+
+:::hint for=pb-bejelent level=1
+Kérdezd meg mindegyiknél: ez olyasmi, amit **tennem** kell, amit **várnék**, vagy ami **történt**?
+:::
+
+:::solution for=pb-bejelent
+A lépések felszólító módúak: *Open…*, *Type…*. A két eredmény kijelentő mondat, és csak onnan tudod, melyik a tényleges, hogy az egyik furcsa. Ezért kell a két címszó: nélkülük a fejlesztő nem tudná, melyiket tartod jónak.
+
+Az *actual* itt „tényleges”, nem „aktuális”. A csalódottság érthető, de nem segít megtalálni a hibát. (Ezt a hibát egyébként te már ismered: az [1. fejezetben](chapter:P1) láttad, miért nem pontos a `0.1 + 0.2`.)
 :::
 
 ## A gyakorlatban
@@ -615,7 +820,8 @@ for perc in [30, 31, 90, 91, 600]:
 def dij(perc, elektromos=False):
     if perc <= 30:
         return 0
-    orak = -(-(perc - 30) // 60)
+    fizetos = perc - 30
+    orak = (fizetos + 59) // 60
     osszesen = min(600 * orak, 4200)
     if elektromos and not perc > 360:
         return osszesen // 2
@@ -631,13 +837,75 @@ Az ingyenes 30 percet le kell vonni (*the free period is not charged*), és a ma
 :::
 
 :::hint for=gy-parkolo level=2
-Felfelé kerekítés egész számokkal: `-(-x // 60)`, vagy `(x + 59) // 60`. A *does not exceed 4 200* legfeljebb 4200, erre a `min` való. A 6 óra 360 perc; a *longer than* szigorú, tehát 360 percnél még jár a fél ár.
+Felfelé kerekítés egész számokkal: `(x + 59) // 60`. Próbáld ki 60-nal és 61-gyel. A *does not exceed 4 200* legfeljebb 4200, erre a `min` való. A 6 óra 360 perc; a *longer than* szigorú, tehát 360 percnél még jár a fél ár.
 :::
 
 :::solution for=gy-parkolo
 Mondatonként: `<= 30` ingyenes; a maradék percekből felfelé kerekített órák; `min` a felső határhoz; a felezés a **végösszegre** vonatkozik (*half the total*), tehát a korlát után jön.
 
+A felfelé kerekítés képlete három értéken érthető meg. A `//` lefelé kerekít, ezért előbb hozzáadunk 59-et: 1 percből `60 // 60 = 1`, 60 percből `119 // 60 = 1`, 61 percből `120 // 60 = 2`. Egyetlen megkezdett perc is átlendíti a következő órába.
+
 Tipikus hibák: a 30 perc is fizetős lesz; 90 percnél két óra jön ki, mert nem vonták le az ingyenes részt; a felezés a korlát elé kerül, és a drága parkolásnál rossz összeget ad.
+:::
+
+:::exercise id=gy-tarifa objective="o2 o3" kind=modify follows=gy-parkolo ladder=independent check=gy_tarifa
+**Márciustól új szabályzat.** A parkoló üzemeltetője módosította a díjat, és csak a változásokat küldte el:
+
+> *As of March, the first 60 minutes are free on weekends. The maximum is raised to 4 800 Ft, except on weekends, when it remains unchanged. Electric cars still pay half the total, but they no longer lose this discount after 6 hours. Everything else stays the same.*
+
+Alakítsd át a kész programot: `dij(perc, elektromos=False, hetvege=False)`. A régi hívások, a harmadik argumentum nélkül, hétköznapot jelentenek.
+
+Írd le előbb, melyik régi sort érinti a levél, és melyiket nem. Mit jelent a *still*, a *no longer* és a *remains unchanged*?
+:::
+
+```python starter=gy-tarifa
+def dij(perc, elektromos=False):
+    if perc <= 30:
+        return 0
+    fizetos = perc - 30
+    orak = (fizetos + 59) // 60
+    osszesen = min(600 * orak, 4200)
+    if elektromos and not perc > 360:
+        return osszesen // 2
+    return osszesen
+
+
+for perc in [30, 31, 60, 90, 600]:
+    print(perc, dij(perc), dij(perc, True))
+```
+
+```python solves=gy-tarifa
+def dij(perc, elektromos=False, hetvege=False):
+    ingyenes = 60 if hetvege else 30
+    legtobb = 4200 if hetvege else 4800
+    if perc <= ingyenes:
+        return 0
+    fizetos = perc - ingyenes
+    orak = (fizetos + 59) // 60
+    osszesen = min(600 * orak, legtobb)
+    if elektromos:
+        return osszesen // 2
+    return osszesen
+
+
+for perc in [30, 31, 60, 90, 600]:
+    print(perc, dij(perc), dij(perc, False, True), dij(perc, True))
+```
+
+:::hint for=gy-tarifa level=1
+A hétvége két számot változtat meg: az ingyenes perceket és a legnagyobb díjat. Mindkettőnek adj nevet, és döntsd el őket a függvény elején.
+:::
+
+:::hint for=gy-tarifa level=2
+*Still*: továbbra is. *No longer*: többé már nem. *Remains unchanged*: marad, ami volt, vagyis hétvégén 4200. Az elektromos kivétel tehát eltűnik.
+:::
+
+:::solution for=gy-tarifa
+Két érték függ a hétvégétől, ezért elöl nevet kapnak, és a számítás többi sora nem tud a hétvégéről. Ha minden sorba külön `if hetvege` kerülne, a következő levélnél mindegyiket újra át kellene nézni.
+
+Tipikus félreértések: a hétvégi maximum is 4800 lesz (*except on weekends*); a hétvégi 60 perc csak a határt tolja el, de a levonásban 30 marad; és az elektromos autó 6 óra után még mindig teljes árat fizet (*no longer lose*).
+
+A módosító levelet nehezebb olvasni, mint egy teljes szabályzatot, mert ami nem szerepel benne, az is számít: *everything else stays the same*.
 :::
 
 :::exercise id=gy-foglalas objective="o2 o3" kind=debug ladder=independent check=gy_foglalas
@@ -739,6 +1007,35 @@ def osszegez(sorok):
 print(osszegez(SOROK))
 ```
 
+```python solves=gy-naplo alt="Counter, és két rendezés egymás után"
+from collections import Counter
+
+SOROK = [
+    "TypeError: can only concatenate str (not \"int\") to str",
+    "  NameError: name 'ar' is not defined",
+    "File \"bolt.py\", line 3: see above",
+    "NameError: name 'osszeg' is not defined",
+    "KeyError",
+]
+
+
+def hibafajtak(sorok):
+    fajtak = []
+    for sor in sorok:
+        fajta, jel, _ = sor.strip().partition(":")
+        if jel and fajta.endswith("Error"):
+            fajtak.append(fajta)
+    return fajtak
+
+
+def osszegez(sorok):
+    beturendben = sorted(Counter(hibafajtak(sorok)).items())
+    return sorted(beturendben, key=lambda par: par[1], reverse=True)
+
+
+print(osszegez(SOROK))
+```
+
 :::hint for=gy-naplo level=1
 A leírás öt mondatából négy szabály lesz. Az *ignored* azt jelenti: kimarad, hiba nélkül. A `partition` középső eleme megmondja, volt-e kettőspont.
 :::
@@ -750,7 +1047,59 @@ Az azonos darabszámúak betűrendben, a darabszám pedig csökkenőben: a rende
 :::solution for=gy-naplo
 Előbb a szóközök, aztán az első kettőspont, végül a két kizáró szabály. A `"KeyError"` sorban nincs kettőspont, ezért kimarad, noha hibanév.
 
+A rendezés kulcsa a `("NameError", 2)` párból `(-2, "NameError")` párt készít. A mínusz miatt a nagyobb darabszám kerül előre, egyenlőségnél pedig a név dönt. A másik megoldás kétszer rendez: előbb betűrendbe, aztán darabszám szerint. A Python rendezése az egyenlők sorrendjén nem változtat, ezért a betűrend megmarad. Az első rövidebb, a második könnyebben magyarázható.
+
 Az *as well* azt jelenti: szintén. Az utolsó mondat tehát egy további szabály, nem a korábbi ismétlése.
+:::
+
+:::exercise id=gy-automata objective="o2 o3" kind=design ladder=independent check=gy_automata
+**Csomagautomata.** Mielőtt a program elkészül, a szabályzatból tervet kell készíteni:
+
+> *Parcels over 20 kg are not accepted. If no locker is free, the parcel is taken to the nearest shop instead. Parcels are kept for up to 3 days. On the last day a reminder is sent, unless the parcel has already been collected.*
+
+A `nap` azt jelenti, hányadik napja van bent a csomag; az érkezés napja az első. Minden kérdésnél a felsorolt lehetőségek egyikét írd be.
+:::
+
+```python starter=gy-automata
+# Melyik vizsgálat az első?  "súly" / "szabad rekesz" / "napok"
+elso = "?"
+
+# Mikor NEM veszi át?  "suly > 20" / "suly >= 20"
+elutasit = "?"
+
+# Nincs szabad rekesz. Mi lesz a csomaggal?  "elutasítja" / "a boltba viszi" / "vár"
+tele = "?"
+
+# Mikor megy az emlékeztető?  "nap == 3 and not atvette" / "nap <= 3 and not atvette" / "nap == 3 or not atvette"
+emlekezteto = "?"
+
+# Mit nem mond meg a szabályzat, pedig a programnak tudnia kell?
+#   "mennyi a legnagyobb súly" / "mi lesz a csomaggal a 4. napon" / "mikor küld emlékeztetőt"
+hianyzik = "?"
+```
+
+```python solves=gy-automata
+elso = "súly"
+elutasit = "suly > 20"
+tele = "a boltba viszi"
+emlekezteto = "nap == 3 and not atvette"
+hianyzik = "mi lesz a csomaggal a 4. napon"
+```
+
+:::hint for=gy-automata level=1
+Olyan csomagnak, amelyet úgysem vesznek át, van értelme rekeszt keresni? És mit cserél le az *instead*?
+:::
+
+:::hint for=gy-automata level=2
+*Up to 3 days*: a harmadik nap még benne van, ez a *last day*. Az *unless* az `and not` alakkal fordítható le.
+:::
+
+:::solution for=gy-automata
+A súly az első, mert egy elutasított csomagnál a többi kérdés értelmetlen. Az *over 20* szigorú, a 20 kg még jó. Az *instead* csere: a csomag nem vész el, máshová kerül.
+
+Az emlékeztető feltétele a mondat pontos fordítása: a harmadik napon, **kivéve**, ha már átvették. Az `or` változat minden át nem vett csomagért minden nap küldene üzenetet.
+
+Az utolsó kérdés a legértékesebb. A leírás hallgat arról, mi történik a negyedik napon. Ezt nem a programozónak kell kitalálnia: meg kell kérdezni. Jobb a terv készítésekor, mint amikor az első csomag már ott ragadt.
 :::
 
 :::exercise id=gy-jelentes objective="o4 o2" kind=program ladder=transfer check=gy_jelentes
@@ -776,7 +1125,11 @@ print(jelentes(12, 2, ["a.jpg", "b.jpg", "c.jpg", "d.jpg"]))
 
 ```python solves=gy-jelentes
 def fenykep(n):
-    return f"{n if n else 'No'} photo{'' if n == 1 else 's'}"
+    if n == 0:
+        return "No photos"
+    if n == 1:
+        return "1 photo"
+    return f"{n} photos"
 
 
 def felsorol(nevek):
@@ -951,6 +1304,40 @@ Egy program ezt írja ki: `0 file deleted.` Mi a helyes?
 Többes szám.
 
 A programban ezért a feltétel `n == 1`, és nem `n > 1`: az utóbbi a nullánál hibázna.
+:::
+
+:::check id=k-valaszt-hatar objective="o4 o2" kind=choose
+Angol leírást írsz a saját függvényedhez: a hangerő 0 és 10 közötti egész szám lehet, és mindkét szélső érték jó. Melyik mondat a legjobb?
+
+- [ ] *The volume must be between 0 and 10.*
+  Az olvasó nem tudja, a 0 és a 10 benne van-e. Lesz, aki kipróbálja, és lesz, aki rosszul tippel.
+- [x] *The volume must be a whole number from 0 to 10, inclusive.*
+  A határ, a fajta és a két szélső érték is egyértelmű.
+- [ ] *The volume should be normal, not too high.*
+  Ebből nem lehet programot írni.
+:::
+
+:::solution for=k-valaszt-hatar
+A második.
+
+Olvasás közben te is az *inclusive* szót kerested. Íráskor ugyanezt add meg másnak. A *must* is szándékos: nem ajánlás, hanem követelmény.
+:::
+
+:::check id=k-valaszt-uzenet objective=o4 kind=choose
+A programod nem találja a megadott képet. Mit írjon ki?
+
+- [ ] *Error!*
+  Mi a hiba? Mit tegyen, aki olvassa?
+- [ ] *An unexpected problem has unfortunately occurred while the requested operation was being executed.*
+  Hosszú, udvarias, és semmit sem mond.
+- [x] *File not found: tabor.jpg*
+  Mi történt, és mivel. Aki olvassa, tudja, melyik nevet nézze meg.
+:::
+
+:::solution for=k-valaszt-uzenet
+A harmadik.
+
+Ugyanaz a felépítés, mint a Python üzeneteinél: fajta, kettőspont, részlet. Ha tudod, mit várt a program, azt is írd mellé, ahogy az *expected … got …* teszi.
 :::
 
 ## Vizsgafeladat

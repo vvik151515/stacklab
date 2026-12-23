@@ -2,17 +2,17 @@
 
 # Ellenőrzési lap: 14. Műszaki angol I: hibaüzenetek és dokumentáció (I5a)
 
-A fejezet jelenlegi tartalom-hash-e: `1107b1ab8fd1`.
+A fejezet jelenlegi tartalom-hash-e: `23692553557e`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T00:46:04Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T06:09:35Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
-- Futtatott példák: 8/8 adta a fejezetben leírt kimenetet.
+- Futtatott példák: 9/9 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
-- Automatikusan ellenőrzött feladatok: 10; ismert hibás megoldás: 44, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
+- Automatikusan ellenőrzött feladatok: 16; ismert hibás megoldás: 59, mindegyiket legalább egy ellenőrzés elutasítja, a mintamegoldást mindegyik elfogadja.
 
 ## 2. Hivatalos forrásokkal alátámasztott szakmai ellenőrzés
 

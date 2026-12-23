@@ -1,0 +1,5 @@
+telefon_nelkul = "leáll hibával"
+nev_nelkul = "mást tesz a helyére"
+ures_fajl = "leáll hibával"
+jegyzet = "nem nyúl hozzá"
+ismetlodo = "nem nyúl hozzá"

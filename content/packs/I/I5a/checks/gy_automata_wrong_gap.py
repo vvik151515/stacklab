@@ -1,0 +1,5 @@
+elso = "szabad rekesz"
+elutasit = "suly > 20"
+tele = "a boltba viszi"
+emlekezteto = "nap == 3 and not atvette"
+hianyzik = "mikor küld emlékeztetőt"

@@ -32,8 +32,23 @@ def _run(tmp_path: Path, edit: tuple[str, str] | None = None, chapter: registry.
     return [str(p) for p in validate_chapter(parse_chapter(text), "P1", pack / "P1", ctx, ch)]
 
 
+def _needs(found: list[str]) -> list[str]:
+    """What has to be done; advice is for the author to weigh."""
+    return [f for f in found if "advice:" not in f]
+
+
 def test_complete_fixture_meets_the_standard(tmp_path: Path) -> None:
-    assert _run(tmp_path) == []
+    assert _needs(_run(tmp_path)) == []
+
+
+def test_what_depends_on_the_topic_is_advice(tmp_path: Path) -> None:
+    """Every line had to be explained once, and a topic without a second solution had to invent one (ADR 0032)."""
+    found = [
+        f for f in _run(tmp_path, (":::alternatives id=alt1", ":::practice id=pr2 kind=sysadmin")) if "advice:" in f
+    ]
+    assert all(f.startswith("warning:") for f in found)
+    for topic in ("alternatives", "modify", "follows=", "second solution", "kind=choose"):
+        assert any(topic in f for f in found), topic
 
 
 @pytest.mark.parametrize(
@@ -64,8 +79,12 @@ def test_complete_fixture_meets_the_standard(tmp_path: Path) -> None:
         ),
         (("python id=ex2 level=1", "python id=ex2 level=3"), "[code_examples]: example levels must not decrease"),
         (
-            ("- L3: az `a` új értékre mutat, a `b` nem változik.\n", ""),
-            "[line_explanations]: example ex3: lines without explanation: 3",
+            ("- L2: kiírja a kétszeresét.\n", ""),
+            "[line_explanations]: example ex1: line 2 is the first use of aritmetikai műveletek, without explanation",
+        ),
+        (
+            (":::explain for=ex3\n- L1-2: két név ugyanarra az értékre mutat.", ":::explain for=ex2\n- L1: igen, az."),
+            "[line_explanations]: example ex3: no :::explain says what to notice in it",
         ),
         (("kind=debug", "kind=program"), "[exercises]: no debug exercise"),
         ((":::hint for=gy1 level", ":::hint for=gy9 level"), "[exercises]: exercise gy1: no :::hint"),
@@ -87,7 +106,14 @@ def test_complete_fixture_meets_the_standard(tmp_path: Path) -> None:
             "[prerequisites]: for ciklus (for) is used in ex1",
         ),
         (("x = 5\nprint(x * 2)", "x = 5\nprint(x * 2)"), ""),
-        (("**Mire figyelj?** Az `=`", "Az `=`"), "[theory]: concept fo-valtozo: missing the part **Mire figyelj?**"),
+        (
+            ("**Hogyan működik?** Az értékadás", "Az értékadás"),
+            "[theory]: concept fo-valtozo: missing the part **Hogyan működik?**",
+        ),
+        (
+            ("**Miről ismered fel?** Ugyanaz", "Ugyanaz"),
+            "[theory]: concept fo-valtozo: missing the part **Miről ismered fel?**",
+        ),
         (('covers="assign augassign"', 'covers="assign"'), "[theory]: rövidített értékadás (+=) (augassign) is new"),
         (("kind=program ladder=transfer", "kind=program ladder=guided"), "[ladder]: no transfer exercise"),
         (("ladder=guided", "ladder=hard"), "[ladder]: exercise gy1: ladder must be one of"),
@@ -263,8 +289,17 @@ def test_explanations_do_not_pile_up_without_a_try() -> None:
     """Ten to sixteen examples came before the first checked line of the first two chapters (ADR 0022)."""
     assert _tries_of("c1", "c2", "c3", "try", "c4", "c5", "c6", "guided") == []
     assert _tries_of("c1", "c2", "c3", "c4", "c5", "try") == [
-        "4 concepts in a row without a ladder=try task: c1, c2, c3, c4"
+        "4 concepts in a row with nothing to do in between: c1, c2, c3, c4"
     ]
+
+
+def test_a_prediction_or_a_value_to_change_is_something_to_do() -> None:
+    concepts = "\n\n".join(f":::concept id=c{k}\nSzöveg.\n:::" for k in (1, 2))
+    between = (":::prediction id=j1\nMit ír ki?\n:::", '```python id=ex1 vary="x:1:9"\nx = 1\nprint(x)\n```')
+    for block in between:
+        rep = standard.StandardReport()
+        standard._tries(rep, parse_chapter(f"{concepts}\n\n{block}\n\n{concepts}").body.walk(), 2)
+        assert rep.unmet() == {}
 
 
 def test_a_try_does_not_replace_a_rung_and_needs_one_hint(tmp_path: Path) -> None:
@@ -272,7 +307,7 @@ def test_a_try_does_not_replace_a_rung_and_needs_one_hint(tmp_path: Path) -> Non
     solution = ":::solution for=pb1\nÍgy.\n\nEzért.\n:::\n\n"
     hint = ":::hint for=pb1 level=1\nNézd meg újra.\n:::\n\n"
     before = ":::worked"
-    assert _run(tmp_path / "a", (before, task + hint + solution + before)) == []
+    assert _needs(_run(tmp_path / "a", (before, task + hint + solution + before))) == []
     assert any("exercise pb1: no :::hint" in f for f in _run(tmp_path / "b", (before, task + solution + before)))
 
 
@@ -284,10 +319,7 @@ def test_an_explanation_is_a_whole_sentence(tmp_path: Path) -> None:
 
 def test_an_explanation_does_more_than_name_the_line(tmp_path: Path) -> None:
     named = ("- L2: kiírja a kétszeresét.", "- L2: a kiírás.")
-    later = dataclasses.replace(REG.chapter("P1"), id="M1")
-    assert any("only names the line" in p for p in _run(tmp_path / "later", named, later))
-    # the first ten chapters wait for a learner's feedback (ADR 0022, ADR 0030)
-    assert not any("only names the line" in p for p in _run(tmp_path / "first", named))
+    assert any("only names the line" in p for p in _run(tmp_path, named))
 
 
 def test_an_objective_about_a_way_of_working_needs_work_of_its_own(tmp_path: Path) -> None:
@@ -301,11 +333,11 @@ def _thinking_of(text: str) -> list[str]:
     nodes = parse_chapter(text).body.walk()
     standard._thinking(rep, nodes)
     standard._exercises_and_solutions(rep, nodes)
-    return [m for messages in rep.missing.values() for m in messages]
+    return [*rep.advice, *(m for messages in rep.missing.values() for m in messages)]
 
 
 GROWN = """
-:::concept id=c1
+:::concept id=c1 covers="if"
 **Miről ismered fel?** A feladat egy határról szól.
 :::
 

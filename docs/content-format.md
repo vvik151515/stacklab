@@ -65,6 +65,14 @@ id:
 A kivételeket a [13. fejezet](chapter:P9) tanítja.
 ```
 
+An example or a task of the same chapter is named by its number, never by its
+id. `content check` compares the number with the reading order, and the Word
+export prints it:
+
+```
+Nézd meg újra a [4. példát](example:ex4), aztán oldd meg a [2. feladatot](task:gy-port).
+```
+
 `stacklab content check` compares the number with the path and rejects a
 chapter number without a link. The reader opens the chapter if it is written;
 a planned one stays plain text.
@@ -168,6 +176,49 @@ for item in ...:
 - `stacklab qa run <chapter>` runs every runnable block in a fresh, isolated
   interpreter (`python -I`), in an empty temporary folder, with a minimal
   environment and a timeout.
+
+### Values to change, flowcharts and plans
+
+`vary=` on an example names the values the reader may change on the spot
+([ADR 0032](adr/0032-show-what-really-happens.md)):
+
+````
+```python id=ex3 level=2 vary="szazalek:60:100:0.5, nev:web01|db01"
+nev = "web01"
+szazalek = 85.0
+```
+````
+
+- A number is `name:min:max` or `name:min:max:step`; a text is
+  `name:first|second`.
+- The program must give the name a plain value on one line of its own.
+- QA runs the example with every text, and with both ends and the middle of a
+  range. It must not fail, and the output must depend on the value.
+
+Every Python example, solution and recorded run that decides or repeats has a
+**Folyamatábra** button (up to 45 lines). `flow=open` shows the flowchart from
+the start.
+
+A `plan` block is an algorithm in Hungarian. The reader shows it next to its
+flowchart:
+
+````
+```plan
+kérd be a foglaltságot
+ha legalább 90:
+    írd ki: KRITIKUS
+különben ha legalább 80:
+    írd ki: FIGYELEM
+különben:
+    írd ki: OK
+minden névre:
+    írd ki a nevet
+```
+````
+
+- `ha …:`, `különben ha …:` and `különben:` open a decision; a line starting
+  with `minden`, `amíg` or `ismételd` a loop. What belongs to them is indented.
+- `web/src/flow.ts` reads plans and programs with the same rules.
 
 ### Data files
 

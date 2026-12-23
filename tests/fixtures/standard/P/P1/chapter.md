@@ -49,6 +49,8 @@ print(x * 2)
 
 **Mire használjuk?** Méretek, arányok és üzenetek kiszámolására.
 
+**Miről ismered fel?** A feladat egy mennyiséget kér, amely más mennyiségekből következik.
+
 **Mire figyelj?** A `/` mindig lebegőpontos számot ad.
 :::
 
@@ -58,6 +60,8 @@ print(x * 2)
 **Hogyan működik?** Az értékadás egy nevet köt az értékhez.
 
 **Mire használjuk?** Részeredmények tárolására.
+
+**Miről ismered fel?** Ugyanaz az adat a feladatban többször is előkerül.
 
 **Mire figyelj?** Az `=` nem egyenlőség, hanem kötés.
 :::
@@ -88,7 +92,7 @@ print(b)
 :::explain for=ex3
 - L1-2: két név ugyanarra az értékre mutat.
 - L3: az `a` új értékre mutat, a `b` nem változik.
-- L4: kiírja: 10.
+- L4: a `b` még mindig a régi értéket adja.
 :::
 
 ## A gyakorlatban

@@ -167,6 +167,8 @@ def _check_standard(
     rep = standard.check(parsed, chapter, ctx.registry, chapter_dir, glossary, claims, syl)
     for dim, reason in sorted(rep.exempt.items()):
         add("warning", None, f"standard: {dim} exempt: {reason}")
+    for line in rep.advice:
+        add("warning", None, f"advice: {line}")
     severity = "error" if status == "complete" else "warning"
     for dim, reasons in rep.unmet().items():
         for r in reasons:

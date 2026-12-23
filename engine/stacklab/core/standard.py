@@ -55,6 +55,7 @@ MIN_CHECKS = 5
 class StandardReport:
     missing: dict[str, list[str]] = field(default_factory=lambda: {d: [] for d in DIMENSIONS})
     exempt: dict[str, str] = field(default_factory=dict)
+    advice: list[str] = field(default_factory=list)  # worth a look, but the topic decides (ADR 0032)
 
     def need(self, dimension: str, reason: str) -> None:
         self.missing[dimension].append(reason)
@@ -102,7 +103,8 @@ def check(
     _glossary(rep, meta, nodes, glossary)
     _figures(rep, nodes, chapter_dir)
     examples = _examples(rep, nodes)
-    _explanations(rep, nodes, examples, naming=chapter.id not in BEFORE_ADR_30)
+    new = (syl or syllabus.Syllabus({})).introduces.get(chapter.id, ())
+    _explanations(rep, nodes, examples, frozenset(new), naming=chapter.id not in BEFORE_ADR_30)
     _exercises_and_solutions(rep, nodes)
     if level >= 2:
         _objective_links(rep, nodes, meta)
@@ -117,7 +119,7 @@ def check(
     _cases(rep, nodes, chapter)
     alts = _directives(nodes, "alternatives")
     if not alts:
-        rep.need("alternatives", "no :::alternatives")
+        rep.advice.append("no :::alternatives: is there no other way worth weighing?")
     for a in alts:
         if not any(n.type == "table" for n in a.walk()):
             rep.need("alternatives", f"alternatives {a.attrs['params'].get('id')}: needs a trade-off table")
@@ -140,7 +142,8 @@ def check(
 
 # --- chapter standard 2 (ADR 0012) ----------------------------------------------
 
-CONCEPT_PARTS = ("Milyen problémát old meg?", "Hogyan működik?", "Mire használjuk?", "Mire figyelj?")
+CONCEPT_PARTS = ("Milyen problémát old meg?", "Hogyan működik?")
+MORE_PARTS = ("Mire használjuk?", "Miről ismered fel?", "Mire figyelj?")  # what the topic needs of these (ADR 0032)
 WORKED_PARTS = ("A feladat", "Terv", "Megvalósítás", "Ellenőrzés")
 LADDER = ("guided", "independent", "transfer")
 TRY = "try"  # a short checked task between two explanations (ADR 0022)
@@ -149,10 +152,9 @@ CUE = "Miről ismered fel?"  # what in a task tells that this tool is needed (AD
 MIN_CHOICES = 2
 # Chapters that are not reworked for ADR 0031 yet keep the rules they were written with. The lists only shrink.
 NOT_REWORKED = frozenset(
-    {"P1", "P2", "P4", "P5", "P6", "P7", "F1", "F2", "F3", "M1", "D1", "F7", "I5a", "O7a", "D2", "E1a"}
-    | {"E2a", "K4", "U1"}
+    {"P2", "P4", "P5", "P6", "P7", "F1", "F2", "F3", "M1", "D1", "F7", "I5a", "O7a", "D2", "E1a"} | {"E2a", "K4", "U1"}
 )
-BEFORE_ADR_30 = ("P1", "P2", "P4", "P5", "P6", "P7", "F1", "F2", "F3", "U1")
+BEFORE_ADR_30 = ("P2", "P4", "P5", "P6", "P7", "F1", "F2", "F3", "U1")
 WITHOUT_TRIES = ("P4", "P5", "P6", "P7", "F1", "F2", "F3", "U1")
 
 
@@ -218,6 +220,8 @@ def _concepts(rep: StandardReport, nodes: list[Node], chapter: registry.Chapter,
         for part in CONCEPT_PARTS:
             if part not in labels:
                 rep.need("theory", f"concept {cid}: missing the part **{part}**")
+        if not set(MORE_PARTS) & set(labels):
+            rep.need("theory", f"concept {cid}: needs at least one of {', '.join(f'**{p}**' for p in MORE_PARTS)}")
     for construct in syl.introduces.get(chapter.id, ()):
         if construct not in covered:
             rep.need("theory", f"{constructs.label(construct)} ({construct}) is new here but no :::concept covers it")
@@ -261,32 +265,40 @@ def _ladder(rep: StandardReport, nodes: list[Node]) -> None:
 
 
 def _tries(rep: StandardReport, nodes: list[Node], most: int = MAX_CONCEPTS_WITHOUT_TRY) -> None:
-    """New concepts are used at once: no long run of explanations without a short task in between."""
+    """New concepts are used at once: no long run of explanations without something to do in between.
+
+    A task is the usual way. A prediction, or an example whose values can be changed on the spot, does it too.
+    """
     run: list[str] = []
     for n in nodes:
-        if n.type != "directive" or n.attrs["name"] not in ("concept", "exercise"):
-            continue
-        run = [*run, str(n.attrs["params"].get("id"))] if n.attrs["name"] == "concept" else []
-        if len(run) == most + 1:
-            rep.need("ladder", f"{len(run)} concepts in a row without a ladder={TRY} task: {', '.join(run)}")
+        name = n.attrs["name"] if n.type == "directive" else ""
+        if name == "concept":
+            run.append(str(n.attrs["params"].get("id")))
+            if len(run) == most + 1:
+                rep.need("ladder", f"{len(run)} concepts in a row with nothing to do in between: {', '.join(run)}")
+        elif name in ("exercise", "prediction") or (n.type == "code" and n.attrs["params"].get("vary")):
+            run = []
 
 
 def _thinking(rep: StandardReport, nodes: list[Node]) -> None:
     """From following a program to planning one's own (ADR 0031): recognise the tool, change a program, repair it,
-    write one, compare solutions, and cope with a requirement that changes."""
+    write one, compare solutions, and cope with a requirement that changes.
+
+    A tool must be recognised, so a concept that covers a construct says how. The rest is advice: a topic that has
+    no second good solution should not invent one (ADR 0032)."""
     for c in _directives(nodes, "concept"):
-        if CUE not in _labels(c):
+        if c.attrs["params"].get("covers") and CUE not in _labels(c):
             rep.need("theory", f"concept {c.attrs['params'].get('id')}: missing the part **{CUE}**")
     exercises = {e.attrs["params"].get("id"): e.attrs["params"] for e in _directives(nodes, "exercise")}
     if not any(p.get("kind") == "modify" for p in exercises.values()):
-        rep.need("exercises", "no modify exercise (a working program that has to do something else)")
+        rep.advice.append("no modify exercise (a working program that has to do something else)")
     choices = [c for c in _directives(nodes, "check") if c.attrs["params"].get("kind") == "choose"]
     if len(choices) < MIN_CHOICES:
-        rep.need("quiz_exam", f"{len(choices)} :::check kind=choose (which tool fits?); at least {MIN_CHOICES}")
+        rep.advice.append(f"{len(choices)} :::check kind=choose (which tool fits?); {MIN_CHOICES} are usual")
     if not any(p.get("follows") or p.get("place") == "folder" for p in exercises.values()):
-        rep.need("exercises", "no exercise with follows=<id>: the learner's own solution under a changed requirement")
+        rep.advice.append("no exercise with follows=<id>: the learner's own solution under a changed requirement")
     if not any(n.type == "code" and n.attrs["params"].get("solves") and n.attrs["params"].get("alt") for n in nodes):
-        rep.need("solutions", "no second solution to compare (python solves=<id> alt=<name>)")
+        rep.advice.append("no second solution to compare (python solves=<id> alt=<name>)")
 
 
 def _thread(
@@ -355,8 +367,9 @@ def _glossary(rep: StandardReport, meta: dict[str, Any], nodes: list[Node], glos
 
 def _figures(rep: StandardReport, nodes: list[Node], chapter_dir: Path) -> None:
     figs = _directives(nodes, "figure")
-    if not figs and not _directives(nodes, "viz"):
-        rep.need("figures", "no :::figure or :::viz")
+    drawn = [n for n in nodes if n.type == "code" and (n.attrs["lang"] == "plan" or n.attrs["params"].get("flow"))]
+    if not figs and not drawn and not _directives(nodes, "viz"):
+        rep.need("figures", "no :::figure, :::viz, plan block or flow=open example")
     for f in figs:
         p = f.attrs["params"]
         if not p.get("alt", "").strip():
@@ -396,8 +409,13 @@ def _examples(rep: StandardReport, nodes: list[Node]) -> dict[str, Node]:
     return examples
 
 
-def _explanations(rep: StandardReport, nodes: list[Node], examples: dict[str, Node], naming: bool = True) -> None:
-    """Every line is explained, in whole sentences. ``naming``: an item such as "The end." is refused (ADR 0030)."""
+def _explanations(
+    rep: StandardReport, nodes: list[Node], examples: dict[str, Node], new: frozenset[str], naming: bool = True
+) -> None:
+    """Every example is explained in whole sentences, and the first use of everything new by name.
+
+    Until ADR 0032 every line had to be covered. That made explanations out of lines that say it all themselves.
+    ``naming``: an item such as "The end." is refused (ADR 0030)."""
     covered: dict[str, set[int]] = {}
     for e in _directives(nodes, "explain"):
         target = e.attrs["params"].get("for", "")
@@ -423,26 +441,24 @@ def _explanations(rep: StandardReport, nodes: list[Node], examples: dict[str, No
             if m:
                 a = int(m.group(1))
                 lines.update(range(a, int(m.group(2) or a) + 1))
+    met: set[str] = set()
     for eid, ex in examples.items():
-        code_lines = (ex.text or "").split("\n")
-        needed = {i for i, line in enumerate(code_lines, 1) if line.strip() and not line.strip().startswith("#")}
-        if ex.attrs["lang"] == "terminal":  # the commands; the output explains itself or is explained with them
-            needed = {i for i, line in enumerate(code_lines, 1) if line.startswith("> ")}
-        missing = sorted(needed - covered.get(eid, set()))
-        if missing:
-            rep.need("line_explanations", f"example {eid}: lines without explanation: {_ranges(missing)}")
-
-
-def _ranges(nums: list[int]) -> str:
-    out, start, prev = [], nums[0], nums[0]
-    for n in [*nums[1:], None]:
-        if n is not None and n == prev + 1:
-            prev = n
+        if eid not in covered:
+            rep.need("line_explanations", f"example {eid}: no :::explain says what to notice in it")
             continue
-        out.append(str(start) if start == prev else f"{start}-{prev}")
-        if n is not None:
-            start = prev = n
-    return ", ".join(out)
+        if ex.attrs["lang"] != "python":
+            continue
+        try:
+            at = constructs.first_lines(ex.text or "")
+        except SyntaxError:
+            continue  # shows the error on purpose
+        for c in sorted(new & set(at) - met):
+            if at[c] not in covered[eid]:
+                rep.need(
+                    "line_explanations",
+                    f"example {eid}: line {at[c]} is the first use of {constructs.label(c)}, without explanation",
+                )
+        met |= set(at)
 
 
 def _exercises_and_solutions(rep: StandardReport, nodes: list[Node]) -> None:

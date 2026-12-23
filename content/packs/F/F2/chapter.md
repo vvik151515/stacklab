@@ -540,7 +540,7 @@ Nagy elöl: 59395
 - L2: Leírás.
 - L3: Nulláról indulunk.
 - L4: Balról jobbra haladunk.
-- L5: Ugyanaz, mint az `ex1` `ertek * 2 + jegy` sora, csak 256-os alappal: nyolc bittel balra, és a helyére az új bájt.
+- L5: Ugyanaz, mint az [1. példa](example:ex1) `ertek * 2 + jegy` sora, csak 256-os alappal: nyolc bittel balra, és a helyére az új bájt.
 - L6: A teljes szám.
 - L8-9: A másik sorrend leírása.
 - L10: Megfordítjuk, és ugyanazt a függvényt használjuk.
@@ -689,7 +689,7 @@ Kerekítve osztva: 99.99
 
 **Terv** Nézzük meg a nyers értékeket a hiba körül: `4294000000`, `4294900000`, `1200000`, `3500000`. A harmadik kisebb a másodiknál, pedig a számláló csak nőhet. A `4294967296` ismerős: ez 2³². A számláló tehát 32 bites, és körbefordult.
 
-**Megvalósítás** Az első ötlet: a negatív különbséget eldobjuk. A grafikon szép lesz, de az a perc hiányzik, és éppen nagy forgalomnál fordul át a számláló a leggyakrabban. A körbefordulást a maradék kezeli, ahogy az `ex6` példában:
+**Megvalósítás** Az első ötlet: a negatív különbséget eldobjuk. A grafikon szép lesz, de az a perc hiányzik, és éppen nagy forgalomnál fordul át a számláló a leggyakrabban. A körbefordulást a maradék kezeli, ahogy a [6. példában](example:ex6):
 
 ```python id=ex15 level=3
 meresek = [4294000000, 4294900000, 1200000, 3500000]
@@ -793,7 +793,7 @@ print(szovegbe(200, 2, 8), szovegbe(5, 16, 2))
 ```
 
 :::hint for=gy-atvalto level=1
-Az első függvény az `ex1`, a harmadik az `ex3` általánosítása. Az új rész a hibás jegy felismerése: a `JEGYEK` melyik része érvényes kettes, és melyik tizenhatos alapnál? A nullánál gondold végig, mit ad a ciklus.
+Az első függvény az [1. példa](example:ex1), a harmadik a [3. példa](example:ex3) általánosítása. Az új rész a hibás jegy felismerése: a `JEGYEK` melyik része érvényes kettes, és melyik tizenhatos alapnál? A nullánál gondold végig, mit ad a ciklus.
 :::
 
 :::hint for=gy-atvalto level=2
@@ -1229,7 +1229,7 @@ A megoldás kulcsa, hogy a bitek nem sérültek, csak az olvasat volt rossz. Ez�
 :::
 
 :::hint for=pj-vizsgalo level=1
-Bontsd két lépésre: a számból előbb **bájtok listája** lesz, és abból már minden sor előállítható. A bájtok kinyerése az `ex3` átváltása 256-os alappal. A főciklusban előbb döntsd el, milyen fajta a sor, és csak utána értelmezd. A beolvasásnál a három írásmód előtagja mondja meg, milyen jegyek jöhetnek.
+Bontsd két lépésre: a számból előbb **bájtok listája** lesz, és abból már minden sor előállítható. A bájtok kinyerése a [3. példa](example:ex3) átváltása 256-os alappal. A főciklusban előbb döntsd el, milyen fajta a sor, és csak utána értelmezd. A beolvasásnál a három írásmód előtagja mondja meg, milyen jegyek jöhetnek.
 :::
 
 :::hint for=pj-vizsgalo level=2

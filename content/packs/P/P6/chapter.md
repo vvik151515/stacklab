@@ -892,7 +892,7 @@ print(jelentes(legtelibbek(beolvas(adat))))
 ```
 
 :::hint for=gy-legtelibbek level=1
-Kezdd a `beolvas` függvénnyel, és nézd meg az eredményét egy külön `print`-tel. Kétszer kell vágni: előbb a `;`, majd minden darabnál a `:` mentén. Gondold végig, mit ad a `"".split(";")`. A rendezésnél a kulcs két szempontból álló tuple lehet, ahogy az `ex12` példában.
+Kezdd a `beolvas` függvénnyel, és nézd meg az eredményét egy külön `print`-tel. Kétszer kell vágni: előbb a `;`, majd minden darabnál a `:` mentén. Gondold végig, mit ad a `"".split(";")`. A rendezésnél a kulcs két szempontból álló tuple lehet, ahogy a [12. példában](example:ex12).
 :::
 
 :::hint for=gy-legtelibbek level=2

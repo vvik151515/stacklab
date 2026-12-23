@@ -671,7 +671,7 @@ cp852: 0.67  Hűt§szekrÚny; 2 db
 | 0xFFFF-ig | `1110xxxx 10xxxxxx 10xxxxxx` |
 | efölött | `11110xxx 10xxxxxx 10xxxxxx 10xxxxxx` |
 
-1. A `karakter_bajtjai(karakter)` egyetlen karakter bájtjait adja. Kezdd az egy- és a kétbájtos esettel (`ex5`), futtasd, és csak utána vedd fel a másik kettőt.
+1. A `karakter_bajtjai(karakter)` egyetlen karakter bájtjait adja. Kezdd az egy- és a kétbájtos esettel ([5. példa](example:ex5)), futtasd, és csak utána vedd fel a másik kettőt.
 2. A `bajtok(szoveg)` a teljes szöveg bájtjait adja, egyetlen listában.
 3. A `karakterek_szama(lista)` a kész bájtokból mondja meg, hány karakter van benne, visszaalakítás nélkül.
 
@@ -741,7 +741,7 @@ print(karakterek_szama(bajtok("Győr")))
 ```
 
 :::hint for=gy-utf8 level=1
-A folytató bájtok mindig hat bitet visznek. Három bájtnál tehát a kódpontot 6 + 6 bitre és egy maradékra kell vágni: melyik rész mennyivel van eltolva? A harmadik függvényhez az `ex4` segít: melyik bájtfajtából van karakterenként pontosan egy?
+A folytató bájtok mindig hat bitet visznek. Három bájtnál tehát a kódpontot 6 + 6 bitre és egy maradékra kell vágni: melyik rész mennyivel van eltolva? A harmadik függvényhez a [4. példa](example:ex4) segít: melyik bájtfajtából van karakterenként pontosan egy?
 :::
 
 :::hint for=gy-utf8 level=2
@@ -1166,7 +1166,7 @@ Vedd fel egyesével a két sorfajtát, és mindkettőnél a függvényt írd meg
 :::
 
 :::hint for=pj-vizsgalo level=2
-A szöveg kivágása: `nyers[len("szöveg ") :]`, mert a két írásmód ugyanolyan hosszú. A kulcsszó: `nyers.split(" ")[0].lower()`. Egy bájt akkor jó, ha pontosan két jegyű, és mindkét jegy szerepel a `0123456789abcdef` jegyek között; utána `bytes([...])`. A UTF-8 próba az `ex9` függvénye. A `cp1250` néhány helye üres, ezért ott `errors="replace"` kell.
+A szöveg kivágása: `nyers[len("szöveg ") :]`, mert a két írásmód ugyanolyan hosszú. A kulcsszó: `nyers.split(" ")[0].lower()`. Egy bájt akkor jó, ha pontosan két jegyű, és mindkét jegy szerepel a `0123456789abcdef` jegyek között; utána `bytes([...])`. A UTF-8 próba a [9. példa](example:ex9) függvénye. A `cp1250` néhány helye üres, ezért ott `errors="replace"` kell.
 :::
 
 :::solution for=pj-vizsgalo

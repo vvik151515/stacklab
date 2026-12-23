@@ -542,7 +542,7 @@ másolat a webszerver hibával leállt .
 
 :::explain for=ex8
 - L1-10: A sorsoláshoz kell a `random`; a hat naplómondat változatlan.
-- L12-22: A bontó és a tanítás az `ex4` példából, szintén változatlanul.
+- L12-22: A bontó és a tanítás a [4. példából](example:ex4), szintén változatlanul.
 - L24-26: A szövegírás új. A második paraméter biztonsági korlát, a mondat pedig a kezdőjellel indul.
 - L27: Két okból állhatunk meg: vége a mondatnak, vagy elértük a korlátot.
 - L28-29: Megnézzük, mi jött eddig az utolsó darab után, és a gyakoriságok arányában sorsolunk. A `choices` egyelemű listát ad, a `+=` ezt a végére fűzi.
@@ -892,7 +892,7 @@ A program itt sem mondja, hogy **hiba** történt. Azt mondja, hogy ilyen még n
 :::
 
 :::misconception id=m-legesely
-**Tévhit:** Ha mindig a legesélyesebb szót választjuk, a mondat is igaz lesz. **Valójában:** a mohó választás a tanítószöveg legszokásosabb útját követi. Az `ex6` éppen ezzel írta le a mentést, amely „elindult”. **Miért fontos:** a véletlen kikapcsolása megismételhetővé teszi a hibát, de nem szünteti meg.
+**Tévhit:** Ha mindig a legesélyesebb szót választjuk, a mondat is igaz lesz. **Valójában:** a mohó választás a tanítószöveg legszokásosabb útját követi. A [6. példa](example:ex6) éppen ezzel írta le a mentést, amely „elindult”. **Miért fontos:** a véletlen kikapcsolása megismételhetővé teszi a hibát, de nem szünteti meg.
 :::
 
 :::misconception id=m-tobbkornyezet
@@ -1022,7 +1022,7 @@ print(varhato(modell, "esős", 0.25))
 ```
 
 :::hint for=gy-idojaras level=1
-Az első rész az `ex4` belseje, egyetlen listával, kezdőjel nélkül. A második az `ex5`. A harmadikhoz ne számolj újra semmit: hívd meg az `esely` függvényt minden szóba jövő napra.
+Az első rész a [4. példa](example:ex4) belseje, egyetlen listával, kezdőjel nélkül. A második az [5. példa](example:ex5). A harmadikhoz ne számolj újra semmit: hívd meg az `esely` függvényt minden szóba jövő napra.
 :::
 
 :::hint for=gy-idojaras level=2
@@ -1420,7 +1420,7 @@ Több szövegnél a háromszavas környezetek is ismétlődnének, többféle fo
 ## Vizsgafeladat
 
 :::exam id=v-visszalepes objective="o5 o4" check=v_visszalepes
-**Két szó, és ha nem megy, egy.** Az `ex11` mérésében az egyszavas modell 10, a kétszavas 9 darabot talált el. Mindkettő tud olyat, amit a másik nem. Írj olyan jóslást, amely mindkettőt használja:
+**Két szó, és ha nem megy, egy.** A [11. példa](example:ex11) mérésében az egyszavas modell 10, a kétszavas 9 darabot talált el. Mindkettő tud olyat, amit a másik nem. Írj olyan jóslást, amely mindkettőt használja:
 
 1. A `tanit(mondatok, n)` a megszokott modellt adja; a mondatok már felbontott, szóközzel tagolt szövegek, a kulcs az előző `n` darab tuple-je, az elején `"<"` jelekkel.
 2. A `josol(ketto, egy, elozmeny)` a következő darabot adja. Az `elozmeny` az eddigi darabok listája, legalább két elemmel. Előbb a kétszavas modellt kérdezd; ha azt a környezetet nem ismeri, az egyszavasat; ha azt sem, az eredmény `None`. Mindig a leggyakoribb folytatás nyer, egyenlőségnél az elsőként látott.
@@ -1483,7 +1483,7 @@ None
 :::
 
 :::explain for=ex14
-- L1-9: A tanítás az `ex10` függvénye.
+- L1-9: A tanítás a [10. példa](example:ex10) függvénye.
 - L11-14: A közös jóslás előbb a kétszavas modellt kérdezi, és csak ha az nem ismeri a környezetet, akkor az egyszavasat: az `or` a második felét csak akkor használja, ha az első üres vagy `None`. A szelet a két, illetve az egy utolsó darabot adja. Ha egyik sem ismert, nincs jóslat.
 - L16-18: A mérés azt számolja, hány darabot talál el a jóslás.
 - L19-20: Minden mondatra két kezdőjel kell, mert a kétszavas modellhez ennyi előzmény tartozik.
@@ -1518,7 +1518,7 @@ None
 :::
 
 :::hint for=pj-modell level=1
-A bontás, a tanítás és a mondatírás az `ex2`, az `ex4` és az `ex8` továbbfejlesztése. A kérdésfeldolgozást hagyd a végére; addig egy rögzített mondatlistával próbáld a függvényeket. A sorsolást úgy ellenőrizd, hogy a kiírt mondat **minden párját** megkeresed a modellben.
+A bontás, a tanítás és a mondatírás a [2. példa](example:ex2), a [4. példa](example:ex4) és a [8. példa](example:ex8) továbbfejlesztése. A kérdésfeldolgozást hagyd a végére; addig egy rögzített mondatlistával próbáld a függvényeket. A sorsolást úgy ellenőrizd, hogy a kiírt mondat **minden párját** megkeresed a modellben.
 :::
 
 :::hint for=pj-modell level=2
@@ -1572,7 +1572,7 @@ A titkosírás attól feltörhető, hogy a megfejtő **tud valamit a szövegről
 
 A „nem fejthető meg” itt teljes értékű válasz. A legjobb eltolás mindig létezik, hiszen 26 közül valamelyik a legtöbb pontot kapja; attól még lehet értelmetlen. A háromszavas küszöb választja el a jó megfejtést a véletlen egyezéstől.
 
-Kérdések a saját megoldásodhoz. Mi történne, ha a szavak helyett azt néznéd, mely **betűpárok** gyakoriak, ahogy a `gy-nyelv` feladatban? Mikor jobb az egyik, mikor a másik? Mennyire nőne a munka, ha nem 26, hanem egymillió lehetőség volna? A mai titkosítások részben azért biztonságosak, mert a lehetőségek száma felfoghatatlanul nagyobb ennél.
+Kérdések a saját megoldásodhoz. Mi történne, ha a szavak helyett azt néznéd, mely **betűpárok** gyakoriak, ahogy a [3. feladatban](task:gy-nyelv)? Mikor jobb az egyik, mikor a másik? Mennyire nőne a munka, ha nem 26, hanem egymillió lehetőség volna? A mai titkosítások részben azért biztonságosak, mert a lehetőségek száma felfoghatatlanul nagyobb ennél.
 :::
 
 ```python solves=pj-rejtjel

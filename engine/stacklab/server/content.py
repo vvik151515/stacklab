@@ -10,6 +10,7 @@ from typing import Any
 from stacklab import registry, review
 from stacklab.config import Config
 from stacklab.core import coderef, constructs, loader, syllabus
+from stacklab.core.names import names
 from stacklab.core.parse import Node, parse_chapter
 from stacklab.core.validate import load_claims, load_glossary
 from stacklab.lab.checks import is_sample, stdin_of
@@ -159,6 +160,7 @@ class Library:
             "pack": src.chapter.pack,
             "meta": _jsonable(parsed.meta),
             "body": parsed.body.to_dict(),
+            "names": names(nodes),
             "glossary": {t: _jsonable(glossary[t]) for t in sorted(used) if t in glossary},
             "claims": {k: _jsonable(v) for k, v in claims.items()},
             "code_refs": self._code_refs(nodes),

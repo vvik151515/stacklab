@@ -814,7 +814,7 @@ print("Ismeretlen beállítás:", ismeretlen(sajat, ALAP))
 ```
 
 :::hint for=gy-beallitas level=1
-Az első függvénynél előbb a `;`, majd minden darabnál az `=` mentén vágj, és egy üres szótárt tölts fel. Nézd meg, mit csinál a `split` második argumentuma a [6. fejezetben](chapter:P6). A `kiegeszit` ugyanaz a minta, mint az `ex4` példa eleje. Az utolsó kérdés halmazkülönbség: melyik irányban?
+Az első függvénynél előbb a `;`, majd minden darabnál az `=` mentén vágj, és egy üres szótárt tölts fel. Nézd meg, mit csinál a `split` második argumentuma a [6. fejezetben](chapter:P6). A `kiegeszit` ugyanaz a minta, mint a [4. példa](example:ex4) eleje. Az utolsó kérdés halmazkülönbség: melyik irányban?
 :::
 
 :::hint for=gy-beallitas level=2

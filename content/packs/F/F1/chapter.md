@@ -174,7 +174,7 @@ Futtasd **Lépésenként** is, és figyeld a `szamlalo` értékét: hatról null
 
 **Mire használjuk?** Arra, hogy megértsd, mi drága és mi olcsó. Összeadni olcsó; az adatra várni drága. Egy Python-sor sok gépi utasítás, ezért a jó algoritmus többet ér, mint egy kicsit gyorsabb processzor.
 
-**Mire figyelj?** A processzor nem tudja, mit jelent, amit csinál. Ha a program rossz címre ugrik, az adatot is utasításnak nézi. Próbáld ki az `ex2` példában: ha az `ALLJ` sort `("UGRIK", 10)`-re cseréled, a regiszter nem nulla, a gép a 10. rekeszben lévő számot próbálja utasításként kettébontani, és hibával leáll.
+**Mire figyelj?** A processzor nem tudja, mit jelent, amit csinál. Ha a program rossz címre ugrik, az adatot is utasításnak nézi. Próbáld ki a [2. példában](example:ex2): ha az `ALLJ` sort `("UGRIK", 10)`-re cseréled, a regiszter nem nulla, a gép a 10. rekeszben lévő számot próbálja utasításként kettébontani, és hibával leáll.
 :::
 
 :::claim id=c-tarolt-program
@@ -557,7 +557,7 @@ A folyamat, 9000. cím -> None
 - L17: Különböző helyre mutatnak. A 9000. cím a 2. lapon volna, amely nincs a memóriában.
 :::
 
-Ha elfogy a memória, az operációs rendszer a régen használt lapokat a lemezre teszi, és ha kellenek, visszahozza. Ez a [[lapcsere]] (swap). Életmentő, ha ritka, és bénító, ha folyamatos: a memória 100 ns-os elérése helyére a lemezé kerül. Nézd meg újra az `ex4` kimenetét, hogy érezd, mekkora ugrás ez. Ha már ott sincs hely, a rendszer elutasítja az új kéréseket, vagy leállít egy folyamatot.
+Ha elfogy a memória, az operációs rendszer a régen használt lapokat a lemezre teszi, és ha kellenek, visszahozza. Ez a [[lapcsere]] (swap). Életmentő, ha ritka, és bénító, ha folyamatos: a memória 100 ns-os elérése helyére a lemezé kerül. Nézd meg újra a [4. példa](example:ex4) kimenetét, hogy érezd, mekkora ugrás ez. Ha már ott sincs hely, a rendszer elutasítja az új kéréseket, vagy leállít egy folyamatot.
 
 ### Kérni kell: rendszerhívás
 
@@ -1177,7 +1177,7 @@ Az `if`, a `while` és a függvényhívás is végül ennek a számnak az átír
 :::
 
 :::check id=k-ciklus-lepes objective=o1
-Az `ex2` programjában a 11. rekesz kezdőértékét 3-ról 5-re írod. Mit ír ki a program?
+A [2. példa](example:ex2) programjában a 11. rekesz kezdőértékét 3-ról 5-re írod. Mit ír ki a program?
 
 - [ ] 6, mert a program nem változott.
   Az adat is a memóriában van, és az eredmény ettől függ.
@@ -1458,7 +1458,7 @@ A csomagolás után a lemez 80 másodperc, és a hálózat lesz a korlát, öt �
 :::
 
 :::hint for=pj-vizsgalo level=1
-Három külön munka van: a szövegből bájtszám, a bájtszámból kiírandó sorok, és a kérdezgetés. Kezdd a középsővel, egy kézzel beírt bájtszámmal, mert azt a legkönnyebb ellenőrizni. A beolvasásnál döntsd el, mit ad vissza a függvényed, ha a sor érthetetlen. A „legnagyobb egység, amelyből legalább egy kitelik” ugyanaz a minta, mint az `ex4` példa `emberi` függvénye.
+Három külön munka van: a szövegből bájtszám, a bájtszámból kiírandó sorok, és a kérdezgetés. Kezdd a középsővel, egy kézzel beírt bájtszámmal, mert azt a legkönnyebb ellenőrizni. A beolvasásnál döntsd el, mit ad vissza a függvényed, ha a sor érthetetlen. A „legnagyobb egység, amelyből legalább egy kitelik” ugyanaz a minta, mint a [4. példa](example:ex4) `emberi` függvénye.
 :::
 
 :::hint for=pj-vizsgalo level=2

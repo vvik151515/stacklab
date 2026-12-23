@@ -589,7 +589,7 @@ itt kereste: tanulas/zene/pakolas.py; helyesen: python ../../tura/pakolas.py
 
 1. Nyiss terminált, és lépj abba a mappába, ahol a projektjeidet tartani fogod. Ha még nincs ilyen, hozz létre egyet, például `tanulas` néven.
 2. `mkdir tura`, majd `cd tura`, és `pwd`: jegyezd fel, mit írt ki. Ezt kell majd ide bemásolnod.
-3. Nyisd meg a `tura` mappát a szerkesztőben, és hozd létre benne a `pakolas.py` fájlt az `ex2` kódjával.
+3. Nyisd meg a `tura` mappát a szerkesztőben, és hozd létre benne a `pakolas.py` fájlt az [5. példa](example:ex2) kódjával.
 4. Futtasd a terminálból. Ha hibát kapsz, a fejezet táblázatával döntsd el, melyik rész a hibás.
 5. Bővítsd a programot: a lista végére kerüljön még legalább egy tárgy, amelyet te választasz.
 6. Hozz létre egy `README.md` fájlt. Legyen benne egy cím (`#` jellel), egy mondat arról, mit csinál a program, és külön sorban az indítás: `python pakolas.py`.

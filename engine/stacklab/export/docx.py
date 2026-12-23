@@ -198,6 +198,8 @@ class Writer:
             label = "Kiinduló kód"
         elif params.get("solves"):
             label = f"Egy másik jó út: {params['alt']}" if params.get("alt") else "Mintamegoldás"
+        elif not label:
+            label = self.data.get("names", {}).get(params.get("id"), "")
         if label:
             cap = self.para()
             r = cap.add_run(label)
@@ -231,7 +233,9 @@ class Writer:
         params = n["attrs"].get("params", {})
         label = "Melyik eszköz kell?" if params.get("kind") == "choose" else LABELS.get(name, name)
         if name in ("exercise", "check", "exam", "practice", "project") and params.get("id"):
-            label = f"{label} ({params['id']})"
+            shown = self.data.get("names", {}).get(params["id"], "")
+            label = f"{shown}: melyik eszköz kell?" if params.get("kind") == "choose" else shown or label
+            label = label[0].upper() + label[1:]
         rung = {"try": "próba", "guided": "vezetett", "independent": "önálló", "transfer": "új helyzet"}.get(
             params.get("ladder", "")
         )

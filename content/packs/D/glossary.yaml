@@ -87,3 +87,35 @@ terms:
     hu: törékeny teszt
     en: "brittle test"
     definition: "Teszt, amely ártalmatlan, viselkedést nem érintő átírástól is elbukik."
+  időtartam:
+    hu: időtartam
+    en: "duration, time delta"
+    definition: "Két időpont távolsága: mennyi idő telt el. Pythonban a timedelta tárolja."
+  ISO-alak:
+    hu: ISO-alak
+    en: "ISO 8601 format"
+    definition: "Az időpont szabványos írásmódja: év, hónap, nap, T, óra, perc, másodperc, a végén az eltolással. Például 2026-03-28T23:40:00+01:00."
+  időzóna:
+    hu: időzóna
+    en: "time zone"
+    definition: "Egy hely szabálykönyve, amely minden napra megadja, mennyivel tér el ott az óra a világidőtől."
+  világidő:
+    hu: világidő
+    en: "UTC, Coordinated Universal Time"
+    definition: "A közös óra, amelyhez a világ órái igazodnak. Nincs benne óraátállítás, ezért eltelt időt ebben érdemes számolni."
+  UTC-eltolás:
+    hu: UTC-eltolás
+    en: "UTC offset"
+    definition: "Mennyivel mutat többet vagy kevesebbet egy hely órája a világidőnél, például +01:00. Évközben változhat."
+  zóna nélküli időpont:
+    hu: zóna nélküli időpont
+    en: "naive datetime"
+    definition: "Időpont, amelyből nem derül ki, melyik hely órája mutatta. Önmagában nem határoz meg egy pillanatot."
+  óraátállítás:
+    hu: óraátállítás
+    en: "daylight saving time change"
+    definition: "Az eltolás megváltozása tavasszal és ősszel. Az egyik éjszaka egy órával rövidebb, a másik egy órával hosszabb."
+  időbélyeg:
+    hu: időbélyeg
+    en: "timestamp, Unix time"
+    definition: "Az 1970. január 1. világidő szerinti éjfél óta eltelt másodpercek száma."

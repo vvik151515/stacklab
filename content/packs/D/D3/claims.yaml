@@ -1,0 +1,122 @@
+claims:
+- id: c-seconds
+  text: "timedelta.seconds is only the part below one day; using it instead of total_seconds() is a common bug."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, datetime"
+    url: https://docs.python.org/3.12/library/datetime.html#datetime.timedelta.seconds
+    excerpt: "It is a somewhat common bug for code to unintentionally use this attribute when it is actually intended to get a total_seconds() value instead"
+    excerpt_sha256: d6b362e96441c5847e7f44b5d6805a8bb684bc66c6909890ab4930ea3836b24f
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex5
+- id: c-rendezes
+  text: "Date and time strings sort in time order if the parts go from least to most precise and the offsets are the same and written the same way."
+  evidence:
+  - type: external-doc
+    source: "RFC 3339, section 5.1"
+    url: https://www.rfc-editor.org/rfc/rfc3339.html#section-5.1
+    excerpt: "then the date and time strings may be sorted as strings (e.g., using the strcmp() function in C) and a time-ordered sequence will result."
+    excerpt_sha256: e10b7a211fc4f4bb253e349ad60559d25c9bf8d09400e7ca21a36fb14f6953fc
+    checked: '2026-12-23'
+  - type: run
+    example: ex12
+- id: c-aware
+  text: "An aware datetime is one specific moment; a naive one cannot be located relative to others."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, datetime"
+    url: https://docs.python.org/3.12/library/datetime.html#aware-and-naive-objects
+    excerpt: "An aware object represents a specific moment in time that is not open to interpretation."
+    excerpt_sha256: 5f1334e1b30dcb2fcdd1409f606f4b5a687e41a7f22dcc6300675a56299b65ac
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex14
+- id: c-iana
+  text: "The time zone database holds the history of local time and is updated when political bodies change the rules."
+  evidence:
+  - type: external-doc
+    source: "IANA, Time zone and daylight saving time data"
+    url: https://data.iana.org/time-zones/tz-link.html
+    excerpt: "It is updated periodically to reflect changes made by political bodies to time zone boundaries and daylight saving rules."
+    excerpt_sha256: 4971edad84a9d9031711a46096adca7fe25f8568d4eb3a9ec39cae15905fa946
+    checked: '2026-12-23'
+- id: c-tzdata
+  text: "Windows has no IANA database; the tzdata package supplies it."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, zoneinfo"
+    url: https://docs.python.org/3.12/library/zoneinfo.html#data-sources
+    excerpt: "If neither system data nor tzdata are available, all calls to ZoneInfo will raise ZoneInfoNotFoundError."
+    excerpt_sha256: b7fa8c822a8123e9b973a572d257883d4ddc0e570c6375f5adf78533e83547d7
+    checked: '2026-12-23'
+    version: '3.12'
+- id: c-rairas
+  text: "replace(tzinfo=tz) attaches a time zone without adjusting the date and time."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, datetime"
+    url: https://docs.python.org/3.12/library/datetime.html#datetime.datetime.astimezone
+    excerpt: "If you merely want to attach a timezone object tz to a datetime dt without adjustment of date and time data, use dt.replace(tzinfo=tz)."
+    excerpt_sha256: 28381b7f925b39617343c822b9bf873aaf470c0e7d54542272f2c89c78d38df2
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex16
+- id: c-atallitas
+  text: "In the European Union the clocks change on the last Sunday of March and of October, at 01:00 UTC."
+  evidence:
+  - type: external-doc
+    source: "IANA time zone database, file europe"
+    url: https://data.iana.org/time-zones/tzdb/europe
+    excerpt: "Rule EU 1996 max - Oct lastSun 1:00u 0 -"
+    excerpt_sha256: 77321a28801596ba1bf26503fec53c746c9a511f8e50129721523955ed8ca51c
+    checked: '2026-12-23'
+  - type: run
+    example: ex19
+- id: c-kivonas
+  text: "Subtracting two aware datetimes with the same tzinfo makes no time zone adjustment."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, datetime"
+    url: https://docs.python.org/3.12/library/datetime.html#datetime-objects
+    excerpt: "If both are naive, or both are aware and have the same tzinfo attribute, the tzinfo attributes are ignored, and the result is a timedelta object"
+    excerpt_sha256: 41d4f874babb716d1e59dfccf7949ed67da7a2c67db581206fc12d126504fea1
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex17
+- id: c-ketszer
+  text: "For an ambiguous local time fold=0 means the offset before the transition and fold=1 the one after it."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, zoneinfo"
+    url: https://docs.python.org/3.12/library/zoneinfo.html#using-zoneinfo
+    excerpt: "the offset from before the transition is used when fold=0, and the offset after the transition is used when fold=1"
+    excerpt_sha256: cbffe1045d6a61ce18e92b9a7555c19e8002086d7e98f6349f4ff8816d359b3a
+    checked: '2026-12-23'
+    version: '3.12'
+- id: c-belyeg
+  text: "timestamp() counts the seconds since 1970-01-01 UTC; a naive datetime is taken as local time."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, datetime"
+    url: https://docs.python.org/3.12/library/datetime.html#datetime.datetime.timestamp
+    excerpt: "Naive datetime instances are assumed to represent local time and this method relies on the platform C mktime() function to perform the conversion."
+    excerpt_sha256: 767a547cc84730bac92194e51d5e291953b50f871cfff8d74e685ef34ae9ca3b
+    checked: '2026-12-23'
+    version: '3.12'
+  - type: run
+    example: ex20
+- id: c-szoko
+  text: "datetime assumes that every day has the same number of seconds."
+  evidence:
+  - type: external-doc
+    source: "Python 3.12, datetime"
+    url: https://docs.python.org/3.12/library/datetime.html#datetime-objects
+    excerpt: "datetime assumes there are exactly 3600*24 seconds in every day."
+    excerpt_sha256: 136443a43353a96b44952166532f0de5b33cba8f63b702c5325067b1f0c3b421
+    checked: '2026-12-23'
+    version: '3.12'

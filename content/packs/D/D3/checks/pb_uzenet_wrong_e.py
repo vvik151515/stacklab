@@ -1,0 +1,5 @@
+a = "minta"
+b = "adat"
+c = "minta"
+d = "adat"
+e = "adat"

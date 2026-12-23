@@ -632,3 +632,36 @@ def test_the_clocks_refuse_what_they_cannot_show(start: str, every: int, count: 
 
     with pytest.raises(ValueError):
         clocks.frames(start, every, count, zones)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is needed only to build the web page")
+def test_every_goal_of_the_clocks_can_be_reached() -> None:
+    from stacklab.core.parse import parse_chapter
+    from stacklab.viz import clocks
+
+    root = Path(__file__).resolve().parents[1]
+    text = (root / "content" / "packs" / "D" / "D3" / "chapter.md").read_text(encoding="utf-8")
+    figure = next(n for n in parse_chapter(text).body.walk() if n.attrs.get("params", {}).get("kind") == "clocks")
+    data = json.loads(next(n.text for n in figure.walk() if n.type == "code") or "")
+    zones = [p["zone"] for p in data["places"]]
+    runs = [clocks.frames(d["start"], data["every"], data["count"], zones)["frames"] for d in data["days"]]
+    script = f"""
+import {{ lasting, met, offsetText }} from "{(root / "web/src/clockmodel.ts").as_uri()}";
+let s = ""; for await (const d of process.stdin) s += d;
+const {{ runs, every }} = JSON.parse(s);
+const reached = runs.map((f) => [...new Set(f.flatMap((_, at) => met(f, every, at, 0)))].sort());
+console.log(JSON.stringify([reached, [90, 60, 0, -60, 5].map(lasting), [330, -240, 0].map(offsetText)]));
+"""
+    run = subprocess.run(
+        ["node", "--input-type=module", "-e", script],
+        input=json.dumps({"runs": runs, "every": data["every"]}),
+        capture_output=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert run.returncode == 0, run.stderr
+    reached, words, offsets = json.loads(run.stdout)
+    assert {g["met"] for g in data["goals"]} == set().union(*reached)
+    assert reached[0] == ["dates"]  # an ordinary day has no surprise
+    assert words == ["1 óra 30 perc", "1 óra", "0 perc", "−1 óra", "5 perc"]
+    assert offsets == ["+05:30", "−04:00", "+00:00"]

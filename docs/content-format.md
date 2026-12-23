@@ -389,7 +389,7 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   `solution for=` block gives the detailed reasoning.
 - `prediction id= for=<example>`: the learner writes what the example
   prints, then runs it. `lines=N` compares only the first N lines.
-- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar|numberline|parts|gitboard|caselab|probe|review|commits|filecursor|excclimb|clocks`:
+- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar|numberline|parts|gitboard|caselab|probe|review|commits|filecursor|excclimb|clocks|jsonpath`:
   the parameters are a
   ```` ```json ```` block inside the directive; the rest of the body is
   the caption. The data is computed by `stacklab.viz` on the server, so the
@@ -438,6 +438,10 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   `days` (`label`, `start` in UTC), `every` (minutes between two steps), `count` and
   `goals` (`text`, with `met`: `again`, `dates`, `closer` or `differs`). The values
   come from Python's `zoneinfo`; the tests reach every goal.
+  `jsonpath` shows nested data (`value`, called `name`) as JSON text. The reader
+  picks a value or types the way to it, and sees at each step what kind of value
+  that is, or where Python would stop. It has `goals` (`text`, with `met`: `deep`,
+  `none`, `missing` or `type`). The tests compare every step with Python.
   `commits` lets the reader put a piece of work together from six `pieces` with
   fixed ids (`net`, `shape`, `featureTest`, `feature`, `fixTest`, `fix`; each with
   `kind`, `title`, `text`, the test pieces also with `cases`). `code` lists the

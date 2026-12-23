@@ -20,6 +20,7 @@ import { Review } from "./Review";
 import { ExcClimb } from "./ExcClimb";
 import { FileCursor } from "./FileCursor";
 import { Clocks } from "./Clocks";
+import { JsonPath } from "./JsonPath";
 
 export interface VizProps { data: Record<string, unknown>; id: string }
 
@@ -41,6 +42,7 @@ const KINDS: Record<string, { title: string; C: (p: VizProps) => React.ReactNode
   review: { title: "Melyik mondathoz melyik sor tartozik?", C: Review },
   excclimb: { title: "Meddig jut a hiba?", C: ExcClimb },
   clocks: { title: "Egy pillanat, több óra", C: Clocks },
+  jsonpath: { title: "Merre van az érték?", C: JsonPath },
   filecursor: { title: "Hol tart a fájl?", C: FileCursor },
   commits: { title: "Milyen commitokra bontanád?", C: Commits },
 };

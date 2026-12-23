@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 3. Döntések: feltételek és logikai kifejezések (P3)
 
-A fejezet jelenlegi tartalom-hash-e: `ae2bc9125188`.
+A fejezet jelenlegi tartalom-hash-e: `4a0e8da819e9`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T06:42:15Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T06:44:12Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 18/18 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.
@@ -28,12 +28,12 @@ Minden `:::claim` állításhoz hivatalos forrás szó szerinti kivonata vagy eg
 | `c-truth`: False, None, numeric zero and empty sequences and collections are false; other objects are true by default. | Python 3.12, Built-in Types, Truth Value Testing (4 kivonat, offline: `pydoc:truth`); futtatás: `ex8` |
 | `c-in`: For strings, x in y is True if and only if x is a substring of y; equivalent to y.find(x) != -1; the empty string is always a substring. | Python Language Reference 3.12, 6.10.2 Membership test operations (2 kivonat, offline: `pydoc:comparisons`); futtatás: `ex9` |
 | `c-pass`: pass is a null operation, used as a placeholder where a statement is required. | Python Language Reference 3.12, 7.4 The pass statement (2 kivonat, offline: `pydoc:pass`); futtatás: `ex10` |
-| `c-plugin-codes`: Monitoring Plugins return 0 (OK), 1 (Warning), 2 (Critical) or 3 (Unknown); the status is determined by the return code. | Monitoring Plugins Development Guidelines, 2.4 Plugin Return Codes (4 kivonat, webes, olvasva 2026-12-22); Monitoring Plugins Development Guidelines, 2.1 Print only one line of text (kivonat, webes, olvasva 2026-12-22) |
+| `c-plugin-codes`: Nagios plugins return 0 (OK), 1 (Warning), 2 (Critical) or 3 (Unknown); the status is determined by the return code. | Nagios Plugins Development Guidelines, Plugin Return Codes (4 kivonat, webes, olvasva 2026-12-23); Nagios Core Documentation, Nagios Plugin API, Return Code (kivonat, webes, olvasva 2026-12-23) |
 | `c-port-ranges`: RFC 6335: System Ports 0-1023, User Ports 1024-49151, Dynamic Ports 49152-65535. | RFC 6335, section 6, Port Number Ranges (3 kivonat, webes, olvasva 2026-12-22) |
 
 Az offline kivonatokat a QA minden futáskor összeveti a telepített Python dokumentációjával. A webes kivonatoknál (4) csak a kivonat hash-ét ellenőrzi.
 
-Összevetés az élő oldalakkal (2026-12-22): 23 idézetből 23 a megjelölt helyen áll.
+Összevetés az élő oldalakkal (2026-12-23): 23 idézetből 23 a megjelölt helyen áll.
 
 Azt, hogy egy idézet valóban alátámasztja-e az állítást, gép nem dönti el: a két szöveget egymás mellett kell elolvasni.
 

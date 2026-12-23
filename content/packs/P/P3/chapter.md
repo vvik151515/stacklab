@@ -1072,7 +1072,7 @@ Négy ággal is jó a program (`if sulyos and munkaido:` és így tovább), csak
 :::
 
 :::claim id=c-plugin-codes
-A Monitoring Plugins fejlesztési irányelvei szerint a plugin visszatérési kódja 0 (OK), 1 (Warning), 2 (Critical) vagy 3 (Unknown), és az állapotot mindig a visszatérési kód határozza meg.
+A Nagios bővítmények fejlesztési irányelvei szerint a plugin visszatérési kódja 0 (OK), 1 (Warning), 2 (Critical) vagy 3 (Unknown), és az állapotot mindig a visszatérési kód határozza meg.
 :::
 
 ```python id=ex11 level=3 vary="szazalek:60:100:0.1"

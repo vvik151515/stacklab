@@ -102,7 +102,7 @@ print(int(" 42 "))
 - L6: A szöveg két szélén álló szóközök nem zavarják az `int`-et.
 :::
 
-Mi történik, ha a szöveg nem egy szám leírása?
+Mi történik, ha a szöveg nem egy szám leírása? Futtasd le, és az üzenet utolsó sorából próbálj meg három dolgot kiolvasni: milyen fajta hiba ez, melyik függvény akadt el, és pontosan mit kapott.
 
 ```python id=ex3 level=2 expect=error
 foglalt = int("365 GB")
@@ -113,8 +113,21 @@ ValueError: invalid literal for int() with base 10: '365 GB'
 ```
 
 :::explain for=ex3
-- L1: Az `int` csak olyan szöveget fogad el, amely egy egész számot ír le. A `"365 GB"` végén álló mértékegység miatt nem tudja átalakítani, ezért `ValueError` (értékhiba) hibával megáll. Az üzenet idézi a hibás szöveget, így látszik, mi volt benne. Ugyanígy hibát ad az `int("3.5")` és a `float("3,5")` is: az egyikben tizedespont van, ami egész számban nem lehet, a másikban vessző, amit a Python nem ismer tizedesjelként.
+- L1: Az `int` csak olyan szöveget fogad el, amely egy egész számot ír le. A `"365 GB"` végén ott a mértékegység, ezért a program itt megáll.
 :::
+
+Az utolsó sor három részből áll, és mindhárom másra felel:
+
+| Az üzenetben | Mire felel? | Itt |
+| --- | --- | --- |
+| `ValueError` | Milyen fajta hiba? | Értékhiba: a típus jó (az `int` elfogad szöveget), de **ezzel** a szöveggel nem boldogul. |
+| `invalid literal for int()` | Melyik művelet akadt el? | Az `int`, mert ez a szöveg nem egy egész szám leírása. A `with base 10` annyit tesz hozzá, hogy tízes számrendszerben olvasta. |
+| `'365 GB'` | Pontosan mit kapott? | Az üzenet idézi az értéket. Ezt nézd meg a legalaposabban: itt derül ki, hogy mértékegység, szóköz vagy üres szöveg volt a baj. |
+
+Hasonlítsd össze az előző fejezet `TypeError` hibájával. Az azt mondta: ilyen **típussal** a művelet sosem működik. A `ValueError` azt mondja: ilyen típussal működne, csak ez az **érték** nem jó.
+
+Szerinted az `int("3.5")` és a `float("3,5")` lefut? Írd át a példát, és próbáld ki mindkettőt. Mindkettő `ValueError`: az elsőben tizedespont van, ami egész számban nem állhat, a másodikban vessző, amelyet a Python nem ismer tizedesjelként.
+
 
 :::concept id=fo-atalakitas covers="bi:int bi:float bi:str" title="Átalakítás: int, float, str"
 **Milyen problémát old meg?** Az adatok gyakran szövegként érkeznek: a felhasználó begépeli, egy fájlban áll, egy parancs kimenetében jelenik meg. A szövegből számot kell csinálni, hogy számolni lehessen vele, a számból pedig szöveget, hogy egy üzenetbe illeszthető legyen. A Python ezt nem csinálja meg magától, mert nem tudhatja, mit szeretnél: a `"42" + 1` lehetne 43 vagy `"421"` is.
@@ -310,17 +323,17 @@ Az indexek és a szelet. A szelet tartalmazza a kezdő indexen álló karaktert,
 :::concept id=fo-index covers="bi:len index slice" title="Hossz, index és szelet: len, s[i], s[i:j]"
 **Milyen problémát old meg?** Egy szövegnek gyakran csak egy része kell: egy naplósorból a dátum, egy fájlnévből a kiterjesztés, egy gépnévből a rövid név. A szelet ezt a részt adja meg anélkül, hogy a szöveget betűnként kellene feldolgozni.
 
-**Hogyan működik?** A `s[i]` az `i` indexű karakter, 0-tól számolva; a negatív index a végéről számol (`s[-1]` az utolsó). A `s[i:j]` az `i`-től a `j` előttiig tartó rész, így a hossza `j - i`. Az elhagyott `i` a szöveg elejét, az elhagyott `j` a végét jelenti. A `len(s)` a karakterek száma. Ha egy index a szövegen kívülre mutat, a `s[i]` `IndexError` hibát ad, a szelet viszont csendben csak a meglévő részt adja.
+**Hogyan működik?** Az `s[i]` az `i` indexű karakter, 0-tól számolva; a negatív index a végéről számol (`s[-1]` az utolsó). Az `s[i:j]` az `i`-től a `j` előttiig tartó rész, így a hossza `j - i`. Az elhagyott `i` a szöveg elejét, az elhagyott `j` a végét jelenti. A `len(s)` a karakterek száma. Ha egy index a szövegen kívülre mutat, az `s[i]` `IndexError` hibát ad, a szelet viszont csendben csak a meglévő részt adja.
 
 **Mire használjuk?** Rögzített szerkezetű szövegek feldolgozására: naplósorok időbélyege, fix szélességű riportok oszlopai, azonosítók előtagja (`"srv-0042"[4:]` az `"0042"`). A `len` ellenőrzésre is jó: egy jelszó, egy azonosító vagy egy mező hossza.
 
 **Miről ismered fel?** A szöveg egy darabja kell, és meg tudod mondani, hányadik karaktertől meddig tart. Ha a helye soronként más, előbb keresni kell, és a szelet határa a keresés eredménye lesz.
 
-**Mire figyelj?** Az index 0-tól indul, ezért az ötödik karakter a `s[4]`. A szelet záró indexe nincs benne a szeletben. A rögzített indexek csak addig működnek, amíg a szöveg szerkezete valóban rögzített. Ha egy mező hossza változhat, a pozíciót keresni kell (`find`, lent).
+**Mire figyelj?** Az index 0-tól indul, ezért az ötödik karakter az `s[4]`. A szelet záró indexe nincs benne a szeletben. A rögzített indexek csak addig működnek, amíg a szöveg szerkezete valóban rögzített. Ha egy mező hossza változhat, a pozíciót keresni kell (`find`, lent).
 :::
 
 :::claim id=c-slice
-A `s[i:j]` szelet azokat az elemeket tartalmazza, amelyek `k` indexére `i <= k < j`; a negatív index a sorozat végétől számít.
+Az `s[i:j]` szelet azokat az elemeket tartalmazza, amelyek `k` indexére `i <= k < j`; a negatív index a sorozat végétől számít.
 :::
 
 :::claim id=c-index-zero
@@ -417,7 +430,7 @@ web01
 :::concept id=fo-tisztitas covers="meth:upper meth:lower meth:strip meth:replace" title="Tisztítás és átalakítás: strip, lower, upper, replace"
 **Milyen problémát old meg?** A valódi adat rendetlen: a felhasználó szóközt üt a válasz elé, a gépnevek hol kis-, hol nagybetűsek, egy fájl soraiban ott a sortörés, egy számban a mértékegység. Összehasonlítás és átalakítás előtt az adatot egységes alakra kell hozni, különben a `"Web01"` és a `"web01 "` két különböző névnek számít.
 
-**Hogyan működik?** A `strip()` a két szélről levágja a szóközt, a tabulátort és a sortörést (a `lstrip()` és az `rstrip()` csak az egyik oldalról). A `lower()` és az `upper()` kis-, illetve nagybetűssé alakít. A `replace(régi, új)` minden előfordulást lecserél. Mindegyik új szöveget ad vissza, ezért az eredményt el kell tárolni (`nev = nev.strip()`), vagy rögtön tovább kell vele dolgozni. A metódusok láncolhatók: `nev.strip().lower()`.
+**Hogyan működik?** A `strip()` a két szélről levágja a szóközt, a tabulátort és a sortörést (az `lstrip()` és az `rstrip()` csak az egyik oldalról). A `lower()` és az `upper()` kis-, illetve nagybetűssé alakít. A `replace(régi, új)` minden előfordulást lecserél. Mindegyik új szöveget ad vissza, ezért az eredményt el kell tárolni (`nev = nev.strip()`), vagy rögtön tovább kell vele dolgozni. A metódusok láncolhatók: `nev.strip().lower()`.
 
 **Mire használjuk?** Felhasználói bemenet és beolvasott sorok előkészítésére: `int(valasz.strip())`, gépnevek egységesítése (`lower()`), mértékegység eltávolítása (`"365 GB".replace(" GB", "")`), a magyar tizedesvessző cseréje (`"3,5".replace(",", ".")`), mielőtt a `float` megkapja.
 
@@ -664,13 +677,13 @@ Feldolgozva: 3 sor (kész)
 :::concept id=fo-fstring covers="fstring fstring-format" title="F-string és formátumleíró"
 **Milyen problémát old meg?** Egy jelentésben a számoknak egységes alakban kell megjelenniük: a foglaltság egy tizedesre, a méret két tizedesre, a táblázat oszlopai egymás alatt. Szövegek és számok `+`-szal való összefűzése ehhez körülményes (minden számot `str`-rel kellene átalakítani), és a tizedesjegyeket sem szabályozza.
 
-**Hogyan működik?** Az `f"..."` szövegben a `{kifejezés}` helyére a kifejezés értéke kerül, szövegként. A `{kifejezés:leíró}` alakban a kettőspont utáni leíró szabja meg a megjelenést. A leggyakoribb elemek: `.2f` (tört szám két tizedesre), `,` (ezres tagolás), `<10`, `>10`, `^10` (balra, jobbra, középre igazítás 10 karakter szélességben), és ezek együtt: `>8.1f`. A kerekítés csak a kiírt szövegre vonatkozik, a változó értékét nem változtatja meg.
+**Hogyan működik?** Az `f"..."` szövegben a `{kifejezés}` helyére a kifejezés értéke kerül, szövegként. A `{kifejezés:leíró}` alakban a kettőspont utáni leíró szabja meg a megjelenést. A leggyakoribb elemek: `.2f` (tört szám két tizedesre), `,` (ezres tagolás), `<10`, `>10`, `^10` (balra, jobbra, középre igazítás 10 karakter szélességben), `02d` (egész szám legalább két számjeggyel, elöl nullával), és ezek együtt: `>8.1f`. A kerekítés csak a kiírt szövegre vonatkozik, a változó értékét nem változtatja meg.
 
 **Mire használjuk?** Minden emberi olvasásra szánt kimenethez: jelentések, összefoglalók, igazított táblázatok egy terminálban, naplóüzenetek (`f"{ido} {szint}: {uzenet}"`).
 
 **Miről ismered fel?** A feladat megmondja, hogyan **nézzen ki** az eredmény: „egy tizedesre”, „egymás alatt”, „két számjeggyel”, vagy egy mintasort ad. Ha a szám pontossága a további számításhoz kell, az nem formázás, hanem `round`.
 
-**Mire figyelj?** Az `f` betű nélkül a kapcsos zárójelek betű szerint jelennek meg, hibaüzenet nélkül. A `.1` önmagában (az `f` nélkül) mást jelent: összesen egy értékes jegyet, ezért a `f"{73.0:.1}"` eredménye `7e+01`. A tört számok formázásánál ezért mindig írd ki az `f`-et. Az f-stringen belül a kapcsos zárójelbe ne tegyél olyan idézőjelet, amilyen a szöveget határolja.
+**Mire figyelj?** Az `f` betű nélkül a kapcsos zárójelek betű szerint jelennek meg, hibaüzenet nélkül. A `.1` önmagában (az `f` nélkül) mást jelent: összesen egy értékes jegyet, ezért az `f"{73.0:.1}"` eredménye `7e+01`. A tört számok formázásánál ezért mindig írd ki az `f`-et. Az f-stringen belül a kapcsos zárójelbe ne tegyél olyan idézőjelet, amilyen a szöveget határolja.
 :::
 
 :::claim id=c-format-precision
@@ -679,6 +692,25 @@ A formátumleíró pontossága `f` típusnál azt adja meg, hány jegy jelenjen 
 
 :::claim id=c-format-align
 A `<` balra, a `>` jobbra igazítja az értéket a megadott szélességen belül.
+:::
+
+Az óra és a perc kiírásához kell egy külön szabály. Hogyan írnád le egy menetrendben, hogy hat óra öt perc? Tippeld meg, mit ír ki az első sor, és mi a baj vele:
+
+```python id=ex17 level=3 vary="ora:0:23:1, perc:0:59:1"
+ora = 6
+perc = 5
+print(f"{ora}:{perc}")
+print(f"{ora:02d}:{perc:02d}")
+```
+
+```output for=ex17
+6:5
+06:05
+```
+
+:::explain for=ex17
+- L3: A számok úgy jelennek meg, ahogy vannak: `6:5`. Ezt hat óra ötnek és hat óra ötvennek is lehet olvasni.
+- L4: A `02d` három jelből áll. A `d` egész számot jelent, a `2` a legkisebb szélességet, az elöl álló `0` pedig azt, hogy az üres helyre szóköz helyett nulla kerüljön. Állíts be kétjegyű percet: ott nincs mit kiegészíteni, a szám nem változik.
 :::
 
 :::concept id=fo-kulcsszo covers="keyword-args" title="Kulcsszavas argumentum: sep=, end="
@@ -729,7 +761,7 @@ Ha a szóközöket kézzel írod be, a `db01` sora jó lesz, de egy hosszabb nev
 
 ## Hibák és még egy hasznos függvény
 
-Szöveget és számot nem lehet `+`-szal összeadni. Ez a kezdők egyik leggyakoribb hibája:
+A következő sor ártatlannak látszik, mégis ez a kezdők egyik leggyakoribb hibája. Futtasd le, és az üzenetből mondd meg: mi állt a `+` bal, és mi a jobb oldalán?
 
 ```python id=ex9 level=3 expect=error
 szabad = 135
@@ -741,7 +773,7 @@ TypeError: can only concatenate str (not "int") to str
 ```
 
 :::explain for=ex9
-- L2: Az első `+` egy szöveget és egy számot kap. A Python nem találgat, ezért `TypeError` hibával megáll: „csak szöveget lehet szöveghez fűzni, egész számot nem”. A javítás `str(szabad)`, vagy egyszerűbben egy f-string: `f"Szabad: {szabad} GB"`.
+- L2: Az üzenet magyarul: „csak szöveget (nem egész számot) lehet szöveghez fűzni”. Az első `+` bal oldalán a `"Szabad: "` szöveg áll, a jobb oldalán a 135, vagyis egy szám. A Python nem találgat, melyiket igazítsa a másikhoz. A javítás `str(szabad)`, vagy egyszerűbben egy f-string: `f"Szabad: {szabad} GB"`.
 :::
 
 Az [[abszolút érték]] egy szám nagysága előjel nélkül: a −47 abszolút értéke 47. Akkor hasznos, ha két mérés eltérése érdekel, de az nem, hogy melyik a nagyobb.
@@ -894,7 +926,7 @@ A tűréshatár (300 s) 16%-a
 :::
 
 :::misconception id=m-index-egy
-**Tévhit:** A szöveg első karaktere a `s[1]`, és a `s[2:5]` a 2–5. karakter. **Valójában:** az index 0-tól indul, és a szelet a záró indexet már nem tartalmazza: a `s[2:5]` a 2., 3. és 4. indexű karakter, összesen három. **Miért fontos:** egy eggyel elcsúszott szelet (például levágott első vagy utolsó karakter) a leggyakoribb szövegfeldolgozási hiba.
+**Tévhit:** A szöveg első karaktere az `s[1]`, és az `s[2:5]` a 2–5. karakter. **Valójában:** az index 0-tól indul, és a szelet a záró indexet már nem tartalmazza: az `s[2:5]` a 2., 3. és 4. indexű karakter, összesen három. **Miért fontos:** egy eggyel elcsúszott szelet (például levágott első vagy utolsó karakter) a leggyakoribb szövegfeldolgozási hiba.
 :::
 
 :::misconception id=m-int-kerekit
@@ -1096,8 +1128,8 @@ Mindkét megoldás ugyanarra a két mondatra épül: „az utolsó perjel után 
 Tipikus hiba a `find` az `rfind` helyett: az `access.log`-nál jó, az `app.prod.log`-nál a név `app` lesz, és elveszik belőle a `prod`.
 :::
 
-:::exercise id=gy-ido objective="o2 o3" kind=program ladder=transfer check=gy_ido
-**Mennyi van még éjfélig?** Egy napi karbantartási feladat éjfélkor indul. A program kérjen be egy időpontot `ÓÓ:PP:MM` alakban (például `03:14:07`), és számolja ki, hány másodperc telt el éjfél óta (`eltelt`), és hány másodperc van hátra a következő éjfélig (`hatra`). A kiírás: `11647 másodperc telt el éjfél óta, 74753 van hátra.` A fejezet ezt a feladatot nem mutatta meg; az [1. fejezet](chapter:P1) számolását kell összekötnöd ennek a fejezetnek a szövegfeldolgozásával. Az ellenőrzés más időpontokkal is lefuttatja a programot.
+:::exercise id=gy-ido objective="o2 o3" kind=program ladder=transfer recalls="P1.o2" check=gy_ido
+**Mennyi van még éjfélig?** Egy napi karbantartási feladat éjfélkor indul. A program kérjen be egy időpontot `ÓÓ:PP:MM` alakban (például `03:14:07`), és számolja ki, hány másodperc telt el éjfél óta (`eltelt`), és hány másodperc van hátra a következő éjfélig (`hatra`). A kiírás: `11647 másodperc telt el éjfél óta, 74753 van hátra.` A fejezet ezt a feladatot nem mutatta meg: a szöveg szétszedése csak az eleje, utána számolnod is kell. Az ellenőrzés más időpontokkal is lefuttatja a programot.
 :::
 
 ```python starter=gy-ido
@@ -1458,7 +1490,7 @@ Tipikus eltérések: kimarad a GB és a GiB közötti váltás, ekkor a szabad h
 :::summary
 - A `type` megmondja egy érték típusát. Az `int`, a `float` és a `str` át is alakít: szövegből számot, számból szöveget. Nem átalakítható szövegre `ValueError` jön. Az `int` a tört részt levágja, nem kerekít.
 - Az `input` kiírja a kérdést, és a begépelt sort mindig szövegként adja vissza; számoláshoz át kell alakítani: `int(input("Méret: "))`.
-- A szöveg karakterek sorozata. Az index 0-tól indul, a negatív index hátulról számol. A `s[i:j]` szelet az `i`-től a `j` előttiig tart. A `len` a hossz.
+- A szöveg karakterek sorozata. Az index 0-tól indul, a negatív index hátulról számol. Az `s[i:j]` szelet az `i`-től a `j` előttiig tart. A `len` a hossz.
 - A szöveg megváltoztathatatlan: a metódusok (`strip`, `lower`, `upper`, `replace`) új szöveget adnak, amelyet el kell tárolni. A `repr` a láthatatlan karaktereket is megmutatja.
 - Egy zsúfolt sorban a ponttal összekötött metódusok balról jobbra, a zárójelek belülről kifelé jönnek. Írd meg először lépésenként, és csak a kész lépéseket vond össze.
 - Szöveg szétszedésénél mondd ki, hol kezdődik és hol végződik a keresett darab. Ha a mondatban egy jel van, keresés kell; ha egy szám, rögzített szelet.

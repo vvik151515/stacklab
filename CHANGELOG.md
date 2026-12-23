@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 ## [Unreleased]
 
 ### Added
+- `StackLab.cmd` is enough for the first start: it builds the web page when it is missing or older than its source. `stacklab package` writes the download of a release, with the page built in, so whoever only learns needs neither Git nor Node.js.
 - Chapter 23, JSON, CSV and configuration files: what a format keeps and what it loses, the way to a value inside nested data, malformed files as opposed to wrong contents, settings with defaults and with a word about every unknown name, and choosing a format. It has 31 examples, 26 tasks and fourteen new situations. The monitor reads all its settings from one TOML file, and writes its report as JSON too.
 - A figure for nested data: click a value to see the way to it, or type a way and see what one holds at each step, up to the error Python would give.
 - Tasks that need something from an earlier chapter say so without naming it, and give the way back to it. `stacklab content returns` lists what has been taught but has not been needed since (ADR 0038).
@@ -24,6 +25,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - Every chapter from 2 to 23 has at least one task that needs something from an earlier chapter; until now fifteen had none.
 
 ### Changed
+- The learning app no longer installs the development tools (tests, linters).
 - The web page loads its pages and the code editor when they are first needed: 257 kB at the start instead of 873 kB. An error in one page no longer takes the whole program down.
 - The web part is checked by a linter (Biome) and by tests of its own (Vitest), on data made by the engine (ADR 0040).
 - The engine is arranged by task: `learning`, `storage` and `qa` have packages of their own, the server has one router per topic, and the commands one module per area. The API and the commands are the same as before. Tests check which package may use which, and the lint step limits how complex a function may be.
@@ -34,6 +36,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ### Fixed
 
+- The next release would not have started from the stable copy: the program looked for a file that has become a folder.
 - The JSON figure can be used with the keyboard too; until now only the mouse could go through its characters.
 - Search finds a term by a form with an ending („függvényről”, „CSV-ről”) even when a task uses that very form. Until now the one exact match kept the term out of the list.
 - A task whose program draws lots takes a test case of the learner's own for the functions that always answer the same. The parity task of chapter 9 had none.

@@ -46,7 +46,7 @@ class CopyError(RuntimeError):
 
 
 # starting the app never needs the network: the environment was installed before
-OFFLINE_RUN = ("uv", "run", "--frozen", "--offline", "--project")
+OFFLINE_RUN = ("uv", "run", "--frozen", "--offline", "--no-dev", "--project")
 
 
 def _git(*args: str, cwd: Path) -> str:
@@ -92,7 +92,9 @@ def _clone(source: Path, dest: Path) -> None:
 
 
 def releases(source: Path) -> list[str]:
-    """Release tags of the source repository, newest first."""
+    """Release tags of the source repository, newest first; none in a downloaded release, which has no history."""
+    if not (source / ".git").exists():
+        return []
     tags = [t for t in _git("tag", "--list", "v*", cwd=source).splitlines() if TAG.match(t)]
     return sorted(tags, key=_version, reverse=True)
 
@@ -174,21 +176,38 @@ def pending_release(cfg: Config, root: Path) -> str | None:
     return str(newest) if _version(newest) > _version(installed) else None
 
 
-def _install(repo: Path) -> None:
-    """The Python environment and the web build of the copy.
+type Step = tuple[list[str], list[str] | None]  # a command, and what to try when it fails
 
-    Each step first runs offline, from the local caches. The internet is used only for a package that is missing.
-    """
+
+def _install(repo: Path) -> None:
+    """The Python environment and the web build of the copy."""
+    _run_steps([(["uv", "sync", "--frozen", "--no-dev", "--offline"], ["uv", "sync", "--frozen", "--no-dev"])], repo)
+    build_web(repo)
+
+
+def build_web(root: Path) -> None:
+    """The page the browser loads, from its source; needs Node.js."""
     quiet = ["--no-audit", "--no-fund", "--no-update-notifier"]
-    steps = [
-        (["uv", "sync", "--frozen", "--offline"], repo, ["uv", "sync", "--frozen"]),
-        (["npm", "ci", "--offline", *quiet], repo / "web", ["npm", "ci", "--prefer-offline", *quiet]),
-        (["npm", "run", "build"], repo / "web", None),
-    ]
-    for cmd, cwd, fallback in steps:
+    packages: Step = (["npm", "ci", "--offline", *quiet], ["npm", "ci", "--prefer-offline", *quiet])
+    _run_steps([packages, (["npm", "run", "build"], None)], root / "web")
+
+
+def web_is_built(root: Path) -> bool:
+    """Whether there is a page, and it is not older than its source (after a ``git pull``, for example)."""
+    page = root / "web" / "dist" / "index.html"
+    if not page.is_file():
+        return False
+    built = page.stat().st_mtime
+    source = [root / "web" / "package-lock.json", *(root / "web" / "src").rglob("*")]
+    return all(p.stat().st_mtime <= built for p in source if p.is_file())
+
+
+def _run_steps(steps: list[Step], cwd: Path) -> None:
+    """Each step first runs offline, from the local caches. The internet is used only for a package that is missing."""
+    for cmd, fallback in steps:
         exe = shutil.which(cmd[0])  # npm is npm.cmd on Windows; resolving it avoids a shell
         if exe is None:
-            raise CopyError(f"{cmd[0]} is not installed; it is needed once per release to build the copy")
+            raise CopyError(f"{cmd[0]} is not installed; it is needed once per release to build the page")
         r = subprocess.run([exe, *cmd[1:]], cwd=cwd, capture_output=True, text=True, check=False)
         if r.returncode != 0 and fallback:
             r = subprocess.run([exe, *fallback[1:]], cwd=cwd, capture_output=True, text=True, check=False)
@@ -198,7 +217,7 @@ def _install(repo: Path) -> None:
 
 def command_name(repo: Path) -> str:
     """The CLI of a copy: releases before the rename to StackLab (ADR 0015) call it `tanoda`."""
-    return "stacklab" if (repo / "engine" / "stacklab" / "cli.py").is_file() else "tanoda"
+    return "stacklab" if (repo / "engine" / "stacklab").is_dir() else "tanoda"
 
 
 def learn_command(cfg: Config, root: Path) -> tuple[list[str], Path, str]:

@@ -222,3 +222,26 @@ def test_a_rounded_number_shows_as_many_places_as_it_knows() -> None:
 def test_a_check_may_say_what_it_saw_on_success() -> None:
     r = checks.run_checks("def check_it(solution, stdout):\n    return 'ezt láttam'\n", "")
     assert r["passed"] and r["checks"][0]["message"] == "ezt láttam"
+
+
+def _messages(check: str, solution: str) -> list[str]:
+    r = checks.run_checks(f"def check_it(solution, stdout):\n    {check}\n", solution)
+    return [c["message"] for c in r["checks"] if not c["passed"]]
+
+
+def test_a_prediction_is_answered_without_giving_the_result_away() -> None:
+    check = "predicted('a', True, 'a >= jelnek az egyenlőség is elég')"
+    assert _messages(check, "a = True\n") == []
+    assert _messages(check, "a = '?'\n") == ["ide még nem írtál választ: a"]
+    assert _messages(check, "a = False\n") == ["a: a >= jelnek az egyenlőség is elég"]
+    assert "idézőjel nélkül" in _messages(check, "a = 'True'\n")[0]
+    assert _messages(check, "a = 1\n") != [], "1 == True in Python, but it is not the answer to the question"
+
+
+def test_a_decision_is_one_message_however_it_is_spaced() -> None:
+    check = "decides(stdout, 'Nem fér el.', ('Fér el.', 'Nem fér el.'), '5 GB')"
+    assert _messages(check, "print('nem  fér el')\n") == []
+    assert _messages(check, "print('Fér el.')\n") == ["5 GB: ezt vártam: 'Nem fér el.', de ez jött: 'Fér el.'"]
+    assert _messages(check, "pass\n") == ["5 GB: ezt vártam: 'Nem fér el.', de ez jött: ''"]
+    both = "decides(stdout, 'Indul.', ('Indul.', 'Vár.'), '3 óra')"
+    assert "egyszerre több válasz" in _messages(both, "print('Indul.')\nprint('Vár.')\n")[0]

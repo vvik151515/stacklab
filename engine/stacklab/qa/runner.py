@@ -228,32 +228,31 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
             program_in = [c for c in n.walk() if c.type == "code" and c.attrs["lang"] == "python"]
             if program_in:  # an exam's program is an example inside its solution
                 solutions.setdefault(n.attrs["params"].get("for", ""), program_in[0].text or "")
-    problems: list[str] = []
     try:
         known = mutants.accepted(chapter_dir)
     except ValueError as exc:
         return [str(exc)]
-    for n in nodes:
-        if (
-            n.type != "directive"
-            or n.attrs["name"] not in ("exercise", "exam", "project")
-            or not n.attrs["params"].get("check")
-        ):
-            continue
-        eid, name = n.attrs["params"].get("id"), n.attrs["params"]["check"]
+    items = [
+        n
+        for n in nodes
+        if n.type == "directive"
+        and n.attrs["name"] in ("exercise", "exam", "project")
+        and n.attrs["params"].get("check")
+    ]
+
+    def one(n: Node) -> list[str]:
+        problems: list[str] = []
+        eid, name = str(n.attrs["params"].get("id")), n.attrs["params"]["check"]
         check_file = chapter_dir / "checks" / f"{name}.py"
         if not check_file.is_file():
-            problems.append(f"exercise {eid}: checks/{name}.py not found")
-            continue
+            return [f"exercise {eid}: checks/{name}.py not found"]
         if n.attrs["params"].get("place") == "folder":
-            problems.extend(check_folder_exercise(str(eid), name, n.attrs["params"].get("start"), chapter_dir))
-            continue
+            return check_folder_exercise(eid, name, n.attrs["params"].get("start"), chapter_dir)
         source = check_file.read_text(encoding="utf-8")
         try:
             data = sandbox.chapter_data(chapter_dir, n.attrs["params"].get("data"))
         except ValueError as exc:
-            problems.append(f"exercise {eid}: {exc}")
-            continue
+            return [f"exercise {eid}: {exc}"]
         previous = None
         if thread := n.attrs["params"].get("thread"):
             program = chapter_dir / "projects" / f"{thread}.py"
@@ -273,15 +272,13 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
                 def passes(code: str, source: str = source, data: dict[str, str] | None = data) -> bool:
                     return bool(run_checks(source, code, timeout, data)["passed"])
 
-                problems.extend(
-                    _refused_rewrites(str(eid), "the reference solution", solutions[eid], res["stdout"], passes)
-                )
-                gaps = mutants.unnoticed(solutions[eid], passes, known.pop(eid, mutants.Known()))
+                problems.extend(_refused_rewrites(eid, "the reference solution", solutions[eid], res["stdout"], passes))
+                gaps = mutants.unnoticed(solutions[eid], passes, known.get(eid, mutants.Known()))
                 problems.extend(f"exercise {eid}: {g}" for g in gaps)
         samples = [
             (f.name, f.read_text(encoding="utf-8")) for f in sorted((chapter_dir / "checks").glob(f"{name}_ok_*.py"))
         ]
-        for title, text in samples + others.pop(str(eid), []):
+        for title, text in samples + others.get(eid, []):
             res = run_checks(source, text, timeout, data)
             if not res["passed"]:
                 failed = [c["title"] for c in res["checks"] if not c["passed"]] or [str(res.get("load_error"))]
@@ -291,7 +288,7 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
                 def accepts(code: str, source: str = source, data: dict[str, str] | None = data) -> bool:
                     return bool(run_checks(source, code, timeout, data)["passed"])
 
-                problems.extend(_refused_rewrites(str(eid), title, text, res["stdout"], accepts))
+                problems.extend(_refused_rewrites(eid, title, text, res["stdout"], accepts))
         if eid in starters:
             started = sandbox.run_code(starters[eid], timeout, stdin_of(source), data)
             if started.timed_out:
@@ -312,8 +309,13 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
             if run_checks(source, w.read_text(encoding="utf-8"), timeout, data)["passed"]:
                 shown = w.relative_to(chapter_dir.parent).as_posix()
                 problems.append(f"exercise {eid}: the known-wrong solution {shown} passes every check")
-    problems.extend(f"solves={eid} alt=: no checked exercise with this id" for eid in sorted(others))
-    problems.extend(f"checks/{mutants.FILE}: no checked program {pid!r}" for pid in sorted(known))
+        return problems
+
+    with ThreadPoolExecutor(max_workers=2) as pool:  # each of them starts up to mutants.WORKERS programs
+        problems = [p for found in pool.map(one, items) for p in found]
+    ids = {str(n.attrs["params"].get("id")) for n in items}
+    problems.extend(f"solves={eid} alt=: no checked exercise with this id" for eid in sorted(set(others) - ids))
+    problems.extend(f"checks/{mutants.FILE}: no checked program {pid!r}" for pid in sorted(set(known) - ids))
     return problems
 
 

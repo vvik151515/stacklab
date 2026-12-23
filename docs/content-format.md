@@ -225,6 +225,9 @@ The task.
   and `shows(text, value, what, units, about, other)` also asks for the unit and
   the label, wherever they stand. `typed_in(value)` tells whether the program
   contains the number itself; comments do not count.
+- `predicted(name, want, why)` checks what the learner wrote into a variable
+  before running the program; `why` points to the rule. `decides(out, want,
+  options, given)` requires exactly one of the possible messages.
 - A check that returns a text passes, and the learner sees the text. Use it for
   what a program can show but not judge.
 - An exam's reference solution is the first Python block in its

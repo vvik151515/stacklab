@@ -1,5 +1,5 @@
 #!/bin/sh
-# Reject commit messages with AI attribution, session links or private material.
+# Reject commit messages with private material.
 set -e
 ROOT="$(git rev-parse --show-toplevel)"
 . "$ROOT/scripts/hooks/_python.sh"

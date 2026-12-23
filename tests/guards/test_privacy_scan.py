@@ -201,44 +201,16 @@ def test_history_scan_on_empty_repo_is_clean(repo: Path) -> None:
     assert scan.scan_entries(scan.history_entries(repo), list(scan.GENERIC_RULES)) == []
 
 
-CLAUDE = "Cla" + "ude"
-
-
-@pytest.mark.parametrize(
-    "line",
-    [
-        "Co-Authored-By: " + CLAUDE + " Opus <noreply" + AT + "anthropic.com>",
-        "co-authored-by: " + CLAUDE + " <x" + AT + "example.com>",
-        "🤖 Generated with [" + CLAUDE + " Code](https://claude" + ".com/claude-code)",
-        "https://claude.ai/code/" + "session_abc123",
-    ],
-)
-def test_ai_attribution_is_rejected(line: str) -> None:
-    assert "ai-attribution" in ids(list(scan.scan_text(line, "msg", scan.GENERIC_RULES)))
-
-
-@pytest.mark.parametrize(
-    "line",
-    [
-        "Co-Authored-By: Jane Roe <1+jane" + AT + "users.noreply.github.com>",
-        "The policy forbids `Co-Authored-By: " + CLAUDE + "` trailers.",  # mentioned in prose, not a trailer
-        "fix(registry): reject prerequisites planned later",
-    ],
-)
-def test_normal_messages_pass_attribution_rule(line: str) -> None:
-    assert "ai-attribution" not in ids(list(scan.scan_text(line, "msg", scan.GENERIC_RULES)))
-
-
 def test_message_file_mode(tmp_path: Path) -> None:
     good = tmp_path / "good.txt"
     good.write_text("feat(m02): add step tracer\n", encoding="utf-8")
     bad = tmp_path / "bad.txt"
-    bad.write_text("feat: x\n\nCo-Authored-By: " + CLAUDE + " <noreply" + AT + "anthropic.com>\n", encoding="utf-8")
+    bad.write_text("feat: x\n\nSee " + DRIVE + "notes for the details.\n", encoding="utf-8")
     assert scan.main(["--message-file", str(good), "--repo-root", str(tmp_path), "--no-local-rules"]) == 0
     assert scan.main(["--message-file", str(bad), "--repo-root", str(tmp_path), "--no-local-rules"]) == 1
 
 
-def test_commit_msg_hook_blocks_attribution(repo: Path) -> None:
+def test_commit_msg_hook_blocks_a_local_path(repo: Path) -> None:
     hooks = Path(__file__).resolve().parents[2] / "scripts" / "hooks"
     target = repo / "scripts" / "hooks"
     target.mkdir(parents=True)
@@ -253,7 +225,7 @@ def test_commit_msg_hook_blocks_attribution(repo: Path) -> None:
     (repo / "docs" / "a.md").write_text("x\n", encoding="utf-8")
     _git(repo, "add", "docs")
     bad = subprocess.run(
-        ["git", "commit", "-q", "-m", "docs: x\n\nCo-Authored-By: " + CLAUDE + " <noreply" + AT + "anthropic.com>"],
+        ["git", "commit", "-q", "-m", "docs: x\n\nSee " + DRIVE + "notes for the details."],
         cwd=repo,
         capture_output=True,
         check=False,

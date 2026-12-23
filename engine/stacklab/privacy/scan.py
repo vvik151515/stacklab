@@ -97,16 +97,6 @@ GENERIC_RULES: tuple[Rule, ...] = (
         "hard-coded secret value",
     ),
     Rule(
-        "ai-attribution",
-        re.compile(
-            r"^\s*Co-Authored-By:\s*Claude\b"
-            r"|Generated with \[?Claude Code"
-            r"|claude\.ai/code/session|claude\.com/claude-code",
-            re.I,
-        ),
-        "AI attribution or session link (not used in this project)",
-    ),
-    Rule(
         "raw-model-call",
         re.compile(r"\"body_sha256\"\s*:.*\"messages\"\s*:|\"messages\"\s*:.*\"body_sha256\"\s*:"),
         "raw model-call record (prompt/response log)",

@@ -56,10 +56,12 @@ company training are new content packs.
 - **No AI at run time.** StackLab needs no AI model, model download, training,
   external AI service or GPU, and runs offline on an ordinary computer
   ([ADR 0010](adr/0010-general-purpose-and-ai-free.md)).
-- **Anonymity.** No employer, job advertisement, personal goal or other
-  identifying detail appears in code, documentation, content, interfaces,
-  exports or Git history.
-  Measurement data is used from copies only.
+- **Anonymity.** No employer, job advertisement, name of the private project or
+  other personal circumstance appears in code, documentation, content,
+  interfaces, exports or Git history. The professional origin and purpose of
+  the project may be told
+  ([ADR 0039](adr/0039-the-projects-own-story-is-public.md)).
+- **Measurement data** is used from copies only.
 - **Network.** The server binds to `127.0.0.1`. After a one-time install,
   normal learning works offline.
 - **Owner's decisions.** Paid services or cloud resources, repository

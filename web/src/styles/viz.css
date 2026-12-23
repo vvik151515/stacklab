@@ -286,3 +286,23 @@ ul.tm-goals { margin: 0; padding-left: 1.1rem; line-height: 1.6; }
 .viz .cm .cm-log li.wrong { border-left-color: var(--ochre); }
 .cm p, .cm-ask { margin: 0; } .cm-ask dt { font-weight: 600; } .cm-ask dd { margin: 0 0 0.5rem; }
 .cm-code summary { cursor: pointer; } .viz .cm .cm-code pre { margin: 0.5rem 0 0; overflow-x: auto; } .viz .cm .cm-code code { white-space: pre; font: 0.84rem/1.5 var(--font-code); }
+
+/* --- one open file --------------------------------------------------------- */
+.fc { display: grid; gap: 0.9rem; font-size: 0.85rem; }
+.fc-places { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.8rem; }
+.fc-places > div { display: grid; align-content: start; gap: 0.35rem; padding: 0.7rem 0.8rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); }
+.fc-places > div.idle { border-style: dashed; }
+.fc-places small, .fc-none { color: var(--graphite); }
+.fc-strip { font-family: var(--font-code); font-size: 0.95rem; line-height: 1.75; }
+.fc-strip i { font-style: normal; color: var(--graphite); font-size: 0.8rem; }
+.fc-strip .read { background: var(--petrol-soft); }
+.fc-strip .next { box-shadow: inset 3px 0 0 var(--ochre); padding-left: 4px; }
+.fc-strip .end { display: inline-block; width: 4px; height: 1.1em; vertical-align: text-bottom; }
+.fc-log { margin: 0; padding: 0.5rem 0.8rem 0.5rem 2.4rem; min-height: 6.5rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius-s); }
+.fc-log li { overflow-wrap: anywhere; }
+.fc-log li > span { margin-left: 0.8rem; }
+.fc-log li.bad > span { color: var(--red); }
+.fc-log li.fc-none { list-style: none; margin-left: -1.4rem; }
+.fc-controls { grid-template-columns: 1fr; }
+.fc-goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.fc-goals .done { color: var(--green); }

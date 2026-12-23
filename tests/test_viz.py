@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import math
 import shlex
+import shutil
 import subprocess
 from collections.abc import Iterator
-from itertools import combinations
+from itertools import combinations, product
 from pathlib import Path
 from typing import Any
 
@@ -509,3 +511,45 @@ def test_the_pieces_of_a_history_behave_as_the_figure_says(tmp_path: Path) -> No
         shape = next(i for i, commit in enumerate(order) if "shape" in commit)
         fix = next(i for i, commit in enumerate(order) if "fix" in commit)
         assert (clashes > 0) == (shape >= at and (shape > at or fix > at)), order
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is needed only to build the web page")
+def test_the_file_figure_does_what_a_real_file_does(tmp_path: Path) -> None:
+    """Every order of up to four commands: the values, the refusals, and what is on the disk at that moment."""
+    text, add = "tej\nkenyér\n", "alma\n"
+    moves = ["open r", "open w", "open a", "read", "readline", "write", "close"]
+    orders = [["open r", *rest] for rest in product(moves[3:], repeat=3)]
+    orders += [[first, *rest] for first in moves[1:3] for rest in product(moves[3:], repeat=2)]
+    orders += [["open w", "close", "open r", "read"], ["open a", "write", "close", "open r", "readline", "read"]]
+    script = f"""
+import {{ begin, step }} from "{(Path(__file__).resolve().parents[1] / "web/src/filemodel.ts").as_uri()}";
+let s = ""; for await (const d of process.stdin) s += d;
+const {{ text, add, orders }} = JSON.parse(s);
+console.log(JSON.stringify(orders.map((moves) => {{
+  let f = begin(text); const seen = [];
+  for (const m of moves) {{ f = step(f, m, "lista.txt", add); seen.push([f.log.at(-1).answer, f.disk]); }}
+  return seen;
+}})));
+"""
+    job = json.dumps({"text": text, "add": add, "orders": orders})
+    node = ["node", "--input-type=module", "-e", script]
+    run = subprocess.run(node, input=job, capture_output=True, text=True, encoding="utf-8", check=False)
+    assert run.returncode == 0, run.stderr
+    path = tmp_path / "lista.txt"
+    for moves_, shown in zip(orders, json.loads(run.stdout), strict=True):
+        path.write_bytes(text.encode())
+        f: Any = None
+        for move, (answer, disk) in zip(moves_, shown, strict=True):
+            real: Any = ""
+            try:
+                if move.startswith("open"):
+                    f = open(path, move[5:], encoding="utf-8", newline="")  # noqa: SIM115 - closing it is a step of its own
+                elif move == "close":
+                    f.close()
+                else:
+                    value = f.write(add) if move == "write" else getattr(f, move)()
+                    real = repr(value)
+            except ValueError as exc:  # io.UnsupportedOperation is one too
+                real = f"{type(exc).__module__}.".replace("builtins.", "") + f"{type(exc).__name__}: {exc}"
+            assert (answer, disk) == (real, path.read_bytes().decode()), moves_
+        f.close()

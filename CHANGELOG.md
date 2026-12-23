@@ -24,6 +24,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 - In a test case of the learner's own, a JSON file counts by its data: line breaks and the order of the keys do not matter.
 - The explanations of chapters 20 and 21 are as detailed as those of the best earlier chapters. The chapter standard says that depth does not shrink as the course goes on.
 
+### Fixed
+
+- Search finds a term by a form with an ending („függvényről”, „CSV-ről”) even when a task uses that very form. Until now the one exact match kept the term out of the list.
+
 ## [0.4.3] - 2026-12-23
 
 The first two chapters of stage 5, and corrections after a review of v0.4.2: in

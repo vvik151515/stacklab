@@ -129,10 +129,21 @@ def test_search_puts_own_notes_first_then_the_definition(client: TestClient) -> 
     assert any(h["chapter"] == "P2" and h["kind"] == "text" for h in hits)
 
 
-@pytest.mark.parametrize("query", ["kulcs", "kulcsokról", "szótárakból"])
+@pytest.mark.parametrize("query", ["kulcs", "kulcsokról", "szótárakból", "függvényről", "CSV-ről"])
 def test_the_term_asked_for_comes_before_its_relatives(client: TestClient, query: str) -> None:
     first = client.get("/api/search", params={"q": query}).json()["hits"][0]
     assert first["kind"] == "term" and query.startswith(first["title"].partition(" (")[0])
+
+
+def test_a_word_that_only_begins_like_a_term_does_not_bring_it_up(client: TestClient) -> None:
+    hits = client.get("/api/search", params={"q": "magyar"}).json()["hits"]
+    assert hits and not any(h["kind"] == "term" and h["title"].partition(" (")[0] == "mag" for h in hits)
+
+
+def test_the_longest_name_in_the_query_comes_first(client: TestClient) -> None:
+    hits = client.get("/api/search", params={"q": "karakterláncokból"}).json()["hits"]
+    names = [h["title"].partition(" (")[0] for h in hits if h["kind"] == "term"]
+    assert names[:2] == ["karakterlánc", "karakter"]
 
 
 def test_notes_round_trip(client: TestClient) -> None:

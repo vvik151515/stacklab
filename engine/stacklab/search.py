@@ -158,6 +158,13 @@ class Index:
             return found, False
         return self._match(" AND ".join(_without_ending(w) for w in words)), True
 
+    def terms(self) -> list[dict[str, Any]]:
+        """Every term of the glossary, in the order of the learning path."""
+        sql = "SELECT title, body, chapter, anchor, section, kind, '' FROM passages WHERE kind = 'term' ORDER BY rowid"
+        with self._lock:
+            rows = self._db.execute(sql).fetchall()
+        return [_hit(r) for r in rows]
+
     def _match(self, match: str) -> list[dict[str, Any]]:
         sql = f"""
             SELECT title, body, chapter, anchor, section, kind,
@@ -247,8 +254,12 @@ class Search:
             mine, _ = own.find(query)
         finally:
             own.close()
-        found, loose = self._index().find(query)
+        index = self._index()
+        found, loose = index.find(query)
         asked = assess.slug(query)
+        # a task that says „függvényről” word for word must not keep the term „függvény” out of the list
+        known = {(h["title"], h["chapter"]) for h in found if h["kind"] == "term"}
+        found += [h for h in index.terms() if _with_ending(asked, h) and (h["title"], h["chapter"]) not in known]
         found.sort(key=lambda h: _is_not_about(h, asked))  # stable: the rest stays in the order of relevance
         chapters = {c.id: c.hu for c in self._library.reg.chapters}
         hits = mine + found
@@ -259,11 +270,21 @@ class Search:
         return {"hits": hits, "loose": loose and bool(found)}
 
 
+def _name(hit: dict[str, Any]) -> str:
+    return assess.slug(hit["title"].partition(" (")[0]) if hit["kind"] == "term" else ""
+
+
+def _with_ending(asked: str, term: dict[str, Any]) -> bool:
+    """Is the query this term with an ending? A short name needs the hyphen: „CSV-ről”, but not „magyar” for „mag”."""
+    name = _name(term)
+    return asked.startswith(name if len(name) >= STEM else f"{name}-")
+
+
 def _is_not_about(hit: dict[str, Any], asked: str) -> tuple[bool, int]:
-    """Sorts a term first when the query names it, in any form; the closest name is the shortest."""
-    name = assess.slug(hit["title"].partition(" (")[0]) if hit["kind"] == "term" else ""
+    """Sorts a term first when the query names it, in any form; the closest name has the nearest length."""
+    name = _name(hit)
     named = bool(name and asked) and (name.startswith(asked) or asked.startswith(name))
-    return (not named, len(name) if named else 0)
+    return (not named, abs(len(name) - len(asked)) if named else 0)
 
 
 def _terms(n: dict[str, Any]) -> set[str]:

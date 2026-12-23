@@ -4,6 +4,7 @@ import { Blocks } from "../components/Blocks";
 import { Sampling } from "./Sampling";
 import { Bpe } from "./Bpe";
 import { JsonScan } from "./JsonScan";
+import { Bits } from "./Bits";
 
 export interface VizProps { data: Record<string, unknown>; id: string }
 
@@ -11,6 +12,7 @@ const KINDS: Record<string, { title: string; C: (p: VizProps) => React.ReactNode
   sampling: { title: "Mintavételezés: hőmérséklet, top-k, top-p", C: Sampling },
   tokenizer: { title: "Tokenizálás: így tanul a BPE", C: Bpe },
   jsonscan: { title: "Így olvassa a JSON-értelmező a szöveget", C: JsonScan },
+  bits: { title: "Kapcsolgasd a biteket", C: Bits },
 };
 
 /** A visualisation reads its settings from a ```json block; the rest of the directive is its written description. */

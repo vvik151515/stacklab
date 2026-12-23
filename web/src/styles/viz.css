@@ -50,3 +50,33 @@
 .scan .in-str { background: var(--green-soft); }
 .scan .cursor { outline: 2px solid var(--petrol); }
 .scan .bad { background: var(--red-soft); color: var(--red); }
+
+/* --- a row of bits -------------------------------------------------------- */
+.bits { overflow-x: auto; }
+.bits-row { display: grid; grid-template-columns: 6.6rem 1fr 3.6rem; gap: 0.7rem; align-items: center; margin-bottom: 0.4rem; font-size: 0.82rem; }
+.bits-name { color: var(--graphite); text-align: right; }
+.bits-value { font-family: var(--font-code); font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bits-line { display: grid; gap: 0.3rem; }
+.bits-line.w4 { grid-template-columns: repeat(4, minmax(2.2rem, 3.2rem)); }
+.bits-line.w8 { grid-template-columns: repeat(8, minmax(1.7rem, 3.2rem)); }
+.bits-line.w16 { grid-template-columns: repeat(16, minmax(1.4rem, 1fr)); }
+.weights .bits-line { font-family: var(--font-code); font-size: 0.74rem; color: var(--graphite); text-align: center; }
+.weights .w16 { font-size: 0.6rem; }
+.bit { display: grid; place-items: center; min-height: 2.4rem; padding: 0; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); color: var(--graphite); font-family: var(--font-code); font-size: 1rem; }
+button.bit { cursor: pointer; border-bottom-width: 3px; }
+button.bit:hover { border-color: var(--petrol); }
+.bit.on { background: var(--petrol); border-color: var(--petrol); color: var(--sheet); font-weight: 700; }
+.bit.on.neg { background: var(--ochre); border-color: var(--ochre); }
+span.bit { min-height: 2rem; border-style: dashed; }
+.bits-readings { margin-top: 0.7rem; font-size: 0.9rem; min-height: 1.6em; }
+.bits-readings p { margin: 0.15rem 0; }
+.bits-note { color: var(--ochre); font-weight: 600; }
+.bits-controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; align-items: center; padding: 0.7rem 1.1rem; border-top: 1px solid var(--rule); background: var(--ground); font-size: 0.85rem; }
+.bits-buttons { display: flex; gap: 0.4rem; }
+.bits-targets { display: flex; flex-wrap: wrap; gap: 0.35rem 0.7rem; align-items: center; }
+.bits-targets span + span { padding: 0.1rem 0.55rem; border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--sheet); font-variant-numeric: tabular-nums; }
+.bits-targets .met { border-color: var(--green); color: var(--green); font-weight: 600; }
+@media (max-width: 640px) {
+  .bits-row { grid-template-columns: 1fr 3rem; gap: 0.2rem 0.5rem; }
+  .bits-name { grid-column: 1 / -1; text-align: left; }
+}

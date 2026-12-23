@@ -16,7 +16,7 @@ import secrets
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
@@ -32,7 +32,7 @@ from stacklab.server.coach import Coach
 from stacklab.server.content import Library
 from stacklab.shelf import DOCS, PAGES, SOURCE, Shelf, ShelfError
 from stacklab.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, QUOTE_MAX, Store
-from stacklab.viz import jsonscan, sampling, tokenizer
+from stacklab.viz import bits, jsonscan, sampling, tokenizer
 
 TOKEN_HEADER = "x-stacklab-token"  # noqa: S105 - a header name, not a secret
 TOKEN_PLACEHOLDER = "__STACKLAB_TOKEN__"  # noqa: S105 - replaced by the per-start token
@@ -149,6 +149,13 @@ class SamplingIn(BaseModel):
     top_p: float = Field(default=1.0, gt=0, le=1)
     seed: int = Field(default=0, ge=0, le=10**9)
     draws: int = Field(default=20, ge=1, le=200)
+
+
+class BitsIn(BaseModel):
+    value: int = Field(ge=0, lt=2**16)
+    width: Literal[4, 8, 16] = 8
+    mask: int | None = Field(default=None, ge=0, lt=2**16)
+    op: Literal["&", "|", "^"] = "&"
 
 
 class JsonScanIn(BaseModel):
@@ -576,6 +583,10 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
     @app.post("/api/viz/jsonscan")
     def viz_jsonscan(body: JsonScanIn) -> dict[str, Any]:
         return jsonscan.scan(body.text)
+
+    @app.post("/api/viz/bits")
+    def viz_bits(body: BitsIn) -> dict[str, Any]:
+        return bits.read(body.value, body.width, body.mask, body.op)
 
     @app.post("/api/events")
     def event(request: Request, body: EventIn) -> dict[str, str]:

@@ -353,10 +353,13 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   `solution for=` block gives the detailed reasoning.
 - `prediction id= for=<example>`: the learner writes what the example
   prints, then runs it. `lines=N` compares only the first N lines.
-- `viz id= kind=sampling|tokenizer|jsonscan`: the parameters are a
+- `viz id= kind=sampling|tokenizer|jsonscan|bits`: the parameters are a
   ```` ```json ```` block inside the directive; the rest of the body is
   the caption. The data is computed by `stacklab.viz` on the server, so the
-  same code is unit-tested.
+  same code is unit-tested. `bits` is a row of switches: `width` (4, 8 or 16),
+  `value`, `show` (any of `sum`, `hex`, `signed`, `count`), `targets`
+  (`{"text": …, "value": …}`, numbers to set by hand), and `mask` with `op`
+  for a second row and the result.
 - `walkthrough id= kind=request title=`: the steps are an ordered list;
   each item starts with a bold title, and a `✗` in the title marks a
   failure path. `kind=trace for=<example>` records a real run instead.

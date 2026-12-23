@@ -68,3 +68,22 @@ def test_jsonscan_follows_the_ascii_quote_rule() -> None:
     esc = jsonscan.scan('{"t": "a \\"b\\" c"}')
     assert esc["verdict"]["ok"] is True
     assert esc["unclosed"] is False
+
+
+def test_the_same_bits_give_every_reading() -> None:
+    from stacklab.viz import bits
+
+    r = bits.read(200, 8)
+    assert (r["bits"], r["sum"], r["hex"]) == ([1, 1, 0, 0, 1, 0, 0, 0], "128 + 64 + 8", "C8")
+    assert (r["signed"], r["signed_sum"]) == (-56, "−128 + 64 + 8")
+    assert (bits.read(256, 8)["value"], bits.read(0, 8)["sum"]) == (0, "0")
+    for value in (0, 1, 127, 128, 255):
+        assert bits.read(value, 8)["signed"] == int.from_bytes(bytes([value]), signed=True)
+
+
+def test_a_mask_shows_the_result_of_the_real_operator() -> None:
+    from stacklab.viz import bits
+
+    for op, want in (("&", 0b1000), ("|", 0b1110), ("^", 0b0110)):
+        assert bits.read(0b1100, 4, 0b1010, op)["result"]["value"] == want
+    assert "result" not in bits.read(12, 4)

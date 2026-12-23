@@ -9,6 +9,7 @@ import { Blocks } from "./Blocks";
 import { explainLines } from "./CodeCell";
 import { Editor } from "./Editor";
 import { StdinBox, usesInput } from "./Stdin";
+import { useGiven } from "./Files";
 import { ErrorExplanation, RunOutput } from "./Output";
 import { Tracer } from "./Tracer";
 import { ChapterError, collect, useChapterData } from "./useChapterData";
@@ -63,6 +64,7 @@ function Bench({ item }: { item: Item }) {
   const [check, setCheck] = useState<CheckResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [stdin, setStdin] = useState(index.inputs[item.id] ?? "");
+  const beside = useGiven(item.id);
   const saved = useRef(chapter.progress.code[item.id] ?? original);
   const checkable = item.kind === "exercise" && Boolean(p.check) && chapter.checks.includes(p.check);
 
@@ -78,8 +80,8 @@ function Bench({ item }: { item: Item }) {
   const act = async (what: "run" | "trace" | "check") => {
     setBusy(true);
     try {
-      if (what === "run") { const r = await api.run(code, { chapter: chapter.id, data: p.data, stdin }); setRun(r); setTrace(null); setCheck(null); record(item.id, "run", { exit_code: r.exit_code }); }
-      if (what === "trace") { setTrace(await api.trace(code, stdin, { chapter: chapter.id, data: p.data })); setRun(null); setCheck(null); }
+      if (what === "run") { const r = await api.run(code, { chapter: chapter.id, data: p.data, stdin, files: beside.files }); setRun(r); setTrace(null); setCheck(null); record(item.id, "run", { exit_code: r.exit_code }); }
+      if (what === "trace") { setTrace(await api.trace(code, stdin, { chapter: chapter.id, data: p.data, files: beside.files })); setRun(null); setCheck(null); }
       if (what === "check") { setCheck(await api.check(chapter.id, item.id, code, p.data)); setRun(null); setTrace(null); }
     } finally {
       setBusy(false);
@@ -102,6 +104,7 @@ function Bench({ item }: { item: Item }) {
         )}
       </section>
       <section className="ws-pane ws-editor" aria-label="Szerkesztő">
+        {beside.box}
         <Editor value={code} onChange={setCode} onRun={() => act(checkable ? "check" : "run")} label={`${chapter.names[item.id]}, kód`} minLines={18} />
         {usesInput(code) && <StdinBox value={stdin} onChange={setStdin} />}
         <div className="cell-foot">
@@ -114,7 +117,7 @@ function Bench({ item }: { item: Item }) {
       </section>
       <section className="ws-pane ws-state" aria-label="Állapot és kimenet">
         {trace ? <Tracer code={code} trace={trace} /> : run ? (
-          <RunOutput result={run} expected={item.kind === "example" && code === original ? index.outputs[item.id] : undefined} />
+          <RunOutput result={run} expected={item.kind === "example" && code === original && !beside.changed ? index.outputs[item.id] : undefined} />
         ) : check ? (
           <div className="output">
             <span className={`verdict ${check.passed ? "ok" : "bad"}`}>{check.passed ? "✓ Minden ellenőrzés sikeres" : "✗ Van még javítanivaló"}</span>

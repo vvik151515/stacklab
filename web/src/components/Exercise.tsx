@@ -3,7 +3,7 @@ import { capital } from "../labels";
 import { api } from "../api";
 import { article, earlierWork, params, useChapter } from "../chapter";
 import { IconCheck, IconPlay, IconReset, IconStep } from "../icons";
-import type { AstNode, CheckResult, RunResult, TraceResult, TrialRun } from "../types";
+import type { AstNode, CheckResult, GivenFile, RunResult, TraceResult, TrialRun } from "../types";
 import { CodeLines } from "../highlight";
 import { Blocks } from "./Blocks";
 import { OwnTrials } from "./Challenges";
@@ -16,6 +16,7 @@ import { ErrorExplanation, RunOutput } from "./Output";
 import { ProjectPlan, ProjectReview, Stuck, Understood, usePlan } from "./ProjectPlan";
 import { Puzzle } from "./Puzzle";
 import { StdinBox, usesInput } from "./Stdin";
+import { useGiven } from "./Files";
 import { Tracer } from "./Tracer";
 import { useWide, WideButton } from "./Wide";
 
@@ -56,6 +57,7 @@ export function Exercise({ n }: { n: AstNode }) {
   const [refused, setRefused] = useState("");
   // the check file's sample input, so "Futtatás" behaves like the check out of the box
   const [stdin, setStdin] = useState(p.check ? chapter.check_inputs?.[p.check] ?? "" : "");
+  const beside = useGiven(id);
   const [shown, setShown] = useState(progress?.hints ?? 0);
   const [revealed, setRevealed] = useState(Boolean(progress?.revealed));
   // a project, an exam and a problem of a new kind start with a plan (ADR 0018, ADR 0031)
@@ -122,7 +124,7 @@ export function Exercise({ n }: { n: AstNode }) {
     setTrace(null);
     setResult(null);
     try {
-      const r = await api.run(code, { chapter: chapter.id, data: p.data, stdin });
+      const r = await api.run(code, { chapter: chapter.id, data: p.data, stdin, files: beside.files });
       setRun(r);
       record(id, "run", { exit_code: r.exit_code });
     } finally {
@@ -136,7 +138,7 @@ export function Exercise({ n }: { n: AstNode }) {
     setResult(null);
     setOwnRuns(null);
     try {
-      setTrace({ code, result: await api.trace(code, stdin, { chapter: chapter.id, data: p.data }) });
+      setTrace({ code, result: await api.trace(code, stdin, { chapter: chapter.id, data: p.data, files: beside.files }) });
     } finally {
       setBusy(false);
     }
@@ -220,6 +222,7 @@ export function Exercise({ n }: { n: AstNode }) {
       )}
       {!inFolder && hasCode && reached && (!planItem || unplanned || plan.ready) && (
         <div className="cell">
+          {beside.box}
           <Editor value={code} onChange={setCode} onRun={checkable ? check : tryRun} label={`${title}, a megoldásod`} minLines={6} />
           {usesInput(code) && <StdinBox value={stdin} onChange={setStdin} />}
           <div className="cell-foot">
@@ -275,14 +278,14 @@ export function Exercise({ n }: { n: AstNode }) {
               {reference !== undefined && (
                 <>
                   <p className="small muted" style={{ margin: "0.8rem 0 0.3rem" }}>{planItem ? "Egy lehetséges megvalósítás. A tiéd felépítése ettől eltérhet; az számít, hogy az ellenőrzések átmennek rajta, és el tudod magyarázni:" : "A mintamegoldás, amelyen az ellenőrzések átmennek:"}</p>
-                  <Shown code={reference} stdin={stdin} data={p.data} still={inFolder} />
+                  <Shown code={reference} stdin={stdin} data={p.data} files={beside.files} still={inFolder} />
                   {hasCode && !planItem && <button className="btn quiet" style={{ marginTop: "0.5rem" }} onClick={() => setCode(reference)}>Betöltés a szerkesztőbe</button>}
                 </>
               )}
               {others.map((o) => (
                 <div key={o.name}>
                   <p className="small muted" style={{ margin: "0.8rem 0 0.3rem" }}>Egy másik jó út: <b>{o.name}</b></p>
-                  <Shown code={o.code} stdin={stdin} data={p.data} still={inFolder} />
+                  <Shown code={o.code} stdin={stdin} data={p.data} files={beside.files} still={inFolder} />
                 </div>
               ))}
             </aside>
@@ -294,7 +297,7 @@ export function Exercise({ n }: { n: AstNode }) {
 }
 
 /** A solution to read. It can be stepped through too: this is often where a compact line is met first. */
-function Shown({ code, stdin, data, still }: { code: string; stdin: string; data?: string; still: boolean }) {
+function Shown({ code, stdin, data, files, still }: { code: string; stdin: string; data?: string; files: GivenFile[]; still: boolean }) {
   const { chapter } = useChapter();
   const [trace, setTrace] = useState<TraceResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -302,7 +305,7 @@ function Shown({ code, stdin, data, still }: { code: string; stdin: string; data
   const follow = async () => {
     if (trace) { setTrace(null); return; }
     setBusy(true);
-    try { setTrace(await api.trace(code, stdin, { chapter: chapter.id, data })); } finally { setBusy(false); }
+    try { setTrace(await api.trace(code, stdin, { chapter: chapter.id, data, files })); } finally { setBusy(false); }
   };
   return (
     <div className="cell" style={{ margin: 0 }}>

@@ -8,6 +8,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import traceback
 from typing import Any
 
@@ -70,6 +71,39 @@ def run_with(names: dict[str, Any] | None = None, data: dict[Any, Any] | None = 
         missing = ", ".join(str(k) for k in data)
         raise AssertionError(f"ezt a megadott adatot tedd egy saját változóba a program elején: {missing}")
     return env, out.getvalue()
+
+
+def with_files(given: dict[str, str | bytes], stdin: str = "") -> tuple[str, dict[str, str]]:
+    """The learner's program in a folder of its own that holds exactly these files. Returns what it prints, and the
+    folder afterwards.
+
+    A text is written as it stands, so ``"a\\r\\n"`` keeps its line ending, and so does the text that comes back.
+    """
+    before = os.getcwd()
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        for name, content in given.items():
+            path = os.path.join(tmp, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(content if isinstance(content, bytes) else content.encode("utf-8"))
+        os.chdir(tmp)
+        try:
+            out = run_program(stdin)
+        finally:
+            os.chdir(before)
+        after = {}
+        for folder, _, names in os.walk(tmp):
+            for name in names:
+                path = os.path.join(folder, name)
+                shown = os.path.relpath(path, tmp).replace(os.sep, "/")
+                with open(path, "rb") as f:
+                    data = f.read()
+                try:
+                    after[shown] = data.decode("utf-8")
+                except UnicodeDecodeError:
+                    if data != given.get(shown):  # a file the program left alone may be in any encoding
+                        raise AssertionError(f"{shown}: nem UTF-8 kódolással írtad ki") from None
+    return out, after
 
 
 def typed_in(value: float) -> bool:
@@ -185,7 +219,7 @@ def decides(out: str, want: str, options: tuple[str, ...], given: str) -> None:
     raise AssertionError(f"{given}: ezt vártam: {want!r}, de ez jött: {said[0] if said else out.strip()!r}")
 
 
-for helper in (run_program, run_with, typed_in, numbers, rounds_to, shows, predicted, decides):
+for helper in (run_program, run_with, with_files, typed_in, numbers, rounds_to, shows, predicted, decides):
     vars(checks)[helper.__name__] = helper
 try:
     with contextlib.redirect_stdout(buffer):

@@ -3,11 +3,11 @@ import { api } from "../api";
 import { CodeLines } from "../highlight";
 import { type Knob, knobsOf, valueIn, withValue } from "../knobs";
 import { decisions, lineMarks } from "../labels";
-import type { TraceResult } from "../types";
+import type { GivenFile, TraceResult } from "../types";
 import { Flow } from "./Flow";
 
 /** Change a value and see at once what runs, what is passed over and what comes out. The saved code stays as it was. */
-export function Lab({ code, vary, stdin, flow, onCode }: { code: string; vary: string; stdin: string; flow: boolean; onCode: (code: string | null) => void }) {
+export function Lab({ code, vary, stdin, files, flow, onCode }: { code: string; vary: string; stdin: string; files: GivenFile[]; flow: boolean; onCode: (code: string | null) => void }) {
   const knobs = useMemo(() => knobsOf(vary), [vary]);
   const [live, setLive] = useState<string | null>(null);
   const [trace, setTrace] = useState<TraceResult | null>(null);
@@ -18,11 +18,11 @@ export function Lab({ code, vary, stdin, flow, onCode }: { code: string; vary: s
     if (live === null) return;
     const mine = ++asked.current;
     const t = window.setTimeout(async () => {
-      const r = await api.trace(live, stdin);
+      const r = await api.trace(live, stdin, { files });
       if (asked.current === mine) setTrace(r); // a slower, older answer must not overwrite a newer one
     }, 120);
     return () => window.clearTimeout(t);
-  }, [live, stdin]);
+  }, [live, stdin, files]);
 
   const set = (k: Knob, value: string) => {
     const next = withValue(shown, k, value);

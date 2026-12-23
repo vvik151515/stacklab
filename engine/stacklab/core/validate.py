@@ -10,7 +10,7 @@ from typing import Any
 import yaml
 
 from stacklab import registry
-from stacklab.core import coderef, knobs, standard, syllabus
+from stacklab.core import coderef, files, knobs, standard, syllabus
 from stacklab.core.loader import ChapterSource
 from stacklab.core.names import EXAMPLE_LINK, TASK_LINK, names
 from stacklab.core.parse import DIRECTIVES, NEEDS_FOR, NO_ID, Node, ParsedChapter, parse_chapter
@@ -116,6 +116,11 @@ def _check_outputs(nodes: list[Node], add: Any) -> None:
     """```output for=ID``` holds the expected output of example ID, ```stdin for=ID``` what it
     reads with input() (both used by `stacklab qa run`)."""
     ids = example_ids(nodes)
+    tasks = {
+        str(n.attrs["params"].get("id")) for n in nodes if n.type == "directive" and n.attrs["name"] in files.TASKS
+    }
+    for line, text in files.problems(nodes, ids | tasks, ids):
+        add("error", line, text)
     seen: set[tuple[str, str]] = set()
     for n in nodes:
         lang = n.attrs.get("lang") if n.type == "code" else None

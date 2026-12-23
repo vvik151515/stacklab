@@ -182,12 +182,17 @@ export interface Explanation {
   line_text?: string;
 }
 
+/** A file next to the program (``file name= for=``); encoding and newline say how its text becomes bytes. */
+export interface GivenFile { name: string; text: string; encoding?: string; newline?: string }
+export interface WrittenFile { name: string; state: "new" | "changed" | "deleted"; size: number; text: string; encoding?: string }
+
 export interface RunResult {
   exit_code: number | null;
   timed_out: boolean;
   stdout: string;
   stderr: string;
   seconds: number;
+  written?: WrittenFile[];
   explanation: Explanation | null;
 }
 
@@ -349,7 +354,7 @@ export interface SituationView extends SituationRow {
   body: AstNode;
   starter: string;
   program: string | null; // a reading task: the program to follow
-  example: { stdin?: string | null; call?: string | null; output: string } | null;
+  example: { stdin?: string | null; call?: string | null; output: string; files?: Record<string, string>; encodings?: Record<string, string>; written?: Record<string, string | null> } | null;
   code: string | null;
   lesson: string | null; // null: there was no mistake in it
   solution: { code: string; output: string | null; why: AstNode } | null;
@@ -394,6 +399,9 @@ export interface SituationResult {
   mistake: string | null;
   failed: {
     stdin?: string;
+    files?: Record<string, string>;
+    written?: Record<string, string | null>;
+    wrote?: Record<string, string | null>;
     values?: Record<string, unknown>;
     call?: string;
     shown: boolean;

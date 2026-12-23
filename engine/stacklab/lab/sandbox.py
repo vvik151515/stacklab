@@ -15,10 +15,13 @@ import sys
 import tempfile
 import time
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 MAX_OUTPUT = 64_000
+MAX_WRITTEN = 12  # files shown after a run
+MAX_FILE = 20_000  # characters shown of one file
 
 
 @dataclass
@@ -27,6 +30,7 @@ class RunResult:
     stdout: str
     stderr: str
     seconds: float
+    written: list[dict[str, Any]] = field(default_factory=list)  # files the program made, changed or deleted
 
     @property
     def timed_out(self) -> bool:
@@ -46,24 +50,47 @@ def _clip(text: str, limit: int = MAX_OUTPUT) -> str:
     return text[:limit] + f"\n… (output cut at {limit} characters)"
 
 
+def _look(root: Path, placed: Mapping[str, bytes]) -> list[dict[str, Any]]:
+    """What is different in the folder after the run."""
+    now = {p.relative_to(root).as_posix(): p for p in sorted(root.rglob("*")) if p.is_file()}
+    out: list[dict[str, Any]] = []
+    for name, path in now.items():
+        if "__pycache__" in name or path.stat().st_size > 50 * MAX_FILE:
+            continue
+        data = path.read_bytes()
+        if placed.get(name) == data:
+            continue
+        entry: dict[str, Any] = {"name": name, "state": "changed" if name in placed else "new", "size": len(data)}
+        try:
+            entry["text"] = _clip(data.decode("utf-8"), MAX_FILE)
+        except UnicodeDecodeError:
+            entry |= {"text": _clip(data.decode("cp1250", errors="replace"), MAX_FILE), "encoding": "cp1250"}
+        out.append(entry)
+    out += [{"name": name, "state": "deleted", "size": 0, "text": ""} for name in placed if name not in now]
+    return out[:MAX_WRITTEN]
+
+
 def run_files(
-    files: dict[str, str],
+    files: Mapping[str, str | bytes],
     entry: str,
     timeout: float,
     stdin: str = "",
     args: Sequence[str] = (),
     env: Mapping[str, str] | None = None,
     max_output: int = MAX_OUTPUT,
+    look: bool = False,
 ) -> RunResult:
-    """Write ``files`` into an empty folder and run ``entry`` there."""
+    """Write ``files`` into an empty folder and run ``entry`` there. ``look`` also reports what the program wrote."""
     with tempfile.TemporaryDirectory(prefix="stacklab-run-") as tmp:
         root = Path(tmp).resolve()
-        for name, text in files.items():
+        # the exact bytes: with Python's own newline handling the same file would differ between systems
+        placed = {name: c if isinstance(c, bytes) else c.encode("utf-8") for name, c in files.items()}
+        for name, content in placed.items():
             target = (root / name).resolve()
             if not target.is_relative_to(root):
                 raise ValueError(f"file outside the run folder: {name}")
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(text, encoding="utf-8")
+            target.write_bytes(content)
         start = time.perf_counter()
         try:
             # The code is chapter content or the learner's own code: run it isolated.
@@ -81,26 +108,26 @@ def run_files(
             )
         except subprocess.TimeoutExpired:
             return RunResult(None, "", "", time.perf_counter() - start)
-        return RunResult(
-            proc.returncode, _clip(proc.stdout, max_output), _clip(proc.stderr), time.perf_counter() - start
-        )
+        seconds = time.perf_counter() - start
+        written = _look(root, placed) if look else []
+        return RunResult(proc.returncode, _clip(proc.stdout, max_output), _clip(proc.stderr), seconds, written)
 
 
-def run_code(code: str, timeout: float, stdin: str = "", data: dict[str, str] | None = None) -> RunResult:
+def run_code(code: str, timeout: float, stdin: str = "", data: Mapping[str, str | bytes] | None = None) -> RunResult:
     """Run ``code`` as main.py; ``data`` files (relative path -> text) are placed next to it."""
-    return run_files({**(data or {}), "main.py": code}, "main.py", timeout, stdin)
+    return run_files({**(data or {}), "main.py": code}, "main.py", timeout, stdin, look=True)
 
 
 DATA_SUFFIXES = {".json", ".jsonl", ".csv", ".txt", ".log"}
 
 
-def chapter_data(chapter_dir: Path, spec: str | None) -> dict[str, str]:
+def chapter_data(chapter_dir: Path, spec: str | None) -> dict[str, str | bytes]:
     """Read the files an example names in ``data=`` (comma-separated, under the chapter's data/ folder)."""
-    out: dict[str, str] = {}
+    out: dict[str, str | bytes] = {}
     base = (chapter_dir / "data").resolve()
     for rel in filter(None, (s.strip() for s in (spec or "").split(","))):
         path = (chapter_dir / rel).resolve()
         if not path.is_relative_to(base) or path.suffix.lower() not in DATA_SUFFIXES or not path.is_file():
             raise ValueError(f"data file not allowed or missing: {rel}")
-        out[rel] = path.read_text(encoding="utf-8")
+        out[rel] = path.read_bytes()
     return out

@@ -15,6 +15,7 @@ import { Lab } from "./Lab";
 import { Tracer } from "./Tracer";
 import { useWide, WideButton } from "./Wide";
 import { StdinBox, usesInput } from "./Stdin";
+import { useGiven } from "./Files";
 
 interface ExplainLine { from: number; to: number; body: AstNode[] }
 
@@ -62,6 +63,7 @@ export function CodeCell({ node }: { node: AstNode }) {
   const given = index.inputs[id];
   const [stdin, setStdin] = useState(given ?? "");
   const needsInput = given !== undefined || usesInput(code);
+  const beside = useGiven(id);
   const [wide, setWide] = useWide();
   const [drawn, setDrawn] = useState(p.flow === "open");
   const [trying, setTrying] = useState<string | null>(null); // the code with the values of the experiment
@@ -80,7 +82,7 @@ export function CodeCell({ node }: { node: AstNode }) {
     setBusy("run");
     setTrace(null);
     try {
-      const r = await api.run(code, { chapter: chapter.id, data: p.data, stdin });
+      const r = await api.run(code, { chapter: chapter.id, data: p.data, stdin, files: beside.files });
       setRun(r);
       setGuessed(guess);
       setGuess(null);
@@ -94,7 +96,7 @@ export function CodeCell({ node }: { node: AstNode }) {
     setRun(null);
     setGuessed(null);
     try {
-      setTrace(await api.trace(code, stdin, { chapter: chapter.id, data: p.data }));
+      setTrace(await api.trace(code, stdin, { chapter: chapter.id, data: p.data, files: beside.files }));
     } finally {
       setBusy("");
     }
@@ -119,6 +121,7 @@ export function CodeCell({ node }: { node: AstNode }) {
           )}
         </span>
       </div>
+      {!trace && beside.box}
       {trace ? (
         <Tracer code={code} trace={trace} flow={drawn} memory={p.memory === "open"} />
       ) : editing ? (
@@ -126,7 +129,7 @@ export function CodeCell({ node }: { node: AstNode }) {
       ) : trying === null && (
         <CodeLines code={code} hot={hot} />
       )}
-      {p.vary && !edited && !trace && !editing && guess === null && <Lab code={original} vary={p.vary} stdin={stdin} flow={drawn} onCode={(c) => { setTrying(c); setRun(null); setGuessed(null); }} />}
+      {p.vary && !edited && !trace && !editing && guess === null && <Lab code={original} vary={p.vary} stdin={stdin} files={beside.files} flow={drawn} onCode={(c) => { setTrying(c); setRun(null); setGuessed(null); }} />}
       {drawn && !trace && trying === null && guess === null && <Flow source={code} onLine={(l) => setHot(new Set(l === null ? [] : [l]))} />}
       {needsInput && !trace && <StdinBox value={stdin} onChange={setStdin} />}
       {guess !== null && <Guess id={id} value={guess} onChange={setGuess} error={predictsError} edited={edited} />}
@@ -149,7 +152,7 @@ export function CodeCell({ node }: { node: AstNode }) {
       </div>
       {expected !== undefined && !edited && <div className="print-only printed-output"><div className="small muted">{expectError ? "A hiba, amellyel leáll" : "Kimenet"}</div><pre>{expected}</pre></div>}
       {run && guessed !== null && <GuessResult guess={guessed} run={run} error={predictsError} onTrace={doTrace} />}
-      {run && <RunOutput result={run} expected={guessed !== null || edited || stdin !== (given ?? "") ? undefined : expected} expectError={guessed === null && predictsError} />}
+      {run && <RunOutput result={run} expected={guessed !== null || edited || beside.changed || stdin !== (given ?? "") ? undefined : expected} expectError={guessed === null && predictsError} />}
       {explain.length > 0 && guess === null && (
         <details className="reveal" style={{ margin: 0, padding: "0.5rem 1rem 0.3rem" }} open={explain.length <= 6}>
           <summary>{edited || trying !== null ? "Soronként, az eredeti példához" : "Soronként"}</summary>

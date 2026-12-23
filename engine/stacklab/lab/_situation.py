@@ -12,7 +12,9 @@ import os
 import random
 import runpy
 import string
+import tempfile
 import traceback
+from pathlib import Path
 from typing import Any
 
 MAX_OUT = 20_000
@@ -45,6 +47,27 @@ def with_values(source: str, values: dict[str, Any]) -> ast.Module:
 
 
 def run_program(source: str, case: dict[str, Any]) -> dict[str, Any]:
+    """One case, in a folder of its own that holds only the files of the case (``files``, name -> text)."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        given = {}
+        for name, text in case.get("files", {}).items():
+            path = Path(tmp) / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            given[name] = text.encode(case.get("encodings", {}).get(name, "utf-8"))
+            path.write_bytes(given[name])
+        os.chdir(tmp)
+        try:
+            result = in_folder(source, case)
+        finally:
+            os.chdir(HERE)
+        now = {p.relative_to(tmp).as_posix(): p.read_bytes() for p in Path(tmp).rglob("*") if p.is_file()}
+    # only what the program changed: a new text, or None for a file it deleted
+    changed = {name: data.decode("utf-8", "replace") for name, data in sorted(now.items()) if given.get(name) != data}
+    changed |= {name: None for name in given if name not in now}
+    return result | ({"files": changed} if changed else {})
+
+
+def in_folder(source: str, case: dict[str, Any]) -> dict[str, Any]:
     lines = iter(str(case.get("stdin", "")).splitlines())
 
     def read(prompt: object = "") -> str:  # the prompt is not part of the compared output

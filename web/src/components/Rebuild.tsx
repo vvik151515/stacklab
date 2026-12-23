@@ -11,6 +11,7 @@ import { Editor } from "./Editor";
 import { CheckList } from "./Exercise";
 import { RunOutput } from "./Output";
 import { StdinBox, usesInput } from "./Stdin";
+import { useGiven } from "./Files";
 import { collect, useChapterData } from "./useChapterData";
 
 /** An exercise solved at least a week ago, to be written again without the old solution (ADR 0026). */
@@ -46,6 +47,7 @@ function Sheet({ n, r }: { n: AstNode; r: RebuildRow }) {
   const [run, setRun] = useState<RunResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState("");
+  const beside = useGiven(r.item);
   const saved = useRef(start);
   const done = result?.passed ?? false;
 
@@ -72,13 +74,14 @@ function Sheet({ n, r }: { n: AstNode; r: RebuildRow }) {
     }
   };
   const check = () => act(async () => { setRun(null); setResult(await api.rebuild(chapter.id, r.item, code, p.data)); });
-  const tryRun = () => act(async () => { setResult(null); setRun(await api.run(code, { chapter: chapter.id, data: p.data, stdin })); });
+  const tryRun = () => act(async () => { setResult(null); setRun(await api.run(code, { chapter: chapter.id, data: p.data, stdin, files: beside.files })); });
 
   return (
     <div className="task rebuild">
       <div className="task-head"><h4>{capital(chapter.names[r.item] ?? "feladat")}</h4></div>
       <div className="task-body"><Blocks nodes={n.children ?? []} /></div>
       <div className="cell">
+        {!done && beside.box}
         {done ? <CodeLines code={code} /> : <Editor value={code} onChange={setCode} onRun={check} label="A feladat újraírása" minLines={6} />}
         {!done && usesInput(code) && <StdinBox value={stdin} onChange={setStdin} />}
         {!done && (

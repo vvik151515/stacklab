@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field
 
 from stacklab import assess, backup, challenges, planning, puzzle, registry, situations
 from stacklab.config import Config
+from stacklab.core import files
 from stacklab.lab import checks, errors, folder, sandbox, table, trace
 from stacklab.profiles import MAX_IMPORT, SUFFIX, ProfileError, Profiles
 from stacklab.search import Search
@@ -54,11 +55,19 @@ LINKABLE = ("/api/assets/", "/api/export/", "/api/profile-export/")
 PROFILE_HEADER = "x-stacklab-profile"
 
 
+class FileIn(BaseModel):
+    name: str = Field(max_length=100)
+    text: str = Field(max_length=50_000)
+    encoding: str = Field(default="utf-8", max_length=20)
+    newline: str = Field(default="lf", max_length=4)
+
+
 class RunIn(BaseModel):
     code: str = Field(max_length=MAX_CODE)
     stdin: str = Field(default="", max_length=10_000)
     chapter: str | None = None
     data: str | None = Field(default=None, max_length=500)  # the example's data= parameter
+    files: list[FileIn] = Field(default_factory=list, max_length=12)
 
 
 class CodeIn(BaseModel):
@@ -550,20 +559,29 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
             raise HTTPException(404, "no such asset")
         return FileResponse(path)
 
-    def data_files(cid: str | None, spec: str | None) -> dict[str, str]:
-        if not spec:
+    def data_files(cid: str | None, spec: str | None, item: str = "") -> dict[str, str | bytes]:
+        """The files of the chapter that belong next to a program; ``item`` is the task its ``file`` blocks are for."""
+        if not spec and not item:
             return {}
         src = library.sources().get(cid or "")
         if src is None:
             raise HTTPException(404, f"no chapter {cid}")
         try:
-            return sandbox.chapter_data(src.dir, spec)
+            return {**sandbox.chapter_data(src.dir, spec), **library.files(src, item)}
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
 
+    def beside(body: RunIn) -> dict[str, str | bytes]:
+        """The learner may have rewritten the files shown next to the program, so they come with the request."""
+        try:
+            own = {f.name: files.encode(f.text, f.encoding, f.newline) for f in body.files if files.safe(f.name)}
+        except ValueError as exc:
+            raise HTTPException(422, f"Ezt a fájlt így nem lehet elmenteni: {exc}") from exc
+        return {**data_files(body.chapter, body.data), **own}
+
     @app.post("/api/run")
     def run(body: RunIn) -> dict[str, Any]:
-        r = sandbox.run_code(body.code, timeout=5.0, stdin=body.stdin, data=data_files(body.chapter, body.data))
+        r = sandbox.run_code(body.code, timeout=5.0, stdin=body.stdin, data=beside(body))
         explanation = errors.explain_type("Timeout") if r.timed_out else errors.explain_stderr(r.stderr)
         return {
             "exit_code": r.exit_code,
@@ -571,6 +589,7 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
             "stdout": r.stdout,
             "stderr": r.stderr.replace(str(Path.cwd()), "."),
             "seconds": round(r.seconds, 3),
+            "written": r.written,
             "explanation": explanation,
         }
 
@@ -603,7 +622,7 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
 
     @app.post("/api/trace")
     def trace_code(body: RunIn) -> dict[str, Any]:
-        data = trace.trace(body.code, stdin=body.stdin, files=data_files(body.chapter, body.data))
+        data = trace.trace(body.code, stdin=body.stdin, files=beside(body))
         del data["steps"]  # the page shows the views made from them
         return data
 
@@ -618,7 +637,7 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
             except folder.FolderError as exc:
                 raise HTTPException(422, str(exc)) from exc
         else:
-            result = checks.run_checks(source, body.code, data=data_files(cid, body.data))
+            result = checks.run_checks(source, body.code, data=data_files(cid, body.data, exercise))
         me(request).add_event(cid, exercise, "check", {"passed": result["passed"], "failed": failed_checks(result)})
         return result
 
@@ -633,7 +652,7 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         parts = [textwrap.indent(x.text, "    " * x.depth) for x in body.placed]
         program = "\n".join(t for t in (made["before"], *parts, made["after"]) if t) + "\n"
         result = checks.run_checks(
-            _there(library.check_source(cid, exercise)), program, data=data_files(cid, body.data)
+            _there(library.check_source(cid, exercise)), program, data=data_files(cid, body.data, exercise)
         )
         return {"result": result, "right": puzzle.right_so_far(reference, made["before"], parts)}
 
@@ -659,7 +678,7 @@ def create_app(root: Path, config: Config, web_dist: Path | None, port: int, tok
         source = library.check_source(cid, exercise)
         if source is None or not Coach(library, me(request)).solved(cid, exercise):
             raise HTTPException(404, "csak korábban megoldott feladat írható újra")
-        result = checks.run_checks(source, body.code, data=data_files(cid, body.data))
+        result = checks.run_checks(source, body.code, data=data_files(cid, body.data, exercise))
         me(request).add_event(cid, exercise, "rebuild", {"passed": result["passed"], "failed": failed_checks(result)})
         return result
 

@@ -101,7 +101,7 @@ function Block({ n }: { n: AstNode }) {
     case "ordered_list":
       return <ol start={Number(n.attrs?.start ?? 1)}>{kids.map((li, i) => <li key={i}><ListItem n={li} /></li>)}</ol>;
     case "code":
-      if (n.attrs?.lang === "stdin") return null; // shown in the example's input box
+      if (n.attrs?.lang === "stdin" || (n.attrs?.lang === "file" && params(n).for)) return null; // shown next to the program
       if (n.attrs?.lang === "terminal") return <Terminal node={n} />;
       if (n.attrs?.lang === "plan") return <div className="plan-pair"><pre>{n.text}</pre><Flow source={n.text ?? ""} lang="plan" /></div>;
       return n.attrs?.lang === "python" && params(n).id ? <CodeCell node={n} /> : <StaticCode n={n} />;
@@ -130,7 +130,7 @@ function StaticCode({ n }: { n: AstNode }) {
   const lang = String(n.attrs?.lang ?? "");
   return (
     <div className="cell">
-      {lang && lang !== "python" && <div className="cell-head"><span className="label">{LANG_LABEL[lang] ?? lang}</span></div>}
+      {lang && lang !== "python" && <div className="cell-head"><span className="label">{lang === "file" ? `A futás után: ${params(n).name}` : LANG_LABEL[lang] ?? lang}</span></div>}
       <CodeLines code={n.text ?? ""} lang={lang} />
     </div>
   );

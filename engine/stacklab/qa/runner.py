@@ -26,7 +26,7 @@ import platform
 import sys
 import tempfile
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
@@ -35,11 +35,13 @@ from pathlib import Path
 from typing import Any
 
 from stacklab import registry
-from stacklab.core import coderef, knobs, standard, syllabus
+from stacklab.core import coderef, files, knobs, standard, syllabus
 from stacklab.core.parse import Node, parse_chapter
 from stacklab.core.validate import Context, load_claims, load_glossary, validate_chapter
 from stacklab.lab import folder, sandbox, table, terminal
 from stacklab.qa import mutants
+
+Files = Mapping[str, str | bytes]
 
 SCHEMA = 1
 DEFAULT_TIMEOUT = 10.0
@@ -79,7 +81,7 @@ def _normalise(text: str) -> str:
 
 
 def run_example(
-    code: str, timeout: float = DEFAULT_TIMEOUT, data: dict[str, str] | None = None, stdin: str = ""
+    code: str, timeout: float = DEFAULT_TIMEOUT, data: Files | None = None, stdin: str = ""
 ) -> tuple[int | None, str, str, float]:
     run = sandbox.run_code(code, timeout, stdin=stdin, data=data)
     return run.exit_code, run.stdout, run.stderr, run.seconds
@@ -107,13 +109,14 @@ def run_examples(
             continue  # exercise code: checked against its check file, not run as an example
         eid, expect = params.get("id"), params.get("expect", "ok")
         try:
-            data = sandbox.chapter_data(chapter_dir, params.get("data")) if chapter_dir else None
+            data = files.beside(nodes, chapter_dir, params) if chapter_dir else files.given(nodes, eid)
         except ValueError as exc:
             run = ExampleRun(eid, n.line, expect, None, 0.0, "", True)
             run.passed, run.problem = False, str(exc)
             runs.append(run)
             continue
-        code, out, err, secs = run_example(n.text or "", timeout, data, stdins.get(str(eid), ""))
+        done = sandbox.run_code(n.text or "", timeout, stdins.get(str(eid), ""), data)
+        code, out, err, secs = done.exit_code, done.stdout, done.stderr, done.seconds
         run = ExampleRun(eid, n.line, expect, code, round(secs, 3), hashlib.sha256(out.encode()).hexdigest(), True)
         run.stdout = out
         if code is None:
@@ -128,6 +131,9 @@ def run_examples(
             if _normalise(actual) != _normalise(expected[eid]):
                 run.passed = False
                 run.problem = f"output differs: expected {_normalise(expected[eid])!r}, got {_normalise(actual)!r}"
+        if run.passed:
+            run.problem = _written_problem(files.expected(nodes, eid), done.written)
+            run.passed = not run.problem
         if run.passed and params.get("vary"):
             run.problem = _vary_problem(n.text or "", params["vary"], timeout, data, stdins.get(str(eid), ""))
             run.passed = not run.problem
@@ -135,7 +141,18 @@ def run_examples(
     return runs
 
 
-def _vary_problem(code: str, vary: str, timeout: float, data: dict[str, str] | None, stdin: str) -> str:
+def _written_problem(expected: Mapping[str, bytes], written: list[dict[str, Any]]) -> str:
+    """The files shown as the result of an example must be the ones it writes."""
+    there = {w["name"]: w["text"] for w in written if w["state"] != "deleted"}
+    for name, content in expected.items():
+        if name not in there:
+            return f"file {name} after the run: the program did not write it"
+        if _normalise(there[name]) != _normalise(content.decode("utf-8")):
+            return f"file {name} after the run differs: got {_normalise(there[name])!r}"
+    return ""
+
+
+def _vary_problem(code: str, vary: str, timeout: float, data: Files | None, stdin: str) -> str:
     """The values offered for an experiment must run, and change what the reader sees (ADR 0032).
 
     A value may matter only together with another one, such as the two sides of an ``and``."""
@@ -302,7 +319,7 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
             return check_folder_exercise(eid, name, n.attrs["params"].get("start"), chapter_dir)
         source = check_file.read_text(encoding="utf-8")
         try:
-            data = sandbox.chapter_data(chapter_dir, n.attrs["params"].get("data"))
+            data = files.beside(nodes, chapter_dir, n.attrs["params"])
         except ValueError as exc:
             return [f"exercise {eid}: {exc}"]
         previous = None
@@ -321,7 +338,7 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
                 problems.append(f"exercise {eid}: the reference solution fails: {'; '.join(failed)}")
             else:
 
-                def passes(code: str, source: str = source, data: dict[str, str] | None = data) -> bool:
+                def passes(code: str, source: str = source, data: Files | None = data) -> bool:
                     return bool(run_checks(source, code, timeout, data)["passed"])
 
                 problems.extend(_refused_rewrites(eid, "the reference solution", solutions[eid], res["stdout"], passes))
@@ -337,7 +354,7 @@ def check_exercises(nodes: list[Node], chapter_dir: Path, timeout: float) -> lis
                 problems.append(f"exercise {eid}: the right solution {title} fails: {'; '.join(failed)}")
             else:
 
-                def accepts(code: str, source: str = source, data: dict[str, str] | None = data) -> bool:
+                def accepts(code: str, source: str = source, data: Files | None = data) -> bool:
                     return bool(run_checks(source, code, timeout, data)["passed"])
 
                 problems.extend(_refused_rewrites(eid, title, text, res["stdout"], accepts))

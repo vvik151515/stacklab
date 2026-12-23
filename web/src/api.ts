@@ -1,4 +1,4 @@
-import type { Assessment, Backup, CaseResult, ChallengeList, ChallengeView, Chapter, CheckResult, Coaching, DocsStatus, Feedback, FeedbackIn, Hit, Knowledge, Library, Mistake, Note, NoteListed, OwnCase, ProfileInfo, ProfileList, PuzzleData, ReviewPlan, ReviewResult, RunResult, SituationResult, SituationView, TableResult, TraceResult, TrialResult, TrialRun } from "./types";
+import type { Assessment, Backup, CaseResult, ChallengeList, ChallengeView, Chapter, CheckResult, Coaching, DocsStatus, Feedback, FeedbackIn, GivenFile, Hit, Knowledge, Library, Mistake, Note, NoteListed, OwnCase, ProfileInfo, ProfileList, PuzzleData, ReviewPlan, ReviewResult, RunResult, SituationResult, SituationView, TableResult, TraceResult, TrialResult, TrialRun } from "./types";
 
 const token = document.querySelector<HTMLMetaElement>('meta[name="stacklab-token"]')?.content ?? "";
 
@@ -56,14 +56,14 @@ export const api = {
   revealSituation: (id: string, seed: number) => post<SituationView>(`situations/${encodeURIComponent(id)}/${seed}/reveal`, {}),
   library: () => call<Library>("library"),
   chapter: (id: string) => call<Chapter>(`chapters/${encodeURIComponent(id)}`),
-  run: (code: string, opts: { chapter?: string; data?: string; stdin?: string } = {}) => post<RunResult>("run", { code, ...opts }),
+  run: (code: string, opts: { chapter?: string; data?: string; stdin?: string; files?: GivenFile[] } = {}) => post<RunResult>("run", { code, ...opts }),
   planTrial: (cid: string, id: string, c: OwnCase) => post<CaseResult>(`plan/${cid}/${encodeURIComponent(id)}/trial`, { stdin: c.stdin, values: c.values, call: c.call, expected: c.expected }),
   planRun: (cid: string, id: string, code: string, cases: OwnCase[]) => post<TrialRun[]>(`plan/${cid}/${encodeURIComponent(id)}/run`, { code, trials: cases.map(({ stdin, values, call, expected }) => ({ stdin, values, call, expected })) }),
   puzzle: (cid: string, id: string) => call<PuzzleData>(`puzzle/${encodeURIComponent(cid)}/${encodeURIComponent(id)}`),
   checkPuzzle: (cid: string, id: string, placed: { text: string; depth: number }[], data?: string) =>
     post<{ result: CheckResult; right: number }>(`puzzle/${encodeURIComponent(cid)}/${encodeURIComponent(id)}`, { placed, data }),
   checkTable: (cid: string, id: string, rows: string[][]) => post<TableResult>(`table/${encodeURIComponent(cid)}/${encodeURIComponent(id)}`, { rows }),
-  trace: (code: string, stdin = "", files: { chapter?: string; data?: string } = {}) => post<TraceResult>("trace", { code, stdin, ...files }),
+  trace: (code: string, stdin = "", files: { chapter?: string; data?: string; files?: GivenFile[] } = {}) => post<TraceResult>("trace", { code, stdin, ...files }),
   check: (chapter: string, exercise: string, code: string, data?: string) =>
     post<CheckResult>(`check/${encodeURIComponent(chapter)}/${encodeURIComponent(exercise)}`, { code, data }),
   startFolder: (chapter: string, exercise: string, path: string) =>

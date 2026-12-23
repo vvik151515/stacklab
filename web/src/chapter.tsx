@@ -1,11 +1,13 @@
 import { article, textOf } from "./labels";
 import { createContext, useContext } from "react";
-import type { AstNode, Chapter, ItemProgress } from "./types";
+import type { AstNode, Chapter, GivenFile, ItemProgress } from "./types";
 
 export interface ChapterIndex {
   examples: Record<string, AstNode>;
   outputs: Record<string, string>;
   inputs: Record<string, string>;
+  /** The files next to an example or a task. */
+  files: Record<string, GivenFile[]>;
   explains: Record<string, AstNode>;
   hints: Record<string, AstNode[]>;
   solutions: Record<string, AstNode>;
@@ -57,7 +59,7 @@ export function slug(s: string): string {
 }
 
 export function buildIndex(body: AstNode): ChapterIndex {
-  const ix: ChapterIndex = { examples: {}, outputs: {}, inputs: {}, explains: {}, hints: {}, solutions: {}, starters: {}, references: {}, others: {} };
+  const ix: ChapterIndex = { examples: {}, outputs: {}, inputs: {}, files: {}, explains: {}, hints: {}, solutions: {}, starters: {}, references: {}, others: {} };
   const walk = (n: AstNode) => {
     const p = params(n);
     if (n.type === "code") {
@@ -68,6 +70,11 @@ export function buildIndex(body: AstNode): ChapterIndex {
       else if (lang === "python" && p.id) ix.examples[p.id] = n;
       else if (lang === "output" && p.for) ix.outputs[p.for] = n.text ?? "";
       else if (lang === "stdin" && p.for) ix.inputs[p.for] = n.text ?? "";
+      else if (lang === "file" && p.for) {
+        const text = (n.text ?? "").replace(/\n+$/, "");
+        const file = { name: p.name, text: text ? `${text}\n` : "", ...(p.encoding && { encoding: p.encoding }), ...(p.newline && { newline: p.newline }) };
+        for (const target of p.for.split(/\s+/)) (ix.files[target] ??= []).push(file);
+      }
     }
     if (n.type === "directive") {
       const name = n.attrs?.name;

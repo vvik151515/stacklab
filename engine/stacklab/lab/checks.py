@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ast
 import json
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -38,7 +39,7 @@ def stdin_of(check_source: str) -> str:
 
 
 def run_checks(
-    check_source: str, solution: str, timeout: float = 10.0, data: dict[str, str] | None = None
+    check_source: str, solution: str, timeout: float = 10.0, data: Mapping[str, str | bytes] | None = None
 ) -> dict[str, Any]:
     files = {**(data or {}), "harness.py": HARNESS, "checks.py": check_source, "solution.py": solution}
     run = sandbox.run_files(files, "harness.py", timeout)

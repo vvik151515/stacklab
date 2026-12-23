@@ -147,7 +147,7 @@ export function Prediction({ n }: { n: AstNode }) {
   const reveal = async () => {
     setBusy(true);
     try {
-      const r = await api.run(code, { chapter: chapter.id, data: params(index.examples[target] ?? { type: "x" }).data });
+      const r = await api.run(code, { chapter: chapter.id, data: params(index.examples[target] ?? { type: "x" }).data, stdin: index.inputs[target], files: index.files[target] });
       const out = head(r.exit_code === 0 ? r.stdout : r.stderr.trim().split("\n").pop() ?? "", p.lines);
       setActual(out);
       const correct = norm(out) === norm(guess) || (expected !== undefined && norm(head(expected, p.lines)) === norm(guess));

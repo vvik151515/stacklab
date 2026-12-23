@@ -7,12 +7,14 @@ are is part of the question: a loop that runs once more or less than one thinks 
 from __future__ import annotations
 
 import ast
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from stacklab.core import files
 from stacklab.core.parse import Node
-from stacklab.lab import sandbox, trace
+from stacklab.lab import trace
 
 MAX_ROWS = 12
 YES_NO = {"igaz": "True", "hamis": "False"}
@@ -40,7 +42,9 @@ def parse(params: dict[str, str], code: str) -> Table:
     return Table(names, int(text), first)
 
 
-def rows(table: Table, code: str, stdin: str = "", files: dict[str, str] | None = None) -> list[list[str | None]]:
+def rows(
+    table: Table, code: str, stdin: str = "", files: Mapping[str, str | bytes] | None = None
+) -> list[list[str | None]]:
     """What the names stand for each time the line has finished; ``None`` where a name has no value yet."""
     run = trace.trace(code, stdin=stdin, files=files)
     return [
@@ -56,8 +60,8 @@ def of(n: Node, nodes: list[Node], chapter_dir: Path) -> tuple[Table, list[list[
     example = next(x for x in code if x.attrs["params"].get("id") == n.attrs["params"]["for"])
     given = [x for x in code if x.attrs["lang"] == "stdin" and x.attrs["params"].get("for") == n.attrs["params"]["for"]]
     table = parse(n.attrs["params"], example.text or "")
-    files = sandbox.chapter_data(chapter_dir, example.attrs["params"].get("data"))
-    return table, rows(table, example.text or "", (given[0].text or "") if given else "", files)
+    beside = files.beside(nodes, chapter_dir, example.attrs["params"])
+    return table, rows(table, example.text or "", (given[0].text or "") if given else "", beside)
 
 
 def problem(table: Table, right: list[list[str | None]]) -> str | None:

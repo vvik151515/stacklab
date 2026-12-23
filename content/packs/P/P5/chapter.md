@@ -201,6 +201,8 @@ A `print` helyére `return` kell. A két részösszeg ezután nem íródik ki, �
 
 Egy függvényben több `return` is lehet; az első, amelyikhez a program eljut, befejezi a függvényt. Ezért a döntéseket gyakran `else` nélkül, egymás után írjuk: a szélső esetek előbb kilépnek, és ami utánuk jön, már csak a maradékkal foglalkozik.
 
+Képzelj el egy folyosót, amelynek az oldalán ajtók vannak. Minden ajtónál egy kérdés áll. Aki igennel felel, kimegy rajta, és többé nem látjuk; aki nemmel, továbbmegy. A folyosó végére csak az jut el, akire egyik ajtó sem illett.
+
 ```python id=ex3 level=2 flow=open
 def allapot(szazalek):
     if szazalek >= 90:
@@ -236,6 +238,75 @@ for ertek in range(78, 92):
 - L6: Ami idáig eljut, az rendben van. Nem kell hozzá `else`.
 - L8-9: A kipróbálás. Mivel a függvény visszaadja az állapotot, egy ciklus bemenet nélkül végig tudja nézni a két küszöb környékét: a 79 még `OK`, a 80 már `FIGYELEM`.
 :::
+
+Kövess végig két hívást. A 85 a második ajtón megy ki, az 50 a folyosó végén:
+
+| Sor | `allapot(85)` | `allapot(50)` |
+| --- | --- | --- |
+| `if szazalek >= 90:` | nem, továbbmegy | nem, továbbmegy |
+| `if szazalek >= 80:` | igen | nem, továbbmegy |
+| `return "FIGYELEM"` | itt véget ér a hívás | kimarad |
+| `return "OK"` | ide már nem jut el | itt véget ér a hívás |
+
+### Ha a folyosó végén nincs return
+
+Hagyd el az utolsó sort. A program lefut, és a magas értékekre jól is működik. Mit ad vissza 50-re?
+
+```python id=ex17 level=2 vary="ertek:40:100:5"
+def allapot(szazalek):
+    if szazalek >= 90:
+        return "KRITIKUS"
+    if szazalek >= 80:
+        return "FIGYELEM"
+
+ertek = 50
+print(ertek, allapot(ertek))
+```
+
+```output for=ex17
+50 None
+```
+
+:::explain for=ex17
+- L1-5: Két ajtó van, a folyosó vége viszont nincs megírva. 80 alatt egyik `return` sem fut le.
+- L7-8: A függvény ilyenkor is véget ér, amikor elfogynak a sorai, és `None` értéket ad vissza. Hibaüzenet nem jön: a baj csak akkor látszik, ha valaki kiírja az eredményt, vagy tovább akar vele dolgozni.
+:::
+
+Ebből lesz a próba, amelyet minden többkijáratú függvényen érdemes elvégezni: **van-e olyan bemenet, amely egyik ajtón sem megy ki?** Ha van, írd oda a végére, mi legyen a válasz.
+
+### Kijárat a ciklusból
+
+A `return` nemcsak egy `if` ágában állhat, hanem ciklusban is. Ott egyszerre két dolgot fejez be: a ciklust és a függvényt. Keresésnél pont ez kell:
+
+```python id=ex18 level=2
+def van_szamjegy(szoveg):
+    for karakter in szoveg:
+        if karakter.isdecimal():
+            return True
+    return False
+
+print(van_szamjegy("db1-ny"))
+print(van_szamjegy("proxy"))
+```
+
+```output for=ex18
+True
+False
+```
+
+:::explain for=ex18
+- L2-4: Az első számjegynél kész a válasz, a többi karaktert nem kell megnézni.
+- L5: A `for`-ral egy szinten áll, tehát a ciklus **után**. Azt, hogy nincs benne számjegy, csak akkor mondhatod ki, ha már mindegyiket láttad.
+- L7-8: Az egyik hívás a ciklusból lép ki, a másik a legutolsó sornál.
+:::
+
+:::trace id=kt-kijarat for=ex18 watch="karakter" line=3 first="d"
+**Meddig néz?** Írd fel egymás alá, melyik karaktert vizsgálja az `if`, előbb a `db1-ny`, aztán a `proxy` hívásnál. Hány karaktert néz meg az egyikben, és hányat a másikban?
+:::
+
+A [4. fejezetben](chapter:P4) ugyanez a keresés egy jelzőváltozóval, vagy `break`-kel és a ciklus `else` ágával készült. A függvényben egyik sem kell: a `return True` a `break` helyén áll, a `return False` pedig az `else` ág helyén.
+
+Próbáld ki, mi lesz, ha a `return False` egy szinttel beljebb csúszik, a ciklusba. A `proxy` eredménye ugyanaz marad, a `db1-ny` viszont elromlik: a függvény az első karakter (`d`) után nemet mond, pedig a harmadikat még nem is látta.
 
 :::exercise id=pb-belepo objective=o1 kind=program ladder=try check=pb_belepo
 **Belépőjegy.** Egy fürdőben 6 év alatt ingyenes a belépés (0 Ft), 6 évestől 17 éves korig 1500 Ft, 65 évestől 1800 Ft, mindenki másnak 3200 Ft. Írj egy `jegyar(kor)` függvényt, amely visszaadja az árat. Próbáld ki ciklussal a határok környékén.
@@ -394,7 +465,7 @@ Küszöb: 90
 A függvény hívása alatt két keret létezik. Olvasásnál a Python előbb a helyi, aztán a globális keretben keres. Értékadásnál mindig a helyiben dolgozik.
 :::
 
-Olvasni tehát lehet a globális változót. De mi történik, ha a függvény meg is változtatná?
+Olvasni tehát lehet a globális változót. De mi történik, ha a függvény meg is változtatná? Futtasd le, és olvasd el az üzenetet. Melyik nevet nevezi meg? A `riasztasok` az első sorban értéket kapott: akkor miért mondja a Python, hogy nincs hozzá érték?
 
 ```python id=ex6 level=2 expect=error
 riasztasok = 0
@@ -411,7 +482,7 @@ UnboundLocalError: cannot access local variable 'riasztasok' where it is not ass
 ```
 
 :::explain for=ex6
-- L3-4: Itt áll le a program. A függvényben értékadás történik a `riasztasok` névre, ezért a Python az egész függvényben helyi változónak tekinti. A `+= 1` előbb olvasna, de a helyi névnek még nincs értéke.
+- L3-4: Itt áll le a program. Az üzenet kulcsszava a *local variable*, vagyis helyi változó. A függvényben értékadás történik a `riasztasok` névre, ezért a Python az egész függvényben helyinek tekinti: nem az első sorban létrehozott névről beszél, hanem egy másikról, amely ugyanígy hívják. A `+= 1` előbb olvasna, de ennek a helyi névnek még nincs értéke.
 - L7: A hiba csak a híváskor derül ki, a definíció még hiba nélkül lefut.
 :::
 
@@ -582,6 +653,38 @@ A négy hívásból kiolvasható a definíció: melyik paraméter jön elsőkén
 Az első sor a lényeg: `def vonal(hossz=20, jel="-"):`.
 
 A sorrendet a `vonal(5)` dönti el, az öt a hossz. A `jel` nevet a harmadik hívás írja elő: kulcsszavas argumentumnál a paraméter neve is a függvény használatához tartozik, ezért ha később átnevezed, a hívások elromlanak.
+:::
+
+:::exercise id=pb-egyezik objective="o1 o3" kind=program ladder=try recalls="P3.o1" check=pb_egyezik
+**Ugyanazt mérik?** Két hőmérő ugyanabban a teremben lóg, de tizedfoknyi eltérés mindig van köztük. Írj egy `egyezik(a, b, tures=0.5)` függvényt, amely `True` értéket ad, ha a két mérés eltérése kisebb a tűrésnél, különben `False`-t. Mindegy, melyik mutat többet. Pontosabb műszereknél a hívó szigorúbb tűrést is megadhat.
+:::
+
+```python starter=pb-egyezik
+print(egyezik(21.4, 21.6))
+print(egyezik(21.6, 21.4))
+print(egyezik(19.0, 24.0))
+print(egyezik(21.4, 21.6, tures=0.1))
+```
+
+```python solves=pb-egyezik
+def egyezik(a, b, tures=0.5):
+    return abs(a - b) < tures
+
+
+print(egyezik(21.4, 21.6))
+print(egyezik(21.6, 21.4))
+print(egyezik(19.0, 24.0))
+print(egyezik(21.4, 21.6, tures=0.1))
+```
+
+:::hint for=pb-egyezik level=1
+A harmadik hívásban 19 − 24 = −5, és a −5 kisebb 0,5-nél. Mi hiányzik? Ugyanezzel a gonddal a [3. fejezet](chapter:P3) foglaltságot összehasonlító próbája is találkozott.
+:::
+
+:::solution for=pb-egyezik
+Az eltérés nagysága számít, az előjele nem: `abs(a - b)`. Az `==` itt soha nem jó kérdés, mert két tört szám szinte mindig különbözik egy kicsit.
+
+Nem kell hozzá `if`. Az összehasonlítás maga is `True` vagy `False`, ezért rögtön vissza lehet adni. Az `if … return True`, `else … return False` ugyanazt mondja négy sorban.
 :::
 
 ## Akárhány argumentum
@@ -995,7 +1098,17 @@ Próbálkozások:
 Port: 8080, próbálkozások: 3
 ```
 
-**Ellenőrzés** A próbabemenet minden ágon végigmegy: a `nyolcvan` nem szám, a 70000 túl nagy, a 8080 jó; a második kérdésnél a 25 túl sok, a 3 jó. A határesetek kézzel: a 65535 még jó, mert a feltétel `ertek > maximum`; a 0 portnak nem jó, próbálkozásnak igen. A `maximum is not None` azért kell, mert határ nélkül az `ertek > None` `TypeError` hibát adna; a rövidzár miatt ez az összehasonlítás ilyenkor ki sem értékelődik. A tanulság: (1) ami a két helyen eltér, abból lesz a paraméter; (2) a függvény visszaadja az eredményt, a hívó pedig elteszi; (3) ha `NoneType` szerepel a hibaüzenetben, keresd a hiányzó `return`-t.
+**Ellenőrzés** A próbabemenet minden ágon végigmegy: a `nyolcvan` nem szám, a 70000 túl nagy, a 8080 jó; a második kérdésnél a 25 túl sok, a 3 jó.
+
+A határokat kézzel nézzük meg. A 65535 még jó, mert a feltétel `ertek > maximum`. A 0 portnak nem jó, próbálkozásnak igen, mert ott a `minimum` alapértéke érvényes.
+
+A `maximum is not None` elsőre fölöslegesnek látszik. Vedd ki, és hívd meg a függvényt felső határ nélkül: az `ertek > None` `TypeError` hibát ad. A vizsgálattal együtt a Python az összehasonlításig el sem jut, mert az `and` bal oldala már hamis.
+
+Három dolog, amely más feladatnál is előjön:
+
+- ami két hasonló helyen eltér, abból lesz a paraméter;
+- a függvény visszaadja az eredményt, a hívó pedig elteszi;
+- ha `NoneType` szerepel a hibaüzenetben, keresd a hiányzó `return`-t.
 :::
 
 :::explain for=ex13
@@ -1067,9 +1180,14 @@ A `lemezsor` első sora: `szazalek = foglaltsag(foglalt, meret)`. Utána `if sza
 :::
 
 :::solution for=gy-lemezsor
-A `foglaltsag` egyetlen dologért felel: százalékot ad, vagy jelzi, hogy nincs. A `lemezsor` erre épít, és három kijárata van. A sorrend számít: a `None` vizsgálata jön előbb, mert a `None >= 90` `TypeError` hibát adna. A három kiírt sor: `/: 73.0%`, `/var: 95.0% RIASZTÁS`, `/mnt/usb: nincs adat`.
+A `foglaltsag` egyetlen dologért felel: százalékot ad, vagy jelzi, hogy nincs. A `lemezsor` erre épít, és három kijárata van. A sorrend számít: a `None` vizsgálata jön előbb, mert a `None >= 90` `TypeError` hibát adna.
 
-Tipikus hibák: (1) `if not szazalek:` az `is None` helyett, ekkor a frissen formázott, 0%-os lemez is „nincs adat” lesz; (2) `print` a `return` helyett, ekkor a külső `print` egy `None` sort is kiír; (3) `>` a `>=` helyett, ekkor a pontosan 90%-os lemez nem riaszt; (4) a küszöb beégetése (`>= 90`), ekkor a `kuszob` paraméter hatástalan.
+Tipikus hibák, és amiről felismered őket:
+
+- `if not szazalek:` áll az `is None` helyett: a frissen formázott, 0%-os lemezre is „nincs adat” jelenik meg;
+- `print` van a `return` helyén: minden sor után megjelenik egy `None` is, mert a külső `print` azt írja ki;
+- `>` a `>=` helyett: a pontosan 90%-os lemez nem riaszt;
+- a függvényben beírt 90 szerepel a `kuszob` helyett: akármit ad meg a hívó, nem változik semmi.
 :::
 
 :::exercise id=gy-leltar objective="o1 o2" kind=debug ladder=independent check=gy_leltar
@@ -1129,11 +1247,78 @@ A `return darab` a ciklusmagban áll, ezért az első karakter után véget ér 
 :::
 
 :::solution for=gy-leltar
-**Tünet:** a `NB-2026-0042` eredménye `False`. **1. hipotézis:** rossz a számjegyek száma. **Ellenőrzés:** a `szamjegyek("NB-2026-0042")` 8 helyett 0-t ad. A `return darab` a `for` belsejében áll, ezért már az első karakter (`N`) után visszatér. **Javítás:** a `return` a `for`-ral egy szintre kerül.
+A `NB-2026-0042` eredménye `False`, pedig igaz volna. Két függvény dolgozik rajta, ezért külön kérdezzük meg őket.
 
-A program ezután is `False`-t ír ki. **2. hipotézis:** a hossz vizsgálata a hibás. **Ellenőrzés:** az `ervenyes` a `len(kod)` értékét nézi, a `kod` pedig a globális `NB-12`, amely 5 karakter. A függvény tehát nem a neki átadott szöveget vizsgálja. **Javítás:** `len(szoveg)`.
+**Jó-e a számjegyek száma?** A `szamjegyek("NB-2026-0042")` 8 helyett 0-t ad. A `return darab` a `for` belsejében áll, ezért már az első karakter (`N`) után visszatér. A javítás: a `return` a `for`-ral egy szintre kerül.
 
-A tanulság: a globális nevet olvasó függvény az első próbán jól működhet, ha véletlenül éppen azzal a változóval hívod meg. Ezért érdemes egy függvényt legalább két különböző argumentummal kipróbálni. Az is látszik, miért jó a kis függvény: a két hibát külön-külön lehetett megtalálni.
+A program ezután is `False`-t ír ki, tehát van még valami.
+
+**Jó-e a hossz vizsgálata?** Az `ervenyes` a `len(kod)` értékét nézi. A `kod` a globális `NB-12`, amely 5 karakter. A függvény nem azt a szöveget vizsgálja, amelyet kapott. A javítás: `len(szoveg)`.
+
+A globális nevet olvasó függvény az első próbán jól működhet, ha véletlenül éppen azzal a változóval hívod meg. Ezért érdemes egy függvényt legalább két különböző argumentummal kipróbálni. Az is látszik, miért jó a kis függvény: a két hibát külön-külön lehetett megtalálni.
+:::
+
+:::exercise id=gy-monogram objective="o1 o4" kind=program ladder=independent recalls="P2.o4 P4.o4" check=gy_monogram
+**Monogram.** Egy iratkezelő a dokumentumok sarkába az ügyintéző monogramját nyomtatja. Írj egy `monogram(nev)` függvényt, amely a név minden tagjának a kezdőbetűjét adja vissza nagybetűvel, ponttal, szóközzel elválasztva:
+
+- `Kovács Anna` → `K. A.`
+- `szabó márton dávid` → `S. M. D.`; a kétjegyű `sz`-ből is csak az első betű kell
+- a tagok közt több szóköz is lehet, és a név szélén is: ezek ne zavarják meg;
+- üres névre az eredmény üres szöveg.
+
+A nevet begépelték, tehát bármilyen hosszú és bármennyi tagból állhat. Mielőtt kódot írsz, fogalmazd meg egy mondatban: miről ismered fel egy karakterről, hogy egy tag **első** betűje?
+:::
+
+```python solves=gy-monogram
+def monogram(nev):
+    """A név tagjainak kezdőbetűi: 'Kovács Anna' -> 'K. A.'"""
+    eredmeny = ""
+    elozo = " "
+    for karakter in nev:
+        if elozo == " " and karakter != " ":
+            eredmeny += karakter.upper() + ". "
+        elozo = karakter
+    return eredmeny.strip()
+
+
+print(monogram("Kovács Anna"))
+print(monogram("  szabó  márton dávid "))
+```
+
+```python solves=gy-monogram alt="Tagonként levágva"
+def monogram(nev):
+    """A név tagjainak kezdőbetűi: 'Kovács Anna' -> 'K. A.'"""
+    eredmeny = ""
+    nev = nev.strip()
+    while nev:
+        eredmeny += nev[0].upper() + ". "
+        hely = nev.find(" ")
+        if hely == -1:
+            break
+        nev = nev[hely:].strip()
+    return eredmeny.strip()
+
+
+print(monogram("Kovács Anna"))
+print(monogram("  szabó  márton dávid "))
+```
+
+:::hint for=gy-monogram level=1
+Nézd a `Kovács Anna` nevet karakterenként. A `K` és az `A` előtt valami olyan áll, ami a többi betű előtt nem. A név legelső betűje előtt nincs semmi: hogyan érheted el, hogy ez az eset is ugyanúgy viselkedjen? A bejárás és a két kör között megjegyzett érték a [4. fejezetben](chapter:P4), a szövegmetódusok a [2. fejezetben](chapter:P2) vannak.
+:::
+
+:::hint for=gy-monogram level=2
+Vezess egy `elozo` változót, amely mindig az előző karaktert őrzi, és indítsd szóközről. Egy karakter akkor kezdőbetű, ha az `elozo` szóköz, ő maga pedig nem az. A kör végén az `elozo` megkapja a mostani karaktert.
+:::
+
+:::solution for=gy-monogram
+A felismerés egy mondat: **kezdőbetű az, ami nem szóköz, de szóköz után áll.** Ehhez két karaktert kell egyszerre látni, a mostanit és az előzőt, a ciklus viszont mindig csak egyet ad. Az előzőt tehát meg kell jegyezni. Ha a szóközről indul, a név első betűje sem külön eset.
+
+A `  szabó  márton` nevénél a második szóköz azért nem okoz bajt, mert a feltétel másik fele (`karakter != " "`) kizárja.
+
+**A két megoldás összevetése.** Az első egyszer megy végig a szövegen, és egyetlen változót jegyez meg. A második a név elejéről tagokat vág le, amíg el nem fogy: közelebb van ahhoz, ahogyan kézzel csinálnád, de három helyen is kell rá figyelni, hogy ne akadjon el (a szélső szóközöknél, az utolsó tagnál és az üres névnél). A [6. fejezet](chapter:P6) `split` metódusával a tagokra bontás egyetlen hívás lesz.
+
+Tipikus hiba, hogy az `elozo = karakter` sor az `if` ágába kerül. Ekkor az előző karakter csak kezdőbetűnél frissül, és a program a név első betűje után nem talál többet.
 :::
 
 :::exercise id=gy-riaszto objective="o3 o4" kind=modify ladder=independent follows=gy-lemezsor check=gy_riaszto
@@ -1206,7 +1391,11 @@ Ez a helyzet a gyakorlatban mindennapos: amit mások is használnak, azt úgy é
 :::
 
 :::exercise id=gy-ipv4 objective="o1 o4" kind=program ladder=transfer check=gy_ipv4
-**IPv4-cím ellenőrzése.** Egy beállítófájlba kerülő IPv4-címet ellenőrizni kell. A cím négy, ponttal elválasztott számból áll, mindegyik 0 és 255 között (`192.168.0.1`). Fölösleges kezdő nulla nem lehet benne (`192.168.01.1`), mert azt egyes programok nyolcas számrendszerbeli számnak olvassák. Számjegynek csak a `0`–`9` jelek számítanak; az `isdecimal` más írások számjegyeit is elfogadja, ezért itt nem elég. Írj egy `ervenyes_ipv4(cim)` függvényt, amely `True` vagy `False` értéket ad vissza. A megoldást bontsd legalább két függvényre: az egyik egyetlen számot ellenőrizzen, a másik járja be a címet, és hívja az elsőt. Az ellenőrzés sok címmel hívja meg a függvényt, a szélső esetekkel együtt.
+**IPv4-cím ellenőrzése.** Egy beállítófájlba kerülő IPv4-címet ellenőrizni kell. A cím négy, ponttal elválasztott számból áll, mindegyik 0 és 255 között (`192.168.0.1`). Fölösleges kezdő nulla nem lehet benne (`192.168.01.1`), mert azt egyes programok nyolcas számrendszerbeli számnak olvassák. Számjegynek csak a `0`–`9` jelek számítanak; az `isdecimal` más írások számjegyeit is elfogadja, ezért itt nem elég.
+
+Írj egy `ervenyes_ipv4(cim)` függvényt, amely `True` vagy `False` értéket ad vissza. A megoldást bontsd legalább két függvényre: az egyik egyetlen számot ellenőrizzen, a másik járja be a címet, és hívja az elsőt.
+
+Az ellenőrzés sok címmel hívja meg a függvényt, a szélső esetekkel együtt. Írd fel előre te is, milyen rossz címekre számítasz.
 :::
 
 ```python starter=gy-ipv4
@@ -1287,13 +1476,30 @@ A bejáró függvényben két gyűjtőváltozó kell: `resz = ""` és `pontok = 
 :::
 
 :::solution for=gy-ipv4
-A gondolatmenet: a feladat két kérdésből áll. Jó-e **egy** szám? És négy ilyen van-e, pontokkal elválasztva? Az elsőre az `ervenyes_szam` felel három vizsgálattal: nem üres, és minden karaktere a `0`–`9` jelek egyike; nincs fölösleges kezdő nulla (az egyetlen `0` viszont jó), és legfeljebb 255. A második a bejárás. A ciklus az első rossz résznél `return False`-szal kilép. A végén két feltétel marad: pontosan három pont volt, és az utolsó, pont nélkül záruló rész is jó.
+A feladat két kérdésből áll. Jó-e **egy** szám? És négy ilyen van-e, pontokkal elválasztva?
 
-Ellenőrzés: `0.0.0.0` és `255.255.255.255` érvényes; `1.2.3` (két pont), `1.2.3.4.5` (négy pont), `1..2.3` (üres rész), `1.2.3.` (üres utolsó rész), `1.2.3.256`, `01.2.3.4` és `1.2.3.a` érvénytelen.
+Az elsőre az `ervenyes_szam` felel. Nem üres, és minden karaktere a `0`–`9` jelek egyike; nincs fölösleges kezdő nulla (az egyetlen `0` viszont jó); és legfeljebb 255.
+
+A második a bejárás. A ciklus az első rossz résznél `return False` sorral kilép. A végén két feltétel marad: pontosan három pont volt, és az utolsó, pont nélkül záruló rész is jó.
+
+| Próba | Várt válasz | Mit ellenőriz? |
+| --- | --- | --- |
+| `0.0.0.0`, `255.255.255.255` | igaz | a tartomány két széle |
+| `1.2.3`, `1.2.3.4.5` | hamis | kevés és sok rész |
+| `1..2.3`, `1.2.3.` | hamis | üres rész középen és a végén |
+| `1.2.3.256` | hamis | a határ túloldala, az utolsó részben |
+| `01.2.3.4` | hamis | fölösleges kezdő nulla |
+| `1.2.3.a` | hamis | nem számjegy |
 
 **A két megoldás összevetése.** Az első karakterenként gyűjt, és közben számolja a pontokat. A második előbb megnézi, hogy három pont van-e, és onnantól tudja, hány részt kell levágni; a szükséges ellenőrzés így nem maradhat a ciklus végére. A kezdő nullát is másképp fogja meg: ha a szöveget számmá és vissza alakítjuk, a `"01"`-ből `"1"` lesz, tehát nem ugyanaz. Az első közelebb van ahhoz, amit már sokszor csináltál, a másodikat könnyebb egyben átlátni.
 
-Tipikus hibák: (1) kimarad az utolsó rész ellenőrzése, ekkor az `1.2.3.999` érvényes lesz; (2) nem számolja a pontokat, ekkor az `1.2.3` is átmegy; (3) a kezdő nulla tiltása az egyetlen `0`-t is elutasítja, ekkor a `10.0.0.1` rossz lesz. Éles programban ezt nem magad írod meg: a standard könyvtár `ipaddress` modulja ellenőrzi a címeket. A feladat ellenőrzése is ahhoz hasonlítja a függvényedet.
+Tipikus hibák:
+
+- kimarad az utolsó rész ellenőrzése, és az `1.2.3.999` érvényes lesz;
+- a pontokat nem számolja, és az `1.2.3` is átmegy;
+- a kezdő nulla tiltása az egyetlen `0`-t is elutasítja, és a `10.0.0.1` rossz lesz.
+
+Éles programban ezt nem magad írod meg: a standard könyvtár `ipaddress` modulja ellenőrzi a címeket. A feladat ellenőrzése is ahhoz hasonlítja a függvényedet.
 :::
 
 :::claim id=c-ipv4

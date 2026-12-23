@@ -15,27 +15,31 @@ designed, with its milestone in the [roadmap](roadmap.md).
 
 | Component | Location | Status |
 | --- | --- | --- |
-| CLI (`stacklab`) | `engine/stacklab/cli.py` | built |
+| CLI (`stacklab`) | `engine/stacklab/cli/` | built |
 | Curriculum registry | `content/registry.yaml`, `engine/stacklab/registry.py` | built |
 | Local config loader | `engine/stacklab/config.py` | built |
 | Publish guard | `engine/stacklab/privacy/scan.py` | built |
 | Visibility guard | `engine/stacklab/gh/repo_check.py` | built |
 | Content parser, validator, chapter loader ([format](content-format.md)) | `engine/stacklab/core/` | built |
-| no-stub gate | `engine/stacklab/quality/no_stub.py` | built |
+| no-stub gate | `engine/stacklab/qa/no_stub.py` | built |
 | Local server and REST API (FastAPI, `127.0.0.1` only) | `engine/stacklab/server/` | built |
-| Learner profiles, database (SQLite, plain SQL) and backups | `engine/stacklab/profiles.py`, `store.py`, `backup.py` | built |
-| Search in the chapters and notes (SQLite FTS5, in memory) | `engine/stacklab/search.py` | built (v0.4) |
-| Verification pipeline (QA runs, claims, evidence, review sheets) | `engine/stacklab/qa/`, `engine/stacklab/review.py` | built |
+| Learner profiles, database (SQLite, plain SQL) and backups | `engine/stacklab/storage/` | built |
+| Search in the chapters and notes (SQLite FTS5, in memory) | `engine/stacklab/server/search.py` | built (v0.4) |
+| Verification pipeline (QA runs, claims, evidence, review sheets) | `engine/stacklab/qa/` | built |
 | Exporters | `engine/stacklab/export/` | Word built, PDF through the browser; slides planned (v1.0) |
 | Code runner, tracer, exercise checks, files next to a program | `engine/stacklab/lab/`, `core/files.py` | built |
-| Comprehension measurement | `engine/stacklab/assess.py` | built (v0.3) |
-| Spaced review | `engine/stacklab/recall.py` | built (v0.4) |
-| New situations, next steps | `engine/stacklab/situations.py`, `advice.py`, `server/coach.py` | built (v0.4) |
-| Offline Python documentation | `engine/stacklab/shelf.py` | built (v0.4) |
-| Challenges: problems from several chapters | `engine/stacklab/challenges.py` | built (v0.4) |
-| Mistakes, reachable objectives | `engine/stacklab/mistakes.py`, `measurable.py` | built (v0.4) |
+| Comprehension measurement | `engine/stacklab/learning/assess.py` | built (v0.3) |
+| Spaced review | `engine/stacklab/learning/recall.py` | built (v0.4) |
+| New situations, next steps | `engine/stacklab/learning/situations.py`, `advice.py`, `server/coach.py` | built (v0.4) |
+| Offline Python documentation | `engine/stacklab/storage/shelf.py` | built (v0.4) |
+| Challenges: problems from several chapters | `engine/stacklab/learning/challenges.py` | built (v0.4) |
+| Mistakes, reachable objectives | `engine/stacklab/learning/mistakes.py`, `qa/measurable.py` | built (v0.4) |
 | Web UI (React, TypeScript, Vite, CodeMirror) | `web/` | built |
-| Stable channel and practice copies (`stacklab learn`, `stable`, `lab`) | `engine/stacklab/copies.py` | built (v0.3) |
+| Stable channel and practice copies (`stacklab learn`, `stable`, `lab`) | `engine/stacklab/storage/copies.py` | built (v0.3) |
+
+Which package may use which is checked by `tests/test_architecture.py`: `core`,
+`lab` and `viz` know nothing of the learner, `storage` and `learning` nothing of
+the server.
 
 ## Principles
 
@@ -108,6 +112,8 @@ recorded by their own steps.
 
 `stacklab serve` starts the web reader at `http://127.0.0.1:8765/`. The server
 (`engine/stacklab/server/`) is FastAPI, bound to the loopback address only.
+`app.py` puts it together: `guard.py` decides who may talk to it, `context.py`
+holds what the routes share, and `routes/` has one router per topic.
 
 **Guards.** Other web pages must not reach the code runner through the
 learner's browser:
@@ -143,7 +149,7 @@ the chapter are computed in the page; their programs are run by the tests
 ([ADR 0034](adr/0034-a-figure-made-for-its-topic.md)). Each result states whether it
 is a real run, recorded data or a simulation.
 
-**Learner data** (`engine/stacklab/profiles.py`, `store.py`) is a folder per
+**Learner data** (`engine/stacklab/storage/`) is a folder per
 learner in the user-data folder, outside the repository
 ([ADR 0016](adr/0016-learner-profiles.md)). Every request names its learner
 in the `X-StackLab-Profile` header. The learner's SQLite database holds the event log (answers,
@@ -168,7 +174,7 @@ See [ADR 0007](adr/0007-tanoda-as-case-study.md).
     `userdata/labs/<name>/repo`. Push is disabled. The clone has its own
     data folder (`userdata/labs/<name>/userdata`), virtual environment and
     port. `lab list`, `lab diff`, `lab reset` and `lab remove` manage it
-    (`engine/stacklab/copies.py`).
+    (`engine/stacklab/storage/copies.py`).
   - `lab check <task>` runs a task's acceptance tests. It comes with the
     first tasks (bug replays, v0.8).
   - The learning instance runs from a release tag and is not affected.

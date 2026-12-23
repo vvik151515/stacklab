@@ -68,7 +68,7 @@ Kevés a hely: 8 GB
 - L8-10: A `for` sorban adja az elemeket. A `gb` minden körben egy szám, nem index.
 :::
 
-Ha olyan indexet kérsz, amely nincs, a program leáll. A három elem indexe 0, 1 és 2, ezért a 3-as már kívül esik:
+Mi történik, ha olyan indexet kérsz, amely nincs? Számold meg az elemeket, tippelj, aztán futtasd le, és olvasd el az üzenetet:
 
 ```python id=ex2 level=1 expect=error
 szerverek = ["web01", "db01", "mail01"]
@@ -80,8 +80,8 @@ IndexError: list index out of range
 ```
 
 :::explain for=ex2
-- L1: Három elem van, az utolsó indexe 2.
-- L2: Nincs 3-as index. Az utolsó elemhez a `szerverek[-1]` a biztos út, mert az a lista hosszától függetlenül jó.
+- L1: Három elem van. Az indexelés 0-tól indul, ezért az utolsó indexe 2.
+- L2: Nincs 3-as index. Az üzenet (*out of range*) annyit jelent, hogy az index a listán kívülre mutat. Azt nem mondja meg, mennyi volt az index, és hány elem van: ezt a kettőt neked kell kiíratnod, ha nem látszik a kódból. Az utolsó elemhez a `szerverek[-1]` a biztos út, mert az a lista hosszától függetlenül jó.
 :::
 
 :::exercise id=pb-szelso objective=o1 kind=program ladder=try check=pb_szelso
@@ -403,12 +403,21 @@ Bejárás közben törölve: ['web01', 'teszt2', 'db01']
 :::explain for=ex5
 - L2-4: Az 1. helyen a `teszt1` áll, ezt törli. A `teszt2` ekkor az 1. helyre csúszik, a ciklus viszont a 2. hellyel folytatja.
 - L5: A `teszt2` bent maradt, hibaüzenet nélkül.
-- L8: A megoldás egy új, üres lista. A régin csak végigmegyünk, nem nyúlunk hozzá.
+- L8: A jó megoldás egy új, üres lista. A régin csak végigmegyünk, nem nyúlunk hozzá.
 - L10-11: Ami marad, az az újba kerül. A feltétel is megfordult: nem azt írjuk le, mit törlünk, hanem azt, mit tartunk meg.
 :::
 
+A hibás ciklus helyről helyre halad, és nem tudja, hogy a lista közben megváltozott. A félkövér elem az, amelyiket éppen nézi:
+
+| Kör | Melyik hely? | A lista a kör elején | Mi történik? |
+| --- | --- | --- | --- |
+| 1. | 0. | **web01**, teszt1, teszt2, db01 | marad |
+| 2. | 1. | web01, **teszt1**, teszt2, db01 | törli, a többi előrébb csúszik |
+| 3. | 2. | web01, teszt2, **db01** | marad; a `teszt2` már az 1. helyen van, ott pedig a ciklus már járt |
+| – | 3. | web01, teszt2, db01 | nincs 3. hely, vége |
+
 :::trace id=kt-torles for=ex5 watch="nev" line=3
-Kövesd az első, hibás ciklust: melyik nevet nézi meg a program az egyes körökben? A lista közben rövidül, a ciklus viszont mindig a következő **helyre** lép. Írd fel papírra a négy nevet, húzd ki a töröltet, és tedd az ujjad a következő helyre.
+Írd fel a táblázat nélkül: melyik nevet nézi meg a program az egyes körökben? Papíron is végigjátszhatod: írd le a négy nevet, húzd ki a töröltet, told össze a többit, és tedd az ujjad a következő helyre.
 :::
 
 :::claim id=c-iterate
@@ -478,6 +487,17 @@ print(naploz("db01 indul"))
 - L11-12: Az első hívás üzenete a közös listában maradt, ezért a második hívásnál is ott van.
 - L13-14: Ugyanez a két hívás a jó változattal: csak a saját üzenete szerepel benne.
 :::
+
+A két függvényt hívásonként hasonlítsd össze. A bal oldali oszlopban mindig ugyanaz a lista van, a jobb oldaliban minden hívásnál egy másik:
+
+| | A közös alapérték (`naploz_hibas`) | A saját lista (`naploz`) |
+| --- | --- | --- |
+| a `def` után | `[]` már létezik | nincs lista, csak a `None` |
+| 1. hívás, `"web01 indul"` | `['web01 indul']` | új lista: `['web01 indul']` |
+| két hívás között | a lista megmarad | a lista eltűnik, ha a hívó nem tette el |
+| 2. hívás, `"db01 indul"` | ugyanaz a lista: `['web01 indul', 'db01 indul']` | új lista: `['db01 indul']` |
+
+Ez azért csalja meg az embert, mert az első hívás még mindig jó. Egy függvényt, amelynek listás paramétere van, ezért legalább **kétszer egymás után** érdemes kipróbálni.
 
 :::claim id=c-mutable-default
 Az alapérték kiértékelése egyszer történik meg. Ez akkor számít, ha az alapérték módosítható objektum, például lista: a függvény a hívások során átadott értékeket halmozza benne.
@@ -637,7 +657,7 @@ A második sornál előbb írd le, mi áll a jobb oldalon számokkal: `(5, 2 + 5
 Az `a + b` még a régi `a`-val számol, mert a jobb oldal teljesen elkészül, mielőtt bármelyik név megváltozna. A harmadik sorban az első és az utolsó elem kap külön nevet, és ami közöttük van, az a csillagosé.
 :::
 
-A tuple nem módosítható. Ez védelem: ha egyszer összeállt, egy távoli függvény sem írhatja át.
+A listának ki tudod cserélni egy elemét. Próbáld meg ugyanezt egy tuple-lel. Melyik műveletet nem engedi a Python, és melyik két szó mondja ezt az üzenetben?
 
 ```python id=ex8 level=2 expect=error
 szerver = ("db01", 365, 500)
@@ -649,8 +669,10 @@ TypeError: 'tuple' object does not support item assignment
 ```
 
 :::explain for=ex8
-- L2: Az értékadás hibát ad. Ha új érték kell, új tuple készül: `szerver = ("db01", 400, 500)`.
+- L2: Az *item assignment* egy elem kicserélése, a *does not support* pedig azt jelenti, hogy ez a típus ilyet nem tud. A program nem a 400-zal van bajban, hanem azzal, hogy a `szerver` tuple. Ha új érték kell, új tuple készül: `szerver = ("db01", 400, 500)`.
 :::
+
+Ez nem hiányosság, hanem védelem. Amit tuple-be tettél, azt egy távoli függvény sem írhatja át, tehát nem kell attól tartanod, hogy a hívás után más van benne.
 
 :::concept id=fo-tuple covers="tuple bi:tuple unpack star-expr" title="Tuple és kicsomagolás"
 **Milyen problémát old meg?** Néhány érték mindig együtt jár: név és méret, kezdet és vég, óra és perc. Külön listákban tartva könnyen elcsúsznak egymáshoz képest. Egy függvénynek is lehet két eredménye, `return` viszont egyszerre csak egy fut le.
@@ -1154,7 +1176,7 @@ Az átalakítás a beolvasásnál a legjobb helyen van: utána a lista már szá
 :::
 
 :::exercise id=pb-monogram objective=o6 kind=program ladder=try check=pb_monogram
-**Monogram.** Írj egy `monogram(nev)` függvényt: a `"kovács anna mária"` eredménye `"K. A. M."`. A nevek között több szóköz is lehet.
+**A monogram újra.** Az [5. fejezet](chapter:P5) `monogram(nev)` függvénye karakterenként haladt, és meg kellett jegyeznie az előző karaktert. Írd meg újra, most mezőkre vágva: a `"kovács anna mária"` eredménye `"K. A. M."`. A tagok között több szóköz is lehet.
 :::
 
 ```python starter=pb-monogram
@@ -1175,7 +1197,7 @@ Három lépés: vágd szét a nevet, minden részből készíts egy betűt és e
 :::
 
 :::solution for=pb-monogram
-Vágás, átalakítás, összefűzés: a szövegfeldolgozó programok nagy része ebből a három lépésből áll.
+Vágás, átalakítás, összefűzés: a szövegfeldolgozó programok nagy része ebből a három lépésből áll. Hasonlítsd össze a régivel: ott a program karaktereket látott, és neked kellett kitalálnod, hol kezdődik egy új tag. Itt a `split` tagokat ad, és a kód ugyanarról beszél, mint a feladat.
 
 Az argumentum nélküli `split` elnyeli a fölösleges szóközöket. A `split(" ")` üres részeket is adna, és az üres szöveg `[0]` eleme `IndexError`.
 :::
@@ -1451,7 +1473,9 @@ for ido, utvonal, kod, ms in leglassabbak(keresek(naplo)):
 08:15:11     310 ms  200  /kep.png
 ```
 
-**Ellenőrzés** Kézzel: az öt válaszidő közül a három legnagyobb 30000, 1870 és 310, ebben a sorrendben. A `leglassabbak(lista, 10)` mind az öt kérést adja, mert a szelet a lista végén túl nem okoz hibát. Üres listára üres lista jön. A tanulság: (1) a szöveget rögtön a beolvasáskor alakítsd a megfelelő típusra, utána már mindenki számmal dolgozik; (2) a szövegként rendezett szám nem ad hibát, csak rossz sorrendet, ezért olyan próbaadat kell, amelyben a számok hossza eltér.
+**Ellenőrzés** Kézzel: az öt válaszidő közül a három legnagyobb 30000, 1870 és 310, ebben a sorrendben. A `leglassabbak(lista, 10)` mind az öt kérést adja, mert a szelet a lista végén túl nem okoz hibát. Üres listára üres lista jön.
+
+Két szokást érdemes innen elvinni. A szöveget rögtön a beolvasáskor alakítsd a megfelelő típusra, utána már minden függvény számmal dolgozik. És mivel a szövegként rendezett szám nem ad hibát, csak rossz sorrendet, olyan próbaadat kell, amelyben a számok **hossza** eltér.
 :::
 
 :::explain for=ex16
@@ -1529,9 +1553,15 @@ A `beolvas` eleje: `if not szoveg: return []`, a ciklusban `nev, szazalek = resz
 :::
 
 :::solution for=gy-legtelibbek
-A három függvény három kérdésre felel: mi az adat, melyik kell belőle, hogyan írjuk le. A `beolvas` rögtön számmá alakít, így a rendezés számokat hasonlít össze. A két szempontú kulcsnál a mínusz fordítja meg a százalék sorrendjét, a név pedig növekvő marad. A kiírt sor: `db01 91%, web01 73%`.
+A három függvény három kérdésre felel: mi az adat, melyik kell belőle, hogyan írjuk le. A `beolvas` rögtön számmá alakít, így a rendezés számokat hasonlít össze. A két szempontú kulcsnál a mínusz fordítja meg a százalék sorrendjét, a név pedig növekvő marad.
 
-Tipikus hibák: (1) a százalék szöveg marad, ekkor a 100%-os szerver a 91%-os mögé kerül; (2) az üres szöveg nincs külön kezelve: a `"".split(";")` értéke `[""]`, és a kicsomagolás `ValueError`-t ad; (3) `szerverek.sort(...)` a `sorted` helyett, ekkor a hívó listája is átrendeződik; (4) `reverse=True` két szempontnál, ekkor a nevek is fordított sorrendbe kerülnek; (5) a `[:2]` beégetése a `darab` helyett.
+Tipikus hibák, és amiről felismered őket:
+
+- a százalék szöveg marad: a 100%-os szerver a 91%-os mögé kerül;
+- az üres szöveg nincs külön kezelve: a `"".split(";")` értéke `[""]`, és a kicsomagolás `ValueError` hibát ad;
+- `szerverek.sort(...)` áll a `sorted` helyén: a hívó listája is átrendeződik;
+- `reverse=True` két szempontnál: a nevek is fordított sorrendbe kerülnek;
+- a `[:2]` be van írva a `darab` helyett: a hívó hiába kér hármat.
 :::
 
 :::exercise id=gy-ketadat objective="o3 o4 o6" kind=modify ladder=independent follows=gy-legtelibbek check=gy_ketadat
@@ -1593,7 +1623,122 @@ Mindhárom függvény változott, mert mindegyik a mezők **helyére** épített
 
 A `rosszabbik` külön függvény. Ha a `max(…)` a kulcsban és a kiírásban is benne volna, egy következő kérésnél (például a processzor is számítson) könnyen csak az egyiket javítanád ki.
 
-Tipikus hibák: (1) `nev, lemez, memoria = resz.split(":")` a régi sornál `ValueError`; (2) a rendezés a rosszabbik szerint megy, a kiírás viszont a lemezt mutatja, és a jelentés értelmetlennek látszik; (3) a két százalékot összeadod, és egy kétszer 60%-os szerver megelőzi a 95%-osat.
+Tipikus hibák:
+
+- `nev, lemez, memoria = resz.split(":")` áll a csillagos alak helyett: a régi, kétmezős sornál `ValueError` jön;
+- a rendezés a rosszabbik érték szerint megy, a kiírás viszont a lemezt mutatja: a jelentés sorrendje értelmetlennek látszik;
+- a két százalékot összeadod: egy kétszer 60%-os szerver megelőzi a 95%-osat.
+:::
+
+:::exercise id=gy-egyesit objective="o1 o2" kind=program ladder=independent recalls="P5.o3" check=gy_egyesit
+**Egy közös szerverlista.** Az üzemeltetés minden csoportja a saját szervereinek listáját küldi. Néhány gépet két csoport is felügyel. Írj egy `egyesit` függvényt, amely ezekből egyetlen listát készít:
+
+- akárhány listával hívható: `egyesit(web, adat)`, `egyesit(web, adat, mentes)`, de még `egyesit()` is;
+- minden név egyszer szerepel, azon a helyen, ahol először felbukkant;
+- a kapott listák egyike sem változik meg.
+
+Például a `["web01", "db01"]` és a `["db01", "log01"]` eredménye `["web01", "db01", "log01"]`.
+:::
+
+```python starter=gy-egyesit
+web = ["web01", "db01"]
+adat = ["db01", "log01"]
+print(egyesit(web, adat))
+print(web)
+```
+
+```python solves=gy-egyesit
+def egyesit(*listak):
+    """Az összes lista nevei egyszer, az első előfordulás sorrendjében."""
+    eredmeny = []
+    for lista in listak:
+        for nev in lista:
+            if nev not in eredmeny:
+                eredmeny.append(nev)
+    return eredmeny
+
+
+web = ["web01", "db01"]
+adat = ["db01", "log01"]
+print(egyesit(web, adat))
+print(web)
+```
+
+:::hint for=gy-egyesit level=1
+A nehéz kérdés az „akárhány”. Hogyan írsz olyan függvényt, amelyik előre nem tudja, hány argumentumot kap? Az [5. fejezet](chapter:P5) `legtelibb` függvénye két, három vagy nulla számmal is hívható volt.
+:::
+
+:::hint for=gy-egyesit level=2
+A `def egyesit(*listak):` után a `listak` maga is bejárható, és minden eleme egy lista. Két egymásba tett ciklus kell: a külső a listákon, a belső egy lista nevein. Az eredmény egy új, üres listából indul.
+:::
+
+:::solution for=gy-egyesit
+A csillagos paraméter összegyűjti a kapott listákat, nulla argumentumnál pedig egyszerűen üres: a külső ciklus egyszer sem fut le, és az eredmény `[]`. Külön ág nem kell rá.
+
+Az első lista bővítése (`eredmeny = listak[0]`, majd `append`) csábító, mert rövidebb. Csakhogy az `eredmeny` ekkor a hívó `web` listájának a második neve volna, és a hívó listája is megnőne. A példa utolsó sora azért írja ki a `web` értékét, hogy ez kiderüljön.
+
+Az ismétlődéseket a `nev not in eredmeny` szűri ki, amely minden névnél végignézi az eddigi listát. Néhány száz szervernél ez nem számít; nagy adatnál a [7. fejezet](chapter:P7) halmaza segít.
+:::
+
+:::exercise id=gy-novekvo objective="o1 o5" kind=program ladder=independent recalls="P4.o2 P5.o1" check=gy_novekvo
+**Tényleg nő?** Egy lemez foglaltságát naponta feljegyzik. A figyelőprogram csak akkor küld előrejelzést, ha a foglaltság **minden** nap nőtt az előzőhöz képest. Írj egy `folyamatosan_no(meresek)` függvényt, amely erre `True` vagy `False` értéket ad:
+
+- `[365, 380, 401, 420]` → `True`
+- `[365, 380, 371, 420]` → `False`, a harmadik nap visszaesett
+- `[365, 365, 380]` → `False`, mert az egyik nap nem változott
+
+Egyetlen mérésnél és üres listánál nincs mihez hasonlítani: ilyenkor `False` legyen. A lista nem változhat meg.
+:::
+
+```python solves=gy-novekvo
+def folyamatosan_no(meresek):
+    """Igaz, ha minden mérés nagyobb az előzőnél."""
+    if len(meresek) < 2:
+        return False
+    elozo = meresek[0]
+    for mostani in meresek[1:]:
+        if mostani <= elozo:
+            return False
+        elozo = mostani
+    return True
+
+
+print(folyamatosan_no([365, 380, 401, 420]))
+print(folyamatosan_no([365, 380, 371, 420]))
+```
+
+```python solves=gy-novekvo alt="Szomszédos párok"
+def folyamatosan_no(meresek):
+    """Igaz, ha minden mérés nagyobb az előzőnél."""
+    if len(meresek) < 2:
+        return False
+    return all(kesobbi > korabbi for korabbi, kesobbi in zip(meresek, meresek[1:]))
+
+
+print(folyamatosan_no([365, 380, 401, 420]))
+print(folyamatosan_no([365, 380, 371, 420]))
+```
+
+:::hint for=gy-novekvo level=1
+Hány igaz összehasonlítás kell a `True` válaszhoz, és hány hamis elég a `False`-hoz? Ez eldönti, hol állhat a két `return`: a ciklusban vagy utána. Ha ez a rész ismeretlen, nézd meg az [5. fejezet](chapter:P5) „Kijárat a ciklusból” részét.
+:::
+
+:::hint for=gy-novekvo level=2
+A ciklus egyszerre egy mérést ad, neked viszont kettő kell. Az egyik út: jegyezd meg az előzőt egy változóban, amely az első mérésről indul, ahogy a [4. fejezet](chapter:P4) gyűjtőváltozói. A másik: a `zip(meresek, meresek[1:])` a szomszédokat adja párban.
+:::
+
+:::solution for=gy-novekvo
+A két válasz nem egyforma súlyú. A nemhez elég **egyetlen** visszaesés, ezért a `return False` a ciklusban állhat. Az igenhez **minden** párt látni kell, ezért a `return True` csak a ciklus után jöhet.
+
+**A két megoldás összevetése.** A második a listát saját magával párosítja, egy hellyel eltolva:
+
+| `meresek` | 365 | 380 | 371 |
+| --- | --- | --- | --- |
+| `meresek[1:]` | 380 | 371 | 420 |
+
+A `zip` a rövidebbnél megáll, ezért az utolsó mérésnek már nem keres párt. Aki ismeri ezt a fogást, annak ez a sor úgy olvasható, mint a feladat szövege. Az elsőben könnyebb megállni és kiírni, **melyik** napon esett vissza.
+
+Az első hibája rendszerint az, hogy az `elozo = mostani` sor elmarad. Ekkor minden mérést az elsőhöz hasonlít, és a 365, 380, 371 sorozatot is növekvőnek mondja.
 :::
 
 :::exercise id=gy-aktivak objective="o1 o2" kind=debug ladder=independent check=gy_aktivak
@@ -1635,15 +1780,21 @@ Az `eredmeny = szerverek` nem másolat, ezért a törlés a hívó `osszes` list
 :::
 
 :::solution for=gy-aktivak
-**Tünet:** a `web02` bent marad, és az `osszes` három elemű lett. **1. hipotézis:** a feltétel rossz. **Ellenőrzés:** a `"web02" in ["web01", "web02"]` igaz, a feltétel tehát jó volna, ha a ciklus eljutna a `web02`-ig. Lépésenként látszik, hogy nem jut el: a `web01` törlése után a `nev` következő értéke `db01`. A bejárás közbeni törlés miatt a `web02` a 0. helyre csúszott, a ciklus viszont az 1.-vel folytatta.
+Két tünet van: a `web02` bent marad, és az `osszes` három elemű lett.
 
-**2. hipotézis:** a függvény a hívó listáját módosítja. **Ellenőrzés:** az `eredmeny is szerverek` igaz, mert az értékadás nem másol.
+**Miért marad bent a web02?** Az első gyanúsított a feltétel. A `"web02" in ["web01", "web02"]` igaz, tehát a feltétel jó volna, ha a ciklus eljutna a `web02`-ig. Lépésenként látszik, hogy nem jut el: a `web01` törlése után a `nev` következő értéke `db01`. A `web02` a 0. helyre csúszott, a ciklus viszont az 1.-vel folytatta.
 
-**Javítás:** új lista készül azokból, amelyek nincsenek karbantartás alatt. Ez egyszerre szünteti meg mindkét hibát. Az `eredmeny = szerverek[:]` önmagában csak a másodikat javítaná: a másolaton is ugyanúgy átlépne a ciklus. A két hiba azért maradhatott sokáig észrevétlen, mert ha a karbantartott szerverek nem szomszédosak, a kiírt lista jó.
+**Miért rövidült meg az összes?** Az `eredmeny is szerverek` igaz, mert az értékadás nem másol. A törlés a hívó listájából töröl.
+
+A javítás egy új lista azokból, amelyek nincsenek karbantartás alatt. Ez egyszerre szünteti meg mindkét hibát. Az `eredmeny = szerverek[:]` önmagában csak a másodikat javítaná: a másolaton is ugyanúgy átlépne a ciklus. A két hiba azért maradhatott sokáig észrevétlen, mert ha a karbantartott szerverek nem szomszédosak, a kiírt lista jó.
 :::
 
 :::exercise id=gy-kieses objective="o3 o4 o5" kind=program ladder=transfer check=gy_kieses
-**Mennyi volt a valódi kiesés?** Egy szolgáltatás kieséseit több figyelőrendszer jelzi. Mindegyik `(kezdet, vég)` párokat ad, a nap percében számolva: a `(600, 630)` a 10:00-tól 10:30-ig tartó kiesés. Ugyanazt a leállást többen is jelenthetik, eltérő határokkal, ezért az idők átfedhetik egymást. Az [5. fejezet](chapter:P5) SLA-számításához az kell, hány perc volt **összesen**, az átfedő perceket csak egyszer számolva. Írj egy `teljes_kieses(kiesesek)` függvényt, amely ezt a számot adja vissza. A párok sorrendje tetszőleges, a lista lehet üres, és nem változhat meg. Példa: a `(600, 630)`, `(620, 650)` és `(700, 710)` együtt 60 perc.
+**Mennyi volt a valódi kiesés?** Egy szolgáltatás kieséseit több figyelőrendszer jelzi. Mindegyik `(kezdet, vég)` párokat ad, a nap percében számolva: a `(600, 630)` a 10:00-tól 10:30-ig tartó kiesés. Ugyanazt a leállást többen is jelenthetik, eltérő határokkal, ezért az idők átfedhetik egymást.
+
+Az [5. fejezet](chapter:P5) SLA-számításához az kell, hány perc volt **összesen**, az átfedő perceket csak egyszer számolva. Írj egy `teljes_kieses(kiesesek)` függvényt, amely ezt a számot adja vissza. A párok sorrendje tetszőleges, a lista lehet üres, és nem változhat meg.
+
+A `(600, 630)`, `(620, 650)` és `(700, 710)` együtt 60 perc. Rajzold fel őket egy számegyenesre, és számolj utána, mielőtt kódot írsz.
 :::
 
 ```python starter=gy-kieses
@@ -1695,13 +1846,27 @@ Két gyűjtőváltozó kell: `osszes = 0` és `eddig = None`. A `sorted(kiesesek
 :::
 
 :::solution for=gy-kieses
-A kulcs a rendezés: ha a kiesések kezdet szerint jönnek, egy új kiesés csak az eddig megszámolt idő végével fedhet át. Ezért egyetlen szám, az `eddig` elég a múltról. A három eset: a teljesen új rész egész hossza számít; a túlnyúló kiesésnek csak az új része; a teljesen benne lévő semmit nem ad hozzá.
+A rendezésen múlik minden. Ha a kiesések kezdet szerint jönnek, egy új kiesés csak az eddig megszámolt idő végével fedhet át. Ezért egyetlen szám, az `eddig` elég a múltról. Vezesd végig a példát, egy negyedik, teljesen benne lévő kieséssel kiegészítve:
 
-Ellenőrzés a példán: 600–630 az első, 30 perc; a 620–650 túlnyúlik, 20 perc; a 700–710 új, 10 perc. Összesen 60.
+| Kiesés | `eddig` előtte | Melyik eset? | Hozzáad | `eddig` utána |
+| --- | --- | --- | --- | --- |
+| `(600, 630)` | `None` | az első, egészen új | 30 | 630 |
+| `(610, 615)` | 630 | teljesen benne van | 0 | 630 |
+| `(620, 650)` | 630 | túlnyúlik rajta | 20 | 650 |
+| `(700, 710)` | 650 | később kezdődik, egészen új | 10 | 710 |
+
+Az összeg 60. A második sorban az `eddig` nem mozdul: ha a 615-re állna vissza, a következő kiesésből 35 percet számolnánk 20 helyett.
 
 **A két megoldás összevetése.** A második egy 1440 elemű listát készít, a nap minden percéhez egyet, és megjelöli a kiesett perceket. Ha egy percet ketten is megjelölnek, az akkor is egy perc: az átfedéssel nem kell külön foglalkozni, rendezni sem kell. Az ára, hogy csak egész percekkel és egyetlen nappal működik. Egy évnyi, másodpercre pontos adatnál már több mint 31 millió elem kellene; az első megoldásnak ott is elég egyetlen szám.
 
-Tipikus hibák: (1) `sum(veg - kezdet for kezdet, veg in kiesesek)`: az átfedést kétszer számolja, 70-et ad; (2) kimarad a rendezés, és a fordított sorrendű adat rossz eredményt ad; (3) az `eddig = veg` feltétel nélkül is lefut, ekkor egy hosszú kiesésbe eső rövid visszahúzza a határt, és a következő kiesés egy részét újra megszámolja; (4) `kiesesek.sort()`, amely a hívó listáját rendezi át. Ugyanez a gondolatmenet jó naptári foglalások, karbantartási ablakok és műszakok összevonására.
+Tipikus hibák:
+
+- `sum(veg - kezdet for kezdet, veg in kiesesek)`: az átfedést kétszer számolja, a példára 70-et ad;
+- kimarad a rendezés: csak a fordított sorrendű adat buktatja le;
+- az `eddig = veg` feltétel nélkül is lefut: egy hosszú kiesésbe eső rövid visszahúzza a határt;
+- `kiesesek.sort()` áll a `sorted` helyén: a hívó listája átrendeződik.
+
+Ugyanez a gondolatmenet jó naptári foglalások, karbantartási ablakok és műszakok összevonására.
 :::
 
 ## Ellenőrző kérdések

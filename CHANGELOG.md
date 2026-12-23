@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning:
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-23
+
+The first two chapters of stage 5, and corrections after a review of v0.4.2: in
+the step view, in the checks of the tasks, and in what counts as evidence.
+
 ### Added
 - Chapter 20, files and text processing: reading and writing, the reading place, paths and folders, line endings and encodings in real files, and calculations kept apart from the files. It has 27 examples, 20 tasks and eight new situations, and the monitor now reads its data from a file and writes a report.
 - Chapter 21, exceptions and error handling: which error to catch and at which level, functions that refuse bad data, results that survive a failed run, and programs that stop with a message and an exit code. It has 23 examples, 17 tasks and nine new situations. The monitor now runs unattended: it names what is wrong, and reads its limits from a file.

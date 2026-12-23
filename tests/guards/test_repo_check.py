@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import json
+import subprocess
+import threading
+from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from stacklab.gh import repo_check
 from stacklab.gh.repo_check import Expected, _url_points_to, evaluate
 
 EXP = Expected(full_name="owner1/repo1", repo_id=111)
@@ -126,3 +132,127 @@ def test_identity_file_is_not_tracked() -> None:
     root = Path(__file__).resolve().parents[2]
     tracked = subprocess.run(["git", "ls-files", ".stacklab"], cwd=root, capture_output=True, text=True, check=True)
     assert tracked.stdout.split() == [".stacklab/repo.example.json"]
+
+
+# --- the whole check, against a stand-in for GitHub on this machine ---------------------
+
+
+class GitHub:
+    status = 200
+    body: Any = None
+    asked: list[tuple[str, str | None]]
+
+
+@pytest.fixture
+def github(monkeypatch: pytest.MonkeyPatch) -> Iterator[GitHub]:
+    state = GitHub()
+    state.body, state.asked = body(), []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            state.asked.append((self.path, self.headers["Authorization"]))
+            self.send_response(state.status)
+            self.end_headers()
+            self.wfile.write(state.body if isinstance(state.body, bytes) else json.dumps(state.body).encode())
+
+        def log_message(self, *args: Any) -> None:
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setattr(repo_check, "API_ROOT", f"http://127.0.0.1:{server.server_port}")
+    monkeypatch.setenv("STACKLAB_GITHUB_TOKEN", "made-up")
+    yield state
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.fixture
+def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "remote", "add", "origin", URL], cwd=tmp_path, check=True)
+    identity = tmp_path / "identity.json"
+    identity.write_text(json.dumps({"full_name": "owner1/repo1", "id": 111}), encoding="utf-8")
+    monkeypatch.setenv("STACKLAB_REPO_CONFIG", str(identity))
+    return tmp_path
+
+
+def _main(repo: Path, *more: str) -> int:
+    return repo_check.main(["--repo-root", str(repo), *more])
+
+
+def test_a_private_repository_lets_the_push_through(
+    github: GitHub, repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert _main(repo) == 0
+    assert github.asked == [("/repos/owner1/repo1", "Bearer made-up")]
+    out = capsys.readouterr().out
+    assert "verified private" in out and "made-up" not in out
+
+
+def test_a_public_repository_stops_the_push(github: GitHub, repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    github.body = body(private=False, visibility="public")
+    assert _main(repo) == 1
+    assert "BLOCKED" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(("status", "answer"), [(404, {}), (500, {}), (200, b"<html>"), (200, [])])
+def test_any_other_answer_stops_the_push(github: GitHub, repo: Path, status: int, answer: Any) -> None:
+    github.status, github.body = status, answer
+    assert _main(repo) == 1
+
+
+def test_no_connection_stops_the_push(github: GitHub, repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(repo_check, "API_ROOT", "http://127.0.0.1:1")
+    assert _main(repo) == 1
+
+
+def test_no_credential_stops_the_push_without_a_request(
+    github: GitHub, repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("STACKLAB_GITHUB_TOKEN")
+    monkeypatch.setattr(repo_check, "get_token", lambda: None)
+    assert _main(repo) == 1
+    assert github.asked == []
+
+
+def test_a_push_address_changed_to_another_repository_stops_the_push(github: GitHub, repo: Path) -> None:
+    subprocess.run(["git", "remote", "set-url", "--push", "origin", "https://example.org/x.git"], cwd=repo, check=True)
+    assert _main(repo) == 1
+
+
+def test_the_id_is_recorded_once_and_only_for_a_repository_that_is_right(github: GitHub, repo: Path) -> None:
+    identity = repo / "identity.json"
+    identity.write_text(json.dumps({"full_name": "owner1/repo1"}), encoding="utf-8")
+    assert _main(repo) == 1  # without the switch nothing is recorded
+    github.body = body(private=False, visibility="public")
+    assert _main(repo, "--record-id") == 1
+    assert "id" not in json.loads(identity.read_text(encoding="utf-8"))
+    github.body = body()
+    assert _main(repo, "--record-id") == 0
+    assert json.loads(identity.read_text(encoding="utf-8"))["id"] == 111
+
+
+@pytest.mark.parametrize(
+    ("code", "out", "token"),
+    [
+        (0, "username=x\npassword=made-up\n", "made-up"),
+        (0, "username=x\n", None),
+        (0, "password=\n", None),
+        (1, "", None),
+    ],
+)
+def test_the_credential_is_read_from_git(
+    monkeypatch: pytest.MonkeyPatch, code: int, out: str, token: str | None
+) -> None:
+    answer = subprocess.CompletedProcess([], code, out, "")
+    monkeypatch.setattr(repo_check.subprocess, "run", lambda *a, **kw: answer)
+    assert repo_check.get_token() == token
+
+
+def test_a_credential_helper_that_hangs_is_no_credential(monkeypatch: pytest.MonkeyPatch) -> None:
+    def hangs(*a: Any, **kw: Any) -> None:
+        raise subprocess.TimeoutExpired("git", 120)
+
+    monkeypatch.setattr(repo_check.subprocess, "run", hangs)
+    assert repo_check.get_token() is None

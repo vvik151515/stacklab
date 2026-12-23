@@ -353,7 +353,7 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   `solution for=` block gives the detailed reasoning.
 - `prediction id= for=<example>`: the learner writes what the example
   prints, then runs it. `lines=N` compares only the first N lines.
-- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar|numberline|parts|gitboard|caselab|probe|review`:
+- `viz id= kind=sampling|tokenizer|jsonscan|bits|encoding|nextword|terminal|signature|grammar|numberline|parts|gitboard|caselab|probe|review|commits`:
   the parameters are a
   ```` ```json ```` block inside the directive; the rest of the body is
   the caption. The data is computed by `stacklab.viz` on the server, so the
@@ -385,6 +385,11 @@ their own editor and terminal, then names the folder. The checks run on a copy.
   `code` (a list of lines) and `needs` (`text`, the `lines` that decide about it,
   empty if there is none, `holds`, and a `call` with what it `got` and what the
   request `want`s). The tests run the calls here too.
+  `commits` lets the reader put a piece of work together from six `pieces` with
+  fixed ids (`net`, `shape`, `featureTest`, `feature`, `fixTest`, `fix`; each with
+  `kind`, `title`, `text`, the test pieces also with `cases`). `code` lists the
+  lines of the program with the pieces they need (`if: "shape&!feature"`). The
+  tests run every state of the program and let Git say when a revert clashes.
 - `walkthrough id= kind=request title=`: the steps are an ordered list;
   each item starts with a bold title, and a `✗` in the title marks a
   failure path. `kind=trace for=<example>` records a real run instead.

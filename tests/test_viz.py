@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 import shlex
 import subprocess
+from collections.abc import Iterator
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 
@@ -465,3 +467,45 @@ def test_a_review_shows_what_the_received_code_really_gives() -> None:
                 assert all(1 <= n <= len(item["code"]) for n in need["lines"]), (name, need["text"])
                 assert need["lines"] or not need["holds"], (name, need["text"])
             assert {need["holds"] for need in item["needs"]} == {True, False}, name
+
+
+def _program(code: list[dict[str, str]], has: set[str]) -> str:
+    def there(rule: str) -> bool:
+        return all((part[1:] not in has) if part.startswith("!") else (part in has) for part in rule.split("&") if part)
+
+    return "\n".join(line["t"] for line in code if there(line.get("if", ""))) + "\n"
+
+
+def _orders(pieces: set[str]) -> Iterator[list[set[str]]]:
+    """Every way to put the pieces into commits, one after the other."""
+    if not pieces:
+        yield []
+    for size in range(1, len(pieces) + 1):
+        for first in combinations(sorted(pieces), size):
+            for rest in _orders(pieces - set(first)):
+                yield [set(first), *rest]
+
+
+def test_the_pieces_of_a_history_behave_as_the_figure_says(tmp_path: Path) -> None:
+    ((_, data),) = _figures("commits")
+    cases = {p["id"]: p["cases"] for p in data["pieces"] if p["kind"] == "teszt"}
+    program = {"shape", "feature", "fix"}
+    for size in range(4):
+        for has in map(set, combinations(sorted(program), size)):
+            space: dict[str, Any] = {}
+            exec(_program(data["code"], has), space)  # noqa: S102 - the chapter's own code
+            green = {
+                name: all(space["mai"](dict.fromkeys(space["NOVENYEK"], last), day) == want for last, day, want in rows)
+                for name, rows in cases.items()
+            }
+            assert green == {"net": True, "featureTest": "feature" in has, "fixTest": "fix" in has}, has
+    for order in _orders(program):
+        at = next(i for i, commit in enumerate(order) if "feature" in commit)
+        states = [set[str]().union(*order[:n]) for n in (len(order), at + 1, at)]
+        for name, has in zip(("ours", "base", "theirs"), states, strict=True):
+            (tmp_path / name).write_text(_program(data["code"], has), encoding="utf-8", newline="\n")
+        files = [str(tmp_path / name) for name in ("ours", "base", "theirs")]
+        clashes = subprocess.run(["git", "merge-file", "-p", "-q", *files], capture_output=True, check=False).returncode
+        shape = next(i for i, commit in enumerate(order) if "shape" in commit)
+        fix = next(i for i, commit in enumerate(order) if "fix" in commit)
+        assert (clashes > 0) == (shape >= at and (shape > at or fix > at)), order

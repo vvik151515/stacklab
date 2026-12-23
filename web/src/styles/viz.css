@@ -273,3 +273,16 @@ ul.tm-goals { margin: 0; padding-left: 1.1rem; line-height: 1.6; }
 .rv-code small { min-width: 1.1rem; color: var(--graphite); text-align: right; }
 .viz .rv .rv-code code { padding: 0; background: none; white-space: pre; font: 0.84rem/1.5 var(--font-code); }
 @media (max-width: 40rem) { .rv-two { grid-template-columns: minmax(0, 1fr); } }
+
+/* a history put together from pieces of work */
+.cm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; font: 0.9rem/1.5 var(--font-ui); }
+.cm-pieces { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 0.45rem; }
+.cm-pieces button { display: grid; align-content: start; gap: 0.1rem; padding: 0.45rem 0.65rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-s); background: var(--sheet); color: var(--ink); font: 0.86rem/1.45 var(--font-ui); text-align: left; cursor: pointer; }
+.cm-pieces button[aria-pressed="true"] { border-color: var(--petrol); box-shadow: inset 0 0 0 1px var(--petrol); }
+.cm-pieces button:disabled { color: var(--graphite); background: var(--ground); cursor: default; }
+.cm-pieces small, .cm-facts { color: var(--graphite); }
+.viz .cm ol.cm-log { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.viz .cm .cm-log li { display: grid; margin: 0; padding: 0.4rem 0.65rem; border: 1px solid var(--rule); border-left: 3px solid var(--green); border-radius: var(--radius-s); background: var(--sheet); }
+.viz .cm .cm-log li.wrong { border-left-color: var(--ochre); }
+.cm p, .cm-ask { margin: 0; } .cm-ask dt { font-weight: 600; } .cm-ask dd { margin: 0 0 0.5rem; }
+.cm-code summary { cursor: pointer; } .viz .cm .cm-code pre { margin: 0.5rem 0 0; overflow-x: auto; } .viz .cm .cm-code code { white-space: pre; font: 0.84rem/1.5 var(--font-code); }

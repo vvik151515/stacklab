@@ -361,8 +361,8 @@ adatot cserélnek: CSV-, JSON- és TOML-fájlokkal.
 | 17 | Hibakeresés I: előidézés, szűkítés, nyomkövetés | 10 | 19 |
 | 18 | AI által írt kód ellenőrzése I: egyetlen függvény | 8 | 16 |
 | 19 | Projektszakasz: két régi program saját repóban | 12 | 16 |
-| 20 | Fájlok és szövegfeldolgozás | 30 | 23 |
-| 21 | Kivételek és hibakezelés | 30 | 20 |
+| 20 | Fájlok és szövegfeldolgozás | 30 | 24 |
+| 21 | Kivételek és hibakezelés | 30 | 21 |
 | 22 | Idő, időzóna, időbélyeg | 24 | 22 |
 | 23 | JSON, CSV és konfigurációs fájlok | 31 | 26 |
 
@@ -391,11 +391,13 @@ A fejezetenkénti készültséget a generált
 
 ## Fejlesztés alatt (v0.5)
 
+- **Az 1–23. fejezet átnézése, az elsőtől sorban:** részletesebb magyarázatok,
+  kérdés a hibaüzenetek előtt, nyomkövető táblázatok és olyan feladatok,
+  amelyekhez régebbi fejezet tudása is kell ([ütemterv](docs/roadmap.md)). Új
+  fejezet csak ez után készül.
 - **A tanulási út folytatása:** az ötödik szakasz további része: keresés
   szövegben minta alapján, idegen kód olvasása, hálózati alapok
   (24–29. fejezet).
-- **A korábbi fejezetek bővítése:** minden új fejezet mellett két-négy régebbi
-  kap új magyarázatot és gyakorlást ([ütemterv](docs/roadmap.md)).
 
 ## Tervezett
 

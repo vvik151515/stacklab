@@ -39,6 +39,9 @@ addopts = "-q --strict-markers"
 filterwarnings = ["ignore:Using `httpx` with `starlette.testclient` is deprecated"]
 pythonpath = ["engine"]
 
+[tool.ruff.format]
+exclude = ["content/**", "*.md"] # laid out for the reader, and measured line by line
+
 [tool.ruff]
 line-length = 120
 target-version = "py312"

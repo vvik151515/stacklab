@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 10. Szövegkódolás: ASCII, Unicode, UTF-8 (F3)
 
-A fejezet jelenlegi tartalom-hash-e: `0b4d0f8aea4a`.
+A fejezet jelenlegi tartalom-hash-e: `f037e2eb2cc7`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T03:42:15Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T13:45:40Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 22/22 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

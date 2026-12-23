@@ -2,13 +2,13 @@
 
 # Ellenőrzési lap: 15. Git I: saját előzmények a gépen (O7a)
 
-A fejezet jelenlegi tartalom-hash-e: `fb50cd7b35fe`.
+A fejezet jelenlegi tartalom-hash-e: `79e56968e7dd`.
 
 ## 1. Automatikus működési és tartalmi ellenőrzés
 
 Megismételhető, AI-tól független: a gép futtatja és összeveti.
 
-Utolsó futás: 2026-12-23T06:42:12Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
+Utolsó futás: 2026-12-23T13:47:58Z, Python 3.12.10; a jelenlegi tartalomra vonatkozik.
 
 - Futtatott példák: 12/12 adta a fejezetben leírt kimenetet.
 - A szabvány 18 gépileg eldönthető szempontja közül mind rendben.

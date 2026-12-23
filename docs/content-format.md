@@ -525,7 +525,7 @@ an example.
 | `TITLE`, `TASK`, `WHY` | title, task text and explanation of the solution (Markdown, Hungarian) |
 | `CHAPTER` | the chapter after which it opens |
 | `OBJECTIVES` | full ids, `"P3.o2 P2.o4"`; at least one from its own chapter |
-| `KIND` | `program` (default), `debug` or `read` |
+| `KIND` | `program` (default), `debug` or `read`; an objective with a `read` situation needs `writes: true` or `writes: false` in the front matter of its chapter ([ADR 0036](adr/0036-reading-is-not-writing.md)) |
 | `STARTER` | the code the learner starts from; may be missing |
 | `DESCRIBED` | constructs not taught yet, `"meth:center"`; the task quotes their description in a `>` block, because reading it is the task |
 | `SOLUTION` | the reference program; its output is the expected output |

@@ -234,6 +234,8 @@ legalább három nappal a megoldás megnézése után, új adatokkal pótolhatja
 Ha a cél munkamódszerről szól (például commitok készítéséről), ahhoz a
 saját mappában elvégzett, ellenőrzött munka is kell. Van olyan helyzet is,
 amelyben nem írni, hanem olvasni kell egy programot, és leírni, mit ír ki.
+Ha a cél írást is ígér, ez magában nem elég hozzá, egy önállóan megírt
+program is kell ([ADR 0036](docs/adr/0036-reading-is-not-writing.md)).
 
 ![Egy új helyzet: az ellenőrzés megnevezi az ismert hibát](docs/img/helyzet.png)
 
@@ -443,7 +445,7 @@ bizonyítékok és a feladat-ellenőrzések (rövidítve):
 
 ```console
 > uv run stacklab qa run P4
-qa P4: content_hash 8d4b650f3d3d
+qa P4: content_hash bc49f1bea864
   examples: 16/16 passed
   …
 qa P4: OK

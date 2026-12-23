@@ -33,7 +33,7 @@ def check_totals(solution, stdout):
         "csak akkor írd felül, ha az új szám nagyobb az eddigi legnagyobbnál"
     )
     want = "3 lemez, összesen 1350 GB, a legnagyobb 600 GB"
-    assert want in stdout, f"ezt a sort vártam: {want!r}; ez jött: {stdout.strip()!r}"
+    assert want in stdout and f"-{want}" not in stdout, f"ezt a sort vártam: {want!r}; ez jött: {stdout.strip()!r}"
 
 
 def check_order(solution, stdout):

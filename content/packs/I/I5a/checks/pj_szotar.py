@@ -13,7 +13,7 @@ def _lines(known, *text):
 def _expect(known, text, want):
     got = _lines(known, *text)
     # a prompt of input() may stand before the first line
-    if got and got[0].endswith(want[0]):
+    if got and got[0].endswith(want[0]) and not got[0].endswith(f"-{want[0]}"):
         got[0] = want[0]
     assert got == want, f"ismert szavak: {known!r}, szöveg: {text}; ez kellene: {want}, de ez lett: {got}"
 
@@ -27,6 +27,7 @@ def check_header(solution, stdout):
     """egy szó, illetve egy sem"""
     _expect("one two", ["One TWO three."], ["1 unknown word", "three 1"])
     _expect("one two", ["One TWO, two!"], ["No unknown words"])
+    _expect("One TWO", ["one two three"], ["1 unknown word", "three 1"])
 
 
 def check_ten(solution, stdout):

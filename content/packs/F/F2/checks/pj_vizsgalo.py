@@ -92,6 +92,12 @@ def check_sizes(solution, stdout):
         ("1024", "Méret:", "1.02 kB = 1.00 KiB"),
         ("5000 TB", "Méret:", "5000.00 TB = 4547.47 TiB"),
         ("4097", "Lemezen:", "2 blokk, 8192 bájt"),
+        ("4.7 GB", "Átvitel", "100 Mbit/s vonalon: 376 s"),
+        ("1", "Átvitel", "100 Mbit/s vonalon: 1 s"),
+        ("300 kb", "Bájt:", "300000"),
+        ("300 KB", "Bájt:", "300000"),
+        ("3 kib", "Bájt:", "3072"),
+        ("3 KIB", "Bájt:", "3072"),
         ("4.7 GB", "Átvitel 100 Mbit/s vonalon:", "376 s"),
     ):
         _expect(entry, start, want)

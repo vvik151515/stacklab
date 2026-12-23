@@ -2,6 +2,7 @@
 
 import re
 
+# ruff: noqa: F821 - the check runner provides numbers, rounds_to and run_program
 STATES = ("KRITIKUS", "FIGYELEM", "OK")
 
 
@@ -10,11 +11,7 @@ def _lines(out):
 
 
 def _run(*answers):
-    return run_program("".join(f"{a}\n" for a in answers))  # noqa: F821 - the check runner provides it
-
-
-def _numbers(text):
-    return re.findall(r"\d+(?:\.\d+)?", text.replace(",", "."))
+    return run_program("".join(f"{a}\n" for a in answers))
 
 
 def _state(text):
@@ -24,6 +21,21 @@ def _state(text):
 def _server(out, name):
     """A szerver sora: a neve és egy állapot is benne van."""
     return [line for line in _lines(out) if name in line and _state(line)]
+
+
+def _percents(out, name, disk, memory):
+    """A szerver sorában ott a két foglaltság, és nincsenek felcserélve."""
+    lines = _lines(out)
+    row = _server(out, name)[0]
+    shown = numbers(row)
+    places = []
+    for what, value in (("lemez", disk), ("memória", memory)):
+        found = [k for k, n in enumerate(shown) if rounds_to(n, value)]
+        assert found, f"a {name} sorában a {what} foglaltsága {value:.1f} kellene, de ezek a számok vannak ott: {shown}"
+        places.append(found[0])
+    titles = [line.lower() for line in [row, *reversed(lines[: lines.index(row)])] if "lemez" in line.lower() and "mem" in line.lower()]
+    swapped = bool(titles) and titles[0].index("lemez") > titles[0].index("mem")
+    assert disk == memory or (places[0] > places[1]) == swapped, f"a {name} sorában a lemez és a memória foglaltsága fel van cserélve: {row!r}"
 
 
 def _summary(out):
@@ -40,6 +52,13 @@ def check_states(solution, stdout):
         rows = _server(stdout, name)
         assert rows, f"nincs olyan sor, amelyben a {name} és az állapota is szerepel"
         assert _state(rows[0]) == state, f"a {name} állapota {state} kellene: {rows[0]!r}"
+
+
+def check_percents(solution, stdout):
+    """a két foglaltság minden szerver sorában"""
+    for name, disk, memory in (("WEB01", 73, 75), ("DB01", 50, 96), ("MAIL01", 84, 12)):
+        _percents(stdout, name, disk, memory)
+    _percents(_run("gep1", 300, 100, 700, 600, ""), "GEP1", 100 / 3, 600 / 7)
 
 
 def check_summary(solution, stdout):
@@ -70,6 +89,12 @@ def check_retry(solution, stdout):
     """hibás szám után újra ugyanazt kérdezi"""
     out = _run("web01", "sok", 100, "-5", "", 85, 100, "x", 10, "")
     assert _summary(out) == (0, 1, 0), "a 'sok', a '-5' és az üres válasz után ugyanazt a számot kell újra kérni"
+
+
+def check_spaces(solution, stdout):
+    """a válaszok körüli szóközök nem számítanak"""
+    spaced = _run(" web01 ", " 100 ", " 85", "100 ", " 10 ", "  ")
+    assert spaced == _run("web01", 100, 85, 100, 10, ""), "a szóközökkel beírt válaszokra más jelentés készül, mint nélkülük"
 
 
 def check_nothing(solution, stdout):

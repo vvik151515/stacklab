@@ -24,6 +24,7 @@ def check_alarm(solution, stdout):
 def check_warning(solution, stdout):
     """WARN: csak lemezről szóló üzenetnél figyelem"""
     _expect("2026-12-22 08:00:00 WARN Disk usage 91%", "FIGYELEM 08:00:00: WARN Disk usage 91%")
+    _expect("2026-12-22 08:00:00 WARN DISK full", "FIGYELEM 08:00:00: WARN DISK full")
     _expect("2026-12-22 08:00:00 WARN diskette missing", "FIGYELEM 08:00:00: WARN diskette missing")
     _expect("2026-12-22 08:00:00 WARN backup took 3412 s", "Rendben, nincs teendő.")
 

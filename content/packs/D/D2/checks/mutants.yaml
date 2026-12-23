@@ -1,0 +1,7 @@
+# Átírások, amelyek nem rontják el a programot (docs/chapter-standard.md, 8. pont).
+- program: pb-lyuk
+  part: main
+  why: ez a függvény kipróbálásához adott minta, nem a megoldás része
+- program: gy-folosleges
+  part: main
+  why: ez a függvény kipróbálásához adott minta, nem a megoldás része

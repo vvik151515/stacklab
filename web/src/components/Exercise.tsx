@@ -235,7 +235,7 @@ export function CheckList({ r }: { r: CheckResult }) {
             <span className="mark">{c.passed ? "✓" : "✗"}</span>
             <span>
               {c.title}
-              {!c.passed && c.message && <div className="msg">{c.message}</div>}
+              {c.message && <div className="msg">{c.message}</div>}
             </span>
           </li>
         ))}

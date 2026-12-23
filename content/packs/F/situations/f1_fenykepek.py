@@ -28,6 +28,18 @@ A kerekítés a legvégére marad. Ha képenként vagy előbb másodpercre kerek
 """
 MISTAKES = [
     (
+        "A pontosan betelt keretet túllépésnek veszi: a „belefér” jele `<=`.",
+        """
+import math
+
+def feltoltes(meretek, mbit, keret_gb):
+    bajt = sum(meretek) * 1024**2
+    return math.ceil(bajt * 8 / (mbit * 1000**2) / 60), bajt < keret_gb * 1000**3
+
+print(feltoltes($meretek, $mbit, $keret))
+""",
+    ),
+    (
         "Kimarad a bájt és a bit közti nyolcas szorzó, ezért az idő nyolcad annyi.",
         """
 import math
@@ -75,6 +87,7 @@ def cases(rng, v):
         "feltoltes([980], 10, 1)",
         "feltoltes([500, 450], 10, 1)",
         "feltoltes([], 20, 1)",
+        "feltoltes([1953125], 1000, 2048)",  # exactly 2048 GB
         f"feltoltes([{rng.randint(20, 60)}, {rng.randint(20, 60)}], 5, 1)",
     ]
     return [{"call": c} for c in calls]

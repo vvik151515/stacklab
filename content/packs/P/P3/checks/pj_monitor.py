@@ -2,6 +2,8 @@
 
 import re
 
+# ruff: noqa: F821 - the check runner provides numbers, run_program and shows
+DISK, MEMORY, PERCENT = ("lemez", "tárhely", "disk"), ("memória", "memory", "ram"), ("%", "százalék")
 STATES = ("KRITIKUS", "FIGYELEM", "OK")
 
 
@@ -10,11 +12,7 @@ def _lines(out):
 
 
 def _run(*answers):
-    return run_program("".join(f"{a}\n" for a in answers))  # noqa: F821 - the check runner provides it
-
-
-def _numbers(text):
-    return re.findall(r"\d+(?:\.\d+)?", text.replace(",", "."))
+    return run_program("".join(f"{a}\n" for a in answers))
 
 
 def _state(text):
@@ -37,6 +35,19 @@ def _expect(answers, disk, memory, total):
         f"lemez {answers[1]}/{answers[0]}, memória {answers[3]}/{answers[2]}: lemez {disk}, memória {memory}, "
         f"Állapot {total} kellene, de ez lett: {got}"
     )
+
+
+def check_values(solution, stdout):
+    """a számok, amelyeket a 2. változat is kiírt"""
+    out = _run("  db02 ", 300, 100, 8192, 1000, 3661)
+    told = "300 GB, 100 foglalt, 8192 MiB, 1000 foglalt, 3661 másodperc: "
+    assert "DB02" in out, "a név ugyanúgy nagybetűvel jelenjen meg, mint a 2. változatban"
+    assert out == _run("db02", 300, 100, 8192, 1000, 3661), "a név körüli szóközök a jelentésbe is bekerülnek"
+    shows(out, "33.3", told + "a lemez foglaltsága", PERCENT, DISK, MEMORY)
+    shows(out, "186.26", told + "a szabad hely", ("GiB",))
+    shows(out, "12.2", told + "a memória foglaltsága", PERCENT, MEMORY, DISK)
+    assert "0 nap 01:01" in out, "a 3661 másodperc alakja '0 nap 01:01'"
+    assert "14 nap 06:56" in stdout and "-14 nap" not in stdout, "az 1234567 másodperc alakja '14 nap 06:56'"
 
 
 def check_ok(solution, stdout):
@@ -69,7 +80,7 @@ def check_zero(solution, stdout):
     except ZeroDivisionError:
         out = None
     assert out is not None, "0 méretnél nullával oszt a program: az osztás előtt vizsgáld meg a méretet"
-    assert _numbers(out).count("0.0") >= 2, "0 méretnél a lemez és a memória foglaltsága is 0.0 legyen"
+    assert numbers(out).count("0.0") >= 2, "0 méretnél a lemez és a memória foglaltsága is 0.0 legyen"
 
 
 def check_name(solution, stdout):

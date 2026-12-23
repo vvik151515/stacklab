@@ -3,6 +3,7 @@
 
 def _eq(got, want, call):
     assert got == want, f"{call} értéke {want!r} kellene, de {got!r} lett"
+    assert not isinstance(got, float), f"{call}: egész forint kell, de {got!r} lett; az egész osztás jele a //"
 
 
 def _all(solution, rows):

@@ -23,6 +23,12 @@ def check_packed(solution, stdout):
     _near(solution.koltozes(2000000, 2000, 100, True), 80.008, 320, "koltozes(2000000, 2000, 100, True)")
 
 
+def check_small(solution, stdout):
+    """kevés adatnál is pontos, kerekítés nélkül"""
+    _near(solution.koltozes(10, 1500000, 100, True), 0.308, 1.2, "koltozes(10, 1500000, 100, True)")
+    _near(solution.koltozes(1, 2000, 1000), 0.008, 0.000016, "koltozes(1, 2000, 1000)")
+
+
 def check_bottleneck(solution, stdout):
     """a program megnevezi a szűk keresztmetszetet"""
     assert "lemez" in stdout, "a kiírásból derüljön ki, hogy most a lemez a szűk keresztmetszet"

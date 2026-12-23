@@ -34,6 +34,11 @@ def test_the_checks_run_on_a_copy(tmp_path: Path) -> None:
     assert sorted(p.name for p in tmp_path.iterdir()) == before == [".git", "szia.py"]
 
 
+def test_a_passed_check_may_say_what_it_saw(tmp_path: Path) -> None:
+    result = folder.run_checks("def check_it(folder):\n    return 'ezt láttam'\n", tmp_path)
+    assert result["passed"] and result["checks"][0]["message"] == "ezt láttam"
+
+
 def test_a_failed_check_tells_the_learner_why(tmp_path: Path) -> None:
     result = folder.run_checks(CHECK, tmp_path)
     assert not result["passed"]

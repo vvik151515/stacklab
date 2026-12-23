@@ -21,3 +21,8 @@ def check_report(solution, stdout):
 def check_other_data(solution, stdout):
     """más adatokkal, „GB” végű foglalt hellyel is jó"""
     _expect(_run("Db-02", "2000", " 500 GB "), "Szerver:    DB-02", "Foglaltság: 25.0%", "Szabad:     1396.98 GiB")
+
+
+def check_not_rounded_early(solution, stdout):
+    """nem egész százaléknál is jó: 300 GB-ból 100 GB"""
+    _expect(_run("a1", "300", "100"), "Foglaltság: 33.3%", "Szabad:     186.26 GiB")

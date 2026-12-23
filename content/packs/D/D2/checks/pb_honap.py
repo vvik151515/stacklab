@@ -41,6 +41,15 @@ def check_february(solution, stdout):
     _judge(solution.teszt, [], bad)
 
 
+def check_groups(solution, stdout):
+    """megfogja, ha csak az egyik csoport rossz"""
+    bad = [
+        ("minden 30 napos hónapra 31-et ad, a többi jó", lambda h: 31 if _days(h) == 30 else _days(h)),
+        ("minden 31 napos hónapra 30-at ad, a többi jó", lambda h: 30 if _days(h) == 31 else _days(h)),
+    ]
+    _judge(solution.teszt, [], bad)
+
+
 def check_alternating(solution, stdout):
     """megfogja a 31-30-31 váltakozást"""
     _judge(solution.teszt, [], [("a páratlan hónapok 31, a párosak 30 naposak", lambda h: 28 if h == 2 else 31 if h % 2 else 30)])

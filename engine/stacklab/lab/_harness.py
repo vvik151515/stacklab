@@ -6,6 +6,7 @@ import importlib
 import io
 import json
 import os
+import re
 import sys
 import traceback
 from typing import Any
@@ -71,8 +72,89 @@ def run_with(names: dict[str, Any] | None = None, data: dict[Any, Any] | None = 
     return env, out.getvalue()
 
 
-vars(checks)["run_program"] = run_program
-vars(checks)["run_with"] = run_with
+def typed_in(value: float) -> bool:
+    """Did the learner write this number into the program, as a number or inside a text?
+
+    Comments do not count: noting down the expected result is a good habit. ``1_50`` is the number 150.
+    """
+    folder = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(folder, "solution.py"), encoding="utf-8") as f:
+        constants = [n.value for n in ast.walk(ast.parse(f.read())) if isinstance(n, ast.Constant)]
+    return any(
+        re.search(rf"(?<!\d){re.escape(str(value))}(?!\d)", c) is not None if isinstance(c, str) else c == value
+        for c in constants
+        if isinstance(c, str | int | float) and not isinstance(c, bool)
+    )
+
+
+# A number as a reader sees it: with its sign, and not the 01 of web01. A hyphen between two values is no sign.
+NUMBER = re.compile(r"(?<![\w.,])[-\u2212]?\d+(?:[.,]\d+)?")
+
+
+def numbers(text: str) -> list[str]:
+    """The numbers of a printed text, with their signs; 73,0 is read as 73.0."""
+    return [m.group().replace(",", ".").replace("\u2212", "-") for m in NUMBER.finditer(text)]
+
+
+def rounds_to(shown: str, exact: float) -> bool:
+    """Is it the exact value, rounded to as many places as it shows? 33 and 33.3 are 100/3, 33.0 is not."""
+    places = len(shown.partition(".")[2])
+    return bool(abs(float(shown) - exact) <= 0.5 / 10**places + 1e-9)
+
+
+def _label(earlier: str, line_start: str, after: str, words: tuple[str, ...]) -> str | None:
+    """Which of the words does a number belong to: the nearest one before it, or the one after it in a line
+    that starts with a number, such as "73.0 % disk, 70.0 % memory"."""
+    if not any(w in line_start for w in words) and any(w in after for w in words):
+        return min((w for w in words if w in after), key=after.find)
+    return max((w for w in words if w in earlier), key=earlier.rfind, default=None)
+
+
+def shows(
+    text: str,
+    value: str,
+    what: str,
+    units: tuple[str, ...] = (),
+    about: tuple[str, ...] = (),
+    other: tuple[str, ...] = (),
+) -> None:
+    """The report shows ``value`` for ``what``: with the right sign, one of the ``units``, and under the right label.
+
+    The learner decides what the report looks like, so the place is free. The unit may stand on either side of the
+    number, up to the neighbouring numbers of the line. ``about`` holds the lowercase words that name the quantity,
+    ``other`` the words of the quantities it could be mixed up with.
+    """
+    seen: list[str] = []
+    problem = ""
+    earlier = ""
+    for line in text.lower().split("\n"):
+        found = list(NUMBER.finditer(line))
+        for k, m in enumerate(found):
+            got = numbers(m.group())[0]
+            seen.append(got)
+            if got != value and not (value.isdecimal() and got == value.zfill(2)):
+                continue
+            before = line[found[k - 1].end() if k else 0 : m.start()]
+            after = line[m.end() : found[k + 1].start() if k + 1 < len(found) else len(line)]
+            if units and not any(u.lower() in part for u in units for part in (before, after)):
+                problem = f"{what} {value}, ez jó; de hiányzik mellőle a mértékegysége ({units[0]})"
+                continue
+            if (
+                about
+                and _label(earlier + line[: m.start()], line[: found[0].start()], after, (*about, *other)) not in about
+            ):
+                problem = f"a {value} megjelenik, de nem derül ki, hogy ez {what}: írd elé, mire vonatkozik"
+                continue
+            return
+        earlier += line + "\n"
+    if not problem:
+        sign = " Az előjele rossz." if f"-{value}" in seen else ""
+        problem = f"{what} {value} kellene, de a kiírt számok ezek: {', '.join(seen) or 'egy sincs'}.{sign}"
+    raise AssertionError(problem)
+
+
+for helper in (run_program, run_with, typed_in, numbers, rounds_to, shows):
+    vars(checks)[helper.__name__] = helper
 try:
     with contextlib.redirect_stdout(buffer):
         solution = importlib.import_module("solution")
@@ -92,8 +174,8 @@ if result["loaded"]:
         entry: dict[str, Any] = {"name": name, "title": title, "passed": False, "message": ""}
         try:
             with contextlib.redirect_stdout(io.StringIO()):
-                fn(solution, result["stdout"])
-            entry["passed"] = True
+                note = fn(solution, result["stdout"])
+            entry.update(passed=True, message=note if isinstance(note, str) else "")
         except AssertionError as exc:
             entry["message"] = str(exc)
         except BaseException as exc:

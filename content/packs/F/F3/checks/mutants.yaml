@@ -2,3 +2,12 @@
 - program: pj-nevsor
   change: "ord(karakter) > 255 -> ord(karakter) >= 255"
   why: a 255-ös bájt UTF-8-ban nem fordul elő, ezért az ilyen név visszaalakítva sem változik
+- program: pj-vizsgalo
+  change: "nyers.strip() -> nyers"
+  why: a csupa szóközös sorról a feladat nem beszél
+- program: pj-nevsor
+  change: "sor.strip() -> sor"
+  why: a csupa szóközös sorról a feladat nem beszél
+- program: gy-utf8
+  part: main
+  why: ez a függvény kipróbálásához adott minta, nem a megoldás része

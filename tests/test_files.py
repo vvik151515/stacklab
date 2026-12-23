@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from stacklab import situations
 from stacklab.core import files
 from stacklab.core.parse import parse_chapter
 from stacklab.lab import checks, errors, sandbox, trace
+from stacklab.learning import situations
 from stacklab.qa import runner
 
 CHAPTER = """

@@ -34,8 +34,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from stacklab import __version__, backup
-from stacklab.store import DB_NAME, LEGACY_DB_NAME, TABLES, Store
+from stacklab import __version__
+from stacklab.storage import backup
+from stacklab.storage.store import DB_NAME, LEGACY_DB_NAME, TABLES, Store
 
 ID = re.compile(r"^[0-9a-f]{12}$")
 NAME_MAX = 40

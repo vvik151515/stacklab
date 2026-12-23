@@ -18,8 +18,8 @@ from collections.abc import Iterable
 from dataclasses import astuple, dataclass
 from typing import Any
 
-from stacklab import assess
 from stacklab.core.validate import load_glossary
+from stacklab.learning import assess
 from stacklab.server.content import Library
 
 LIMIT = 30

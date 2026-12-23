@@ -57,7 +57,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # Hungarian text uses typographic quote
 "engine/stacklab/gh/repo_check.py" = ["S603", "S607"]
 "engine/stacklab/privacy/scan.py" = ["S603", "S607"]
 "engine/stacklab/cli.py" = ["S603", "S607"]
-"engine/stacklab/copies.py" = ["S603", "S607"]  # fixed commands: git, uv, npm; no shell
+"engine/stacklab/storage/copies.py" = ["S603", "S607"]  # fixed commands: git, uv, npm; no shell
 
 [tool.mypy]
 python_version = "3.12"

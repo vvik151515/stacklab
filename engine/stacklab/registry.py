@@ -469,7 +469,7 @@ class ChapterStatus:
 
 def compute(reg: Registry, pack_roots: dict[str, Path], level: str = FEATURE_LEVEL) -> list[ChapterStatus]:
     """``pack_roots`` maps a pack id to the directory holding its chapter folders."""
-    from stacklab import review
+    from stacklab.qa import review
 
     out: list[ChapterStatus] = []
     for c in reg.chapters:

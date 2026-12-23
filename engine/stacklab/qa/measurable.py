@@ -18,8 +18,8 @@ from collections.abc import Iterable
 from datetime import date, timedelta
 from typing import Any
 
-from stacklab import assess, situations
 from stacklab.core.standard import NOT_REWORKED
+from stacklab.learning import assess, situations
 
 ROUNDS = 6  # reviews and later variants; the reviews of ADR 0019 reach this in about five months
 MIN_STORIES = 2  # one story shows that the story is known; the second, that the skill is (ADR 0031)

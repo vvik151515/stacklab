@@ -21,8 +21,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import date
 from typing import Any
 
-from stacklab.assess import TASKS, Item, text_of
-from stacklab.recall import local_day
+from stacklab.learning.assess import TASKS, Item, text_of
+from stacklab.learning.recall import local_day
 
 PREFIX = "helyzet"  # situations.PREFIX; that module is not needed for the rest
 ANSWERS = ("answer", "posttest", "review")

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from stacklab.quality.no_stub import check_source, check_tree
+from stacklab.qa.no_stub import check_source, check_tree
 
 REPO = Path(__file__).resolve().parents[1]
 MARK = "TO" + "DO"  # kept out of this file's own comments

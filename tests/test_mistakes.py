@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from stacklab import assess, mistakes
 from stacklab.core.parse import parse_chapter
+from stacklab.learning import assess, mistakes
 
 BODY = parse_chapter(
     """# F

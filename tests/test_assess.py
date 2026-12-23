@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 
-from stacklab import assess
 from stacklab.config import Config
 from stacklab.core.parse import parse_chapter
+from stacklab.learning import assess
 from stacklab.server.content import Library
 
 REPO = Path(__file__).resolve().parents[1]

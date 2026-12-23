@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-DB_NAME = "learner.sqlite"  # one in each profile folder (stacklab.profiles)
+DB_NAME = "learner.sqlite"  # one in each profile folder (stacklab.storage.profiles)
 LEGACY_DB_NAME = "tanoda.sqlite"  # the single learner's database until v0.3.0
 TABLES = ("events", "code", "position", "feedback", "notes")
 

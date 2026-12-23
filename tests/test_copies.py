@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from stacklab import copies
 from stacklab.config import Config
+from stacklab.storage import copies
 
 
 def _git(cwd: Path, *args: str) -> str:

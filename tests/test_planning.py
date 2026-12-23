@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
-from stacklab import planning, situations
 from stacklab.config import load_config
 from stacklab.core.parse import parse_chapter
+from stacklab.learning import planning, situations
 from stacklab.server.content import Library
 
 ROOT = Path(__file__).resolve().parents[1]

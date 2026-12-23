@@ -28,13 +28,14 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from stacklab import assess, registry
+from stacklab import registry
 from stacklab.core import constructs, syllabus
 from stacklab.core.parse import parse_chapter
 from stacklab.lab import errors, sandbox
-from stacklab.recall import local_day
+from stacklab.learning import assess
+from stacklab.learning.recall import local_day
 
-HARNESS = (Path(__file__).parent / "lab" / "_situation.py").read_text(encoding="utf-8")
+HARNESS = (Path(__file__).parents[1] / "lab" / "_situation.py").read_text(encoding="utf-8")
 FOLDER = "situations"
 PREFIX = "helyzet"  # event items: helyzet:<situation>:<seed>
 MIN_CASES = 4

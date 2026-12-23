@@ -7,8 +7,9 @@ from typing import Any
 
 import pytest
 
-from stacklab import assess, measurable, situations
 from stacklab.core.parse import parse_chapter
+from stacklab.learning import assess, situations
+from stacklab.qa import measurable
 
 PACKS = Path(__file__).resolve().parents[1] / "content" / "packs"
 ROOTS = {p.name: p for p in PACKS.iterdir() if (p / "situations").is_dir()}

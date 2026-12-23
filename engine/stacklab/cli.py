@@ -14,7 +14,7 @@ from stacklab import FEATURE_LEVEL, __version__, registry
 from stacklab.config import load_config
 
 if TYPE_CHECKING:
-    from stacklab.profiles import Profiles
+    from stacklab.storage.profiles import Profiles
 
 
 def _is_stacklab_repo(path: Path) -> bool:
@@ -66,7 +66,7 @@ def _sources(args: argparse.Namespace) -> int:
 
 
 def _situations(args: argparse.Namespace) -> int:
-    from stacklab import challenges, situations
+    from stacklab.learning import challenges, situations
 
     root = _repo_root()
     roots = load_config(root).pack_roots
@@ -163,8 +163,8 @@ def cmd_qa(args: argparse.Namespace) -> int:
 
 
 def cmd_review(args: argparse.Namespace) -> int:
-    from stacklab import review
     from stacklab.core import loader
+    from stacklab.qa import review
 
     root = _repo_root()
     reg = registry.load(root / "content", load_config(root).pack_roots)
@@ -207,7 +207,7 @@ def cmd_review(args: argparse.Namespace) -> int:
 
 
 def cmd_stable(args: argparse.Namespace) -> int:
-    from stacklab import copies
+    from stacklab.storage import copies
 
     root = _repo_root()
     cfg = load_config(root)
@@ -232,7 +232,7 @@ def cmd_stable(args: argparse.Namespace) -> int:
 def cmd_learn(args: argparse.Namespace) -> int:
     import subprocess
 
-    from stacklab import copies
+    from stacklab.storage import copies
 
     root = _repo_root()
     cfg = load_config(root)
@@ -257,7 +257,7 @@ def cmd_learn(args: argparse.Namespace) -> int:
 
 
 def cmd_lab(args: argparse.Namespace) -> int:
-    from stacklab import copies
+    from stacklab.storage import copies
 
     root = _repo_root()
     cfg = load_config(root)
@@ -291,7 +291,7 @@ def cmd_lab(args: argparse.Namespace) -> int:
 
 
 def _profiles(root: Path) -> Profiles:
-    from stacklab.profiles import Profiles
+    from stacklab.storage.profiles import Profiles
 
     cfg = load_config(root)
     return Profiles(cfg.userdata or (root.parent / "userdata"))
@@ -299,7 +299,7 @@ def _profiles(root: Path) -> Profiles:
 
 def _pick_profile(profiles: Profiles, wanted: str | None) -> str:
     """The profile meant by a name or id; without one, the only profile there is."""
-    from stacklab.profiles import ProfileError
+    from stacklab.storage.profiles import ProfileError
 
     found = [p for p in profiles.all() if wanted is None or wanted in (p["id"], p["name"])]
     if len(found) == 1:
@@ -310,7 +310,7 @@ def _pick_profile(profiles: Profiles, wanted: str | None) -> str:
 
 
 def cmd_profile(args: argparse.Namespace) -> int:
-    from stacklab.profiles import SUFFIX, ProfileError
+    from stacklab.storage.profiles import SUFFIX, ProfileError
 
     profiles = _profiles(_repo_root())
     try:
@@ -341,7 +341,7 @@ def cmd_profile(args: argparse.Namespace) -> int:
 
 
 def cmd_docs(args: argparse.Namespace) -> int:
-    from stacklab.shelf import ARCHIVE, Shelf, ShelfError
+    from stacklab.storage.shelf import ARCHIVE, Shelf, ShelfError
 
     root = _repo_root()
     shelf = Shelf(load_config(root).userdata or (root.parent / "userdata"))
@@ -364,8 +364,8 @@ def cmd_docs(args: argparse.Namespace) -> int:
 
 
 def cmd_backup(args: argparse.Namespace) -> int:
-    from stacklab import backup
-    from stacklab.profiles import ProfileError
+    from stacklab.storage import backup
+    from stacklab.storage.profiles import ProfileError
 
     profiles = _profiles(_repo_root())
     try:
@@ -412,8 +412,9 @@ def cmd_serve(args: argparse.Namespace) -> int:
 
 
 def cmd_content(args: argparse.Namespace) -> int:
-    from stacklab import measurable, situations
     from stacklab.core import coderef, loader, parse, returning, syllabus, validate
+    from stacklab.learning import situations
+    from stacklab.qa import measurable
 
     root = _repo_root()
     if args.action == "ref":
@@ -627,7 +628,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "situations":
         return _situations(args)
     if args.command == "no-stub":
-        from stacklab.quality import no_stub
+        from stacklab.qa import no_stub
 
         return no_stub.main([str(_repo_root() / "engine" / "stacklab")])
     if args.command == "privacy-scan":

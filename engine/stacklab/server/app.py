@@ -24,16 +24,18 @@ from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from stacklab import assess, backup, challenges, planning, puzzle, registry, situations
+from stacklab import registry
 from stacklab.config import Config
 from stacklab.core import files
 from stacklab.lab import checks, errors, folder, sandbox, table, trace
-from stacklab.profiles import MAX_IMPORT, SUFFIX, ProfileError, Profiles
-from stacklab.search import Search
+from stacklab.learning import assess, challenges, planning, puzzle, situations
 from stacklab.server.coach import Coach
 from stacklab.server.content import Library
-from stacklab.shelf import DOCS, PAGES, SOURCE, Shelf, ShelfError
-from stacklab.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, QUOTE_MAX, Store
+from stacklab.server.search import Search
+from stacklab.storage import backup
+from stacklab.storage.profiles import MAX_IMPORT, SUFFIX, ProfileError, Profiles
+from stacklab.storage.shelf import DOCS, PAGES, SOURCE, Shelf, ShelfError
+from stacklab.storage.store import CLARITY, DIFFICULTY, KINDS, NOTE_MAX, PROBLEMS, QUOTE_MAX, Store
 from stacklab.viz import (
     bits,
     clocks,

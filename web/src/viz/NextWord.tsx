@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { article } from "../labels";
 import type { VizProps } from "./Viz";
 import { VizHead } from "./Viz";
 import { useViz } from "./useViz";
@@ -60,7 +61,7 @@ export function NextWord({ data }: VizProps) {
         {over && (
           <div className={`verdict ${r.same.length ? "ok" : "bad"}`}>
             {r.full ? "Itt a hosszkorlát állította meg, nem a mondat vége."
-              : r.same.length ? `Ez szó szerint a(z) ${which(r.same)}.`
+              : r.same.length ? `Ez szó szerint ${article(r.same[0])} ${which(r.same)}.`
               : "Ilyen mondat nem volt. Nézd meg a szavak alatti sorszámokat: hol lép át egyik mondatból a másikba?"}
           </div>
         )}

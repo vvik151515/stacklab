@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import os
 import socket
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -85,8 +87,8 @@ def test_learn_uses_the_checkout_until_the_stable_copy_is_built(origin: Path, cf
     assert (
         cwd == repo
         and "v0.3.1" in what
-        and cmd[:5] == list(copies.OFFLINE_RUN)
-        and cmd[6:8] == ["python", "-m"]
+        and cmd[: len(copies.OFFLINE_RUN)] == list(copies.OFFLINE_RUN)
+        and cmd[-5:-3] == ["python", "-m"]
         and cmd[-2:] == ["serve", "--open"]
     )
 
@@ -96,10 +98,14 @@ def test_a_release_from_before_the_rename_is_started_with_its_own_command(origin
     repo = Path(copies.update_stable(cfg, origin, build=False)["path"])
     (repo / "web" / "dist").mkdir(parents=True)
     (repo / "web" / "dist" / "index.html").write_text("<!doctype html>", encoding="utf-8")
-    assert copies.learn_command(cfg, origin)[0][8] == "tanoda.cli"
+    assert copies.learn_command(cfg, origin)[0][-3] == "tanoda.cli"
     (repo / "engine" / "stacklab").mkdir(parents=True)
-    (repo / "engine" / "stacklab" / "cli.py").write_text("", encoding="utf-8")
-    assert copies.learn_command(cfg, origin)[0][8] == "stacklab.cli"
+    assert copies.learn_command(cfg, origin)[0][-3] == "stacklab.cli"
+
+
+def test_the_package_of_a_copy_is_told_by_its_folder() -> None:
+    """The mark was once a file inside the package; it moved, and the next release would not have started (C092)."""
+    assert copies.command_name(Path(__file__).resolve().parents[1]) == "stacklab"
 
 
 def test_a_lab_is_a_separate_clone_with_its_own_data(origin: Path, cfg: Config) -> None:
@@ -165,6 +171,40 @@ def test_a_failed_update_leaves_the_previous_release(
     assert built == ["0.4.0.dev0", "0.3.1"]  # tried, then the old one was put back
     assert (repo / "VERSION").read_text(encoding="utf-8") == "0.3.1"
     assert copies.pending_release(cfg, origin) == "v0.4.0"  # the next start tries again
+
+
+def test_a_downloaded_release_has_no_releases_of_its_own(tmp_path: Path) -> None:
+    here = Config(repo_root=tmp_path, config_file=None, userdata=tmp_path / "userdata")
+    assert copies.releases(tmp_path) == []
+    assert copies.pending_release(here, tmp_path) is None
+
+
+def test_the_page_is_built_again_when_its_source_is_newer(tmp_path: Path) -> None:
+    source, page = tmp_path / "web" / "src" / "main.tsx", tmp_path / "web" / "dist" / "index.html"
+    for p in (source, page):
+        p.parent.mkdir(parents=True)
+    source.write_text("", encoding="utf-8")
+    assert not copies.web_is_built(tmp_path)
+    page.write_text("", encoding="utf-8")
+    os.utime(source, (1000, 1000))
+    os.utime(page, (1000, 1000))
+    assert copies.web_is_built(tmp_path)
+    os.utime(source, (1001, 1001))
+    assert not copies.web_is_built(tmp_path)
+
+
+def test_a_missing_program_is_named(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(copies.shutil, "which", lambda name: None)
+    with pytest.raises(copies.CopyError, match="npm is not installed"):
+        copies.build_web(tmp_path)
+
+
+def test_a_step_that_fails_offline_is_tried_with_the_internet(tmp_path: Path) -> None:
+    good, bad = [sys.executable, "-c", "open('ok', 'w')"], [sys.executable, "-c", "raise SystemExit('no such package')"]
+    copies._run_steps([(bad, good)], tmp_path)
+    assert (tmp_path / "ok").is_file()
+    with pytest.raises(copies.CopyError, match="no such package"):
+        copies._run_steps([(bad, None)], tmp_path)
 
 
 def test_is_running_sees_a_listening_port() -> None:

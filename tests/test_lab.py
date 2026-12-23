@@ -331,3 +331,15 @@ def test_watching_a_program_does_not_change_it() -> None:
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         assert [d for d in pool.map(differs, programs) if d] == []
+
+
+def test_a_condition_is_one_step_even_when_both_sides_are_asked() -> None:
+    """Python reports the line again where the sides of an ``or`` meet; it was shown as a second, empty decision."""
+    code = "a = 2\nif a == 1 or a == 2:\n    print([n for n in (1, 2)])\nfor x in (1, 2): a += x\n"
+    views = trace.trace(code)["views"]
+    assert [v["line"] for v in views] == [1, 2, 3, 4, 4, 4]
+    assert views[1]["rows"] == [
+        {"expr": "2 == 1", "value": "False"},
+        {"expr": "2 == 2", "value": "True"},
+        {"expr": "False or True", "value": "True"},
+    ]

@@ -116,6 +116,7 @@ class Watcher:
         self.quiet: set[int] = set()  # values as written: no calculation to show
         self.parents: dict[int, int] = {}
         self.heads: dict[int, ast.stmt] = {}  # line -> the statement whose own lines it is on
+        self.short: set[int] = set()  # lines with a whole loop on them
         self.roots: dict[int, int] = {}  # line of a statement -> the part that is its whole expression
 
     def at(self, line: int, col: int) -> int:
@@ -188,6 +189,8 @@ class Watcher:
             field = {ast.If: "test", ast.While: "test", ast.For: "iter", ast.Assert: "test"}.get(type(stmt), "value")
             expr = getattr(stmt, field, None)
             end = (expr.end_lineno if expr is not None else stmt.lineno) if body else stmt.end_lineno
+            if isinstance(stmt, ast.For | ast.While) and stmt.body[0].lineno == stmt.lineno:
+                self.short.add(stmt.lineno)
             for line in range(stmt.lineno, (end or stmt.lineno) + 1):
                 self.heads[line] = stmt
             if isinstance(expr, ast.expr) and not (isinstance(stmt, ast.Expr) and isinstance(expr, ast.Constant)):
@@ -387,11 +390,15 @@ def main() -> None:
         steps.append(step)
 
     def same_statement(frame: types.FrameType) -> bool:
-        """A statement on several lines reports each of its lines; to the reader it is one step."""
+        """A statement on several lines reports each of its lines; to the reader it is one step.
+
+        Python reports a line again where the two sides of an ``and`` or ``or`` meet, and for each round of a
+        comprehension. Only a loop written on one line really runs its line more than once in a row.
+        """
         now, head = running.get(id(frame)), watcher.heads.get(frame.f_lineno)
         if now is None or head is None or now["head"] != head.lineno:
             return False
-        return frame.f_lineno != now["line"] or watcher.heads.get(head.lineno + 1) is head
+        return frame.f_lineno not in watcher.short
 
     def tracer(frame: types.FrameType, event: str, arg: Any) -> Any:
         if frame.f_code.co_filename != FILE:
